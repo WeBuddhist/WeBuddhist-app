@@ -4,11 +4,11 @@ import 'dart:io';
 import 'dart:typed_data';
 
 const String tolgeeNamespace = 'webuddhist';
-const String tolgeeApiBase = 'https://app.tolgee.io';
+const String tolgeeApiBase = 'https://webuddhist-tolgee.onrender.com';
 
 /// Kept public so a Flutter test can verify parity with [TolgeeCdn.baseUrl].
 const String tolgeeCdnBase =
-    'https://cdn.tolg.ee/a23495c159b886551292e856ecf7a332/webuddhist';
+    'https://cdn-tolgee.webuddhist.com/98ea5e8e6dd1af9deaa582e1908240bf/webuddhist';
 
 /// Kept public so a Flutter test can verify parity with [TolgeeLocaleMap].
 const Map<String, String> tolgeeSyncLanguageTags = <String, String>{

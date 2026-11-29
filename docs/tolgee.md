@@ -45,7 +45,7 @@ the first load failed (offline at launch), the refresh retries it.
 Public Content Delivery prefix (namespace included; **no** trailing file name):
 
 ```text
-https://cdn.tolg.ee/a23495c159b886551292e856ecf7a332/webuddhist
+https://cdn-tolgee.webuddhist.com/98ea5e8e6dd1af9deaa582e1908240bf/webuddhist
 ```
 
 The app requests `{TolgeeCdn.baseUrl}/{tag}.json` itself — see
@@ -447,7 +447,7 @@ translations to production by itself. It runs push → pull → `flutter gen-l10
 ## Verify OTA
 
 1. Browser: open  
-   `https://cdn.tolg.ee/a23495c159b886551292e856ecf7a332/webuddhist/en.json`  
+   `https://cdn-tolgee.webuddhist.com/98ea5e8e6dd1af9deaa582e1908240bf/webuddhist/en.json`  
    — expect flat JSON (HTTP 200).
 2. Run the app (`flutter run --flavor dev -t lib/main_dev.dart` preferred).
 3. Logs should include:  
