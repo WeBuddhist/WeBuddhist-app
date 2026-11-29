@@ -451,13 +451,16 @@ class _MyRecitationCollectionScreenState
   /// Runs [write] with the saving bar showing, then reloads the book so the
   /// page shows what the server holds. Returns whether [write] succeeded;
   /// a failure is logged and said in a snackbar.
+  ///
+  /// The user may leave while it runs, so nothing after the first wait goes
+  /// through `ref`: the refresh still lands in the cache for next time.
   Future<bool> _save(String what, Future<Failure?> Function() write) async {
     if (_isSaving || !_ensureSignedIn()) return false;
+    final repository = ref.read(myRecitationCollectionsRepositoryProvider);
+    final collectionId = widget.collectionId;
     setState(() => _isSaving = true);
     final failure = await write();
-    await ref
-        .read(myRecitationCollectionsRepositoryProvider)
-        .refreshCollectionDetail(widget.collectionId);
+    await repository.refreshCollectionDetail(collectionId);
     if (!mounted) return false;
     setState(() => _isSaving = false);
     if (failure != null) {
@@ -521,7 +524,10 @@ class _MyRecitationCollectionScreenState
   Future<void> _changeCover(
     MyRecitationCollectionDetailModel collection,
   ) async {
-    if (_isSaving || !_ensureSignedIn()) return;
+    // A name being edited is saved first: the sheet below would take focus
+    // and start that save mid-way, and the cover's write sends a name too.
+    if (_isEditingName) await _saveName();
+    if (!mounted || _isSaving || !_ensureSignedIn()) return;
     final source = await _pickCoverSource();
     if (source == null || !mounted) return;
 
@@ -546,13 +552,12 @@ class _MyRecitationCollectionScreenState
     }
     if (!mounted) return;
 
+    // The previous cover and its temp file stay until the new one saves, so
+    // a failed save can put it back.
     final previousTemp = _normalizedCoverTemp;
     final previousCover = _localCover;
-    _normalizedCoverTemp = file.path != xFile.path ? file : null;
+    final newTemp = file.path != xFile.path ? file : null;
     setState(() => _localCover = file);
-    if (previousTemp != null && previousTemp.path != file.path) {
-      _deleteTempFile(previousTemp);
-    }
 
     final repository = ref.read(myRecitationCollectionsRepositoryProvider);
     final saved = await _save('change collection cover', () async {
@@ -563,15 +568,23 @@ class _MyRecitationCollectionScreenState
       return _failureOf(
         await repository.updateCollection(
           collectionId: collection.id,
-          name: collection.name,
+          // The PUT replaces the name too: send the latest saved one.
+          name: _detail?.name ?? collection.name,
           imgUrl: key,
         ),
       );
     });
-    if (!mounted) return;
+    if (!mounted) {
+      // dispose() already let go of what it knew; the new temp is unused.
+      if (newTemp != null) _deleteTempFile(newTemp);
+      return;
+    }
     if (saved) {
+      _normalizedCoverTemp = newTemp;
+      if (previousTemp != null) _deleteTempFile(previousTemp);
       _trackUpdate(collection, imageChanged: true);
     } else {
+      if (newTemp != null) _deleteTempFile(newTemp);
       setState(() => _localCover = previousCover);
     }
   }

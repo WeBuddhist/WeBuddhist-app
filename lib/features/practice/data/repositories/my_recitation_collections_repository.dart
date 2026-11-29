@@ -106,17 +106,25 @@ class MyRecitationCollectionsRepository {
     }
   }
 
-  /// The user's own chant books, without imported ones: the books a chant
-  /// can be added to.
+  /// Every one of the user's own chant books, without imported ones: the
+  /// books a chant can be added to. Read [pageSize] at a time, stopping
+  /// after [maxPages] so a server that misreports `total` can't loop.
   Future<Either<Failure, List<MyRecitationCollectionModel>>> getOwnCollections({
-    int limit = 50,
+    int pageSize = 50,
+    int maxPages = 20,
   }) async {
     try {
-      final page = await remoteDatasource.fetchCollections(
-        limit: limit,
-        scope: RecitationCollectionScope.own,
-      );
-      return Right(page.collections);
+      final books = <MyRecitationCollectionModel>[];
+      for (var i = 0; i < maxPages; i++) {
+        final page = await remoteDatasource.fetchCollections(
+          skip: books.length,
+          limit: pageSize,
+          scope: RecitationCollectionScope.own,
+        );
+        books.addAll(page.collections);
+        if (page.collections.isEmpty || books.length >= page.total) break;
+      }
+      return Right(books);
     } catch (e) {
       return Left(
         ExceptionMapper.map(e, context: 'Failed to load chant books'),

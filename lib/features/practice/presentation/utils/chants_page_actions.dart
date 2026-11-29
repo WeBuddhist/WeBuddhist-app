@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_pecha/core/error/failures.dart';
 import 'package:flutter_pecha/core/extensions/context_ext.dart';
+import 'package:flutter_pecha/core/l10n/generated/app_localizations.dart';
 import 'package:flutter_pecha/features/auth/presentation/providers/state_providers.dart';
 import 'package:flutter_pecha/features/auth/presentation/widgets/login_drawer.dart';
 import 'package:flutter_pecha/features/group_profile/presentation/providers/group_profile_providers.dart';
@@ -136,27 +138,69 @@ Future<void> _createChantBookWith(
     hintText: l10n.chant_book_name_hint,
   );
   if (name == null) return;
+  await _saveChantBook(container, messenger, l10n, name: name, chant: chant);
+}
 
+/// Creates the book named [name] holding [chant], or, with
+/// [existingCollectionId], adds [chant] to the book an earlier try created.
+/// When the book saves but the chant doesn't, the error offers Retry against
+/// that same book rather than leaving the user to make another.
+Future<void> _saveChantBook(
+  ProviderContainer container,
+  ScaffoldMessengerState messenger,
+  AppLocalizations l10n, {
+  required String name,
+  required RecitationModel chant,
+  String? existingCollectionId,
+}) async {
   final result = await container
       .read(myRecitationCollectionsRepositoryProvider)
       .createCollectionWithItems(
         name: name,
         imgUrl: '',
         textIds: [chant.textId],
+        existingCollectionId: existingCollectionId,
       );
   // Even a partial failure leaves a book on the server to show.
   _invalidateMyChantBooksIn(container);
   result.fold(
-    (_) => messenger.showSnackBar(
-      SnackBar(content: Text(l10n.something_went_wrong)),
-    ),
-    (collection) => container
-        .read(practiceAnalyticsProvider)
-        .collectionCreated(
-          collectionId: collection.id,
-          itemCount: 1,
-          hasImage: false,
+    (failure) {
+      final savedId =
+          failure is PartialCollectionCreateFailure
+              ? failure.collectionId
+              : existingCollectionId;
+      messenger.showSnackBar(
+        SnackBar(
+          content: Text(l10n.something_went_wrong),
+          action:
+              savedId == null
+                  ? null
+                  : SnackBarAction(
+                    label: l10n.retry,
+                    onPressed:
+                        () => _saveChantBook(
+                          container,
+                          messenger,
+                          l10n,
+                          name: name,
+                          chant: chant,
+                          existingCollectionId: savedId,
+                        ),
+                  ),
         ),
+      );
+    },
+    (collection) {
+      // A retry finishes the book the first try created; count it once.
+      if (existingCollectionId != null) return;
+      container
+          .read(practiceAnalyticsProvider)
+          .collectionCreated(
+            collectionId: collection.id,
+            itemCount: 1,
+            hasImage: false,
+          );
+    },
   );
 }
 

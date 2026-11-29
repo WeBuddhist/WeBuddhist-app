@@ -102,7 +102,14 @@ class AddToChantBookSheet extends ConsumerWidget {
                       ...books.when(
                         data:
                             (either) => either.fold(
-                              (_) => const <Widget>[],
+                              (_) => [
+                                _BooksLoadError(
+                                  isDark: isDark,
+                                  onRetry:
+                                      () =>
+                                          ref.invalidate(ownChantBooksProvider),
+                                ),
+                              ],
                               (list) => [
                                 if (list.isNotEmpty) ...[
                                   const SizedBox(height: 16),
@@ -139,7 +146,14 @@ class AddToChantBookSheet extends ConsumerWidget {
                               ),
                             ],
                         // New chant book still works without the list.
-                        error: (_, _) => const <Widget>[],
+                        error:
+                            (_, _) => [
+                              _BooksLoadError(
+                                isDark: isDark,
+                                onRetry:
+                                    () => ref.invalidate(ownChantBooksProvider),
+                              ),
+                            ],
                       ),
                     ],
                   ),
@@ -201,6 +215,38 @@ class _SheetHeader extends StatelessWidget {
               ],
             ),
           ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Shown in place of the user's books when they couldn't be loaded, so a
+/// failure doesn't look like having none. New chant book still works.
+class _BooksLoadError extends StatelessWidget {
+  const _BooksLoadError({required this.isDark, required this.onRetry});
+
+  final bool isDark;
+  final VoidCallback onRetry;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    return Padding(
+      padding: const EdgeInsets.only(top: 16),
+      child: Row(
+        children: [
+          Expanded(
+            child: Text(
+              l10n.somethingWrong,
+              style: TextStyle(
+                fontSize: 13,
+                color: ChantBookColors.secondaryText(isDark),
+              ),
+            ),
+          ),
+          const SizedBox(width: 8),
+          TextButton(onPressed: onRetry, child: Text(l10n.retry)),
         ],
       ),
     );
