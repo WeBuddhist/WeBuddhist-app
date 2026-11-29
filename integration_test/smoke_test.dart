@@ -13,7 +13,8 @@ void main() {
 
   testWidgets('$e2eEnv server, analytics off, app starts', (tester) async {
     await launchApp(tester);
-    expect(Env.apiBaseUrl, isNot(productionApiUrl));
+    expect(allowedApiHosts, contains(apiHost));
+    expect(apiHost, isNot('api.webuddhist.com'));
     expect(
       Env.posthogEnabled,
       isFalse,

@@ -28,8 +28,13 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:url_launcher_platform_interface/link.dart';
 import 'package:url_launcher_platform_interface/url_launcher_platform_interface.dart';
 
-/// The production API. The tests refuse to run against it.
-const productionApiUrl = 'https://api.webuddhist.com/api/v1';
+/// The only API hosts the tests may use (test and dev). Anything else,
+/// production above all, is refused however the URL is written.
+const allowedApiHosts = {'test.api.webuddhist.com', 'dev.api.webuddhist.com'};
+
+/// The host of the API the loaded settings point at, lower-cased.
+String get apiHost =>
+    Uri.tryParse(Env.apiBaseUrl.trim())?.host.toLowerCase() ?? '';
 
 /// Which server the tests use, set by ci/scripts/e2e.sh --env.
 const e2eEnv = String.fromEnvironment('E2E_ENV', defaultValue: 'test');
@@ -65,10 +70,10 @@ Future<void> loadTestEnv() async {
   await dotenv.load(fileName: file);
   dotenv.env['POSTHOG_ENABLED'] = 'false';
   dotenv.env['CLARITY_ENABLED'] = 'false';
-  if (Env.apiBaseUrl.trim() == productionApiUrl ||
+  if (!allowedApiHosts.contains(apiHost) ||
       Env.environment.toLowerCase().contains('prod')) {
     fail(
-      'Integration tests must not run against production '
+      'Integration tests run only against ${allowedApiHosts.join(' or ')} '
       '(BASE_API_URL=${Env.apiBaseUrl}, ENVIRONMENT=${Env.environment}).',
     );
   }

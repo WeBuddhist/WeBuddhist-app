@@ -296,8 +296,24 @@ Future<ScreenReport> crawlScreen(
     final done = <String>{};
     final baseRoutes = _routeCount();
     var scrolls = 0;
+    // Errors are checked per tap, but some come between taps: while the
+    // screen settles, scrolls, or is closed and put back after a tap. Those
+    // are reported as their own row, labelled with what was happening, so
+    // they fail the test too (the test binding's handler is replaced here).
+    var errorsSeen = _errors.length;
+    var between = '(opening the screen)';
+    void reportStrayErrors() {
+      if (_errors.length > errorsSeen) {
+        report.taps.add(
+          TapResult(between, 'error', _errors.sublist(errorsSeen).join('; ')),
+        );
+      }
+      errorsSeen = _errors.length;
+    }
+
     while (report.taps.length < maxTaps) {
       await wait(tester, 0.3);
+      reportStrayErrors();
       final todo =
           _tappables(
             tester,
@@ -317,6 +333,7 @@ Future<ScreenReport> crawlScreen(
         );
         await wait(tester, 0.6);
         scrolls++;
+        between = '(scrolling)';
         if (_fingerprint() == before) break;
         continue;
       }
@@ -346,9 +363,13 @@ Future<ScreenReport> crawlScreen(
         outcome = 'none';
       }
       report.taps.add(TapResult(t.label, outcome, detail));
+      errorsSeen = _errors.length;
+      between = '(closing or restoring after "${t.label}")';
       if (routes > baseRoutes) await _popTo(tester, baseRoutes);
       if (restore != null && outcome != 'none') await restore();
     }
+    await wait(tester, 0.3);
+    reportStrayErrors();
   } finally {
     _stopCapture();
     handle.dispose();

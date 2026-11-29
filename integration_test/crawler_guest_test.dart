@@ -52,9 +52,20 @@ void main() {
     await waitFor(tester, bottomBar, timeout: 30, reason: 'main tabs');
     await wait(tester, 3);
 
+    // The page on top, pushed ones included (the configuration's uri is the
+    // location under them, so it stays /home after a push).
+    String topLocation() =>
+        router.routerDelegate.currentConfiguration.last.matchedLocation;
+
+    // Switches to the tab [name], or puts it back when a tap left it. Does
+    // nothing when it is already showing, so a tap's change is kept.
     Future<void> tab(String name) async {
-      if (router.routerDelegate.currentConfiguration.uri.path !=
-          AppRoutes.home) {
+      final index = MainTab.values.byName(name.toLowerCase()).index;
+      if (topLocation() == AppRoutes.home &&
+          container.read(mainNavigationIndexProvider) == index) {
+        return;
+      }
+      if (topLocation() != AppRoutes.home) {
         router.go(AppRoutes.home);
         await wait(tester, 1.5);
       }
@@ -73,11 +84,10 @@ void main() {
 
     for (final MapEntry(key: name, value: path) in guestScreens.entries) {
       // Opens [path] over Home, as a tap from a tab would. Also puts the
-      // screen back when a tap closed it (its back arrow) or went elsewhere.
+      // screen back when a tap closed it (its back arrow) or went elsewhere,
+      // and does nothing while it is still on top, so a tap's change is kept.
       Future<void> open() async {
-        if (router.routerDelegate.currentConfiguration.uri.path == path) {
-          return;
-        }
+        if (topLocation() == path) return;
         router.go(AppRoutes.home);
         await wait(tester, 1);
         unawaited(router.push(path));

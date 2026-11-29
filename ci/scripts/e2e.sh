@@ -32,9 +32,9 @@ OUT="$ROOT/build/e2e"
 TESTS=()
 while [ $# -gt 0 ]; do
   case "$1" in
-    --env) ENV_NAME="$2"; shift 2 ;;
-    --device) DEVICE="$2"; shift 2 ;;
-    --out) OUT="$2"; shift 2 ;;
+    --env) ENV_NAME="${2:?--env needs a value (test or dev)}"; shift 2 ;;
+    --device) DEVICE="${2:?--device needs a simulator name or UDID}"; shift 2 ;;
+    --out) OUT="${2:?--out needs a directory}"; shift 2 ;;
     *) TESTS+=("$1"); shift ;;
   esac
 done
