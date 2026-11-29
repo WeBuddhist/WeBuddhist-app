@@ -191,8 +191,8 @@ Future<void> _saveChantBook(
       );
     },
     (collection) {
-      // A retry finishes the book the first try created; count it once.
-      if (existingCollectionId != null) return;
+      // Counted here, on the first success: a failed try never counts the
+      // book, and once it succeeds there is no Retry left to count it again.
       container
           .read(practiceAnalyticsProvider)
           .collectionCreated(
