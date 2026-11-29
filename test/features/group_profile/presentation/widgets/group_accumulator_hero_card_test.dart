@@ -244,27 +244,37 @@ void main() {
       expect(find.text('Join to contribute'), findsNothing);
     });
 
-    for (final (label, endDate) in [
-      ('before the end date', future),
-      ('after the end date', past),
-    ]) {
-      testWidgets('a non-member sees Join to contribute $label', (
+    testWidgets('a non-member sees Join to contribute before the end date', (
+      tester,
+    ) async {
+      var taps = 0;
+      await _pump(
         tester,
-      ) async {
-        var taps = 0;
-        await _pump(
-          tester,
-          detail: _detail(mantraId: 'mantra-1', endDate: endDate),
-          hasJoined: false,
-          onJoinTap: () => taps++,
-          overrides: overrides,
-        );
+        detail: _detail(mantraId: 'mantra-1', endDate: future),
+        hasJoined: false,
+        onJoinTap: () => taps++,
+        overrides: overrides,
+      );
 
-        expect(find.text('Recite now'), findsNothing);
-        await tester.tap(find.text('Join to contribute'));
-        await tester.pump();
-        expect(taps, 1);
-      });
-    }
+      expect(find.text('Recite now'), findsNothing);
+      await tester.tap(find.text('Join to contribute'));
+      await tester.pump();
+      expect(taps, 1);
+    });
+
+    testWidgets('a non-member sees no button after the end date', (
+      tester,
+    ) async {
+      await _pump(
+        tester,
+        detail: _detail(mantraId: 'mantra-1', endDate: past),
+        hasJoined: false,
+        onJoinTap: () {},
+        overrides: overrides,
+      );
+
+      expect(find.text('Join to contribute'), findsNothing);
+      expect(find.text('Recite now'), findsNothing);
+    });
   });
 }

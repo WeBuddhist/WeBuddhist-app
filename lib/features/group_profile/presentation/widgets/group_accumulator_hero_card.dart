@@ -43,11 +43,11 @@ class GroupAccumulatorHeroCard extends StatelessWidget {
     );
     final progressText =
         '${numberFormat.format(detail.totalCount)} / ${numberFormat.format(detail.targetCount)}';
-    final showJoinButton = !hasJoined;
-    // Once the end date passes, a member gets no button: opening the mala
-    // counter would keep counting toward an accumulation that has closed.
-    final showActionButton =
-        hasJoined && !isPastEndDate(detail.endDate, DateTime.now());
+    // Once the end date passes there is no button: the accumulation takes no
+    // more counts or members, and the screen shows an ended card instead.
+    final ended = isPastEndDate(detail.endDate, DateTime.now());
+    final showJoinButton = !hasJoined && !ended;
+    final showActionButton = hasJoined && !ended;
     final cardColor = isDark
         ? AppColors.cardBackgroundDark
         : AppColors.surfaceWhite;
