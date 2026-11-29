@@ -80,6 +80,7 @@ Other docs inside feature folders:
 | Doc | Purpose | Status |
 | --- | --- | --- |
 | [AIRBRIDGE_SETUP.md](./implementation/AIRBRIDGE_SETUP.md) | Airbridge SDK and native secret injection | current |
+| [BUTTON_CRAWLER_TEST.md](./implementation/BUTTON_CRAWLER_TEST.md) | Button crawler integration test: the guide from issue #1196 (how to run it: `TESTING.md`) | current |
 | [FORCE_UPDATE_MODAL.md](./implementation/FORCE_UPDATE_MODAL.md) | Blocking `upgrader` update dialog | current |
 | [ERROR_MESSAGE_MAPPER_IMPLEMENTATION.md](./implementation/ERROR_MESSAGE_MAPPER_IMPLEMENTATION.md) | `ErrorMessageMapper` (`lib/core/error/error_message_mapper.dart`) | current (rewritten Oct 2026) |
 | [PLAN_SEARCH_PAGINATION.md](./implementation/PLAN_SEARCH_PAGINATION.md) | Plan search + infinite scroll | partly historical — search now lives in `lib/features/practice` |
