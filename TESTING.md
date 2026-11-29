@@ -13,36 +13,100 @@ This page is about the integration tests. The guide they were built from is
 
 ## Run them
 
-You need macOS with Xcode, an iOS Simulator, and the settings file for the
-server you test against: `.env.staging` for test, `.env.dev` for dev (both
-made by `ci/scripts/create_env_files.sh`).
+There are two servers the tests can use. Each has its own settings file:
+
+| Server | Settings file | API it talks to | `--env` |
+|---|---|---|---|
+| **test** (default) | `.env.staging` | `test.api.webuddhist.com` | `--env test`, or leave it out |
+| **dev** | `.env.dev` | `dev.api.webuddhist.com` | `--env dev` |
+| production | — | — | not possible: the script and the tests both refuse it |
+
+The test server's file is called `.env.staging` for historical reasons; the
+server itself is "test" (it is what the testing TestFlight build uses).
+
+### Before the first run (once)
+
+1. macOS with Xcode and at least one iOS Simulator
+   (`xcrun simctl list devices available` lists them).
+2. `flutter pub get` in the repository root.
+3. The settings file for the server you want, in the repository root:
+   `.env.staging` for test, `.env.dev` for dev. They are not in git; if you
+   can run the app against that server (`flutter run --flavor prod -t lib/main_staging.dart`
+   or `--flavor prod -t lib/main_dev.dart`), you already have it. Otherwise ask a teammate
+   for it. Its `BASE_API_URL` must point at the API in the table above, or
+   the tests stop at once.
+
+### On the test server
 
 From the repository root:
 
 ```sh
-ci/scripts/e2e.sh                                  # smoke test + guest crawler, on test
-ci/scripts/e2e.sh --env dev                        # the same, on dev
-ci/scripts/e2e.sh integration_test/smoke_test.dart # one test only
-ci/scripts/e2e.sh --device "iPhone 17"             # another simulator (name or UDID)
+# Smoke test + guest crawler (what to run before a release)
+ci/scripts/e2e.sh
+
+# The guest crawler only
+ci/scripts/e2e.sh integration_test/crawler_guest_test.dart
+
+# The smoke test only (about a minute: checks the setup works)
+ci/scripts/e2e.sh integration_test/smoke_test.dart
 ```
 
-Options can be combined, e.g.
-`ci/scripts/e2e.sh --env dev --device "iPhone 17" integration_test/smoke_test.dart`.
+`--env test` is the default, so it can be left out. Results go to
+`build/e2e/<timestamp>-test/`.
+
+### On the dev server
+
+The same commands with `--env dev`:
+
+```sh
+# Smoke test + guest crawler
+ci/scripts/e2e.sh --env dev
+
+# The guest crawler only
+ci/scripts/e2e.sh --env dev integration_test/crawler_guest_test.dart
+
+# The smoke test only
+ci/scripts/e2e.sh --env dev integration_test/smoke_test.dart
+```
+
+Results go to `build/e2e/<timestamp>-dev/`. Dev data is less complete than
+test (e.g. missing ambient sounds), so a failure there may be the data, not
+the app: check it on test before filing a bug.
+
+### Not on production
+
+There is no `--env prod`. `ci/scripts/e2e.sh --env prod` stops with "the
+tests never run against production", and the tests themselves refuse any API
+other than `test.api` or `dev.api`. The crawler taps everything; one wrong
+skip could change real data.
+
+### Which server to use when
+
+| Situation | Server |
+|---|---|
+| Before a release, or checking a PR | test |
+| Checking the app against a backend change not yet on test | dev |
+
+### Check which server a run used
+
+- The script's first line says it: `server: dev (.env.dev)  device: ...`
+- The results folder ends in `-test` or `-dev`.
+- In `smoke_test.log` the test is named `test server, ...` or `dev server, ...`.
+
+### More options
 
 | Option | Default | Meaning |
 |---|---|---|
-| `--env test\|dev` | `test` | Which server. There is no production option: the script and the tests both refuse it. |
-| `--device <name or UDID>` | `iPhone 17 Pro Max` | Which simulator. Use one nobody else is using: the tests take it over. List them with `xcrun simctl list devices available`. |
+| `--env test\|dev` | `test` | Which server (see above). |
+| `--device <name or UDID>` | `iPhone 17 Pro Max` | Which simulator. Use one nobody else is using: the tests take it over. |
 | `--out <dir>` | `build/e2e` | Where results go. |
-| test files | smoke + guest crawler | Which tests to run. |
+| test files | smoke + guest crawler | Which tests to run, any number. |
 
-### Which server to use
+Options can be combined, in any order before the test files:
 
-| Server | When |
-|---|---|
-| **test** (default) | Before a release. It is the server the testing TestFlight build uses, so what fails here would fail for testers. |
-| **dev** | To check the app against a backend change that has not reached test yet. Dev data is less complete (e.g. missing ambient sounds), so read failures there with that in mind. |
-| **production** | Never. The crawler taps everything; one wrong skip could change real data. |
+```sh
+ci/scripts/e2e.sh --env dev --device "iPhone 17" integration_test/crawler_guest_test.dart
+```
 
 ### How long it takes
 
