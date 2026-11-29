@@ -22,10 +22,14 @@ class CacheInterceptor extends Interceptor {
   static const defaultTTL = Duration(minutes: 5);
 
   /// User-specific responses must not be cached — keys are not scoped by token.
-  /// Newer-version paths (`/../v2/users/me/...`) count too.
+  /// Newer-version paths (`/../v2/users/me/...`) count too, as do v2 chant
+  /// books (`/../v2/chant-collections...`): they list and hold the user's own
+  /// books and today's completions, which change with every edit.
   static bool isUserSpecificPath(String path) {
     final unversioned = path.replaceFirst(_versionPrefix, '');
-    return unversioned == '/users/info' || unversioned.startsWith('/users/me');
+    return unversioned == '/users/info' ||
+        unversioned.startsWith('/users/me') ||
+        unversioned.startsWith('/chant-collections');
   }
 
   /// `ApiConfig.v2Prefix` and later versions, which climb out of `/api/v1`.

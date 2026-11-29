@@ -109,19 +109,13 @@ class MyRecitationCollectionImageUploadResponse {
   }
 }
 
-/// `scope` of `GET /users/me/recitation-collections`.
+/// Which of the user's books `GET /chant-collections` lists.
 enum RecitationCollectionScope {
   /// The user's own collections (server default).
-  own('own'),
+  own,
 
-  /// Own collections plus the ones the user imported.
-  withImports('with_imports'),
-
-  /// PUBLIC collections the user can import.
-  public('public');
-
-  const RecitationCollectionScope(this.apiValue);
-  final String apiValue;
+  /// Own collections plus the ones the user imported (`include=imports`).
+  withImports,
 }
 
 /// Response from `POST /users/me/recitation-collections` (201).

@@ -52,7 +52,10 @@ Map<String, dynamic> _collection(String id, String name, int count) => {
 void main() {
   test('parses the collections page', () {
     final page = MyRecitationCollectionsPageResponse.fromJson({
-      'collections': [_collection('c1', 'the', 1), _collection('c2', 'prayers', 5)],
+      'collections': [
+        _collection('c1', 'the', 1),
+        _collection('c2', 'prayers', 5),
+      ],
       'skip': 0,
       'limit': 20,
       'total': 2,
@@ -65,7 +68,22 @@ void main() {
     expect(page.hasMore, isFalse);
   });
 
-  test('fetchCollections sends skip and limit', () async {
+  Future<RequestOptions> capture(
+    Future<void> Function(MyRecitationCollectionsRemoteDatasource ds) call, {
+    Object body = const <String, dynamic>{},
+  }) async {
+    RequestOptions? requested;
+    final ds = _datasource((options) async {
+      requested = options;
+      return _jsonBody(body);
+    });
+    await call(ds);
+    return requested!;
+  }
+
+  const emptyPage = {'collections': [], 'skip': 0, 'limit': 20, 'total': 0};
+
+  test('fetchCollections lists the user\'s own books on v2', () async {
     Uri? requested;
     final ds = _datasource((options) async {
       requested = options.uri;
@@ -79,8 +97,128 @@ void main() {
 
     final page = await ds.fetchCollections(skip: 0, limit: 20);
 
-    expect(requested!.path, '/users/me/recitation-collections');
-    expect(requested!.queryParameters, {'skip': '0', 'limit': '20'});
+    // https://api.test/../v2/... resolves to /v2/...: on the real base URL
+    // (…/api/v1) that is /api/v2/chant-collections.
+    expect(requested!.path, '/v2/chant-collections');
+    expect(requested!.queryParameters, {
+      'owner_type': 'user',
+      'owner_id': 'me',
+      'skip': '0',
+      'limit': '20',
+    });
     expect(page.collections.single.id, 'c1');
+  });
+
+  test(
+    'fetchCollections adds imports and search, and caps limit at 50',
+    () async {
+      final options = await capture(
+        (ds) => ds.fetchCollections(
+          skip: 50,
+          limit: 200,
+          scope: RecitationCollectionScope.withImports,
+          search: ' refuge ',
+        ),
+        body: emptyPage,
+      );
+
+      expect(options.uri.queryParameters, {
+        'owner_type': 'user',
+        'owner_id': 'me',
+        'skip': '50',
+        'limit': '50',
+        'include': 'imports',
+        'search': 'refuge',
+      });
+    },
+  );
+
+  test('createCollection sends owner_type user', () async {
+    final options = await capture(
+      (ds) => ds.createCollection(
+        const CreateMyRecitationCollectionRequest(name: 'Refuge', imgUrl: ''),
+      ),
+      body: {'id': 'c1', 'name': 'Refuge'},
+    );
+
+    expect(options.method, 'POST');
+    expect(options.uri.path, '/v2/chant-collections');
+    expect(options.data, {
+      'owner_type': 'user',
+      'name': 'Refuge',
+      'img_url': '',
+    });
+  });
+
+  test('every chant book call goes to its v2 route', () async {
+    Future<(String, String)> route(
+      Future<void> Function(MyRecitationCollectionsRemoteDatasource ds) call, {
+      Object body = const <String, dynamic>{},
+    }) async {
+      final options = await capture(call, body: body);
+      return (options.method, options.uri.path);
+    }
+
+    const item = {'id': 'i1', 'text_id': 't1'};
+    expect(await route((ds) => ds.getCollectionDetailJson('c1')), (
+      'GET',
+      '/v2/chant-collections/c1',
+    ));
+    expect(
+      await route(
+        (ds) => ds.updateCollection(
+          collectionId: 'c1',
+          request: const UpdateMyRecitationCollectionRequest(name: 'New'),
+        ),
+        body: {'id': 'c1', 'name': 'New'},
+      ),
+      ('PATCH', '/v2/chant-collections/c1'),
+    );
+    expect(await route((ds) => ds.deleteCollection('c1')), (
+      'DELETE',
+      '/v2/chant-collections/c1',
+    ));
+    expect(
+      await route(
+        (ds) => ds.addItemsToCollection(collectionId: 'c1', textIds: ['t1']),
+        body: {'collection_id': 'c1', 'added_count': 1, 'items': []},
+      ),
+      ('POST', '/v2/chant-collections/c1/items'),
+    );
+    expect(
+      await route(
+        (ds) => ds.updateCollectionItemDisplayOrder(
+          collectionId: 'c1',
+          itemId: 'i1',
+          displayOrder: 2.5,
+        ),
+        body: item,
+      ),
+      ('PATCH', '/v2/chant-collections/c1/items/i1'),
+    );
+    expect(
+      await route(
+        (ds) => ds.deleteCollectionItem(collectionId: 'c1', itemId: 'i1'),
+      ),
+      ('DELETE', '/v2/chant-collections/c1/items/i1'),
+    );
+    expect(
+      await route(
+        (ds) => ds.getTodayCompletions(collectionId: 'c1'),
+        body: {'completed_chant_ids': [], 'date': '2026-11-29'},
+      ),
+      ('GET', '/v2/chant-collections/c1/completions'),
+    );
+    expect(
+      await route((ds) => ds.completeChant(collectionId: 'c1', chantId: 'i1')),
+      ('POST', '/v2/chant-collections/c1/completions'),
+    );
+    expect(
+      await route(
+        (ds) => ds.getCompletionDaysCountJson(collectionId: 'c1'),
+        body: {'collection_id': 'c1', 'day_count': 3},
+      ),
+      ('GET', '/v2/chant-collections/c1/completions/days'),
+    );
   });
 }

@@ -39,6 +39,10 @@ class ProtectedRoutes {
     // v2 chat: rooms inbox with per-type unread, mark read by type.
     '${ApiConfig.chatV2Path}/',
 
+    // v2 chant books: the user's own books, their chants and completions.
+    ApiConfig.chantCollectionsV2Path,
+    '${ApiConfig.chantCollectionsV2Path}/',
+
     // Timers
     '/timers',
     '/timers/', // Catch-all for timer sub-paths like /timers/user/timer_stop
