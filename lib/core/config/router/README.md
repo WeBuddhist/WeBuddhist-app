@@ -51,6 +51,9 @@ The guard matches on `state.fullPath` — the **route pattern** (e.g.
   `/open`, `/get-app`, `/home`, `/more`, `/settings`, `/about`, `/legal`,
   `/terms-of-service`, `/privacy-policy`, `/practice`, `/practice/my-practices`,
   `/practice/plans/preview`, `/reader`, `/notifications`, `/plan-text`.
+- **Guest-blocked** (prefix match, checked first): `/home/timers`
+  (`guestBlockedRoutes`). Use it for a login-only screen under a
+  guest-accessible prefix.
 - **Everything else requires a full sign-in** for guests: `/mala`, `/profile`,
   `/delete-account`, `/chats`, `/direct-chat/*`, `/groups/*/chat`,
   `/help-contact`.
@@ -60,8 +63,8 @@ Caveats (current behaviour, not intent):
 - Because `/practice` and `/home` are prefixes, **all** `/practice/*` and
   `/home/*` routes are guest-accessible, including `/practice/edit-routine`,
   `/practice/details`, `/practice/bookmarks`, `/practice/plans/info`, and the
-  group / event / timer screens under `/home`. Screens gate their data on auth
-  instead.
+  group / event screens under `/home` (timers are the exception, see
+  `guestBlockedRoutes`). Screens gate their data on auth instead.
 - `_protectedBasePaths` / `requiresAuth()` are not used by the guard (only by the
   deprecated `RouteConfig`), so adding a path there does **not** block guests.
   Its `plansInfo` constant (`/plans/info`) does not match the real route
