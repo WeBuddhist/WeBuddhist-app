@@ -562,6 +562,36 @@ class AppLocalizationsZh extends AppLocalizations {
   String get chant_book_no_recordings => '此社群尚無錄音';
 
   @override
+  String get chant_book_upload_audio => '上傳音訊';
+
+  @override
+  String chant_book_uploading(int percent) {
+    return '正在上傳… $percent%';
+  }
+
+  @override
+  String get chant_book_upload_failed => '無法上傳 · 點一下重試';
+
+  @override
+  String chant_book_upload_too_large(int max) {
+    return '請選擇小於 $max MB 的檔案';
+  }
+
+  @override
+  String get chant_book_upload_wrong_type => '請選擇 MP3、M4A、WAV、AAC 或 OGG 檔案';
+
+  @override
+  String chant_book_audio_added_to_space(String spaceName) {
+    return '已加入 $spaceName 的音訊';
+  }
+
+  @override
+  String get chant_book_recording_name_hint => '錄音名稱';
+
+  @override
+  String get chant_book_remove_file => '移除檔案';
+
+  @override
   String get chant_book_yours => '你的持誦集';
 
   @override
@@ -5105,6 +5135,36 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get chant_book_no_recordings => '此社群尚无录音';
+
+  @override
+  String get chant_book_upload_audio => '上传音频';
+
+  @override
+  String chant_book_uploading(int percent) {
+    return '正在上传… $percent%';
+  }
+
+  @override
+  String get chant_book_upload_failed => '无法上传 · 点一下重试';
+
+  @override
+  String chant_book_upload_too_large(int max) {
+    return '请选择小于 $max MB 的文件';
+  }
+
+  @override
+  String get chant_book_upload_wrong_type => '请选择 MP3、M4A、WAV、AAC 或 OGG 文件';
+
+  @override
+  String chant_book_audio_added_to_space(String spaceName) {
+    return '已加入 $spaceName 的音频';
+  }
+
+  @override
+  String get chant_book_recording_name_hint => '录音名称';
+
+  @override
+  String get chant_book_remove_file => '移除文件';
 
   @override
   String get chant_book_yours => '你的持诵集';

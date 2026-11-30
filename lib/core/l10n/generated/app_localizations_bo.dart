@@ -578,6 +578,38 @@ class AppLocalizationsBo extends AppLocalizations {
   String get chant_book_no_recordings => 'ཚོགས་པ་འདིར་ད་དུང་སྒྲ་ཟིན་མེད།';
 
   @override
+  String get chant_book_upload_audio => 'སྒྲ་ཡར་འཇུག';
+
+  @override
+  String chant_book_uploading(int percent) {
+    return 'ཡར་འཇུག་བྱེད་བཞིན་པ… $percent%';
+  }
+
+  @override
+  String get chant_book_upload_failed =>
+      'ཡར་འཇུག་མ་ཐུབ། · ཡང་བསྐྱར་ཚོད་ལྟ་བྱེད་པར་མནན།';
+
+  @override
+  String chant_book_upload_too_large(int max) {
+    return 'MB $max ལས་ཆུང་བའི་ཡིག་ཆ་འདེམས།';
+  }
+
+  @override
+  String get chant_book_upload_wrong_type =>
+      'MP3, M4A, WAV, AAC ཡང་ན་ OGG ཡིག་ཆ་འདེམས།';
+
+  @override
+  String chant_book_audio_added_to_space(String spaceName) {
+    return '$spaceName གི་སྒྲ་ནང་བསྣན་ཟིན།';
+  }
+
+  @override
+  String get chant_book_recording_name_hint => 'སྒྲ་ཟིན་གྱི་མིང་།';
+
+  @override
+  String get chant_book_remove_file => 'ཡིག་ཆ་ཕྱིར་འབུད།';
+
+  @override
   String get chant_book_yours => 'ཁྱེད་ཀྱི་ཞལ་འདོན་དེབ།';
 
   @override

@@ -581,6 +581,38 @@ class AppLocalizationsNe extends AppLocalizations {
       'यो स्पेसमा अहिलेसम्म कुनै रेकर्डिङ छैन';
 
   @override
+  String get chant_book_upload_audio => 'अडियो अपलोड गर्नुहोस्';
+
+  @override
+  String chant_book_uploading(int percent) {
+    return 'अपलोड हुँदैछ… $percent%';
+  }
+
+  @override
+  String get chant_book_upload_failed =>
+      'अपलोड गर्न सकिएन · फेरि प्रयास गर्न ट्याप गर्नुहोस्';
+
+  @override
+  String chant_book_upload_too_large(int max) {
+    return '$max MB भन्दा सानो फाइल छान्नुहोस्';
+  }
+
+  @override
+  String get chant_book_upload_wrong_type =>
+      'MP3, M4A, WAV, AAC वा OGG फाइल छान्नुहोस्';
+
+  @override
+  String chant_book_audio_added_to_space(String spaceName) {
+    return '$spaceName को अडियोमा थपियो';
+  }
+
+  @override
+  String get chant_book_recording_name_hint => 'रेकर्डिङको नाम';
+
+  @override
+  String get chant_book_remove_file => 'फाइल हटाउनुहोस्';
+
+  @override
   String get chant_book_yours => 'तपाईंको जप पुस्तक';
 
   @override

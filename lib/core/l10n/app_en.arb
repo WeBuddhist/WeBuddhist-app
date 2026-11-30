@@ -413,6 +413,53 @@
   "@chant_book_no_recordings": {
     "description": "Shown in Audio when the space has no recordings."
   },
+  "chant_book_upload_audio": "Upload audio",
+  "@chant_book_upload_audio": {
+    "description": "Uploads a recording to a space's audio; also the title of that sheet."
+  },
+  "chant_book_uploading": "Uploading… {percent}%",
+  "@chant_book_uploading": {
+    "description": "Status of a recording being uploaded.",
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "chant_book_upload_failed": "Couldn't upload · Tap to try again",
+  "@chant_book_upload_failed": {
+    "description": "Status of a recording that failed to upload; tapping it retries."
+  },
+  "chant_book_upload_too_large": "Choose a file under {max} MB",
+  "@chant_book_upload_too_large": {
+    "description": "Shown when a picked recording is too big to upload.",
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "chant_book_upload_wrong_type": "Choose an MP3, M4A, WAV, AAC or OGG file",
+  "@chant_book_upload_wrong_type": {
+    "description": "Shown when a picked file is not a supported audio type."
+  },
+  "chant_book_audio_added_to_space": "Added to {spaceName}'s audio",
+  "@chant_book_audio_added_to_space": {
+    "description": "Toast after a recording is uploaded to a space from Chants.",
+    "placeholders": {
+      "spaceName": {
+        "type": "String"
+      }
+    }
+  },
+  "chant_book_recording_name_hint": "Recording name",
+  "@chant_book_recording_name_hint": {
+    "description": "Placeholder of a recording's name field."
+  },
+  "chant_book_remove_file": "Remove file",
+  "@chant_book_remove_file": {
+    "description": "Drops the picked recording before it is uploaded."
+  },
   "chant_book_yours": "Your chant book",
   "@chant_book_yours": {
     "description": "Follows the chant count on the user's own chant book page, e.g. 1 chant · Your chant book."

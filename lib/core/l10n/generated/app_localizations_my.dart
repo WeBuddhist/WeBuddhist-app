@@ -580,6 +580,37 @@ class AppLocalizationsMy extends AppLocalizations {
   String get chant_book_no_recordings => 'ဤအဖွဲ့တွင် အသံသွင်းချက် မရှိသေးပါ';
 
   @override
+  String get chant_book_upload_audio => 'အသံ တင်ရန်';
+
+  @override
+  String chant_book_uploading(int percent) {
+    return 'တင်နေသည်… $percent%';
+  }
+
+  @override
+  String get chant_book_upload_failed => 'တင်၍ မရပါ · ထပ်စမ်းရန် နှိပ်ပါ';
+
+  @override
+  String chant_book_upload_too_large(int max) {
+    return '$max MB အောက် ဖိုင်ကို ရွေးပါ';
+  }
+
+  @override
+  String get chant_book_upload_wrong_type =>
+      'MP3, M4A, WAV, AAC သို့မဟုတ် OGG ဖိုင်ကို ရွေးပါ';
+
+  @override
+  String chant_book_audio_added_to_space(String spaceName) {
+    return '$spaceName ၏ အသံတွင် ထည့်ပြီး';
+  }
+
+  @override
+  String get chant_book_recording_name_hint => 'အသံသွင်းချက် အမည်';
+
+  @override
+  String get chant_book_remove_file => 'ဖိုင် ဖယ်ရှားရန်';
+
+  @override
   String get chant_book_yours => 'သင့်စုစည်းမှု';
 
   @override

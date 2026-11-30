@@ -571,6 +571,38 @@ class AppLocalizationsTh extends AppLocalizations {
   String get chant_book_no_recordings => 'กลุ่มนี้ยังไม่มีบันทึกเสียง';
 
   @override
+  String get chant_book_upload_audio => 'อัปโหลดเสียง';
+
+  @override
+  String chant_book_uploading(int percent) {
+    return 'กำลังอัปโหลด… $percent%';
+  }
+
+  @override
+  String get chant_book_upload_failed =>
+      'อัปโหลดไม่สำเร็จ · แตะเพื่อลองอีกครั้ง';
+
+  @override
+  String chant_book_upload_too_large(int max) {
+    return 'เลือกไฟล์ที่เล็กกว่า $max MB';
+  }
+
+  @override
+  String get chant_book_upload_wrong_type =>
+      'เลือกไฟล์ MP3, M4A, WAV, AAC หรือ OGG';
+
+  @override
+  String chant_book_audio_added_to_space(String spaceName) {
+    return 'เพิ่มในเสียงของ $spaceName แล้ว';
+  }
+
+  @override
+  String get chant_book_recording_name_hint => 'ชื่อบันทึกเสียง';
+
+  @override
+  String get chant_book_remove_file => 'นำไฟล์ออก';
+
+  @override
   String get chant_book_yours => 'ชุดบทสวดของคุณ';
 
   @override

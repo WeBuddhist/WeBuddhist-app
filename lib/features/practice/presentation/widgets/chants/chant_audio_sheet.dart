@@ -12,6 +12,7 @@ import 'package:flutter_pecha/features/practice/data/models/space_chant_book_adm
 import 'package:flutter_pecha/features/practice/presentation/providers/space_chant_book_admin_providers.dart';
 import 'package:flutter_pecha/features/practice/presentation/widgets/chants/chant_book_colors.dart';
 import 'package:flutter_pecha/features/practice/presentation/widgets/chants/chant_text.dart';
+import 'package:flutter_pecha/features/practice/presentation/widgets/chants/upload_recording_sheet.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:just_audio/just_audio.dart';
 
@@ -79,14 +80,15 @@ class _ChantAudioSheetState extends ConsumerState<ChantAudioSheet> {
   /// The offered recordings' ids, default first.
   late List<String> _offered = [for (final a in widget.offered) a.id];
 
-  /// Titles of offered recordings, kept for those the library lacks.
+  /// Titles of offered recordings, kept for those the library lacks (or
+  /// doesn't list yet).
   late final Map<String, String> _offeredTitles = {
     for (final a in widget.offered) a.id: (a.reciterName ?? a.title).trim(),
   };
 
   bool _saving = false;
   bool _choosingDefault = false;
-  final _preview = _PreviewPlayer();
+  final _preview = RecordingPreviewPlayer();
   final _messengerKey = GlobalKey<ScaffoldMessengerState>();
 
   @override
@@ -173,6 +175,30 @@ class _ChantAudioSheetState extends ConsumerState<ChantAudioSheet> {
       return;
     }
     await _apply([..._offered, asset.id]);
+  }
+
+  /// Upload audio: a recording added to the space, then offered here.
+  Future<void> _uploadAndOffer() async {
+    if (_saving) return;
+    await _preview.stop();
+    if (!mounted) return;
+    final uploaded = await pickAndUploadRecording(
+      context,
+      destinations: [
+        RecordingDestination(
+          spaceId: widget.spaceId,
+          name: widget.spaceName ?? '',
+        ),
+      ],
+      messenger: _messengerKey.currentState,
+    );
+    if (uploaded == null || !mounted) return;
+    _offeredTitles[uploaded.asset.id] = uploaded.asset.title;
+    if (_offered.length >= ChantAudioSheet.maxOffered) {
+      _toast(context.l10n.chant_book_audio_limit(ChantAudioSheet.maxOffered));
+      return;
+    }
+    await _apply([..._offered, uploaded.asset.id]);
   }
 
   Future<void> _makeDefault(String id) async {
@@ -282,6 +308,11 @@ class _ChantAudioSheetState extends ConsumerState<ChantAudioSheet> {
                         ),
                         isDark: isDark,
                       ),
+                    _UploadRow(
+                      label: l10n.chant_book_upload_audio,
+                      isDark: isDark,
+                      onTap: _saving ? null : _uploadAndOffer,
+                    ),
                   ],
                 ),
             loading:
@@ -347,15 +378,16 @@ class _ChantAudioSheetState extends ConsumerState<ChantAudioSheet> {
   }
 }
 
-/// Plays one recording at a time, from the start, and says which.
-class _PreviewPlayer extends ChangeNotifier {
+/// Plays one recording at a time, from the start, and says which: a
+/// remote one by its URL, or a picked file by its path ([isFile]).
+class RecordingPreviewPlayer extends ChangeNotifier {
   static final _logger = AppLogger('ChantAudioPreview');
 
   AudioPlayer? _player;
   StreamSubscription<PlayerState>? _state;
   String? playingId;
 
-  Future<void> toggle(String id, String url) async {
+  Future<void> toggle(String id, String source, {bool isFile = false}) async {
     if (playingId == id) return stop();
     await stop();
     final player = AudioPlayer();
@@ -366,7 +398,11 @@ class _PreviewPlayer extends ChangeNotifier {
       if (state.processingState == ProcessingState.completed) stop();
     });
     try {
-      await player.setUrl(url);
+      if (isFile) {
+        await player.setFilePath(source);
+      } else {
+        await player.setUrl(source);
+      }
       if (_player != player) return;
       unawaited(
         player.play().catchError((Object e) {
@@ -671,6 +707,50 @@ class _TickMark extends StatelessWidget {
                       color: ChantBookColors.secondaryText(isDark),
                     ),
           ),
+        ),
+      ),
+    );
+  }
+}
+
+/// "Upload audio", under the space's recordings.
+class _UploadRow extends StatelessWidget {
+  const _UploadRow({required this.label, required this.isDark, this.onTap});
+
+  final String label;
+  final bool isDark;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final titleColor =
+        isDark ? AppColors.textPrimaryDark : AppColors.textPrimary;
+    return InkWell(
+      onTap: onTap,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 10),
+        child: Row(
+          children: [
+            Container(
+              width: 44,
+              height: 44,
+              decoration: BoxDecoration(
+                color: ChantBookColors.tint(isDark),
+                borderRadius: BorderRadius.circular(10),
+              ),
+              alignment: Alignment.center,
+              child: Icon(AppAssets.plus, size: 20, color: titleColor),
+            ),
+            const SizedBox(width: 12),
+            Text(
+              label,
+              style: TextStyle(
+                fontSize: 15,
+                fontWeight: FontWeight.w500,
+                color: titleColor,
+              ),
+            ),
+          ],
         ),
       ),
     );

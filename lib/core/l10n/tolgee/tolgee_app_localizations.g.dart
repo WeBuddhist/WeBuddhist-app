@@ -1081,6 +1081,66 @@ class TolgeeAppLocalizations extends AppLocalizations {
   );
 
   @override
+  String get chant_book_upload_audio => TolgeeBridge.get(
+    localeName,
+    'chant_book_upload_audio',
+    () => _fallback.chant_book_upload_audio,
+  );
+
+  @override
+  String chant_book_uploading(int percent) => TolgeeBridge.format(
+    localeName,
+    'chant_book_uploading',
+    <String, Object>{'percent': percent},
+    () => _fallback.chant_book_uploading(percent),
+  );
+
+  @override
+  String get chant_book_upload_failed => TolgeeBridge.get(
+    localeName,
+    'chant_book_upload_failed',
+    () => _fallback.chant_book_upload_failed,
+  );
+
+  @override
+  String chant_book_upload_too_large(int max) => TolgeeBridge.format(
+    localeName,
+    'chant_book_upload_too_large',
+    <String, Object>{'max': max},
+    () => _fallback.chant_book_upload_too_large(max),
+  );
+
+  @override
+  String get chant_book_upload_wrong_type => TolgeeBridge.get(
+    localeName,
+    'chant_book_upload_wrong_type',
+    () => _fallback.chant_book_upload_wrong_type,
+  );
+
+  @override
+  String chant_book_audio_added_to_space(String spaceName) =>
+      TolgeeBridge.format(
+        localeName,
+        'chant_book_audio_added_to_space',
+        <String, Object>{'spaceName': spaceName},
+        () => _fallback.chant_book_audio_added_to_space(spaceName),
+      );
+
+  @override
+  String get chant_book_recording_name_hint => TolgeeBridge.get(
+    localeName,
+    'chant_book_recording_name_hint',
+    () => _fallback.chant_book_recording_name_hint,
+  );
+
+  @override
+  String get chant_book_remove_file => TolgeeBridge.get(
+    localeName,
+    'chant_book_remove_file',
+    () => _fallback.chant_book_remove_file,
+  );
+
+  @override
   String get chant_book_yours => TolgeeBridge.get(
     localeName,
     'chant_book_yours',

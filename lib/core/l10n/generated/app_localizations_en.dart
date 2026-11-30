@@ -577,6 +577,37 @@ class AppLocalizationsEn extends AppLocalizations {
   String get chant_book_no_recordings => 'No recordings in this space yet';
 
   @override
+  String get chant_book_upload_audio => 'Upload audio';
+
+  @override
+  String chant_book_uploading(int percent) {
+    return 'Uploading… $percent%';
+  }
+
+  @override
+  String get chant_book_upload_failed => 'Couldn\'t upload · Tap to try again';
+
+  @override
+  String chant_book_upload_too_large(int max) {
+    return 'Choose a file under $max MB';
+  }
+
+  @override
+  String get chant_book_upload_wrong_type =>
+      'Choose an MP3, M4A, WAV, AAC or OGG file';
+
+  @override
+  String chant_book_audio_added_to_space(String spaceName) {
+    return 'Added to $spaceName\'s audio';
+  }
+
+  @override
+  String get chant_book_recording_name_hint => 'Recording name';
+
+  @override
+  String get chant_book_remove_file => 'Remove file';
+
+  @override
   String get chant_book_yours => 'Your chant book';
 
   @override

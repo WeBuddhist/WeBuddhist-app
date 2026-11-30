@@ -577,6 +577,37 @@ class AppLocalizationsVi extends AppLocalizations {
   String get chant_book_no_recordings => 'Nhóm này chưa có bản ghi âm';
 
   @override
+  String get chant_book_upload_audio => 'Tải âm thanh lên';
+
+  @override
+  String chant_book_uploading(int percent) {
+    return 'Đang tải lên… $percent%';
+  }
+
+  @override
+  String get chant_book_upload_failed => 'Không tải lên được · Chạm để thử lại';
+
+  @override
+  String chant_book_upload_too_large(int max) {
+    return 'Chọn tệp nhỏ hơn $max MB';
+  }
+
+  @override
+  String get chant_book_upload_wrong_type =>
+      'Chọn tệp MP3, M4A, WAV, AAC hoặc OGG';
+
+  @override
+  String chant_book_audio_added_to_space(String spaceName) {
+    return 'Đã thêm vào âm thanh của $spaceName';
+  }
+
+  @override
+  String get chant_book_recording_name_hint => 'Tên bản ghi âm';
+
+  @override
+  String get chant_book_remove_file => 'Xóa tệp';
+
+  @override
   String get chant_book_yours => 'Tuyển tập của bạn';
 
   @override

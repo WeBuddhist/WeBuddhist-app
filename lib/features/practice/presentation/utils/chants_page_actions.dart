@@ -16,6 +16,8 @@ import 'package:flutter_pecha/features/practice/presentation/providers/my_recita
 import 'package:flutter_pecha/features/practice/presentation/providers/space_chant_book_admin_providers.dart';
 import 'package:flutter_pecha/features/practice/presentation/utils/practice_analytics.dart';
 import 'package:flutter_pecha/features/practice/presentation/widgets/chants/add_to_chant_book_sheet.dart';
+import 'package:flutter_pecha/features/practice/presentation/widgets/chants/chant_options_sheet.dart';
+import 'package:flutter_pecha/features/practice/presentation/widgets/chants/upload_recording_sheet.dart';
 import 'package:flutter_pecha/features/practice/presentation/widgets/collection_name_dialog.dart';
 import 'package:flutter_pecha/features/practice/presentation/widgets/new_collection_dialog.dart';
 import 'package:flutter_pecha/features/recitation/data/models/recitation_model.dart';
@@ -101,8 +103,10 @@ Future<void> createChantBook(BuildContext context, WidgetRef ref) async {
 
 /// A chant row's ⋮ or long-press: the Add to chant book sheet, then either
 /// a new chant book holding [chant] (named after it, renamable first) or
-/// [chant] added to one of the user's books. Does nothing for a chant
-/// without a text id; guests get the login drawer.
+/// [chant] added to one of the user's books. Someone who edits spaces
+/// first chooses between that and Add audio, which uploads a recording to
+/// one of their spaces. Does nothing for a chant without a text id; guests
+/// get the login drawer.
 Future<void> addChantToChantBook(
   BuildContext context,
   WidgetRef ref,
@@ -116,6 +120,53 @@ Future<void> addChantToChantBook(
   final container = ProviderScope.containerOf(context, listen: false);
   final messenger = ScaffoldMessenger.of(context);
 
+  // Someone who edits spaces first picks between the chant book and a
+  // recording of the chant for a space.
+  final spaces =
+      container
+          .read(editableSpacesProvider)
+          .valueOrNull
+          ?.getOrElse((_) => const <ManagedSpaceModel>[]) ??
+      const <ManagedSpaceModel>[];
+  if (spaces.isNotEmpty) {
+    final l10n = context.l10n;
+    final action = await showChantOptionsSheet<_ChantAction>(
+      context,
+      title: chant.title,
+      options:
+          (sheetContext) => [
+            ChantSheetOption(
+              label: l10n.chant_book_add_to,
+              onTap: () => Navigator.of(sheetContext).pop(_ChantAction.book),
+            ),
+            ChantSheetOption(
+              label: l10n.chant_book_add_audio,
+              onTap: () => Navigator.of(sheetContext).pop(_ChantAction.audio),
+            ),
+          ],
+    );
+    if (action == null || !context.mounted) return;
+    if (action == _ChantAction.audio) {
+      final uploaded = await pickAndUploadRecording(
+        context,
+        chantTitle: chant.title,
+        destinations: [
+          for (final space in spaces)
+            RecordingDestination(spaceId: space.id, name: space.name),
+        ],
+      );
+      if (uploaded == null) return;
+      messenger.showSnackBar(
+        SnackBar(
+          content: Text(
+            l10n.chant_book_audio_added_to_space(uploaded.destination.name),
+          ),
+        ),
+      );
+      return;
+    }
+  }
+
   final choice = await showAddToChantBookSheet(context, chant: chant);
   if (choice == null || !context.mounted) return;
   switch (choice) {
@@ -125,6 +176,8 @@ Future<void> addChantToChantBook(
       await _addToChantBook(context, container, messenger, chant, book);
   }
 }
+
+enum _ChantAction { book, audio }
 
 /// The New chant book sheet, then the book with [chant] in it. Someone who
 /// edits spaces picks where it goes, a space first (it starts as a draft

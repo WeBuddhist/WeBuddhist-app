@@ -1091,6 +1091,54 @@ abstract class AppLocalizations {
   /// **'No recordings in this space yet'**
   String get chant_book_no_recordings;
 
+  /// Uploads a recording to a space's audio; also the title of that sheet.
+  ///
+  /// In en, this message translates to:
+  /// **'Upload audio'**
+  String get chant_book_upload_audio;
+
+  /// Status of a recording being uploaded.
+  ///
+  /// In en, this message translates to:
+  /// **'Uploading… {percent}%'**
+  String chant_book_uploading(int percent);
+
+  /// Status of a recording that failed to upload; tapping it retries.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t upload · Tap to try again'**
+  String get chant_book_upload_failed;
+
+  /// Shown when a picked recording is too big to upload.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a file under {max} MB'**
+  String chant_book_upload_too_large(int max);
+
+  /// Shown when a picked file is not a supported audio type.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose an MP3, M4A, WAV, AAC or OGG file'**
+  String get chant_book_upload_wrong_type;
+
+  /// Toast after a recording is uploaded to a space from Chants.
+  ///
+  /// In en, this message translates to:
+  /// **'Added to {spaceName}\'s audio'**
+  String chant_book_audio_added_to_space(String spaceName);
+
+  /// Placeholder of a recording's name field.
+  ///
+  /// In en, this message translates to:
+  /// **'Recording name'**
+  String get chant_book_recording_name_hint;
+
+  /// Drops the picked recording before it is uploaded.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove file'**
+  String get chant_book_remove_file;
+
   /// Follows the chant count on the user's own chant book page, e.g. 1 chant · Your chant book.
   ///
   /// In en, this message translates to:

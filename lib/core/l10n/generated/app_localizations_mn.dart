@@ -580,6 +580,38 @@ class AppLocalizationsMn extends AppLocalizations {
   String get chant_book_no_recordings => 'Энэ орон зайд одоогоор бичлэг алга';
 
   @override
+  String get chant_book_upload_audio => 'Аудио байршуулах';
+
+  @override
+  String chant_book_uploading(int percent) {
+    return 'Байршуулж байна… $percent%';
+  }
+
+  @override
+  String get chant_book_upload_failed =>
+      'Байршуулж чадсангүй · Дахин оролдохын тулд дарна уу';
+
+  @override
+  String chant_book_upload_too_large(int max) {
+    return '$max MB-аас бага файл сонгоно уу';
+  }
+
+  @override
+  String get chant_book_upload_wrong_type =>
+      'MP3, M4A, WAV, AAC эсвэл OGG файл сонгоно уу';
+
+  @override
+  String chant_book_audio_added_to_space(String spaceName) {
+    return '$spaceName-ийн аудиод нэмлээ';
+  }
+
+  @override
+  String get chant_book_recording_name_hint => 'Бичлэгийн нэр';
+
+  @override
+  String get chant_book_remove_file => 'Файлыг хасах';
+
+  @override
   String get chant_book_yours => 'Таны магтаалын ном';
 
   @override
