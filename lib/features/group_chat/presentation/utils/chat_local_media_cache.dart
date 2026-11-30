@@ -110,8 +110,11 @@ class ChatLocalMediaCache {
       final imageBytes = await local.image.readAsBytes();
       final isVideo = item.mediaType.toUpperCase() == 'VIDEO';
       final imageUrls = <String?>[item.thumbnailUrl, if (!isVideo) item.url];
+      // Every URL is seeded, so the viewer's full image is cached as well as
+      // the bubble's thumbnail; the first one cached is the file kept.
       for (final url in imageUrls) {
-        cachedImage ??= await _put(appImageCacheManager, url, imageBytes, 'jpg');
+        final cached = await _put(appImageCacheManager, url, imageBytes, 'jpg');
+        cachedImage ??= cached;
       }
       final video = local.video;
       if (isVideo && video != null) {

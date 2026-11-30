@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:clarity_flutter/clarity_flutter.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_pecha/core/constants/app_assets.dart';
@@ -72,7 +73,12 @@ class ChatMediaPickerSheet extends StatelessWidget {
       useRootNavigator: true,
       barrierColor: chatSheetBarrier,
       backgroundColor: Colors.transparent,
-      builder: (_) => GroupChatGalleryPicker(onMediaSelected: onMediaSelected),
+      // On the root navigator, above the chat route's mask: the member's
+      // library and caption stay out of session recordings.
+      builder:
+          (_) => ClarityMask(
+            child: GroupChatGalleryPicker(onMediaSelected: onMediaSelected),
+          ),
     );
   }
 
@@ -297,6 +303,11 @@ class _GroupChatGalleryPickerState extends State<GroupChatGalleryPicker>
   ChatVideoProblem? _shownProblem;
   bool _photoLimitHit = false;
 
+  /// Set when Send found selected items it could not read (removed from
+  /// the library, or a cloud copy that failed to download). They are
+  /// deselected and the sheet stays open, so nothing is dropped silently.
+  bool _unreadableHit = false;
+
   final _captionController = TextEditingController();
 
   @override
@@ -497,6 +508,7 @@ class _GroupChatGalleryPickerState extends State<GroupChatGalleryPicker>
     setState(() {
       _shownProblem = null;
       _photoLimitHit = false;
+      _unreadableHit = false;
     });
 
     if (entity.type == AssetType.video) {
@@ -553,21 +565,32 @@ class _GroupChatGalleryPickerState extends State<GroupChatGalleryPicker>
     // change the list under the loop.
     final selected = List<AssetEntity>.of(_selectedAssets);
     final files = <File>[];
+    final unreadable = <AssetEntity>[];
     var mediaType = 'IMAGE';
-    try {
-      for (final asset in selected) {
-        final file = await asset.file;
-        if (file != null) files.add(file);
-        if (asset.type == AssetType.video) mediaType = 'VIDEO';
+    for (final asset in selected) {
+      File? file;
+      try {
+        file = await asset.file;
+      } catch (_) {}
+      if (file == null) {
+        unreadable.add(asset);
+      } else {
+        files.add(file);
       }
-    } catch (_) {
-      files.clear();
+      if (asset.type == AssetType.video) mediaType = 'VIDEO';
     }
 
     if (!mounted) return;
-    if (files.isEmpty) {
-      // Nothing could be read: Send works again rather than staying stuck.
-      setState(() => _sending = false);
+    if (unreadable.isNotEmpty) {
+      // Every selected item must load: the unreadable ones are deselected
+      // and the member told, so they can retry them or send the rest.
+      setState(() {
+        _sending = false;
+        _shownProblem = null;
+        _photoLimitHit = false;
+        _unreadableHit = true;
+        _selectedAssets.removeWhere(unreadable.contains);
+      });
       return;
     }
     final caption = _captionController.text.trim();
@@ -639,6 +662,7 @@ class _GroupChatGalleryPickerState extends State<GroupChatGalleryPicker>
     if (_photoLimitHit) {
       return context.l10n.group_chat_media_photo_limit(kChatMaxPhotos);
     }
+    if (_unreadableHit) return context.l10n.group_chat_media_unreadable;
     return null;
   }
 

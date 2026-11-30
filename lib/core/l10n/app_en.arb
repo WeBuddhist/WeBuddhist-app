@@ -1505,6 +1505,7 @@
   "group_chat_media_open_settings": "Open Settings",
   "group_chat_media_empty": "No photos or videos found on this device.",
   "group_chat_media_empty_limited": "None of the photos you allowed are here yet.",
+  "group_chat_media_unreadable": "Some items couldn’t be loaded and were deselected. Select them again or send the rest.",
   "group_chat_media_photo_limit": "You can select up to {count} photos.",
   "@group_chat_media_photo_limit": {
     "placeholders": {

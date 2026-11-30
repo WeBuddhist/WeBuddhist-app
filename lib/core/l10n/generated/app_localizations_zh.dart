@@ -2747,6 +2747,10 @@ class AppLocalizationsZh extends AppLocalizations {
       'None of the photos you allowed are here yet.';
 
   @override
+  String get group_chat_media_unreadable =>
+      'Some items couldn’t be loaded and were deselected. Select them again or send the rest.';
+
+  @override
   String group_chat_media_photo_limit(int count) {
     return 'You can select up to $count photos.';
   }

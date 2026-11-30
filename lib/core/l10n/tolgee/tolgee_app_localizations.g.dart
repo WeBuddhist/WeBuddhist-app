@@ -5586,6 +5586,13 @@ class TolgeeAppLocalizations extends AppLocalizations {
   );
 
   @override
+  String get group_chat_media_unreadable => TolgeeBridge.get(
+    localeName,
+    'group_chat_media_unreadable',
+    () => _fallback.group_chat_media_unreadable,
+  );
+
+  @override
   String group_chat_media_photo_limit(int count) => TolgeeBridge.format(
     localeName,
     'group_chat_media_photo_limit',

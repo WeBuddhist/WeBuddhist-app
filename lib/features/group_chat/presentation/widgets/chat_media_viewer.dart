@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:clarity_flutter/clarity_flutter.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_pecha/core/cache/app_image_cache_manager.dart';
 import 'package:flutter_pecha/core/cache/chat_video_cache_manager.dart';
@@ -74,14 +75,18 @@ class ChatMediaViewer extends StatefulWidget {
         opaque: false,
         transitionDuration: const Duration(milliseconds: 260),
         reverseTransitionDuration: const Duration(milliseconds: 220),
+        // Pushed above the chat route's mask, so it masks itself: the photos
+        // and caption stay out of session recordings.
         pageBuilder:
-            (_, _, _) => ChatMediaViewer(
-              media: media,
-              senderName: senderName,
-              sentAt: sentAt,
-              caption: caption,
-              initialIndex: initialIndex,
-              messageId: messageId,
+            (_, _, _) => ClarityMask(
+              child: ChatMediaViewer(
+                media: media,
+                senderName: senderName,
+                sentAt: sentAt,
+                caption: caption,
+                initialIndex: initialIndex,
+                messageId: messageId,
+              ),
             ),
         transitionsBuilder:
             (_, animation, _, child) =>

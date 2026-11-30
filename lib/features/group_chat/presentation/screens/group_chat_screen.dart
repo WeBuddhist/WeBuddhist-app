@@ -442,6 +442,9 @@ class _GroupChatScreenState extends ConsumerState<GroupChatScreen>
     bool isRetry = false,
   }) async {
     if (_sendingMedia || files.isEmpty) return;
+    // A failed message keeps its files, caption and Retry until the member
+    // retries or discards it; a new attachment never replaces it.
+    if (!isRetry && (_pendingMedia?.failed ?? false)) return;
     parent = isRetry ? parent : _replyingTo;
     // Held while the photo's shape is read, so a double tap can't send twice.
     _sendingMedia = true;
@@ -849,7 +852,8 @@ class _GroupChatScreenState extends ConsumerState<GroupChatScreen>
                     isSending: _sending,
                     onSubmit: _send,
                     onAddMediaPressed: _openMediaPicker,
-                    addMediaEnabled: !_sendingMedia,
+                    addMediaEnabled:
+                        !_sendingMedia && !(_pendingMedia?.failed ?? false),
                   ),
                 ],
               )

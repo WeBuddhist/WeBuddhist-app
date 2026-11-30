@@ -4997,6 +4997,12 @@ abstract class AppLocalizations {
   /// **'None of the photos you allowed are here yet.'**
   String get group_chat_media_empty_limited;
 
+  /// No description provided for @group_chat_media_unreadable.
+  ///
+  /// In en, this message translates to:
+  /// **'Some items couldn’t be loaded and were deselected. Select them again or send the rest.'**
+  String get group_chat_media_unreadable;
+
   /// No description provided for @group_chat_media_photo_limit.
   ///
   /// In en, this message translates to:
