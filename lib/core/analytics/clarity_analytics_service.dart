@@ -93,6 +93,8 @@ class ClarityAnalyticsService implements AnalyticsService {
   /// event carries the non-sensitive properties into the recording timeline.
   @override
   Future<void> track(String event, {Map<String, Object?>? properties}) async {
+    // PostHog's own events (`$set`) only carry person properties.
+    if (event.startsWith(r'$')) return;
     Clarity.sendCustomEvent(event);
     final String? details = formatEventDetails(event, properties);
     if (details != null) Clarity.sendCustomEvent(details);
