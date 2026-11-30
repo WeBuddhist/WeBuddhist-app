@@ -130,6 +130,7 @@ void main() {
           secondary: secondary,
         ),
         loadedTextId: 'bo-ed',
+        translationLineShown: true,
       );
 
       expect(ids, {'en-ed'});
@@ -143,6 +144,7 @@ void main() {
           secondary: secondary,
         ),
         loadedTextId: 'bo-ed',
+        translationLineShown: true,
       );
 
       expect(ids, {'bo-ed', 'en-ed'});
@@ -159,9 +161,26 @@ void main() {
           secondary: secondary,
         ),
         loadedTextId: 'loaded-ed',
+        translationLineShown: false,
       );
 
       expect(ids, {'loaded-ed'});
+    });
+    test('a translation whose line is not on screen stays listed', () {
+      // The layer failed or has no line for the verse: the original is
+      // drawn in its place, even with "translation only" on.
+      final ids = readerShownEditionIds(
+        const ReaderDualLayoutSettings(
+          secondaryEnabled: true,
+          originalVisible: false,
+          primary: primary,
+          secondary: secondary,
+        ),
+        loadedTextId: 'bo-ed',
+        translationLineShown: false,
+      );
+
+      expect(ids, {'bo-ed'});
     });
   });
 }
