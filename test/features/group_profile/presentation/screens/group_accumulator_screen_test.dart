@@ -90,6 +90,7 @@ Future<void> _pump(
   WidgetTester tester,
   RecordingAnalyticsService service, {
   bool loading = false,
+  GroupAccumulatorDetail detail = _detail,
 }) async {
   await tester.pumpWidget(
     ProviderScope(
@@ -97,10 +98,9 @@ Future<void> _pump(
         analyticsServiceProvider.overrideWithValue(service),
         authProvider.overrideWith((ref) => _GuestAuth()),
         groupAccumulatorDetailProvider.overrideWith(
-          () =>
-              loading
-                  ? GroupAccumulatorDetailNotifier.pending()
-                  : GroupAccumulatorDetailNotifier.fixed(const Right(_detail)),
+          () => loading
+              ? GroupAccumulatorDetailNotifier.pending()
+              : GroupAccumulatorDetailNotifier.fixed(Right(detail)),
         ),
         groupProfileProvider.overrideWith(
           () => GroupProfileNotifier.fixed(const Left(NetworkFailure('test'))),
@@ -157,5 +157,50 @@ void main() {
 
     expect(find.text('Green Tara'), findsNothing);
     expect(service.events, isEmpty);
+  });
+
+  group('ended card', () {
+    GroupAccumulatorDetail detail({String? textId, DateTime? endDate}) =>
+        GroupAccumulatorDetail(
+          id: 'acc-1',
+          presetAccumulatorId: 'preset-1',
+          groupId: 'group-1',
+          title: 'Green Tara',
+          isJoined: false,
+          textId: textId,
+          endDate: endDate,
+        );
+    final past = DateTime(2026, 10, 15, 12);
+
+    for (final (kind, textId) in [('mala', null), ('recitation', 'text-1')]) {
+      testWidgets('a $kind accumulation past its end date shows it', (
+        tester,
+      ) async {
+        await _pump(
+          tester,
+          RecordingAnalyticsService(),
+          detail: detail(textId: textId, endDate: past),
+        );
+        await tester.pump();
+
+        expect(find.text('This event has ended'), findsOneWidget);
+        expect(find.text('15 Oct 2026'), findsOneWidget);
+        expect(find.text('Join to contribute'), findsNothing);
+      });
+    }
+
+    testWidgets('an accumulation still running does not show it', (
+      tester,
+    ) async {
+      await _pump(
+        tester,
+        RecordingAnalyticsService(),
+        detail: detail(endDate: DateTime.now().add(const Duration(days: 1))),
+      );
+      await tester.pump();
+
+      expect(find.text('This event has ended'), findsNothing);
+      expect(find.text('Join to contribute'), findsOneWidget);
+    });
   });
 }

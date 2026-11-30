@@ -39,6 +39,7 @@ import 'package:flutter_pecha/features/group_profile/presentation/utils/group_ev
 import 'package:flutter_pecha/features/group_profile/presentation/utils/group_event_link_utils.dart';
 import 'package:flutter_pecha/features/group_profile/presentation/utils/group_event_time_format.dart';
 import 'package:flutter_pecha/features/group_profile/presentation/widgets/add_offline_chants_dialog.dart';
+import 'package:flutter_pecha/features/group_profile/presentation/widgets/event_ended_card.dart';
 import 'package:flutter_pecha/features/group_profile/presentation/widgets/group_accumulator_member_lists.dart';
 import 'package:flutter_pecha/features/group_profile/presentation/widgets/group_event_more_sheet.dart';
 import 'package:flutter_pecha/features/group_profile/presentation/widgets/group_event_participants_drawer.dart';
@@ -384,7 +385,12 @@ class _GroupEventDetailScreenState
           ],
           if (isPast) ...[
             const SizedBox(height: 12),
-            _EventEndedBanner(event: event, isDark: isDark),
+            // The prejoin buttons stay, Join does not; the card names the
+            // last day of the when-range.
+            EventEndedCard(
+              endDate: event.endDate ?? event.startDate,
+              isDark: isDark,
+            ),
           ],
           _EventLinksCard(event: event, isDark: isDark),
           const SizedBox(height: 16),
@@ -1077,62 +1083,6 @@ class _GroupEventDetailScreenState
   void _showError(String message) {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(content: Text(message), backgroundColor: Colors.red),
-    );
-  }
-}
-
-/// Shown once the event is over: the prejoin buttons stay, Join does not,
-/// and the last day of the when-range sits on the right. Styled like the
-/// organizer card in [_EventGroupRow].
-class _EventEndedBanner extends StatelessWidget {
-  final GroupEvent event;
-  final bool isDark;
-
-  const _EventEndedBanner({required this.event, required this.isDark});
-
-  @override
-  Widget build(BuildContext context) {
-    final lastDay = (event.endDate ?? event.startDate)?.toLocal();
-    final dateText = lastDay == null
-        ? null
-        : DateFormat('d MMM y', intlFormatLocaleOf(context)).format(lastDay);
-    final cardColor = isDark
-        ? AppColors.cardBackgroundDark
-        : AppColors.surfaceWhite;
-    final dateColor = isDark
-        ? AppColors.textTertiaryDark
-        : AppColors.textSecondary;
-
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
-      decoration: BoxDecoration(
-        color: cardColor,
-        borderRadius: BorderRadius.circular(14),
-      ),
-      child: Row(
-        children: [
-          Expanded(
-            child: Text(
-              context.l10n.connect_event_has_ended,
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-              style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
-            ),
-          ),
-          if (dateText != null) ...[
-            const SizedBox(width: 12),
-            Text(
-              dateText,
-              style: TextStyle(
-                fontSize: 14,
-                fontWeight: FontWeight.w500,
-                color: dateColor,
-              ),
-            ),
-          ],
-        ],
-      ),
     );
   }
 }
