@@ -6,6 +6,9 @@
 # same icon:
 #   assets/launcher/lbdfi/app_icon.png             emblem on white, no alpha
 #   assets/launcher/lbdfi/app_icon_foreground.png  Android adaptive foreground
+#   assets/launcher/lbdfi/splash_logo.png          emblem for the launch screen
+#                                                  (assets/images/webuddhist_logo.png
+#                                                  in the LBDFI app)
 #
 # flutter_launcher_icons cannot add a second icon without overwriting the
 # default one's resources, so this mirrors its output by hand:
@@ -23,6 +26,7 @@ set -euo pipefail
 SRC_DIR="assets/launcher/lbdfi"
 FULL="$SRC_DIR/app_icon.png"
 FOREGROUND="$SRC_DIR/app_icon_foreground.png"
+SPLASH="$SRC_DIR/splash_logo.png"
 
 # iOS: App Store icons must not have an alpha channel.
 IOS_SET="ios/Runner/Assets.xcassets/LBDFIIcon.appiconset"
@@ -40,4 +44,13 @@ for pair in mdpi:48:108 hdpi:72:162 xhdpi:96:216 xxhdpi:144:324 xxxhdpi:192:432;
     "$RES/drawable-$density/ic_launcher_foreground_lbdfi.png"
 done
 
-echo "LBDFI app icon generated."
+# Launch screen emblem: LbdfiSplashScreen draws it at 152, the Android launch
+# background (drawable/launch_background_lbdfi.xml) at its size per density.
+magick "$SPLASH" -resize 480x480 -strip assets/images/lbdfi_logo.png
+for pair in mdpi:152 hdpi:228 xhdpi:304 xxhdpi:456 xxxhdpi:608; do
+  IFS=: read -r density size <<<"$pair"
+  magick "$SPLASH" -resize "${size}x${size}" -strip \
+    "$RES/drawable-$density/lbdfi_splash_logo.png"
+done
+
+echo "LBDFI app icon and launch screen images generated."
