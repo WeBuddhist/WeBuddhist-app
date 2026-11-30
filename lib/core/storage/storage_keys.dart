@@ -167,6 +167,11 @@ class StorageKeys {
   /// successful unregister.
   static const String pushDeviceServerId = 'push_device_server_id';
 
+  /// The backend user id this device last put on the analytics person, so a
+  /// restored session sends it once and not on every start.
+  static const String analyticsBackendUserIdSent =
+      'analytics_backend_user_id_sent';
+
   // ========== FEATURES ==========
   /// Profile data JSON
   static const String profileData = 'profile_data';

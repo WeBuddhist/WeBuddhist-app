@@ -177,6 +177,11 @@ abstract final class AnalyticsEvents {
       'notification_setting_changed';
   static const String traditionsChanged = 'traditions_changed';
 
+  // Person profile
+  /// PostHog's own event for updating person properties without an action
+  /// behind it. Clarity skips it, as it skips every `$` name.
+  static const String personPropertiesSet = r'$set';
+
   // Practice / Routine
   static const String routineSaved = 'routine_saved';
 

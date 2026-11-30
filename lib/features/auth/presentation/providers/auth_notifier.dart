@@ -297,6 +297,9 @@ class AuthNotifier extends StateNotifier<AuthState> {
             epoch: epoch,
           );
           if (!_isAuthEpochCurrent(epoch)) return;
+          unawaited(
+            _sendRestoredBackendUserId(credentials!.accessToken, epoch),
+          );
         }
 
         // Prefetch onboarding status while the token is fresh. Emitting auth
@@ -635,12 +638,14 @@ class AuthNotifier extends StateNotifier<AuthState> {
       // A logout or cancel during the fetch ends this login: send nothing.
       if (!_isAuthEpochCurrent(epoch)) return;
       // After the onboarding check, so it can say whether the account is new.
+      final backendUserId = _extractUserIdFromToken(credentials.accessToken);
       _authAnalytics.loginSucceeded(
         method: connection,
         source: source,
         isNewUser: onboardingStatus == null ? null : !onboardingStatus,
-        backendUserId: _extractUserIdFromToken(credentials.accessToken),
+        backendUserId: backendUserId,
       );
+      unawaited(_noteBackendUserIdSent(backendUserId));
       await ref.read(userProvider.notifier).initializeUser();
     } catch (e, st) {
       _logger.error('Post-login step failed — finishing the sign-in', e, st);
@@ -694,6 +699,42 @@ class AuthNotifier extends StateNotifier<AuthState> {
       _logger.warning('Could not read the earlier local user id: $e');
     }
     return backendUserId;
+  }
+
+  /// Puts the backend user id on the analytics person of a session restored
+  /// at launch, once per account on this device: accounts signed in before
+  /// `backend_user_id` existed get it without signing in again, and later
+  /// launches send nothing. Never throws.
+  Future<void> _sendRestoredBackendUserId(String accessToken, int epoch) async {
+    final backendUserId = _extractUserIdFromToken(accessToken);
+    if (backendUserId == null || backendUserId.isEmpty) return;
+    try {
+      final sent = await ref
+          .read(localStorageServiceProvider)
+          .get<String>(StorageKeys.analyticsBackendUserIdSent);
+      if (sent == backendUserId || !_isAuthEpochCurrent(epoch)) return;
+      // Analytics off or not started: noting it now would mean never sending.
+      if (!_authAnalytics.canStorePersonProperties) return;
+      _authAnalytics.backendUserIdRestored(backendUserId);
+      await _noteBackendUserIdSent(backendUserId);
+    } catch (e) {
+      _logger.warning('Could not send the backend user id to analytics: $e');
+    }
+  }
+
+  /// Notes [backendUserId] as on the analytics person, so a restored session
+  /// does not send it again. Skipped when analytics would have dropped it.
+  /// Never throws.
+  Future<void> _noteBackendUserIdSent(String? backendUserId) async {
+    if (backendUserId == null || backendUserId.isEmpty) return;
+    if (!_authAnalytics.canStorePersonProperties) return;
+    try {
+      await ref
+          .read(localStorageServiceProvider)
+          .set(StorageKeys.analyticsBackendUserIdSent, backendUserId);
+    } catch (e) {
+      _logger.warning('Could not note the backend user id as sent: $e');
+    }
   }
 
   /// Extracts the backend user id (`sub` claim) from the access token without

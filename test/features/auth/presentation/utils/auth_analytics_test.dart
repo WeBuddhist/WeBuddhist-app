@@ -265,6 +265,21 @@ void main() {
     });
   });
 
+  test('a restored session puts the backend user id on the person', () {
+    analytics.backendUserIdRestored('user-42');
+
+    expect(service.eventNames, [r'$set']);
+    expect(service.events.single.properties, {
+      r'$set': {'backend_user_id': 'user-42'},
+    });
+  });
+
+  test('a restored session with no backend user id sends nothing', () {
+    analytics.backendUserIdRestored('');
+
+    expect(service.events, isEmpty);
+  });
+
   test('logout and account deletion have their own events', () {
     analytics.loggedOut();
     analytics.accountDeleted();

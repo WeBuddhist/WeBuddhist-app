@@ -321,22 +321,25 @@ void main() {
       expect(notifier.state.isSigningIn, isFalse);
     });
 
-    test('a guest who cancels is still a guest, with the spinner gone', () async {
-      repository.guest = true;
-      repository.google = const Left(
-        LoginFailure(
-          'Google login failed: AuthException: Login was cancelled by user',
-          LoginFailureReason.cancelled,
-        ),
-      );
-      final notifier = await start();
+    test(
+      'a guest who cancels is still a guest, with the spinner gone',
+      () async {
+        repository.guest = true;
+        repository.google = const Left(
+          LoginFailure(
+            'Google login failed: AuthException: Login was cancelled by user',
+            LoginFailureReason.cancelled,
+          ),
+        );
+        final notifier = await start();
 
-      await notifier.login(connection: 'google');
+        await notifier.login(connection: 'google');
 
-      expect(notifier.state.isGuest, isTrue);
-      expect(notifier.state.isSigningIn, isFalse);
-      expect(notifier.state.isLoading, isFalse);
-    });
+        expect(notifier.state.isGuest, isTrue);
+        expect(notifier.state.isSigningIn, isFalse);
+        expect(notifier.state.isLoading, isFalse);
+      },
+    );
   });
 
   group('phone sign-in', () {
@@ -365,6 +368,12 @@ void main() {
           AnalyticsProperties.backendUserId: 'backend-user-8',
         },
       });
+      // Noted, so the next launch's restored session does not send it again.
+      await pumpEventQueue();
+      expect(
+        storage.values[StorageKeys.analyticsBackendUserIdSent],
+        'backend-user-8',
+      );
     });
 
     test('no SMS read: the code screen just keeps waiting', () async {
@@ -465,8 +474,7 @@ void main() {
       expect(notifier.state.loginError, isNull);
     });
 
-    test('a number Android verified without a code signs in at once',
-        () async {
+    test('a number Android verified without a code signs in at once', () async {
       repository.phoneCode = Right(
         PhoneCodeStart.signedIn(_credentials('backend-user-2')),
       );
@@ -528,47 +536,54 @@ void main() {
     });
   });
 
-  test('the login page is told why a Google login failed, until the next try',
-      () async {
-    repository.google = const Left(
-      LoginFailure('Google login failed: x', LoginFailureReason.network),
-    );
-    final notifier = await start();
+  test(
+    'the login page is told why a Google login failed, until the next try',
+    () async {
+      repository.google = const Left(
+        LoginFailure('Google login failed: x', LoginFailureReason.network),
+      );
+      final notifier = await start();
 
-    await notifier.login(connection: 'google');
-    expect(notifier.state.loginError, LoginFailureReason.network);
+      await notifier.login(connection: 'google');
+      expect(notifier.state.loginError, LoginFailureReason.network);
 
-    final states = <LoginFailureReason?>[];
-    final remove = notifier.addListener(
-      (s) => states.add(s.loginError),
-      fireImmediately: false,
-    );
-    addTearDown(remove);
-    await notifier.login(connection: 'google');
+      final states = <LoginFailureReason?>[];
+      final remove = notifier.addListener(
+        (s) => states.add(s.loginError),
+        fireImmediately: false,
+      );
+      addTearDown(remove);
+      await notifier.login(connection: 'google');
 
-    // Cleared while the retry runs, set again when it fails.
-    expect(states, [null, LoginFailureReason.network]);
-  });
+      // Cleared while the retry runs, set again when it fails.
+      expect(states, [null, LoginFailureReason.network]);
+    },
+  );
 
-  test('a failed Google login is reported and leaves the login page up',
-      () async {
-    repository.google = const Left(
-      LoginFailure(
-        'Google login failed: AuthException: Login was cancelled by user',
-        LoginFailureReason.cancelled,
-      ),
-    );
-    final notifier = await start();
+  test(
+    'a failed Google login is reported and leaves the login page up',
+    () async {
+      repository.google = const Left(
+        LoginFailure(
+          'Google login failed: AuthException: Login was cancelled by user',
+          LoginFailureReason.cancelled,
+        ),
+      );
+      final notifier = await start();
 
-    await notifier.login(connection: 'google', source: AuthSource.loginPage);
+      await notifier.login(connection: 'google', source: AuthSource.loginPage);
 
-    expect(notifier.state.isLoading, isFalse);
-    expect(notifier.state.isLoggedIn, isFalse);
-    // For the login page to word; a cancel words to nothing.
-    expect(notifier.state.loginError, LoginFailureReason.cancelled);
-    final failed = analytics.events.singleWhere(
-      (e) => e.name == AnalyticsEvents.authLoginFailed,
-    );
-    expect(failed.properties[AnalyticsProperties.reasonCode], 'user_cancelled');
-  });
+      expect(notifier.state.isLoading, isFalse);
+      expect(notifier.state.isLoggedIn, isFalse);
+      // For the login page to word; a cancel words to nothing.
+      expect(notifier.state.loginError, LoginFailureReason.cancelled);
+      final failed = analytics.events.singleWhere(
+        (e) => e.name == AnalyticsEvents.authLoginFailed,
+      );
+      expect(
+        failed.properties[AnalyticsProperties.reasonCode],
+        'user_cancelled',
+      );
+    },
+  );
 }

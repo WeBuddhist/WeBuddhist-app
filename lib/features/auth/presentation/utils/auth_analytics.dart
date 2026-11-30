@@ -145,6 +145,22 @@ class AuthAnalytics {
     });
   }
 
+  /// False while a person property sent now would be dropped: analytics is
+  /// off in this build or did not start. A caller that notes what it sent
+  /// checks this first, so a dropped value is sent again later.
+  bool get canStorePersonProperties => _analytics.canStorePersonProperties;
+
+  /// Puts [backendUserId] on the person of a session restored at launch,
+  /// which sends no login event. [loginSucceeded] does it for a login.
+  void backendUserIdRestored(String backendUserId) {
+    if (backendUserId.isEmpty) return;
+    _analytics.trackInBackground(AnalyticsEvents.personPropertiesSet, {
+      AnalyticsProperties.personSet: {
+        AnalyticsProperties.backendUserId: backendUserId,
+      },
+    });
+  }
+
   /// The user logged out from the Me page. Sent before the identity reset.
   void loggedOut() {
     _analytics.trackInBackground(AnalyticsEvents.authLogout, const {});
