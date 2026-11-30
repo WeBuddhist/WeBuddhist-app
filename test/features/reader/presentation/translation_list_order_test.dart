@@ -87,6 +87,17 @@ void main() {
       expect(order.isEmpty, isTrue);
     });
 
+    test('a hidden text id hides its card too', () {
+      final other = _card('zh', 'zh', edition: 'zh-ed');
+      final order = orderTranslations(
+        translations: [_card('bo-text', 'bo', edition: 'bo-ed'), other],
+        textLanguage: 'bo',
+        hiddenEditionIds: {'bo-text'},
+      );
+
+      expect(order.groups.single.value.single, same(other));
+    });
+
     test('cards without an edition id are kept', () {
       final order = orderTranslations(
         translations: [_card('en', 'en')],
