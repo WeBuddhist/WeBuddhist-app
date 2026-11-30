@@ -50,7 +50,7 @@ class GroupEventWhenWhereStep extends StatelessWidget {
       time.hour,
       time.minute,
     );
-    return DateFormat.jm(locale).format(value).toLowerCase();
+    return clockTimeFormat(locale).format(value).toLowerCase();
   }
 
   Future<void> _pickDate(BuildContext context, {required bool isEnd}) async {

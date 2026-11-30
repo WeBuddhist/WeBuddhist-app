@@ -8,6 +8,7 @@ class L10n {
     const Locale(AppConfig.chineseLanguageCode),
     const Locale.fromSubtags(languageCode: 'zh', scriptCode: 'Hans'),
     const Locale(AppConfig.hindiLanguageCode),
+    const Locale(AppConfig.marathiLanguageCode),
     const Locale(AppConfig.mongolianLanguageCode),
     const Locale(AppConfig.nepaliLanguageCode),
     const Locale(AppConfig.thaiLanguageCode),

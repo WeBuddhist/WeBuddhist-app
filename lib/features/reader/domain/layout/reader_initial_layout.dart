@@ -53,11 +53,11 @@ const String _cyrillic = 'Cyrillic';
 /// one of [scripts] (the converter's scripts for the text's language), or null
 /// for the text as written.
 ///
-/// Hindi and Nepali read Devanagari, Mongolian reads Cyrillic, and everyone
-/// else gets the Roman row. Tibetan readers see the text as written, and so do
-/// Chinese readers: there is no transliteration into Chinese. A script the
-/// converter does not offer falls back to Roman, and a language with no
-/// converter gets null.
+/// Hindi, Nepali and Marathi read Devanagari, Mongolian reads Cyrillic, and
+/// everyone else gets the Roman row. Tibetan readers see the text as written,
+/// and so do Chinese readers: there is no transliteration into Chinese. A
+/// script the converter does not offer falls back to Roman, and a language
+/// with no converter gets null.
 String? scriptIdForUiLanguage(
   String uiLanguage,
   Iterable<TransliterationScript> scripts,
@@ -65,7 +65,7 @@ String? scriptIdForUiLanguage(
   final ui = normalizeReaderLayoutLanguage(uiLanguage);
   if (ui == 'bo' || ui == 'zh') return null;
   final String? wanted = switch (ui) {
-    'hi' || 'ne' => _devanagari,
+    'hi' || 'ne' || 'mr' => _devanagari,
     'mn' => _cyrillic,
     _ => null,
   };

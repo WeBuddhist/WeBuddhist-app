@@ -327,6 +327,7 @@ void main() {
     expect(splashTaglineLineHeight('th'), 1.7);
     expect(splashTaglineLineHeight('hi'), 1.6);
     expect(splashTaglineLineHeight('ne'), 1.6);
+    expect(splashTaglineLineHeight('mr'), 1.6);
     expect(splashTaglineLineHeight('mn'), 1.4);
     expect(splashTaglineLineHeight('zh'), 1.4);
     expect(splashTaglineLineHeight('en'), 1.4);
