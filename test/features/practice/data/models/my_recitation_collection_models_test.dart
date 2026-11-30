@@ -1,3 +1,4 @@
+import 'package:flutter_pecha/features/practice/data/models/chant_book_owner.dart';
 import 'package:flutter_pecha/features/practice/data/models/my_recitation_collection_models.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -174,6 +175,77 @@ void main() {
       );
 
       expect(request.toJson(), {'display_order': 2.5});
+    });
+  });
+
+  group('space books', () {
+    test('a space detail carries its space, status and owner', () {
+      final detail = MyRecitationCollectionDetailModel.fromJson({
+        'id': 'c1',
+        'group_id': 's1',
+        'name': 'Refuge',
+        'status': 'DRAFT',
+        'items': [],
+      });
+
+      expect(detail.isSpaceBook, isTrue);
+      expect(detail.spaceId, 's1');
+      expect(detail.status, ChantBookStatus.draft);
+      expect(detail.owner, const SpaceChantBookOwner('s1'));
+    });
+
+    test('a personal book has no space and belongs to the user', () {
+      final detail = MyRecitationCollectionDetailModel.fromJson({
+        'id': 'c1',
+        'name': 'Mine',
+        'status': 'PRIVATE',
+      });
+
+      expect(detail.isSpaceBook, isFalse);
+      expect(detail.owner, ChantBookOwner.me);
+      expect(detail.status, ChantBookStatus.private);
+    });
+
+    test('a list row reads group_id and status, unknown status is null', () {
+      final row = MyRecitationCollectionModel.fromJson({
+        'id': 'c1',
+        'name': 'Refuge',
+        'group_id': 's1',
+        'status': 'ARCHIVED',
+      });
+
+      expect(row.spaceId, 's1');
+      expect(row.status, isNull);
+    });
+
+    test('space recordings use asset_url and keep the list order', () {
+      final item = MyRecitationCollectionItemModel.fromJson({
+        'id': 'i1',
+        'text_id': 't1',
+        'display_order': 3,
+        'audio': [
+          {'id': 'a2', 'title': 'Lama', 'asset_url': 'https://cdn/2.mp3'},
+          {'id': 'a1', 'title': 'Nuns', 'asset_url': 'https://cdn/1.mp3'},
+        ],
+      });
+
+      expect(item.displayOrder, 3);
+      expect(item.audio.map((a) => a.id), ['a2', 'a1']);
+      expect(item.audio.first.url, 'https://cdn/2.mp3');
+    });
+  });
+
+  group('UpdateMyRecitationCollectionRequest', () {
+    test('sends only the fields given', () {
+      expect(const UpdateMyRecitationCollectionRequest(name: 'New').toJson(), {
+        'name': 'New',
+      });
+      expect(
+        const UpdateMyRecitationCollectionRequest(
+          status: ChantBookStatus.public,
+        ).toJson(),
+        {'status': 'PUBLIC'},
+      );
     });
   });
 }

@@ -3,6 +3,7 @@ import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
 import 'package:flutter_pecha/features/practice/data/datasource/my_recitation_collections_remote_datasource.dart';
+import 'package:flutter_pecha/features/practice/data/models/chant_book_owner.dart';
 import 'package:flutter_pecha/features/practice/data/models/my_recitation_collection_models.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -147,6 +148,89 @@ void main() {
       'owner_type': 'user',
       'name': 'Refuge',
       'img_url': '',
+    });
+  });
+
+  test('createCollection sends a space as owner_type space', () async {
+    final options = await capture(
+      (ds) => ds.createCollection(
+        const CreateMyRecitationCollectionRequest(name: 'Refuge', imgUrl: ''),
+        owner: const SpaceChantBookOwner('s1'),
+      ),
+      body: {'id': 'c1', 'name': 'Refuge', 'group_id': 's1', 'status': 'DRAFT'},
+    );
+
+    expect(options.data, {
+      'owner_type': 'space',
+      'owner_id': 's1',
+      'name': 'Refuge',
+      'img_url': '',
+    });
+  });
+
+  test('a space\'s list and detail ask for the admin view', () async {
+    final list = await capture(
+      (ds) => ds.fetchCollections(owner: const SpaceChantBookOwner('s1')),
+      body: emptyPage,
+    );
+    expect(list.uri.queryParameters, {
+      'owner_type': 'space',
+      'owner_id': 's1',
+      'view': 'manage',
+      'skip': '0',
+      'limit': '20',
+    });
+
+    final detail = await capture(
+      (ds) => ds.getCollectionDetailJson('c1', manage: true),
+    );
+    expect(detail.uri.path, '/v2/chant-collections/c1');
+    expect(detail.uri.queryParameters, {'view': 'manage'});
+
+    final personal = await capture((ds) => ds.getCollectionDetailJson('c1'));
+    expect(personal.uri.queryParameters, isEmpty);
+  });
+
+  test('status, reorder and audio send their bodies', () async {
+    final status = await capture(
+      (ds) => ds.updateCollection(
+        collectionId: 'c1',
+        request: const UpdateMyRecitationCollectionRequest(
+          status: ChantBookStatus.private,
+        ),
+      ),
+      body: {'id': 'c1', 'name': 'Refuge'},
+    );
+    expect(status.data, {'status': 'PRIVATE'});
+
+    const detail = {'id': 'c1', 'group_id': 's1', 'name': 'R', 'items': []};
+    final order = await capture(
+      (ds) =>
+          ds.reorderCollectionItems(collectionId: 'c1', itemIds: ['i2', 'i1']),
+      body: detail,
+    );
+    expect(
+      (order.method, order.uri.path),
+      ('PUT', '/v2/chant-collections/c1/items/order'),
+    );
+    expect(order.data, {
+      'item_ids': ['i2', 'i1'],
+    });
+
+    final audio = await capture(
+      (ds) => ds.setCollectionItemAudio(
+        collectionId: 'c1',
+        itemId: 'i1',
+        assetIds: ['a2', 'a1'],
+      ),
+      body: detail,
+    );
+    expect(
+      (audio.method, audio.uri.path),
+      ('PUT', '/v2/chant-collections/c1/items/i1/audio'),
+    );
+    expect(audio.data, {
+      'asset_ids': ['a2', 'a1'],
     });
   });
 

@@ -6,6 +6,7 @@
 abstract final class GroupMemberRole {
   static const String owner = 'OWNER';
   static const String admin = 'ADMIN';
+  static const String author = 'AUTHOR';
 
   /// Upper-cased, trimmed role, or null when missing or blank.
   static String? normalize(String? role) {
@@ -21,5 +22,12 @@ abstract final class GroupMemberRole {
   static bool isAdminTier(String? role) {
     final value = normalize(role);
     return value == owner || value == admin;
+  }
+
+  /// `OWNER`, `ADMIN` and `AUTHOR` may create and edit the space's content,
+  /// such as its chant books (the backend's `require_can_create_content`).
+  /// Changing who can see that content stays with [isAdminTier].
+  static bool canCreateContent(String? role) {
+    return isAdminTier(role) || normalize(role) == author;
   }
 }

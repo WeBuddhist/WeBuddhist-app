@@ -3,13 +3,18 @@ import 'dart:io';
 import 'package:dio/dio.dart';
 import 'package:flutter_pecha/core/config/api_config.dart';
 import 'package:flutter_pecha/core/utils/app_logger.dart';
+import 'package:flutter_pecha/features/practice/data/models/chant_book_owner.dart';
 import 'package:flutter_pecha/features/practice/data/models/my_recitation_collection_models.dart';
 
-/// Remote datasource for the user's own chant books on v2
-/// (`/api/v2/chant-collections`).
+/// Remote datasource for chant books on v2 (`/api/v2/chant-collections`):
+/// the user's own and, for its admins, a space's.
 ///
-/// v2 forwards each call to the v1 `/users/me/recitation-collections`
-/// handler, so bodies, responses and ids are the same as v1's. The bearer
+/// v2 forwards each call to the v1 handler of the book's owner
+/// (`/users/me/recitation-collections` or
+/// `/cms/author/groups/{id}/recitation-collections`), so bodies, responses
+/// and ids are v1's. Only create and list take the owner; every other call
+/// finds it from the book's id. A space book's admin reads pass
+/// `view=manage`, without which drafts are hidden. The bearer
 /// comes from `ProtectedRoutes` and `X-Timezone` (which decides "today" for
 /// completions) from the timezone interceptor.
 ///
@@ -51,15 +56,21 @@ class MyRecitationCollectionsRemoteDatasource {
 
   /// POST /chant-collections
   ///
-  /// Creates a new book owned by the signed-in user. Pass
-  /// [CreateMyRecitationCollectionRequest.imgUrl] from a prior upload `key`,
-  /// or `''` for the default cover.
+  /// Creates a new book for [owner]: the signed-in user by default, or a
+  /// space they may create content in (a space book starts as a DRAFT).
+  /// Pass [CreateMyRecitationCollectionRequest.imgUrl] from a prior upload
+  /// `key`, or `''` for the default cover.
   Future<MyRecitationCollectionModel> createCollection(
-    CreateMyRecitationCollectionRequest request,
-  ) async {
+    CreateMyRecitationCollectionRequest request, {
+    ChantBookOwner owner = ChantBookOwner.me,
+  }) async {
     final response = await dio.post(
       _base,
-      data: {'owner_type': 'user', ...request.toJson()},
+      data: {
+        'owner_type': owner.ownerType,
+        if (owner is SpaceChantBookOwner) 'owner_id': owner.spaceId,
+        ...request.toJson(),
+      },
     );
     final data = response.data;
     if (data is! Map<String, dynamic>) {
@@ -70,22 +81,26 @@ class MyRecitationCollectionsRemoteDatasource {
     return MyRecitationCollectionModel.fromJson(data);
   }
 
-  /// GET /chant-collections?owner_type=user&owner_id=me
+  /// GET /chant-collections?owner_type=..&owner_id=..
   ///
-  /// [scope] defaults to the user's own books; [search] matches the book
-  /// name. [limit] is capped at [maxPageSize], the most the API returns.
+  /// [owner] defaults to the signed-in user. A space's list is its admins'
+  /// (`view=manage`), with drafts, newest first. [scope] defaults to the
+  /// owner's own books; [search] matches the book name. [limit] is capped
+  /// at [maxPageSize], the most the API returns.
   Future<MyRecitationCollectionsPageResponse> fetchCollections({
     int skip = 0,
     int limit = 20,
     RecitationCollectionScope? scope,
     String? search,
+    ChantBookOwner owner = ChantBookOwner.me,
   }) async {
     final query = search?.trim() ?? '';
     final response = await dio.get(
       _base,
       queryParameters: {
-        'owner_type': 'user',
-        'owner_id': 'me',
+        'owner_type': owner.ownerType,
+        'owner_id': owner.ownerId,
+        if (owner is SpaceChantBookOwner) 'view': 'manage',
         'skip': skip,
         'limit': limit.clamp(1, maxPageSize),
         if (scope == RecitationCollectionScope.withImports)
@@ -103,19 +118,28 @@ class MyRecitationCollectionsRemoteDatasource {
   }
 
   /// GET /chant-collections/{collectionId}
+  ///
+  /// [manage] asks for a space admin's view (`view=manage`): drafts and the
+  /// book's status. Without it everyone gets the public view, where a draft
+  /// is a 404. It does not apply to personal books.
   Future<MyRecitationCollectionDetailModel> getCollectionDetail(
-    String collectionId,
-  ) async {
+    String collectionId, {
+    bool manage = false,
+  }) async {
     return MyRecitationCollectionDetailModel.fromJson(
-      await getCollectionDetailJson(collectionId),
+      await getCollectionDetailJson(collectionId, manage: manage),
     );
   }
 
   /// Raw detail as served, so the screen cache stores exactly what the API sent.
   Future<Map<String, dynamic>> getCollectionDetailJson(
-    String collectionId,
-  ) async {
-    final response = await dio.get('$_base/$collectionId');
+    String collectionId, {
+    bool manage = false,
+  }) async {
+    final response = await dio.get(
+      '$_base/$collectionId',
+      queryParameters: manage ? const {'view': 'manage'} : null,
+    );
     final data = response.data;
     if (data is! Map<String, dynamic>) {
       throw const FormatException(
@@ -140,8 +164,9 @@ class MyRecitationCollectionsRemoteDatasource {
 
   /// PATCH /chant-collections/{collectionId}
   ///
-  /// Updates the name and, when [UpdateMyRecitationCollectionRequest.imgUrl]
-  /// holds a prior upload `key`, the cover.
+  /// Updates what the request sends: the name, the cover (a prior upload
+  /// `key`) and who can see it. A space book's response has `items: []`, so
+  /// it is not a detail to show.
   Future<MyRecitationCollectionModel> updateCollection({
     required String collectionId,
     required UpdateMyRecitationCollectionRequest request,
@@ -179,7 +204,8 @@ class MyRecitationCollectionsRemoteDatasource {
   /// PATCH /chant-collections/{collectionId}/items/{itemId}
   ///
   /// Updates one collection item's fractional `display_order`, which must be
-  /// unique within the book.
+  /// unique within the book. Personal books only: a space book answers 501
+  /// and is reordered with [reorderCollectionItems].
   Future<MyRecitationCollectionItemModel> updateCollectionItemDisplayOrder({
     required String collectionId,
     required String itemId,
@@ -199,6 +225,54 @@ class MyRecitationCollectionsRemoteDatasource {
       );
     }
     return MyRecitationCollectionItemModel.fromJson(data);
+  }
+
+  /// PUT /chant-collections/{collectionId}/items/order
+  ///
+  /// Space books only: sets the order of all chants at once (a personal book
+  /// answers 501 and moves one item with
+  /// [updateCollectionItemDisplayOrder]). Ids not in the book are ignored.
+  /// Returns the book's admin detail.
+  Future<MyRecitationCollectionDetailModel> reorderCollectionItems({
+    required String collectionId,
+    required List<String> itemIds,
+  }) async {
+    final response = await dio.put(
+      '$_base/$collectionId/items/order',
+      data: ReorderChantBookItemsRequest(itemIds: itemIds).toJson(),
+    );
+    final data = response.data;
+    if (data is! Map<String, dynamic>) {
+      throw const FormatException(
+        'Unexpected /chant-collections/items/order payload type',
+      );
+    }
+    return MyRecitationCollectionDetailModel.fromJson(data);
+  }
+
+  /// PUT /chant-collections/{collectionId}/items/{itemId}/audio
+  ///
+  /// Replaces the chant's recordings with [assetIds], in order; the first is
+  /// its default voice and `[]` clears them. A space book accepts only its
+  /// own space's library, at most
+  /// [SetChantBookItemAudioRequest.maxRecordingsPerChant]. Returns the
+  /// book's detail.
+  Future<MyRecitationCollectionDetailModel> setCollectionItemAudio({
+    required String collectionId,
+    required String itemId,
+    required List<String> assetIds,
+  }) async {
+    final response = await dio.put(
+      '$_base/$collectionId/items/$itemId/audio',
+      data: SetChantBookItemAudioRequest(assetIds: assetIds).toJson(),
+    );
+    final data = response.data;
+    if (data is! Map<String, dynamic>) {
+      throw const FormatException(
+        'Unexpected /chant-collections/items/audio payload type',
+      );
+    }
+    return MyRecitationCollectionDetailModel.fromJson(data);
   }
 
   /// POST /chant-collections/{collectionId}/items

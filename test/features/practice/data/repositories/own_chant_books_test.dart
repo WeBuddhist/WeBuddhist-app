@@ -1,5 +1,6 @@
 import 'package:dio/dio.dart';
 import 'package:flutter_pecha/features/practice/data/datasource/my_recitation_collections_remote_datasource.dart';
+import 'package:flutter_pecha/features/practice/data/models/chant_book_owner.dart';
 import 'package:flutter_pecha/features/practice/data/models/my_recitation_collection_models.dart';
 import 'package:flutter_pecha/features/practice/data/repositories/my_recitation_collections_repository.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -13,6 +14,7 @@ class _PagedDatasource extends MyRecitationCollectionsRemoteDatasource {
 
   final int total;
   final requests = <(int skip, int limit, RecitationCollectionScope? scope)>[];
+  final owners = <ChantBookOwner>[];
 
   @override
   Future<MyRecitationCollectionsPageResponse> fetchCollections({
@@ -20,8 +22,10 @@ class _PagedDatasource extends MyRecitationCollectionsRemoteDatasource {
     int limit = 20,
     RecitationCollectionScope? scope,
     String? search,
+    ChantBookOwner owner = ChantBookOwner.me,
   }) async {
     requests.add((skip, limit, scope));
+    owners.add(owner);
     final end = (skip + limit).clamp(0, total);
     return MyRecitationCollectionsPageResponse(
       collections: [
@@ -64,5 +68,21 @@ void main() {
     await repository.getOwnCollections(pageSize: 10, maxPages: 3);
 
     expect(datasource.requests, hasLength(3));
+  });
+
+  test('reads every page of a space\'s books as that space', () async {
+    final datasource = _PagedDatasource(70);
+    final repository = MyRecitationCollectionsRepository(
+      remoteDatasource: datasource,
+      store: FakeScreenCacheStore(),
+    );
+
+    final result = await repository.getSpaceCollections('s1', pageSize: 50);
+
+    expect(result.getOrElse((_) => throw StateError('failed')), hasLength(70));
+    expect(datasource.owners, [
+      const SpaceChantBookOwner('s1'),
+      const SpaceChantBookOwner('s1'),
+    ]);
   });
 }
