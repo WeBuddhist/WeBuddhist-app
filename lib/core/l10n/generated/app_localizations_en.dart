@@ -442,6 +442,30 @@ class AppLocalizationsEn extends AppLocalizations {
   String get chant_book_private_note => 'Your chant books are private';
 
   @override
+  String get chant_book_status_draft => 'Draft';
+
+  @override
+  String get chant_book_status_draft_note => 'Only admins can see it';
+
+  @override
+  String get chant_book_status_members => 'Only members';
+
+  @override
+  String chant_book_status_members_note(String spaceName) {
+    return 'Members of $spaceName';
+  }
+
+  @override
+  String get chant_book_status_members_note_no_space => 'Members of this space';
+
+  @override
+  String get chant_book_status_everyone => 'Everyone';
+
+  @override
+  String get chant_book_status_everyone_note =>
+      'Anyone on WeBuddhist can find it';
+
+  @override
   String get chant_book_yours => 'Your chant book';
 
   @override

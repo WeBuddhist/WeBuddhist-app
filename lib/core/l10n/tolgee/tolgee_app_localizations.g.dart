@@ -825,6 +825,57 @@ class TolgeeAppLocalizations extends AppLocalizations {
   );
 
   @override
+  String get chant_book_status_draft => TolgeeBridge.get(
+    localeName,
+    'chant_book_status_draft',
+    () => _fallback.chant_book_status_draft,
+  );
+
+  @override
+  String get chant_book_status_draft_note => TolgeeBridge.get(
+    localeName,
+    'chant_book_status_draft_note',
+    () => _fallback.chant_book_status_draft_note,
+  );
+
+  @override
+  String get chant_book_status_members => TolgeeBridge.get(
+    localeName,
+    'chant_book_status_members',
+    () => _fallback.chant_book_status_members,
+  );
+
+  @override
+  String chant_book_status_members_note(String spaceName) =>
+      TolgeeBridge.format(
+        localeName,
+        'chant_book_status_members_note',
+        <String, Object>{'spaceName': spaceName},
+        () => _fallback.chant_book_status_members_note(spaceName),
+      );
+
+  @override
+  String get chant_book_status_members_note_no_space => TolgeeBridge.get(
+    localeName,
+    'chant_book_status_members_note_no_space',
+    () => _fallback.chant_book_status_members_note_no_space,
+  );
+
+  @override
+  String get chant_book_status_everyone => TolgeeBridge.get(
+    localeName,
+    'chant_book_status_everyone',
+    () => _fallback.chant_book_status_everyone,
+  );
+
+  @override
+  String get chant_book_status_everyone_note => TolgeeBridge.get(
+    localeName,
+    'chant_book_status_everyone_note',
+    () => _fallback.chant_book_status_everyone_note,
+  );
+
+  @override
   String get chant_book_yours => TolgeeBridge.get(
     localeName,
     'chant_book_yours',

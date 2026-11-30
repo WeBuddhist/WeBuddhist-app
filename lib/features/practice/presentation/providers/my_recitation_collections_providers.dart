@@ -57,6 +57,28 @@ final myRecitationCollectionDetailProvider = AsyncNotifierProvider.autoDispose
       });
     });
 
+/// A space chant book in its admins' view (drafts and status included),
+/// stored first and refreshed in the background. Only for users who may
+/// edit the space's books: anyone else gets a 403.
+final spaceChantBookDetailProvider = AsyncNotifierProvider.autoDispose.family<
+  AutoDisposeScreenCacheFamilyNotifier<
+    MyRecitationCollectionDetailModel,
+    Either<Failure, MyRecitationCollectionDetailModel>,
+    String
+  >,
+  Either<Failure, MyRecitationCollectionDetailModel>,
+  String
+>(() {
+  return AutoDisposeScreenCacheFamilyNotifier((ref, collectionId, bind) {
+    ref.watch(authProvider);
+    return bind.source(
+      ref
+          .watch(myRecitationCollectionsRepositoryProvider)
+          .collectionDetailSource(collectionId, manage: true),
+    );
+  });
+});
+
 enum MyChantCompletionResult { completed, failed }
 
 class MyRecitationCollectionCompletionState {

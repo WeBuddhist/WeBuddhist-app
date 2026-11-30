@@ -228,6 +228,39 @@
   "@chant_book_private_note": {
     "description": "Line under Only you on a personal chant book."
   },
+  "chant_book_status_draft": "Draft",
+  "@chant_book_status_draft": {
+    "description": "Who can see a space chant book: only its admins (status DRAFT)."
+  },
+  "chant_book_status_draft_note": "Only admins can see it",
+  "@chant_book_status_draft_note": {
+    "description": "Line under Draft on a space chant book."
+  },
+  "chant_book_status_members": "Only members",
+  "@chant_book_status_members": {
+    "description": "Who can see a space chant book: the space's members (status PRIVATE)."
+  },
+  "chant_book_status_members_note": "Members of {spaceName}",
+  "@chant_book_status_members_note": {
+    "description": "Line under Only members, naming the space.",
+    "placeholders": {
+      "spaceName": {
+        "type": "String"
+      }
+    }
+  },
+  "chant_book_status_members_note_no_space": "Members of this space",
+  "@chant_book_status_members_note_no_space": {
+    "description": "Line under Only members when the space's name is not loaded."
+  },
+  "chant_book_status_everyone": "Everyone",
+  "@chant_book_status_everyone": {
+    "description": "Who can see a space chant book: everyone (status PUBLIC)."
+  },
+  "chant_book_status_everyone_note": "Anyone on WeBuddhist can find it",
+  "@chant_book_status_everyone_note": {
+    "description": "Line under Everyone on a space chant book."
+  },
   "chant_book_yours": "Your chant book",
   "@chant_book_yours": {
     "description": "Follows the chant count on the user's own chant book page, e.g. 1 chant · Your chant book."

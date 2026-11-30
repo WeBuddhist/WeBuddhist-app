@@ -443,6 +443,30 @@ class AppLocalizationsBo extends AppLocalizations {
       'ཁྱེད་ཀྱི་ཞལ་འདོན་དེབ་རྣམས་སྒེར་གྱི་ཡིན།';
 
   @override
+  String get chant_book_status_draft => 'ཟིན་བྲིས།';
+
+  @override
+  String get chant_book_status_draft_note => 'དོ་དམ་པ་ཁོ་ནས་མཐོང་ཐུབ།';
+
+  @override
+  String get chant_book_status_members => 'ཚོགས་མི་ཁོ་ན།';
+
+  @override
+  String chant_book_status_members_note(String spaceName) {
+    return '$spaceName གི་ཚོགས་མི།';
+  }
+
+  @override
+  String get chant_book_status_members_note_no_space => 'ཚོགས་པ་འདིའི་ཚོགས་མི།';
+
+  @override
+  String get chant_book_status_everyone => 'ཚང་མ།';
+
+  @override
+  String get chant_book_status_everyone_note =>
+      'WeBuddhist ཐོག་གི་སུས་ཀྱང་རྙེད་ཐུབ།';
+
+  @override
   String get chant_book_yours => 'ཁྱེད་ཀྱི་ཞལ་འདོན་དེབ།';
 
   @override

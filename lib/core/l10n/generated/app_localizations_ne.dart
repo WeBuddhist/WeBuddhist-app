@@ -444,6 +444,30 @@ class AppLocalizationsNe extends AppLocalizations {
   String get chant_book_private_note => 'तपाईंका जप पुस्तकहरू निजी छन्';
 
   @override
+  String get chant_book_status_draft => 'मस्यौदा';
+
+  @override
+  String get chant_book_status_draft_note => 'एडमिनहरूले मात्र हेर्न सक्छन्';
+
+  @override
+  String get chant_book_status_members => 'सदस्यहरू मात्र';
+
+  @override
+  String chant_book_status_members_note(String spaceName) {
+    return '$spaceName का सदस्यहरू';
+  }
+
+  @override
+  String get chant_book_status_members_note_no_space => 'यो स्पेसका सदस्यहरू';
+
+  @override
+  String get chant_book_status_everyone => 'सबैजना';
+
+  @override
+  String get chant_book_status_everyone_note =>
+      'WeBuddhist मा जो कोहीले यसलाई भेट्टाउन सक्छन्';
+
+  @override
   String get chant_book_yours => 'तपाईंको जप पुस्तक';
 
   @override

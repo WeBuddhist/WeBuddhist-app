@@ -445,6 +445,30 @@ class AppLocalizationsMy extends AppLocalizations {
       'သင့်စုစည်းမှုများသည် ကိုယ်ပိုင်ဖြစ်သည်';
 
   @override
+  String get chant_book_status_draft => 'မူကြမ်း';
+
+  @override
+  String get chant_book_status_draft_note => 'စီမံသူများသာ မြင်နိုင်သည်';
+
+  @override
+  String get chant_book_status_members => 'အဖွဲ့ဝင်များသာ';
+
+  @override
+  String chant_book_status_members_note(String spaceName) {
+    return '$spaceName ၏ အဖွဲ့ဝင်များ';
+  }
+
+  @override
+  String get chant_book_status_members_note_no_space => 'ဤအဖွဲ့၏ အဖွဲ့ဝင်များ';
+
+  @override
+  String get chant_book_status_everyone => 'လူတိုင်း';
+
+  @override
+  String get chant_book_status_everyone_note =>
+      'WeBuddhist ပေါ်ရှိ မည်သူမဆို ရှာတွေ့နိုင်သည်';
+
+  @override
   String get chant_book_yours => 'သင့်စုစည်းမှု';
 
   @override

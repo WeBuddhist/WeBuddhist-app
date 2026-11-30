@@ -436,6 +436,29 @@ class AppLocalizationsTh extends AppLocalizations {
   String get chant_book_private_note => 'ชุดบทสวดของคุณเป็นแบบส่วนตัว';
 
   @override
+  String get chant_book_status_draft => 'ฉบับร่าง';
+
+  @override
+  String get chant_book_status_draft_note => 'เฉพาะผู้ดูแลเท่านั้นที่มองเห็น';
+
+  @override
+  String get chant_book_status_members => 'เฉพาะสมาชิก';
+
+  @override
+  String chant_book_status_members_note(String spaceName) {
+    return 'สมาชิกของ $spaceName';
+  }
+
+  @override
+  String get chant_book_status_members_note_no_space => 'สมาชิกของกลุ่มนี้';
+
+  @override
+  String get chant_book_status_everyone => 'ทุกคน';
+
+  @override
+  String get chant_book_status_everyone_note => 'ทุกคนบน WeBuddhist ค้นหาได้';
+
+  @override
   String get chant_book_yours => 'ชุดบทสวดของคุณ';
 
   @override

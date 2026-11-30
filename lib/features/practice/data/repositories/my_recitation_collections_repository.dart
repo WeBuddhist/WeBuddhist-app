@@ -21,12 +21,12 @@ class MyRecitationCollectionsRepository {
 
   /// Stored detail first, then revalidated in the background.
   Stream<Either<Failure, MyRecitationCollectionDetailModel>>
-  watchCollectionDetail(String collectionId) =>
-      collectionDetailSource(collectionId).watch();
+  watchCollectionDetail(String collectionId, {bool manage = false}) =>
+      collectionDetailSource(collectionId, manage: manage).watch();
 
   Future<Either<Failure, MyRecitationCollectionDetailModel>>
-  refreshCollectionDetail(String collectionId) =>
-      collectionDetailSource(collectionId).refresh();
+  refreshCollectionDetail(String collectionId, {bool manage = false}) =>
+      collectionDetailSource(collectionId, manage: manage).refresh();
 
   Stream<Either<Failure, int>> watchCompletionDaysCount(String collectionId) =>
       completionDaysCountSource(collectionId).watch();

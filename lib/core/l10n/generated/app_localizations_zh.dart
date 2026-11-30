@@ -433,6 +433,29 @@ class AppLocalizationsZh extends AppLocalizations {
   String get chant_book_private_note => '你的持誦集為私人';
 
   @override
+  String get chant_book_status_draft => '草稿';
+
+  @override
+  String get chant_book_status_draft_note => '僅管理員可見';
+
+  @override
+  String get chant_book_status_members => '僅限成員';
+
+  @override
+  String chant_book_status_members_note(String spaceName) {
+    return '$spaceName 的成員';
+  }
+
+  @override
+  String get chant_book_status_members_note_no_space => '此社群的成員';
+
+  @override
+  String get chant_book_status_everyone => '所有人';
+
+  @override
+  String get chant_book_status_everyone_note => 'WeBuddhist 上的任何人都能找到';
+
+  @override
   String get chant_book_yours => '你的持誦集';
 
   @override
@@ -4847,6 +4870,29 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get chant_book_private_note => '你的持诵集为私人';
+
+  @override
+  String get chant_book_status_draft => '草稿';
+
+  @override
+  String get chant_book_status_draft_note => '仅管理员可见';
+
+  @override
+  String get chant_book_status_members => '仅限成员';
+
+  @override
+  String chant_book_status_members_note(String spaceName) {
+    return '$spaceName 的成员';
+  }
+
+  @override
+  String get chant_book_status_members_note_no_space => '此社群的成员';
+
+  @override
+  String get chant_book_status_everyone => '所有人';
+
+  @override
+  String get chant_book_status_everyone_note => 'WeBuddhist 上的任何人都能找到';
 
   @override
   String get chant_book_yours => '你的持诵集';

@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_image_compress/flutter_image_compress.dart';
 import 'package:flutter_pecha/core/analytics/share_analytics.dart';
+import 'package:flutter_pecha/core/cache/screen_cache/screen_cache_notifier.dart';
 import 'package:flutter_pecha/core/constants/app_assets.dart';
 import 'package:flutter_pecha/core/deep_linking/deep_link_url_builder.dart';
 import 'package:flutter_pecha/core/error/failures.dart';
@@ -17,13 +18,18 @@ import 'package:flutter_pecha/core/widgets/destructive_confirmation_dialog.dart'
 import 'package:flutter_pecha/core/widgets/error_state_widget.dart';
 import 'package:flutter_pecha/features/auth/presentation/providers/state_providers.dart';
 import 'package:flutter_pecha/features/auth/presentation/widgets/login_drawer.dart';
+import 'package:flutter_pecha/features/group_profile/domain/entities/group_practice.dart';
+import 'package:flutter_pecha/features/group_profile/presentation/providers/group_profile_providers.dart';
 import 'package:flutter_pecha/features/group_profile/presentation/utils/group_analytics.dart';
+import 'package:flutter_pecha/features/group_profile/presentation/widgets/group_recitation_collection_row.dart';
 import 'package:flutter_pecha/features/practice/data/datasource/bookmark_remote_datasource.dart';
+import 'package:flutter_pecha/features/practice/data/models/chant_book_owner.dart';
 import 'package:flutter_pecha/features/practice/data/models/my_recitation_collection_models.dart';
 import 'package:flutter_pecha/features/practice/data/utils/collection_display_order_plan.dart';
 import 'package:flutter_pecha/features/practice/presentation/controllers/bookmark_controller.dart';
 import 'package:flutter_pecha/features/practice/presentation/providers/bookmark_providers.dart';
 import 'package:flutter_pecha/features/practice/presentation/providers/my_recitation_collections_providers.dart';
+import 'package:flutter_pecha/features/practice/presentation/providers/space_chant_book_admin_providers.dart';
 import 'package:flutter_pecha/features/practice/presentation/screens/add_chants_to_collection_screen.dart';
 import 'package:flutter_pecha/features/practice/presentation/utils/collection_name_validation.dart';
 import 'package:flutter_pecha/features/practice/presentation/utils/practice_analytics.dart';
@@ -44,8 +50,8 @@ import 'package:share_plus/share_plus.dart';
 const double _kCoverSize = 187;
 const double _kPagePadding = 20;
 
-/// The page of one of the user's chant books
-/// (`GET /users/me/recitation-collections/{id}`).
+/// The page of one of the user's chant books, or of a space's chant book
+/// for someone who may edit it (`GET /chant-collections/{id}`).
 ///
 /// The user's own book is edited in place: the camera badge changes the
 /// cover, tapping the name renames it (Done saves), chants are dragged by
@@ -53,15 +59,24 @@ const double _kPagePadding = 20;
 /// more. Every change is saved as it is made. An imported book is someone
 /// else's, so it only reads. Tapping a chant opens it in the shared reader
 /// with the book's chants as its list.
+///
+/// With [spaceId] it is that space's book in its admins' view: drafts show,
+/// with who can see it under the name. The cover and name are edited as on
+/// the user's own; chants, practice, bookmarks, sharing and the reader are
+/// the space book's.
 class MyRecitationCollectionScreen extends ConsumerStatefulWidget {
   const MyRecitationCollectionScreen({
     super.key,
     required this.collectionId,
     this.initialTitle,
+    this.spaceId,
   });
 
   final String collectionId;
   final String? initialTitle;
+
+  /// The space owning the book, when it is a space's.
+  final String? spaceId;
 
   @override
   ConsumerState<MyRecitationCollectionScreen> createState() =>
@@ -96,6 +111,75 @@ class _MyRecitationCollectionScreenState
   /// Upright copy written for the upload; deleted once nothing shows it.
   File? _normalizedCoverTemp;
 
+  bool get _isSpace => widget.spaceId != null;
+
+  GroupRecitationCollectionKey get _spaceKey => GroupRecitationCollectionKey(
+    groupId: widget.spaceId ?? '',
+    collectionId: widget.collectionId,
+  );
+
+  AutoDisposeFamilyAsyncNotifierProvider<
+    AutoDisposeScreenCacheFamilyNotifier<
+      MyRecitationCollectionDetailModel,
+      Either<Failure, MyRecitationCollectionDetailModel>,
+      String
+    >,
+    Either<Failure, MyRecitationCollectionDetailModel>,
+    String
+  >
+  get _detailProvider =>
+      _isSpace
+          ? spaceChantBookDetailProvider(widget.collectionId)
+          : myRecitationCollectionDetailProvider(widget.collectionId);
+
+  /// Today's completions, from the space's or the user's own records:
+  /// watched in build, read once otherwise.
+  _Completions _completions({bool watch = false}) {
+    if (_isSpace) {
+      final provider = groupRecitationCollectionCompletionProvider(_spaceKey);
+      final state = watch ? ref.watch(provider) : ref.read(provider);
+      return _Completions(
+        completedThisSession: state.hasCompletedChantThisSession,
+        isDone: (item) => state.isCompleted(item.id),
+      );
+    }
+    final provider = myRecitationCollectionCompletionProvider(
+      widget.collectionId,
+    );
+    final state = watch ? ref.watch(provider) : ref.read(provider);
+    return _Completions(
+      completedThisSession: state.hasCompletedChantThisSession,
+      isDone: (item) => _isItemCompleted(state, item),
+    );
+  }
+
+  /// The cover and name can be changed: the user's own book, or a space
+  /// book they may edit.
+  bool _canEditBook(MyRecitationCollectionDetailModel collection) {
+    if (!_isSpace) return !collection.isImported;
+    return ref
+            .watch(spaceChantBookAccessProvider(widget.spaceId!))
+            .valueOrNull
+            ?.canEdit ??
+        false;
+  }
+
+  /// Chants can be reordered, removed and added. Not yet for space books,
+  /// whose chants are edited differently.
+  bool _canEditChants(MyRecitationCollectionDetailModel collection) =>
+      !_isSpace && !collection.isImported;
+
+  /// The space's name, once its profile is loaded.
+  String? _watchSpaceName() {
+    final spaceId = widget.spaceId;
+    if (spaceId == null) return null;
+    final name = ref
+        .watch(groupProfileProvider(spaceId))
+        .valueOrNull
+        ?.fold((_) => null, (profile) => profile.title.trim());
+    return name == null || name.isEmpty ? null : name;
+  }
+
   @override
   void initState() {
     super.initState();
@@ -116,24 +200,20 @@ class _MyRecitationCollectionScreenState
 
   @override
   Widget build(BuildContext context) {
-    final detailAsync = ref.watch(
-      myRecitationCollectionDetailProvider(widget.collectionId),
-    );
-    final completionState = ref.watch(
-      myRecitationCollectionCompletionProvider(widget.collectionId),
-    );
+    final detailAsync = ref.watch(_detailProvider);
+    final completions = _completions(watch: true);
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final detail = detailAsync.valueOrNull?.fold((_) => null, (value) => value);
     _detail = detail;
 
-    _maybeShowCompletionSheet(detail, completionState);
+    _maybeShowCompletionSheet(detail, completions);
     if (detail != null && !_viewTracked) {
       _viewTracked = true;
       ref
           .read(groupAnalyticsProvider)
           .recitationCollectionOpened(
             collectionId: widget.collectionId,
-            groupId: null,
+            groupId: widget.spaceId,
             itemCount: detail.items.length,
           );
     }
@@ -158,9 +238,9 @@ class _MyRecitationCollectionScreenState
             children: [
               _TopBar(
                 // An imported collection is someone else's: no edit or
-                // delete.
+                // delete. A space book's menu comes with who can see it.
                 onMenuTap:
-                    detail != null && !detail.isImported
+                    detail != null && !_isSpace && !detail.isImported
                         ? () => MyRecitationCollectionOptionsSheet.show(
                           context,
                           collection: detail,
@@ -193,15 +273,14 @@ class _MyRecitationCollectionScreenState
     );
   }
 
-  void _reload() =>
-      ref.invalidate(myRecitationCollectionDetailProvider(widget.collectionId));
+  void _reload() => ref.invalidate(_detailProvider);
 
   Widget _buildContent(
     MyRecitationCollectionDetailModel collection,
     bool isDark,
   ) {
     _clearPendingOnceSaved();
-    final isOwn = !collection.isImported;
+    final isOwn = _canEditChants(collection);
     final items = _pendingOrder ?? collection.items;
     final bottomInset = MediaQuery.paddingOf(context).bottom;
 
@@ -271,14 +350,20 @@ class _MyRecitationCollectionScreenState
     bool isDark,
   ) {
     final l10n = context.l10n;
-    final isOwn = !collection.isImported;
+    final canEdit = _canEditBook(collection);
     final secondary = ChantBookColors.secondaryText(isDark);
     final titleColor =
         isDark ? AppColors.textPrimaryDark : AppColors.textPrimary;
     final count = l10n.my_recitation_collection_chant_count(items.length);
-    final owner = collection.ownerName?.trim() ?? '';
+    final spaceName = _watchSpaceName();
+    final owner =
+        _isSpace ? spaceName ?? '' : collection.ownerName?.trim() ?? '';
+    final visibility = _visibilityOf(collection, spaceName);
     final bookmarkTarget = BookmarkTarget(
-      type: BookmarkType.recitationCollection,
+      type:
+          _isSpace
+              ? BookmarkType.groupRecitationCollection
+              : BookmarkType.recitationCollection,
       sourceId: collection.id,
     );
     final isBookmarked = ref.watch(isBookmarkedProvider(bookmarkTarget));
@@ -291,24 +376,24 @@ class _MyRecitationCollectionScreenState
             imageUrl: collection.imgUrl,
             localFile: _localCover,
             isDark: isDark,
-            onChange: isOwn ? () => _changeCover(collection) : null,
+            onChange: canEdit ? () => _changeCover(collection) : null,
           ),
         ),
         const SizedBox(height: 16),
-        _buildName(collection, isOwn, isDark, titleColor),
+        _buildName(collection, canEdit, isDark, titleColor),
         const SizedBox(height: 6),
         Text(
-          isOwn
+          !_isSpace && canEdit
               ? '$count · ${l10n.chant_book_yours}'
               : owner.isEmpty
               ? count
               : '$count · $owner',
           style: TextStyle(fontSize: 13, color: secondary),
         ),
-        if (isOwn) ...[
+        if (visibility != null) ...[
           const SizedBox(height: 16),
           Text(
-            l10n.chant_book_only_you,
+            visibility.title,
             style: TextStyle(
               fontSize: 15,
               fontWeight: FontWeight.w500,
@@ -317,7 +402,7 @@ class _MyRecitationCollectionScreenState
           ),
           const SizedBox(height: 2),
           Text(
-            l10n.chant_book_private_note,
+            visibility.note,
             style: TextStyle(fontSize: 12, color: secondary),
           ),
         ],
@@ -339,14 +424,23 @@ class _MyRecitationCollectionScreenState
                       : AppAssets.bookmarkSimple,
               label: l10n.bookmark,
               isDark: isDark,
-              onTap:
-                  () => BookmarkController(
-                    ref: ref,
-                    context: context,
-                  ).toggleRecitationCollection(
+              onTap: () {
+                final bookmarks = BookmarkController(
+                  ref: ref,
+                  context: context,
+                );
+                if (_isSpace) {
+                  bookmarks.toggleGroupRecitationCollection(
                     collection.id,
                     name: collection.name,
-                  ),
+                  );
+                } else {
+                  bookmarks.toggleRecitationCollection(
+                    collection.id,
+                    name: collection.name,
+                  );
+                }
+              },
             ),
             _ActionChip(
               icon: AppAssets.share,
@@ -366,9 +460,42 @@ class _MyRecitationCollectionScreenState
     );
   }
 
+  /// Who can see the book, as shown under its name: "Only you" on the
+  /// user's own, a space book's status for its editors, else nothing.
+  _Visibility? _visibilityOf(
+    MyRecitationCollectionDetailModel collection,
+    String? spaceName,
+  ) {
+    final l10n = context.l10n;
+    if (!_isSpace) {
+      if (collection.isImported) return null;
+      return _Visibility(
+        l10n.chant_book_only_you,
+        l10n.chant_book_private_note,
+      );
+    }
+    return switch (collection.status) {
+      ChantBookStatus.draft => _Visibility(
+        l10n.chant_book_status_draft,
+        l10n.chant_book_status_draft_note,
+      ),
+      ChantBookStatus.private => _Visibility(
+        l10n.chant_book_status_members,
+        spaceName == null
+            ? l10n.chant_book_status_members_note_no_space
+            : l10n.chant_book_status_members_note(spaceName),
+      ),
+      ChantBookStatus.public => _Visibility(
+        l10n.chant_book_status_everyone,
+        l10n.chant_book_status_everyone_note,
+      ),
+      null => null,
+    };
+  }
+
   Widget _buildName(
     MyRecitationCollectionDetailModel collection,
-    bool isOwn,
+    bool canEdit,
     bool isDark,
     Color titleColor,
   ) {
@@ -378,7 +505,7 @@ class _MyRecitationCollectionScreenState
       fontWeight: FontWeight.w700,
       color: titleColor,
     );
-    if (!isOwn) return Text(name, style: style);
+    if (!canEdit) return Text(name, style: style);
 
     if (_isEditingName) {
       final border = OutlineInputBorder(
@@ -458,9 +585,10 @@ class _MyRecitationCollectionScreenState
     if (_isSaving || !_ensureSignedIn()) return false;
     final repository = ref.read(myRecitationCollectionsRepositoryProvider);
     final collectionId = widget.collectionId;
+    final manage = _isSpace;
     setState(() => _isSaving = true);
     final failure = await write();
-    await repository.refreshCollectionDetail(collectionId);
+    await repository.refreshCollectionDetail(collectionId, manage: manage);
     if (!mounted) return false;
     setState(() => _isSaving = false);
     if (failure != null) {
@@ -568,7 +696,8 @@ class _MyRecitationCollectionScreenState
       return _failureOf(
         await repository.updateCollection(
           collectionId: collection.id,
-          // The PUT replaces the name too: send the latest saved one.
+          // A personal book's update replaced the name too: send the
+          // latest saved one.
           name: _detail?.name ?? collection.name,
           imgUrl: key,
         ),
@@ -811,7 +940,8 @@ class _MyRecitationCollectionScreenState
   // --- Actions ------------------------------------------------------------
 
   /// Hands the collection to the routine editor, which injects it as a
-  /// RECITATION_COLLECTION session and lets the user place its time block.
+  /// RECITATION_COLLECTION (or, for a space's, GROUP_RECITATION_COLLECTION)
+  /// session and lets the user place its time block.
   void _addToPractices(MyRecitationCollectionDetailModel collection) {
     if (ref.read(authProvider).isGuest) {
       LoginDrawer.show(
@@ -823,8 +953,63 @@ class _MyRecitationCollectionScreenState
     }
     context.pushNamed(
       'edit-routine',
-      extra: {'initialMyCollection': collection},
+      extra:
+          _isSpace
+              ? {'initialGroupCollection': _asSpaceBook(collection)}
+              : {'initialMyCollection': collection},
     );
+  }
+
+  /// A space book is shared by its link, as its members' page shares it.
+  Future<void> _shareSpaceBook(
+    MyRecitationCollectionDetailModel collection,
+  ) async {
+    final l10n = context.l10n;
+    final spaceId = widget.spaceId!;
+    final spaceName = _watchSpaceNameOnce();
+    final message =
+        spaceName == null
+            ? l10n.group_recitation_collection_share_message_no_group(
+              collection.name,
+            )
+            : l10n.group_recitation_collection_share_message(
+              collection.name,
+              spaceName,
+            );
+    final shareUrl = await resolveShareUrlRef(
+      ref,
+      DeepLinkUrlBuilder.groupRecitationCollectionLink(
+        groupId: spaceId,
+        collectionId: collection.id,
+      ).toString(),
+    );
+    if (!mounted) return;
+    final shareAnalytics = ref.read(shareAnalyticsProvider);
+    final result = await SharePlus.instance.share(
+      ShareParams(
+        text: '$message\n\n$shareUrl',
+        sharePositionOrigin: getSharePositionOrigin(context: context),
+      ),
+    );
+    if (ShareAnalytics.wasUsed(result)) {
+      shareAnalytics.contentShared(
+        surface: ShareSurface.recitationCollection,
+        targetId: collection.id,
+        format: 'text',
+        groupId: spaceId,
+      );
+    }
+  }
+
+  /// The space's name outside build, from its loaded profile.
+  String? _watchSpaceNameOnce() {
+    final spaceId = widget.spaceId;
+    if (spaceId == null) return null;
+    final name = ref
+        .read(groupProfileProvider(spaceId))
+        .valueOrNull
+        ?.fold((_) => null, (profile) => profile.title.trim());
+    return name == null || name.isEmpty ? null : name;
   }
 
   /// A personal chant book is private, so there is no link to it: the
@@ -833,6 +1018,7 @@ class _MyRecitationCollectionScreenState
     MyRecitationCollectionDetailModel collection,
     List<MyRecitationCollectionItemModel> items,
   ) async {
+    if (_isSpace) return _shareSpaceBook(collection);
     final l10n = context.l10n;
     final appUrl = await resolveShareUrlRef(
       ref,
@@ -865,26 +1051,77 @@ class _MyRecitationCollectionScreenState
     MyRecitationCollectionDetailModel collection,
     MyRecitationCollectionItemModel item,
   ) async {
-    await _openChantReader(context, ref, widget.collectionId, collection, item);
+    if (_isSpace) {
+      await _openSpaceChantReader(collection, item);
+    } else {
+      await _openChantReader(
+        context,
+        ref,
+        widget.collectionId,
+        collection,
+        item,
+      );
+    }
     if (!mounted) return;
-    _maybeShowCompletionSheet(
-      collection,
-      ref.read(myRecitationCollectionCompletionProvider(widget.collectionId)),
+    _maybeShowCompletionSheet(collection, _completions());
+  }
+
+  /// Opens a space book's chant the way its members' page does, so next /
+  /// previous step through the book and completions are the space's.
+  Future<void> _openSpaceChantReader(
+    MyRecitationCollectionDetailModel collection,
+    MyRecitationCollectionItemModel item,
+  ) async {
+    final textId = item.textId.trim();
+    if (textId.isEmpty || item.id.trim().isEmpty) return;
+    final book = _asSpaceBook(collection);
+    final navigationContext = groupRecitationCollectionNavigationContext(
+      key: _spaceKey,
+      collection: book,
+      item: book.items.firstWhere((i) => i.id == item.id),
+      completionState: ref.read(
+        groupRecitationCollectionCompletionProvider(_spaceKey),
+      ),
+      groupName: _watchSpaceNameOnce(),
+    );
+    await context.push('/reader/$textId', extra: navigationContext);
+  }
+
+  /// The book as the space screens and the routine editor know it.
+  GroupRecitationCollection _asSpaceBook(
+    MyRecitationCollectionDetailModel collection,
+  ) {
+    return GroupRecitationCollection(
+      id: collection.id,
+      groupId: widget.spaceId ?? collection.spaceId ?? '',
+      name: collection.name,
+      imageUrl: collection.imgUrl,
+      createdAt: collection.createdAt,
+      itemCount: collection.items.length,
+      items: [
+        for (final item in collection.items)
+          GroupRecitationCollectionItem(
+            id: item.id,
+            textId: item.textId,
+            title: _titleOf(item),
+            language: item.language ?? '',
+            type: item.type ?? '',
+            displayOrder: item.displayOrder.round(),
+          ),
+      ],
     );
   }
 
   void _maybeShowCompletionSheet(
     MyRecitationCollectionDetailModel? collection,
-    MyRecitationCollectionCompletionState completionState,
+    _Completions completions,
   ) {
     if (_hasShownCompletionSheetThisVisit) return;
     if (ModalRoute.of(context)?.isCurrent != true) return;
     if (collection == null || collection.items.isEmpty) return;
-    if (!completionState.hasCompletedChantThisSession) return;
+    if (!completions.completedThisSession) return;
 
-    final isFullyCompleted = collection.items.every(
-      (item) => _isItemCompleted(completionState, item),
-    );
+    final isFullyCompleted = collection.items.every(completions.isDone);
     if (!isFullyCompleted) return;
 
     _hasShownCompletionSheetThisVisit = true;
@@ -895,9 +1132,14 @@ class _MyRecitationCollectionScreenState
   }
 
   Future<void> _showCompletionSheet(String collectionName) async {
-    final result = await ref
-        .read(myRecitationCollectionsRepositoryProvider)
-        .refreshCompletionDaysCount(widget.collectionId);
+    final result =
+        _isSpace
+            ? await ref.read(
+              groupRecitationCollectionDaysCountProvider(_spaceKey).future,
+            )
+            : await ref
+                .read(myRecitationCollectionsRepositoryProvider)
+                .refreshCompletionDaysCount(widget.collectionId);
     if (!mounted) return;
 
     final dayCount = result.fold((_) => null, (count) => count);
@@ -971,6 +1213,26 @@ bool _isItemCompleted(
 ) {
   return completionState.isCompleted(item.id) ||
       completionState.isCompleted(item.textId);
+}
+
+/// Today's completions, whichever records they come from.
+class _Completions {
+  const _Completions({
+    required this.completedThisSession,
+    required this.isDone,
+  });
+
+  /// A chant was completed while this screen was open.
+  final bool completedThisSession;
+  final bool Function(MyRecitationCollectionItemModel item) isDone;
+}
+
+/// Who can see a book: a title and a line under it.
+class _Visibility {
+  const _Visibility(this.title, this.note);
+
+  final String title;
+  final String note;
 }
 
 class _TopBar extends StatelessWidget {

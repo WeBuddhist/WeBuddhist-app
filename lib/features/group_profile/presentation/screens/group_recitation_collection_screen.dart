@@ -16,6 +16,8 @@ import 'package:flutter_pecha/core/widgets/collection_completion_sheet.dart';
 import 'package:flutter_pecha/features/practice/data/datasource/bookmark_remote_datasource.dart';
 import 'package:flutter_pecha/features/practice/presentation/controllers/bookmark_controller.dart';
 import 'package:flutter_pecha/features/practice/presentation/providers/bookmark_providers.dart';
+import 'package:flutter_pecha/features/practice/presentation/providers/space_chant_book_admin_providers.dart';
+import 'package:flutter_pecha/features/practice/presentation/screens/my_recitation_collection_screen.dart';
 import 'package:flutter_pecha/features/group_profile/presentation/widgets/group_recitation_collection_row.dart';
 import 'package:flutter_pecha/shared/utils/helper_functions.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -23,6 +25,10 @@ import 'package:go_router/go_router.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:flutter_pecha/core/widgets/screen_cache_builder.dart';
 
+/// A space's chant book. Someone who may edit the space's books gets the
+/// editable chant book page instead (see [MyRecitationCollectionScreen]);
+/// that is decided only when [groupId] is known, so a book opened without
+/// it (from a routine) shows this member view to everyone.
 class GroupRecitationCollectionScreen extends ConsumerStatefulWidget {
   final String groupId;
   final String collectionId;
@@ -55,6 +61,26 @@ class _GroupRecitationCollectionScreenState
 
   @override
   Widget build(BuildContext context) {
+    final groupId = widget.groupId.trim();
+    if (groupId.isNotEmpty) {
+      final access = ref.watch(spaceChantBookAccessProvider(groupId));
+      if (access.valueOrNull?.canEdit == true) {
+        return MyRecitationCollectionScreen(
+          collectionId: widget.collectionId,
+          initialTitle: widget.initialTitle,
+          spaceId: groupId,
+        );
+      }
+      // Wait for the rights before loading either page, so an editor's
+      // first visit does not flash the member view. A failed check falls
+      // through to the member view.
+      if (access.isLoading && !access.hasValue) {
+        return const Scaffold(
+          body: Center(child: CircularProgressIndicator()),
+        );
+      }
+    }
+
     final key = _key;
     final detailAsync = ref.watch(groupRecitationCollectionDetailProvider(key));
     final completionState = ref.watch(

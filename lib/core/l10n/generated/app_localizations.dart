@@ -881,6 +881,48 @@ abstract class AppLocalizations {
   /// **'Your chant books are private'**
   String get chant_book_private_note;
 
+  /// Who can see a space chant book: only its admins (status DRAFT).
+  ///
+  /// In en, this message translates to:
+  /// **'Draft'**
+  String get chant_book_status_draft;
+
+  /// Line under Draft on a space chant book.
+  ///
+  /// In en, this message translates to:
+  /// **'Only admins can see it'**
+  String get chant_book_status_draft_note;
+
+  /// Who can see a space chant book: the space's members (status PRIVATE).
+  ///
+  /// In en, this message translates to:
+  /// **'Only members'**
+  String get chant_book_status_members;
+
+  /// Line under Only members, naming the space.
+  ///
+  /// In en, this message translates to:
+  /// **'Members of {spaceName}'**
+  String chant_book_status_members_note(String spaceName);
+
+  /// Line under Only members when the space's name is not loaded.
+  ///
+  /// In en, this message translates to:
+  /// **'Members of this space'**
+  String get chant_book_status_members_note_no_space;
+
+  /// Who can see a space chant book: everyone (status PUBLIC).
+  ///
+  /// In en, this message translates to:
+  /// **'Everyone'**
+  String get chant_book_status_everyone;
+
+  /// Line under Everyone on a space chant book.
+  ///
+  /// In en, this message translates to:
+  /// **'Anyone on WeBuddhist can find it'**
+  String get chant_book_status_everyone_note;
+
   /// Follows the chant count on the user's own chant book page, e.g. 1 chant · Your chant book.
   ///
   /// In en, this message translates to:

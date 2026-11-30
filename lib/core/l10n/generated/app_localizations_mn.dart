@@ -444,6 +444,30 @@ class AppLocalizationsMn extends AppLocalizations {
   String get chant_book_private_note => 'Таны магтаалын номууд хувийнх';
 
   @override
+  String get chant_book_status_draft => 'Ноорог';
+
+  @override
+  String get chant_book_status_draft_note => 'Зөвхөн админууд харах боломжтой';
+
+  @override
+  String get chant_book_status_members => 'Зөвхөн гишүүд';
+
+  @override
+  String chant_book_status_members_note(String spaceName) {
+    return '$spaceName-ийн гишүүд';
+  }
+
+  @override
+  String get chant_book_status_members_note_no_space => 'Энэ орон зайн гишүүд';
+
+  @override
+  String get chant_book_status_everyone => 'Бүгд';
+
+  @override
+  String get chant_book_status_everyone_note =>
+      'WeBuddhist дээрх хэн ч олох боломжтой';
+
+  @override
   String get chant_book_yours => 'Таны магтаалын ном';
 
   @override

@@ -442,6 +442,31 @@ class AppLocalizationsVi extends AppLocalizations {
   String get chant_book_private_note => 'Tuyển tập của bạn là riêng tư';
 
   @override
+  String get chant_book_status_draft => 'Bản nháp';
+
+  @override
+  String get chant_book_status_draft_note => 'Chỉ quản trị viên mới thấy';
+
+  @override
+  String get chant_book_status_members => 'Chỉ thành viên';
+
+  @override
+  String chant_book_status_members_note(String spaceName) {
+    return 'Thành viên của $spaceName';
+  }
+
+  @override
+  String get chant_book_status_members_note_no_space =>
+      'Thành viên của nhóm này';
+
+  @override
+  String get chant_book_status_everyone => 'Mọi người';
+
+  @override
+  String get chant_book_status_everyone_note =>
+      'Mọi người trên WeBuddhist đều có thể tìm thấy';
+
+  @override
   String get chant_book_yours => 'Tuyển tập của bạn';
 
   @override
