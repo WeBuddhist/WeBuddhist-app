@@ -1,4 +1,3 @@
-import 'package:flutter_pecha/features/connect/domain/entities/discover_groups_page.dart';
 import 'package:flutter_pecha/features/group_profile/domain/entities/group_profile.dart';
 
 /// The ITCC space (International Tipitaka Chanting Ceremony, organised by
@@ -67,8 +66,8 @@ bool isItccSpace(GroupProfile space) =>
 
 /// Whether the signed-in member may use the LBDFI icon.
 enum LbdfiIconEligibility {
-  /// Not settled yet: auth is loading, or the member's spaces have not been
-  /// read in full. Nothing is prompted or reset while unknown.
+  /// Not settled yet: auth is loading, or the server has not said whether the
+  /// member is in ITCC. Nothing is prompted or reset while unknown.
   unknown,
 
   /// A signed-in member of the ITCC space.
@@ -80,31 +79,39 @@ enum LbdfiIconEligibility {
 
 /// The LBDFI icon is for signed-in members who have joined the ITCC space.
 ///
-/// [joinedSpaces] is what `joinedSpacesProvider` holds, joins and leaves made
-/// this session included. ITCC missing from it only means the member is not
-/// in ITCC when they left it this session ([leftItcc]) or when [apiPage] is
-/// their whole list as the API sent it. A list that is loading, failed, cut
-/// off by paging or empty proves nothing (an empty page is also what the app
-/// shows before it knows who is signed in), so the result is then
-/// [LbdfiIconEligibility.unknown] and the icon is left alone.
+/// [joinedThisSession] and [leftThisSession] are joins and leaves made in the
+/// app this session, which the server may not reflect yet; they win.
+/// [joinedOnServer] is the server's answer to "is this member in ITCC?",
+/// asked directly so it holds however many spaces the member has, and null
+/// while it is out or if it failed. [listedInSpaces] is whether ITCC is in
+/// the member's spaces list, which may be the copy stored from an earlier
+/// launch.
+///
+/// Only the server can make a member ineligible: a stored list may be out of
+/// date and a list of joined spaces may be cut off by paging, so a list
+/// without ITCC proves nothing, and a list with ITCC that the server
+/// contradicts is [LbdfiIconEligibility.unknown] until the next answer.
 LbdfiIconEligibility lbdfiIconEligibility({
   required bool authSettled,
   required bool isMember,
-  required List<GroupProfile> joinedSpaces,
-  required bool leftItcc,
-  required DiscoverGroupsPage? apiPage,
+  required bool joinedThisSession,
+  required bool leftThisSession,
+  required bool? joinedOnServer,
+  required bool listedInSpaces,
 }) {
   if (!authSettled) return LbdfiIconEligibility.unknown;
   if (!isMember) return LbdfiIconEligibility.ineligible;
-  if (joinedSpaces.any(isItccSpace)) return LbdfiIconEligibility.eligible;
-  if (leftItcc) return LbdfiIconEligibility.ineligible;
-  final page = apiPage;
-  final pageIsWholeList =
-      page != null &&
-      page.groups.isNotEmpty &&
-      page.skip == 0 &&
-      page.groups.length >= page.total;
-  return pageIsWholeList
-      ? LbdfiIconEligibility.ineligible
-      : LbdfiIconEligibility.unknown;
+  if (leftThisSession) return LbdfiIconEligibility.ineligible;
+  if (joinedThisSession) return LbdfiIconEligibility.eligible;
+  return switch (joinedOnServer) {
+    true => LbdfiIconEligibility.eligible,
+    false =>
+      listedInSpaces
+          ? LbdfiIconEligibility.unknown
+          : LbdfiIconEligibility.ineligible,
+    null =>
+      listedInSpaces
+          ? LbdfiIconEligibility.eligible
+          : LbdfiIconEligibility.unknown,
+  };
 }

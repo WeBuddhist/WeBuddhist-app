@@ -7,6 +7,8 @@ import 'package:flutter_pecha/features/app_icon/domain/app_icon.dart';
 import 'package:flutter_pecha/features/auth/presentation/providers/state_providers.dart';
 import 'package:flutter_pecha/features/connect/presentation/providers/connect_providers.dart';
 import 'package:flutter_pecha/features/connect/presentation/providers/connect_space_providers.dart';
+import 'package:flutter_pecha/features/group_profile/domain/entities/group_profile.dart';
+import 'package:flutter_pecha/features/group_profile/presentation/providers/group_profile_providers.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 final _logger = AppLogger('AppIconProviders');
@@ -20,19 +22,48 @@ final appIconSupportedProvider = FutureProvider<bool>(
   (ref) => ref.watch(appIconPlatformProvider).isSupported,
 );
 
+/// The server's answer to whether the signed-in member is in ITCC, asked for
+/// that space alone so it does not depend on paging or on a stored list. Null
+/// for guests, while the first answer is out, and when the check failed.
+final itccJoinedOnServerProvider = FutureProvider<bool?>((ref) async {
+  final signedIn = ref.watch(
+    authProvider.select((a) => !a.isLoading && a.isLoggedIn && !a.isGuest),
+  );
+  if (!signedIn) return null;
+  // Ask again whenever the member's spaces change: a fresh list after
+  // launch, or a join or leave in the app.
+  ref.watch(myGroupsProvider.select((groups) => groups.valueOrNull));
+  ref.watch(pendingJoinedGroupsProvider.select((g) => g.any(isItccSpace)));
+  ref.watch(
+    pendingUnjoinedGroupIdsProvider.select((ids) => ids.contains(itccSpaceId)),
+  );
+  final result = await ref
+      .read(groupProfileRepositoryProvider)
+      .checkFollowStatus(itccSpaceId, GroupType.community);
+  return result.fold((failure) {
+    _logger.warning('Could not check ITCC membership: ${failure.message}');
+    return null;
+  }, (joined) => joined);
+});
+
 /// Whether the member may use the LBDFI icon: signed in and in the ITCC space.
 final lbdfiIconEligibilityProvider = Provider<LbdfiIconEligibility>((ref) {
   final auth = ref.watch(authProvider);
   return lbdfiIconEligibility(
     authSettled: !auth.isLoading,
     isMember: auth.isLoggedIn && !auth.isGuest,
-    joinedSpaces: ref.watch(joinedSpacesProvider).spaces,
-    leftItcc: ref.watch(
+    joinedThisSession: ref.watch(
+      pendingJoinedGroupsProvider.select((g) => g.any(isItccSpace)),
+    ),
+    leftThisSession: ref.watch(
       pendingUnjoinedGroupIdsProvider.select(
         (ids) => ids.contains(itccSpaceId),
       ),
     ),
-    apiPage: ref.watch(myGroupsProvider).valueOrNull,
+    joinedOnServer: ref.watch(itccJoinedOnServerProvider).valueOrNull,
+    listedInSpaces: ref.watch(
+      joinedSpacesProvider.select((j) => j.spaces.any(isItccSpace)),
+    ),
   );
 });
 

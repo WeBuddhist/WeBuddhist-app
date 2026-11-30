@@ -4,7 +4,6 @@ import 'package:flutter_pecha/core/storage/storage_service.dart';
 import 'package:flutter_pecha/features/app_icon/data/app_icon_platform.dart';
 import 'package:flutter_pecha/features/app_icon/domain/app_icon.dart';
 import 'package:flutter_pecha/features/app_icon/presentation/providers/app_icon_providers.dart';
-import 'package:flutter_pecha/features/connect/domain/entities/discover_groups_page.dart';
 import 'package:flutter_pecha/features/group_profile/domain/entities/group_profile.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -12,26 +11,20 @@ import 'package:flutter_test/flutter_test.dart';
 const _itcc = GroupProfile(id: itccSpaceId, slug: itccSpaceSlug);
 const _other = GroupProfile(id: 'other-space', slug: 'other');
 
-DiscoverGroupsPage _page(List<GroupProfile> groups, {int? total}) =>
-    DiscoverGroupsPage(
-      groups: groups,
-      skip: 0,
-      limit: 20,
-      total: total ?? groups.length,
-    );
-
 LbdfiIconEligibility _eligibility({
   bool authSettled = true,
   bool isMember = true,
-  List<GroupProfile> joined = const [],
-  bool leftItcc = false,
-  DiscoverGroupsPage? apiPage,
+  bool joinedThisSession = false,
+  bool leftThisSession = false,
+  bool? joinedOnServer,
+  bool listedInSpaces = false,
 }) => lbdfiIconEligibility(
   authSettled: authSettled,
   isMember: isMember,
-  joinedSpaces: joined,
-  leftItcc: leftItcc,
-  apiPage: apiPage,
+  joinedThisSession: joinedThisSession,
+  leftThisSession: leftThisSession,
+  joinedOnServer: joinedOnServer,
+  listedInSpaces: listedInSpaces,
 );
 
 class _MemoryStorage implements StorageService {
@@ -117,23 +110,38 @@ Future<void> _settle() => Future<void>.delayed(Duration.zero);
 
 void main() {
   group('lbdfiIconEligibility', () {
-    test('a signed-in member in ITCC is eligible', () {
+    test('the server saying the member is in ITCC makes them eligible', () {
+      expect(_eligibility(joinedOnServer: true), LbdfiIconEligibility.eligible);
+    });
+
+    test('members past the first page of spaces are still eligible', () {
+      // ITCC is not in the (first page of the) list, but the server says yes.
       expect(
-        _eligibility(joined: [_other, _itcc]),
+        _eligibility(joinedOnServer: true, listedInSpaces: false),
         LbdfiIconEligibility.eligible,
       );
     });
 
-    test('the ITCC slug counts when the id is missing', () {
+    test('joining ITCC this session counts before the server catches up', () {
       expect(
-        _eligibility(joined: [const GroupProfile(id: '', slug: 'itcc')]),
+        _eligibility(joinedThisSession: true, joinedOnServer: false),
         LbdfiIconEligibility.eligible,
       );
     });
+
+    test(
+      'a listed ITCC is enough to offer the icon while the server is out',
+      () {
+        expect(
+          _eligibility(listedInSpaces: true),
+          LbdfiIconEligibility.eligible,
+        );
+      },
+    );
 
     test('guests and signed-out people are not eligible', () {
       expect(
-        _eligibility(isMember: false, joined: [_itcc]),
+        _eligibility(isMember: false, joinedOnServer: true),
         LbdfiIconEligibility.ineligible,
       );
     });
@@ -147,28 +155,40 @@ void main() {
 
     test('leaving ITCC this session makes the member ineligible', () {
       expect(
-        _eligibility(leftItcc: true, apiPage: _page([_itcc])),
+        _eligibility(
+          leftThisSession: true,
+          joinedOnServer: true,
+          listedInSpaces: true,
+        ),
         LbdfiIconEligibility.ineligible,
       );
     });
 
-    test('a whole list without ITCC makes the member ineligible', () {
+    test('the server saying no, with no list showing ITCC, is ineligible', () {
       expect(
-        _eligibility(joined: [_other], apiPage: _page([_other])),
+        _eligibility(joinedOnServer: false),
         LbdfiIconEligibility.ineligible,
       );
     });
 
-    test('a missing, empty or paged list proves nothing', () {
+    test('a stored list without ITCC proves nothing on its own', () {
+      // Someone who joined on another phone after the list was stored.
       expect(_eligibility(), LbdfiIconEligibility.unknown);
+    });
+
+    test('a list and the server that disagree decide nothing', () {
       expect(
-        _eligibility(apiPage: _page(const [])),
+        _eligibility(joinedOnServer: false, listedInSpaces: true),
         LbdfiIconEligibility.unknown,
       );
-      expect(
-        _eligibility(joined: [_other], apiPage: _page([_other], total: 25)),
-        LbdfiIconEligibility.unknown,
-      );
+    });
+  });
+
+  group('isItccSpace', () {
+    test('matches ITCC by id, or by slug when the id is missing', () {
+      expect(isItccSpace(_itcc), isTrue);
+      expect(isItccSpace(const GroupProfile(id: '', slug: 'itcc')), isTrue);
+      expect(isItccSpace(_other), isFalse);
     });
   });
 
