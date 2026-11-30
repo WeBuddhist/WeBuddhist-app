@@ -11,7 +11,13 @@ import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
 
-class MainActivity : FlutterActivity() {
+/**
+ * The app's only Flutter activity. Launcher entries are activity-aliases of it
+ * in AndroidManifest.xml, one per app icon (issue #1203); the default one keeps
+ * the name "MainActivity" so home-screen icons placed before the aliases
+ * existed still open the app.
+ */
+class AppActivity : FlutterActivity() {
 
     companion object {
         private const val NOTIFICATIONS_CHANNEL = "org.pecha.app/notifications"

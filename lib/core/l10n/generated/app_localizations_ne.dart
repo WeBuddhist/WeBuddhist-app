@@ -4544,4 +4544,32 @@ class AppLocalizationsNe extends AppLocalizations {
   @override
   String get practice_start_routine_hint =>
       'वा कुनै अभ्यासमा ट्याप गरी \"मेरा अभ्यासहरूमा थप्नुहोस्\" छान्नुहोस्।';
+
+  @override
+  String get settings_app_icon_row => 'App icon';
+
+  @override
+  String get app_icon_choose_title => 'Choose app icon';
+
+  @override
+  String get app_icon_lbdfi_prompt_title =>
+      'Use the LBDFI icon for WeBuddhist?';
+
+  @override
+  String get app_icon_lbdfi_prompt_body =>
+      'As a member of ITCC, you can show the LBDFI logo as the WeBuddhist icon on your home screen. You can change it back anytime in Settings.';
+
+  @override
+  String get app_icon_lbdfi_prompt_use => 'Use LBDFI icon';
+
+  @override
+  String get app_icon_lbdfi_prompt_not_now => 'Not now';
+
+  @override
+  String get app_icon_applies_on_leave =>
+      'Your new icon shows on the home screen after you leave the app.';
+
+  @override
+  String get app_icon_change_failed =>
+      'Couldn\'t change the app icon. Please try again.';
 }

@@ -1,0 +1,377 @@
+import 'package:flutter_pecha/core/di/core_providers.dart';
+import 'package:flutter_pecha/core/storage/storage_keys.dart';
+import 'package:flutter_pecha/core/storage/storage_service.dart';
+import 'package:flutter_pecha/features/app_icon/data/app_icon_platform.dart';
+import 'package:flutter_pecha/features/app_icon/domain/app_icon.dart';
+import 'package:flutter_pecha/features/app_icon/presentation/providers/app_icon_providers.dart';
+import 'package:flutter_pecha/features/connect/domain/entities/discover_groups_page.dart';
+import 'package:flutter_pecha/features/group_profile/domain/entities/group_profile.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+const _itcc = GroupProfile(id: itccSpaceId, slug: itccSpaceSlug);
+const _other = GroupProfile(id: 'other-space', slug: 'other');
+
+DiscoverGroupsPage _page(List<GroupProfile> groups, {int? total}) =>
+    DiscoverGroupsPage(
+      groups: groups,
+      skip: 0,
+      limit: 20,
+      total: total ?? groups.length,
+    );
+
+LbdfiIconEligibility _eligibility({
+  bool authSettled = true,
+  bool isMember = true,
+  List<GroupProfile> joined = const [],
+  bool leftItcc = false,
+  DiscoverGroupsPage? apiPage,
+}) => lbdfiIconEligibility(
+  authSettled: authSettled,
+  isMember: isMember,
+  joinedSpaces: joined,
+  leftItcc: leftItcc,
+  apiPage: apiPage,
+);
+
+class _MemoryStorage implements StorageService {
+  _MemoryStorage([Map<String, Object?>? values]) : values = {...?values};
+
+  final Map<String, Object?> values;
+
+  @override
+  Future<T?> get<T>(String key) async => values[key] as T?;
+
+  @override
+  Future<bool> set<T>(String key, T value) async {
+    values[key] = value;
+    return true;
+  }
+
+  @override
+  Future<bool> delete(String key) async => values.remove(key) != null;
+
+  @override
+  Future<bool> clear() async {
+    values.clear();
+    return true;
+  }
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+class _FakePlatform implements AppIconPlatform {
+  _FakePlatform({this.showing = AppIcon.webuddhist, this.refuse = false});
+
+  AppIcon showing;
+  bool refuse;
+  final applied = <AppIcon>[];
+
+  @override
+  Future<bool> get isSupported async => true;
+
+  @override
+  bool get appliesInBackground => false;
+
+  @override
+  Future<AppIcon?> current() async => showing;
+
+  @override
+  Future<bool> apply(AppIcon icon) async {
+    if (refuse) return false;
+    applied.add(icon);
+    showing = icon;
+    return true;
+  }
+}
+
+/// Lets a test move eligibility the way sign-out or leaving ITCC would.
+final _eligibilityInput = StateProvider<LbdfiIconEligibility>(
+  (ref) => LbdfiIconEligibility.unknown,
+);
+
+Future<ProviderContainer> _container({
+  required _MemoryStorage storage,
+  required _FakePlatform platform,
+  LbdfiIconEligibility eligibility = LbdfiIconEligibility.unknown,
+}) async {
+  final container = ProviderContainer(
+    overrides: [
+      storageServiceProvider.overrideWithValue(storage),
+      appIconPlatformProvider.overrideWithValue(platform),
+      lbdfiIconEligibilityProvider.overrideWith(
+        (ref) => ref.watch(_eligibilityInput),
+      ),
+    ],
+  );
+  addTearDown(container.dispose);
+  container.read(_eligibilityInput.notifier).state = eligibility;
+  await container.read(appIconSupportedProvider.future);
+  container.read(appIconProvider);
+  await _settle();
+  return container;
+}
+
+Future<void> _settle() => Future<void>.delayed(Duration.zero);
+
+void main() {
+  group('lbdfiIconEligibility', () {
+    test('a signed-in member in ITCC is eligible', () {
+      expect(
+        _eligibility(joined: [_other, _itcc]),
+        LbdfiIconEligibility.eligible,
+      );
+    });
+
+    test('the ITCC slug counts when the id is missing', () {
+      expect(
+        _eligibility(joined: [const GroupProfile(id: '', slug: 'itcc')]),
+        LbdfiIconEligibility.eligible,
+      );
+    });
+
+    test('guests and signed-out people are not eligible', () {
+      expect(
+        _eligibility(isMember: false, joined: [_itcc]),
+        LbdfiIconEligibility.ineligible,
+      );
+    });
+
+    test('nothing is decided while auth is loading', () {
+      expect(
+        _eligibility(authSettled: false, isMember: false),
+        LbdfiIconEligibility.unknown,
+      );
+    });
+
+    test('leaving ITCC this session makes the member ineligible', () {
+      expect(
+        _eligibility(leftItcc: true, apiPage: _page([_itcc])),
+        LbdfiIconEligibility.ineligible,
+      );
+    });
+
+    test('a whole list without ITCC makes the member ineligible', () {
+      expect(
+        _eligibility(joined: [_other], apiPage: _page([_other])),
+        LbdfiIconEligibility.ineligible,
+      );
+    });
+
+    test('a missing, empty or paged list proves nothing', () {
+      expect(_eligibility(), LbdfiIconEligibility.unknown);
+      expect(
+        _eligibility(apiPage: _page(const [])),
+        LbdfiIconEligibility.unknown,
+      );
+      expect(
+        _eligibility(joined: [_other], apiPage: _page([_other], total: 25)),
+        LbdfiIconEligibility.unknown,
+      );
+    });
+  });
+
+  group('AppIcon platform names', () {
+    test('iOS uses null for the primary icon', () {
+      expect(AppIcon.fromPlatformName(null, isIOS: true), AppIcon.webuddhist);
+      expect(AppIcon.fromPlatformName('LBDFIIcon', isIOS: true), AppIcon.lbdfi);
+    });
+
+    test('Android matches the alias, fully qualified or not', () {
+      expect(
+        AppIcon.fromPlatformName('org.pecha.app.MainActivity', isIOS: false),
+        AppIcon.webuddhist,
+      );
+      expect(
+        AppIcon.fromPlatformName('LbdfiIcon', isIOS: false),
+        AppIcon.lbdfi,
+      );
+      expect(AppIcon.fromPlatformName(null, isIOS: false), isNull);
+    });
+  });
+
+  group('shouldResetAppIcon', () {
+    const lbdfi = AppIconState(selected: AppIcon.lbdfi, loaded: true);
+
+    test('resets the LBDFI icon once the member is ineligible', () {
+      expect(
+        shouldResetAppIcon(
+          state: lbdfi,
+          eligibility: LbdfiIconEligibility.ineligible,
+        ),
+        isTrue,
+      );
+    });
+
+    test('leaves it while eligibility is unknown or eligible', () {
+      for (final eligibility in [
+        LbdfiIconEligibility.unknown,
+        LbdfiIconEligibility.eligible,
+      ]) {
+        expect(
+          shouldResetAppIcon(state: lbdfi, eligibility: eligibility),
+          isFalse,
+        );
+      }
+    });
+
+    test(
+      'does nothing on the WeBuddhist icon or before the choice is read',
+      () {
+        expect(
+          shouldResetAppIcon(
+            state: const AppIconState(loaded: true),
+            eligibility: LbdfiIconEligibility.ineligible,
+          ),
+          isFalse,
+        );
+        expect(
+          shouldResetAppIcon(
+            state: const AppIconState(selected: AppIcon.lbdfi),
+            eligibility: LbdfiIconEligibility.ineligible,
+          ),
+          isFalse,
+        );
+      },
+    );
+  });
+
+  group('AppIconNotifier', () {
+    test('restores the stored choice', () async {
+      final container = await _container(
+        storage: _MemoryStorage({
+          StorageKeys.appIconSelected: 'lbdfi',
+          StorageKeys.appIconLbdfiPromptAsked: true,
+        }),
+        platform: _FakePlatform(),
+      );
+      final state = container.read(appIconProvider);
+      expect(state.loaded, isTrue);
+      expect(state.selected, AppIcon.lbdfi);
+      expect(state.lbdfiPromptAsked, isTrue);
+    });
+
+    test(
+      'falls back to what the device shows when nothing is stored',
+      () async {
+        final container = await _container(
+          storage: _MemoryStorage(),
+          platform: _FakePlatform(showing: AppIcon.lbdfi),
+        );
+        expect(container.read(appIconProvider).selected, AppIcon.lbdfi);
+      },
+    );
+
+    test('select applies and stores the icon', () async {
+      final storage = _MemoryStorage();
+      final platform = _FakePlatform();
+      final container = await _container(storage: storage, platform: platform);
+
+      final ok = await container
+          .read(appIconProvider.notifier)
+          .select(AppIcon.lbdfi);
+
+      expect(ok, isTrue);
+      expect(platform.applied, [AppIcon.lbdfi]);
+      expect(container.read(appIconProvider).selected, AppIcon.lbdfi);
+      expect(storage.values[StorageKeys.appIconSelected], 'lbdfi');
+    });
+
+    test('a refused change keeps the old icon', () async {
+      final storage = _MemoryStorage();
+      final container = await _container(
+        storage: storage,
+        platform: _FakePlatform(refuse: true),
+      );
+
+      final ok = await container
+          .read(appIconProvider.notifier)
+          .select(AppIcon.lbdfi);
+
+      expect(ok, isFalse);
+      expect(container.read(appIconProvider).selected, AppIcon.webuddhist);
+      expect(storage.values, isNot(contains(StorageKeys.appIconSelected)));
+    });
+  });
+
+  group('the one-time LBDFI prompt', () {
+    test('is due for an eligible member who was never asked', () async {
+      final container = await _container(
+        storage: _MemoryStorage(),
+        platform: _FakePlatform(),
+        eligibility: LbdfiIconEligibility.eligible,
+      );
+      expect(container.read(lbdfiIconPromptDueProvider), isTrue);
+
+      await container.read(appIconProvider.notifier).markLbdfiPromptAsked();
+
+      expect(container.read(lbdfiIconPromptDueProvider), isFalse);
+    });
+
+    test(
+      'is never due for non-members, guests or unknown eligibility',
+      () async {
+        for (final eligibility in [
+          LbdfiIconEligibility.ineligible,
+          LbdfiIconEligibility.unknown,
+        ]) {
+          final container = await _container(
+            storage: _MemoryStorage(),
+            platform: _FakePlatform(),
+            eligibility: eligibility,
+          );
+          expect(container.read(lbdfiIconPromptDueProvider), isFalse);
+          expect(container.read(appIconSettingVisibleProvider), isFalse);
+        }
+      },
+    );
+
+    test('the setting stays visible while the LBDFI icon is on', () async {
+      final container = await _container(
+        storage: _MemoryStorage({StorageKeys.appIconSelected: 'lbdfi'}),
+        platform: _FakePlatform(showing: AppIcon.lbdfi),
+      );
+      expect(container.read(appIconSettingVisibleProvider), isTrue);
+    });
+  });
+
+  group('AppIconSync', () {
+    test(
+      'puts WeBuddhist back when the member signs out or leaves ITCC',
+      () async {
+        final storage = _MemoryStorage({StorageKeys.appIconSelected: 'lbdfi'});
+        final platform = _FakePlatform(showing: AppIcon.lbdfi);
+        final container = await _container(
+          storage: storage,
+          platform: platform,
+          eligibility: LbdfiIconEligibility.eligible,
+        );
+        container.read(appIconSyncProvider);
+        await _settle();
+        expect(platform.applied, isEmpty);
+
+        container.read(_eligibilityInput.notifier).state =
+            LbdfiIconEligibility.ineligible;
+        await _settle();
+
+        expect(platform.applied, [AppIcon.webuddhist]);
+        expect(container.read(appIconProvider).selected, AppIcon.webuddhist);
+        expect(storage.values[StorageKeys.appIconSelected], 'webuddhist');
+      },
+    );
+
+    test('leaves the icon alone while eligibility is unknown', () async {
+      final platform = _FakePlatform(showing: AppIcon.lbdfi);
+      final container = await _container(
+        storage: _MemoryStorage({StorageKeys.appIconSelected: 'lbdfi'}),
+        platform: platform,
+      );
+      container.read(appIconSyncProvider);
+      await _settle();
+
+      expect(platform.applied, isEmpty);
+      expect(container.read(appIconProvider).selected, AppIcon.lbdfi);
+    });
+  });
+}

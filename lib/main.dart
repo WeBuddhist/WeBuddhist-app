@@ -38,6 +38,7 @@ import 'package:flutter_pecha/features/push_notifications/application/push_notif
 import 'package:flutter_pecha/features/push_notifications/presentation/providers/push_notification_providers.dart';
 import 'package:flutter_pecha/features/home/data/datasource/home_local_datasource.dart';
 import 'package:flutter_pecha/features/home/presentation/providers/use_case_providers.dart';
+import 'package:flutter_pecha/features/app_icon/presentation/providers/app_icon_providers.dart';
 import 'package:flutter_pecha/features/auth/presentation/providers/firebase_session_providers.dart';
 import 'package:flutter_pecha/features/auth/presentation/providers/state_providers.dart';
 import 'package:flutter_pecha/features/auth/presentation/providers/user_session_bootstrap.dart';
@@ -553,6 +554,9 @@ class _MyAppState extends ConsumerState<MyApp> with WidgetsBindingObserver {
     // Plans background sync — flushes pending local-first writes when
     // connectivity returns.
     ref.watch(plansSyncBootstrapProvider);
+    // Puts the WeBuddhist app icon back when an LBDFI-icon member signs out
+    // or leaves the ITCC space.
+    ref.watch(appIconSyncProvider);
     NotificationService.setRouter(router);
     // Consume a terminated-state launch tap only after auth has settled and a
     // frame has rendered. Firing it during build (or before the async auth

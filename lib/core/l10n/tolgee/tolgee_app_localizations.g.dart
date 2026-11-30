@@ -8987,4 +8987,60 @@ class TolgeeAppLocalizations extends AppLocalizations {
     'practice_start_routine_hint',
     () => _fallback.practice_start_routine_hint,
   );
+
+  @override
+  String get settings_app_icon_row => TolgeeBridge.get(
+    localeName,
+    'settings_app_icon_row',
+    () => _fallback.settings_app_icon_row,
+  );
+
+  @override
+  String get app_icon_choose_title => TolgeeBridge.get(
+    localeName,
+    'app_icon_choose_title',
+    () => _fallback.app_icon_choose_title,
+  );
+
+  @override
+  String get app_icon_lbdfi_prompt_title => TolgeeBridge.get(
+    localeName,
+    'app_icon_lbdfi_prompt_title',
+    () => _fallback.app_icon_lbdfi_prompt_title,
+  );
+
+  @override
+  String get app_icon_lbdfi_prompt_body => TolgeeBridge.get(
+    localeName,
+    'app_icon_lbdfi_prompt_body',
+    () => _fallback.app_icon_lbdfi_prompt_body,
+  );
+
+  @override
+  String get app_icon_lbdfi_prompt_use => TolgeeBridge.get(
+    localeName,
+    'app_icon_lbdfi_prompt_use',
+    () => _fallback.app_icon_lbdfi_prompt_use,
+  );
+
+  @override
+  String get app_icon_lbdfi_prompt_not_now => TolgeeBridge.get(
+    localeName,
+    'app_icon_lbdfi_prompt_not_now',
+    () => _fallback.app_icon_lbdfi_prompt_not_now,
+  );
+
+  @override
+  String get app_icon_applies_on_leave => TolgeeBridge.get(
+    localeName,
+    'app_icon_applies_on_leave',
+    () => _fallback.app_icon_applies_on_leave,
+  );
+
+  @override
+  String get app_icon_change_failed => TolgeeBridge.get(
+    localeName,
+    'app_icon_change_failed',
+    () => _fallback.app_icon_change_failed,
+  );
 }
