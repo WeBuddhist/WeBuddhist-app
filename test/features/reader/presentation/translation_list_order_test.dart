@@ -1,10 +1,12 @@
+import 'package:flutter_pecha/features/reader/data/models/reader_slot_config.dart';
 import 'package:flutter_pecha/features/reader/presentation/widgets/reader_translation/translation_list_order.dart';
 import 'package:flutter_pecha/features/texts/data/models/translation/segment_translation.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-SegmentTranslation _card(String textId, String language) {
+SegmentTranslation _card(String textId, String language, {String? edition}) {
   return SegmentTranslation(
     textId: textId,
+    editionId: edition,
     title: textId,
     language: language,
     segments: const [],
@@ -46,5 +48,109 @@ void main() {
 
     expect(order.pinned, isNull);
     expect(order.groups.map((g) => g.key), ['bo', 'en']);
+  });
+
+  group('versions the reader is drawing', () {
+    test('are left out of the list', () {
+      final other = _card('zh', 'zh', edition: 'zh-ed');
+      final order = orderTranslations(
+        translations: [_card('en', 'en', edition: 'en-ed'), other],
+        textLanguage: 'en',
+        hiddenEditionIds: {'en-ed'},
+      );
+
+      expect(order.groups.single.value.single, same(other));
+    });
+
+    test('are not pinned even when the plan names them', () {
+      final order = orderTranslations(
+        translations: [
+          _card('plan-en', 'en', edition: 'en-ed'),
+          _card('zh', 'zh', edition: 'zh-ed'),
+        ],
+        textLanguage: 'bo',
+        translationTextId: 'plan-en',
+        hiddenEditionIds: {'en-ed'},
+      );
+
+      expect(order.pinned, isNull);
+      expect(order.groups.map((g) => g.key), ['zh']);
+    });
+
+    test('leave an empty list when nothing else is left', () {
+      final order = orderTranslations(
+        translations: [_card('en', 'en', edition: 'en-ed')],
+        textLanguage: 'en',
+        hiddenEditionIds: {'en-ed'},
+      );
+
+      expect(order.isEmpty, isTrue);
+    });
+
+    test('cards without an edition id are kept', () {
+      final order = orderTranslations(
+        translations: [_card('en', 'en')],
+        textLanguage: 'en',
+        hiddenEditionIds: {'en-ed'},
+      );
+
+      expect(order.groups.single.value, hasLength(1));
+    });
+  });
+
+  group('readerShownEditionIds', () {
+    const primary = ReaderSlotConfig(
+      languageCode: 'bo',
+      languageLabel: 'Tibetan',
+      versionId: 'bo-ed',
+    );
+    const secondary = ReaderSlotConfig(
+      languageCode: 'en',
+      languageLabel: 'English',
+      versionId: 'en-ed',
+    );
+
+    test('a translation shown alone hides only the translation', () {
+      final ids = readerShownEditionIds(
+        const ReaderDualLayoutSettings(
+          secondaryEnabled: true,
+          originalVisible: false,
+          primary: primary,
+          secondary: secondary,
+        ),
+        loadedTextId: 'bo-ed',
+      );
+
+      expect(ids, {'en-ed'});
+    });
+
+    test('original and translation together hide both', () {
+      final ids = readerShownEditionIds(
+        const ReaderDualLayoutSettings(
+          secondaryEnabled: true,
+          primary: primary,
+          secondary: secondary,
+        ),
+        loadedTextId: 'bo-ed',
+      );
+
+      expect(ids, {'bo-ed', 'en-ed'});
+    });
+
+    test('no translation layer hides the loaded text', () {
+      final ids = readerShownEditionIds(
+        const ReaderDualLayoutSettings(
+          secondaryEnabled: false,
+          primary: ReaderSlotConfig(
+            languageCode: 'en',
+            languageLabel: 'English',
+          ),
+          secondary: secondary,
+        ),
+        loadedTextId: 'loaded-ed',
+      );
+
+      expect(ids, {'loaded-ed'});
+    });
   });
 }
