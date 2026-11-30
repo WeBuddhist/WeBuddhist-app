@@ -37,7 +37,17 @@ class ChatLocalMediaCache {
 
   static const _maxEntries = 200;
 
+  /// How long an upload's own files outlive the hand-off to the disk cache,
+  /// so a viewer already playing a just-sent clip from them isn't cut off.
+  /// The longest chat video.
+  static const tempFileGrace = Duration(minutes: 2);
+
   final _files = <String, ChatLocalMediaFiles>{};
+
+  /// Entries whose files were written by an upload (compressed copies,
+  /// posters) and so are this cache's to delete. The member's originals are
+  /// never in here.
+  final _temporary = <String, ChatLocalMediaFiles>{};
 
   ChatLocalMediaFiles? operator [](String mediaId) => _files[mediaId];
 
@@ -51,17 +61,37 @@ class ChatLocalMediaCache {
   }
 
   @visibleForTesting
-  void clear() => _files.clear();
+  void clear() {
+    _files.clear();
+    _temporary.clear();
+  }
 
-  /// Registers files from an upload, before the message carrying them is
-  /// sent, so its bubble paints from them on its very first frame.
+  /// Registers an upload's files, before the message carrying them is sent,
+  /// so its bubble paints from them on its very first frame. They are the
+  /// cache's from here on: [seedDiskCaches] or [discard] deletes them.
   void registerAll(Map<String, ChatLocalMediaFiles> localById) {
-    localById.forEach(register);
+    localById.forEach((id, files) {
+      if (id.isEmpty) return;
+      register(id, files);
+      _temporary[id] = files;
+    });
+  }
+
+  /// For a message that was never sent: forgets its files and deletes them.
+  Future<void> discard(Iterable<String> mediaIds) async {
+    for (final id in mediaIds) {
+      final temp = _temporary.remove(id);
+      if (temp == null) continue;
+      if (identical(_files[id], temp)) _files.remove(id);
+      await _delete(temp);
+    }
   }
 
   /// Copies the registered files of a sent message into the disk caches
   /// under its server URLs, so a reopened chat or a restarted app shows them
-  /// without downloading. Fire and forget; never throws.
+  /// without downloading. Each entry then points at the cached copy, and the
+  /// upload's own files are deleted after [tempFileGrace], so nothing is
+  /// stored twice. Fire and forget; never throws.
   void seedDiskCaches(List<ChatMessageMedia> media) {
     for (final item in media) {
       final local = _files[item.id];
@@ -74,16 +104,18 @@ class ChatLocalMediaCache {
     ChatMessageMedia item,
     ChatLocalMediaFiles local,
   ) async {
+    File? cachedImage;
+    File? cachedVideo;
     try {
       final imageBytes = await local.image.readAsBytes();
       final isVideo = item.mediaType.toUpperCase() == 'VIDEO';
       final imageUrls = <String?>[item.thumbnailUrl, if (!isVideo) item.url];
       for (final url in imageUrls) {
-        await _put(appImageCacheManager, url, imageBytes, 'jpg');
+        cachedImage ??= await _put(appImageCacheManager, url, imageBytes, 'jpg');
       }
       final video = local.video;
       if (isVideo && video != null) {
-        await _put(
+        cachedVideo = await _put(
           chatVideoCacheManager,
           item.url,
           await video.readAsBytes(),
@@ -93,18 +125,43 @@ class ChatLocalMediaCache {
     } catch (_) {
       // Seeding is an optimisation; the network copy still works.
     }
+
+    final temp = _temporary.remove(item.id);
+    if (temp == null) return;
+    if (identical(_files[item.id], temp)) {
+      if (cachedImage != null) {
+        register(
+          item.id,
+          ChatLocalMediaFiles(image: cachedImage, video: cachedVideo),
+        );
+      } else {
+        _files.remove(item.id);
+      }
+    }
+    unawaited(Future<void>.delayed(tempFileGrace, () => _delete(temp)));
   }
 
-  Future<void> _put(
+  /// The cached file for [url], putting [bytes] there first if needed.
+  Future<File?> _put(
     CacheManager manager,
     String? url,
     Uint8List bytes,
     String extension,
   ) async {
-    if (url == null || url.isEmpty) return;
+    if (url == null || url.isEmpty) return null;
     final key = stableNetworkImageCacheKey(url);
-    if (await manager.getFileFromCache(key) != null) return;
-    await manager.putFile(url, bytes, key: key, fileExtension: extension);
+    final existing = await manager.getFileFromCache(key);
+    if (existing != null) return existing.file;
+    return manager.putFile(url, bytes, key: key, fileExtension: extension);
+  }
+
+  Future<void> _delete(ChatLocalMediaFiles files) async {
+    for (final file in [files.image, files.video]) {
+      if (file == null) continue;
+      try {
+        if (await file.exists()) await file.delete();
+      } catch (_) {}
+    }
   }
 }
 

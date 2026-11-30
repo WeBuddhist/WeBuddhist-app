@@ -258,6 +258,9 @@ class _DirectChatScreenState extends ConsumerState<DirectChatScreen> {
     });
     var failed = false;
     var pendingMediaIds = <String>[];
+    // The upload's own files; deleted below unless the message goes out.
+    var localMediaIds = const <String>[];
+    var sent = false;
     try {
       final upload = await session.future;
       // The ids now belong to the message about to be sent; Cancel goes
@@ -274,6 +277,7 @@ class _DirectChatScreenState extends ConsumerState<DirectChatScreen> {
         return;
       }
       ChatLocalMediaCache.instance.registerAll(upload.localFiles);
+      localMediaIds = upload.localFiles.keys.toList();
 
       final result = await _notifier.send(
         caption,
@@ -306,10 +310,14 @@ class _DirectChatScreenState extends ConsumerState<DirectChatScreen> {
         },
         (message) async {
           pendingMediaIds = [];
+          sent = true;
           ChatLocalMediaCache.instance.seedDiskCaches(message.media);
         },
       );
     } finally {
+      if (!sent) {
+        unawaited(ChatLocalMediaCache.instance.discard(localMediaIds));
+      }
       if (pendingMediaIds.isNotEmpty) {
         await deletePendingChatMedia(repository, pendingMediaIds);
       }

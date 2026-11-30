@@ -267,7 +267,8 @@ class GroupChatGalleryPicker extends StatefulWidget {
   State<GroupChatGalleryPicker> createState() => _GroupChatGalleryPickerState();
 }
 
-class _GroupChatGalleryPickerState extends State<GroupChatGalleryPicker> {
+class _GroupChatGalleryPickerState extends State<GroupChatGalleryPicker>
+    with WidgetsBindingObserver {
   bool _hasPermission = false;
   bool _limitedAccess = false;
   bool _loading = true;
@@ -301,6 +302,7 @@ class _GroupChatGalleryPickerState extends State<GroupChatGalleryPicker> {
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     PhotoManager.addChangeCallback(_onLibraryChanged);
     unawaited(PhotoManager.startChangeNotify());
     _requestPermissionAndLoad();
@@ -308,10 +310,39 @@ class _GroupChatGalleryPickerState extends State<GroupChatGalleryPicker> {
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     PhotoManager.removeChangeCallback(_onLibraryChanged);
     unawaited(PhotoManager.stopChangeNotify());
     _captionController.dispose();
     super.dispose();
+  }
+
+  /// Back from Settings, where the user may have just allowed access: read
+  /// the grant again so the picker opens up without being closed first.
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed && !_hasPermission) {
+      unawaited(_recheckPermission());
+    }
+  }
+
+  /// Reads the current grant without prompting again.
+  Future<void> _recheckPermission() async {
+    final PermissionState result;
+    try {
+      result = await PhotoManager.getPermissionState(
+        requestOption: const PermissionRequestOption(),
+      );
+    } catch (_) {
+      return;
+    }
+    if (!mounted || !result.hasAccess || _hasPermission) return;
+    setState(() {
+      _hasPermission = true;
+      _limitedAccess = result == PermissionState.limited;
+      _loading = true;
+    });
+    await _loadAssets();
   }
 
   void _onLibraryChanged(MethodCall call) {
@@ -461,6 +492,8 @@ class _GroupChatGalleryPickerState extends State<GroupChatGalleryPicker> {
   }
 
   Future<void> _toggleAssetSelection(AssetEntity entity) async {
+    // The selection is fixed once Send starts reading the files.
+    if (_sending) return;
     setState(() {
       _shownProblem = null;
       _photoLimitHit = false;
@@ -485,7 +518,7 @@ class _GroupChatGalleryPickerState extends State<GroupChatGalleryPicker> {
         );
         if (problem != null) _videoProblems[entity.id] = problem;
       }
-      if (!mounted) return;
+      if (!mounted || _sending) return;
       if (problem != null) {
         setState(() => _shownProblem = problem);
         return;
@@ -516,16 +549,24 @@ class _GroupChatGalleryPickerState extends State<GroupChatGalleryPicker> {
     if (_selectedAssets.isEmpty || _sending) return;
     setState(() => _sending = true);
 
+    // A copy, so nothing that happens while a cloud file downloads can
+    // change the list under the loop.
+    final selected = List<AssetEntity>.of(_selectedAssets);
     final files = <File>[];
     var mediaType = 'IMAGE';
-    for (final asset in _selectedAssets) {
-      final file = await asset.file;
-      if (file != null) files.add(file);
-      if (asset.type == AssetType.video) mediaType = 'VIDEO';
+    try {
+      for (final asset in selected) {
+        final file = await asset.file;
+        if (file != null) files.add(file);
+        if (asset.type == AssetType.video) mediaType = 'VIDEO';
+      }
+    } catch (_) {
+      files.clear();
     }
 
     if (!mounted) return;
     if (files.isEmpty) {
+      // Nothing could be read: Send works again rather than staying stuck.
       setState(() => _sending = false);
       return;
     }

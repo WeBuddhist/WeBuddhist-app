@@ -73,6 +73,8 @@ class ChatMediaUploader {
     );
     _handedOff = true;
     _uploadedMediaIds.clear();
+    // Their files now belong to the caller, through `localFiles`.
+    _createdFiles.clear();
     return result;
   }
 
@@ -97,7 +99,40 @@ class ChatMediaUploader {
     await deletePendingChatMedia(_repository, ids);
   }
 
+  /// Files this upload wrote (compressed copies, video posters). The
+  /// member's own files are never in here.
+  final List<File> _createdFiles = [];
+
+  void _created(File file, List<File> originals) {
+    if (originals.any((o) => o.path == file.path)) return;
+    _createdFiles.add(file);
+  }
+
+  /// Deletes what this upload wrote, for an upload that will never be sent.
+  Future<void> _deleteCreatedFiles() async {
+    final files = List<File>.of(_createdFiles);
+    _createdFiles.clear();
+    for (final file in files) {
+      try {
+        if (await file.exists()) await file.delete();
+      } catch (_) {}
+    }
+  }
+
+  /// Compresses and uploads [files]. On success the compressed copies are
+  /// handed over in [ChatMediaUploadResult.localFiles] (see
+  /// [ChatLocalMediaCache], which deletes them once the message is sent or
+  /// dropped); on cancel or failure they are deleted here.
   Future<ChatMediaUploadResult> compressAndUpload({
+    required List<File> files,
+    required String mediaType,
+  }) async {
+    final result = await _compressAndUpload(files: files, mediaType: mediaType);
+    if (result.mediaIds.isEmpty) await _deleteCreatedFiles();
+    return result;
+  }
+
+  Future<ChatMediaUploadResult> _compressAndUpload({
     required List<File> files,
     required String mediaType,
   }) async {
@@ -126,6 +161,8 @@ class ChatMediaUploader {
         } finally {
           compressing.unsubscribe();
         }
+        final compressedOut = mediaInfo?.file;
+        if (compressedOut != null) _created(compressedOut, files);
         _report(_videoCompressShare);
 
         if (_isCancelled || mediaInfo == null || mediaInfo.file == null) {
@@ -139,6 +176,7 @@ class ChatMediaUploader {
           videoFile.path,
           quality: 85,
         );
+        _created(thumbnailFile, files);
 
         if (_isCancelled) {
           await _cleanupPendingUploads();
@@ -210,6 +248,7 @@ class ChatMediaUploader {
           autoCorrectionAngle: true,
         );
 
+        if (compressedXFile != null) _created(File(compressedXFile.path), files);
         if (_isCancelled || compressedXFile == null) {
           await _cleanupPendingUploads();
           return ChatMediaUploadResult(

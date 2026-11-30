@@ -64,6 +64,27 @@ void main() {
       expect(cache['m204']?.image.path, '/tmp/204.jpg');
     });
 
+    test('discarding an unsent upload deletes only its own files', () async {
+      final dir = await Directory.systemTemp.createTemp('chat_media_test');
+      addTearDown(() => dir.delete(recursive: true));
+      final poster = await File('${dir.path}/poster.jpg').writeAsString('p');
+      final clip = await File('${dir.path}/clip.mp4').writeAsString('v');
+      final other = await File('${dir.path}/other.jpg').writeAsString('o');
+
+      final cache = ChatLocalMediaCache.instance;
+      cache.registerAll({'v1': ChatLocalMediaFiles(image: poster, video: clip)});
+      // Registered, but not an upload's own file: never deleted.
+      cache.register('p1', ChatLocalMediaFiles(image: other));
+
+      await cache.discard(['v1', 'p1']);
+
+      expect(cache['v1'], isNull);
+      expect(await poster.exists(), isFalse);
+      expect(await clip.exists(), isFalse);
+      expect(await other.exists(), isTrue);
+      expect(cache['p1'], isNotNull);
+    });
+
     test('ignores an empty id', () {
       ChatLocalMediaCache.instance.register(
         '',

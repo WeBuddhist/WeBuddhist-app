@@ -488,6 +488,9 @@ class _GroupChatScreenState extends ConsumerState<GroupChatScreen>
     });
     var failed = false;
     var pendingMediaIds = <String>[];
+    // The upload's own files; deleted below unless the message goes out.
+    var localMediaIds = const <String>[];
+    var sent = false;
     try {
       final upload = await session.future;
       // The ids now belong to the message about to be sent; Cancel goes
@@ -504,6 +507,7 @@ class _GroupChatScreenState extends ConsumerState<GroupChatScreen>
         return;
       }
       ChatLocalMediaCache.instance.registerAll(upload.localFiles);
+      localMediaIds = upload.localFiles.keys.toList();
 
       final analytics = _providers.read(groupChatAnalyticsProvider);
       final result = await repository.sendGroupMessage(
@@ -542,6 +546,7 @@ class _GroupChatScreenState extends ConsumerState<GroupChatScreen>
           await _persistRoomId(message.roomId);
           if (!mounted) return;
           final newRoom = _roomId != message.roomId;
+          sent = true;
           ChatLocalMediaCache.instance.seedDiskCaches(message.media);
           // Pending goes in the same frame the sent message arrives, so the
           // two are never on screen together.
@@ -560,6 +565,9 @@ class _GroupChatScreenState extends ConsumerState<GroupChatScreen>
         },
       );
     } finally {
+      if (!sent) {
+        unawaited(ChatLocalMediaCache.instance.discard(localMediaIds));
+      }
       if (pendingMediaIds.isNotEmpty) {
         await deletePendingChatMedia(repository, pendingMediaIds);
       }
