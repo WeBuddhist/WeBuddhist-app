@@ -62,23 +62,28 @@ const double _kPagePadding = 20;
 /// else's, so it only reads. Tapping a chant opens it in the shared reader
 /// with the book's chants as its list.
 ///
-/// With [spaceId] it is that space's book in its admins' view: drafts show,
-/// with who can see it under the name. The cover and name are edited as on
-/// the user's own; chants, practice, bookmarks, sharing and the reader are
-/// the space book's.
+/// A space's book (from [spaceId], or the loaded book's space) uses the
+/// space's practice, bookmarks, sharing, completions and reader. With
+/// [spaceEditor] it is the space's admins' view: drafts show, with who can
+/// see it under the name, and those allowed edit it as the user edits their
+/// own. Without it, it reads, as a member does.
 class MyRecitationCollectionScreen extends ConsumerStatefulWidget {
   const MyRecitationCollectionScreen({
     super.key,
     required this.collectionId,
     this.initialTitle,
     this.spaceId,
-  });
+    this.spaceEditor = false,
+  }) : assert(!spaceEditor || spaceId != null);
 
   final String collectionId;
   final String? initialTitle;
 
-  /// The space owning the book, when it is a space's.
+  /// The space owning the book, when it is known to be a space's.
   final String? spaceId;
+
+  /// The user may edit [spaceId]'s books: read the book in its admins' view.
+  final bool spaceEditor;
 
   @override
   ConsumerState<MyRecitationCollectionScreen> createState() =>
@@ -116,10 +121,13 @@ class _MyRecitationCollectionScreenState
   /// Upright copy written for the upload; deleted once nothing shows it.
   File? _normalizedCoverTemp;
 
-  bool get _isSpace => widget.spaceId != null;
+  /// The book's space: from the route, else from the loaded book.
+  String? get _spaceId => widget.spaceId ?? _detail?.spaceId;
+
+  bool get _isSpace => _spaceId != null;
 
   GroupRecitationCollectionKey get _spaceKey => GroupRecitationCollectionKey(
-    groupId: widget.spaceId ?? '',
+    groupId: _spaceId ?? '',
     collectionId: widget.collectionId,
   );
 
@@ -133,7 +141,7 @@ class _MyRecitationCollectionScreenState
     String
   >
   get _detailProvider =>
-      _isSpace
+      widget.spaceEditor
           ? spaceChantBookDetailProvider(widget.collectionId)
           : myRecitationCollectionDetailProvider(widget.collectionId);
 
@@ -162,8 +170,9 @@ class _MyRecitationCollectionScreenState
   /// book they may edit.
   bool _canEditBook(MyRecitationCollectionDetailModel collection) {
     if (!_isSpace) return !collection.isImported;
+    if (!widget.spaceEditor) return false;
     return ref
-            .watch(spaceChantBookAccessProvider(widget.spaceId!))
+            .watch(spaceChantBookAccessProvider(_spaceId!))
             .valueOrNull
             ?.canEdit ??
         false;
@@ -172,8 +181,8 @@ class _MyRecitationCollectionScreenState
   /// Who can see a space book can be changed (Owner, Admin): watched in
   /// build, read once otherwise.
   bool _canChangeVisibility({bool watch = false}) {
-    final spaceId = widget.spaceId;
-    if (spaceId == null) return false;
+    final spaceId = _spaceId;
+    if (spaceId == null || !widget.spaceEditor) return false;
     final provider = spaceChantBookAccessProvider(spaceId);
     final access = watch ? ref.watch(provider) : ref.read(provider);
     return access.valueOrNull?.canChangeVisibility ?? false;
@@ -186,7 +195,7 @@ class _MyRecitationCollectionScreenState
 
   /// The space's name, once its profile is loaded.
   String? _watchSpaceName() {
-    final spaceId = widget.spaceId;
+    final spaceId = _spaceId;
     if (spaceId == null) return null;
     final name = ref
         .watch(groupProfileProvider(spaceId))
@@ -216,10 +225,11 @@ class _MyRecitationCollectionScreenState
   @override
   Widget build(BuildContext context) {
     final detailAsync = ref.watch(_detailProvider);
+    final detail = detailAsync.valueOrNull?.fold((_) => null, (value) => value);
+    // Set first: a book opened without its space finds it here.
+    _detail = detail;
     final completions = _completions(watch: true);
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final detail = detailAsync.valueOrNull?.fold((_) => null, (value) => value);
-    _detail = detail;
 
     _maybeShowCompletionSheet(detail, completions);
     if (detail != null && !_viewTracked) {
@@ -228,7 +238,7 @@ class _MyRecitationCollectionScreenState
           .read(groupAnalyticsProvider)
           .recitationCollectionOpened(
             collectionId: widget.collectionId,
-            groupId: widget.spaceId,
+            groupId: _spaceId,
             itemCount: detail.items.length,
           );
     }
@@ -533,10 +543,20 @@ class _MyRecitationCollectionScreenState
           ],
         ),
         const SizedBox(height: 16),
-        _StartButton(
-          isDark: isDark,
-          onPressed:
-              items.isEmpty ? null : () => _openItem(collection, items.first),
+        Builder(
+          builder: (context) {
+            // A space book with audio plays from the top; others start
+            // reading.
+            final plays = _isSpace && items.isNotEmpty && items.first.hasAudio;
+            return _StartButton(
+              isDark: isDark,
+              plays: plays,
+              onPressed:
+                  items.isEmpty
+                      ? null
+                      : () => _openItem(collection, items.first, play: plays),
+            );
+          },
         ),
       ],
     );
@@ -556,6 +576,8 @@ class _MyRecitationCollectionScreenState
         l10n.chant_book_private_note,
       );
     }
+    // Members see no status: what they can see is the book.
+    if (!widget.spaceEditor) return null;
     return _visibilityFor(_pendingStatus ?? collection.status, spaceName);
   }
 
@@ -711,8 +733,8 @@ class _MyRecitationCollectionScreenState
     if (!_ensureSignedIn()) return const AuthenticationFailure('Signed out');
     final repository = ref.read(myRecitationCollectionsRepositoryProvider);
     final collectionId = widget.collectionId;
-    final manage = _isSpace;
-    final spaceId = widget.spaceId;
+    final manage = widget.spaceEditor;
+    final spaceId = _spaceId;
     setState(() => _isSaving = true);
     final failure = await write();
     await repository.refreshCollectionDetail(collectionId, manage: manage);
@@ -1014,7 +1036,7 @@ class _MyRecitationCollectionScreenState
     MyRecitationCollectionDetailModel collection,
     MyRecitationCollectionItemModel item,
   ) async {
-    final spaceId = widget.spaceId;
+    final spaceId = _spaceId;
     if (spaceId == null || _isSaving || !_ensureSignedIn()) return;
     final repository = ref.read(myRecitationCollectionsRepositoryProvider);
     await showChantAudioSheet(
@@ -1166,7 +1188,7 @@ class _MyRecitationCollectionScreenState
   ) async {
     if (_isSaving || !_ensureSignedIn()) return;
     final repository = ref.read(myRecitationCollectionsRepositoryProvider);
-    final spaceId = widget.spaceId;
+    final spaceId = _spaceId;
     setState(() => _isSaving = true);
     final result = await repository.deleteCollection(collection.id);
     if (!mounted) return;
@@ -1513,7 +1535,7 @@ class _MyRecitationCollectionScreenState
     MyRecitationCollectionDetailModel collection,
   ) async {
     final l10n = context.l10n;
-    final spaceId = widget.spaceId!;
+    final spaceId = _spaceId!;
     final spaceName = _watchSpaceNameOnce();
     final message =
         spaceName == null
@@ -1551,7 +1573,7 @@ class _MyRecitationCollectionScreenState
 
   /// The space's name outside build, from its loaded profile.
   String? _watchSpaceNameOnce() {
-    final spaceId = widget.spaceId;
+    final spaceId = _spaceId;
     if (spaceId == null) return null;
     final name = ref
         .read(groupProfileProvider(spaceId))
@@ -2056,9 +2078,16 @@ class _ActionChip extends StatelessWidget {
 }
 
 class _StartButton extends StatelessWidget {
-  const _StartButton({required this.isDark, this.onPressed});
+  const _StartButton({
+    required this.isDark,
+    this.plays = false,
+    this.onPressed,
+  });
 
   final bool isDark;
+
+  /// Play (the first chant's voice) rather than Start.
+  final bool plays;
   final VoidCallback? onPressed;
 
   @override
@@ -2067,9 +2096,9 @@ class _StartButton extends StatelessWidget {
       height: 50,
       child: ElevatedButton.icon(
         onPressed: onPressed,
-        icon: const Icon(AppAssets.caretRight2, size: 16),
+        icon: Icon(plays ? AppAssets.play : AppAssets.caretRight2, size: 16),
         label: Text(
-          context.l10n.chant_book_start,
+          plays ? context.l10n.player_play : context.l10n.chant_book_start,
           style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
         ),
         style: ElevatedButton.styleFrom(
