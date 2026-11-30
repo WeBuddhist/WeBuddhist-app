@@ -190,9 +190,7 @@ void main() {
   });
 
   test('a restored session sends no person properties', () async {
-    final payload = base64Url.encode(
-      utf8.encode(jsonEncode({'sub': 'u1'})),
-    );
+    final payload = base64Url.encode(utf8.encode(jsonEncode({'sub': 'u1'})));
     when(hasValid(any)).thenAnswer((_) async => const Right(true));
     when(getCreds(any)).thenAnswer(
       (_) async => Right(
@@ -216,6 +214,77 @@ void main() {
     expect(analytics.superProperties, [
       {'is_guest': false},
     ]);
+  });
+
+  group('backend user id on a restored session', () {
+    void signedIn(String sub) {
+      final payload = base64Url.encode(utf8.encode(jsonEncode({'sub': sub})));
+      when(hasValid(any)).thenAnswer((_) async => const Right(true));
+      when(getCreds(any)).thenAnswer(
+        (_) async => Right(
+          AuthCredentials(
+            accessToken: 'header.$payload.signature',
+            tokenType: 'Bearer',
+            expiresIn: 3600,
+            obtainedAt: DateTime.now(),
+          ),
+        ),
+      );
+      when(
+        onboardingRepo.isOnboardingCompleted(),
+      ).thenAnswer((_) async => const Right(true));
+      when(getUser(any)).thenThrow(StateError('profile not needed here'));
+    }
+
+    test('is sent once and noted', () async {
+      signedIn('u1');
+      final analytics = _IdentityRecorder();
+
+      await restore(analytics: analytics);
+      await pumpEventQueue();
+
+      expect(analytics.events, hasLength(1));
+      expect(analytics.events.single.name, r'$set');
+      expect(analytics.events.single.properties, {
+        r'$set': {'backend_user_id': 'u1'},
+      });
+      expect(storage.values[StorageKeys.analyticsBackendUserIdSent], 'u1');
+    });
+
+    test('is not sent again once noted for the account', () async {
+      signedIn('u1');
+      storage.values[StorageKeys.analyticsBackendUserIdSent] = 'u1';
+      final analytics = _IdentityRecorder();
+
+      await restore(analytics: analytics);
+      await pumpEventQueue();
+
+      expect(analytics.events, isEmpty);
+    });
+
+    test('is sent for a different account than the one noted', () async {
+      signedIn('u2');
+      storage.values[StorageKeys.analyticsBackendUserIdSent] = 'u1';
+      final analytics = _IdentityRecorder();
+
+      await restore(analytics: analytics);
+      await pumpEventQueue();
+
+      expect(analytics.eventNames, [r'$set']);
+      expect(storage.values[StorageKeys.analyticsBackendUserIdSent], 'u2');
+    });
+
+    test('is not noted while analytics is off', () async {
+      signedIn('u1');
+
+      await restore();
+      await pumpEventQueue();
+
+      expect(
+        storage.values.containsKey(StorageKeys.analyticsBackendUserIdSent),
+        isFalse,
+      );
+    });
   });
 
   test('a failed profile load keeps a restored session signed in', () async {
