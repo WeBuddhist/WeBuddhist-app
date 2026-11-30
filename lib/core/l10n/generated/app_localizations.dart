@@ -989,6 +989,54 @@ abstract class AppLocalizations {
   /// **'No chants yet'**
   String get chant_book_no_chants_yet;
 
+  /// Next to who can see a space chant book: opens Who can see it.
+  ///
+  /// In en, this message translates to:
+  /// **'Change'**
+  String get chant_book_change;
+
+  /// Title of the sheet choosing who can see a space chant book, and its row in the book's menu.
+  ///
+  /// In en, this message translates to:
+  /// **'Who can see it'**
+  String get chant_book_who_can_see;
+
+  /// Toast after a space chant book is set to Only members; Undo follows.
+  ///
+  /// In en, this message translates to:
+  /// **'{spaceName} members can now see it'**
+  String chant_book_visible_members_toast(String spaceName);
+
+  /// As chant_book_visible_members_toast when the space's name is not loaded.
+  ///
+  /// In en, this message translates to:
+  /// **'Members can now see it'**
+  String get chant_book_visible_members_toast_no_space;
+
+  /// Toast after a space chant book is set to Everyone; Undo follows.
+  ///
+  /// In en, this message translates to:
+  /// **'Anyone on WeBuddhist can now find it'**
+  String get chant_book_visible_everyone_toast;
+
+  /// Toast after a space chant book is set back to Draft; Undo follows.
+  ///
+  /// In en, this message translates to:
+  /// **'Only admins can see it now'**
+  String get chant_book_visible_draft_toast;
+
+  /// Title of the confirmation before deleting a chant book.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete {name}?'**
+  String chant_book_delete_named_title(String name);
+
+  /// Text of the confirmation before deleting a space chant book.
+  ///
+  /// In en, this message translates to:
+  /// **'Its chants and audio stay in the library. This can\'t be undone.'**
+  String get chant_book_delete_space_message;
+
   /// Follows the chant count on the user's own chant book page, e.g. 1 chant · Your chant book.
   ///
   /// In en, this message translates to:

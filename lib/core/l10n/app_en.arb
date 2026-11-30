@@ -325,6 +325,48 @@
   "@chant_book_no_chants_yet": {
     "description": "Shown in a chant book with no chants."
   },
+  "chant_book_change": "Change",
+  "@chant_book_change": {
+    "description": "Next to who can see a space chant book: opens Who can see it."
+  },
+  "chant_book_who_can_see": "Who can see it",
+  "@chant_book_who_can_see": {
+    "description": "Title of the sheet choosing who can see a space chant book, and its row in the book's menu."
+  },
+  "chant_book_visible_members_toast": "{spaceName} members can now see it",
+  "@chant_book_visible_members_toast": {
+    "description": "Toast after a space chant book is set to Only members; Undo follows.",
+    "placeholders": {
+      "spaceName": {
+        "type": "String"
+      }
+    }
+  },
+  "chant_book_visible_members_toast_no_space": "Members can now see it",
+  "@chant_book_visible_members_toast_no_space": {
+    "description": "As chant_book_visible_members_toast when the space's name is not loaded."
+  },
+  "chant_book_visible_everyone_toast": "Anyone on WeBuddhist can now find it",
+  "@chant_book_visible_everyone_toast": {
+    "description": "Toast after a space chant book is set to Everyone; Undo follows."
+  },
+  "chant_book_visible_draft_toast": "Only admins can see it now",
+  "@chant_book_visible_draft_toast": {
+    "description": "Toast after a space chant book is set back to Draft; Undo follows."
+  },
+  "chant_book_delete_named_title": "Delete {name}?",
+  "@chant_book_delete_named_title": {
+    "description": "Title of the confirmation before deleting a chant book.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "chant_book_delete_space_message": "Its chants and audio stay in the library. This can't be undone.",
+  "@chant_book_delete_space_message": {
+    "description": "Text of the confirmation before deleting a space chant book."
+  },
   "chant_book_yours": "Your chant book",
   "@chant_book_yours": {
     "description": "Follows the chant count on the user's own chant book page, e.g. 1 chant · Your chant book."

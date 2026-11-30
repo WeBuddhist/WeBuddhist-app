@@ -515,6 +515,37 @@ class AppLocalizationsVi extends AppLocalizations {
   String get chant_book_no_chants_yet => 'Chưa có bài tụng';
 
   @override
+  String get chant_book_change => 'Thay đổi';
+
+  @override
+  String get chant_book_who_can_see => 'Ai có thể xem';
+
+  @override
+  String chant_book_visible_members_toast(String spaceName) {
+    return 'Thành viên $spaceName giờ đã có thể xem';
+  }
+
+  @override
+  String get chant_book_visible_members_toast_no_space =>
+      'Thành viên giờ đã có thể xem';
+
+  @override
+  String get chant_book_visible_everyone_toast =>
+      'Mọi người trên WeBuddhist giờ đã có thể tìm thấy';
+
+  @override
+  String get chant_book_visible_draft_toast => 'Giờ chỉ quản trị viên mới thấy';
+
+  @override
+  String chant_book_delete_named_title(String name) {
+    return 'Xóa $name?';
+  }
+
+  @override
+  String get chant_book_delete_space_message =>
+      'Các bài tụng và âm thanh vẫn còn trong thư viện. Không thể hoàn tác.';
+
+  @override
   String get chant_book_yours => 'Tuyển tập của bạn';
 
   @override

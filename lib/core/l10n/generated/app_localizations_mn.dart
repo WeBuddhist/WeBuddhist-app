@@ -517,6 +517,38 @@ class AppLocalizationsMn extends AppLocalizations {
   String get chant_book_no_chants_yet => 'Одоогоор уншлага алга';
 
   @override
+  String get chant_book_change => 'Өөрчлөх';
+
+  @override
+  String get chant_book_who_can_see => 'Хэн харах вэ';
+
+  @override
+  String chant_book_visible_members_toast(String spaceName) {
+    return '$spaceName-ийн гишүүд одоо харах боломжтой';
+  }
+
+  @override
+  String get chant_book_visible_members_toast_no_space =>
+      'Гишүүд одоо харах боломжтой';
+
+  @override
+  String get chant_book_visible_everyone_toast =>
+      'WeBuddhist дээрх хэн ч одоо олох боломжтой';
+
+  @override
+  String get chant_book_visible_draft_toast =>
+      'Одоо зөвхөн админууд харах боломжтой';
+
+  @override
+  String chant_book_delete_named_title(String name) {
+    return '$name-г устгах уу?';
+  }
+
+  @override
+  String get chant_book_delete_space_message =>
+      'Уншлага, аудио нь санд үлдэнэ. Үүнийг буцаах боломжгүй.';
+
+  @override
   String get chant_book_yours => 'Таны магтаалын ном';
 
   @override

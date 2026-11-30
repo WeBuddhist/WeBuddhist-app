@@ -518,6 +518,37 @@ class AppLocalizationsMy extends AppLocalizations {
   String get chant_book_no_chants_yet => 'ရွတ်ဆိုရန်စာ မရှိသေးပါ';
 
   @override
+  String get chant_book_change => 'ပြောင်းရန်';
+
+  @override
+  String get chant_book_who_can_see => 'မည်သူ မြင်နိုင်သနည်း';
+
+  @override
+  String chant_book_visible_members_toast(String spaceName) {
+    return 'ယခု $spaceName အဖွဲ့ဝင်များ မြင်နိုင်ပြီ';
+  }
+
+  @override
+  String get chant_book_visible_members_toast_no_space =>
+      'ယခု အဖွဲ့ဝင်များ မြင်နိုင်ပြီ';
+
+  @override
+  String get chant_book_visible_everyone_toast =>
+      'ယခု WeBuddhist ပေါ်ရှိ မည်သူမဆို ရှာတွေ့နိုင်ပြီ';
+
+  @override
+  String get chant_book_visible_draft_toast => 'ယခု စီမံသူများသာ မြင်နိုင်သည်';
+
+  @override
+  String chant_book_delete_named_title(String name) {
+    return '$name ကို ဖျက်မလား။';
+  }
+
+  @override
+  String get chant_book_delete_space_message =>
+      '၎င်း၏ ရွတ်ဆိုရန်စာနှင့် အသံများ စာကြည့်တိုက်တွင် ကျန်ရှိမည်။ ပြန်ယူ၍ မရပါ။';
+
+  @override
   String get chant_book_yours => 'သင့်စုစည်းမှု';
 
   @override

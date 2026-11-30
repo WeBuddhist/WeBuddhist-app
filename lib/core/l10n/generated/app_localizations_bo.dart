@@ -516,6 +516,37 @@ class AppLocalizationsBo extends AppLocalizations {
   String get chant_book_no_chants_yet => 'ད་དུང་ཞལ་འདོན་མེད།';
 
   @override
+  String get chant_book_change => 'བསྒྱུར།';
+
+  @override
+  String get chant_book_who_can_see => 'སུས་མཐོང་ཐུབ།';
+
+  @override
+  String chant_book_visible_members_toast(String spaceName) {
+    return 'ད་ནི་ $spaceName གི་ཚོགས་མིས་མཐོང་ཐུབ།';
+  }
+
+  @override
+  String get chant_book_visible_members_toast_no_space =>
+      'ད་ནི་ཚོགས་མིས་མཐོང་ཐུབ།';
+
+  @override
+  String get chant_book_visible_everyone_toast =>
+      'ད་ནི་ WeBuddhist ཐོག་གི་སུས་ཀྱང་རྙེད་ཐུབ།';
+
+  @override
+  String get chant_book_visible_draft_toast => 'ད་ནི་དོ་དམ་པ་ཁོ་ནས་མཐོང་ཐུབ།';
+
+  @override
+  String chant_book_delete_named_title(String name) {
+    return '$name བསུབ་བམ།';
+  }
+
+  @override
+  String get chant_book_delete_space_message =>
+      'དེའི་ཞལ་འདོན་དང་སྒྲ་ཟིན་དཔེ་མཛོད་ནང་ལུས་ཡོད། འདི་ཕྱིར་ལྡོག་མི་ཐུབ།';
+
+  @override
   String get chant_book_yours => 'ཁྱེད་ཀྱི་ཞལ་འདོན་དེབ།';
 
   @override

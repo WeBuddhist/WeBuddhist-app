@@ -103,6 +103,9 @@ class _MyRecitationCollectionScreenState
   /// Shown in place of the server's name / order while a save is on its
   /// way, so the page doesn't jump back before the refresh lands.
   String? _pendingName;
+
+  /// Who can see a space book, while a change to it is saving.
+  ChantBookStatus? _pendingStatus;
   List<MyRecitationCollectionItemModel>? _pendingOrder;
 
   /// The picked cover, previewed while it uploads and after.
@@ -162,6 +165,16 @@ class _MyRecitationCollectionScreenState
             .valueOrNull
             ?.canEdit ??
         false;
+  }
+
+  /// Who can see a space book can be changed (Owner, Admin): watched in
+  /// build, read once otherwise.
+  bool _canChangeVisibility({bool watch = false}) {
+    final spaceId = widget.spaceId;
+    if (spaceId == null) return false;
+    final provider = spaceChantBookAccessProvider(spaceId);
+    final access = watch ? ref.watch(provider) : ref.read(provider);
+    return access.valueOrNull?.canChangeVisibility ?? false;
   }
 
   /// Chants can be reordered, removed and added: on any book whose cover
@@ -238,14 +251,21 @@ class _MyRecitationCollectionScreenState
             children: [
               _TopBar(
                 // An imported collection is someone else's: no edit or
-                // delete. A space book's menu comes with who can see it.
+                // delete. A space book's menu has who can see it and
+                // delete, for those allowed.
                 onMenuTap:
-                    detail != null && !_isSpace && !detail.isImported
-                        ? () => MyRecitationCollectionOptionsSheet.show(
+                    detail == null
+                        ? null
+                        : _isSpace
+                        ? (_canEditBook(detail)
+                            ? () => _showSpaceBookMenu(detail)
+                            : null)
+                        : detail.isImported
+                        ? null
+                        : () => MyRecitationCollectionOptionsSheet.show(
                           context,
                           collection: detail,
-                        )
-                        : null,
+                        ),
               ),
               SizedBox(
                 height: 2,
@@ -425,18 +445,41 @@ class _MyRecitationCollectionScreenState
         ),
         if (visibility != null) ...[
           const SizedBox(height: 16),
-          Text(
-            visibility.title,
-            style: TextStyle(
-              fontSize: 15,
-              fontWeight: FontWeight.w500,
-              color: titleColor,
-            ),
-          ),
-          const SizedBox(height: 2),
-          Text(
-            visibility.note,
-            style: TextStyle(fontSize: 12, color: secondary),
+          Row(
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      visibility.title,
+                      style: TextStyle(
+                        fontSize: 15,
+                        fontWeight: FontWeight.w500,
+                        color: titleColor,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      visibility.note,
+                      style: TextStyle(fontSize: 12, color: secondary),
+                    ),
+                  ],
+                ),
+              ),
+              if (_canChangeVisibility(watch: true))
+                TextButton(
+                  onPressed: () => _changeVisibility(collection),
+                  style: TextButton.styleFrom(foregroundColor: titleColor),
+                  child: Text(
+                    l10n.chant_book_change,
+                    style: const TextStyle(
+                      fontSize: 15,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+            ],
           ),
         ],
         const SizedBox(height: 16),
@@ -507,7 +550,13 @@ class _MyRecitationCollectionScreenState
         l10n.chant_book_private_note,
       );
     }
-    return switch (collection.status) {
+    return _visibilityFor(_pendingStatus ?? collection.status, spaceName);
+  }
+
+  /// A space book's [status] as a title and a line under it.
+  _Visibility? _visibilityFor(ChantBookStatus? status, String? spaceName) {
+    final l10n = context.l10n;
+    return switch (status) {
       ChantBookStatus.draft => _Visibility(
         l10n.chant_book_status_draft,
         l10n.chant_book_status_draft_note,
@@ -665,6 +714,7 @@ class _MyRecitationCollectionScreenState
     if (_isSaving) return;
     _pendingName = null;
     _pendingOrder = null;
+    _pendingStatus = null;
   }
 
   void _startRename(String name) {
@@ -912,7 +962,7 @@ class _MyRecitationCollectionScreenState
             title: _titleOf(item),
             isDark: isDark,
             options: [
-              (
+              _SheetOption(
                 label: l10n.chant_book_remove_chant_short,
                 onTap: () => Navigator.of(sheetContext).pop(true),
               ),
@@ -1079,6 +1129,153 @@ class _MyRecitationCollectionScreenState
       ref.invalidate(spaceChantBooksForEditorsProvider(spaceId));
     }
     if (context.canPop()) context.pop();
+  }
+
+  /// A space book's ⋮: who can see it (Owner, Admin) and delete.
+  Future<void> _showSpaceBookMenu(
+    MyRecitationCollectionDetailModel collection,
+  ) async {
+    if (_isSaving) return;
+    final l10n = context.l10n;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final status = _pendingStatus ?? collection.status;
+    final current = _visibilityFor(status, _watchSpaceNameOnce());
+    final choice = await showModalBottomSheet<_BookMenuChoice>(
+      context: context,
+      useRootNavigator: true,
+      backgroundColor: Colors.transparent,
+      builder:
+          (sheetContext) => _ChantOptionsSheet(
+            title: _pendingName ?? collection.name,
+            isDark: isDark,
+            options: [
+              if (_canChangeVisibility())
+                _SheetOption(
+                  label: l10n.chant_book_who_can_see,
+                  subtitle: current?.title,
+                  onTap:
+                      () => Navigator.of(
+                        sheetContext,
+                      ).pop(_BookMenuChoice.visibility),
+                ),
+              _SheetOption(
+                label: l10n.chant_book_delete,
+                destructive: true,
+                onTap:
+                    () =>
+                        Navigator.of(sheetContext).pop(_BookMenuChoice.delete),
+              ),
+            ],
+          ),
+    );
+    if (!mounted) return;
+    switch (choice) {
+      case _BookMenuChoice.visibility:
+        await _changeVisibility(collection);
+      case _BookMenuChoice.delete:
+        await _confirmDeleteSpaceBook(collection);
+      case null:
+        break;
+    }
+  }
+
+  /// Who can see it: Draft, Only members, Everyone. Tapping one applies it.
+  Future<void> _changeVisibility(
+    MyRecitationCollectionDetailModel collection,
+  ) async {
+    if (_isSaving || !_canChangeVisibility()) return;
+    final l10n = context.l10n;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final spaceName = _watchSpaceNameOnce();
+    final previous = _pendingStatus ?? collection.status;
+    final picked = await showModalBottomSheet<ChantBookStatus>(
+      context: context,
+      useRootNavigator: true,
+      backgroundColor: Colors.transparent,
+      builder:
+          (sheetContext) => _ChantOptionsSheet(
+            title: l10n.chant_book_who_can_see,
+            isDark: isDark,
+            options: [
+              for (final status in ChantBookStatus.values)
+                if (_visibilityFor(status, spaceName) case final v?)
+                  _SheetOption(
+                    label: v.title,
+                    subtitle: v.note,
+                    selected: status == previous,
+                    onTap: () => Navigator.of(sheetContext).pop(status),
+                  ),
+            ],
+          ),
+    );
+    if (picked == null || picked == previous || !mounted) return;
+    await _setSpaceStatus(collection, picked, undoTo: previous);
+  }
+
+  /// Saves who can see the book, then says who can now with Undo back to
+  /// [undoTo] (none when this is the undo).
+  Future<void> _setSpaceStatus(
+    MyRecitationCollectionDetailModel collection,
+    ChantBookStatus status, {
+    ChantBookStatus? undoTo,
+  }) async {
+    setState(() => _pendingStatus = status);
+    final saved = await _save(
+      'change who can see it',
+      () async => _failureOf(
+        await ref
+            .read(myRecitationCollectionsRepositoryProvider)
+            .updateCollectionStatus(
+              collectionId: collection.id,
+              status: status,
+            ),
+      ),
+      retry: () => _setSpaceStatus(collection, status, undoTo: undoTo),
+    );
+    if (!saved || !mounted || undoTo == null) return;
+    final l10n = context.l10n;
+    final spaceName = _watchSpaceNameOnce();
+    final message = switch (status) {
+      ChantBookStatus.draft => l10n.chant_book_visible_draft_toast,
+      ChantBookStatus.private =>
+        spaceName == null
+            ? l10n.chant_book_visible_members_toast_no_space
+            : l10n.chant_book_visible_members_toast(spaceName),
+      ChantBookStatus.public => l10n.chant_book_visible_everyone_toast,
+    };
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(message),
+        action: SnackBarAction(
+          label: l10n.undo,
+          onPressed: () {
+            if (!mounted || _isSaving) return;
+            _setSpaceStatus(_detail ?? collection, undoTo);
+          },
+        ),
+      ),
+    );
+  }
+
+  /// Delete chant book from the ⋮: asked once, as it can't be undone.
+  Future<void> _confirmDeleteSpaceBook(
+    MyRecitationCollectionDetailModel collection,
+  ) async {
+    final l10n = context.l10n;
+    final choice = await showDialog<_LastChantChoice>(
+      context: context,
+      builder:
+          (dialogContext) => _LastChantDialog(
+            title: l10n.chant_book_delete_named_title(
+              _pendingName ?? collection.name,
+            ),
+            message: l10n.chant_book_delete_space_message,
+            deleteLabel: l10n.chant_book_delete,
+            keepLabel: l10n.cancel,
+          ),
+    );
+    if (choice != _LastChantChoice.delete || !mounted) return;
+    await _deleteSpaceBook(collection);
   }
 
   Future<void> _showChantOptions(
@@ -1507,7 +1704,10 @@ bool _isItemCompleted(
 
 enum _LastChantChoice { delete, keep }
 
-/// Removing the last chant: delete the book now, or keep it empty.
+enum _BookMenuChoice { visibility, delete }
+
+/// A choice between deleting the book (red) and not: removing its last
+/// chant (delete or keep it) or deleting it from its ⋮ (delete or cancel).
 class _LastChantDialog extends StatelessWidget {
   const _LastChantDialog({
     required this.title,
@@ -1582,7 +1782,25 @@ class _LastChantDialog extends StatelessWidget {
   }
 }
 
-/// A chant's ⋮ sheet: its title with a close button, then plain rows.
+/// One row of [_ChantOptionsSheet]: a label, maybe a line under it, red
+/// when [destructive], with a radio mark when [selected] is set.
+class _SheetOption {
+  const _SheetOption({
+    required this.label,
+    required this.onTap,
+    this.subtitle,
+    this.destructive = false,
+    this.selected,
+  });
+
+  final String label;
+  final VoidCallback onTap;
+  final String? subtitle;
+  final bool destructive;
+  final bool? selected;
+}
+
+/// A sheet titled with a chant or book, with a close button, then rows.
 class _ChantOptionsSheet extends StatelessWidget {
   const _ChantOptionsSheet({
     required this.title,
@@ -1592,7 +1810,7 @@ class _ChantOptionsSheet extends StatelessWidget {
 
   final String title;
   final bool isDark;
-  final List<({String label, VoidCallback onTap})> options;
+  final List<_SheetOption> options;
 
   @override
   Widget build(BuildContext context) {
@@ -1635,20 +1853,65 @@ class _ChantOptionsSheet extends StatelessWidget {
                 ),
               ),
               for (final option in options)
-                InkWell(
-                  onTap: option.onTap,
-                  child: Container(
-                    height: 52,
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: _kPagePadding,
-                    ),
-                    alignment: Alignment.centerLeft,
-                    decoration: BoxDecoration(
-                      border: Border(bottom: BorderSide(color: divider)),
-                    ),
-                    child: Text(
-                      option.label,
-                      style: TextStyle(fontSize: 15, color: titleColor),
+                Semantics(
+                  selected: option.selected,
+                  button: true,
+                  child: InkWell(
+                    onTap: option.onTap,
+                    child: Container(
+                      constraints: const BoxConstraints(minHeight: 52),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: _kPagePadding,
+                        vertical: 10,
+                      ),
+                      decoration: BoxDecoration(
+                        border: Border(bottom: BorderSide(color: divider)),
+                      ),
+                      child: Row(
+                        children: [
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Text(
+                                  option.label,
+                                  style: TextStyle(
+                                    fontSize: 15,
+                                    color:
+                                        option.destructive
+                                            ? AppColors.error
+                                            : titleColor,
+                                  ),
+                                ),
+                                if (option.subtitle != null) ...[
+                                  const SizedBox(height: 2),
+                                  Text(
+                                    option.subtitle!,
+                                    style: TextStyle(
+                                      fontSize: 13,
+                                      color: ChantBookColors.secondaryText(
+                                        isDark,
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ],
+                            ),
+                          ),
+                          if (option.selected != null)
+                            Icon(
+                              option.selected!
+                                  ? Icons.radio_button_checked
+                                  : Icons.radio_button_unchecked,
+                              size: 22,
+                              color:
+                                  option.selected!
+                                      ? titleColor
+                                      : ChantBookColors.secondaryText(isDark),
+                            ),
+                        ],
+                      ),
                     ),
                   ),
                 ),

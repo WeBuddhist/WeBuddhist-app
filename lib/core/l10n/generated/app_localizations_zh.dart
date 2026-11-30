@@ -503,6 +503,34 @@ class AppLocalizationsZh extends AppLocalizations {
   String get chant_book_no_chants_yet => '尚無持誦';
 
   @override
+  String get chant_book_change => '更改';
+
+  @override
+  String get chant_book_who_can_see => '誰可以看到';
+
+  @override
+  String chant_book_visible_members_toast(String spaceName) {
+    return '$spaceName 的成員現在可以看到';
+  }
+
+  @override
+  String get chant_book_visible_members_toast_no_space => '成員現在可以看到';
+
+  @override
+  String get chant_book_visible_everyone_toast => 'WeBuddhist 上的任何人現在都能找到';
+
+  @override
+  String get chant_book_visible_draft_toast => '現在僅管理員可見';
+
+  @override
+  String chant_book_delete_named_title(String name) {
+    return '要刪除 $name 嗎？';
+  }
+
+  @override
+  String get chant_book_delete_space_message => '其中的持誦與音訊仍保留在資料庫中。此操作無法復原。';
+
+  @override
   String get chant_book_yours => '你的持誦集';
 
   @override
@@ -4987,6 +5015,34 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get chant_book_no_chants_yet => '尚无持诵';
+
+  @override
+  String get chant_book_change => '更改';
+
+  @override
+  String get chant_book_who_can_see => '谁可以看到';
+
+  @override
+  String chant_book_visible_members_toast(String spaceName) {
+    return '$spaceName 的成员现在可以看到';
+  }
+
+  @override
+  String get chant_book_visible_members_toast_no_space => '成员现在可以看到';
+
+  @override
+  String get chant_book_visible_everyone_toast => 'WeBuddhist 上的任何人现在都能找到';
+
+  @override
+  String get chant_book_visible_draft_toast => '现在仅管理员可见';
+
+  @override
+  String chant_book_delete_named_title(String name) {
+    return '要删除 $name 吗？';
+  }
+
+  @override
+  String get chant_book_delete_space_message => '其中的持诵与音频仍保留在资料库中。此操作无法恢复。';
 
   @override
   String get chant_book_yours => '你的持诵集';

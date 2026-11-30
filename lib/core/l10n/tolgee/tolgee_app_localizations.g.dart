@@ -957,6 +957,65 @@ class TolgeeAppLocalizations extends AppLocalizations {
   );
 
   @override
+  String get chant_book_change => TolgeeBridge.get(
+    localeName,
+    'chant_book_change',
+    () => _fallback.chant_book_change,
+  );
+
+  @override
+  String get chant_book_who_can_see => TolgeeBridge.get(
+    localeName,
+    'chant_book_who_can_see',
+    () => _fallback.chant_book_who_can_see,
+  );
+
+  @override
+  String chant_book_visible_members_toast(String spaceName) =>
+      TolgeeBridge.format(
+        localeName,
+        'chant_book_visible_members_toast',
+        <String, Object>{'spaceName': spaceName},
+        () => _fallback.chant_book_visible_members_toast(spaceName),
+      );
+
+  @override
+  String get chant_book_visible_members_toast_no_space => TolgeeBridge.get(
+    localeName,
+    'chant_book_visible_members_toast_no_space',
+    () => _fallback.chant_book_visible_members_toast_no_space,
+  );
+
+  @override
+  String get chant_book_visible_everyone_toast => TolgeeBridge.get(
+    localeName,
+    'chant_book_visible_everyone_toast',
+    () => _fallback.chant_book_visible_everyone_toast,
+  );
+
+  @override
+  String get chant_book_visible_draft_toast => TolgeeBridge.get(
+    localeName,
+    'chant_book_visible_draft_toast',
+    () => _fallback.chant_book_visible_draft_toast,
+  );
+
+  @override
+  String chant_book_delete_named_title(String name) => TolgeeBridge.format(
+    localeName,
+    'chant_book_delete_named_title',
+    <String, Object>{'name': name},
+    () => _fallback.chant_book_delete_named_title(name),
+  );
+
+  @override
+  String get chant_book_delete_space_message => TolgeeBridge.get(
+    localeName,
+    'chant_book_delete_space_message',
+    () => _fallback.chant_book_delete_space_message,
+  );
+
+  @override
   String get chant_book_yours => TolgeeBridge.get(
     localeName,
     'chant_book_yours',

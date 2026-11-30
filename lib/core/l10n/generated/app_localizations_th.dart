@@ -508,6 +508,38 @@ class AppLocalizationsTh extends AppLocalizations {
   String get chant_book_no_chants_yet => 'ยังไม่มีบทสวด';
 
   @override
+  String get chant_book_change => 'เปลี่ยน';
+
+  @override
+  String get chant_book_who_can_see => 'ใครมองเห็นได้';
+
+  @override
+  String chant_book_visible_members_toast(String spaceName) {
+    return 'ตอนนี้สมาชิก $spaceName มองเห็นได้แล้ว';
+  }
+
+  @override
+  String get chant_book_visible_members_toast_no_space =>
+      'ตอนนี้สมาชิกมองเห็นได้แล้ว';
+
+  @override
+  String get chant_book_visible_everyone_toast =>
+      'ตอนนี้ทุกคนบน WeBuddhist ค้นหาได้แล้ว';
+
+  @override
+  String get chant_book_visible_draft_toast =>
+      'ตอนนี้เฉพาะผู้ดูแลเท่านั้นที่มองเห็น';
+
+  @override
+  String chant_book_delete_named_title(String name) {
+    return 'ลบ $name ไหม';
+  }
+
+  @override
+  String get chant_book_delete_space_message =>
+      'บทสวดและเสียงยังอยู่ในคลัง การลบไม่สามารถย้อนกลับได้';
+
+  @override
   String get chant_book_yours => 'ชุดบทสวดของคุณ';
 
   @override

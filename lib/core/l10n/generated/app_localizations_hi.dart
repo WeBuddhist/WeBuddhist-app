@@ -516,6 +516,37 @@ class AppLocalizationsHi extends AppLocalizations {
   String get chant_book_no_chants_yet => 'अभी कोई पाठ नहीं';
 
   @override
+  String get chant_book_change => 'बदलें';
+
+  @override
+  String get chant_book_who_can_see => 'इसे कौन देख सकता है';
+
+  @override
+  String chant_book_visible_members_toast(String spaceName) {
+    return 'अब $spaceName के सदस्य इसे देख सकते हैं';
+  }
+
+  @override
+  String get chant_book_visible_members_toast_no_space =>
+      'अब सदस्य इसे देख सकते हैं';
+
+  @override
+  String get chant_book_visible_everyone_toast =>
+      'अब WeBuddhist पर कोई भी इसे ढूँढ सकता है';
+
+  @override
+  String get chant_book_visible_draft_toast => 'अब केवल एडमिन इसे देख सकते हैं';
+
+  @override
+  String chant_book_delete_named_title(String name) {
+    return '$name हटाएँ?';
+  }
+
+  @override
+  String get chant_book_delete_space_message =>
+      'इसके पाठ और ऑडियो लाइब्रेरी में रहेंगे। इसे पूर्ववत नहीं किया जा सकता।';
+
+  @override
   String get chant_book_yours => 'आपकी जप पुस्तक';
 
   @override
