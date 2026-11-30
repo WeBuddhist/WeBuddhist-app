@@ -489,6 +489,32 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get chant_book_remove_chant_short => 'Remove chant';
+
+  @override
+  String chant_book_removed_chant(String chant) {
+    return 'Removed $chant';
+  }
+
+  @override
+  String chant_book_empty_title(String name) {
+    return '$name will be empty';
+  }
+
+  @override
+  String get chant_book_empty_message =>
+      'Delete the chant book, or keep it to add chants later. Deleting can\'t be undone.';
+
+  @override
+  String get chant_book_keep_it => 'Keep it';
+
+  @override
+  String get chant_book_save_failed => 'Couldn\'t save. Check your connection.';
+
+  @override
+  String get chant_book_no_chants_yet => 'No chants yet';
+
+  @override
   String get chant_book_yours => 'Your chant book';
 
   @override

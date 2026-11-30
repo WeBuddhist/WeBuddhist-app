@@ -164,11 +164,10 @@ class _MyRecitationCollectionScreenState
         false;
   }
 
-  /// Chants can be reordered and removed. Not yet for space books, whose
-  /// chants are edited differently; chants are added to any book whose
-  /// cover and name can be changed.
+  /// Chants can be reordered, removed and added: on any book whose cover
+  /// and name can be changed.
   bool _canEditChants(MyRecitationCollectionDetailModel collection) =>
-      !_isSpace && !collection.isImported;
+      _canEditBook(collection);
 
   /// The space's name, once its profile is loaded.
   String? _watchSpaceName() {
@@ -287,14 +286,25 @@ class _MyRecitationCollectionScreenState
 
     Widget row(int index) {
       final item = items[index];
-      return _ChantRow(
-        key: ValueKey(item.id.isNotEmpty ? item.id : item.textId),
+      final key = ValueKey(item.id.isNotEmpty ? item.id : item.textId);
+      final chantRow = _ChantRow(
+        key: _isSpace && isOwn ? null : key,
         item: item,
         index: index,
         isDark: isDark,
         isOwn: isOwn,
         onOpen: () => _openItem(collection, item),
         onMore: () => _showChantOptions(collection, item),
+      );
+      if (!_isSpace || !isOwn) return chantRow;
+      // A full swipe left removes the chant, as Remove in its ⋮ does.
+      return Dismissible(
+        key: key,
+        direction: DismissDirection.endToStart,
+        background: const _RemoveSwipeBackground(),
+        confirmDismiss: (_) => _confirmSpaceRemoval(collection, items),
+        onDismissed: (_) => _removeSpaceChant(collection, items, item),
+        child: chantRow,
       );
     }
 
@@ -332,6 +342,24 @@ class _MyRecitationCollectionScreenState
           SliverList.builder(
             itemCount: items.length,
             itemBuilder: (context, index) => row(index),
+          ),
+        if (items.isEmpty && isOwn)
+          SliverPadding(
+            padding: const EdgeInsets.fromLTRB(
+              _kPagePadding,
+              4,
+              _kPagePadding,
+              4,
+            ),
+            sliver: SliverToBoxAdapter(
+              child: Text(
+                context.l10n.chant_book_no_chants_yet,
+                style: TextStyle(
+                  fontSize: 15,
+                  color: ChantBookColors.secondaryText(isDark),
+                ),
+              ),
+            ),
           ),
         if (_canEditBook(collection))
           SliverToBoxAdapter(
@@ -586,7 +614,14 @@ class _MyRecitationCollectionScreenState
   ///
   /// The user may leave while it runs, so nothing after the first wait goes
   /// through `ref`: the refresh still lands in the cache for next time.
-  Future<bool> _save(String what, Future<Failure?> Function() write) async {
+  ///
+  /// With [retry], the failure says the change wasn't saved and offers
+  /// Retry, which calls it.
+  Future<bool> _save(
+    String what,
+    Future<Failure?> Function() write, {
+    VoidCallback? retry,
+  }) async {
     if (_isSaving || !_ensureSignedIn()) return false;
     final repository = ref.read(myRecitationCollectionsRepositoryProvider);
     final collectionId = widget.collectionId;
@@ -598,10 +633,27 @@ class _MyRecitationCollectionScreenState
     setState(() => _isSaving = false);
     if (failure != null) {
       _logger.error('Failed to $what: ${failure.message}');
+      final l10n = context.l10n;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(context.l10n.something_went_wrong)),
+        SnackBar(
+          content: Text(
+            retry == null
+                ? l10n.something_went_wrong
+                : l10n.chant_book_save_failed,
+          ),
+          action:
+              retry == null
+                  ? null
+                  : SnackBarAction(label: l10n.retry, onPressed: retry),
+        ),
       );
       return false;
+    }
+    // The space's book lists (Add to chant book, the Chants page's drafts)
+    // show its chant count.
+    final spaceId = widget.spaceId;
+    if (spaceId != null) {
+      ref.invalidate(spaceChantBooksForEditorsProvider(spaceId));
     }
     return true;
   }
@@ -791,6 +843,7 @@ class _MyRecitationCollectionScreenState
     final reordered = [...items];
     reordered.insert(newIndex, reordered.removeAt(oldIndex));
     if (reordered.any((item) => item.id.isEmpty)) return;
+    if (_isSpace) return _saveSpaceOrder(collection, reordered);
 
     final Map<String, double> updates;
     try {
@@ -822,10 +875,217 @@ class _MyRecitationCollectionScreenState
     if (saved) _trackUpdate(collection, reordered: true);
   }
 
+  /// A space book's chants are ordered all at once, in one call.
+  Future<void> _saveSpaceOrder(
+    MyRecitationCollectionDetailModel collection,
+    List<MyRecitationCollectionItemModel> reordered,
+  ) async {
+    setState(() => _pendingOrder = reordered);
+    final saved = await _save(
+      'reorder chants',
+      () async => _failureOf(
+        await ref
+            .read(myRecitationCollectionsRepositoryProvider)
+            .reorderCollectionItems(
+              collectionId: collection.id,
+              itemIds: [for (final item in reordered) item.id],
+            ),
+      ),
+      retry: () => _saveSpaceOrder(collection, reordered),
+    );
+    if (saved) _trackUpdate(collection, reordered: true);
+  }
+
+  /// A space chant's ⋮: its title, then Remove chant.
+  Future<void> _showSpaceChantOptions(
+    MyRecitationCollectionDetailModel collection,
+    MyRecitationCollectionItemModel item,
+  ) async {
+    final l10n = context.l10n;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final remove = await showModalBottomSheet<bool>(
+      context: context,
+      useRootNavigator: true,
+      backgroundColor: Colors.transparent,
+      builder:
+          (sheetContext) => _ChantOptionsSheet(
+            title: _titleOf(item),
+            isDark: isDark,
+            options: [
+              (
+                label: l10n.chant_book_remove_chant_short,
+                onTap: () => Navigator.of(sheetContext).pop(true),
+              ),
+            ],
+          ),
+    );
+    if (remove != true || !mounted || _isSaving) return;
+    final items = _pendingOrder ?? collection.items;
+    if (await _confirmSpaceRemoval(collection, items) != true || !mounted) {
+      return;
+    }
+    await _removeSpaceChant(collection, items, item);
+  }
+
+  /// Whether a space chant may go. Removing the last one first asks: delete
+  /// the book now, or keep it empty (then the chant goes).
+  Future<bool?> _confirmSpaceRemoval(
+    MyRecitationCollectionDetailModel collection,
+    List<MyRecitationCollectionItemModel> items,
+  ) async {
+    // A row let go here must leave the list at once, so the save that
+    // follows has to be able to start.
+    if (_isSaving || !_ensureSignedIn()) return false;
+    if (items.length > 1) return true;
+    final l10n = context.l10n;
+    final choice = await showDialog<_LastChantChoice>(
+      context: context,
+      builder:
+          (dialogContext) => _LastChantDialog(
+            title: l10n.chant_book_empty_title(_pendingName ?? collection.name),
+            message: l10n.chant_book_empty_message,
+            deleteLabel: l10n.chant_book_delete,
+            keepLabel: l10n.chant_book_keep_it,
+          ),
+    );
+    if (!mounted) return false;
+    switch (choice) {
+      case _LastChantChoice.delete:
+        await _deleteSpaceBook(collection);
+        return false;
+      case _LastChantChoice.keep:
+        return true;
+      case null:
+        return false;
+    }
+  }
+
+  /// Removes a space chant at once, then offers Undo. Its recordings are
+  /// unlinked by the server, so they are kept here to put back.
+  Future<void> _removeSpaceChant(
+    MyRecitationCollectionDetailModel collection,
+    List<MyRecitationCollectionItemModel> items,
+    MyRecitationCollectionItemModel item,
+  ) async {
+    final order = [for (final i in items) i.id];
+    final assetIds = [for (final audio in item.audio) audio.id];
+    setState(() => _pendingOrder = [...items.where((i) => i.id != item.id)]);
+    final saved = await _save(
+      'remove chant ${item.textId}',
+      () async => _failureOf(
+        await ref
+            .read(myRecitationCollectionsRepositoryProvider)
+            .deleteCollectionItem(collectionId: collection.id, itemId: item.id),
+      ),
+      retry: () {
+        final latest = _detail;
+        if (latest == null || !latest.items.any((i) => i.id == item.id)) {
+          return;
+        }
+        _removeSpaceChant(latest, latest.items, item);
+      },
+    );
+    if (!saved || !mounted) return;
+    _trackUpdate(collection, itemsRemoved: 1);
+    final l10n = context.l10n;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(l10n.chant_book_removed_chant(_titleOf(item))),
+        action: SnackBarAction(
+          label: l10n.undo,
+          onPressed: () => _undoSpaceRemoval(collection, item, order, assetIds),
+        ),
+      ),
+    );
+  }
+
+  /// Puts a removed space chant back where it was, with its recordings in
+  /// their order. The server has no restore, so it is added again (a new
+  /// item), its recordings set, and the book reordered.
+  Future<void> _undoSpaceRemoval(
+    MyRecitationCollectionDetailModel collection,
+    MyRecitationCollectionItemModel item,
+    List<String> order,
+    List<String> assetIds,
+  ) async {
+    if (!mounted || _isSaving) return;
+    final current = _detail?.items ?? collection.items;
+    final at = order.indexOf(item.id).clamp(0, current.length);
+    setState(() => _pendingOrder = [...current]..insert(at, item));
+    final repository = ref.read(myRecitationCollectionsRepositoryProvider);
+    final saved = await _save('undo removing ${item.textId}', () async {
+      final added = await repository.addItemsToCollection(
+        collectionId: collection.id,
+        textIds: [item.textId],
+      );
+      final addFailure = _failureOf(added);
+      if (addFailure != null) return addFailure;
+      final newId = added.fold(
+        (_) => null,
+        (response) =>
+            response.items
+                .where((i) => i.textId == item.textId)
+                .map((i) => i.id)
+                .firstOrNull,
+      );
+      if (newId == null) return null;
+      if (assetIds.isNotEmpty) {
+        final audioFailure = _failureOf(
+          await repository.setCollectionItemAudio(
+            collectionId: collection.id,
+            itemId: newId,
+            assetIds: assetIds,
+          ),
+        );
+        if (audioFailure != null) return audioFailure;
+      }
+      return _failureOf(
+        await repository.reorderCollectionItems(
+          collectionId: collection.id,
+          itemIds: [for (final id in order) id == item.id ? newId : id],
+        ),
+      );
+    });
+    if (saved) _trackUpdate(collection, itemsAdded: 1);
+  }
+
+  /// Deletes the space book and leaves its page.
+  Future<void> _deleteSpaceBook(
+    MyRecitationCollectionDetailModel collection,
+  ) async {
+    if (_isSaving || !_ensureSignedIn()) return;
+    final repository = ref.read(myRecitationCollectionsRepositoryProvider);
+    final spaceId = widget.spaceId;
+    setState(() => _isSaving = true);
+    final result = await repository.deleteCollection(collection.id);
+    if (!mounted) return;
+    setState(() => _isSaving = false);
+    final failure = _failureOf(result);
+    if (failure != null) {
+      _logger.error('Failed to delete chant book: ${failure.message}');
+      final l10n = context.l10n;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(l10n.chant_book_save_failed),
+          action: SnackBarAction(
+            label: l10n.retry,
+            onPressed: () => _deleteSpaceBook(collection),
+          ),
+        ),
+      );
+      return;
+    }
+    if (spaceId != null) {
+      ref.invalidate(spaceChantBooksForEditorsProvider(spaceId));
+    }
+    if (context.canPop()) context.pop();
+  }
+
   Future<void> _showChantOptions(
     MyRecitationCollectionDetailModel collection,
     MyRecitationCollectionItemModel item,
   ) async {
+    if (_isSpace) return _showSpaceChantOptions(collection, item);
     final l10n = context.l10n;
     final remove = await showModalBottomSheet<bool>(
       context: context,
@@ -1243,6 +1503,184 @@ bool _isItemCompleted(
 ) {
   return completionState.isCompleted(item.id) ||
       completionState.isCompleted(item.textId);
+}
+
+enum _LastChantChoice { delete, keep }
+
+/// Removing the last chant: delete the book now, or keep it empty.
+class _LastChantDialog extends StatelessWidget {
+  const _LastChantDialog({
+    required this.title,
+    required this.message,
+    required this.deleteLabel,
+    required this.keepLabel,
+  });
+
+  final String title;
+  final String message;
+  final String deleteLabel;
+  final String keepLabel;
+
+  @override
+  Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final titleColor =
+        isDark ? AppColors.textPrimaryDark : AppColors.textPrimary;
+    Widget button(String label, Color color, _LastChantChoice choice) {
+      return SizedBox(
+        height: 48,
+        child: OutlinedButton(
+          onPressed: () => Navigator.of(context).pop(choice),
+          style: OutlinedButton.styleFrom(
+            foregroundColor: color,
+            side: BorderSide(
+              color: isDark ? AppColors.grey800 : AppColors.grey300,
+            ),
+            shape: const StadiumBorder(),
+          ),
+          child: Text(
+            label,
+            style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
+          ),
+        ),
+      );
+    }
+
+    return Dialog(
+      backgroundColor: ChantBookColors.sheet(isDark),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(20, 20, 20, 20),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(
+              title,
+              style: TextStyle(
+                fontSize: 16,
+                fontWeight: FontWeight.w700,
+                color: titleColor,
+              ),
+            ),
+            const SizedBox(height: 6),
+            Text(
+              message,
+              style: TextStyle(
+                fontSize: 14,
+                color: ChantBookColors.secondaryText(isDark),
+              ),
+            ),
+            const SizedBox(height: 16),
+            button(deleteLabel, AppColors.error, _LastChantChoice.delete),
+            const SizedBox(height: 10),
+            button(keepLabel, titleColor, _LastChantChoice.keep),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// A chant's ⋮ sheet: its title with a close button, then plain rows.
+class _ChantOptionsSheet extends StatelessWidget {
+  const _ChantOptionsSheet({
+    required this.title,
+    required this.isDark,
+    required this.options,
+  });
+
+  final String title;
+  final bool isDark;
+  final List<({String label, VoidCallback onTap})> options;
+
+  @override
+  Widget build(BuildContext context) {
+    final titleColor =
+        isDark ? AppColors.textPrimaryDark : AppColors.textPrimary;
+    final divider = isDark ? AppColors.grey800 : AppColors.grey300;
+    return ClipRRect(
+      borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
+      child: ColoredBox(
+        color: ChantBookColors.sheet(isDark),
+        child: SafeArea(
+          top: false,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              ColoredBox(
+                color: ChantBookColors.tint(isDark),
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(20, 8, 8, 4),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: ChantContentText(
+                          title,
+                          style: TextStyle(
+                            fontSize: 17,
+                            fontWeight: FontWeight.w600,
+                            color: titleColor,
+                          ),
+                        ),
+                      ),
+                      IconButton(
+                        tooltip: context.l10n.close,
+                        icon: Icon(AppAssets.x, color: titleColor),
+                        onPressed: () => Navigator.of(context).pop(),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              for (final option in options)
+                InkWell(
+                  onTap: option.onTap,
+                  child: Container(
+                    height: 52,
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: _kPagePadding,
+                    ),
+                    alignment: Alignment.centerLeft,
+                    decoration: BoxDecoration(
+                      border: Border(bottom: BorderSide(color: divider)),
+                    ),
+                    child: Text(
+                      option.label,
+                      style: TextStyle(fontSize: 15, color: titleColor),
+                    ),
+                  ),
+                ),
+              const SizedBox(height: 16),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// What shows behind a chant swiped left: Remove on red.
+class _RemoveSwipeBackground extends StatelessWidget {
+  const _RemoveSwipeBackground();
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      color: AppColors.error,
+      alignment: Alignment.centerRight,
+      padding: const EdgeInsets.symmetric(horizontal: 24),
+      child: Text(
+        context.l10n.chant_book_remove,
+        style: const TextStyle(
+          color: AppColors.surfaceWhite,
+          fontSize: 15,
+          fontWeight: FontWeight.w600,
+        ),
+      ),
+    );
+  }
 }
 
 /// Today's completions, whichever records they come from.

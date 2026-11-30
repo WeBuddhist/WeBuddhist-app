@@ -490,6 +490,33 @@ class AppLocalizationsMn extends AppLocalizations {
   }
 
   @override
+  String get chant_book_remove_chant_short => 'Уншлагыг хасах';
+
+  @override
+  String chant_book_removed_chant(String chant) {
+    return '$chant-г хаслаа';
+  }
+
+  @override
+  String chant_book_empty_title(String name) {
+    return '$name хоосон болно';
+  }
+
+  @override
+  String get chant_book_empty_message =>
+      'Магтаалын номыг устгах эсвэл дараа уншлага нэмэхээр үлдээнэ үү. Устгасныг буцаах боломжгүй.';
+
+  @override
+  String get chant_book_keep_it => 'Үлдээх';
+
+  @override
+  String get chant_book_save_failed =>
+      'Хадгалж чадсангүй. Холболтоо шалгана уу.';
+
+  @override
+  String get chant_book_no_chants_yet => 'Одоогоор уншлага алга';
+
+  @override
   String get chant_book_yours => 'Таны магтаалын ном';
 
   @override

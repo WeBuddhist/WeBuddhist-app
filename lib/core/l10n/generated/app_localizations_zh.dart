@@ -478,6 +478,31 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String get chant_book_remove_chant_short => '移除持誦';
+
+  @override
+  String chant_book_removed_chant(String chant) {
+    return '已移除 $chant';
+  }
+
+  @override
+  String chant_book_empty_title(String name) {
+    return '$name 將變為空的';
+  }
+
+  @override
+  String get chant_book_empty_message => '刪除此持誦集，或保留以便日後加入持誦。刪除後無法復原。';
+
+  @override
+  String get chant_book_keep_it => '保留';
+
+  @override
+  String get chant_book_save_failed => '無法儲存，請檢查網路連線。';
+
+  @override
+  String get chant_book_no_chants_yet => '尚無持誦';
+
+  @override
   String get chant_book_yours => '你的持誦集';
 
   @override
@@ -4937,6 +4962,31 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String chant_book_suggested_name(String chant) {
     return '$chant持诵集';
   }
+
+  @override
+  String get chant_book_remove_chant_short => '移除持诵';
+
+  @override
+  String chant_book_removed_chant(String chant) {
+    return '已移除 $chant';
+  }
+
+  @override
+  String chant_book_empty_title(String name) {
+    return '$name 将变为空的';
+  }
+
+  @override
+  String get chant_book_empty_message => '删除此持诵集，或保留以便日后加入持诵。删除后无法恢复。';
+
+  @override
+  String get chant_book_keep_it => '保留';
+
+  @override
+  String get chant_book_save_failed => '无法保存，请检查网络连接。';
+
+  @override
+  String get chant_book_no_chants_yet => '尚无持诵';
 
   @override
   String get chant_book_yours => '你的持诵集';

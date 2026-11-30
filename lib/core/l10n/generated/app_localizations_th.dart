@@ -481,6 +481,33 @@ class AppLocalizationsTh extends AppLocalizations {
   }
 
   @override
+  String get chant_book_remove_chant_short => 'นำบทสวดออก';
+
+  @override
+  String chant_book_removed_chant(String chant) {
+    return 'นำ $chant ออกแล้ว';
+  }
+
+  @override
+  String chant_book_empty_title(String name) {
+    return '$name จะว่างเปล่า';
+  }
+
+  @override
+  String get chant_book_empty_message =>
+      'ลบชุดบทสวด หรือเก็บไว้เพื่อเพิ่มบทสวดภายหลัง การลบไม่สามารถย้อนกลับได้';
+
+  @override
+  String get chant_book_keep_it => 'เก็บไว้';
+
+  @override
+  String get chant_book_save_failed =>
+      'บันทึกไม่สำเร็จ โปรดตรวจสอบการเชื่อมต่อ';
+
+  @override
+  String get chant_book_no_chants_yet => 'ยังไม่มีบทสวด';
+
+  @override
   String get chant_book_yours => 'ชุดบทสวดของคุณ';
 
   @override

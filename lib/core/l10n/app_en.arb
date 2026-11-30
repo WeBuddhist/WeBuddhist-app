@@ -287,6 +287,44 @@
       }
     }
   },
+  "chant_book_remove_chant_short": "Remove chant",
+  "@chant_book_remove_chant_short": {
+    "description": "In a space chant book's chant menu: remove the chant from the book."
+  },
+  "chant_book_removed_chant": "Removed {chant}",
+  "@chant_book_removed_chant": {
+    "description": "Toast after a chant is removed from a chant book; Undo follows.",
+    "placeholders": {
+      "chant": {
+        "type": "String"
+      }
+    }
+  },
+  "chant_book_empty_title": "{name} will be empty",
+  "@chant_book_empty_title": {
+    "description": "Dialog title when removing a chant book's last chant.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "chant_book_empty_message": "Delete the chant book, or keep it to add chants later. Deleting can't be undone.",
+  "@chant_book_empty_message": {
+    "description": "Dialog text when removing a chant book's last chant."
+  },
+  "chant_book_keep_it": "Keep it",
+  "@chant_book_keep_it": {
+    "description": "Keep the chant book empty instead of deleting it."
+  },
+  "chant_book_save_failed": "Couldn't save. Check your connection.",
+  "@chant_book_save_failed": {
+    "description": "Toast when a chant book change could not be saved; Retry follows."
+  },
+  "chant_book_no_chants_yet": "No chants yet",
+  "@chant_book_no_chants_yet": {
+    "description": "Shown in a chant book with no chants."
+  },
   "chant_book_yours": "Your chant book",
   "@chant_book_yours": {
     "description": "Follows the chant count on the user's own chant book page, e.g. 1 chant · Your chant book."

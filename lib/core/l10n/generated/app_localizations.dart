@@ -947,6 +947,48 @@ abstract class AppLocalizations {
   /// **'{chant} chant book'**
   String chant_book_suggested_name(String chant);
 
+  /// In a space chant book's chant menu: remove the chant from the book.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove chant'**
+  String get chant_book_remove_chant_short;
+
+  /// Toast after a chant is removed from a chant book; Undo follows.
+  ///
+  /// In en, this message translates to:
+  /// **'Removed {chant}'**
+  String chant_book_removed_chant(String chant);
+
+  /// Dialog title when removing a chant book's last chant.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} will be empty'**
+  String chant_book_empty_title(String name);
+
+  /// Dialog text when removing a chant book's last chant.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete the chant book, or keep it to add chants later. Deleting can\'t be undone.'**
+  String get chant_book_empty_message;
+
+  /// Keep the chant book empty instead of deleting it.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep it'**
+  String get chant_book_keep_it;
+
+  /// Toast when a chant book change could not be saved; Retry follows.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t save. Check your connection.'**
+  String get chant_book_save_failed;
+
+  /// Shown in a chant book with no chants.
+  ///
+  /// In en, this message translates to:
+  /// **'No chants yet'**
+  String get chant_book_no_chants_yet;
+
   /// Follows the chant count on the user's own chant book page, e.g. 1 chant · Your chant book.
   ///
   /// In en, this message translates to:

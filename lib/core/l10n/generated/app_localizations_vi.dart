@@ -489,6 +489,32 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
+  String get chant_book_remove_chant_short => 'Xóa bài tụng';
+
+  @override
+  String chant_book_removed_chant(String chant) {
+    return 'Đã xóa $chant';
+  }
+
+  @override
+  String chant_book_empty_title(String name) {
+    return '$name sẽ trống';
+  }
+
+  @override
+  String get chant_book_empty_message =>
+      'Xóa tuyển tập, hoặc giữ lại để thêm bài tụng sau. Không thể hoàn tác việc xóa.';
+
+  @override
+  String get chant_book_keep_it => 'Giữ lại';
+
+  @override
+  String get chant_book_save_failed => 'Không lưu được. Hãy kiểm tra kết nối.';
+
+  @override
+  String get chant_book_no_chants_yet => 'Chưa có bài tụng';
+
+  @override
   String get chant_book_yours => 'Tuyển tập của bạn';
 
   @override

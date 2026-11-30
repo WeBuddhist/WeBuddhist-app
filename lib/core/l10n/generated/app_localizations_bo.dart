@@ -489,6 +489,33 @@ class AppLocalizationsBo extends AppLocalizations {
   }
 
   @override
+  String get chant_book_remove_chant_short => 'ཞལ་འདོན་ཕྱིར་འབུད།';
+
+  @override
+  String chant_book_removed_chant(String chant) {
+    return '$chant ཕྱིར་བུད་ཟིན།';
+  }
+
+  @override
+  String chant_book_empty_title(String name) {
+    return '$name སྟོང་པ་ཆགས་འགྲོ།';
+  }
+
+  @override
+  String get chant_book_empty_message =>
+      'ཞལ་འདོན་དེབ་བསུབ་པའམ། རྗེས་སུ་ཞལ་འདོན་ཁ་སྣོན་ཆེད་ཉར་ཚགས་བྱོས། བསུབ་ཚར་ན་ཕྱིར་ལྡོག་མི་ཐུབ།';
+
+  @override
+  String get chant_book_keep_it => 'ཉར་ཚགས།';
+
+  @override
+  String get chant_book_save_failed =>
+      'ཉར་ཚགས་མ་ཐུབ། དྲ་རྒྱའི་འབྲེལ་མཐུད་ལ་ལྟ་རོགས།';
+
+  @override
+  String get chant_book_no_chants_yet => 'ད་དུང་ཞལ་འདོན་མེད།';
+
+  @override
   String get chant_book_yours => 'ཁྱེད་ཀྱི་ཞལ་འདོན་དེབ།';
 
   @override

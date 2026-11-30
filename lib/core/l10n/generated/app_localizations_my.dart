@@ -491,6 +491,33 @@ class AppLocalizationsMy extends AppLocalizations {
   }
 
   @override
+  String get chant_book_remove_chant_short => 'ရွတ်ဆိုရန်စာ ဖယ်ရှားရန်';
+
+  @override
+  String chant_book_removed_chant(String chant) {
+    return '$chant ကို ဖယ်ရှားပြီး';
+  }
+
+  @override
+  String chant_book_empty_title(String name) {
+    return '$name ဗလာ ဖြစ်သွားမည်';
+  }
+
+  @override
+  String get chant_book_empty_message =>
+      'စုစည်းမှုကို ဖျက်ပါ၊ သို့မဟုတ် နောက်မှ ရွတ်ဆိုရန်စာ ထည့်ရန် ထားပါ။ ဖျက်ပြီးလျှင် ပြန်ယူ၍ မရပါ။';
+
+  @override
+  String get chant_book_keep_it => 'ထားမည်';
+
+  @override
+  String get chant_book_save_failed =>
+      'သိမ်းဆည်း၍ မရပါ။ ချိတ်ဆက်မှုကို စစ်ဆေးပါ။';
+
+  @override
+  String get chant_book_no_chants_yet => 'ရွတ်ဆိုရန်စာ မရှိသေးပါ';
+
+  @override
   String get chant_book_yours => 'သင့်စုစည်းမှု';
 
   @override

@@ -906,6 +906,57 @@ class TolgeeAppLocalizations extends AppLocalizations {
   );
 
   @override
+  String get chant_book_remove_chant_short => TolgeeBridge.get(
+    localeName,
+    'chant_book_remove_chant_short',
+    () => _fallback.chant_book_remove_chant_short,
+  );
+
+  @override
+  String chant_book_removed_chant(String chant) => TolgeeBridge.format(
+    localeName,
+    'chant_book_removed_chant',
+    <String, Object>{'chant': chant},
+    () => _fallback.chant_book_removed_chant(chant),
+  );
+
+  @override
+  String chant_book_empty_title(String name) => TolgeeBridge.format(
+    localeName,
+    'chant_book_empty_title',
+    <String, Object>{'name': name},
+    () => _fallback.chant_book_empty_title(name),
+  );
+
+  @override
+  String get chant_book_empty_message => TolgeeBridge.get(
+    localeName,
+    'chant_book_empty_message',
+    () => _fallback.chant_book_empty_message,
+  );
+
+  @override
+  String get chant_book_keep_it => TolgeeBridge.get(
+    localeName,
+    'chant_book_keep_it',
+    () => _fallback.chant_book_keep_it,
+  );
+
+  @override
+  String get chant_book_save_failed => TolgeeBridge.get(
+    localeName,
+    'chant_book_save_failed',
+    () => _fallback.chant_book_save_failed,
+  );
+
+  @override
+  String get chant_book_no_chants_yet => TolgeeBridge.get(
+    localeName,
+    'chant_book_no_chants_yet',
+    () => _fallback.chant_book_no_chants_yet,
+  );
+
+  @override
   String get chant_book_yours => TolgeeBridge.get(
     localeName,
     'chant_book_yours',

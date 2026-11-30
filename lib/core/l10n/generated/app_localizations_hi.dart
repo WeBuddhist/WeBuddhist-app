@@ -489,6 +489,33 @@ class AppLocalizationsHi extends AppLocalizations {
   }
 
   @override
+  String get chant_book_remove_chant_short => 'पाठ हटाएँ';
+
+  @override
+  String chant_book_removed_chant(String chant) {
+    return '$chant हटाया गया';
+  }
+
+  @override
+  String chant_book_empty_title(String name) {
+    return '$name खाली हो जाएगी';
+  }
+
+  @override
+  String get chant_book_empty_message =>
+      'जप पुस्तक हटाएँ, या बाद में पाठ जोड़ने के लिए इसे रखें। हटाना पूर्ववत नहीं किया जा सकता।';
+
+  @override
+  String get chant_book_keep_it => 'इसे रखें';
+
+  @override
+  String get chant_book_save_failed =>
+      'सहेजा नहीं जा सका। अपना कनेक्शन जाँचें।';
+
+  @override
+  String get chant_book_no_chants_yet => 'अभी कोई पाठ नहीं';
+
+  @override
   String get chant_book_yours => 'आपकी जप पुस्तक';
 
   @override
