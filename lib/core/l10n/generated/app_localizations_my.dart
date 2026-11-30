@@ -469,6 +469,17 @@ class AppLocalizationsMy extends AppLocalizations {
       'WeBuddhist ပေါ်ရှိ မည်သူမဆို ရှာတွေ့နိုင်သည်';
 
   @override
+  String chant_book_add_chants_count(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'ရွတ်ဆိုရန်စာ $count ပုဒ် ထည့်ရန်',
+      zero: 'ရွတ်ဆိုရန်စာ ထည့်ရန်',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get chant_book_yours => 'သင့်စုစည်းမှု';
 
   @override

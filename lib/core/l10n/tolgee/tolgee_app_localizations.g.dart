@@ -876,6 +876,14 @@ class TolgeeAppLocalizations extends AppLocalizations {
   );
 
   @override
+  String chant_book_add_chants_count(int count) => TolgeeBridge.format(
+    localeName,
+    'chant_book_add_chants_count',
+    <String, Object>{'count': count},
+    () => _fallback.chant_book_add_chants_count(count),
+  );
+
+  @override
   String get chant_book_yours => TolgeeBridge.get(
     localeName,
     'chant_book_yours',

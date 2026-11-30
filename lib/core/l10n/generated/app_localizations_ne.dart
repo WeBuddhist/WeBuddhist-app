@@ -468,6 +468,17 @@ class AppLocalizationsNe extends AppLocalizations {
       'WeBuddhist मा जो कोहीले यसलाई भेट्टाउन सक्छन्';
 
   @override
+  String chant_book_add_chants_count(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count पाठ थप्नुहोस्',
+      zero: 'पाठ थप्नुहोस्',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get chant_book_yours => 'तपाईंको जप पुस्तक';
 
   @override

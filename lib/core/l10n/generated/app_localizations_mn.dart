@@ -468,6 +468,17 @@ class AppLocalizationsMn extends AppLocalizations {
       'WeBuddhist дээрх хэн ч олох боломжтой';
 
   @override
+  String chant_book_add_chants_count(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count уншлага нэмэх',
+      zero: 'Уншлага нэмэх',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get chant_book_yours => 'Таны магтаалын ном';
 
   @override

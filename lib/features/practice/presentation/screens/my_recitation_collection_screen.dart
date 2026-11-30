@@ -164,8 +164,9 @@ class _MyRecitationCollectionScreenState
         false;
   }
 
-  /// Chants can be reordered, removed and added. Not yet for space books,
-  /// whose chants are edited differently.
+  /// Chants can be reordered and removed. Not yet for space books, whose
+  /// chants are edited differently; chants are added to any book whose
+  /// cover and name can be changed.
   bool _canEditChants(MyRecitationCollectionDetailModel collection) =>
       !_isSpace && !collection.isImported;
 
@@ -332,11 +333,15 @@ class _MyRecitationCollectionScreenState
             itemCount: items.length,
             itemBuilder: (context, index) => row(index),
           ),
-        if (isOwn)
+        if (_canEditBook(collection))
           SliverToBoxAdapter(
             child: _AddChantsRow(
               isDark: isDark,
-              onTap: () => _addChants(collection),
+              onTap:
+                  () =>
+                      _isSpace
+                          ? _addSpaceChants(collection)
+                          : _addChants(collection),
             ),
           ),
         SliverToBoxAdapter(child: SizedBox(height: 32 + bottomInset)),
@@ -914,6 +919,31 @@ class _MyRecitationCollectionScreenState
         itemsRemoved: removed.length,
       );
     }
+  }
+
+  /// The add-chants picker for a space book: chants already in it are
+  /// shown but locked, and only the new picks are added, at the end. (A
+  /// space book refuses a chant twice with a 500, so none is sent again.)
+  Future<void> _addSpaceChants(
+    MyRecitationCollectionDetailModel collection,
+  ) async {
+    if (_isSaving) return;
+    final picked = await openAddChantsToCollectionScreen(
+      context,
+      alreadyAdded: {for (final item in collection.items) item.textId},
+    );
+    if (picked == null || picked.isEmpty || !mounted) return;
+
+    final added = [for (final chant in picked) chant.textId];
+    final saved = await _save(
+      'add chants',
+      () async => _failureOf(
+        await ref
+            .read(myRecitationCollectionsRepositoryProvider)
+            .addItemsToCollection(collectionId: collection.id, textIds: added),
+      ),
+    );
+    if (saved) _trackUpdate(collection, itemsAdded: added.length);
   }
 
   void _trackUpdate(

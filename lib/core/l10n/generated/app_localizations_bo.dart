@@ -467,6 +467,17 @@ class AppLocalizationsBo extends AppLocalizations {
       'WeBuddhist ཐོག་གི་སུས་ཀྱང་རྙེད་ཐུབ།';
 
   @override
+  String chant_book_add_chants_count(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'ཞལ་འདོན་ $count ཁ་སྣོན།',
+      zero: 'ཞལ་འདོན་ཁ་སྣོན།',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get chant_book_yours => 'ཁྱེད་ཀྱི་ཞལ་འདོན་དེབ།';
 
   @override

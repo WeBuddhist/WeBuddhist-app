@@ -198,6 +198,7 @@
   "chant_book_status_members_note_no_space": "Энэ орон зайн гишүүд",
   "chant_book_status_everyone": "Бүгд",
   "chant_book_status_everyone_note": "WeBuddhist дээрх хэн ч олох боломжтой",
+  "chant_book_add_chants_count": "{count, plural, =0 {Уншлага нэмэх} other {{count} уншлага нэмэх}}",
   "chant_book_yours": "Таны магтаалын ном",
   "chant_book_start": "Эхлэх",
   "chant_book_read_along": "хамт унших",

@@ -466,6 +466,18 @@ class AppLocalizationsEn extends AppLocalizations {
       'Anyone on WeBuddhist can find it';
 
   @override
+  String chant_book_add_chants_count(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Add $count chants',
+      one: 'Add 1 chant',
+      zero: 'Add chants',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get chant_book_yours => 'Your chant book';
 
   @override

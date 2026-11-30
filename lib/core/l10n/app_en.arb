@@ -261,6 +261,15 @@
   "@chant_book_status_everyone_note": {
     "description": "Line under Everyone on a space chant book."
   },
+  "chant_book_add_chants_count": "{count, plural, =0 {Add chants} =1 {Add 1 chant} other {Add {count} chants}}",
+  "@chant_book_add_chants_count": {
+    "description": "Button on Add chants for a space chant book: how many new chants it adds.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "chant_book_yours": "Your chant book",
   "@chant_book_yours": {
     "description": "Follows the chant count on the user's own chant book page, e.g. 1 chant · Your chant book."

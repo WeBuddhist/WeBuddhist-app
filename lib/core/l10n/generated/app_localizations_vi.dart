@@ -467,6 +467,17 @@ class AppLocalizationsVi extends AppLocalizations {
       'Mọi người trên WeBuddhist đều có thể tìm thấy';
 
   @override
+  String chant_book_add_chants_count(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Thêm $count bài tụng',
+      zero: 'Thêm bài tụng',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get chant_book_yours => 'Tuyển tập của bạn';
 
   @override

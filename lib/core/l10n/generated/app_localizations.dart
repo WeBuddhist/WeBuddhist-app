@@ -923,6 +923,12 @@ abstract class AppLocalizations {
   /// **'Anyone on WeBuddhist can find it'**
   String get chant_book_status_everyone_note;
 
+  /// Button on Add chants for a space chant book: how many new chants it adds.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0 {Add chants} =1 {Add 1 chant} other {Add {count} chants}}'**
+  String chant_book_add_chants_count(int count);
+
   /// Follows the chant count on the user's own chant book page, e.g. 1 chant · Your chant book.
   ///
   /// In en, this message translates to:

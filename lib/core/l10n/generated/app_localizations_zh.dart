@@ -456,6 +456,17 @@ class AppLocalizationsZh extends AppLocalizations {
   String get chant_book_status_everyone_note => 'WeBuddhist 上的任何人都能找到';
 
   @override
+  String chant_book_add_chants_count(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '加入 $count 段持誦',
+      zero: '加入持誦',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get chant_book_yours => '你的持誦集';
 
   @override
@@ -4893,6 +4904,17 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get chant_book_status_everyone_note => 'WeBuddhist 上的任何人都能找到';
+
+  @override
+  String chant_book_add_chants_count(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '加入 $count 段持诵',
+      zero: '加入持诵',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get chant_book_yours => '你的持诵集';

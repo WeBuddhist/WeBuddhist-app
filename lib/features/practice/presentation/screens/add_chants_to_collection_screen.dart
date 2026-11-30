@@ -10,9 +10,14 @@ import 'package:flutter_pecha/features/recitation/presentation/widgets/recitatio
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// Multi-select chants screen. Returns the full selected list on confirm.
+///
+/// With [alreadyAdded] (text ids) it only adds: those chants show dimmed
+/// and ticked and cannot be picked, the button counts the new picks
+/// ("Add 3 chants"), and only the new picks are returned.
 Future<List<RecitationModel>?> openAddChantsToCollectionScreen(
   BuildContext context, {
   List<RecitationModel> initiallySelected = const [],
+  Set<String>? alreadyAdded,
 }) {
   return Navigator.of(context).push<List<RecitationModel>>(
     MaterialPageRoute(
@@ -20,6 +25,7 @@ Future<List<RecitationModel>?> openAddChantsToCollectionScreen(
       builder:
           (_) => AddChantsToCollectionScreen(
             initiallySelected: initiallySelected,
+            alreadyAdded: alreadyAdded,
           ),
     ),
   );
@@ -29,9 +35,13 @@ class AddChantsToCollectionScreen extends ConsumerStatefulWidget {
   const AddChantsToCollectionScreen({
     super.key,
     this.initiallySelected = const [],
+    this.alreadyAdded,
   });
 
   final List<RecitationModel> initiallySelected;
+
+  /// Chants already in the book, when the screen only adds.
+  final Set<String>? alreadyAdded;
 
   @override
   ConsumerState<AddChantsToCollectionScreen> createState() =>
@@ -76,7 +86,11 @@ class _AddChantsToCollectionScreenState
     }
   }
 
+  bool _isAlreadyAdded(RecitationModel recitation) =>
+      widget.alreadyAdded?.contains(recitation.textId) ?? false;
+
   void _toggle(RecitationModel recitation) {
+    if (_isAlreadyAdded(recitation)) return;
     setState(() {
       if (_selectedById.containsKey(recitation.textId)) {
         _selectedById.remove(recitation.textId);
@@ -108,7 +122,9 @@ class _AddChantsToCollectionScreenState
   }
 
   void _confirm() {
-    Navigator.of(context).pop(_selectedById.values.toList());
+    final picked = _selectedById.values.toList();
+    if (widget.alreadyAdded != null && picked.isEmpty) return;
+    Navigator.of(context).pop(picked);
   }
 
   @override
@@ -118,6 +134,8 @@ class _AddChantsToCollectionScreenState
     final buttonBg = isDark ? AppColors.surfaceWhite : AppColors.textPrimary;
     final buttonFg = isDark ? AppColors.textPrimary : AppColors.onPrimary;
     final bottomInset = MediaQuery.paddingOf(context).bottom;
+    final addsOnly = widget.alreadyAdded != null;
+    final canConfirm = !addsOnly || _selectedById.isNotEmpty;
 
     return Scaffold(
       appBar: AppBar(
@@ -176,17 +194,21 @@ class _AddChantsToCollectionScreenState
             right: 20,
             bottom: 16 + bottomInset,
             child: Material(
-              color: buttonBg,
-              elevation: 2,
+              color: canConfirm ? buttonBg : buttonBg.withValues(alpha: 0.4),
+              elevation: canConfirm ? 2 : 0,
               shadowColor: Colors.black.withValues(alpha: 0.25),
               shape: const StadiumBorder(),
               child: InkWell(
-                onTap: _confirm,
+                onTap: canConfirm ? _confirm : null,
                 customBorder: const StadiumBorder(),
                 child: Padding(
                   padding: const EdgeInsets.symmetric(vertical: 14),
                   child: Text(
-                    context.l10n.chant_book_add_to,
+                    addsOnly
+                        ? context.l10n.chant_book_add_chants_count(
+                          _selectedById.length,
+                        )
+                        : context.l10n.chant_book_add_to,
                     textAlign: TextAlign.center,
                     style: TextStyle(
                       color: buttonFg,
@@ -292,13 +314,15 @@ class _AddChantsToCollectionScreenState
 
   Widget _selectableTile(RecitationModel recitation) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final isSelected = _selectedById.containsKey(recitation.textId);
+    final alreadyAdded = _isAlreadyAdded(recitation);
+    final isSelected =
+        alreadyAdded || _selectedById.containsKey(recitation.textId);
     final iconColor =
         isDark ? AppColors.textPrimaryDark : AppColors.textPrimary;
 
-    return PracticeChantListTile(
+    final tile = PracticeChantListTile(
       recitation: recitation,
-      onTap: () => _toggle(recitation),
+      onTap: alreadyAdded ? null : () => _toggle(recitation),
       trailing: Center(
         child: Container(
           width: 40,
@@ -318,5 +342,7 @@ class _AddChantsToCollectionScreenState
         ),
       ),
     );
+    // Already in the book: shown, but not picked again.
+    return alreadyAdded ? Opacity(opacity: 0.45, child: tile) : tile;
   }
 }

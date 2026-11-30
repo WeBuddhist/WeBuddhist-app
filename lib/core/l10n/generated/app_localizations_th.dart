@@ -459,6 +459,17 @@ class AppLocalizationsTh extends AppLocalizations {
   String get chant_book_status_everyone_note => 'ทุกคนบน WeBuddhist ค้นหาได้';
 
   @override
+  String chant_book_add_chants_count(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'เพิ่ม $count บทสวด',
+      zero: 'เพิ่มบทสวด',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get chant_book_yours => 'ชุดบทสวดของคุณ';
 
   @override
