@@ -221,14 +221,14 @@ class GroupEventListTile extends StatelessWidget {
       final upcoming = (event.occurrenceDate ?? event.startDate)?.toLocal();
       if (upcoming == null) return null;
       final day = DateFormat('d MMM y', locale).format(upcoming);
-      final time = DateFormat.jm(locale).format(upcoming).toLowerCase();
+      final time = clockTimeFormat(locale).format(upcoming).toLowerCase();
       return '$day · $time';
     }
 
     final start = event.startDate?.toLocal();
     if (start == null) return null;
 
-    final time = DateFormat.jm(locale).format(start).toLowerCase();
+    final time = clockTimeFormat(locale).format(start).toLowerCase();
     final end = event.endDate?.toLocal();
     if (end != null && !DateUtils.isSameDay(start, end)) {
       return formatGroupEventDayRange(start, end, locale);

@@ -211,7 +211,7 @@ class PrayerRequestTile extends StatelessWidget {
     }
     final locale = intlFormatLocaleOf(context);
     final pattern = switch (kind) {
-      ChatDateLabelKind.today => DateFormat.jm(locale),
+      ChatDateLabelKind.today => clockTimeFormat(locale),
       ChatDateLabelKind.thisYear => DateFormat.MMMd(locale),
       _ => DateFormat.yMMMd(locale),
     };

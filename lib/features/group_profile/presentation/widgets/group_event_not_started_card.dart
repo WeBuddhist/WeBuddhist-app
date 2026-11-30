@@ -87,7 +87,7 @@ class _GroupEventNotStartedCardState extends State<GroupEventNotStartedCard> {
     if (start == null) return null;
     final locale = intlFormatLocaleOf(context);
     final date = DateFormat('EEE d MMM', locale).format(start);
-    final time = DateFormat.jm(locale).format(start).toLowerCase();
+    final time = clockTimeFormat(locale).format(start).toLowerCase();
     return '$date · $time ${start.timeZoneName}';
   }
 
