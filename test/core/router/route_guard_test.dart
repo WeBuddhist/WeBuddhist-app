@@ -28,9 +28,38 @@ void main() {
         ),
         GoRoute(path: '/splash', builder: (_, __) => const Text('splash')),
         GoRoute(path: '/login', builder: (_, __) => const Text('login')),
+        GoRoute(
+          path: '/home/timers',
+          builder: (_, __) => const Text('timers'),
+        ),
       ],
     );
   }
+
+  testWidgets('sends a guest following a timer link Home', (tester) async {
+    final router = _buildRouter(
+      const AuthState(isLoggedIn: true, isGuest: true),
+      initialLocation: '/home/timers',
+    );
+
+    await tester.pumpWidget(MaterialApp.router(routerConfig: router));
+    await tester.pumpAndSettle();
+
+    expect(find.text('home'), findsOneWidget);
+    expect(find.text('timers'), findsNothing);
+  });
+
+  testWidgets('opens timers for a signed-in user', (tester) async {
+    final router = _buildRouter(
+      const AuthState(isLoggedIn: true, hasCompletedOnboarding: true),
+      initialLocation: '/home/timers',
+    );
+
+    await tester.pumpWidget(MaterialApp.router(routerConfig: router));
+    await tester.pumpAndSettle();
+
+    expect(find.text('timers'), findsOneWidget);
+  });
 
   testWidgets('stays on /home when onboarding is completed', (tester) async {
     final router = _buildRouter(

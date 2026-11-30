@@ -97,6 +97,18 @@ const serverDataBoxes = <String>[
 ];
 
 void main() async {
+  final container = await initServices();
+  runApp(appRoot(container));
+}
+
+/// Everything the app sets up before its first frame. Returns the container
+/// the app runs on, for [appRoot].
+///
+/// The integration tests call this and [appRoot] themselves (see
+/// integration_test/support/harness.dart) so they can wipe local data first.
+/// [reportCrashes] false skips the Crashlytics error handler, which would
+/// otherwise replace the test binding's own and hide errors from the test.
+Future<ProviderContainer> initServices({bool reportCrashes = true}) async {
   WidgetsFlutterBinding.ensureInitialized();
   // Covers from every tab share this budget; the 100 MB default evicts them
   // between tab switches and they come back through a placeholder.
@@ -123,7 +135,9 @@ void main() async {
   if (firebaseReady) {
     // Classifies each unhandled framework and async error before reporting,
     // so offline and image-load failures are not recorded as crashes.
-    CrashReporter.forCrashlytics(FirebaseCrashlytics.instance).install();
+    if (reportCrashes) {
+      CrashReporter.forCrashlytics(FirebaseCrashlytics.instance).install();
+    }
 
     // Register the FCM background/terminated-state handler. Must be done before
     // runApp and references a top-level function so it survives AOT and runs in
@@ -289,13 +303,15 @@ void main() async {
     _logger.warning('Error initializing app links handler: $e');
   }
 
-  runApp(
+  return container;
+}
+
+/// The app's root widget on the container [initServices] returned.
+Widget appRoot(ProviderContainer container, {Key? key}) =>
     UncontrolledProviderScope(
       container: container,
-      child: ClarityAnalyticsService.wrap(const MyApp()),
-    ),
-  );
-}
+      child: ClarityAnalyticsService.wrap(MyApp(key: key)),
+    );
 
 class MyApp extends ConsumerStatefulWidget {
   const MyApp({super.key});

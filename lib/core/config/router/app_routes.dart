@@ -123,6 +123,12 @@ class AppRoutes {
   /// as a [NavigationContext] whose `currentItem` carries inline content.
   static const String planText = '/plan-text';
 
+  // ========== TIMER ROUTES ==========
+  /// Meditation timers. Login-gated: guests get the sign-in sheet from the
+  /// Home and Practice shortcuts, and are sent Home from a link (see
+  /// [guestBlockedRoutes]).
+  static const String timers = '/home/timers';
+
   // ========== CALENDAR ROUTES ==========
   /// Tibetan calendar screen. Nested under /home so the bottom nav persists.
   static const String calendar = '/home/calendar';
@@ -161,6 +167,14 @@ class AppRoutes {
     planText, // Guests can see inline TEXT/IMAGE subtasks
   };
 
+  /// Paths guests may not open although they sit under a guest-accessible
+  /// prefix (prefix matching, checked before [guestAccessibleRoutes]). A
+  /// guest who follows a link or notification to one is sent Home, as for
+  /// any other login-gated path.
+  static const Set<String> guestBlockedRoutes = {
+    timers, // Timers load only for a signed-in user; a guest got an error.
+  };
+
   /// Base paths that require full authentication (prefix matching)
   static const Set<String> _protectedBasePaths = {
     practiceEditRoutine, // Building routine requires auth
@@ -179,6 +193,9 @@ class AppRoutes {
   /// Check if a route is accessible to guest users
   static bool isGuestAccessible(String path) {
     if (isPublicRoute(path)) return true;
+    if (guestBlockedRoutes.any((route) => _matchesRoute(path, route))) {
+      return false;
+    }
     return guestAccessibleRoutes.any((route) => _matchesRoute(path, route));
   }
 
