@@ -16,8 +16,10 @@ class TranslationListOrder {
 }
 
 /// Editions the reader is drawing right now under [dual]: the original while
-/// it shows, and the translation layer while it is on. The versions sheet
-/// leaves these out, since the person is already reading them.
+/// it shows ([loadedTextId], the id the reader loaded, which may name the
+/// text rather than its edition), and the translation layer while it is on.
+/// The versions sheet leaves these out, since the person is already reading
+/// them.
 Set<String> readerShownEditionIds(
   ReaderDualLayoutSettings dual, {
   required String loadedTextId,
@@ -37,9 +39,12 @@ TranslationListOrder orderTranslations({
   String? translationTextId,
   Set<String> hiddenEditionIds = const {},
 }) {
+  // A loaded id may name the text instead of the edition, so either counts.
   final shown = [
     for (final translation in translations)
-      if (!hiddenEditionIds.contains(translation.editionId)) translation,
+      if (!hiddenEditionIds.contains(translation.editionId) &&
+          !hiddenEditionIds.contains(translation.textId))
+        translation,
   ];
 
   final id = translationTextId?.trim();

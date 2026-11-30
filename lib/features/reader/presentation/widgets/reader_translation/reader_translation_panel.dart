@@ -37,9 +37,14 @@ class ReaderTranslationPanel extends ConsumerWidget {
     final segmentTranslations = ref.watch(provider);
     // The sheet offers other versions to compare, so the ones on the page
     // (the original, the translation layer) are left out.
+    // The edition the reader loaded, which navigation's language can make
+    // another than the one it was opened with.
+    final loadedId = ref.watch(
+      readerNotifierProvider(params).select((s) => s.textDetail?.id),
+    );
     final hiddenEditionIds = readerShownEditionIds(
       ref.watch(readerDualSettingsProvider(params.settingsScope)),
-      loadedTextId: params.textId,
+      loadedTextId: loadedId ?? params.textId,
     );
 
     return segmentTranslations.when(
