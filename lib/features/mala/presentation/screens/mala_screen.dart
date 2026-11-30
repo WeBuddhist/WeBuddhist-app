@@ -21,6 +21,7 @@ import 'package:flutter_pecha/features/mala/presentation/providers/mala_settings
 import 'package:flutter_pecha/features/mala/presentation/providers/mala_sync_manager.dart';
 import 'package:flutter_pecha/features/mala/presentation/providers/space_mantra_providers.dart';
 import 'package:flutter_pecha/features/mala/presentation/screens/mala_settings_screen.dart';
+import 'package:flutter_pecha/features/mala/presentation/utils/accumulator_group_ended.dart';
 import 'package:flutter_pecha/features/mala/presentation/utils/mala_analytics.dart';
 import 'package:flutter_pecha/features/mala/presentation/utils/mala_carousel_order.dart';
 import 'package:flutter_pecha/features/mala/presentation/widgets/add_mala_rounds_button.dart';
@@ -562,8 +563,9 @@ class _MalaScreenState extends ConsumerState<MalaScreen> {
           '${mantra.presetId}_${selection.groupAccumulatorId ?? 'personal'}',
       onBead: onBead,
       onSeedRetry: counter.seedFailed ? notifier.seed : null,
+      // An ended accumulation takes no rounds either, only its count shows.
       addRounds:
-          widget.openedFromEndedAccumulator
+          widget.openedFromEndedAccumulator || selectedEnded
               ? null
               : AddMalaRoundsButton(mantra: mantra, size: 32),
       footer:
@@ -677,12 +679,7 @@ class _MalaScreenState extends ConsumerState<MalaScreen> {
         groupAccumulatorId == widget.initialGroupAccumulatorId) {
       return true;
     }
-    for (final group in groups) {
-      if (group.groupAccumulatorId == groupAccumulatorId) {
-        return isPastEndDate(group.endDate, DateTime.now());
-      }
-    }
-    return false;
+    return accumulatorGroupHasEnded(groups, groupAccumulatorId, DateTime.now());
   }
 
   void _applyInitialGroupSelectionIfNeeded(String presetId) {
