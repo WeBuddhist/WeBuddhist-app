@@ -96,3 +96,33 @@ final spaceChantBooksForEditorsProvider = FutureProvider.autoDispose
           .watch(myRecitationCollectionsRepositoryProvider)
           .getSpaceCollections(spaceId);
     });
+
+/// A space's recordings, newest first, all pages (up to
+/// [maxSpaceAudioPages] of 100), for a chant's Audio sheet.
+final spaceAudioLibraryProvider = FutureProvider.autoDispose
+    .family<Either<Failure, List<SpaceAudioAssetModel>>, String>((
+      ref,
+      spaceId,
+    ) async {
+      final repository = ref.watch(spaceChantBookAdminRepositoryProvider);
+      final assets = <SpaceAudioAssetModel>[];
+      for (var i = 0; i < maxSpaceAudioPages; i++) {
+        final page = await repository.getAudio(
+          spaceId: spaceId,
+          skip: assets.length,
+          limit: SpaceChantBookAdminRemoteDatasource.maxAudioPageSize,
+        );
+        final failure = page.fold((f) => f, (_) => null);
+        if (failure != null) {
+          return assets.isEmpty ? Left(failure) : Right(assets);
+        }
+        final read = page.getOrElse((_) => throw StateError('unreachable'));
+        assets.addAll(read.assets);
+        if (!read.hasMore || read.assets.isEmpty) break;
+      }
+      return Right(assets);
+    });
+
+/// The most pages [spaceAudioLibraryProvider] reads, so a server that
+/// misreports `total` can't loop.
+const int maxSpaceAudioPages = 10;

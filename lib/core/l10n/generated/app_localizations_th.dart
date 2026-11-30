@@ -540,6 +540,37 @@ class AppLocalizationsTh extends AppLocalizations {
       'บทสวดและเสียงยังอยู่ในคลัง การลบไม่สามารถย้อนกลับได้';
 
   @override
+  String get chant_book_audio => 'เสียง';
+
+  @override
+  String get chant_book_add_audio => 'เพิ่มเสียง';
+
+  @override
+  String get chant_book_update_audio => 'อัปเดตเสียง';
+
+  @override
+  String get chant_book_default_voice => 'เสียงเริ่มต้น';
+
+  @override
+  String get chant_book_choose_default => 'เลือกเสียงเริ่มต้น';
+
+  @override
+  String get chant_book_default_badge => 'เริ่มต้น';
+
+  @override
+  String chant_book_now_default(String name) {
+    return 'ตอนนี้ $name เป็นเสียงเริ่มต้น';
+  }
+
+  @override
+  String chant_book_audio_limit(int count) {
+    return 'บทสวดหนึ่งมีบันทึกเสียงได้สูงสุด $count รายการ';
+  }
+
+  @override
+  String get chant_book_no_recordings => 'กลุ่มนี้ยังไม่มีบันทึกเสียง';
+
+  @override
   String get chant_book_yours => 'ชุดบทสวดของคุณ';
 
   @override

@@ -549,6 +549,38 @@ class AppLocalizationsNe extends AppLocalizations {
       'यसका पाठ र अडियो पुस्तकालयमा रहनेछन्। यो फिर्ता गर्न सकिँदैन।';
 
   @override
+  String get chant_book_audio => 'अडियो';
+
+  @override
+  String get chant_book_add_audio => 'अडियो थप्नुहोस्';
+
+  @override
+  String get chant_book_update_audio => 'अडियो अद्यावधिक गर्नुहोस्';
+
+  @override
+  String get chant_book_default_voice => 'पूर्वनिर्धारित आवाज';
+
+  @override
+  String get chant_book_choose_default => 'पूर्वनिर्धारित छान्नुहोस्';
+
+  @override
+  String get chant_book_default_badge => 'पूर्वनिर्धारित';
+
+  @override
+  String chant_book_now_default(String name) {
+    return 'अब $name पूर्वनिर्धारित हो';
+  }
+
+  @override
+  String chant_book_audio_limit(int count) {
+    return 'एउटा पाठमा बढीमा $count रेकर्डिङ हुन सक्छन्';
+  }
+
+  @override
+  String get chant_book_no_recordings =>
+      'यो स्पेसमा अहिलेसम्म कुनै रेकर्डिङ छैन';
+
+  @override
   String get chant_book_yours => 'तपाईंको जप पुस्तक';
 
   @override

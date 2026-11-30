@@ -547,6 +547,37 @@ class AppLocalizationsHi extends AppLocalizations {
       'इसके पाठ और ऑडियो लाइब्रेरी में रहेंगे। इसे पूर्ववत नहीं किया जा सकता।';
 
   @override
+  String get chant_book_audio => 'ऑडियो';
+
+  @override
+  String get chant_book_add_audio => 'ऑडियो जोड़ें';
+
+  @override
+  String get chant_book_update_audio => 'ऑडियो अपडेट करें';
+
+  @override
+  String get chant_book_default_voice => 'डिफ़ॉल्ट आवाज़';
+
+  @override
+  String get chant_book_choose_default => 'डिफ़ॉल्ट चुनें';
+
+  @override
+  String get chant_book_default_badge => 'डिफ़ॉल्ट';
+
+  @override
+  String chant_book_now_default(String name) {
+    return 'अब $name डिफ़ॉल्ट है';
+  }
+
+  @override
+  String chant_book_audio_limit(int count) {
+    return 'एक पाठ में अधिकतम $count रिकॉर्डिंग हो सकती हैं';
+  }
+
+  @override
+  String get chant_book_no_recordings => 'इस स्पेस में अभी कोई रिकॉर्डिंग नहीं';
+
+  @override
   String get chant_book_yours => 'आपकी जप पुस्तक';
 
   @override

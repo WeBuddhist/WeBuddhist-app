@@ -549,6 +549,37 @@ class AppLocalizationsMn extends AppLocalizations {
       'Уншлага, аудио нь санд үлдэнэ. Үүнийг буцаах боломжгүй.';
 
   @override
+  String get chant_book_audio => 'Аудио';
+
+  @override
+  String get chant_book_add_audio => 'Аудио нэмэх';
+
+  @override
+  String get chant_book_update_audio => 'Аудио шинэчлэх';
+
+  @override
+  String get chant_book_default_voice => 'Үндсэн дуу хоолой';
+
+  @override
+  String get chant_book_choose_default => 'Үндсэнийг сонгох';
+
+  @override
+  String get chant_book_default_badge => 'Үндсэн';
+
+  @override
+  String chant_book_now_default(String name) {
+    return '$name одоо үндсэн боллоо';
+  }
+
+  @override
+  String chant_book_audio_limit(int count) {
+    return 'Нэг уншлагад дээд тал нь $count бичлэг байж болно';
+  }
+
+  @override
+  String get chant_book_no_recordings => 'Энэ орон зайд одоогоор бичлэг алга';
+
+  @override
   String get chant_book_yours => 'Таны магтаалын ном';
 
   @override

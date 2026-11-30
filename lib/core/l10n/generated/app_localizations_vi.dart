@@ -546,6 +546,37 @@ class AppLocalizationsVi extends AppLocalizations {
       'Các bài tụng và âm thanh vẫn còn trong thư viện. Không thể hoàn tác.';
 
   @override
+  String get chant_book_audio => 'Âm thanh';
+
+  @override
+  String get chant_book_add_audio => 'Thêm âm thanh';
+
+  @override
+  String get chant_book_update_audio => 'Cập nhật âm thanh';
+
+  @override
+  String get chant_book_default_voice => 'Giọng mặc định';
+
+  @override
+  String get chant_book_choose_default => 'Chọn mặc định';
+
+  @override
+  String get chant_book_default_badge => 'Mặc định';
+
+  @override
+  String chant_book_now_default(String name) {
+    return '$name giờ là mặc định';
+  }
+
+  @override
+  String chant_book_audio_limit(int count) {
+    return 'Mỗi bài tụng có tối đa $count bản ghi âm';
+  }
+
+  @override
+  String get chant_book_no_recordings => 'Nhóm này chưa có bản ghi âm';
+
+  @override
   String get chant_book_yours => 'Tuyển tập của bạn';
 
   @override

@@ -547,6 +547,37 @@ class AppLocalizationsBo extends AppLocalizations {
       'དེའི་ཞལ་འདོན་དང་སྒྲ་ཟིན་དཔེ་མཛོད་ནང་ལུས་ཡོད། འདི་ཕྱིར་ལྡོག་མི་ཐུབ།';
 
   @override
+  String get chant_book_audio => 'སྒྲ།';
+
+  @override
+  String get chant_book_add_audio => 'སྒྲ་ཁ་སྣོན།';
+
+  @override
+  String get chant_book_update_audio => 'སྒྲ་གསར་བསྒྱུར།';
+
+  @override
+  String get chant_book_default_voice => 'སྔོན་སྒྲིག་སྐད།';
+
+  @override
+  String get chant_book_choose_default => 'སྔོན་སྒྲིག་འདེམས།';
+
+  @override
+  String get chant_book_default_badge => 'སྔོན་སྒྲིག';
+
+  @override
+  String chant_book_now_default(String name) {
+    return 'ད་ནི་ $name སྔོན་སྒྲིག་ཡིན།';
+  }
+
+  @override
+  String chant_book_audio_limit(int count) {
+    return 'ཞལ་འདོན་རེར་སྒྲ་ཟིན་ $count ལས་མང་བ་སྤྲོད་མི་ཐུབ།';
+  }
+
+  @override
+  String get chant_book_no_recordings => 'ཚོགས་པ་འདིར་ད་དུང་སྒྲ་ཟིན་མེད།';
+
+  @override
   String get chant_book_yours => 'ཁྱེད་ཀྱི་ཞལ་འདོན་དེབ།';
 
   @override

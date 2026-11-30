@@ -1037,6 +1037,60 @@ abstract class AppLocalizations {
   /// **'Its chants and audio stay in the library. This can\'t be undone.'**
   String get chant_book_delete_space_message;
 
+  /// Title of the sheet where a space chant book editor picks a chant's recordings.
+  ///
+  /// In en, this message translates to:
+  /// **'Audio'**
+  String get chant_book_audio;
+
+  /// In a space chant's menu, when it has no recordings: opens Audio.
+  ///
+  /// In en, this message translates to:
+  /// **'Add audio'**
+  String get chant_book_add_audio;
+
+  /// In a space chant's menu, when it has recordings: opens Audio.
+  ///
+  /// In en, this message translates to:
+  /// **'Update audio'**
+  String get chant_book_update_audio;
+
+  /// Row in Audio naming the recording members hear first; opens Choose default.
+  ///
+  /// In en, this message translates to:
+  /// **'Default voice'**
+  String get chant_book_default_voice;
+
+  /// Title of the page picking a chant's default recording.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose default'**
+  String get chant_book_choose_default;
+
+  /// Badge on the recording a chant plays first.
+  ///
+  /// In en, this message translates to:
+  /// **'Default'**
+  String get chant_book_default_badge;
+
+  /// Toast when unticking the default recording makes the next one the default; Undo follows.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} is now the default'**
+  String chant_book_now_default(String name);
+
+  /// Toast when ticking more recordings than a chant can offer.
+  ///
+  /// In en, this message translates to:
+  /// **'A chant can offer up to {count} recordings'**
+  String chant_book_audio_limit(int count);
+
+  /// Shown in Audio when the space has no recordings.
+  ///
+  /// In en, this message translates to:
+  /// **'No recordings in this space yet'**
+  String get chant_book_no_recordings;
+
   /// Follows the chant count on the user's own chant book page, e.g. 1 chant · Your chant book.
   ///
   /// In en, this message translates to:

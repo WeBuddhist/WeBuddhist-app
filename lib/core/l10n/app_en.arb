@@ -367,6 +367,52 @@
   "@chant_book_delete_space_message": {
     "description": "Text of the confirmation before deleting a space chant book."
   },
+  "chant_book_audio": "Audio",
+  "@chant_book_audio": {
+    "description": "Title of the sheet where a space chant book editor picks a chant's recordings."
+  },
+  "chant_book_add_audio": "Add audio",
+  "@chant_book_add_audio": {
+    "description": "In a space chant's menu, when it has no recordings: opens Audio."
+  },
+  "chant_book_update_audio": "Update audio",
+  "@chant_book_update_audio": {
+    "description": "In a space chant's menu, when it has recordings: opens Audio."
+  },
+  "chant_book_default_voice": "Default voice",
+  "@chant_book_default_voice": {
+    "description": "Row in Audio naming the recording members hear first; opens Choose default."
+  },
+  "chant_book_choose_default": "Choose default",
+  "@chant_book_choose_default": {
+    "description": "Title of the page picking a chant's default recording."
+  },
+  "chant_book_default_badge": "Default",
+  "@chant_book_default_badge": {
+    "description": "Badge on the recording a chant plays first."
+  },
+  "chant_book_now_default": "{name} is now the default",
+  "@chant_book_now_default": {
+    "description": "Toast when unticking the default recording makes the next one the default; Undo follows.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "chant_book_audio_limit": "A chant can offer up to {count} recordings",
+  "@chant_book_audio_limit": {
+    "description": "Toast when ticking more recordings than a chant can offer.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "chant_book_no_recordings": "No recordings in this space yet",
+  "@chant_book_no_recordings": {
+    "description": "Shown in Audio when the space has no recordings."
+  },
   "chant_book_yours": "Your chant book",
   "@chant_book_yours": {
     "description": "Follows the chant count on the user's own chant book page, e.g. 1 chant · Your chant book."

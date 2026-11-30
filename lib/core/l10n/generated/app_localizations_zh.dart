@@ -531,6 +531,37 @@ class AppLocalizationsZh extends AppLocalizations {
   String get chant_book_delete_space_message => '其中的持誦與音訊仍保留在資料庫中。此操作無法復原。';
 
   @override
+  String get chant_book_audio => '音訊';
+
+  @override
+  String get chant_book_add_audio => '加入音訊';
+
+  @override
+  String get chant_book_update_audio => '更新音訊';
+
+  @override
+  String get chant_book_default_voice => '預設聲音';
+
+  @override
+  String get chant_book_choose_default => '選擇預設';
+
+  @override
+  String get chant_book_default_badge => '預設';
+
+  @override
+  String chant_book_now_default(String name) {
+    return '$name 現在是預設';
+  }
+
+  @override
+  String chant_book_audio_limit(int count) {
+    return '每段持誦最多可提供 $count 個錄音';
+  }
+
+  @override
+  String get chant_book_no_recordings => '此社群尚無錄音';
+
+  @override
   String get chant_book_yours => '你的持誦集';
 
   @override
@@ -5043,6 +5074,37 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get chant_book_delete_space_message => '其中的持诵与音频仍保留在资料库中。此操作无法恢复。';
+
+  @override
+  String get chant_book_audio => '音频';
+
+  @override
+  String get chant_book_add_audio => '加入音频';
+
+  @override
+  String get chant_book_update_audio => '更新音频';
+
+  @override
+  String get chant_book_default_voice => '默认声音';
+
+  @override
+  String get chant_book_choose_default => '选择默认';
+
+  @override
+  String get chant_book_default_badge => '默认';
+
+  @override
+  String chant_book_now_default(String name) {
+    return '$name 现在是默认';
+  }
+
+  @override
+  String chant_book_audio_limit(int count) {
+    return '每段持诵最多可提供 $count 个录音';
+  }
+
+  @override
+  String get chant_book_no_recordings => '此社群尚无录音';
 
   @override
   String get chant_book_yours => '你的持诵集';

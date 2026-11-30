@@ -33,6 +33,7 @@ import 'package:flutter_pecha/features/practice/presentation/providers/space_cha
 import 'package:flutter_pecha/features/practice/presentation/screens/add_chants_to_collection_screen.dart';
 import 'package:flutter_pecha/features/practice/presentation/utils/collection_name_validation.dart';
 import 'package:flutter_pecha/features/practice/presentation/utils/practice_analytics.dart';
+import 'package:flutter_pecha/features/practice/presentation/widgets/chants/chant_audio_sheet.dart';
 import 'package:flutter_pecha/features/practice/presentation/widgets/chants/chant_book_colors.dart';
 import 'package:flutter_pecha/features/practice/presentation/widgets/chants/chant_text.dart';
 import 'package:flutter_pecha/features/practice/presentation/widgets/my_recitation_collection_options_sheet.dart';
@@ -314,6 +315,10 @@ class _MyRecitationCollectionScreenState
         isDark: isDark,
         isOwn: isOwn,
         onOpen: () => _openItem(collection, item),
+        onPlay:
+            _isSpace && item.hasAudio
+                ? () => _openItem(collection, item, play: true)
+                : null,
         onMore: () => _showChantOptions(collection, item),
       );
       if (!_isSpace || !isOwn) return chantRow;
@@ -672,16 +677,9 @@ class _MyRecitationCollectionScreenState
     VoidCallback? retry,
   }) async {
     if (_isSaving || !_ensureSignedIn()) return false;
-    final repository = ref.read(myRecitationCollectionsRepositoryProvider);
-    final collectionId = widget.collectionId;
-    final manage = _isSpace;
-    setState(() => _isSaving = true);
-    final failure = await write();
-    await repository.refreshCollectionDetail(collectionId, manage: manage);
+    final failure = await _saveQuietly(what, write);
     if (!mounted) return false;
-    setState(() => _isSaving = false);
     if (failure != null) {
-      _logger.error('Failed to $what: ${failure.message}');
       final l10n = context.l10n;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
@@ -698,13 +696,37 @@ class _MyRecitationCollectionScreenState
       );
       return false;
     }
+    return true;
+  }
+
+  /// [_save] without its message: the failure is returned for the caller
+  /// to show (the Audio sheet says it over itself), null once saved. A save
+  /// already running, or no session, is a failure too.
+  Future<Failure?> _saveQuietly(
+    String what,
+    Future<Failure?> Function() write,
+  ) async {
+    if (_isSaving) return const UnknownFailure('Another change is saving');
+    if (!_ensureSignedIn()) return const AuthenticationFailure('Signed out');
+    final repository = ref.read(myRecitationCollectionsRepositoryProvider);
+    final collectionId = widget.collectionId;
+    final manage = _isSpace;
+    final spaceId = widget.spaceId;
+    setState(() => _isSaving = true);
+    final failure = await write();
+    await repository.refreshCollectionDetail(collectionId, manage: manage);
+    if (!mounted) return failure;
+    setState(() => _isSaving = false);
+    if (failure != null) {
+      _logger.error('Failed to $what: ${failure.message}');
+      return failure;
+    }
     // The space's book lists (Add to chant book, the Chants page's drafts)
     // show its chant count.
-    final spaceId = widget.spaceId;
     if (spaceId != null) {
       ref.invalidate(spaceChantBooksForEditorsProvider(spaceId));
     }
-    return true;
+    return null;
   }
 
   /// Drops the stand-ins once no save is running: [_save] has refreshed the
@@ -963,18 +985,56 @@ class _MyRecitationCollectionScreenState
             isDark: isDark,
             options: [
               _SheetOption(
+                label:
+                    item.hasAudio
+                        ? l10n.chant_book_update_audio
+                        : l10n.chant_book_add_audio,
+                onTap: () => Navigator.of(sheetContext).pop(false),
+              ),
+              _SheetOption(
                 label: l10n.chant_book_remove_chant_short,
                 onTap: () => Navigator.of(sheetContext).pop(true),
               ),
             ],
           ),
     );
+    if (remove == false && mounted) return _openAudioSheet(collection, item);
     if (remove != true || !mounted || _isSaving) return;
     final items = _pendingOrder ?? collection.items;
     if (await _confirmSpaceRemoval(collection, items) != true || !mounted) {
       return;
     }
     await _removeSpaceChant(collection, items, item);
+  }
+
+  /// The Audio sheet for a space chant: the space's recordings to offer,
+  /// each tick saved at once.
+  Future<void> _openAudioSheet(
+    MyRecitationCollectionDetailModel collection,
+    MyRecitationCollectionItemModel item,
+  ) async {
+    final spaceId = widget.spaceId;
+    if (spaceId == null || _isSaving || !_ensureSignedIn()) return;
+    final repository = ref.read(myRecitationCollectionsRepositoryProvider);
+    await showChantAudioSheet(
+      context,
+      chantTitle: _titleOf(item),
+      spaceId: spaceId,
+      spaceName: _watchSpaceNameOnce(),
+      offered: item.audio,
+      fallbackImageUrl: collection.imgUrl,
+      onSave:
+          (assetIds) => _saveQuietly(
+            'set the audio of ${item.textId}',
+            () async => _failureOf(
+              await repository.setCollectionItemAudio(
+                collectionId: collection.id,
+                itemId: item.id,
+                assetIds: assetIds,
+              ),
+            ),
+          ),
+    );
   }
 
   /// Whether a space chant may go. Removing the last one first asks: delete
@@ -1534,12 +1594,15 @@ class _MyRecitationCollectionScreenState
     }
   }
 
+  /// Opens [item] in the reader; with [play] (space books) its default
+  /// voice starts at once.
   Future<void> _openItem(
     MyRecitationCollectionDetailModel collection,
-    MyRecitationCollectionItemModel item,
-  ) async {
+    MyRecitationCollectionItemModel item, {
+    bool play = false,
+  }) async {
     if (_isSpace) {
-      await _openSpaceChantReader(collection, item);
+      await _openSpaceChantReader(collection, item, play: play);
     } else {
       await _openChantReader(
         context,
@@ -1557,8 +1620,9 @@ class _MyRecitationCollectionScreenState
   /// previous step through the book and completions are the space's.
   Future<void> _openSpaceChantReader(
     MyRecitationCollectionDetailModel collection,
-    MyRecitationCollectionItemModel item,
-  ) async {
+    MyRecitationCollectionItemModel item, {
+    bool play = false,
+  }) async {
     final textId = item.textId.trim();
     if (textId.isEmpty || item.id.trim().isEmpty) return;
     final book = _asSpaceBook(collection);
@@ -1569,6 +1633,7 @@ class _MyRecitationCollectionScreenState
       completionState: ref.read(
         groupRecitationCollectionCompletionProvider(_spaceKey),
       ),
+      play: play,
       groupName: _watchSpaceNameOnce(),
     );
     await context.push('/reader/$textId', extra: navigationContext);
@@ -2174,6 +2239,7 @@ class _ChantRow extends StatelessWidget {
     required this.isOwn,
     required this.onOpen,
     required this.onMore,
+    this.onPlay,
   });
 
   final MyRecitationCollectionItemModel item;
@@ -2182,6 +2248,9 @@ class _ChantRow extends StatelessWidget {
   final bool isOwn;
   final VoidCallback onOpen;
   final VoidCallback onMore;
+
+  /// Plays the chant's default voice; without it the button opens it.
+  final VoidCallback? onPlay;
 
   @override
   Widget build(BuildContext context) {
@@ -2253,10 +2322,11 @@ class _ChantRow extends StatelessWidget {
             ),
             const SizedBox(width: 8),
             ChantCircleButton(
-              icon: AppAssets.caretRight,
+              icon: onPlay == null ? AppAssets.caretRight : AppAssets.play,
               iconSize: 16,
-              semanticLabel: l10n.chants_open_chant,
-              onPressed: onOpen,
+              semanticLabel:
+                  onPlay == null ? l10n.chants_open_chant : l10n.player_play,
+              onPressed: onPlay ?? onOpen,
             ),
             if (isOwn)
               IconButton(

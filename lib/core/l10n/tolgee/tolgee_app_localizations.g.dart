@@ -1016,6 +1016,71 @@ class TolgeeAppLocalizations extends AppLocalizations {
   );
 
   @override
+  String get chant_book_audio => TolgeeBridge.get(
+    localeName,
+    'chant_book_audio',
+    () => _fallback.chant_book_audio,
+  );
+
+  @override
+  String get chant_book_add_audio => TolgeeBridge.get(
+    localeName,
+    'chant_book_add_audio',
+    () => _fallback.chant_book_add_audio,
+  );
+
+  @override
+  String get chant_book_update_audio => TolgeeBridge.get(
+    localeName,
+    'chant_book_update_audio',
+    () => _fallback.chant_book_update_audio,
+  );
+
+  @override
+  String get chant_book_default_voice => TolgeeBridge.get(
+    localeName,
+    'chant_book_default_voice',
+    () => _fallback.chant_book_default_voice,
+  );
+
+  @override
+  String get chant_book_choose_default => TolgeeBridge.get(
+    localeName,
+    'chant_book_choose_default',
+    () => _fallback.chant_book_choose_default,
+  );
+
+  @override
+  String get chant_book_default_badge => TolgeeBridge.get(
+    localeName,
+    'chant_book_default_badge',
+    () => _fallback.chant_book_default_badge,
+  );
+
+  @override
+  String chant_book_now_default(String name) => TolgeeBridge.format(
+    localeName,
+    'chant_book_now_default',
+    <String, Object>{'name': name},
+    () => _fallback.chant_book_now_default(name),
+  );
+
+  @override
+  String chant_book_audio_limit(int count) => TolgeeBridge.format(
+    localeName,
+    'chant_book_audio_limit',
+    <String, Object>{'count': count},
+    () => _fallback.chant_book_audio_limit(count),
+  );
+
+  @override
+  String get chant_book_no_recordings => TolgeeBridge.get(
+    localeName,
+    'chant_book_no_recordings',
+    () => _fallback.chant_book_no_recordings,
+  );
+
+  @override
   String get chant_book_yours => TolgeeBridge.get(
     localeName,
     'chant_book_yours',

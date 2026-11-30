@@ -546,6 +546,37 @@ class AppLocalizationsEn extends AppLocalizations {
       'Its chants and audio stay in the library. This can\'t be undone.';
 
   @override
+  String get chant_book_audio => 'Audio';
+
+  @override
+  String get chant_book_add_audio => 'Add audio';
+
+  @override
+  String get chant_book_update_audio => 'Update audio';
+
+  @override
+  String get chant_book_default_voice => 'Default voice';
+
+  @override
+  String get chant_book_choose_default => 'Choose default';
+
+  @override
+  String get chant_book_default_badge => 'Default';
+
+  @override
+  String chant_book_now_default(String name) {
+    return '$name is now the default';
+  }
+
+  @override
+  String chant_book_audio_limit(int count) {
+    return 'A chant can offer up to $count recordings';
+  }
+
+  @override
+  String get chant_book_no_recordings => 'No recordings in this space yet';
+
+  @override
   String get chant_book_yours => 'Your chant book';
 
   @override
