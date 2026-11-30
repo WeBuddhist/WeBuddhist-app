@@ -71,4 +71,75 @@ void main() {
 
     expect(tester.binding.hasScheduledFrame, isTrue);
   });
+
+  group('marqueeFirstX', () {
+    const width = 200.0;
+    const period = 150.0;
+    const startX = width * marqueeStartFraction;
+
+    test('starts at the start point', () {
+      expect(marqueeFirstX(width: width, offset: 0, period: period), startX);
+    });
+
+    test('moves left from the start point while scrolling in', () {
+      expect(
+        marqueeFirstX(width: width, offset: 20, period: period),
+        startX - 20,
+      );
+      expect(marqueeFirstX(width: width, offset: startX, period: period), 0);
+    });
+
+    test('wraps seamlessly after passing the left edge', () {
+      expect(
+        marqueeFirstX(width: width, offset: startX + 30, period: period),
+        -30,
+      );
+      expect(
+        marqueeFirstX(width: width, offset: startX + period, period: period),
+        0,
+      );
+      expect(
+        marqueeFirstX(
+          width: width,
+          offset: startX + period + 10,
+          period: period,
+        ),
+        -10,
+      );
+    });
+  });
+
+  testWidgets('switching text restarts it from the start point', (
+    tester,
+  ) async {
+    // The marquee in _host is 200 wide.
+    const start = Offset(200 * marqueeStartFraction, 0);
+    final marquee = find.descendant(
+      of: find.byType(MantraMarquee),
+      matching: find.byType(CustomPaint),
+    );
+
+    await tester.pumpWidget(_host(_long));
+    expect(marquee, paints..paragraph(offset: start));
+
+    // Small steps: the marquee caps each frame's step, so one long pump
+    // would barely move it. ~1s at 40 px/s moves it about 40 px left.
+    for (var i = 0; i < 20; i++) {
+      await tester.pump(const Duration(milliseconds: 50));
+    }
+    expect(
+      marquee,
+      paints..paragraph(
+        offset: isA<Offset>().having(
+          (o) => o.dx,
+          'dx',
+          lessThan(start.dx - 20),
+        ),
+      ),
+    );
+
+    await tester.pumpWidget(_host('Om Ah Hum Om Ah Hum Om Ah Hum'));
+    expect(marquee, paints..paragraph(offset: start));
+    expect(tester.binding.hasScheduledFrame, isTrue);
+  });
 }
