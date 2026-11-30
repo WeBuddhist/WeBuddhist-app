@@ -120,6 +120,17 @@ void main() {
     },
   );
 
+  test('a user with no Studio author has no editable spaces', () async {
+    final (repository, requests) = _repository(
+      (_) async => _json({'detail': 'Invalid token'}, status: 401),
+    );
+
+    final result = await repository.getEditableSpaces(language: 'en');
+
+    expect(result.getOrElse((_) => throw StateError('failed')), isEmpty);
+    expect(requests.single.extra[RetryInterceptor.noAuthRefreshKey], isTrue);
+  });
+
   test('lists a space\'s recordings', () async {
     final (repository, requests) = _repository(
       (_) async => _json({

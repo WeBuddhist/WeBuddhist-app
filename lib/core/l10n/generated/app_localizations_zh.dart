@@ -467,6 +467,17 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String get chant_book_add_to_label => '加入到';
+
+  @override
+  String get chant_book_just_me => '只有我';
+
+  @override
+  String chant_book_suggested_name(String chant) {
+    return '$chant持誦集';
+  }
+
+  @override
   String get chant_book_yours => '你的持誦集';
 
   @override
@@ -4914,6 +4925,17 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
       zero: '加入持诵',
     );
     return '$_temp0';
+  }
+
+  @override
+  String get chant_book_add_to_label => '加入到';
+
+  @override
+  String get chant_book_just_me => '只有我';
+
+  @override
+  String chant_book_suggested_name(String chant) {
+    return '$chant持诵集';
   }
 
   @override

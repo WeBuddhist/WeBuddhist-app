@@ -25,7 +25,8 @@ class SpaceChantBookAdminRepository {
   /// The spaces the user can add chant books to: those where their role
   /// may create content (OWNER, ADMIN, AUTHOR), in the API's order (most
   /// recently updated first). Read [pageSize] at a time, stopping after
-  /// [maxPages] so a server that misreports `total` can't loop.
+  /// [maxPages] so a server that misreports `total` can't loop. None for a
+  /// user with no Studio author, whom the API answers with a 401.
   Future<Either<Failure, List<ManagedSpaceModel>>> getEditableSpaces({
     required String language,
     int pageSize = 100,
@@ -46,7 +47,12 @@ class SpaceChantBookAdminRepository {
       }
       return Right(spaces);
     } catch (e) {
-      return Left(ExceptionMapper.map(e, context: 'Failed to load spaces'));
+      final failure = ExceptionMapper.map(e, context: 'Failed to load spaces');
+      final isUnauthorized =
+          failure is AuthenticationFailure ||
+          (e is DioException && e.response?.statusCode == 401);
+      if (isUnauthorized) return const Right(<ManagedSpaceModel>[]);
+      return Left(failure);
     }
   }
 

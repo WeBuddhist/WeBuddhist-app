@@ -478,6 +478,17 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
+  String get chant_book_add_to_label => 'Thêm vào';
+
+  @override
+  String get chant_book_just_me => 'Chỉ mình tôi';
+
+  @override
+  String chant_book_suggested_name(String chant) {
+    return 'Tuyển tập $chant';
+  }
+
+  @override
   String get chant_book_yours => 'Tuyển tập của bạn';
 
   @override

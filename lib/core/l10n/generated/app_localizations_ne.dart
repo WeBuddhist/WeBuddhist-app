@@ -479,6 +479,17 @@ class AppLocalizationsNe extends AppLocalizations {
   }
 
   @override
+  String get chant_book_add_to_label => 'यसमा थप्नुहोस्';
+
+  @override
+  String get chant_book_just_me => 'म मात्र';
+
+  @override
+  String chant_book_suggested_name(String chant) {
+    return '$chant जप पुस्तक';
+  }
+
+  @override
   String get chant_book_yours => 'तपाईंको जप पुस्तक';
 
   @override

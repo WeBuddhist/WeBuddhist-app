@@ -470,6 +470,17 @@ class AppLocalizationsTh extends AppLocalizations {
   }
 
   @override
+  String get chant_book_add_to_label => 'เพิ่มไปที่';
+
+  @override
+  String get chant_book_just_me => 'เฉพาะฉัน';
+
+  @override
+  String chant_book_suggested_name(String chant) {
+    return 'ชุดบทสวด $chant';
+  }
+
+  @override
   String get chant_book_yours => 'ชุดบทสวดของคุณ';
 
   @override

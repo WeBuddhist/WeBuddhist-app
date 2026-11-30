@@ -929,6 +929,24 @@ abstract class AppLocalizations {
   /// **'{count, plural, =0 {Add chants} =1 {Add 1 chant} other {Add {count} chants}}'**
   String chant_book_add_chants_count(int count);
 
+  /// Label over the places a new chant book can go, in New chant book.
+  ///
+  /// In en, this message translates to:
+  /// **'Add to'**
+  String get chant_book_add_to_label;
+
+  /// New chant book's place for the user's own book, under the spaces they edit.
+  ///
+  /// In en, this message translates to:
+  /// **'Just me'**
+  String get chant_book_just_me;
+
+  /// Name suggested for a new chant book made from a chant.
+  ///
+  /// In en, this message translates to:
+  /// **'{chant} chant book'**
+  String chant_book_suggested_name(String chant);
+
   /// Follows the chant count on the user's own chant book page, e.g. 1 chant · Your chant book.
   ///
   /// In en, this message translates to:

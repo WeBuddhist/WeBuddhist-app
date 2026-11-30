@@ -479,6 +479,17 @@ class AppLocalizationsMn extends AppLocalizations {
   }
 
   @override
+  String get chant_book_add_to_label => 'Нэмэх газар';
+
+  @override
+  String get chant_book_just_me => 'Зөвхөн би';
+
+  @override
+  String chant_book_suggested_name(String chant) {
+    return '$chant магтаалын ном';
+  }
+
+  @override
   String get chant_book_yours => 'Таны магтаалын ном';
 
   @override

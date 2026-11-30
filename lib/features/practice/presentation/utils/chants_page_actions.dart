@@ -6,16 +6,20 @@ import 'package:flutter_pecha/features/auth/presentation/providers/state_provide
 import 'package:flutter_pecha/features/auth/presentation/widgets/login_drawer.dart';
 import 'package:flutter_pecha/features/group_profile/presentation/providers/group_profile_providers.dart';
 import 'package:flutter_pecha/features/group_profile/presentation/widgets/group_recitation_collection_row.dart';
+import 'package:flutter_pecha/features/practice/data/models/chant_book_owner.dart';
 import 'package:flutter_pecha/features/practice/data/models/my_recitation_collection_models.dart';
+import 'package:flutter_pecha/features/practice/data/models/space_chant_book_admin_models.dart';
 import 'package:flutter_pecha/features/practice/domain/entities/chant_book.dart';
 import 'package:flutter_pecha/features/practice/domain/entities/space_chant.dart';
 import 'package:flutter_pecha/features/practice/presentation/providers/chants_page_providers.dart';
 import 'package:flutter_pecha/features/practice/presentation/providers/my_recitation_collections_providers.dart';
+import 'package:flutter_pecha/features/practice/presentation/providers/space_chant_book_admin_providers.dart';
 import 'package:flutter_pecha/features/practice/presentation/utils/practice_analytics.dart';
 import 'package:flutter_pecha/features/practice/presentation/widgets/chants/add_to_chant_book_sheet.dart';
 import 'package:flutter_pecha/features/practice/presentation/widgets/collection_name_dialog.dart';
 import 'package:flutter_pecha/features/practice/presentation/widgets/new_collection_dialog.dart';
 import 'package:flutter_pecha/features/recitation/data/models/recitation_model.dart';
+import 'package:flutter_pecha/shared/domain/validators/collection_name_validator.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -122,8 +126,11 @@ Future<void> addChantToChantBook(
   }
 }
 
-/// The New chant book sheet, then the book with [chant] in it. It lands in
-/// My chant books; the user opens it from there.
+/// The New chant book sheet, then the book with [chant] in it. Someone who
+/// edits spaces picks where it goes, a space first (it starts as a draft
+/// only its editors see) or "Just me", with a name suggested from the
+/// chant; the new book is announced with a View that opens it. Anyone else
+/// names a book of their own, which lands in My chant books.
 Future<void> _createChantBookWith(
   BuildContext context,
   ProviderContainer container,
@@ -131,20 +138,97 @@ Future<void> _createChantBookWith(
   RecitationModel chant,
 ) async {
   final l10n = context.l10n;
-  final name = await showCollectionNameSheet(
+  final router = GoRouter.of(context);
+  final spaces =
+      container
+          .read(editableSpacesProvider)
+          .valueOrNull
+          ?.getOrElse((_) => const <ManagedSpaceModel>[]) ??
+      const <ManagedSpaceModel>[];
+
+  if (spaces.isEmpty) {
+    final name = await showCollectionNameSheet(
+      context,
+      title: l10n.chant_book_new_title,
+      actionLabel: l10n.my_recitation_collection_create,
+      hintText: l10n.chant_book_name_hint,
+    );
+    if (name == null) return;
+    await _saveChantBook(container, messenger, l10n, name: name, chant: chant);
+    return;
+  }
+
+  final request = await showNewChantBookSheet(
     context,
     title: l10n.chant_book_new_title,
     actionLabel: l10n.my_recitation_collection_create,
     hintText: l10n.chant_book_name_hint,
+    initialName: _suggestedName(l10n, chant),
+    destinations: [
+      for (final space in spaces)
+        ChantBookDestination(
+          label: space.name,
+          owner: SpaceChantBookOwner(space.id),
+        ),
+      ChantBookDestination(
+        label: l10n.chant_book_just_me,
+        owner: ChantBookOwner.me,
+      ),
+    ],
   );
-  if (name == null) return;
-  await _saveChantBook(container, messenger, l10n, name: name, chant: chant);
+  if (request == null) return;
+  await _saveChantBook(
+    container,
+    messenger,
+    l10n,
+    name: request.name,
+    chant: chant,
+    owner: request.owner,
+    router: router,
+  );
 }
 
-/// Creates the book named [name] holding [chant], or, with
+/// "{chant} chant book", cut to fit a name.
+String _suggestedName(AppLocalizations l10n, RecitationModel chant) {
+  final title = chant.title.trim();
+  if (title.isEmpty) return '';
+  final suggestion = l10n.chant_book_suggested_name(title);
+  return suggestion.length <= CollectionNameValidator.maxLength
+      ? suggestion
+      : title.substring(
+        0,
+        title.length.clamp(0, CollectionNameValidator.maxLength),
+      );
+}
+
+/// Opens a chant book from a View action: a space's on its page (the
+/// editable one for its editors), the user's own on theirs.
+void _viewChantBook(
+  GoRouter router, {
+  required String id,
+  required String name,
+  String? spaceId,
+}) {
+  if (spaceId != null) {
+    router.pushNamed(
+      'home-group-recitation-collection',
+      pathParameters: {'groupId': spaceId, 'collectionId': id},
+      extra: {'title': name},
+    );
+  } else {
+    router.pushNamed(
+      'my-recitation-collection',
+      pathParameters: {'collectionId': id},
+      extra: {'title': name},
+    );
+  }
+}
+
+/// Creates the book named [name] holding [chant] for [owner], or, with
 /// [existingCollectionId], adds [chant] to the book an earlier try created.
 /// When the book saves but the chant doesn't, the error offers Retry against
-/// that same book rather than leaving the user to make another.
+/// that same book rather than leaving the user to make another. With
+/// [router], a saved book is announced with a View that opens it.
 Future<void> _saveChantBook(
   ProviderContainer container,
   ScaffoldMessengerState messenger,
@@ -152,6 +236,8 @@ Future<void> _saveChantBook(
   required String name,
   required RecitationModel chant,
   String? existingCollectionId,
+  ChantBookOwner owner = ChantBookOwner.me,
+  GoRouter? router,
 }) async {
   final result = await container
       .read(myRecitationCollectionsRepositoryProvider)
@@ -160,9 +246,12 @@ Future<void> _saveChantBook(
         imgUrl: '',
         textIds: [chant.textId],
         existingCollectionId: existingCollectionId,
+        owner: owner,
       );
+  final spaceId = owner is SpaceChantBookOwner ? owner.spaceId : null;
   // Even a partial failure leaves a book on the server to show.
   _invalidateMyChantBooksIn(container);
+  if (spaceId != null) _invalidateSpaceChantBooksIn(container, spaceId);
   result.fold(
     (failure) {
       final savedId =
@@ -185,6 +274,8 @@ Future<void> _saveChantBook(
                           name: name,
                           chant: chant,
                           existingCollectionId: savedId,
+                          owner: owner,
+                          router: router,
                         ),
                   ),
         ),
@@ -200,6 +291,22 @@ Future<void> _saveChantBook(
             itemCount: 1,
             hasImage: false,
           );
+      if (router == null) return;
+      messenger.showSnackBar(
+        SnackBar(
+          content: Text(l10n.chant_book_added_to(collection.name)),
+          action: SnackBarAction(
+            label: l10n.chant_book_view,
+            onPressed:
+                () => _viewChantBook(
+                  router,
+                  id: collection.id,
+                  name: collection.name,
+                  spaceId: spaceId,
+                ),
+          ),
+        ),
+      );
     },
   );
 }
@@ -217,8 +324,14 @@ Future<void> _addToChantBook(
   final result = await container
       .read(myRecitationCollectionsRepositoryProvider)
       .addItemsToCollection(collectionId: book.id, textIds: [chant.textId]);
-  container.invalidate(myRecitationCollectionDetailProvider(book.id));
-  _invalidateMyChantBooksIn(container);
+  final spaceId = book.spaceId;
+  if (spaceId != null) {
+    container.invalidate(spaceChantBookDetailProvider(book.id));
+    _invalidateSpaceChantBooksIn(container, spaceId);
+  } else {
+    container.invalidate(myRecitationCollectionDetailProvider(book.id));
+    _invalidateMyChantBooksIn(container);
+  }
   result.fold(
     (_) => messenger.showSnackBar(
       SnackBar(content: Text(l10n.something_went_wrong)),
@@ -241,10 +354,11 @@ Future<void> _addToChantBook(
           action: SnackBarAction(
             label: l10n.chant_book_view,
             onPressed:
-                () => router.pushNamed(
-                  'my-recitation-collection',
-                  pathParameters: {'collectionId': book.id},
-                  extra: {'title': book.name},
+                () => _viewChantBook(
+                  router,
+                  id: book.id,
+                  name: book.name,
+                  spaceId: spaceId,
                 ),
           ),
         ),
@@ -274,4 +388,10 @@ void _invalidateMyChantBooks(WidgetRef ref) {
 void _invalidateMyChantBooksIn(ProviderContainer container) {
   container.invalidate(myChantBooksProvider);
   container.invalidate(myChantBooksPagedProvider);
+}
+
+/// A space's book list for its editors, which the drafts on the Chants
+/// page and its space books follow.
+void _invalidateSpaceChantBooksIn(ProviderContainer container, String spaceId) {
+  container.invalidate(spaceChantBooksForEditorsProvider(spaceId));
 }

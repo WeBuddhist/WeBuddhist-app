@@ -1,11 +1,15 @@
+import 'dart:async';
+
 import 'package:flutter_pecha/core/config/locale/locale_notifier.dart';
 import 'package:flutter_pecha/core/di/core_providers.dart';
 import 'package:flutter_pecha/core/error/failures.dart';
 import 'package:flutter_pecha/features/auth/presentation/providers/state_providers.dart';
 import 'package:flutter_pecha/features/group_profile/presentation/providers/group_post_providers.dart';
 import 'package:flutter_pecha/features/practice/data/datasource/space_chant_book_admin_remote_datasource.dart';
+import 'package:flutter_pecha/features/practice/data/models/my_recitation_collection_models.dart';
 import 'package:flutter_pecha/features/practice/data/models/space_chant_book_admin_models.dart';
 import 'package:flutter_pecha/features/practice/data/repositories/space_chant_book_admin_repository.dart';
+import 'package:flutter_pecha/features/practice/presentation/providers/my_recitation_collections_providers.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fpdart/fpdart.dart';
 
@@ -50,15 +54,45 @@ final spaceChantBookAccessProvider = Provider.autoDispose
       });
     });
 
-/// The spaces the user can add chant books to, for Add to chant book and
-/// New chant book. Empty for guests.
+/// How long [editableSpacesProvider] keeps a list it read.
+const Duration editableSpacesCacheTime = Duration(minutes: 5);
+
+/// The spaces the user can add chant books to, for Add to chant book, New
+/// chant book and the drafts on the Chants page. Empty for guests and for
+/// users who edit no space. A list read is kept [editableSpacesCacheTime],
+/// so opening the sheet or the page again does not ask again.
 final editableSpacesProvider =
-    FutureProvider.autoDispose<Either<Failure, List<ManagedSpaceModel>>>((ref) {
-      final auth = ref.watch(authProvider);
-      if (auth.isGuest || !auth.isLoggedIn) {
-        return const Right(<ManagedSpaceModel>[]);
+    FutureProvider.autoDispose<Either<Failure, List<ManagedSpaceModel>>>((
+      ref,
+    ) async {
+      final signedIn = ref.watch(
+        authProvider.select((auth) => auth.isLoggedIn && !auth.isGuest),
+      );
+      if (!signedIn) return const Right(<ManagedSpaceModel>[]);
+      final language = ref.watch(contentLanguageProvider);
+
+      final link = ref.keepAlive();
+      Timer? timer;
+      ref.onDispose(() => timer?.cancel());
+      final result = await ref
+          .read(spaceChantBookAdminRepositoryProvider)
+          .getEditableSpaces(language: language);
+      if (result.isRight()) {
+        timer = Timer(editableSpacesCacheTime, link.close);
+      } else {
+        link.close();
       }
+      return result;
+    });
+
+/// A space's own chant books in its editors' view (drafts included),
+/// newest first, for Add to chant book and the Chants page's drafts.
+final spaceChantBooksForEditorsProvider = FutureProvider.autoDispose
+    .family<Either<Failure, List<MyRecitationCollectionModel>>, String>((
+      ref,
+      spaceId,
+    ) {
       return ref
-          .watch(spaceChantBookAdminRepositoryProvider)
-          .getEditableSpaces(language: ref.watch(contentLanguageProvider));
+          .watch(myRecitationCollectionsRepositoryProvider)
+          .getSpaceCollections(spaceId);
     });

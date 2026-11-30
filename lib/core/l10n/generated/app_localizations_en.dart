@@ -478,6 +478,17 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get chant_book_add_to_label => 'Add to';
+
+  @override
+  String get chant_book_just_me => 'Just me';
+
+  @override
+  String chant_book_suggested_name(String chant) {
+    return '$chant chant book';
+  }
+
+  @override
   String get chant_book_yours => 'Your chant book';
 
   @override

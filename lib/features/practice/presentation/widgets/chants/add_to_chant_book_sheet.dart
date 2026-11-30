@@ -3,8 +3,11 @@ import 'package:flutter_pecha/core/constants/app_assets.dart';
 import 'package:flutter_pecha/core/extensions/context_ext.dart';
 import 'package:flutter_pecha/core/theme/app_colors.dart';
 import 'package:flutter_pecha/core/widgets/cached_network_image_widget.dart';
+import 'package:flutter_pecha/features/practice/data/models/chant_book_owner.dart';
 import 'package:flutter_pecha/features/practice/data/models/my_recitation_collection_models.dart';
+import 'package:flutter_pecha/features/practice/data/models/space_chant_book_admin_models.dart';
 import 'package:flutter_pecha/features/practice/presentation/providers/my_recitation_collections_providers.dart';
+import 'package:flutter_pecha/features/practice/presentation/providers/space_chant_book_admin_providers.dart';
 import 'package:flutter_pecha/features/practice/presentation/widgets/chants/chant_book_colors.dart';
 import 'package:flutter_pecha/features/recitation/data/models/recitation_model.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -19,7 +22,7 @@ class NewChantBookChoice extends AddToChantBookChoice {
   const NewChantBookChoice();
 }
 
-/// One of the user's books, to add the chant to.
+/// One of the user's books, or of a space they edit, to add the chant to.
 class ExistingChantBookChoice extends AddToChantBookChoice {
   const ExistingChantBookChoice(this.book);
 
@@ -41,8 +44,9 @@ Future<AddToChantBookChoice?> showAddToChantBookSheet(
   );
 }
 
-/// The chant's title, a "New chant book" row, then the user's own chant
-/// books. A book that already holds the chant is dimmed and can't be picked.
+/// The chant's title, a "New chant book" row, the user's own chant books,
+/// then the books of each space they may edit, under its name. A book that
+/// already holds the chant is dimmed and can't be picked.
 class AddToChantBookSheet extends ConsumerWidget {
   const AddToChantBookSheet({super.key, required this.chant});
 
@@ -56,6 +60,12 @@ class AddToChantBookSheet extends ConsumerWidget {
         isDark ? AppColors.textPrimaryDark : AppColors.textPrimary;
     final secondary = ChantBookColors.secondaryText(isDark);
     final books = ref.watch(ownChantBooksProvider);
+    // Spaces show once loaded; until then, or when they fail, the user's
+    // own books still work.
+    final spaces = ref
+        .watch(editableSpacesProvider)
+        .valueOrNull
+        ?.getOrElse((_) => const <ManagedSpaceModel>[]);
     final maxHeight = MediaQuery.sizeOf(context).height * 0.8;
 
     return ConstrainedBox(
@@ -155,6 +165,13 @@ class AddToChantBookSheet extends ConsumerWidget {
                               ),
                             ],
                       ),
+                      for (final space in spaces ?? const <ManagedSpaceModel>[])
+                        _SpaceBooksSection(
+                          space: space,
+                          textId: chant.textId,
+                          isDark: isDark,
+                          titleColor: titleColor,
+                        ),
                     ],
                   ),
                 ),
@@ -301,8 +318,69 @@ class _NewChantBookRow extends StatelessWidget {
   }
 }
 
-/// One of the user's books. Its detail says whether it already holds the
-/// chant; until that loads the row can be picked.
+/// A space's books under its name; nothing while they load, when they
+/// can't be read, or when there are none (New chant book makes the first).
+class _SpaceBooksSection extends ConsumerWidget {
+  const _SpaceBooksSection({
+    required this.space,
+    required this.textId,
+    required this.isDark,
+    required this.titleColor,
+  });
+
+  final ManagedSpaceModel space;
+  final String textId;
+  final bool isDark;
+  final Color titleColor;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final books = ref
+        .watch(spaceChantBooksForEditorsProvider(space.id))
+        .valueOrNull
+        ?.getOrElse((_) => const <MyRecitationCollectionModel>[]);
+    if (books == null || books.isEmpty) return const SizedBox.shrink();
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        const SizedBox(height: 16),
+        Text(
+          space.name,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: TextStyle(
+            fontSize: 12,
+            color: ChantBookColors.secondaryText(isDark),
+          ),
+        ),
+        const SizedBox(height: 4),
+        for (final book in books)
+          _ExistingChantBookRow(
+            // A space's list always names it; set it when it doesn't.
+            book:
+                book.spaceId != null
+                    ? book
+                    : MyRecitationCollectionModel(
+                      id: book.id,
+                      name: book.name,
+                      imgUrl: book.imgUrl,
+                      itemCount: book.itemCount,
+                      audioItemCount: book.audioItemCount,
+                      createdAt: book.createdAt,
+                      spaceId: space.id,
+                      status: book.status,
+                    ),
+            textId: textId,
+            isDark: isDark,
+            titleColor: titleColor,
+          ),
+      ],
+    );
+  }
+}
+
+/// One of the user's books, or a space's. Its detail says whether it
+/// already holds the chant; until that loads the row can be picked.
 class _ExistingChantBookRow extends ConsumerWidget {
   const _ExistingChantBookRow({
     required this.book,
@@ -319,13 +397,27 @@ class _ExistingChantBookRow extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final detail = ref
-        .watch(myRecitationCollectionDetailProvider(book.id))
+        .watch(
+          book.isSpaceBook
+              ? spaceChantBookDetailProvider(book.id)
+              : myRecitationCollectionDetailProvider(book.id),
+        )
         .valueOrNull
         ?.fold((_) => null, (value) => value);
     final hasChant =
         detail?.items.any((item) => item.textId == textId) ?? false;
     final l10n = context.l10n;
     final count = detail?.items.length ?? book.itemCount;
+    final countLabel = l10n.my_recitation_collection_chant_count(count);
+    final visibility =
+        book.isSpaceBook
+            ? switch (detail?.status ?? book.status) {
+              ChantBookStatus.draft => l10n.chant_book_status_draft,
+              ChantBookStatus.private => l10n.chant_book_status_members,
+              ChantBookStatus.public => l10n.chant_book_status_everyone,
+              null => null,
+            }
+            : l10n.chant_book_only_you;
 
     return Opacity(
       opacity: hasChant ? 0.4 : 1,
@@ -365,8 +457,9 @@ class _ExistingChantBookRow extends ConsumerWidget {
                     ),
                     const SizedBox(height: 2),
                     Text(
-                      '${l10n.my_recitation_collection_chant_count(count)}'
-                      ' · ${l10n.chant_book_only_you}',
+                      visibility == null
+                          ? countLabel
+                          : '$countLabel · $visibility',
                       style: TextStyle(
                         fontSize: 12,
                         color: ChantBookColors.secondaryText(isDark),

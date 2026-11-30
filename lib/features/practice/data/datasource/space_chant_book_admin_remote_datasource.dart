@@ -50,12 +50,19 @@ class SpaceChantBookAdminRemoteDatasource {
 
   static final Options _noCache = Options(extra: {'no_cache': true});
 
+  /// A user with no Studio author gets a 401 here, which only means "no
+  /// spaces to manage": it must not refresh the session.
+  static final Options _manageList = Options(
+    extra: {'no_cache': true, RetryInterceptor.noAuthRefreshKey: true},
+  );
+
   static String _assets(String spaceId) => '/cms/author/groups/$spaceId/assets';
 
   /// GET /v2/spaces?view=manage
   ///
   /// Every space the caller has a member row in, any role, most recently
   /// updated first, with `my_role`. [language] picks the name's language.
+  /// A user with no Studio author gets a 401, without a session refresh.
   Future<ManagedSpacesPageModel> fetchManagedSpaces({
     required String language,
     int skip = 0,
@@ -69,7 +76,7 @@ class SpaceChantBookAdminRemoteDatasource {
         'skip': skip,
         'limit': limit.clamp(1, maxSpacesPageSize),
       },
-      options: _noCache,
+      options: _manageList,
     );
     return ManagedSpacesPageModel.fromJson(_map(response, 'spaces'));
   }

@@ -478,6 +478,17 @@ class AppLocalizationsBo extends AppLocalizations {
   }
 
   @override
+  String get chant_book_add_to_label => 'ཁ་སྣོན་ས།';
+
+  @override
+  String get chant_book_just_me => 'ང་རང་ཁོ་ན།';
+
+  @override
+  String chant_book_suggested_name(String chant) {
+    return '$chant ཞལ་འདོན་དེབ།';
+  }
+
+  @override
   String get chant_book_yours => 'ཁྱེད་ཀྱི་ཞལ་འདོན་དེབ།';
 
   @override

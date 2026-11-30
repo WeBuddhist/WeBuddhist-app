@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_pecha/core/constants/app_assets.dart';
 import 'package:flutter_pecha/core/extensions/context_ext.dart';
 import 'package:flutter_pecha/core/theme/app_colors.dart';
+import 'package:flutter_pecha/features/practice/data/models/chant_book_owner.dart';
 import 'package:flutter_pecha/features/practice/presentation/widgets/chants/chant_book_colors.dart';
 import 'package:flutter_pecha/features/practice/presentation/utils/collection_name_validation.dart';
 import 'package:flutter_pecha/shared/domain/validators/collection_name_validator.dart';
@@ -52,6 +53,51 @@ Future<String?> showCollectionNameSheet(
   );
 }
 
+/// One place a new chant book can go, in New chant book's "Add to".
+class ChantBookDestination {
+  const ChantBookDestination({required this.label, required this.owner});
+
+  final String label;
+  final ChantBookOwner owner;
+}
+
+/// The name and place New chant book was confirmed with.
+class NewChantBookRequest {
+  const NewChantBookRequest({required this.name, required this.owner});
+
+  final String name;
+  final ChantBookOwner owner;
+}
+
+/// New chant book with an "Add to" choice of [destinations] (the first is
+/// picked to start with) under the name. [initialName] starts selected, so
+/// typing replaces it. Resolves to the name and the place, or `null` when
+/// dismissed.
+Future<NewChantBookRequest?> showNewChantBookSheet(
+  BuildContext context, {
+  required String title,
+  required String actionLabel,
+  required List<ChantBookDestination> destinations,
+  String initialName = '',
+  String? hintText,
+}) {
+  return showModalBottomSheet<NewChantBookRequest>(
+    context: context,
+    useRootNavigator: true,
+    isScrollControlled: true,
+    backgroundColor: Colors.transparent,
+    builder:
+        (_) => CollectionNameDialog(
+          title: title,
+          actionLabel: actionLabel,
+          initialName: initialName,
+          hintText: hintText,
+          asSheet: true,
+          destinations: destinations,
+        ),
+  );
+}
+
 /// Single-field name prompt shared by "New Collection" and "Change title",
 /// so both keep the same field and button styling. With [asSheet] it lays
 /// out as a bottom sheet instead of a dialog; see [showCollectionNameSheet].
@@ -63,11 +109,17 @@ class CollectionNameDialog extends StatefulWidget {
     this.initialName = '',
     this.hintText,
     this.asSheet = false,
+    this.destinations,
   });
 
   final String title;
   final String actionLabel;
   final String initialName;
+
+  /// Where the book can go. When set (as a sheet only), the name starts
+  /// selected, an "Add to" list follows the field, and the prompt pops a
+  /// [NewChantBookRequest] instead of the name.
+  final List<ChantBookDestination>? destinations;
 
   /// Placeholder shown while the field is empty.
   final String? hintText;
@@ -84,6 +136,9 @@ class _CollectionNameDialogState extends State<CollectionNameDialog> {
   /// Shown under the field after a failed submit; cleared on the next edit.
   CollectionNameValidationError? _error;
 
+  /// The picked place in [CollectionNameDialog.destinations].
+  int _destination = 0;
+
   bool get _isValid =>
       CollectionNameValidator.validate(_controller.text) == null;
 
@@ -91,6 +146,13 @@ class _CollectionNameDialogState extends State<CollectionNameDialog> {
   void initState() {
     super.initState();
     _controller = TextEditingController(text: widget.initialName);
+    if (widget.destinations != null) {
+      // A suggested name: typing replaces it.
+      _controller.selection = TextSelection(
+        baseOffset: 0,
+        extentOffset: widget.initialName.length,
+      );
+    }
     _focusNode = FocusNode();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) _focusNode.requestFocus();
@@ -112,9 +174,18 @@ class _CollectionNameDialogState extends State<CollectionNameDialog> {
       setState(() => _error = error);
       return;
     }
-    Navigator.of(
-      context,
-    ).pop(CollectionNameValidator.sanitize(_controller.text));
+    final name = CollectionNameValidator.sanitize(_controller.text);
+    final destinations = widget.destinations;
+    if (destinations != null && destinations.isNotEmpty && name != null) {
+      Navigator.of(context).pop(
+        NewChantBookRequest(
+          name: name,
+          owner: destinations[_destination].owner,
+        ),
+      );
+      return;
+    }
+    Navigator.of(context).pop(name);
   }
 
   @override
@@ -334,6 +405,26 @@ class _CollectionNameDialogState extends State<CollectionNameDialog> {
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       field,
+                      if (widget.destinations case final destinations?
+                          when destinations.isNotEmpty) ...[
+                        const SizedBox(height: 12),
+                        Text(
+                          context.l10n.chant_book_add_to_label,
+                          style: TextStyle(
+                            fontSize: 13,
+                            fontWeight: FontWeight.w500,
+                            color: ChantBookColors.secondaryText(isDark),
+                          ),
+                        ),
+                        for (var i = 0; i < destinations.length; i++)
+                          _DestinationRow(
+                            label: destinations[i].label,
+                            selected: i == _destination,
+                            titleColor: titleColor,
+                            isDark: isDark,
+                            onTap: () => setState(() => _destination = i),
+                          ),
+                      ],
                       const SizedBox(height: 14),
                       Material(
                         color: actionBackground,
@@ -361,6 +452,67 @@ class _CollectionNameDialogState extends State<CollectionNameDialog> {
                 ),
               ],
             ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// One choice under "Add to": the place's name and a radio mark.
+class _DestinationRow extends StatelessWidget {
+  const _DestinationRow({
+    required this.label,
+    required this.selected,
+    required this.titleColor,
+    required this.isDark,
+    required this.onTap,
+  });
+
+  final String label;
+  final bool selected;
+  final Color titleColor;
+  final bool isDark;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      selected: selected,
+      inMutuallyExclusiveGroup: true,
+      button: true,
+      child: InkWell(
+        onTap: onTap,
+        child: Container(
+          height: 52,
+          decoration: BoxDecoration(
+            border: Border(
+              bottom: BorderSide(
+                color: isDark ? AppColors.grey800 : AppColors.grey300,
+              ),
+            ),
+          ),
+          child: Row(
+            children: [
+              Expanded(
+                child: Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(fontSize: 15, color: titleColor),
+                ),
+              ),
+              Icon(
+                selected
+                    ? Icons.radio_button_checked
+                    : Icons.radio_button_unchecked,
+                size: 22,
+                color:
+                    selected
+                        ? titleColor
+                        : ChantBookColors.secondaryText(isDark),
+              ),
+            ],
           ),
         ),
       ),

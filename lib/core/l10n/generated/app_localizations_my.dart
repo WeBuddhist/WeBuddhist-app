@@ -480,6 +480,17 @@ class AppLocalizationsMy extends AppLocalizations {
   }
 
   @override
+  String get chant_book_add_to_label => 'ထည့်မည့်နေရာ';
+
+  @override
+  String get chant_book_just_me => 'ကျွန်ုပ်တစ်ဦးတည်း';
+
+  @override
+  String chant_book_suggested_name(String chant) {
+    return '$chant စုစည်းမှု';
+  }
+
+  @override
   String get chant_book_yours => 'သင့်စုစည်းမှု';
 
   @override

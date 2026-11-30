@@ -884,6 +884,28 @@ class TolgeeAppLocalizations extends AppLocalizations {
   );
 
   @override
+  String get chant_book_add_to_label => TolgeeBridge.get(
+    localeName,
+    'chant_book_add_to_label',
+    () => _fallback.chant_book_add_to_label,
+  );
+
+  @override
+  String get chant_book_just_me => TolgeeBridge.get(
+    localeName,
+    'chant_book_just_me',
+    () => _fallback.chant_book_just_me,
+  );
+
+  @override
+  String chant_book_suggested_name(String chant) => TolgeeBridge.format(
+    localeName,
+    'chant_book_suggested_name',
+    <String, Object>{'chant': chant},
+    () => _fallback.chant_book_suggested_name(chant),
+  );
+
+  @override
   String get chant_book_yours => TolgeeBridge.get(
     localeName,
     'chant_book_yours',
