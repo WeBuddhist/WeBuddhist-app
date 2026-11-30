@@ -43,7 +43,11 @@ class GroupAccumulatorHeroCard extends StatelessWidget {
     );
     final progressText =
         '${numberFormat.format(detail.totalCount)} / ${numberFormat.format(detail.targetCount)}';
-    final showJoinButton = !hasJoined;
+    // Once the end date passes there is no button: the accumulation takes no
+    // more counts or members, and the screen shows an ended card instead.
+    final ended = isPastEndDate(detail.endDate, DateTime.now());
+    final showJoinButton = !hasJoined && !ended;
+    final showActionButton = hasJoined && !ended;
     final cardColor = isDark
         ? AppColors.cardBackgroundDark
         : AppColors.surfaceWhite;
@@ -141,19 +145,17 @@ class GroupAccumulatorHeroCard extends StatelessWidget {
                     color: AppColors.primary,
                   ),
                 ),
-                const SizedBox(height: 16),
-                if (showJoinButton)
+                if (showJoinButton) ...[
+                  const SizedBox(height: 16),
                   _JoinButton(
                     isDark: isDark,
                     isJoining: isJoining,
                     onTap: onJoinTap,
-                  )
-                else
-                  _ActionButton(
-                    isDark: isDark,
-                    ended: isPastEndDate(detail.endDate, DateTime.now()),
-                    onTap: onActionTap,
                   ),
+                ] else if (showActionButton) ...[
+                  const SizedBox(height: 16),
+                  _ActionButton(isDark: isDark, onTap: onActionTap),
+                ],
               ],
             ),
           ),
@@ -165,10 +167,9 @@ class GroupAccumulatorHeroCard extends StatelessWidget {
 
 class _ActionButton extends StatelessWidget {
   final bool isDark;
-  final bool ended;
   final VoidCallback? onTap;
 
-  const _ActionButton({required this.isDark, required this.ended, this.onTap});
+  const _ActionButton({required this.isDark, this.onTap});
 
   @override
   Widget build(BuildContext context) {
@@ -183,9 +184,7 @@ class _ActionButton extends StatelessWidget {
           borderRadius: BorderRadius.circular(8),
         ),
         child: Text(
-          ended
-              ? context.l10n.group_accumulator_view_practice
-              : context.l10n.group_accumulator_recite_now,
+          context.l10n.group_accumulator_recite_now,
           style: TextStyle(
             fontSize: 15,
             fontWeight: FontWeight.w600,

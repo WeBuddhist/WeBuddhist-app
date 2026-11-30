@@ -170,7 +170,8 @@ class _FixedContentLanguage extends StateNotifier<String>
 }
 
 class _Harness {
-  _Harness({int serverTotal = 0}) : server = _Server(serverTotal) {
+  _Harness({int serverTotal = 0, this.accumulation = _accumulation})
+    : server = _Server(serverTotal) {
     sync = MalaSyncManager(
       local: local,
       createAccumulator: _UnusedCreate(),
@@ -182,6 +183,7 @@ class _Harness {
   }
 
   final _Server server;
+  final GroupAccumulator accumulation;
   final local = _Local();
   late final MalaSyncManager sync;
 
@@ -213,7 +215,7 @@ class _Harness {
           locale: const Locale('en'),
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
-          home: const MalaScreen(singleAccumulation: _accumulation),
+          home: MalaScreen(singleAccumulation: accumulation),
         ),
       ),
     );
@@ -293,6 +295,35 @@ void main() {
       expect(h.server.sent, everyElement(greaterThanOrEqualTo(500)));
     },
   );
+
+  testWidgets('an ended accumulation shows its count but takes no beads', (
+    tester,
+  ) async {
+    final h = _Harness(
+      serverTotal: 500,
+      accumulation: GroupAccumulator(
+        id: _accumulationId,
+        presetAccumulatorId: '',
+        mantraId: 'space-mantra',
+        mantra: _mantra,
+        groupId: 'space-1',
+        title: 'Space Akshobhya',
+        isJoined: true,
+        endDate: DateTime.now().subtract(const Duration(days: 1)),
+      ),
+    );
+    await h.pump(tester);
+
+    expect(h.beads(tester).total, 500);
+    expect(h.beads(tester).enabled, isFalse);
+
+    await h.chant(tester, 3);
+    expect(h.beads(tester).total, 500);
+
+    await h.leave(tester);
+    expect(h.server.total, 500);
+    expect(h.local.groups[_accumulationId]?.isDirty ?? false, isFalse);
+  });
 
   testWidgets('chants made offline sync once the connection is back', (
     tester,

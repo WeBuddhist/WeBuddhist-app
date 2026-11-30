@@ -4,6 +4,7 @@ import 'package:flutter_pecha/core/constants/app_assets.dart';
 import 'package:flutter_pecha/core/deep_linking/deep_link_url_builder.dart';
 import 'package:flutter_pecha/core/extensions/context_ext.dart';
 import 'package:flutter_pecha/core/services/share_url/share_url_service.dart';
+import 'package:flutter_pecha/features/group_profile/presentation/widgets/event_ended_card.dart';
 import 'package:flutter_pecha/features/group_profile/presentation/widgets/group_accumulator_hero_card.dart';
 import 'package:flutter_pecha/features/group_profile/presentation/widgets/group_accumulator_more_sheet.dart';
 import 'package:flutter_pecha/features/group_profile/presentation/widgets/group_accumulator_sections.dart';
@@ -261,6 +262,13 @@ class _GroupAccumulatorScreenState
                 : null,
           ),
         ),
+        // Mala and recitation accumulations alike: no button on the card
+        // after the end date, so this says why.
+        if (isPastEndDate(detail.endDate, DateTime.now()))
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+            child: EventEndedCard(endDate: detail.endDate, isDark: isDark),
+          ),
         Expanded(
           child: GroupAccumulatorSections(detail: detail, isDark: isDark),
         ),
