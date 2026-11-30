@@ -1,7 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_pecha/core/extensions/context_ext.dart';
 import 'package:flutter_pecha/features/reader/presentation/providers/reader_dual_settings_provider.dart';
+import 'package:flutter_pecha/features/reader/data/models/reader_slot_config.dart';
+import 'package:flutter_pecha/features/reader/data/models/secondary_reader_state.dart';
 import 'package:flutter_pecha/features/reader/presentation/providers/reader_notifier.dart';
+import 'package:flutter_pecha/features/reader/presentation/providers/reader_secondary_content_provider.dart';
+import 'package:flutter_pecha/features/reader/presentation/widgets/reader_content/interlinear_segment_item.dart'
+    show interlinearTranslationFor;
 import 'package:flutter_pecha/features/reader/presentation/widgets/reader_commentary/commentary_skeleton.dart';
 import 'package:flutter_pecha/features/reader/presentation/widgets/reader_panels/reader_panel_constants.dart';
 import 'package:flutter_pecha/features/reader/presentation/widgets/reader_panels/reader_resource_list.dart';
@@ -14,6 +19,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 /// The verse sheet's Versions tab, or with [rootText] its Root text tab.
 class ReaderTranslationPanel extends ConsumerWidget {
   final String segmentId;
+
+  /// The verse's number, which the translation layer's lines are keyed by.
+  final int segmentNumber;
   final String textLanguage;
   final ReaderParams params;
 
@@ -23,6 +31,7 @@ class ReaderTranslationPanel extends ConsumerWidget {
   const ReaderTranslationPanel({
     super.key,
     required this.segmentId,
+    required this.segmentNumber,
     required this.textLanguage,
     required this.params,
     this.rootText = false,
@@ -36,15 +45,17 @@ class ReaderTranslationPanel extends ConsumerWidget {
             : segmentTranslationsFutureProvider(segmentId);
     final segmentTranslations = ref.watch(provider);
     // The sheet offers other versions to compare, so the ones on the page
-    // (the original, the translation layer) are left out.
-    // The edition the reader loaded, which navigation's language can make
+    // (the original, the translation layer) are left out. The loaded id is
+    // the edition the reader loaded, which navigation's language can make
     // another than the one it was opened with.
     final loadedId = ref.watch(
       readerNotifierProvider(params).select((s) => s.textDetail?.id),
     );
+    final dual = ref.watch(readerDualSettingsProvider(params.settingsScope));
     final hiddenEditionIds = readerShownEditionIds(
-      ref.watch(readerDualSettingsProvider(params.settingsScope)),
+      dual,
       loadedTextId: loadedId ?? params.textId,
+      translationLineShown: _translationLineShown(ref, dual),
     );
 
     return segmentTranslations.when(
@@ -66,6 +77,23 @@ class ReaderTranslationPanel extends ConsumerWidget {
           ),
       loading: () => const CommentarySkeleton(),
     );
+  }
+
+  /// Whether this verse shows its line from the translation layer, as the
+  /// reader draws it ([interlinearTranslationFor]). Reads the reader's own
+  /// layer state and never starts a load of its own.
+  bool _translationLineShown(WidgetRef ref, ReaderDualLayoutSettings dual) {
+    final versionId = dual.secondary.versionId;
+    if (!dual.secondaryEnabled || versionId == null) return false;
+    final layer = secondaryReaderProvider(
+      SecondaryReaderKey(
+        textId: dual.primary.versionId ?? params.textId,
+        versionId: versionId,
+      ),
+    );
+    if (!ref.exists(layer)) return false;
+    final lines = ref.watch(layer.select((s) => s.contentBySegmentNumber));
+    return interlinearTranslationFor(lines, segmentNumber) != null;
   }
 }
 

@@ -15,17 +15,21 @@ class TranslationListOrder {
   bool get isEmpty => pinned == null && groups.isEmpty;
 }
 
-/// Editions the reader is drawing right now under [dual]: the original while
-/// it shows ([loadedTextId], the id the reader loaded, which may name the
-/// text rather than its edition), and the translation layer while it is on.
-/// The versions sheet leaves these out, since the person is already reading
-/// them.
+/// Editions the reader is drawing for a verse under [dual]: the original
+/// while it shows ([loadedTextId], the id the reader loaded, which may name
+/// the text rather than its edition), and the translation layer while the
+/// verse's line from it is on screen ([translationLineShown]). A translation
+/// that failed to load, or has no line for the verse, leaves the original
+/// drawn in its place, so it is not counted. The versions sheet leaves these
+/// out, since the person is already reading them.
 Set<String> readerShownEditionIds(
   ReaderDualLayoutSettings dual, {
   required String loadedTextId,
+  required bool translationLineShown,
 }) {
   final translationId = dual.secondary.versionId;
-  final translationShown = dual.secondaryEnabled && translationId != null;
+  final translationShown =
+      dual.secondaryEnabled && translationId != null && translationLineShown;
   return {
     if (dual.originalVisible || !translationShown)
       dual.primary.versionId ?? loadedTextId,

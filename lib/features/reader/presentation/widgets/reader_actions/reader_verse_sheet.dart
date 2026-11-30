@@ -255,12 +255,14 @@ class _ReaderVerseSheetState extends ConsumerState<ReaderVerseSheet> {
               ReaderResourceTab.versions => ReaderTranslationPanel(
                 key: ValueKey('versions-$segmentId'),
                 segmentId: segmentId,
+                segmentNumber: widget.segment.segmentNumber,
                 textLanguage: language,
                 params: widget.params,
               ),
               ReaderResourceTab.rootText => ReaderTranslationPanel(
                 key: ValueKey('root-$segmentId'),
                 segmentId: segmentId,
+                segmentNumber: widget.segment.segmentNumber,
                 textLanguage: language,
                 params: widget.params,
                 rootText: true,
