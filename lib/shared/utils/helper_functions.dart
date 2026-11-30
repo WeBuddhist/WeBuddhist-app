@@ -84,14 +84,20 @@ final _whitespacePattern = RegExp(r'\s');
 
 /// Inserts zero-width break opportunities so Flutter can wrap [text] that has
 /// no whitespace (e.g. a long username).
+///
+/// Tibetan text is left alone: a break inside a syllable pulls its stacked
+/// letters and vowel signs apart. Use [withTibetanLineBreakOpportunities] to
+/// wrap Tibetan at syllable boundaries instead.
 String withWordBreakOpportunities(String text, {int minLength = 12}) {
   if (text.isEmpty ||
-      text.length < minLength ||
-      _whitespacePattern.hasMatch(text)) {
+      text.characters.length < minLength ||
+      _whitespacePattern.hasMatch(text) ||
+      _tibetanScriptPattern.hasMatch(text)) {
     return text;
   }
 
-  return text.split('').join('\u200B');
+  // Split by user-perceived characters so emoji and combining marks stay whole.
+  return text.characters.join('\u200B');
 }
 
 /// Applies Tibetan syllable and word-level break opportunities for constrained UI.
