@@ -24,7 +24,7 @@ Both are local assets with **rewritten vertical metrics**; see
 - **System**: Google Noto Sans Traditional Chinese
 - **Content**: Google Noto Serif Traditional Chinese
 
-### Hindi, Nepali, Mongolian, Thai, Burmese, Vietnamese (hi, ne, mn, th, my, vi) and any other code
+### Hindi, Nepali, Marathi, Mongolian, Thai, Burmese, Vietnamese (hi, ne, mr, mn, th, my, vi) and any other code
 - No entry in `_languageFonts`, so they use the default config (Inter /
   Source Serif 4). Devanagari, Thai and Myanmar glyphs are not in Inter or
   Source Serif 4 and render through the platform fallback font. Vietnamese is

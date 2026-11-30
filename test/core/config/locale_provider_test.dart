@@ -119,7 +119,8 @@ void main() {
       ).called(1);
     });
 
-    test('should localize the UI into Thai, Burmese and Vietnamese', () async {
+    test('should localize the UI into Thai, Burmese, Vietnamese and '
+        'Marathi', () async {
       when(
         mockLocalStorageService.get<String>(StorageKeys.preferredLanguage),
       ).thenAnswer((_) async => null);
@@ -128,7 +129,7 @@ void main() {
       ).thenAnswer((_) async => true);
       localeNotifier = await createLocaleNotifier();
 
-      for (final String code in <String>['th', 'my', 'vi']) {
+      for (final String code in <String>['th', 'my', 'vi', 'mr']) {
         await localeNotifier.applyUiLocaleForContent(code);
 
         expect(localeNotifier.state, Locale(code), reason: code);
