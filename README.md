@@ -153,6 +153,13 @@ flutter analyze
 flutter test
 ```
 
+### Integration tests (iOS Simulator, before a release)
+```sh
+ci/scripts/e2e.sh             # smoke test + button crawler, on the test server
+ci/scripts/e2e.sh --env dev   # the same, on the dev server (never production)
+```
+Not part of CI: a crawl takes 10–20 minutes. Details in [TESTING.md](TESTING.md).
+
 ### 5. Adding localizations
 
 The app uses Flutter's built-in internationalization (l10n) with ARB files for translations.
@@ -381,6 +388,7 @@ not the active pipeline.
 
 - [docs/README.md](docs/README.md) — documentation hub (architecture, implementation notes, Tolgee)
 - [docs/SUMMARY.md](docs/SUMMARY.md) — index of every doc in the repo
+- [TESTING.md](TESTING.md) — unit, widget and integration tests (the button crawler)
 - [lib/features/doc/README.md](lib/features/doc/README.md) — feature doc index
 
 ## 🤝 Contributing
