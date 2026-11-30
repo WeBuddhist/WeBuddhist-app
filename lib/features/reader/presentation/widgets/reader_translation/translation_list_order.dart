@@ -1,4 +1,3 @@
-import 'package:flutter_pecha/features/reader/data/models/reader_slot_config.dart';
 import 'package:flutter_pecha/features/texts/data/models/translation/segment_translation.dart';
 
 /// How the versions sheet lists its cards.
@@ -11,41 +10,17 @@ class TranslationListOrder {
 
   final SegmentTranslation? pinned;
   final List<MapEntry<String, List<SegmentTranslation>>> groups;
-
-  bool get isEmpty => pinned == null && groups.isEmpty;
-}
-
-/// Editions the reader is drawing right now under [dual]: the original while
-/// it shows, and the translation layer while it is on. The versions sheet
-/// leaves these out, since the person is already reading them.
-Set<String> readerShownEditionIds(
-  ReaderDualLayoutSettings dual, {
-  required String loadedTextId,
-}) {
-  final translationId = dual.secondary.versionId;
-  final translationShown = dual.secondaryEnabled && translationId != null;
-  return {
-    if (dual.originalVisible || !translationShown)
-      dual.primary.versionId ?? loadedTextId,
-    if (translationShown) translationId,
-  };
 }
 
 TranslationListOrder orderTranslations({
   required List<SegmentTranslation> translations,
   required String textLanguage,
   String? translationTextId,
-  Set<String> hiddenEditionIds = const {},
 }) {
-  final shown = [
-    for (final translation in translations)
-      if (!hiddenEditionIds.contains(translation.editionId)) translation,
-  ];
-
   final id = translationTextId?.trim();
   SegmentTranslation? pinned;
   if (id != null && id.isNotEmpty) {
-    for (final translation in shown) {
+    for (final translation in translations) {
       if (translation.textId == id) {
         pinned = translation;
         break;
@@ -54,7 +29,7 @@ TranslationListOrder orderTranslations({
   }
 
   final grouped = <String, List<SegmentTranslation>>{};
-  for (final translation in shown) {
+  for (final translation in translations) {
     if (identical(translation, pinned)) continue;
     grouped.putIfAbsent(translation.language, () => []).add(translation);
   }

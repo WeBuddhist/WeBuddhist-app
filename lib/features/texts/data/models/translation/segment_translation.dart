@@ -1,10 +1,5 @@
 class SegmentTranslation {
   final String textId;
-
-  /// The edition this card shows, when the source knows it. The reader names
-  /// the versions it draws by edition id, so this is what tells the drawer
-  /// which card the reader is already showing.
-  final String? editionId;
   final String title;
   final String language;
   final String? source;
@@ -16,7 +11,6 @@ class SegmentTranslation {
     required this.title,
     required this.language,
     required this.segments,
-    this.editionId,
     this.source,
     this.license,
   });
@@ -24,24 +18,19 @@ class SegmentTranslation {
   factory SegmentTranslation.fromJson(Map<String, dynamic> json) {
     return SegmentTranslation(
       textId: json['text_id'] as String? ?? '',
-      editionId: json['edition_id'] as String?,
       title: json['title'] as String? ?? '',
       language: json['language'] as String? ?? '',
       source: json['source_link'] as String? ?? json['source'] as String?,
       license: json['license'] as String?,
-      segments:
-          (json['segments'] as List<dynamic>? ?? const [])
-              .map(
-                (e) => TranslationSegment.fromJson(e as Map<String, dynamic>),
-              )
-              .toList(),
+      segments: (json['segments'] as List<dynamic>? ?? const [])
+          .map((e) => TranslationSegment.fromJson(e as Map<String, dynamic>))
+          .toList(),
     );
   }
 
   Map<String, dynamic> toJson() {
     return {
       'text_id': textId,
-      'edition_id': editionId,
       'title': title,
       'language': language,
       'source_link': source,

@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_pecha/core/extensions/context_ext.dart';
-import 'package:flutter_pecha/features/reader/presentation/providers/reader_dual_settings_provider.dart';
 import 'package:flutter_pecha/features/reader/presentation/providers/reader_notifier.dart';
 import 'package:flutter_pecha/features/reader/presentation/widgets/reader_commentary/commentary_skeleton.dart';
 import 'package:flutter_pecha/features/reader/presentation/widgets/reader_panels/reader_panel_constants.dart';
@@ -35,12 +34,6 @@ class ReaderTranslationPanel extends ConsumerWidget {
             ? segmentRootTextsFutureProvider(segmentId)
             : segmentTranslationsFutureProvider(segmentId);
     final segmentTranslations = ref.watch(provider);
-    // The sheet offers other versions to compare, so the ones on the page
-    // (the original, the translation layer) are left out.
-    final hiddenEditionIds = readerShownEditionIds(
-      ref.watch(readerDualSettingsProvider(params.settingsScope)),
-      loadedTextId: params.textId,
-    );
 
     return segmentTranslations.when(
       data:
@@ -48,7 +41,6 @@ class ReaderTranslationPanel extends ConsumerWidget {
             translations: data.translations,
             textLanguage: textLanguage,
             rootText: rootText,
-            hiddenEditionIds: hiddenEditionIds,
             translationTextId:
                 rootText
                     ? null
@@ -70,26 +62,23 @@ class _TranslationList extends StatelessWidget {
     required this.textLanguage,
     required this.rootText,
     required this.translationTextId,
-    required this.hiddenEditionIds,
   });
 
   final List<SegmentTranslation> translations;
   final String textLanguage;
   final bool rootText;
   final String? translationTextId;
-  final Set<String> hiddenEditionIds;
 
   @override
   Widget build(BuildContext context) {
+    if (translations.isEmpty) {
+      return const _EmptyState();
+    }
     final order = orderTranslations(
       translations: translations,
       textLanguage: textLanguage,
       translationTextId: translationTextId,
-      hiddenEditionIds: hiddenEditionIds,
     );
-    if (order.isEmpty) {
-      return const _EmptyState();
-    }
     final pinned = order.pinned;
     return ReaderResourceList(
       textLanguage: textLanguage,
