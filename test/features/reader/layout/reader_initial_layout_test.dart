@@ -75,12 +75,14 @@ void main() {
   });
 
   group('scriptIdForUiLanguage', () {
-    test('Tibetan texts: Roman for English, Devanagari for Hindi and Nepali, '
-        'Cyrillic for Mongolian, as written for Tibetan and Chinese', () {
+    test('Tibetan texts: Roman for English, Devanagari for Hindi, Nepali and '
+        'Marathi, Cyrillic for Mongolian, as written for Tibetan and '
+        'Chinese', () {
       expect(scriptIdForUiLanguage('en', tibetanScripts), 'phonetic');
       expect(scriptIdForUiLanguage('zh', tibetanScripts), isNull);
       expect(scriptIdForUiLanguage('hi', tibetanScripts), 'phonetic:hi');
       expect(scriptIdForUiLanguage('ne', tibetanScripts), 'phonetic:hi');
+      expect(scriptIdForUiLanguage('mr', tibetanScripts), 'phonetic:hi');
       expect(scriptIdForUiLanguage('mn', tibetanScripts), 'phonetic:cy');
       expect(scriptIdForUiLanguage('bo', tibetanScripts), isNull);
     });
