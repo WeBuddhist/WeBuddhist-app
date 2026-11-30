@@ -5,6 +5,10 @@ import 'package:flutter/scheduler.dart';
 /// One line of text that always scrolls horizontally (right to left), short
 /// or long, with a copy following after [gap] so the loop never shows a seam.
 ///
+/// When scrolling starts, the mantra's beginning sits at the middle of the
+/// line ([marqueeStartFraction] of the width) so its opening is readable,
+/// and a new [text] (switching mantra) starts over from there.
+///
 /// The line stays still when [animate] is false (Play animation off in Mala
 /// settings) or the system asks for reduced motion
 /// ([MediaQuery.disableAnimationsOf]): centred if it fits, otherwise clipped,
@@ -59,6 +63,10 @@ class _MantraMarqueeState extends State<MantraMarquee>
   @override
   void didUpdateWidget(covariant MantraMarquee oldWidget) {
     super.didUpdateWidget(oldWidget);
+    if (widget.text != oldWidget.text) {
+      // A different mantra starts from its beginning, not mid-way.
+      _offset.value = 0;
+    }
     if (widget.text != oldWidget.text || widget.style != oldWidget.style) {
       _layout();
     }
@@ -143,6 +151,29 @@ class _MantraMarqueeState extends State<MantraMarquee>
   }
 }
 
+/// Fraction of the line's width where the mantra's beginning sits when
+/// scrolling starts: the middle.
+const double marqueeStartFraction = 0.3;
+
+/// Where the first visible copy is painted after scrolling [offset] pixels in
+/// a line [width] wide whose copies repeat every [period].
+///
+/// The text starts at [marqueeStartFraction] of the line's width (the
+/// middle) and is drawn alone until it reaches the left edge, so
+/// no earlier copy's ending shows before it. From then on the copies tile
+/// every [period], so the result stays in `(-period, 0]` and the loop has no
+/// seam.
+@visibleForTesting
+double marqueeFirstX({
+  required double width,
+  required double offset,
+  required double period,
+}) {
+  final start = width * marqueeStartFraction - offset;
+  if (start >= 0) return start;
+  return -((-start) % period);
+}
+
 class _MarqueePainter extends CustomPainter {
   _MarqueePainter({
     required this.textPainter,
@@ -166,7 +197,11 @@ class _MarqueePainter extends CustomPainter {
     }
     final period = textPainter.width + gap;
     if (period <= 0) return;
-    var x = -(offset.value % period);
+    var x = marqueeFirstX(
+      width: size.width,
+      offset: offset.value,
+      period: period,
+    );
     while (x < size.width) {
       textPainter.paint(canvas, Offset(x, 0));
       x += period;

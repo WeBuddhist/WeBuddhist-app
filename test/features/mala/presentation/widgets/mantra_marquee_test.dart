@@ -71,4 +71,33 @@ void main() {
 
     expect(tester.binding.hasScheduledFrame, isTrue);
   });
+
+  group('marqueeFirstX', () {
+    const width = 200.0;
+    const period = 150.0;
+
+    test('starts in the middle of the line', () {
+      expect(marqueeFirstX(width: width, offset: 0, period: period), 100);
+    });
+
+    test('moves left from the start point while scrolling in', () {
+      expect(marqueeFirstX(width: width, offset: 40, period: period), 60);
+      expect(marqueeFirstX(width: width, offset: 100, period: period), 0);
+    });
+
+    test('wraps seamlessly after passing the left edge', () {
+      expect(marqueeFirstX(width: width, offset: 130, period: period), -30);
+      expect(marqueeFirstX(width: width, offset: 250, period: period), 0);
+      expect(marqueeFirstX(width: width, offset: 260, period: period), -10);
+    });
+  });
+
+  testWidgets('switching text keeps scrolling', (tester) async {
+    await tester.pumpWidget(_host(_long));
+    await tester.pump(const Duration(seconds: 2));
+    await tester.pumpWidget(_host('Om Ah Hum'));
+    await tester.pump(const Duration(milliseconds: 100));
+
+    expect(tester.binding.hasScheduledFrame, isTrue);
+  });
 }
