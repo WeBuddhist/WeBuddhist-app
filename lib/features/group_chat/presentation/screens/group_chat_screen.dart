@@ -500,6 +500,10 @@ class _GroupChatScreenState extends ConsumerState<GroupChatScreen>
       // away rather than deleting media the message carries.
       if (mounted) setState(() => _mediaUpload = null);
       pendingMediaIds = List<String>.from(upload.mediaIds);
+      // Handed to the cache straight away, so every early return below
+      // (the screen closed, say) still deletes them in `finally`.
+      ChatLocalMediaCache.instance.registerAll(upload.localFiles);
+      localMediaIds = upload.localFiles.keys.toList();
       if (!mounted) {
         await deletePendingChatMedia(repository, pendingMediaIds);
         return;
@@ -509,8 +513,6 @@ class _GroupChatScreenState extends ConsumerState<GroupChatScreen>
         failed = true;
         return;
       }
-      ChatLocalMediaCache.instance.registerAll(upload.localFiles);
-      localMediaIds = upload.localFiles.keys.toList();
 
       final analytics = _providers.read(groupChatAnalyticsProvider);
       final result = await repository.sendGroupMessage(

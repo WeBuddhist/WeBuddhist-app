@@ -270,6 +270,10 @@ class _DirectChatScreenState extends ConsumerState<DirectChatScreen> {
       // away rather than deleting media the message carries.
       if (mounted) setState(() => _mediaUpload = null);
       pendingMediaIds = List<String>.from(upload.mediaIds);
+      // Handed to the cache straight away, so every early return below
+      // (the screen closed, say) still deletes them in `finally`.
+      ChatLocalMediaCache.instance.registerAll(upload.localFiles);
+      localMediaIds = upload.localFiles.keys.toList();
       if (!mounted) {
         await deletePendingChatMedia(repository, pendingMediaIds);
         return;
@@ -279,8 +283,6 @@ class _DirectChatScreenState extends ConsumerState<DirectChatScreen> {
         failed = true;
         return;
       }
-      ChatLocalMediaCache.instance.registerAll(upload.localFiles);
-      localMediaIds = upload.localFiles.keys.toList();
 
       final result = await _notifier.send(
         caption,
