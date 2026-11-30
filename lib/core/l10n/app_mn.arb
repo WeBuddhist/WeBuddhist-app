@@ -1332,5 +1332,13 @@
   },
   "practice_popular_practices": "Түгээмэл бясалгалууд",
   "practice_start_routine": "Дадал эхлүүлэх",
-  "practice_start_routine_hint": "Эсвэл дадлага дээр дараад \"Миний дадлагад нэмэх\"-ийг сонгоно уу."
+  "practice_start_routine_hint": "Эсвэл дадлага дээр дараад \"Миний дадлагад нэмэх\"-ийг сонгоно уу.",
+  "settings_app_icon_row": "Аппын дүрс тэмдэг",
+  "app_icon_choose_title": "Аппын дүрс тэмдэг сонгох",
+  "app_icon_lbdfi_prompt_title": "LBDFI дүрс тэмдгийг ашиглах уу?",
+  "app_icon_lbdfi_prompt_body": "Та ITCC-ийн гишүүн тул Light of Buddhadharma Foundation International (LBDFI)-ийн логог үндсэн дэлгэцэн дээрх WeBuddhist-ийн дүрс тэмдэг болгон ашиглаж болно. Апп нээгдэхдээ мөн LBDFI-ийн логог харуулна. Үүнийг хүссэн үедээ Тохиргоо хэсэгт өөрчилж болно.",
+  "app_icon_lbdfi_prompt_use": "LBDFI дүрс тэмдэг ашиглах",
+  "app_icon_lbdfi_prompt_not_now": "Одоо биш",
+  "app_icon_applies_on_leave": "Аппаас гарсны дараа шинэ дүрс тэмдэг үндсэн дэлгэцэн дээр харагдана.",
+  "app_icon_change_failed": "Аппын дүрс тэмдгийг өөрчилж чадсангүй. Дахин оролдоно уу."
 }

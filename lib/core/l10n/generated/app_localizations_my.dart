@@ -4569,30 +4569,29 @@ class AppLocalizationsMy extends AppLocalizations {
       'သို့မဟုတ် ကျင့်စဉ်တစ်ခုကို နှိပ်ပြီး \"ကျွန်ုပ်၏ ကျင့်စဉ်များသို့ ထည့်ရန်\" ကို ရွေးပါ။';
 
   @override
-  String get settings_app_icon_row => 'App icon';
+  String get settings_app_icon_row => 'အက်ပ် အိုင်ကွန်';
 
   @override
-  String get app_icon_choose_title => 'Choose app icon';
+  String get app_icon_choose_title => 'အက်ပ် အိုင်ကွန် ရွေးရန်';
 
   @override
-  String get app_icon_lbdfi_prompt_title =>
-      'Use the LBDFI icon for WeBuddhist?';
+  String get app_icon_lbdfi_prompt_title => 'LBDFI အိုင်ကွန်ကို အသုံးပြုမလား။';
 
   @override
   String get app_icon_lbdfi_prompt_body =>
-      'As a member of ITCC, you can show the LBDFI logo as the WeBuddhist icon on your home screen. You can change it back anytime in Settings.';
+      'ITCC အဖွဲ့ဝင်တစ်ဦးအနေဖြင့် Light of Buddhadharma Foundation International (LBDFI) ၏ လိုဂိုကို သင့်ပင်မစခရင်ပေါ်ရှိ WeBuddhist အိုင်ကွန်အဖြစ် အသုံးပြုနိုင်ပါသည်။ အက်ပ်ဖွင့်သည့်အခါတွင်လည်း LBDFI လိုဂိုကို ပြသပါမည်။ ဆက်တင်များတွင် အချိန်မရွေး ပြောင်းလဲနိုင်ပါသည်။';
 
   @override
-  String get app_icon_lbdfi_prompt_use => 'Use LBDFI icon';
+  String get app_icon_lbdfi_prompt_use => 'LBDFI အိုင်ကွန် အသုံးပြုရန်';
 
   @override
-  String get app_icon_lbdfi_prompt_not_now => 'Not now';
+  String get app_icon_lbdfi_prompt_not_now => 'ယခု မလုပ်သေးပါ';
 
   @override
   String get app_icon_applies_on_leave =>
-      'Your new icon shows on the home screen after you leave the app.';
+      'အက်ပ်မှ ထွက်ပြီးနောက် အိုင်ကွန်အသစ်ကို ပင်မစခရင်တွင် မြင်ရပါမည်။';
 
   @override
   String get app_icon_change_failed =>
-      'Couldn\'t change the app icon. Please try again.';
+      'အက်ပ် အိုင်ကွန်ကို ပြောင်း၍ မရပါ။ ထပ်ကြိုးစားပါ။';
 }

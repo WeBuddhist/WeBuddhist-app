@@ -4545,30 +4545,29 @@ class AppLocalizationsMn extends AppLocalizations {
       'Эсвэл дадлага дээр дараад \"Миний дадлагад нэмэх\"-ийг сонгоно уу.';
 
   @override
-  String get settings_app_icon_row => 'App icon';
+  String get settings_app_icon_row => 'Аппын дүрс тэмдэг';
 
   @override
-  String get app_icon_choose_title => 'Choose app icon';
+  String get app_icon_choose_title => 'Аппын дүрс тэмдэг сонгох';
 
   @override
-  String get app_icon_lbdfi_prompt_title =>
-      'Use the LBDFI icon for WeBuddhist?';
+  String get app_icon_lbdfi_prompt_title => 'LBDFI дүрс тэмдгийг ашиглах уу?';
 
   @override
   String get app_icon_lbdfi_prompt_body =>
-      'As a member of ITCC, you can show the LBDFI logo as the WeBuddhist icon on your home screen. You can change it back anytime in Settings.';
+      'Та ITCC-ийн гишүүн тул Light of Buddhadharma Foundation International (LBDFI)-ийн логог үндсэн дэлгэцэн дээрх WeBuddhist-ийн дүрс тэмдэг болгон ашиглаж болно. Апп нээгдэхдээ мөн LBDFI-ийн логог харуулна. Үүнийг хүссэн үедээ Тохиргоо хэсэгт өөрчилж болно.';
 
   @override
-  String get app_icon_lbdfi_prompt_use => 'Use LBDFI icon';
+  String get app_icon_lbdfi_prompt_use => 'LBDFI дүрс тэмдэг ашиглах';
 
   @override
-  String get app_icon_lbdfi_prompt_not_now => 'Not now';
+  String get app_icon_lbdfi_prompt_not_now => 'Одоо биш';
 
   @override
   String get app_icon_applies_on_leave =>
-      'Your new icon shows on the home screen after you leave the app.';
+      'Аппаас гарсны дараа шинэ дүрс тэмдэг үндсэн дэлгэцэн дээр харагдана.';
 
   @override
   String get app_icon_change_failed =>
-      'Couldn\'t change the app icon. Please try again.';
+      'Аппын дүрс тэмдгийг өөрчилж чадсангүй. Дахин оролдоно уу.';
 }

@@ -4529,30 +4529,29 @@ class AppLocalizationsHi extends AppLocalizations {
       'या किसी अभ्यास पर टैप करके \"मेरे अभ्यास में जोड़ें\" चुनें।';
 
   @override
-  String get settings_app_icon_row => 'App icon';
+  String get settings_app_icon_row => 'ऐप आइकन';
 
   @override
-  String get app_icon_choose_title => 'Choose app icon';
+  String get app_icon_choose_title => 'ऐप आइकन चुनें';
 
   @override
-  String get app_icon_lbdfi_prompt_title =>
-      'Use the LBDFI icon for WeBuddhist?';
+  String get app_icon_lbdfi_prompt_title => 'LBDFI आइकन का उपयोग करें?';
 
   @override
   String get app_icon_lbdfi_prompt_body =>
-      'As a member of ITCC, you can show the LBDFI logo as the WeBuddhist icon on your home screen. You can change it back anytime in Settings.';
+      'ITCC के सदस्य के रूप में, आप Light of Buddhadharma Foundation International (LBDFI) के लोगो को अपनी होम स्क्रीन पर WeBuddhist आइकन के रूप में इस्तेमाल कर सकते हैं। ऐप भी LBDFI लोगो के साथ खुलेगा। आप इसे कभी भी सेटिंग्स में बदल सकते हैं।';
 
   @override
-  String get app_icon_lbdfi_prompt_use => 'Use LBDFI icon';
+  String get app_icon_lbdfi_prompt_use => 'LBDFI आइकन इस्तेमाल करें';
 
   @override
-  String get app_icon_lbdfi_prompt_not_now => 'Not now';
+  String get app_icon_lbdfi_prompt_not_now => 'अभी नहीं';
 
   @override
   String get app_icon_applies_on_leave =>
-      'Your new icon shows on the home screen after you leave the app.';
+      'ऐप से बाहर निकलने के बाद आपका नया आइकन होम स्क्रीन पर दिखेगा।';
 
   @override
   String get app_icon_change_failed =>
-      'Couldn\'t change the app icon. Please try again.';
+      'ऐप आइकन नहीं बदला जा सका। कृपया फिर से प्रयास करें।';
 }

@@ -1214,5 +1214,13 @@
   "practice_search_no_results": "Không có kết quả cho \"{query}\"",
   "practice_popular_practices": "Thực hành phổ biến",
   "practice_start_routine": "Bắt đầu thời khóa",
-  "practice_start_routine_hint": "Hoặc chạm vào một pháp tu và chọn \"Thêm vào pháp tu của tôi\"."
+  "practice_start_routine_hint": "Hoặc chạm vào một pháp tu và chọn \"Thêm vào pháp tu của tôi\".",
+  "settings_app_icon_row": "Biểu tượng ứng dụng",
+  "app_icon_choose_title": "Chọn biểu tượng ứng dụng",
+  "app_icon_lbdfi_prompt_title": "Dùng biểu tượng LBDFI?",
+  "app_icon_lbdfi_prompt_body": "Là thành viên ITCC, bạn có thể dùng logo của Light of Buddhadharma Foundation International (LBDFI) làm biểu tượng WeBuddhist trên màn hình chính. Ứng dụng cũng sẽ mở với logo LBDFI. Bạn có thể thay đổi bất cứ lúc nào trong Cài đặt.",
+  "app_icon_lbdfi_prompt_use": "Dùng biểu tượng LBDFI",
+  "app_icon_lbdfi_prompt_not_now": "Để sau",
+  "app_icon_applies_on_leave": "Biểu tượng mới sẽ hiện trên màn hình chính sau khi bạn rời ứng dụng.",
+  "app_icon_change_failed": "Không thể đổi biểu tượng ứng dụng. Vui lòng thử lại."
 }

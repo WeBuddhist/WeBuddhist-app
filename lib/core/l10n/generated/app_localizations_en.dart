@@ -4510,12 +4510,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get app_icon_choose_title => 'Choose app icon';
 
   @override
-  String get app_icon_lbdfi_prompt_title =>
-      'Use the LBDFI icon for WeBuddhist?';
+  String get app_icon_lbdfi_prompt_title => 'Use the LBDFI icon?';
 
   @override
   String get app_icon_lbdfi_prompt_body =>
-      'As a member of ITCC, you can show the LBDFI logo as the WeBuddhist icon on your home screen. You can change it back anytime in Settings.';
+      'As a member of ITCC, you can use the logo of Light of Buddhadharma Foundation International (LBDFI) as the WeBuddhist icon on your home screen. The app will also open with the LBDFI logo. You can change this anytime in Settings.';
 
   @override
   String get app_icon_lbdfi_prompt_use => 'Use LBDFI icon';

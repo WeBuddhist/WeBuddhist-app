@@ -7894,13 +7894,13 @@ abstract class AppLocalizations {
   /// One-time prompt shown to members of the ITCC space. LBDFI is the organisation that runs ITCC; keep the name as is.
   ///
   /// In en, this message translates to:
-  /// **'Use the LBDFI icon for WeBuddhist?'**
+  /// **'Use the LBDFI icon?'**
   String get app_icon_lbdfi_prompt_title;
 
   /// Body of the one-time LBDFI app icon prompt. ITCC and LBDFI are names; keep them as is.
   ///
   /// In en, this message translates to:
-  /// **'As a member of ITCC, you can show the LBDFI logo as the WeBuddhist icon on your home screen. You can change it back anytime in Settings.'**
+  /// **'As a member of ITCC, you can use the logo of Light of Buddhadharma Foundation International (LBDFI) as the WeBuddhist icon on your home screen. The app will also open with the LBDFI logo. You can change this anytime in Settings.'**
   String get app_icon_lbdfi_prompt_body;
 
   /// Button in the LBDFI app icon prompt that switches the home-screen icon.

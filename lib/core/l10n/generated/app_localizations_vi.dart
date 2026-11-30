@@ -4528,30 +4528,29 @@ class AppLocalizationsVi extends AppLocalizations {
       'Hoặc chạm vào một pháp tu và chọn \"Thêm vào pháp tu của tôi\".';
 
   @override
-  String get settings_app_icon_row => 'App icon';
+  String get settings_app_icon_row => 'Biểu tượng ứng dụng';
 
   @override
-  String get app_icon_choose_title => 'Choose app icon';
+  String get app_icon_choose_title => 'Chọn biểu tượng ứng dụng';
 
   @override
-  String get app_icon_lbdfi_prompt_title =>
-      'Use the LBDFI icon for WeBuddhist?';
+  String get app_icon_lbdfi_prompt_title => 'Dùng biểu tượng LBDFI?';
 
   @override
   String get app_icon_lbdfi_prompt_body =>
-      'As a member of ITCC, you can show the LBDFI logo as the WeBuddhist icon on your home screen. You can change it back anytime in Settings.';
+      'Là thành viên ITCC, bạn có thể dùng logo của Light of Buddhadharma Foundation International (LBDFI) làm biểu tượng WeBuddhist trên màn hình chính. Ứng dụng cũng sẽ mở với logo LBDFI. Bạn có thể thay đổi bất cứ lúc nào trong Cài đặt.';
 
   @override
-  String get app_icon_lbdfi_prompt_use => 'Use LBDFI icon';
+  String get app_icon_lbdfi_prompt_use => 'Dùng biểu tượng LBDFI';
 
   @override
-  String get app_icon_lbdfi_prompt_not_now => 'Not now';
+  String get app_icon_lbdfi_prompt_not_now => 'Để sau';
 
   @override
   String get app_icon_applies_on_leave =>
-      'Your new icon shows on the home screen after you leave the app.';
+      'Biểu tượng mới sẽ hiện trên màn hình chính sau khi bạn rời ứng dụng.';
 
   @override
   String get app_icon_change_failed =>
-      'Couldn\'t change the app icon. Please try again.';
+      'Không thể đổi biểu tượng ứng dụng. Vui lòng thử lại.';
 }
