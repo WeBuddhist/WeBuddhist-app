@@ -96,7 +96,7 @@ Future<void> createChantBook(BuildContext context, WidgetRef ref) async {
 }
 
 /// A chant row's ⋮ or long-press: the Add to chant book sheet, then either
-/// a new chant book holding [chant] (named after it, renamable first) or
+/// a new chant book holding [chant] (the user names it first) or
 /// [chant] added to one of the user's books. Does nothing for a chant
 /// without a text id; guests get the login drawer.
 Future<void> addChantToChantBook(

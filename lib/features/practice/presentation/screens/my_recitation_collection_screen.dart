@@ -236,10 +236,12 @@ class _MyRecitationCollectionScreenState
           SliverReorderableList(
             itemCount: items.length,
             itemBuilder: (context, index) => row(index),
-            // newIndex already counts the moved chant as removed.
-            onReorderItem:
-                (oldIndex, newIndex) =>
-                    _onReorder(collection, items, oldIndex, newIndex),
+            // onReorder's newIndex still counts the moved chant in its old
+            // slot; _onReorder wants the index after it is removed.
+            onReorder: (oldIndex, newIndex) {
+              if (newIndex > oldIndex) newIndex -= 1;
+              _onReorder(collection, items, oldIndex, newIndex);
+            },
             proxyDecorator:
                 (child, _, _) => Material(
                   color: ChantBookColors.pageBottom(isDark),
@@ -568,7 +570,7 @@ class _MyRecitationCollectionScreenState
       return _failureOf(
         await repository.updateCollection(
           collectionId: collection.id,
-          // The PUT replaces the name too: send the latest saved one.
+          // The update requires a name: send the latest saved one.
           name: _detail?.name ?? collection.name,
           imgUrl: key,
         ),
