@@ -271,6 +271,15 @@ Future<ProviderContainer> initServices({bool reportCrashes = true}) async {
     await Future.wait([
       container.read(themeModeProvider.notifier).ensureInitialized(),
       container.read(localeProvider.notifier).ensureInitialized(),
+      // The splash follows the chosen app icon (LBDFI has its own). Never
+      // hold the launch on it: past the timeout the WeBuddhist one shows.
+      container
+          .read(appIconProvider.notifier)
+          .ensureLoaded()
+          .timeout(const Duration(milliseconds: 500))
+          .catchError((Object e) {
+            _logger.warning('App icon choice not read before launch: $e');
+          }),
     ]);
   } catch (e) {
     _logger.warning('Error preloading theme and language: $e');

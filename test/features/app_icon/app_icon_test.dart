@@ -4,6 +4,8 @@ import 'package:flutter_pecha/core/storage/storage_service.dart';
 import 'package:flutter_pecha/features/app_icon/data/app_icon_platform.dart';
 import 'package:flutter_pecha/features/app_icon/domain/app_icon.dart';
 import 'package:flutter_pecha/features/app_icon/presentation/providers/app_icon_providers.dart';
+import 'package:flutter_pecha/features/app_icon/presentation/widgets/lbdfi_splash_screen.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_pecha/features/group_profile/domain/entities/group_profile.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -298,6 +300,23 @@ void main() {
       expect(storage.values[StorageKeys.appIconSelected], 'lbdfi');
     });
 
+    test('ensureLoaded completes once the stored choice is read', () async {
+      final container = ProviderContainer(
+        overrides: [
+          storageServiceProvider.overrideWithValue(
+            _MemoryStorage({StorageKeys.appIconSelected: 'lbdfi'}),
+          ),
+          appIconPlatformProvider.overrideWithValue(_FakePlatform()),
+        ],
+      );
+      addTearDown(container.dispose);
+
+      await container.read(appIconProvider.notifier).ensureLoaded();
+
+      expect(container.read(appIconProvider).loaded, isTrue);
+      expect(container.read(appIconProvider).selected, AppIcon.lbdfi);
+    });
+
     test('a refused change keeps the old icon', () async {
       final storage = _MemoryStorage();
       final container = await _container(
@@ -392,6 +411,45 @@ void main() {
 
       expect(platform.applied, isEmpty);
       expect(container.read(appIconProvider).selected, AppIcon.lbdfi);
+    });
+  });
+
+  group('LbdfiSplashScreen', () {
+    testWidgets('shows the LBDFI name and moves on after the hold', (
+      tester,
+    ) async {
+      var completed = 0;
+      await tester.pumpWidget(
+        MaterialApp(
+          home: LbdfiSplashScreen(onIntroComplete: () => completed++),
+        ),
+      );
+
+      expect(find.text(LbdfiSplashScreen.fullName), findsOneWidget);
+      expect(find.bySemanticsLabel('LBDFI'), findsOneWidget);
+
+      await tester.pump(
+        LbdfiSplashScreen.holdDuration - const Duration(milliseconds: 1),
+      );
+      expect(completed, 0);
+      await tester.pump(const Duration(milliseconds: 1));
+      expect(completed, 1);
+    });
+
+    testWidgets('without the intro it reports completion at once', (
+      tester,
+    ) async {
+      var completed = 0;
+      await tester.pumpWidget(
+        MaterialApp(
+          home: LbdfiSplashScreen(
+            playIntro: false,
+            onIntroComplete: () => completed++,
+          ),
+        ),
+      );
+      await tester.pump();
+      expect(completed, 1);
     });
   });
 }

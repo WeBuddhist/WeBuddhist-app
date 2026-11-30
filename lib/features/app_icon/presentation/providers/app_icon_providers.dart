@@ -94,11 +94,16 @@ class AppIconState {
 /// The app icon the member chose, kept on this device.
 class AppIconNotifier extends StateNotifier<AppIconState> {
   AppIconNotifier(this._storage, this._platform) : super(const AppIconState()) {
-    _load();
+    _loaded = _load();
   }
 
   final StorageService _storage;
   final AppIconPlatform _platform;
+  late final Future<void> _loaded;
+
+  /// Completes once the stored choice has been read. Awaited before the
+  /// first frame, so the launch splash matches the icon the member chose.
+  Future<void> ensureLoaded() => _loaded;
 
   Future<void> _load() async {
     AppIcon? selected;
