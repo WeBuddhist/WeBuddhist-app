@@ -81,19 +81,25 @@ class FeaturedDaySubtask {
   final String content;
   final int? displayOrder;
 
+  /// Length of a TIMER subtask (`duration_ms`); null on every other type.
+  final int? durationMs;
+
   FeaturedDaySubtask({
     required this.id,
     required this.contentType,
     required this.content,
     this.displayOrder,
+    this.durationMs,
   });
 
   factory FeaturedDaySubtask.fromJson(Map<String, dynamic> json) {
     return FeaturedDaySubtask(
       id: json['id'] as String,
       contentType: json['content_type'] as String,
-      content: json['content'] as String,
+      // A TIMER with no note sends null content.
+      content: json['content'] as String? ?? '',
       displayOrder: json['display_order'] as int?,
+      durationMs: (json['duration_ms'] as num?)?.toInt(),
     );
   }
 
@@ -103,6 +109,7 @@ class FeaturedDaySubtask {
       'content_type': contentType,
       'content': content,
       'display_order': displayOrder,
+      'duration_ms': durationMs,
     };
   }
 }

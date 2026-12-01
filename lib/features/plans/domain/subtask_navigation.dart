@@ -20,6 +20,9 @@ typedef PlanGroupCollections = Map<String, List<String>>;
 /// - First navigable subtask is TEXT / IMAGE / VIDEO → one inline item whose
 ///   blocks are every inline subtask of the task, shown on a single page.
 /// - GROUP_ACCUMULATION → not a reader item; opens the group accumulator.
+/// - TIMER → not a reader item; shown as a timer row that opens the timer
+///   screen (see [PlanSubtaskNavigation.timerSubtaskForUserTask]). A timer
+///   whose length is missing or out of range is dropped.
 /// - Anything else (unknown content type, missing fields) is silently dropped.
 ///
 /// Both task models (`UserTasksDto` for enrolled users, `PlanTasksModel` for
@@ -91,17 +94,50 @@ class PlanSubtaskNavigation {
   }
 
   /// True if the given task has at least one navigable subtask
-  /// (SOURCE_REFERENCE, GROUP_COLLECTION, TEXT, IMAGE, VIDEO, or
-  /// GROUP_ACCUMULATION).
+  /// (SOURCE_REFERENCE, GROUP_COLLECTION, TEXT, IMAGE, VIDEO,
+  /// GROUP_ACCUMULATION, or a usable TIMER).
   static bool isUserTaskNavigable(UserTasksDto task) {
-    return task.subTasks.any(_isUserSubtaskNavigable) ||
-        groupAccumulationIdForUserTask(task) != null;
+    return hasUserTaskReaderContent(task) ||
+        groupAccumulationIdForUserTask(task) != null ||
+        timerSubtaskForUserTask(task) != null;
   }
 
   /// Same as [isUserTaskNavigable] for the preview model.
   static bool isPlanTaskNavigable(PlanTasksModel task) {
-    return task.subtasks.any(_isPlanSubtaskNavigable) ||
-        groupAccumulationIdForPlanTask(task) != null;
+    return hasPlanTaskReaderContent(task) ||
+        groupAccumulationIdForPlanTask(task) != null ||
+        timerSubtaskForPlanTask(task) != null;
+  }
+
+  /// True if the task has something the reader opens: a source, a chant
+  /// collection or an inline block. False for a timer-only task.
+  static bool hasUserTaskReaderContent(UserTasksDto task) =>
+      task.subTasks.any(_isUserSubtaskNavigable);
+
+  /// Same as [hasUserTaskReaderContent] for the preview model.
+  static bool hasPlanTaskReaderContent(PlanTasksModel task) =>
+      task.subtasks.any(_isPlanSubtaskNavigable);
+
+  /// The task's first TIMER subtask with a usable length, or null.
+  static UserSubtasksDto? timerSubtaskForUserTask(UserTasksDto task) {
+    for (final subtask in _sortedByDisplayOrder(
+      task.subTasks,
+      (s) => s.displayOrder,
+    )) {
+      if (subtask.timerDurationMs != null) return subtask;
+    }
+    return null;
+  }
+
+  /// Same as [timerSubtaskForUserTask] for the preview model.
+  static PlanSubtasksModel? timerSubtaskForPlanTask(PlanTasksModel task) {
+    for (final subtask in _sortedByDisplayOrder(
+      task.subtasks,
+      (s) => s.displayOrder,
+    )) {
+      if (subtask.timerDurationMs != null) return subtask;
+    }
+    return null;
   }
 
   /// Accumulator id of the task's first GROUP_ACCUMULATION subtask, or null.

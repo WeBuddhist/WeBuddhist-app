@@ -51,6 +51,24 @@ class PlanContentTypes {
   static const String groupAccumulation = 'GROUP_ACCUMULATION';
   static const String groupCollection = 'GROUP_COLLECTION';
 
+  /// A timer the reader runs (e.g. 10 minutes of meditation). Opens the timer
+  /// screen, never the reader, so [parse] leaves it out.
+  static const String timer = 'TIMER';
+
+  /// Shortest and longest timer the backend accepts, in milliseconds
+  /// (1 second to 23:59:59).
+  static const int timerMinMs = 1000;
+  static const int timerMaxMs = 86399000;
+
+  /// [durationMs] of a TIMER subtask when it is in range, else null, so a bad
+  /// value skips the timer instead of opening the screen.
+  static int? validTimerDurationMs(String contentType, int? durationMs) {
+    if (contentType.trim().toUpperCase() != timer) return null;
+    if (durationMs == null) return null;
+    if (durationMs < timerMinMs || durationMs > timerMaxMs) return null;
+    return durationMs;
+  }
+
   /// Map a raw API value to a [PlanItemContentType], or null if unknown.
   static PlanItemContentType? parse(String? raw) {
     switch (raw?.trim().toUpperCase()) {
