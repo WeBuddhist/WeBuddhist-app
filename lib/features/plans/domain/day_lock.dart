@@ -122,6 +122,14 @@ DateTime? nextUnlockAt(Iterable<DayLock> locks, {DateTime? now}) {
   return next;
 }
 
+/// The days in [serverLocks] (403 `DAY_LOCKED` refusals, by day number) whose
+/// lock no longer closes them at [now]. Their cached refusal must be fetched
+/// again, selected or not, or the day stays locked when the reader returns.
+Set<int> daysOpenedSince(Map<int, DayLock> serverLocks, {DateTime? now}) => {
+  for (final MapEntry(key: day, value: lock) in serverLocks.entries)
+    if (!lock.isClosedByAuthor(now: now)) day,
+};
+
 /// Reads the lock from a 403 body:
 /// `{"detail": {"code": "DAY_LOCKED", "lock_mode": ..., "unlocks_at": ...}}`.
 ///

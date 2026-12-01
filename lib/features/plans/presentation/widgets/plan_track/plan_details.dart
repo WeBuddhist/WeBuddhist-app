@@ -232,10 +232,19 @@ class _PlanDetailsState extends ConsumerState<PlanDetails>
     return closingLock(listLock: listLock, detailLock: detailLock);
   }
 
-  /// A timed lock opened: fetch the day's content again.
+  /// A timed lock opened: fetch the selected day again, and every day the
+  /// server refused whose lock has passed, so none keeps its cached refusal.
   @override
   void onDayUnlockDue() {
-    ref.invalidate(userPlanDayContentFutureProvider(_selectedDayParams));
+    final opened = daysOpenedSince(_serverLocks);
+    _serverLocks.removeWhere((day, _) => opened.contains(day));
+    for (final day in {selectedDay, ...opened}) {
+      ref.invalidate(
+        userPlanDayContentFutureProvider(
+          PlanDaysParams(planId: widget.plan.id, dayNumber: day),
+        ),
+      );
+    }
   }
 
   void _selectDay(int day) {

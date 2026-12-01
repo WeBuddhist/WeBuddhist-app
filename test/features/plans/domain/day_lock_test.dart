@@ -132,6 +132,22 @@ void main() {
     });
   });
 
+  group('daysOpenedSince', () {
+    test('lists the refused days whose timed lock has passed', () {
+      final serverLocks = {
+        2: DayLock(mode: DayLockMode.lockedUntil, unlocksAt: unlocksAt),
+        3: DayLock(mode: DayLockMode.lockedUntil, unlocksAt: after),
+        4: const DayLock(mode: DayLockMode.locked),
+      };
+      expect(daysOpenedSince(serverLocks, now: before), isEmpty);
+      expect(daysOpenedSince(serverLocks, now: unlocksAt), {2});
+      expect(
+        daysOpenedSince(serverLocks, now: after.add(const Duration(days: 1))),
+        {2, 3},
+      );
+    });
+  });
+
   group('dayLockFromErrorBody', () {
     test('reads a DAY_LOCKED refusal', () {
       final lock = dayLockFromErrorBody({

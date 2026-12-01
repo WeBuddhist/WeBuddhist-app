@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_pecha/core/constants/app_assets.dart';
 import 'package:flutter_pecha/core/extensions/context_ext.dart';
 import 'package:flutter_pecha/core/utils/audio_url.dart';
+import 'package:flutter_pecha/features/auth/presentation/providers/state_providers.dart';
+import 'package:flutter_pecha/features/auth/presentation/widgets/login_drawer.dart';
 import 'package:flutter_pecha/features/group_profile/presentation/utils/group_accumulator_practice_launcher.dart';
 import 'package:flutter_pecha/features/plans/domain/subtask_navigation.dart';
 import 'package:flutter_pecha/features/plans/plans.dart';
@@ -138,7 +140,7 @@ class PreviewActivityList extends ConsumerWidget {
                       child: PlanTimerRow(
                         durationMs: timer.timerDurationMs!,
                         note: timer.content,
-                        onTap: () => _openTimer(context, task, timer),
+                        onTap: () => _openTimer(context, ref, task, timer),
                       ),
                     ),
                 ],
@@ -157,13 +159,19 @@ class PreviewActivityList extends ConsumerWidget {
   }
 
   /// Runs [timer]. A preview completes nothing, so the result is ignored.
+  /// Timers are login-gated, so a guest gets the sign-in sheet instead.
   void _openTimer(
     BuildContext context,
+    WidgetRef ref,
     PlanTasksModel task,
     PlanSubtasksModel timer,
   ) {
     final durationMs = timer.timerDurationMs;
     if (durationMs == null) return;
+    if (ref.read(authProvider).isGuest) {
+      LoginDrawer.show(context, ref, feature: 'timer');
+      return;
+    }
     openPlanTimer(
       context,
       name: task.title.trim().isNotEmpty ? task.title : context.l10n.home_timer,
@@ -185,7 +193,7 @@ class PreviewActivityList extends ConsumerWidget {
         accumulatorId == null &&
         !PlanSubtaskNavigation.hasPlanTaskReaderContent(task)) {
       // A timer-only task: the title opens the timer itself.
-      _openTimer(context, task, timer);
+      _openTimer(context, ref, task, timer);
       return;
     }
     if (accumulatorId != null) {
