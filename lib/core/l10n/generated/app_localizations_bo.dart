@@ -189,7 +189,7 @@ class AppLocalizationsBo extends AppLocalizations {
   String get mala_group_accumulations => 'ཞལ་འདོན་ཁ་སྣོན།';
 
   @override
-  String get mala_groups_section => 'ཚོགས་པ།';
+  String get mala_groups_section => 'Groups';
 
   @override
   String get mala_group_untitled => 'མིང་མེད་པའི་ཚོགས་པ།';
@@ -2021,12 +2021,12 @@ class AppLocalizationsBo extends AppLocalizations {
 
   @override
   String group_remove_member_title(String name) {
-    return 'Remove $name';
+    return 'ཚོགས་པ་ནས་ཕུད་དམ།';
   }
 
   @override
-  String group_remove_member_message(String duration) {
-    return 'They\'ll be removed from this space and can\'t rejoin for $duration.';
+  String group_remove_member_message(String duration, Object name) {
+    return '$name ཚོགས་པ་འདི་ནས་ཕུད་འགྲོ་བ་དང་། བཀག་སྡོམ་མ་བཏང་བར་ཡང་བསྐྱར་ཞུགས་མི་ཐུབ།';
   }
 
   @override

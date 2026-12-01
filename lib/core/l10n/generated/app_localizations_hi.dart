@@ -188,7 +188,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get mala_group_accumulations => 'पाठ को इसमें जोड़ें';
 
   @override
-  String get mala_groups_section => 'स्पेस';
+  String get mala_groups_section => 'कार्यक्रम';
 
   @override
   String get mala_group_untitled => 'बिना शीर्षक वाला स्पेस';
@@ -2019,7 +2019,7 @@ class AppLocalizationsHi extends AppLocalizations {
   }
 
   @override
-  String group_remove_member_message(String duration) {
+  String group_remove_member_message(String duration, Object name) {
     return 'उन्हें इस स्पेस से हटा दिया जाएगा और वे $duration तक फिर से शामिल नहीं हो पाएँगे।';
   }
 

@@ -83,7 +83,7 @@
     }
   },
   "mala_group_accumulations": "Уншлага нэмэх",
-  "mala_groups_section": "Орон зай",
+  "mala_groups_section": "Арга хэмжээ",
   "mala_group_untitled": "Нэргүй орон зай",
   "mala_all_time_accumulation": "Миний нийт хуримтлал",
   "mala_personal_practice": "Хувийн дадлага",
@@ -1106,7 +1106,7 @@
   "help_contact_your_request": "ТАНЫ ХҮСЭЛТ",
   "help_contact_open_chat": "Чат нээх",
   "help_context_sent_from": "Тусламж ба холбооноос илгээсэн",
-  "help_context_photos": "{count, plural, =1{1 зураг} other{{count} зураг}}",
+  "help_context_photos": "{count, plural,\n=1 {1 зураг}\nother {{count} зураг}\n}",
   "chat_official_badge": "Албан ёсны",
   "chat_team_reply_time": "Ихэвчлэн 1 өдрийн дотор хариулдаг",
   "connect_event_participation_prompt": "Та хэрхэн оролцож байна вэ?",

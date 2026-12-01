@@ -1,0 +1,110 @@
+[
+  {
+    "label": "prod (debug)",
+    "adapter": "Dart",
+    "type": "flutter",
+    "request": "launch",
+    "program": "lib/main_prod.dart",
+    "flutterMode": "debug",
+    "toolArgs": [
+      "--flavor",
+      "prod"
+    ]
+  },
+  {
+    "label": "prod (profile)",
+    "adapter": "Dart",
+    "type": "flutter",
+    "request": "launch",
+    "program": "lib/main_prod.dart",
+    "flutterMode": "profile",
+    "toolArgs": [
+      "--flavor",
+      "prod"
+    ]
+  },
+  {
+    "label": "prod (release)",
+    "adapter": "Dart",
+    "type": "flutter",
+    "request": "launch",
+    "program": "lib/main_prod.dart",
+    "flutterMode": "release",
+    "toolArgs": [
+      "--flavor",
+      "prod"
+    ]
+  },
+  {
+    "label": "dev (debug)",
+    "adapter": "Dart",
+    "type": "flutter",
+    "request": "launch",
+    "program": "lib/main_dev.dart",
+    "flutterMode": "debug",
+    "toolArgs": [
+      "--flavor",
+      "dev"
+    ]
+  },
+  {
+    "label": "dev (profile)",
+    "adapter": "Dart",
+    "type": "flutter",
+    "request": "launch",
+    "program": "lib/main_dev.dart",
+    "flutterMode": "profile",
+    "toolArgs": [
+      "--flavor",
+      "dev"
+    ]
+  },
+  {
+    "label": "dev (release)",
+    "adapter": "Dart",
+    "type": "flutter",
+    "request": "launch",
+    "program": "lib/main_dev.dart",
+    "flutterMode": "release",
+    "toolArgs": [
+      "--flavor",
+      "dev"
+    ]
+  },
+  {
+    "label": "staging (debug)",
+    "adapter": "Dart",
+    "type": "flutter",
+    "request": "launch",
+    "program": "lib/main_staging.dart",
+    "flutterMode": "debug",
+    "toolArgs": [
+      "--flavor",
+      "staging"
+    ]
+  },
+  {
+    "label": "staging (profile)",
+    "adapter": "Dart",
+    "type": "flutter",
+    "request": "launch",
+    "program": "lib/main_staging.dart",
+    "flutterMode": "profile",
+    "toolArgs": [
+      "--flavor",
+      "staging"
+    ]
+  },
+  {
+    "label": "staging (release)",
+    "adapter": "Dart",
+    "type": "flutter",
+    "request": "launch",
+    "program": "lib/main_staging.dart",
+    "flutterMode": "release",
+    "toolArgs": [
+      "--flavor",
+      "staging"
+    ]
+  }
+]

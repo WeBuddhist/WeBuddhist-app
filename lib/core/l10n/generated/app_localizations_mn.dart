@@ -189,7 +189,7 @@ class AppLocalizationsMn extends AppLocalizations {
   String get mala_group_accumulations => 'Уншлага нэмэх';
 
   @override
-  String get mala_groups_section => 'Орон зай';
+  String get mala_groups_section => 'Арга хэмжээ';
 
   @override
   String get mala_group_untitled => 'Нэргүй орон зай';
@@ -2025,7 +2025,7 @@ class AppLocalizationsMn extends AppLocalizations {
   }
 
   @override
-  String group_remove_member_message(String duration) {
+  String group_remove_member_message(String duration, Object name) {
     return 'Түүнийг энэ орон зайгаас хасах бөгөөд $duration хугацаанд дахин нэгдэх боломжгүй.';
   }
 
