@@ -1,0 +1,14 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+    <!-- Removes the MAIN/LAUNCHER filter that src/main keeps on AppActivity
+         for the Flutter tool: the activity-aliases are the launcher entries
+         (issue #1203). Keep in sync with src/debug, src/profile, src/release. -->
+    <application>
+        <activity android:name=".AppActivity">
+            <intent-filter tools:node="remove">
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity>
+    </application>
+</manifest>

@@ -1322,5 +1322,13 @@
   },
   "practice_popular_practices": "熱門修持",
   "practice_start_routine": "開始日常修持",
-  "practice_start_routine_hint": "或點選一項修持，選擇「加入我的修持」。"
+  "practice_start_routine_hint": "或點選一項修持，選擇「加入我的修持」。",
+  "settings_app_icon_row": "應用程式圖示",
+  "app_icon_choose_title": "選擇應用程式圖示",
+  "app_icon_lbdfi_prompt_title": "要使用 LBDFI 圖示嗎？",
+  "app_icon_lbdfi_prompt_body": "身為 ITCC 成員，您可以將 Light of Buddhadharma Foundation International（LBDFI） 的標誌設為主畫面上的 WeBuddhist 圖示，應用程式開啟時也會顯示 LBDFI 標誌。您隨時可以在「設定」中更改。",
+  "app_icon_lbdfi_prompt_use": "使用 LBDFI 圖示",
+  "app_icon_lbdfi_prompt_not_now": "暫時不要",
+  "app_icon_applies_on_leave": "離開應用程式後，新圖示就會顯示在主畫面上。",
+  "app_icon_change_failed": "無法更改應用程式圖示，請再試一次。"
 }

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Android 12+ draws the launch screen from the windowSplashScreen*
+         attributes, with the launched activity's icon. The app activity's own
+         icon is WeBuddhist's (the icons are aliases of LauncherActivity), so
+         members on the LBDFI icon need it named here. AppActivity hands this
+         theme to the system (Android 13+). Replaces the LaunchTheme.Lbdfi in
+         values/styles.xml on Android 12+, so it repeats that one's items. -->
+    <style name="LaunchTheme.Lbdfi">
+        <item name="android:windowBackground">@drawable/launch_background_lbdfi</item>
+        <item name="android:colorBackground">@android:color/white</item>
+        <item name="android:windowSplashScreenBackground">@android:color/white</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@mipmap/launcher_icon_lbdfi</item>
+    </style>
+</resources>

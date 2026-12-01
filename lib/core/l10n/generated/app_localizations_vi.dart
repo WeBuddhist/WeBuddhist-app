@@ -4526,4 +4526,31 @@ class AppLocalizationsVi extends AppLocalizations {
   @override
   String get practice_start_routine_hint =>
       'Hoặc chạm vào một pháp tu và chọn \"Thêm vào pháp tu của tôi\".';
+
+  @override
+  String get settings_app_icon_row => 'Biểu tượng ứng dụng';
+
+  @override
+  String get app_icon_choose_title => 'Chọn biểu tượng ứng dụng';
+
+  @override
+  String get app_icon_lbdfi_prompt_title => 'Dùng biểu tượng LBDFI?';
+
+  @override
+  String get app_icon_lbdfi_prompt_body =>
+      'Là thành viên ITCC, bạn có thể dùng logo của Light of Buddhadharma Foundation International (LBDFI) làm biểu tượng WeBuddhist trên màn hình chính. Ứng dụng cũng sẽ mở với logo LBDFI. Bạn có thể thay đổi bất cứ lúc nào trong Cài đặt.';
+
+  @override
+  String get app_icon_lbdfi_prompt_use => 'Dùng biểu tượng LBDFI';
+
+  @override
+  String get app_icon_lbdfi_prompt_not_now => 'Để sau';
+
+  @override
+  String get app_icon_applies_on_leave =>
+      'Biểu tượng mới sẽ hiện trên màn hình chính sau khi bạn rời ứng dụng.';
+
+  @override
+  String get app_icon_change_failed =>
+      'Không thể đổi biểu tượng ứng dụng. Vui lòng thử lại.';
 }
