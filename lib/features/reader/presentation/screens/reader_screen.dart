@@ -1121,7 +1121,9 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen>
               // Focus mode slides the header away with the bottom bars,
               // unless [ReaderConstants.pinReaderHeader] keeps it pinned.
               SlideAwayHeader(
-                visible: ReaderConstants.pinReaderHeader || _areBarsVisible,
+                visible: ReaderConstants.headerVisible(
+                  barsVisible: _areBarsVisible,
+                ),
                 duration: ReaderConstants.focusModeDuration,
                 curve: ReaderConstants.focusModeCurve,
                 // Dimmed with the text while a verse's sheet is open (WF13).
