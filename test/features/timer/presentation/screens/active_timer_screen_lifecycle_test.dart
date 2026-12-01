@@ -918,6 +918,65 @@ void main() {
     });
   });
 
+  // A plan's timer subtask completes only when the timer ran its full length.
+  group('route result', () {
+    testWidgets('Done after the bell returns true', (tester) async {
+      final clock = _FakeClock();
+      final results = <bool?>[];
+
+      await _pumpPushedScreen(tester, clock: clock, results: results);
+      await _advanceThroughCountdown(tester, clock);
+      await _advanceBy(tester, clock, _timerDuration);
+      await tester.tap(find.text('Done'));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(ActiveTimerScreen), findsNothing);
+      expect(results, [true]);
+    });
+
+    testWidgets('system back after the bell returns true', (tester) async {
+      final clock = _FakeClock();
+      final results = <bool?>[];
+
+      await _pumpPushedScreen(tester, clock: clock, results: results);
+      await _advanceThroughCountdown(tester, clock);
+      await _advanceBy(tester, clock, _timerDuration);
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+
+      expect(find.byType(ActiveTimerScreen), findsNothing);
+      expect(results, [true]);
+    });
+
+    testWidgets('saving early returns false', (tester) async {
+      final clock = _FakeClock();
+      final results = <bool?>[];
+
+      await _pumpPushedScreen(tester, clock: clock, results: results);
+      await _advanceThroughCountdown(tester, clock);
+      await _advanceBy(tester, clock, const Duration(seconds: 4));
+      await _openFinishDialog(tester);
+      await tester.tap(find.text('Save session'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Done'));
+      await tester.pumpAndSettle();
+
+      expect(results, [false]);
+    });
+
+    testWidgets('cancelling the countdown returns no result', (tester) async {
+      final clock = _FakeClock();
+      final results = <bool?>[];
+
+      await _pumpPushedScreen(tester, clock: clock, results: results);
+      await tester.tap(find.widgetWithText(OutlinedButton, 'Cancel'));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(ActiveTimerScreen), findsNothing);
+      expect(results, [null]);
+    });
+  });
+
   group('bare-duration routine timer', () {
     testWidgets('completion does not say the session was saved', (
       tester,
@@ -1081,6 +1140,54 @@ Future<void> _pumpRoutedScreen(
       ),
     ),
   );
+  await tester.pump();
+}
+
+/// The timer pushed over a page that records what it pops with.
+Future<void> _pumpPushedScreen(
+  WidgetTester tester, {
+  required _FakeClock clock,
+  required List<bool?> results,
+}) async {
+  final router = GoRouter(
+    routes: [
+      GoRoute(
+        path: '/',
+        builder:
+            (context, __) => Scaffold(
+              body: TextButton(
+                onPressed:
+                    () async => results.add(await context.push<bool>('/timer')),
+                child: const Text('Open timer'),
+              ),
+            ),
+        routes: [
+          GoRoute(
+            path: 'timer',
+            builder:
+                (_, __) => _buildScreen(
+                  clock: clock,
+                  notifier: _FakeTimerSessionNotifications(),
+                  soundPlayer: _FakeTimerBellPlayer(),
+                ),
+          ),
+        ],
+      ),
+    ],
+  );
+  await tester.pumpWidget(
+    ProviderScope(
+      overrides: _overrides(null),
+      child: MaterialApp.router(
+        theme: ThemeData(splashFactory: NoSplash.splashFactory),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        routerConfig: router,
+      ),
+    ),
+  );
+  await tester.tap(find.text('Open timer'));
+  await tester.pump();
   await tester.pump();
 }
 

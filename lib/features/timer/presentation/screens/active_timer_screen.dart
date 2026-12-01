@@ -596,13 +596,17 @@ class _ActiveTimerScreenState extends ConsumerState<ActiveTimerScreen>
     });
   }
 
-  /// Leaves the finished screen. Guarded like [_discardSession], so Done
-  /// landing in the same frame as system back cannot pop the screen
-  /// underneath.
+  /// Whether the timer ran its full length: the bell, not Save session.
+  bool get _ranToEnd => _phase == _TimerPhase.finished && !_isSavedEarly;
+
+  /// Leaves the finished screen, popping [_ranToEnd] as the route result so a
+  /// caller such as a plan's timer subtask can count the session. Guarded like
+  /// [_discardSession], so Done landing in the same frame as system back
+  /// cannot pop the screen underneath.
   void _leave() {
     if (_hasLeft) return;
     _hasLeft = true;
-    context.pop();
+    context.pop(_ranToEnd);
   }
 
   void _discardSession() {
@@ -931,15 +935,14 @@ class _ActiveTimerScreenState extends ConsumerState<ActiveTimerScreen>
     final sessionWasStored = _presetId.isNotEmpty;
 
     return PopScope(
-      canPop: _phase == _TimerPhase.finished,
+      // System back on the finished screen leaves through [_leave], so it
+      // pops the same result as Done.
+      canPop: false,
       onPopInvokedWithResult: (didPop, _) {
-        if (didPop) {
-          // System back on the finished screen: a Done tap in the same frame
-          // must not pop again.
-          _hasLeft = true;
-          return;
-        }
-        if (_phase == _TimerPhase.countdown) {
+        if (didPop) return;
+        if (_phase == _TimerPhase.finished) {
+          _leave();
+        } else if (_phase == _TimerPhase.countdown) {
           _discardSession();
         }
       },
