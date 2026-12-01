@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_pecha/core/constants/app_assets.dart';
 import 'package:flutter_pecha/core/extensions/scroll_controller_ext.dart';
 import 'package:flutter_pecha/features/plans/data/models/plan_days_model.dart';
+import 'package:flutter_pecha/features/plans/domain/day_lock.dart';
 import 'package:intl/intl.dart';
 
 class DayCarousel extends StatefulWidget {
@@ -17,6 +19,11 @@ class DayCarousel extends StatefulWidget {
   /// selectable even if their calendar date is in the future.
   final int previewUnlockDayCount;
 
+  /// Locks learned from the server refusing a day (403 `DAY_LOCKED`), by day
+  /// number. They grey a tile even when the days list is out of date and
+  /// still shows that day as open.
+  final Map<int, DayLock> serverLocks;
+
   const DayCarousel({
     super.key,
     required this.language,
@@ -27,6 +34,7 @@ class DayCarousel extends StatefulWidget {
     this.dayCompletionStatus,
     this.lockFutureDays = false,
     this.previewUnlockDayCount = 0,
+    this.serverLocks = const {},
   });
 
   @override
@@ -132,17 +140,35 @@ class _DayCarouselState extends State<DayCarousel> {
             final isCompleted =
                 widget.dayCompletionStatus?[day.dayNumber] ?? false;
             final isToday = dayDate.isAtSameMomentAs(today);
-            final isFuture = dayDate.isAfter(today);
-            final isDisabled =
-                widget.lockFutureDays &&
-                isFuture &&
-                day.dayNumber > widget.previewUnlockDayCount;
+            final now = DateTime.now();
+            final lock =
+                closingLock(
+                  listLock: day.lock,
+                  detailLock: widget.serverLocks[day.dayNumber],
+                  now: now,
+                ) ??
+                day.lock;
+            final isLocked = isDayLocked(
+              lock: lock,
+              lockedByTodaysRule: lockedByCalendar(
+                startDate: widget.startDate,
+                dayNumber: day.dayNumber,
+                lockFutureDays: widget.lockFutureDays,
+                previewUnlockDayCount: widget.previewUnlockDayCount,
+                now: now,
+              ),
+              now: now,
+            );
+            // An author-locked day is greyed but still opens, to show when it
+            // unlocks. A day closed only by its date is not tappable.
+            final isAuthorLocked = lock.isClosedByAuthor(now: now);
+            final isDisabled = isLocked && !isAuthorLocked;
             final isEffectivelySelected = isSelected && !isDisabled;
             final theme = Theme.of(context);
             final disabledColor = theme.disabledColor;
 
             return Opacity(
-              opacity: isDisabled ? 0.45 : 1,
+              opacity: isLocked ? 0.45 : 1,
               child: GestureDetector(
                 onTap:
                     isDisabled
@@ -158,7 +184,7 @@ class _DayCarouselState extends State<DayCarousel> {
                   margin: const EdgeInsets.symmetric(horizontal: 4),
                   decoration: BoxDecoration(
                     color:
-                        isDisabled
+                        isLocked
                             ? theme.cardColor.withValues(alpha: 0.6)
                             : theme.cardColor,
                     borderRadius: BorderRadius.circular(8),
@@ -185,6 +211,16 @@ class _DayCarouselState extends State<DayCarousel> {
                   child: Stack(
                     alignment: Alignment.center,
                     children: [
+                      if (isAuthorLocked)
+                        Positioned(
+                          top: 4,
+                          left: 4,
+                          child: Icon(
+                            AppAssets.lock,
+                            size: 14,
+                            color: disabledColor,
+                          ),
+                        ),
                       if (isCompleted)
                         Positioned(
                           top: 4,
@@ -193,7 +229,7 @@ class _DayCarouselState extends State<DayCarousel> {
                             Icons.check,
                             size: 14,
                             color:
-                                isDisabled
+                                isLocked
                                     ? disabledColor
                                     : theme.colorScheme.primary,
                           ),
@@ -206,7 +242,7 @@ class _DayCarouselState extends State<DayCarousel> {
                             style: TextStyle(
                               fontSize: 16,
                               fontWeight: FontWeight.bold,
-                              color: isDisabled ? disabledColor : null,
+                              color: isLocked ? disabledColor : null,
                             ),
                           ),
                           const SizedBox(height: 4),
@@ -216,7 +252,7 @@ class _DayCarouselState extends State<DayCarousel> {
                               vertical: 2,
                             ),
                             decoration:
-                                isToday && !isDisabled
+                                isToday && !isLocked
                                     ? BoxDecoration(
                                       color:
                                           theme.brightness == Brightness.dark
@@ -232,7 +268,7 @@ class _DayCarouselState extends State<DayCarousel> {
                               style: TextStyle(
                                 fontSize: 11,
                                 color:
-                                    isDisabled
+                                    isLocked
                                         ? disabledColor
                                         : isToday
                                         ? Colors.white
