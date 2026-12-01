@@ -38,6 +38,7 @@ import 'package:flutter_pecha/features/push_notifications/application/push_notif
 import 'package:flutter_pecha/features/push_notifications/presentation/providers/push_notification_providers.dart';
 import 'package:flutter_pecha/features/home/data/datasource/home_local_datasource.dart';
 import 'package:flutter_pecha/features/home/presentation/providers/use_case_providers.dart';
+import 'package:flutter_pecha/features/app_icon/presentation/providers/app_icon_providers.dart';
 import 'package:flutter_pecha/features/auth/presentation/providers/firebase_session_providers.dart';
 import 'package:flutter_pecha/features/auth/presentation/providers/state_providers.dart';
 import 'package:flutter_pecha/features/auth/presentation/providers/user_session_bootstrap.dart';
@@ -97,6 +98,18 @@ const serverDataBoxes = <String>[
 ];
 
 void main() async {
+  final container = await initServices();
+  runApp(appRoot(container));
+}
+
+/// Everything the app sets up before its first frame. Returns the container
+/// the app runs on, for [appRoot].
+///
+/// The integration tests call this and [appRoot] themselves (see
+/// integration_test/support/harness.dart) so they can wipe local data first.
+/// [reportCrashes] false skips the Crashlytics error handler, which would
+/// otherwise replace the test binding's own and hide errors from the test.
+Future<ProviderContainer> initServices({bool reportCrashes = true}) async {
   WidgetsFlutterBinding.ensureInitialized();
   // Covers from every tab share this budget; the 100 MB default evicts them
   // between tab switches and they come back through a placeholder.
@@ -123,7 +136,9 @@ void main() async {
   if (firebaseReady) {
     // Classifies each unhandled framework and async error before reporting,
     // so offline and image-load failures are not recorded as crashes.
-    CrashReporter.forCrashlytics(FirebaseCrashlytics.instance).install();
+    if (reportCrashes) {
+      CrashReporter.forCrashlytics(FirebaseCrashlytics.instance).install();
+    }
 
     // Register the FCM background/terminated-state handler. Must be done before
     // runApp and references a top-level function so it survives AOT and runs in
@@ -256,6 +271,15 @@ void main() async {
     await Future.wait([
       container.read(themeModeProvider.notifier).ensureInitialized(),
       container.read(localeProvider.notifier).ensureInitialized(),
+      // The splash follows the chosen app icon (LBDFI has its own). Never
+      // hold the launch on it: past the timeout the WeBuddhist one shows.
+      container
+          .read(appIconProvider.notifier)
+          .ensureLoaded()
+          .timeout(const Duration(milliseconds: 500))
+          .catchError((Object e) {
+            _logger.warning('App icon choice not read before launch: $e');
+          }),
     ]);
   } catch (e) {
     _logger.warning('Error preloading theme and language: $e');
@@ -289,13 +313,15 @@ void main() async {
     _logger.warning('Error initializing app links handler: $e');
   }
 
-  runApp(
+  return container;
+}
+
+/// The app's root widget on the container [initServices] returned.
+Widget appRoot(ProviderContainer container, {Key? key}) =>
     UncontrolledProviderScope(
       container: container,
-      child: ClarityAnalyticsService.wrap(const MyApp()),
-    ),
-  );
-}
+      child: ClarityAnalyticsService.wrap(MyApp(key: key)),
+    );
 
 class MyApp extends ConsumerStatefulWidget {
   const MyApp({super.key});
@@ -537,6 +563,9 @@ class _MyAppState extends ConsumerState<MyApp> with WidgetsBindingObserver {
     // Plans background sync — flushes pending local-first writes when
     // connectivity returns.
     ref.watch(plansSyncBootstrapProvider);
+    // Puts the WeBuddhist app icon back when an LBDFI-icon member signs out
+    // or leaves the ITCC space.
+    ref.watch(appIconSyncProvider);
     NotificationService.setRouter(router);
     // Consume a terminated-state launch tap only after auth has settled and a
     // frame has rendered. Firing it during build (or before the async auth

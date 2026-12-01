@@ -7,6 +7,13 @@
         <item name="android:windowBackground">@drawable/launch_background</item>
         <item name="android:colorBackground">@color/splash_background</item>
     </style>
+    <!-- LaunchTheme for members on the LBDFI app icon: white with the LBDFI
+         emblem, like LbdfiSplashScreen, in dark mode too. AppActivity hands it
+         to the system (Android 13+), which uses it on the next launch. -->
+    <style name="LaunchTheme.Lbdfi">
+        <item name="android:windowBackground">@drawable/launch_background_lbdfi</item>
+        <item name="android:colorBackground">@android:color/white</item>
+    </style>
     <!-- Theme applied to the Android Window as soon as the process has started.
          This theme determines the color of the Android Window while your
          Flutter UI initializes, as well as behind your Flutter UI while its

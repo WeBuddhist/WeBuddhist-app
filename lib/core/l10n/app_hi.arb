@@ -1106,7 +1106,7 @@
   "help_contact_your_request": "आपका अनुरोध",
   "help_contact_open_chat": "चैट खोलें",
   "help_context_sent_from": "सहायता और संपर्क से भेजा गया",
-  "help_context_photos": "{count, plural, =1{1 फ़ोटो} other{{count} फ़ोटो}}",
+  "help_context_photos": "{count, plural,\n=1 {1 फ़ोटो}\nother {{count} फ़ोटो}\n}",
   "chat_official_badge": "आधिकारिक",
   "chat_team_reply_time": "आमतौर पर 1 दिन के भीतर जवाब देते हैं",
   "connect_event_participation_prompt": "आप कैसे शामिल हो रहे हैं?",
@@ -1332,5 +1332,13 @@
   },
   "practice_popular_practices": "लोकप्रिय अभ्यास",
   "practice_start_routine": "दिनचर्या शुरू करें",
-  "practice_start_routine_hint": "या किसी अभ्यास पर टैप करके \"मेरे अभ्यास में जोड़ें\" चुनें।"
+  "practice_start_routine_hint": "या किसी अभ्यास पर टैप करके \"मेरे अभ्यास में जोड़ें\" चुनें।",
+  "settings_app_icon_row": "ऐप आइकन",
+  "app_icon_choose_title": "ऐप आइकन चुनें",
+  "app_icon_lbdfi_prompt_title": "LBDFI आइकन का उपयोग करें?",
+  "app_icon_lbdfi_prompt_body": "ITCC के सदस्य के रूप में, आप Light of Buddhadharma Foundation International (LBDFI) के लोगो को अपनी होम स्क्रीन पर WeBuddhist आइकन के रूप में इस्तेमाल कर सकते हैं। ऐप भी LBDFI लोगो के साथ खुलेगा। आप इसे कभी भी सेटिंग्स में बदल सकते हैं।",
+  "app_icon_lbdfi_prompt_use": "LBDFI आइकन इस्तेमाल करें",
+  "app_icon_lbdfi_prompt_not_now": "अभी नहीं",
+  "app_icon_applies_on_leave": "ऐप से बाहर निकलने के बाद आपका नया आइकन होम स्क्रीन पर दिखेगा।",
+  "app_icon_change_failed": "ऐप आइकन नहीं बदला जा सका। कृपया फिर से प्रयास करें।"
 }

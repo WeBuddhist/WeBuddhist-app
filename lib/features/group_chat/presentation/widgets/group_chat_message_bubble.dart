@@ -16,7 +16,6 @@ import 'package:flutter_pecha/features/group_chat/presentation/utils/chat_sender
 import 'package:flutter_pecha/features/group_chat/presentation/widgets/group_chat_link_preview_card.dart';
 import 'package:flutter_pecha/features/group_chat/presentation/widgets/group_chat_quoted_message.dart';
 import 'package:flutter_pecha/features/group_chat/presentation/widgets/group_chat_reaction_badges.dart';
-import 'package:intl/intl.dart';
 import 'package:flutter_pecha/core/utils/network_image_utils.dart';
 
 /// One message row: self on the right in a warm-tinted bubble, everyone else
@@ -471,7 +470,7 @@ class GroupChatMessageBubble extends StatelessWidget {
   /// The time as the bubble paints it. Public so a multi-message copy can
   /// prefix each line with the same value the reader sees.
   static String timeLabel(BuildContext context, ChatMessageDTO message) {
-    final formatted = DateFormat.jm(
+    final formatted = clockTimeFormat(
       intlFormatLocaleOf(context),
     ).format(message.createdAtLocal);
     return context.isTibetanLocale ? toTibetanDigits(formatted) : formatted;

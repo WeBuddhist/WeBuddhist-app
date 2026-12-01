@@ -35,6 +35,11 @@ void main() {
     test('ne keeps native digits', () {
       expect(formatGroupEventTime(at(15), 'ne'), '१५:००');
     });
+
+    test('mr, whose 12-hour day period is just "a" / "p"', () {
+      expect(formatGroupEventTime(at(18), 'mr'), '१८:००');
+      expect(formatGroupEventTime(at(20, 30), 'mr'), '२०:३०');
+    });
   });
 
   group('multi-day ranges keep the year', () {

@@ -16,6 +16,13 @@ void main() {
       expect(AppRoutes.isGuestAccessible(AppRoutes.deleteAccount), isFalse);
     });
 
+    test('blocks timers although they sit under /home', () {
+      expect(AppRoutes.isGuestAccessible(AppRoutes.timers), isFalse);
+      expect(AppRoutes.isGuestAccessible('${AppRoutes.timers}/new'), isFalse);
+      expect(AppRoutes.isGuestAccessible('/home/timersx'), isTrue);
+      expect(AppRoutes.isGuestAccessible(AppRoutes.calendar), isTrue);
+    });
+
     test('group chat is not guest-accessible', () {
       expect(AppRoutes.isGuestAccessible('/groups/abc/chat'), isFalse);
       expect(

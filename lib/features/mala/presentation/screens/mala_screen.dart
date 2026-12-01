@@ -6,6 +6,7 @@ import 'package:flutter_pecha/core/core.dart';
 import 'package:flutter_pecha/core/extensions/context_ext.dart';
 import 'package:flutter_pecha/core/utils/tibetan_numerals.dart';
 import 'package:flutter_pecha/core/widgets/screen_cache_builder.dart';
+import 'package:flutter_pecha/features/connect/presentation/utils/connect_ended_utils.dart';
 import 'package:flutter_pecha/features/group_profile/domain/entities/group_accumulator.dart';
 import 'package:flutter_pecha/features/group_profile/presentation/utils/group_accumulator_practice_launcher.dart';
 import 'package:flutter_pecha/features/mala/domain/entities/accumulator_group.dart';
@@ -20,6 +21,7 @@ import 'package:flutter_pecha/features/mala/presentation/providers/mala_settings
 import 'package:flutter_pecha/features/mala/presentation/providers/mala_sync_manager.dart';
 import 'package:flutter_pecha/features/mala/presentation/providers/space_mantra_providers.dart';
 import 'package:flutter_pecha/features/mala/presentation/screens/mala_settings_screen.dart';
+import 'package:flutter_pecha/features/mala/presentation/utils/accumulator_group_ended.dart';
 import 'package:flutter_pecha/features/mala/presentation/utils/mala_analytics.dart';
 import 'package:flutter_pecha/features/mala/presentation/utils/mala_carousel_order.dart';
 import 'package:flutter_pecha/features/mala/presentation/widgets/add_mala_rounds_button.dart';
@@ -50,8 +52,9 @@ class MalaScreen extends ConsumerStatefulWidget {
   /// accumulation instead of the last-used personal/group choice.
   final String? initialGroupAccumulatorId;
 
-  /// Recite now opened a finished accumulation. Beads still count into it.
-  /// The switcher and add-rounds controls stay hidden.
+  /// Opened on a finished accumulation. It stays selected so its count shows,
+  /// but beads no longer count into it. The switcher and add-rounds controls
+  /// stay hidden.
   final bool openedFromEndedAccumulator;
 
   /// Single-accumulation mode: only this group accumulation's own mantra,
@@ -504,12 +507,23 @@ class _MalaScreenState extends ConsumerState<MalaScreen> {
             ? counter.total
             : groupCountsNotifier.countFor(groupId);
     final beadsPerRound = counter.beadsPerRound;
+    // An ended accumulation shows its count but takes no more beads.
+    final selectedEnded = _selectedGroupHasEnded(
+      groups,
+      selection.groupAccumulatorId,
+    );
     final countingEnabled =
         !counter.isSeeding &&
+        !selectedEnded &&
         (selection.isPersonal || selection.groupAccumulatorId != null);
 
     void onBead(MalaInput input) {
-      if (counter.isSeeding) return;
+      if (counter.isSeeding || selectedEnded) return;
+      // The screen may have stayed open past the end time since it was built.
+      if (_selectedGroupHasEnded(groups, selection.groupAccumulatorId)) {
+        setState(() {});
+        return;
+      }
       final int? total;
       if (selection.isPersonal) {
         total = notifier.incrementBead(
@@ -554,8 +568,9 @@ class _MalaScreenState extends ConsumerState<MalaScreen> {
           '${mantra.presetId}_${selection.groupAccumulatorId ?? 'personal'}',
       onBead: onBead,
       onSeedRetry: counter.seedFailed ? notifier.seed : null,
+      // An ended accumulation takes no rounds either, only its count shows.
       addRounds:
-          widget.openedFromEndedAccumulator
+          widget.openedFromEndedAccumulator || selectedEnded
               ? null
               : AddMalaRoundsButton(mantra: mantra, size: 32),
       footer:
@@ -585,6 +600,10 @@ class _MalaScreenState extends ConsumerState<MalaScreen> {
       hasServerCount: counts.hasServerCount(accumulatorId),
     );
     final ready = status == GroupMantraCountStatus.ready;
+    // An ended accumulation shows its count but takes no more beads.
+    final ended =
+        widget.openedFromEndedAccumulator ||
+        isPastEndDate(item.accumulation.endDate, DateTime.now());
     _trackSpaceOpened(item);
 
     const beadsPerRound = kBeadsPerRound;
@@ -593,7 +612,12 @@ class _MalaScreenState extends ConsumerState<MalaScreen> {
     final displayTotal = ready ? counts.countFor(accumulatorId) : 0;
 
     void onBead(MalaInput input) {
-      if (!ready) return;
+      if (!ready || ended) return;
+      // The screen may have stayed open past the end time since it was built.
+      if (isPastEndDate(item.accumulation.endDate, DateTime.now())) {
+        setState(() {});
+        return;
+      }
       final total = counts.increment(
         groupAccumulatorId: accumulatorId,
         groups: const [],
@@ -623,7 +647,7 @@ class _MalaScreenState extends ConsumerState<MalaScreen> {
       showCountSkeleton: !ready,
       displayTotal: displayTotal,
       beadsPerRound: beadsPerRound,
-      countingEnabled: ready,
+      countingEnabled: ready && !ended,
       beadImageBytes: watchSpaceMantraBeadBytes(ref, item),
       beadsKey: item.countsKey,
       onBead: onBead,
@@ -652,6 +676,20 @@ class _MalaScreenState extends ConsumerState<MalaScreen> {
       MalaSettingsOutcome.beadStyleUpdated => l10n.mala_bead_style_updated,
       MalaSettingsOutcome.imageUpdated => l10n.mala_image_updated,
     });
+  }
+
+  /// Whether the selected group accumulation is past its end date. The one
+  /// this screen was opened on as ended counts as ended before groups load.
+  bool _selectedGroupHasEnded(
+    List<AccumulatorGroup> groups,
+    String? groupAccumulatorId,
+  ) {
+    if (groupAccumulatorId == null) return false;
+    if (widget.openedFromEndedAccumulator &&
+        groupAccumulatorId == widget.initialGroupAccumulatorId) {
+      return true;
+    }
+    return accumulatorGroupHasEnded(groups, groupAccumulatorId, DateTime.now());
   }
 
   void _applyInitialGroupSelectionIfNeeded(String presetId) {

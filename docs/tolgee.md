@@ -45,7 +45,7 @@ the first load failed (offline at launch), the refresh retries it.
 Public Content Delivery prefix (namespace included; **no** trailing file name):
 
 ```text
-https://cdn.tolg.ee/a23495c159b886551292e856ecf7a332/webuddhist
+https://cdn-tolgee.webuddhist.com/98ea5e8e6dd1af9deaa582e1908240bf/webuddhist
 ```
 
 The app requests `{TolgeeCdn.baseUrl}/{tag}.json` itself — see
@@ -64,6 +64,7 @@ The app requests `{TolgeeCdn.baseUrl}/{tag}.json` itself — see
 | `th.json` | `th` |
 | `my.json` | `my` (Burmese) |
 | `vi-VN.json` | `vi` |
+| `mr.json` | `mr` (Marathi) |
 
 Requirements in Tolgee Content Delivery:
 
@@ -255,7 +256,7 @@ Use this sequence for a full local sync:
 3. `dart run tool/tolgee_sync.dart push --dry-run` — preview missing Tolgee keys
 4. `dart run tool/tolgee_sync.dart push` — create missing keys only (skip if dry-run is empty)
 5. `dart run tool/tolgee_sync.dart pull --dry-run` — preview ARB value/insert changes
-6. `dart run tool/tolgee_sync.dart pull` — write all ten ARBs after a clean fetch
+6. `dart run tool/tolgee_sync.dart pull` — write all eleven ARBs after a clean fetch
 7. `flutter gen-l10n` — regenerate Flutter localizations from ARBs
 8. `dart run tool/generate_tolgee_bridge.dart` — regenerate OTA bridge for CI freshness
 9. `dart run tool/tolgee_sync.dart doctor --remote` — confirm ARB ↔ Tolgee ↔ CDN health
@@ -280,7 +281,7 @@ real push or pull.
 
 #### 1. Offline doctor
 
-This is the local structural health check for the ten ARB files under
+This is the local structural health check for the eleven ARB files under
 `lib/core/l10n/`. It reports keys present in English but missing from another
 locale, orphan keys, stale `@key` metadata, and ICU placeholder argument-name
 mismatches. It does not talk to Tolgee or the CDN, so no API key is required.
@@ -351,8 +352,8 @@ dart run tool/tolgee_sync.dart intentions
 
 #### 5. Pull dry-run
 
-Fetches all ten Tolgee languages in one pass (`en`, `bo-IN`, `zh-Hant-TW`,
-`zh-Hans-CN`, `hi`, `mn`, `ne`, `th`, `my`, `vi-VN`), compares them to each
+Fetches all eleven Tolgee languages in one pass (`en`, `bo-IN`, `zh-Hant-TW`,
+`zh-Hans-CN`, `hi`, `mn`, `ne`, `th`, `my`, `vi-VN`, `mr`), compares them to each
 `app_*.arb`, and prints per-locale
 counts of values that would update, keys that would insert (only when the key
 already exists in English), and keys left unchanged. No ARB files are written.
@@ -425,7 +426,7 @@ translations to production by itself. It runs push → pull → `flutter gen-l10
 **Safe by design**
 
 - Push is create-only — existing Tolgee translations are not overwritten or deleted
-- Pull fetches all ten languages before writing any ARB — a mid-run failure should not leave a half-updated tree
+- Pull fetches all eleven languages before writing any ARB — a mid-run failure should not leave a half-updated tree
 - Empty Tolgee strings are skipped — blanks cannot wipe good local ARB text
 - Local ARB keys are not deleted just because Tolgee lacks them
 - Result is a PR, not a direct commit to `develop` and not a release-build rewrite
@@ -447,7 +448,7 @@ translations to production by itself. It runs push → pull → `flutter gen-l10
 ## Verify OTA
 
 1. Browser: open  
-   `https://cdn.tolg.ee/a23495c159b886551292e856ecf7a332/webuddhist/en.json`  
+   `https://cdn-tolgee.webuddhist.com/98ea5e8e6dd1af9deaa582e1908240bf/webuddhist/en.json`  
    — expect flat JSON (HTTP 200).
 2. Run the app (`flutter run --flavor dev -t lib/main_dev.dart` preferred).
 3. Logs should include:  

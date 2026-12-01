@@ -30,6 +30,7 @@ class AppConfig {
   static const String chineseLanguageCode = 'zh';
   static const String simplifiedChineseLanguageCode = 'zh-Hans';
   static const String hindiLanguageCode = 'hi';
+  static const String marathiLanguageCode = 'mr';
   static const String mongolianLanguageCode = 'mn';
   static const String nepaliLanguageCode = 'ne';
   static const String thaiLanguageCode = 'th';
@@ -43,6 +44,7 @@ class AppConfig {
     simplifiedChineseLanguageCode,
     'bo',
     'hi',
+    'mr',
     'mn',
     'ne',
     'th',

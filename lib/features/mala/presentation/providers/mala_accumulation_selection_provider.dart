@@ -62,8 +62,8 @@ class MalaAccumulationSelectionNotifier
   }
 
   /// Falls back to personal when the saved group is no longer joined, or when
-  /// it has ended. [keepEndedId] stays selected: Recite now opened that
-  /// finished accumulation on purpose.
+  /// it has ended. [keepEndedId] stays selected so its count shows: the mala
+  /// was opened on that finished accumulation, and it no longer counts.
   Future<void> validateAgainst(
     List<AccumulatorGroup> groups, {
     String? keepEndedId,

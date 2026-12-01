@@ -9,6 +9,7 @@ import 'app_localizations_bo.dart';
 import 'app_localizations_en.dart';
 import 'app_localizations_hi.dart';
 import 'app_localizations_mn.dart';
+import 'app_localizations_mr.dart';
 import 'app_localizations_my.dart';
 import 'app_localizations_ne.dart';
 import 'app_localizations_th.dart';
@@ -105,6 +106,7 @@ abstract class AppLocalizations {
     Locale('en'),
     Locale('hi'),
     Locale('mn'),
+    Locale('mr'),
     Locale('my'),
     Locale('ne'),
     Locale('th'),
@@ -7878,6 +7880,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Or tap a practice and choose Add to my practices.'**
   String get practice_start_routine_hint;
+
+  /// Settings row that opens the app icon picker. Shown only to ITCC members (or while the LBDFI icon is on).
+  ///
+  /// In en, this message translates to:
+  /// **'App icon'**
+  String get settings_app_icon_row;
+
+  /// Title of the bottom sheet listing the home-screen icons (WeBuddhist, LBDFI).
+  ///
+  /// In en, this message translates to:
+  /// **'Choose app icon'**
+  String get app_icon_choose_title;
+
+  /// One-time prompt shown to members of the ITCC space. LBDFI is the organisation that runs ITCC; keep the name as is.
+  ///
+  /// In en, this message translates to:
+  /// **'Use the LBDFI icon?'**
+  String get app_icon_lbdfi_prompt_title;
+
+  /// Body of the one-time LBDFI app icon prompt. ITCC and LBDFI are names; keep them as is.
+  ///
+  /// In en, this message translates to:
+  /// **'As a member of ITCC, you can use the logo of Light of Buddhadharma Foundation International (LBDFI) as the WeBuddhist icon on your home screen. The app will also open with the LBDFI logo. You can change this anytime in Settings.'**
+  String get app_icon_lbdfi_prompt_body;
+
+  /// Button in the LBDFI app icon prompt that switches the home-screen icon.
+  ///
+  /// In en, this message translates to:
+  /// **'Use LBDFI icon'**
+  String get app_icon_lbdfi_prompt_use;
+
+  /// Button in the LBDFI app icon prompt that keeps the WeBuddhist icon.
+  ///
+  /// In en, this message translates to:
+  /// **'Not now'**
+  String get app_icon_lbdfi_prompt_not_now;
+
+  /// Android only: shown after picking an app icon, which the system applies once the app is in the background.
+  ///
+  /// In en, this message translates to:
+  /// **'Your new icon shows on the home screen after you leave the app.'**
+  String get app_icon_applies_on_leave;
+
+  /// Shown when the device refuses to change the home-screen icon.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t change the app icon. Please try again.'**
+  String get app_icon_change_failed;
 }
 
 class _AppLocalizationsDelegate
@@ -7895,6 +7945,7 @@ class _AppLocalizationsDelegate
     'en',
     'hi',
     'mn',
+    'mr',
     'my',
     'ne',
     'th',
@@ -7929,6 +7980,8 @@ AppLocalizations lookupAppLocalizations(Locale locale) {
       return AppLocalizationsHi();
     case 'mn':
       return AppLocalizationsMn();
+    case 'mr':
+      return AppLocalizationsMr();
     case 'my':
       return AppLocalizationsMy();
     case 'ne':

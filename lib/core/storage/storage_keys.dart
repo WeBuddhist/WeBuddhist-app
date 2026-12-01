@@ -167,6 +167,11 @@ class StorageKeys {
   /// successful unregister.
   static const String pushDeviceServerId = 'push_device_server_id';
 
+  /// The backend user id this device last put on the analytics person, so a
+  /// restored session sends it once and not on every start.
+  static const String analyticsBackendUserIdSent =
+      'analytics_backend_user_id_sent';
+
   // ========== FEATURES ==========
   /// Profile data JSON
   static const String profileData = 'profile_data';
@@ -237,6 +242,13 @@ class StorageKeys {
   /// Group ids of the spaces the Connect tab has already opened, so a space
   /// opens on its info the first time and on its feed after that.
   static const String connectOpenedSpaceIds = 'connect_opened_space_ids';
+
+  // ========== APP ICON ==========
+  /// The home-screen icon the member chose (`AppIcon.storageValue`).
+  static const String appIconSelected = 'app_icon_selected';
+
+  /// Whether the one-time "Use the LBDFI icon?" prompt has been shown.
+  static const String appIconLbdfiPromptAsked = 'app_icon_lbdfi_prompt_asked';
 
   // ========== BUSINESS LOGIC ==========
   /// Last profile update timestamp

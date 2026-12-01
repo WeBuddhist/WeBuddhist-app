@@ -117,5 +117,10 @@ class AppLanguage {
       name: 'Vietnamese',
       nativeName: 'Tiếng Việt',
     ),
+    AppLanguage(
+      code: AppConfig.marathiLanguageCode,
+      name: 'Marathi',
+      nativeName: 'मराठी',
+    ),
   ];
 }
