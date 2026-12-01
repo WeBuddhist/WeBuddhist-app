@@ -531,13 +531,14 @@ class GroupChatMessageBubble extends StatelessWidget {
   static Future<void> _openUrl(String url) => openChatLink(url);
 }
 
+/// Caption inset under photos and video, shared by the sent and the pending
+/// bubble so a caption doesn't move when its upload finishes.
+const chatMediaCaptionPadding = EdgeInsets.fromLTRB(8, 4, 8, 0);
+
 /// Message body with tappable links and inline formatting.
 ///
 /// Stateful so the [TapGestureRecognizer]s it creates are disposed with the
 /// row rather than leaking on every rebuild.
-/// Caption inset under photos and video, shared by the sent and the pending
-/// bubble so a caption doesn't move when its upload finishes.
-const chatMediaCaptionPadding = EdgeInsets.fromLTRB(8, 4, 8, 0);
 
 class ChatFormattedText extends StatefulWidget {
   const ChatFormattedText({

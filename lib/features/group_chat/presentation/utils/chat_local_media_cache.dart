@@ -192,6 +192,10 @@ Future<double?> resolveLocalImageAspect(File file) {
   stream.addListener(listener);
   return completer.future.timeout(
     const Duration(seconds: 2),
-    onTimeout: () => null,
+    onTimeout: () {
+      // A decode that never ends must not keep the stream alive.
+      stream.removeListener(listener);
+      return null;
+    },
   );
 }

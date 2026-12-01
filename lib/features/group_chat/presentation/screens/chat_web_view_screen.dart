@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_pecha/core/constants/app_assets.dart';
@@ -76,22 +78,37 @@ class _ChatWebViewScreenState extends State<ChatWebViewScreen> {
                 setState(() => _failed = true);
               }
             },
-            onNavigationRequest: (request) {
-              final uri = Uri.tryParse(request.url);
-              // mailto:, tel:, app links and the like go to their own app.
-              if (uri != null &&
-                  uri.scheme != 'http' &&
-                  uri.scheme != 'https' &&
-                  uri.scheme != 'about') {
-                launchUrl(uri, mode: LaunchMode.externalApplication);
-                return NavigationDecision.prevent;
-              }
-              return NavigationDecision.navigate;
-            },
+            onNavigationRequest: _onNavigationRequest,
           ),
         )
         ..loadRequest(widget.url);
     }
+  }
+
+  /// Schemes the page itself loads, never handed to another app.
+  static const _inPageSchemes = {'http', 'https', 'about', 'data', 'blob'};
+
+  /// Schemes a tapped link may open in another app. Anything else (`intent:`,
+  /// `file:`, custom app schemes) is blocked, so a page can't launch apps.
+  static const _externalSchemes = {'mailto', 'tel', 'sms'};
+
+  NavigationDecision _onNavigationRequest(NavigationRequest request) {
+    final uri = Uri.tryParse(request.url);
+    if (uri == null) return NavigationDecision.prevent;
+    final scheme = uri.scheme.toLowerCase();
+    if (_inPageSchemes.contains(scheme)) return NavigationDecision.navigate;
+    // Only the page the member is on may hand off, never a frame inside it.
+    if (request.isMainFrame && _externalSchemes.contains(scheme)) {
+      unawaited(_launchExternal(uri));
+    }
+    return NavigationDecision.prevent;
+  }
+
+  /// Opens [uri] in another app; no app to take it is not an error.
+  static Future<void> _launchExternal(Uri uri) async {
+    try {
+      await launchUrl(uri, mode: LaunchMode.externalApplication);
+    } catch (_) {}
   }
 
   Future<void> _refreshState() async {
@@ -106,9 +123,7 @@ class _ChatWebViewScreenState extends State<ChatWebViewScreen> {
     });
   }
 
-  Future<void> _openExternal() async {
-    await launchUrl(_current, mode: LaunchMode.externalApplication);
-  }
+  Future<void> _openExternal() => _launchExternal(_current);
 
   Future<void> _onMenu(_MenuAction action) async {
     switch (action) {

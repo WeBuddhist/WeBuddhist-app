@@ -80,7 +80,10 @@ class GroupChatReplyPreview extends StatelessWidget {
     return ChatMessageMediaSummary(
       mediaType: type,
       count: message.media.length,
-      thumbnailUrl: first.thumbnailUrl ?? first.url,
+      // A video's `url` is the clip itself, never an image to show.
+      thumbnailUrl:
+          first.thumbnailUrl ??
+          (chatMediaIsVideo(first.mediaType) ? null : first.url),
     );
   }
 }
