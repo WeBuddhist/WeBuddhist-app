@@ -9,6 +9,7 @@ import 'package:flutter_pecha/features/plans/data/datasource/user_plans_remote_d
 import 'package:flutter_pecha/features/plans/data/models/plan_progress_model.dart';
 import 'package:flutter_pecha/features/plans/data/models/response/user_plan_day_detail_response.dart';
 import 'package:flutter_pecha/features/plans/data/models/response/user_plan_list_response_model.dart';
+import 'package:flutter_pecha/features/plans/domain/day_lock.dart';
 import 'package:flutter_pecha/features/plans/domain/repositories/user_plans_repository.dart';
 
 class UserPlansRepository implements UserPlansRepositoryInterface {
@@ -259,6 +260,9 @@ class UserPlansRepository implements UserPlansRepositoryInterface {
       );
       await local.saveUserPlanDay(userId, planId, dayNumber, result);
       return Right(result);
+    } on DayLockedException catch (e) {
+      await local.deleteUserPlanDay(userId, planId, dayNumber);
+      return Left(DayLockedFailure(e.lock));
     } catch (e) {
       return Left(ExceptionMapper.map(e, context: 'Failed to get plan day content'));
     }
@@ -481,11 +485,17 @@ class UserPlansRepository implements UserPlansRepositoryInterface {
     String planId,
     int dayNumber,
   ) async {
-    final result = await userPlansRemoteDatasource.fetchUserPlanDayContent(
-      planId,
-      dayNumber,
-    );
-    await local.saveUserPlanDay(userId, planId, dayNumber, result);
+    try {
+      final result = await userPlansRemoteDatasource.fetchUserPlanDayContent(
+        planId,
+        dayNumber,
+      );
+      await local.saveUserPlanDay(userId, planId, dayNumber, result);
+    } on DayLockedException {
+      // Don't leave a locked day's content readable offline.
+      await local.deleteUserPlanDay(userId, planId, dayNumber);
+      rethrow;
+    }
   }
 
   Future<void> _refreshCompletionStatus(String userId, String planId) async {
@@ -509,7 +519,8 @@ class UserPlansRepository implements UserPlansRepositoryInterface {
       final refreshed = read();
       if (refreshed != null) yield Right(refreshed);
     } catch (e) {
-      if (cached == null) {
+      // A locked day is reported even over a cached copy (now dropped).
+      if (cached == null || e is DayLockedException) {
         yield Left(_toFailure(e, failureMessage));
       }
     }
@@ -521,6 +532,7 @@ class UserPlansRepository implements UserPlansRepositoryInterface {
   }
 
   Failure _toFailure(Object error, String fallback) {
+    if (error is DayLockedException) return DayLockedFailure(error.lock);
     if (error is ServerException) return ServerFailure(error.message);
     if (error is NetworkException) return NetworkFailure(error.message);
     if (error is AuthenticationException) {

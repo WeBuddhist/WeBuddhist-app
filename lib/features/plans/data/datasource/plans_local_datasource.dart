@@ -344,6 +344,17 @@ class PlansLocalDatasource {
     );
   }
 
+  /// Drops a day's cached content, e.g. once the server refuses it as locked.
+  Future<void> deletePlanDayContent(String planId, int dayNumber) {
+    return _box.delete(planDayContentKey(planId, dayNumber));
+  }
+
+  /// Drops an enrolled user's cached day, e.g. once the server refuses it as
+  /// locked.
+  Future<void> deleteUserPlanDay(String userId, String planId, int dayNumber) {
+    return _box.delete(userPlanDayKey(userId, planId, dayNumber));
+  }
+
   List<PendingPlanAction> readPendingActions(String userId) {
     return _readModelList(
           pendingActionsKey(userId),

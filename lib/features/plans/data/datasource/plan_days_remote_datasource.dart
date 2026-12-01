@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:flutter_pecha/core/error/exceptions.dart';
 import 'package:flutter_pecha/features/plans/data/models/plan_days_model.dart';
+import 'package:flutter_pecha/features/plans/domain/day_lock.dart';
 
 class PlanDaysRemoteDatasource {
   final Dio dio;
@@ -17,7 +18,10 @@ class PlanDaysRemoteDatasource {
       throw const NetworkException('No internet connection');
     } else if (e.response?.statusCode != null) {
       final statusCode = e.response!.statusCode!;
-      if (statusCode == 401) {
+      final dayLock = dayLockFromDioException(e);
+      if (dayLock != null) {
+        throw DayLockedException(dayLock);
+      } else if (statusCode == 401) {
         throw const AuthenticationException('Unauthorized');
       } else if (statusCode == 403) {
         throw const AuthorizationException('Forbidden');

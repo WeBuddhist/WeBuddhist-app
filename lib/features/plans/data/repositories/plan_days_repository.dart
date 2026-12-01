@@ -6,6 +6,7 @@ import 'package:flutter_pecha/core/error/failures.dart';
 import 'package:flutter_pecha/features/plans/data/datasource/plan_days_remote_datasource.dart';
 import 'package:flutter_pecha/features/plans/data/datasource/plans_local_datasource.dart';
 import 'package:flutter_pecha/features/plans/data/models/plan_days_model.dart';
+import 'package:flutter_pecha/features/plans/domain/day_lock.dart';
 import 'package:flutter_pecha/features/plans/domain/repositories/plan_days_repository.dart';
 
 class PlanDaysRepository implements PlanDaysRepositoryInterface {
@@ -98,6 +99,9 @@ class PlanDaysRepository implements PlanDaysRepositoryInterface {
       await _refreshDayContent(planId, dayNumber);
       final refreshed = read();
       if (refreshed != null) yield Right(refreshed);
+    } on DayLockedException catch (e) {
+      // Locked wins over a cached copy: the cache was dropped on refusal.
+      yield Left(DayLockedFailure(e.lock));
     } catch (e) {
       if (cached == null) {
         yield Left(
@@ -124,6 +128,9 @@ class PlanDaysRepository implements PlanDaysRepositoryInterface {
       );
       await local.savePlanDayContent(planId, dayNumber, result);
       return Right(result);
+    } on DayLockedException catch (e) {
+      await local.deletePlanDayContent(planId, dayNumber);
+      return Left(DayLockedFailure(e.lock));
     } catch (e) {
       return Left(
         ExceptionMapper.map(e, context: 'Failed to load plan day content'),
@@ -137,10 +144,16 @@ class PlanDaysRepository implements PlanDaysRepositoryInterface {
   }
 
   Future<void> _refreshDayContent(String planId, int dayNumber) async {
-    final result = await planDaysRemoteDatasource.getDayContent(
-      planId,
-      dayNumber,
-    );
-    await local.savePlanDayContent(planId, dayNumber, result);
+    try {
+      final result = await planDaysRemoteDatasource.getDayContent(
+        planId,
+        dayNumber,
+      );
+      await local.savePlanDayContent(planId, dayNumber, result);
+    } on DayLockedException {
+      // Don't leave a locked day's content readable offline.
+      await local.deletePlanDayContent(planId, dayNumber);
+      rethrow;
+    }
   }
 }
