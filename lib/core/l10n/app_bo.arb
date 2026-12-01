@@ -1350,7 +1350,7 @@
   "group_remove_member_message": "{name} ཚོགས་པ་འདི་ནས་ཕུད་འགྲོ་བ་དང་། བཀག་སྡོམ་མ་བཏང་བར་ཡང་བསྐྱར་ཞུགས་མི་ཐུབ།",
   "@group_remove_member_message": {
     "placeholders": {
-      "duration": {
+      "name": {
         "type": "String"
       }
     }
