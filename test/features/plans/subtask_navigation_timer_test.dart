@@ -1,9 +1,11 @@
+import 'package:flutter_pecha/core/l10n/generated/app_localizations_en.dart';
 import 'package:flutter_pecha/features/plans/data/models/plan_subtasks_model.dart';
 import 'package:flutter_pecha/features/plans/data/models/plan_tasks_model.dart';
 import 'package:flutter_pecha/features/plans/data/models/response/featured_day_response.dart';
 import 'package:flutter_pecha/features/plans/data/models/user/user_subtasks_dto.dart';
 import 'package:flutter_pecha/features/plans/data/models/user/user_tasks_dto.dart';
 import 'package:flutter_pecha/features/plans/domain/subtask_navigation.dart';
+import 'package:flutter_pecha/features/plans/presentation/widgets/plan_timer_row.dart';
 import 'package:flutter_pecha/features/reader/data/models/navigation_context.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -134,6 +136,30 @@ void main() {
         PlanSubtaskNavigation.timerSubtaskForPlanTask(task)?.id,
         'timer-1',
       );
+    });
+  });
+
+  group('timer row', () {
+    final l10n = AppLocalizationsEn();
+
+    test('formats the length in hours, minutes and seconds as needed', () {
+      expect(planTimerLengthLabel(600000, l10n), '10 min');
+      expect(planTimerLengthLabel(45000, l10n), '45 sec');
+      expect(planTimerLengthLabel(5400000, l10n), '1hr 30min');
+      expect(planTimerLengthLabel(86399000, l10n), '23hr 59min 59sec');
+    });
+
+    test('uses Tibetan digits for Tibetan', () {
+      expect(planTimerLengthLabel(600000, l10n, tibetan: true), '༡༠ min');
+    });
+
+    test('the timer is a bare duration with default bells and no sound', () {
+      final preset = planSubtaskTimer(name: 'Meditate', durationMs: 600000);
+      expect(preset.id, isEmpty);
+      expect(preset.durationMs, 600000);
+      expect(preset.bellAtStart, isTrue);
+      expect(preset.bellAtEnd, isTrue);
+      expect(preset.ambientSoundId, isNull);
     });
   });
 }

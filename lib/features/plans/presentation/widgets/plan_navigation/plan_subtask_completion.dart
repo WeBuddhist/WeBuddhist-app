@@ -71,6 +71,24 @@ class PlanSubtaskCompletionService {
     }
   }
 
+  /// Completes [subtaskIds] done outside the reader, such as a TIMER subtask
+  /// whose timer ran to the end, then refreshes the plan day so progress and
+  /// the day's completion count it.
+  ///
+  /// Unlike [completeCurrent] it skips the session de-dupe: each finished
+  /// timer is a deliberate run, and the reader may have unticked the task
+  /// since. A repeat POST is harmless (the datasource treats 409 as success).
+  Future<void> completeSubtasks({
+    required String planId,
+    required int dayNumber,
+    required Iterable<String> subtaskIds,
+  }) async {
+    final ids = subtaskIds.toList();
+    if (ids.isEmpty) return;
+    final results = await Future.wait(ids.map(_complete));
+    if (results.any((ok) => ok)) _refreshPlanDay(planId, dayNumber);
+  }
+
   Future<bool> _complete(String subtaskId) async {
     try {
       final useCase = _ref.read(completeSubTaskUseCaseProvider);

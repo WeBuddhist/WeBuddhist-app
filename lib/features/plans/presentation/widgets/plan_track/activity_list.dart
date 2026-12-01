@@ -8,6 +8,8 @@ import 'package:flutter_pecha/features/plans/domain/subtask_navigation.dart';
 import 'package:flutter_pecha/features/plans/plans.dart';
 import 'package:flutter_pecha/features/plans/presentation/utils/plan_group_collections.dart';
 import 'package:flutter_pecha/features/plans/presentation/widgets/plan_navigation/plan_navigator.dart';
+import 'package:flutter_pecha/features/plans/presentation/widgets/plan_navigation/plan_subtask_completion.dart';
+import 'package:flutter_pecha/features/plans/presentation/widgets/plan_timer_row.dart';
 import 'package:flutter_pecha/features/plans/presentation/widgets/plan_task_live_badge.dart';
 import 'package:flutter_pecha/features/plans/presentation/widgets/plan_shorts_section.dart';
 import 'package:flutter_pecha/features/reader/data/models/navigation_context.dart';
@@ -86,46 +88,70 @@ class ActivityList extends ConsumerWidget {
             final isGroupAccumulation =
                 PlanSubtaskNavigation.groupAccumulationIdForUserTask(task) !=
                 null;
-            final hasAudio = !isGroupAccumulation && _taskHasAudio(task);
+            final hasReaderContent =
+                PlanSubtaskNavigation.hasUserTaskReaderContent(task);
+            final hasAudio =
+                !isGroupAccumulation &&
+                hasReaderContent &&
+                _taskHasAudio(task);
+            final timer = PlanSubtaskNavigation.timerSubtaskForUserTask(task);
             return Container(
               margin: const EdgeInsets.symmetric(vertical: 10),
-              child: Row(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  if (!readOnly) ...[
-                    _TaskCheckbox(
-                      isCompleted: task.isCompleted,
-                      onTap: () => onActivityToggled(task.id),
-                    ),
-                    const SizedBox(width: 10),
-                  ],
-                  Expanded(
-                    child: _TaskTitleButton(
-                      language: language,
-                      title: task.title,
-                      isLive: task.settings?.isLive ?? false,
-                      hasNavigableContent: isNavigable,
-                      hasAudio: hasAudio,
-                      onTap:
-                          () => _handleActivityTap(
-                            context,
-                            ref,
-                            task,
-                            autoPlay: false,
-                          ),
-                    ),
+                  Row(
+                    children: [
+                      if (!readOnly) ...[
+                        _TaskCheckbox(
+                          isCompleted: task.isCompleted,
+                          onTap: () => onActivityToggled(task.id),
+                        ),
+                        const SizedBox(width: 10),
+                      ],
+                      Expanded(
+                        child: _TaskTitleButton(
+                          language: language,
+                          title: task.title,
+                          isLive: task.settings?.isLive ?? false,
+                          hasNavigableContent: isNavigable,
+                          hasAudio: hasAudio,
+                          onTap:
+                              () => _handleActivityTap(
+                                context,
+                                ref,
+                                task,
+                                autoPlay: false,
+                              ),
+                        ),
+                      ),
+                      if (isNavigable && hasAudio) ...[
+                        const SizedBox(width: 8),
+                        _PlayButton(
+                          onTap:
+                              () => _handleActivityTap(
+                                context,
+                                ref,
+                                task,
+                                autoPlay: true,
+                              ),
+                        ),
+                      ],
+                    ],
                   ),
-                  if (isNavigable && hasAudio) ...[
-                    const SizedBox(width: 8),
-                    _PlayButton(
-                      onTap:
-                          () => _handleActivityTap(
-                            context,
-                            ref,
-                            task,
-                            autoPlay: true,
-                          ),
+                  if (timer != null)
+                    Padding(
+                      padding: EdgeInsets.only(
+                        left: readOnly ? 0 : 34,
+                        top: 4,
+                      ),
+                      child: PlanTimerRow(
+                        durationMs: timer.timerDurationMs!,
+                        note: timer.content,
+                        isCompleted: timer.isCompleted,
+                        onTap: () => _openTimer(context, ref, task, timer),
+                      ),
                     ),
-                  ],
                 ],
               ),
             );
@@ -143,6 +169,38 @@ class ActivityList extends ConsumerWidget {
     return task.subTasks.any((s) => s.hasOwnAudio);
   }
 
+  /// Runs [timer] and, when it ran its full length, completes the subtask so
+  /// plan progress counts it. A read-only page completes nothing.
+  Future<void> _openTimer(
+    BuildContext context,
+    WidgetRef ref,
+    UserTasksDto task,
+    UserSubtasksDto timer,
+  ) async {
+    final durationMs = timer.timerDurationMs;
+    if (durationMs == null) return;
+    final completion = ref.read(planSubtaskCompletionProvider);
+    final ranToEnd = await openPlanTimer(
+      context,
+      name: task.title.trim().isNotEmpty ? task.title : context.l10n.home_timer,
+      durationMs: durationMs,
+    );
+    final planId = this.planId;
+    final dayNumber = this.dayNumber;
+    if (ranToEnd &&
+        !readOnly &&
+        !timer.isCompleted &&
+        planId != null &&
+        dayNumber != null) {
+      await completion.completeSubtasks(
+        planId: planId,
+        dayNumber: dayNumber,
+        subtaskIds: [timer.id],
+      );
+    }
+    onReaderClosed?.call();
+  }
+
   Future<void> _handleActivityTap(
     BuildContext context,
     WidgetRef ref,
@@ -152,6 +210,14 @@ class ActivityList extends ConsumerWidget {
     final accumulatorId = PlanSubtaskNavigation.groupAccumulationIdForUserTask(
       task,
     );
+    final timer = PlanSubtaskNavigation.timerSubtaskForUserTask(task);
+    if (timer != null &&
+        accumulatorId == null &&
+        !PlanSubtaskNavigation.hasUserTaskReaderContent(task)) {
+      // A timer-only task: the title opens the timer itself.
+      await _openTimer(context, ref, task, timer);
+      return;
+    }
     if (accumulatorId != null) {
       if (readOnly) {
         onPracticeLocked?.call();

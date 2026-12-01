@@ -7,6 +7,7 @@ import 'package:flutter_pecha/features/plans/domain/subtask_navigation.dart';
 import 'package:flutter_pecha/features/plans/plans.dart';
 import 'package:flutter_pecha/features/plans/presentation/utils/plan_group_collections.dart';
 import 'package:flutter_pecha/features/plans/presentation/widgets/plan_navigation/plan_navigator.dart';
+import 'package:flutter_pecha/features/plans/presentation/widgets/plan_timer_row.dart';
 import 'package:flutter_pecha/features/plans/presentation/widgets/plan_task_live_badge.dart';
 import 'package:flutter_pecha/features/plans/presentation/widgets/plan_shorts_section.dart';
 import 'package:flutter_pecha/features/reader/data/models/navigation_context.dart';
@@ -90,38 +91,56 @@ class PreviewActivityList extends ConsumerWidget {
             final isGroupAccumulation =
                 PlanSubtaskNavigation.groupAccumulationIdForPlanTask(task) !=
                 null;
-            final hasAudio = !isGroupAccumulation && _taskHasAudio(task);
+            final hasAudio =
+                !isGroupAccumulation &&
+                PlanSubtaskNavigation.hasPlanTaskReaderContent(task) &&
+                _taskHasAudio(task);
+            final timer = PlanSubtaskNavigation.timerSubtaskForPlanTask(task);
             return Container(
               margin: const EdgeInsets.symmetric(vertical: 10),
-              child: Row(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Expanded(
-                    child: _PreviewTaskItem(
-                      language: language,
-                      task: task,
-                      hasNavigableContent: isNavigable,
-                      hasAudio: hasAudio,
-                      onTap:
-                          () => _handleActivityTap(
-                            context,
-                            ref,
-                            task,
-                            autoPlay: false,
-                          ),
-                    ),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: _PreviewTaskItem(
+                          language: language,
+                          task: task,
+                          hasNavigableContent: isNavigable,
+                          hasAudio: hasAudio,
+                          onTap:
+                              () => _handleActivityTap(
+                                context,
+                                ref,
+                                task,
+                                autoPlay: false,
+                              ),
+                        ),
+                      ),
+                      if (isNavigable && hasAudio) ...[
+                        const SizedBox(width: 8),
+                        _PlayButton(
+                          onTap:
+                              () => _handleActivityTap(
+                                context,
+                                ref,
+                                task,
+                                autoPlay: true,
+                              ),
+                        ),
+                      ],
+                    ],
                   ),
-                  if (isNavigable && hasAudio) ...[
-                    const SizedBox(width: 8),
-                    _PlayButton(
-                      onTap:
-                          () => _handleActivityTap(
-                            context,
-                            ref,
-                            task,
-                            autoPlay: true,
-                          ),
+                  if (timer != null)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 4),
+                      child: PlanTimerRow(
+                        durationMs: timer.timerDurationMs!,
+                        note: timer.content,
+                        onTap: () => _openTimer(context, task, timer),
+                      ),
                     ),
-                  ],
                 ],
               ),
             );
@@ -137,6 +156,21 @@ class PreviewActivityList extends ConsumerWidget {
     return task.subtasks.any((s) => s.hasOwnAudio);
   }
 
+  /// Runs [timer]. A preview completes nothing, so the result is ignored.
+  void _openTimer(
+    BuildContext context,
+    PlanTasksModel task,
+    PlanSubtasksModel timer,
+  ) {
+    final durationMs = timer.timerDurationMs;
+    if (durationMs == null) return;
+    openPlanTimer(
+      context,
+      name: task.title.trim().isNotEmpty ? task.title : context.l10n.home_timer,
+      durationMs: durationMs,
+    );
+  }
+
   Future<void> _handleActivityTap(
     BuildContext context,
     WidgetRef ref,
@@ -146,6 +180,14 @@ class PreviewActivityList extends ConsumerWidget {
     final accumulatorId = PlanSubtaskNavigation.groupAccumulationIdForPlanTask(
       task,
     );
+    final timer = PlanSubtaskNavigation.timerSubtaskForPlanTask(task);
+    if (timer != null &&
+        accumulatorId == null &&
+        !PlanSubtaskNavigation.hasPlanTaskReaderContent(task)) {
+      // A timer-only task: the title opens the timer itself.
+      _openTimer(context, task, timer);
+      return;
+    }
     if (accumulatorId != null) {
       final onPracticeLocked = this.onPracticeLocked;
       if (onPracticeLocked != null) {

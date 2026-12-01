@@ -38,6 +38,7 @@ import 'package:flutter_pecha/features/plans/data/models/plan_days_model.dart';
 import 'package:flutter_pecha/features/plans/data/models/user/user_plans_model.dart';
 import 'package:flutter_pecha/features/plans/data/utils/plan_utils.dart';
 import 'package:flutter_pecha/features/plans/data/utils/series_plan_utils.dart';
+import 'package:flutter_pecha/features/plans/data/models/user/user_subtasks_dto.dart';
 import 'package:flutter_pecha/features/plans/data/models/user/user_tasks_dto.dart';
 import 'package:flutter_pecha/features/plans/domain/day_lock.dart';
 import 'package:flutter_pecha/features/plans/domain/subtask_navigation.dart';
@@ -58,6 +59,8 @@ import '../day_completion_bottom_sheet.dart';
 import '../plan_cover_image.dart';
 import '../day_carousel.dart';
 import '../day_locked_view.dart';
+import '../plan_navigation/plan_subtask_completion.dart';
+import '../plan_timer_row.dart';
 import 'activity_list.dart';
 import 'missed_days_badge.dart';
 
@@ -1393,6 +1396,19 @@ class _PlanDetailsState extends ConsumerState<PlanDetails>
       return;
     }
 
+    // The next open task is only a timer: run it, as tapping it would.
+    final next = _nextOpenTask(tasks);
+    final timer =
+        next == null
+            ? null
+            : PlanSubtaskNavigation.timerSubtaskForUserTask(next);
+    if (next != null &&
+        timer != null &&
+        !PlanSubtaskNavigation.hasUserTaskReaderContent(next)) {
+      await _runTimer(context, next, timer);
+      return;
+    }
+
     final collections = await loadPlanGroupCollectionsToOpen(
       ref,
       PlanSubtaskNavigation.groupCollectionIdsForUserTasks(tasks),
@@ -1429,17 +1445,49 @@ class _PlanDetailsState extends ConsumerState<PlanDetails>
     ).then((_) => _onReaderClosed());
   }
 
-  // The next open task when it is a group accumulation, else null.
-  UserTasksDto? _nextGroupAccumulationTask(List<UserTasksDto> tasks) {
+  /// Runs a timer-only task's [timer]; when it ran its full length, completes
+  /// the subtask so the day's progress counts it.
+  Future<void> _runTimer(
+    BuildContext context,
+    UserTasksDto task,
+    UserSubtasksDto timer,
+  ) async {
+    final durationMs = timer.timerDurationMs;
+    if (durationMs == null) return;
+    final completion = ref.read(planSubtaskCompletionProvider);
+    final dayNumber = selectedDay;
+    final ranToEnd = await openPlanTimer(
+      context,
+      name: task.title.trim().isNotEmpty ? task.title : context.l10n.home_timer,
+      durationMs: durationMs,
+    );
+    if (ranToEnd && !widget.readOnly && !timer.isCompleted) {
+      await completion.completeSubtasks(
+        planId: widget.plan.id,
+        dayNumber: dayNumber,
+        subtaskIds: [timer.id],
+      );
+    }
+    _onReaderClosed();
+  }
+
+  // The first open navigable task, else the first navigable one.
+  UserTasksDto? _nextOpenTask(List<UserTasksDto> tasks) {
     final sorted = List<UserTasksDto>.from(tasks)
       ..sort((a, b) => a.displayOrder.compareTo(b.displayOrder));
     final navigable = sorted.where(PlanSubtaskNavigation.isUserTaskNavigable);
     if (navigable.isEmpty) return null;
-    final next = navigable.firstWhere(
+    return navigable.firstWhere(
       (t) => !t.isCompleted,
       orElse: () => navigable.first,
     );
-    if (PlanSubtaskNavigation.groupAccumulationIdForUserTask(next) == null) {
+  }
+
+  // The next open task when it is a group accumulation, else null.
+  UserTasksDto? _nextGroupAccumulationTask(List<UserTasksDto> tasks) {
+    final next = _nextOpenTask(tasks);
+    if (next == null ||
+        PlanSubtaskNavigation.groupAccumulationIdForUserTask(next) == null) {
       return null;
     }
     return next;
