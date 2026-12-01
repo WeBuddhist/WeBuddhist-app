@@ -10,11 +10,16 @@ import 'package:fpdart/fpdart.dart';
 import 'package:flutter_pecha/features/group_chat/domain/repositories/group_chat_repository.dart';
 import 'package:flutter_pecha/features/group_chat/presentation/utils/chat_local_media_cache.dart';
 import 'package:flutter_pecha/features/group_chat/presentation/utils/chat_media_cleanup.dart';
+import 'package:flutter_pecha/features/group_chat/presentation/utils/chat_video_compression.dart';
 
 class ChatMediaUploadResult {
   final List<String> mediaIds;
   final bool isCancelled;
   final bool failed;
+
+  /// Another upload's video was still compressing, so this one never
+  /// started. Also [failed], so the message keeps its Retry.
+  final bool videoBusy;
 
   /// The compressed files sent for each id in [mediaIds], so the sent
   /// message can paint from them instead of downloading its own media.
@@ -24,6 +29,7 @@ class ChatMediaUploadResult {
     required this.mediaIds,
     this.isCancelled = false,
     this.failed = false,
+    this.videoBusy = false,
     this.localFiles = const {},
   });
 }
@@ -89,7 +95,7 @@ class ChatMediaUploader {
   void cancel() {
     if (_handedOff) return;
     _isCancelled = true;
-    unawaited(VideoCompress.cancelCompression());
+    ChatVideoCompression.cancel(this);
     unawaited(_cleanupPendingUploads());
   }
 
@@ -147,19 +153,19 @@ class ChatMediaUploader {
 
         final videoFile = files.first;
 
-        final compressing = VideoCompress.compressProgress$.subscribe(
-          (percent) => _report(percent / 100 * _videoCompressShare),
-        );
         final MediaInfo? mediaInfo;
         try {
-          mediaInfo = await VideoCompress.compressVideo(
+          mediaInfo = await ChatVideoCompression.compress(
+            this,
             videoFile.path,
-            quality: VideoQuality.DefaultQuality,
-            deleteOrigin: false,
-            includeAudio: true,
+            onProgress: (f) => _report(f * _videoCompressShare),
           );
-        } finally {
-          compressing.unsubscribe();
+        } on ChatVideoCompressionBusy {
+          return ChatMediaUploadResult(
+            mediaIds: [],
+            failed: true,
+            videoBusy: true,
+          );
         }
         final compressedOut = mediaInfo?.file;
         if (compressedOut != null) _created(compressedOut, files);
@@ -167,7 +173,11 @@ class ChatMediaUploader {
 
         if (_isCancelled || mediaInfo == null || mediaInfo.file == null) {
           await _cleanupPendingUploads();
-          return ChatMediaUploadResult(mediaIds: [], isCancelled: _isCancelled);
+          return ChatMediaUploadResult(
+            mediaIds: [],
+            isCancelled: _isCancelled,
+            failed: !_isCancelled,
+          );
         }
 
         final compressedVideoFile = mediaInfo.file!;

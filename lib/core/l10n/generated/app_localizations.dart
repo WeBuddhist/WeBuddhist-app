@@ -5009,6 +5009,18 @@ abstract class AppLocalizations {
   /// **'You can select up to {count} photos.'**
   String group_chat_media_photo_limit(int count);
 
+  /// No description provided for @group_chat_media_mixed_selection.
+  ///
+  /// In en, this message translates to:
+  /// **'Send up to {count} photos, or one video on its own.'**
+  String group_chat_media_mixed_selection(int count);
+
+  /// No description provided for @group_chat_media_video_busy.
+  ///
+  /// In en, this message translates to:
+  /// **'Another video is still being prepared. Try again in a moment.'**
+  String get group_chat_media_video_busy;
+
   /// No description provided for @group_chat_media_video_too_large.
   ///
   /// In en, this message translates to:

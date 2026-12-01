@@ -133,6 +133,10 @@ class _DirectChatScreenState extends ConsumerState<DirectChatScreen> {
   void dispose() {
     _disposed = true;
     _route?.secondaryAnimation?.removeStatusListener(_onCoveredChanged);
+    // Leaving the chat abandons a media message still uploading: stop the
+    // compression and upload now rather than finish one nobody will send.
+    _mediaUpload?.cancel();
+    _mediaUpload = null;
     unawaited(_pushSub?.cancel());
     _providers.read(foregroundPushFilterProvider).release(this);
     _bodyController.dispose();
@@ -281,6 +285,13 @@ class _DirectChatScreenState extends ConsumerState<DirectChatScreen> {
       if (upload.isCancelled) return;
       if (upload.failed || pendingMediaIds.isEmpty) {
         failed = true;
+        if (upload.videoBusy) {
+          ScaffoldMessenger.maybeOf(context)
+            ?..hideCurrentSnackBar()
+            ..showSnackBar(
+              SnackBar(content: Text(context.l10n.group_chat_media_video_busy)),
+            );
+        }
         return;
       }
 

@@ -2891,6 +2891,15 @@ class AppLocalizationsHi extends AppLocalizations {
   }
 
   @override
+  String group_chat_media_mixed_selection(int count) {
+    return 'Send up to $count photos, or one video on its own.';
+  }
+
+  @override
+  String get group_chat_media_video_busy =>
+      'Another video is still being prepared. Try again in a moment.';
+
+  @override
   String group_chat_media_video_too_large(String size, int max) {
     return 'This video is $size MB. Videos can be up to $max MB, so it can’t be added.';
   }

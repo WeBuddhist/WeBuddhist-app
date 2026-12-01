@@ -160,6 +160,10 @@ class _GroupChatScreenState extends ConsumerState<GroupChatScreen>
   void dispose() {
     _disposed = true;
     WidgetsBinding.instance.removeObserver(this);
+    // Leaving the chat abandons a media message still uploading: stop the
+    // compression and upload now rather than finish one nobody will send.
+    _mediaUpload?.cancel();
+    _mediaUpload = null;
     unawaited(_pushSub?.cancel());
     _pushSub = null;
     _providers.read(foregroundPushFilterProvider).release(this);
@@ -511,6 +515,13 @@ class _GroupChatScreenState extends ConsumerState<GroupChatScreen>
       if (upload.isCancelled) return;
       if (upload.failed || pendingMediaIds.isEmpty) {
         failed = true;
+        if (upload.videoBusy) {
+          ScaffoldMessenger.maybeOf(context)
+            ?..hideCurrentSnackBar()
+            ..showSnackBar(
+              SnackBar(content: Text(context.l10n.group_chat_media_video_busy)),
+            );
+        }
         return;
       }
 

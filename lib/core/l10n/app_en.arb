@@ -1514,6 +1514,15 @@
       }
     }
   },
+  "group_chat_media_mixed_selection": "Send up to {count} photos, or one video on its own.",
+  "@group_chat_media_mixed_selection": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "group_chat_media_video_busy": "Another video is still being prepared. Try again in a moment.",
   "group_chat_media_video_too_large": "This video is {size} MB. Videos can be up to {max} MB, so it can’t be added.",
   "@group_chat_media_video_too_large": {
     "placeholders": {
