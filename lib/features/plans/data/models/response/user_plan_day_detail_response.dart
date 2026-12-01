@@ -1,5 +1,6 @@
 import 'package:flutter_pecha/features/plans/data/models/plan_video_model.dart';
 import 'package:flutter_pecha/features/plans/data/models/user/user_tasks_dto.dart';
+import 'package:flutter_pecha/features/plans/domain/day_lock.dart';
 
 class UserPlanDayDetailResponse {
   final String id;
@@ -12,6 +13,12 @@ class UserPlanDayDetailResponse {
   final String? shareableImageUrl;
   final List<PlanVideoModel> videos;
 
+  /// The author's lock (`lock_mode`); null keeps the calendar rule.
+  final DayLockMode? lockMode;
+
+  /// When a [DayLockMode.lockedUntil] day opens (`unlocks_at`).
+  final DateTime? unlocksAt;
+
   UserPlanDayDetailResponse({
     required this.id,
     required this.dayNumber,
@@ -22,7 +29,11 @@ class UserPlanDayDetailResponse {
     this.thumbnailUrl,
     this.shareableImageUrl,
     this.videos = const [],
+    this.lockMode,
+    this.unlocksAt,
   });
+
+  DayLock get lock => DayLock(mode: lockMode, unlocksAt: unlocksAt);
 
   factory UserPlanDayDetailResponse.fromJson(Map<String, dynamic> json) {
     return UserPlanDayDetailResponse(
@@ -47,6 +58,8 @@ class UserPlanDayDetailResponse {
                   )
                   .toList()
               : const [],
+      lockMode: dayLockModeFromJson(json['lock_mode']),
+      unlocksAt: unlocksAtFromJson(json['unlocks_at']),
     );
   }
 
@@ -61,6 +74,8 @@ class UserPlanDayDetailResponse {
       'thumbnail_url': thumbnailUrl,
       'shareable_image_url': shareableImageUrl,
       'videos': videos.map((e) => e.toJson()).toList(),
+      'lock_mode': dayLockModeToJson(lockMode),
+      'unlocks_at': unlocksAt?.toIso8601String(),
     };
   }
 }
