@@ -27,9 +27,9 @@ class SwipeNavigationWrapper extends ConsumerStatefulWidget {
   final ReaderParams params;
   final TextDetail textDetail;
 
-  /// Focus mode: the bottom bar slides down out of view with the header.
+  /// Focus mode: the bottom bar slides down out of view on scroll-down.
   /// [aboveBottomBar] stays, so audio can still be paused.
-  final bool isAppBarVisible;
+  final bool barsVisible;
 
   /// Drawn directly above the navigation strip, with no gap. The reader uses
   /// this for the play button and audio bar so they share the strip's layout.
@@ -45,7 +45,7 @@ class SwipeNavigationWrapper extends ConsumerStatefulWidget {
     required this.child,
     required this.params,
     required this.textDetail,
-    required this.isAppBarVisible,
+    required this.barsVisible,
     this.aboveBottomBar,
     this.onBottomBarHeight,
   });
@@ -129,7 +129,7 @@ class _SwipeNavigationWrapperState
     );
 
     final above = widget.aboveBottomBar;
-    final stripInView = widget.isAppBarVisible;
+    final stripInView = widget.barsVisible;
     final bottomInset = MediaQuery.paddingOf(context).bottom;
 
     return GestureDetector(

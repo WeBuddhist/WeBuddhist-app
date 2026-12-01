@@ -1098,7 +1098,7 @@
   "help_contact_your_request": "ཁྱེད་ཀྱི་རེ་ཞུ།",
   "help_contact_open_chat": "གླེང་མོལ་ཁ་ཕྱེ།",
   "help_context_sent_from": "རོགས་རམ་དང་འབྲེལ་བ་ནས་བཏང་བ།",
-  "help_context_photos": "{count, plural, other{པར་རིས་ {count}}}",
+  "help_context_photos": "{count, plural,\nother {པར་རིས་ {count}}\n}",
   "chat_official_badge": "ཁུངས་ལྡན།",
   "chat_team_reply_time": "སྤྱིར་བཏང་ཉིན་ ༡ ནང་ལན་འདེབས་བྱེད།",
   "connect_event_participation_prompt": "ཁྱེད་རང་ཇི་ལྟར་ཞུགས་ཀྱི་ཡིན་ནམ།",
