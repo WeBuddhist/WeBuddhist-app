@@ -1,37 +1,49 @@
 import 'dart:async';
 import 'dart:io';
-import 'package:flutter/material.dart';
-import 'package:flutter_image_compress/flutter_image_compress.dart';
-import 'package:video_compress/video_compress.dart';
-import 'package:path_provider/path_provider.dart';
+
 import 'package:flutter_pecha/core/error/failures.dart';
 import 'package:flutter_pecha/features/group_chat/data/models/chat_message_media.dart';
-import 'package:fpdart/fpdart.dart';
+import 'package:flutter_pecha/features/group_chat/domain/chat_upload_cancellation.dart';
 import 'package:flutter_pecha/features/group_chat/domain/repositories/group_chat_repository.dart';
+import 'package:flutter_pecha/features/group_chat/presentation/utils/chat_image_compress.dart';
 import 'package:flutter_pecha/features/group_chat/presentation/utils/chat_local_media_cache.dart';
 import 'package:flutter_pecha/features/group_chat/presentation/utils/chat_media_cleanup.dart';
+import 'package:flutter_pecha/features/group_chat/presentation/utils/chat_media_errors.dart';
+import 'package:flutter_pecha/features/group_chat/presentation/utils/chat_media_limits.dart';
 import 'package:flutter_pecha/features/group_chat/presentation/utils/chat_video_compression.dart';
+import 'package:fpdart/fpdart.dart';
+import 'package:path_provider/path_provider.dart';
+import 'package:video_compress/video_compress.dart';
 
 class ChatMediaUploadResult {
   final List<String> mediaIds;
   final bool isCancelled;
-  final bool failed;
 
-  /// Another upload's video was still compressing, so this one never
-  /// started. Also [failed], so the message keeps its Retry.
-  final bool videoBusy;
+  /// Why the upload failed; null when it succeeded or was cancelled.
+  final ChatMediaUploadError? error;
+
+  /// The compressed clip's size, for [ChatMediaUploadError.videoTooLarge].
+  final int? videoBytes;
 
   /// The compressed files sent for each id in [mediaIds], so the sent
   /// message can paint from them instead of downloading its own media.
   final Map<String, ChatLocalMediaFiles> localFiles;
 
+  bool get failed => error != null;
+
   ChatMediaUploadResult({
     required this.mediaIds,
     this.isCancelled = false,
-    this.failed = false,
-    this.videoBusy = false,
+    this.error,
+    this.videoBytes,
     this.localFiles = const {},
   });
+
+  ChatMediaUploadResult.cancelled()
+    : this(mediaIds: const [], isCancelled: true);
+
+  ChatMediaUploadResult.failed(ChatMediaUploadError error, {int? videoBytes})
+    : this(mediaIds: const [], error: error, videoBytes: videoBytes);
 }
 
 class ChatMediaUploader {
@@ -39,9 +51,9 @@ class ChatMediaUploader {
     required GroupChatRepository repository,
     required void Function(int current, int total) onProgress,
     void Function(double fraction)? onFraction,
-  })  : _repository = repository,
-        _onProgress = onProgress,
-        _onFraction = onFraction;
+  }) : _repository = repository,
+       _onProgress = onProgress,
+       _onFraction = onFraction;
 
   final GroupChatRepository _repository;
   final void Function(int current, int total) _onProgress;
@@ -79,8 +91,16 @@ class ChatMediaUploader {
     );
     _handedOff = true;
     _uploadedMediaIds.clear();
-    // Their files now belong to the caller, through `localFiles`.
-    _createdFiles.clear();
+    // The files in `localFiles` now belong to the caller; the rest (a
+    // video's full-size frame, say) are done with.
+    final kept = {
+      for (final local in _localFiles.values) ...[
+        local.image.path,
+        if (local.video != null) local.video!.path,
+      ],
+    };
+    _createdFiles.removeWhere((f) => kept.contains(f.path));
+    unawaited(_deleteCreatedFiles());
     return result;
   }
 
@@ -92,11 +112,27 @@ class ChatMediaUploader {
     return media;
   }
 
+  /// Stops the request that is sending, so a cancelled clip stops using
+  /// data at once.
+  final _cancellation = ChatUploadCancellation();
+
   void cancel() {
     if (_handedOff) return;
     _isCancelled = true;
+    _cancellation.cancel();
     ChatVideoCompression.cancel(this);
     unawaited(_cleanupPendingUploads());
+  }
+
+  /// A cancel, or a failure sorted by the API's error.
+  Future<ChatMediaUploadResult> _stop([Failure? failure]) async {
+    await _cleanupPendingUploads();
+    if (_isCancelled) return ChatMediaUploadResult.cancelled();
+    return ChatMediaUploadResult.failed(
+      failure == null
+          ? ChatMediaUploadError.failed
+          : chatMediaUploadErrorFor(failure),
+    );
   }
 
   Future<void> _cleanupPendingUploads() async {
@@ -146,148 +182,39 @@ class ChatMediaUploader {
     _onProgress(0, totalCount);
 
     try {
-      if (mediaType == 'VIDEO') {
-        if (_isCancelled) {
-          return ChatMediaUploadResult(mediaIds: [], isCancelled: true);
-        }
-
-        final videoFile = files.first;
-
-        final MediaInfo? mediaInfo;
-        try {
-          mediaInfo = await ChatVideoCompression.compress(
-            this,
-            videoFile.path,
-            onProgress: (f) => _report(f * _videoCompressShare),
-          );
-        } on ChatVideoCompressionBusy {
-          return ChatMediaUploadResult(
-            mediaIds: [],
-            failed: true,
-            videoBusy: true,
-          );
-        }
-        final compressedOut = mediaInfo?.file;
-        if (compressedOut != null) _created(compressedOut, files);
-        _report(_videoCompressShare);
-
-        if (_isCancelled || mediaInfo == null || mediaInfo.file == null) {
-          await _cleanupPendingUploads();
-          return ChatMediaUploadResult(
-            mediaIds: [],
-            isCancelled: _isCancelled,
-            failed: !_isCancelled,
-          );
-        }
-
-        final compressedVideoFile = mediaInfo.file!;
-
-        final File thumbnailFile = await VideoCompress.getFileThumbnail(
-          videoFile.path,
-          quality: 85,
-        );
-        _created(thumbnailFile, files);
-
-        if (_isCancelled) {
-          await _cleanupPendingUploads();
-          return ChatMediaUploadResult(mediaIds: [], isCancelled: true);
-        }
-
-        int? width;
-        int? height;
-        try {
-          final image =
-              await decodeImageFromList(await thumbnailFile.readAsBytes());
-          width = image.width;
-          height = image.height;
-          image.dispose();
-        } catch (_) {}
-
-        final result = await _repository.uploadChatMedia(
-          fileBytes: await compressedVideoFile.readAsBytes(),
-          filename: 'video_${DateTime.now().millisecondsSinceEpoch}.mp4',
-          mediaType: 'VIDEO',
-          quality: 'STANDARD',
-          posterBytes: await thumbnailFile.readAsBytes(),
-          posterFilename:
-              'poster_${DateTime.now().millisecondsSinceEpoch}.jpg',
-          width: width,
-          height: height,
-          onSendProgress: (sent, total) {
-            if (total <= 0) return;
-            _report(
-              _videoCompressShare + (1 - _videoCompressShare) * sent / total,
-            );
-          },
-        );
-
-        final media = _keep(result);
-        if (_isCancelled) {
-          await _cleanupPendingUploads();
-          return ChatMediaUploadResult(mediaIds: [], isCancelled: true);
-        }
-        if (media == null) {
-          return ChatMediaUploadResult(mediaIds: [], failed: true);
-        }
-        _localFiles[media.id] = ChatLocalMediaFiles(
-          image: thumbnailFile,
-          video: compressedVideoFile,
-        );
-        _report(1);
-        _onProgress(1, 1);
-        return _success();
-      }
+      if (mediaType == 'VIDEO') return await _uploadVideo(files);
 
       final tmpDir = await getTemporaryDirectory();
-
       for (var i = 0; i < totalCount; i++) {
-        if (_isCancelled) {
-          await _cleanupPendingUploads();
-          return ChatMediaUploadResult(mediaIds: [], isCancelled: true);
-        }
+        if (_isCancelled) return _stop();
 
-        final photoFile = files[i];
-        final destPath =
-            '${tmpDir.path}/chat_photo_${DateTime.now().millisecondsSinceEpoch}_$i.jpg';
-
-        final XFile? compressedXFile =
-            await FlutterImageCompress.compressAndGetFile(
-          photoFile.path,
-          destPath,
-          quality: 85,
-          autoCorrectionAngle: true,
+        final stamp = DateTime.now().microsecondsSinceEpoch;
+        final compressed = await compressChatImage(
+          files[i],
+          '${tmpDir.path}/chat_photo_${stamp}_$i.jpg',
+          maxEdge: kChatPhotoMaxEdge,
+          maxBytes: kChatMaxPhotoBytes,
         );
-
-        if (compressedXFile != null) _created(File(compressedXFile.path), files);
-        if (_isCancelled || compressedXFile == null) {
+        if (compressed != null) _created(compressed.file, files);
+        if (_isCancelled) return _stop();
+        if (compressed == null) {
           await _cleanupPendingUploads();
-          return ChatMediaUploadResult(
-            mediaIds: [],
-            isCancelled: _isCancelled,
-            failed: !_isCancelled && compressedXFile == null,
+          return ChatMediaUploadResult.failed(
+            await files[i].exists()
+                ? ChatMediaUploadError.photoTooLarge
+                : ChatMediaUploadError.unsupported,
           );
         }
-
-        final compressedFile = File(compressedXFile.path);
         _report((i + _photoCompressShare) / totalCount);
 
-        int? width;
-        int? height;
-        try {
-          final image =
-              await decodeImageFromList(await compressedFile.readAsBytes());
-          width = image.width;
-          height = image.height;
-          image.dispose();
-        } catch (_) {}
-
         final result = await _repository.uploadChatMedia(
-          fileBytes: await compressedFile.readAsBytes(),
-          filename: 'photo_${DateTime.now().millisecondsSinceEpoch}_$i.jpg',
+          filePath: compressed.file.path,
+          filename: 'photo_${stamp}_$i.jpg',
           mediaType: 'IMAGE',
           quality: 'STANDARD',
-          width: width,
-          height: height,
+          width: compressed.width,
+          height: compressed.height,
+          cancellation: _cancellation,
           onSendProgress: (sent, total) {
             if (total <= 0) return;
             _report(
@@ -300,23 +227,97 @@ class ChatMediaUploader {
         );
 
         final media = _keep(result);
-        if (_isCancelled) {
-          await _cleanupPendingUploads();
-          return ChatMediaUploadResult(mediaIds: [], isCancelled: true);
+        if (_isCancelled || media == null) {
+          return _stop(result.fold((f) => f, (_) => null));
         }
-        if (media == null) {
-          await _cleanupPendingUploads();
-          return ChatMediaUploadResult(mediaIds: [], failed: true);
-        }
-        _localFiles[media.id] = ChatLocalMediaFiles(image: compressedFile);
+        _localFiles[media.id] = ChatLocalMediaFiles(image: compressed.file);
         _report((i + 1) / totalCount);
         _onProgress(i + 1, totalCount);
       }
 
       return _success();
     } catch (_) {
-      await _cleanupPendingUploads();
-      return ChatMediaUploadResult(mediaIds: [], failed: true);
+      return _stop();
     }
+  }
+
+  /// One clip: compressed to 720p H.264/AAC MP4, checked against
+  /// [kChatMaxVideoBytes] as sent, with a 640 px JPEG poster.
+  Future<ChatMediaUploadResult> _uploadVideo(List<File> files) async {
+    if (_isCancelled) return ChatMediaUploadResult.cancelled();
+    final videoFile = files.first;
+
+    final MediaInfo? mediaInfo;
+    try {
+      mediaInfo = await ChatVideoCompression.compress(
+        this,
+        videoFile.path,
+        onProgress: (f) => _report(f * _videoCompressShare),
+      );
+    } on ChatVideoCompressionBusy {
+      return ChatMediaUploadResult.failed(ChatMediaUploadError.videoBusy);
+    }
+    final compressedVideo = mediaInfo?.file;
+    if (compressedVideo != null) _created(compressedVideo, files);
+    _report(_videoCompressShare);
+    if (_isCancelled) return _stop();
+    if (compressedVideo == null) {
+      return ChatMediaUploadResult.failed(ChatMediaUploadError.unsupported);
+    }
+
+    final videoBytes = await compressedVideo.length();
+    if (videoBytes > kChatMaxVideoBytes) {
+      return ChatMediaUploadResult.failed(
+        ChatMediaUploadError.videoTooLarge,
+        videoBytes: videoBytes,
+      );
+    }
+
+    final frame = await VideoCompress.getFileThumbnail(
+      videoFile.path,
+      quality: 90,
+    );
+    _created(frame, files);
+    final stamp = DateTime.now().microsecondsSinceEpoch;
+    final poster = await compressChatImage(
+      frame,
+      '${frame.parent.path}/chat_poster_$stamp.jpg',
+      maxEdge: kChatPosterMaxEdge,
+      maxBytes: kChatMaxPosterBytes,
+    );
+    if (poster != null) _created(poster.file, files);
+    if (_isCancelled) return _stop();
+    if (poster == null) {
+      return ChatMediaUploadResult.failed(ChatMediaUploadError.unsupported);
+    }
+
+    final result = await _repository.uploadChatMedia(
+      filePath: compressedVideo.path,
+      filename: 'video_$stamp.mp4',
+      mediaType: 'VIDEO',
+      quality: 'STANDARD',
+      posterPath: poster.file.path,
+      posterFilename: 'poster_$stamp.jpg',
+      // The poster has the clip's shape, which is all the bubble needs.
+      width: poster.width,
+      height: poster.height,
+      cancellation: _cancellation,
+      onSendProgress: (sent, total) {
+        if (total <= 0) return;
+        _report(_videoCompressShare + (1 - _videoCompressShare) * sent / total);
+      },
+    );
+
+    final media = _keep(result);
+    if (_isCancelled || media == null) {
+      return _stop(result.fold((f) => f, (_) => null));
+    }
+    _localFiles[media.id] = ChatLocalMediaFiles(
+      image: poster.file,
+      video: compressedVideo,
+    );
+    _report(1);
+    _onProgress(1, 1);
+    return _success();
   }
 }

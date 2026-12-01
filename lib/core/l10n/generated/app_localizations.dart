@@ -5015,6 +5015,48 @@ abstract class AppLocalizations {
   /// **'Send up to {count} photos, or one video on its own.'**
   String group_chat_media_mixed_selection(int count);
 
+  /// No description provided for @group_chat_media_video_unreadable.
+  ///
+  /// In en, this message translates to:
+  /// **'This video can’t be opened. Pick another one.'**
+  String get group_chat_media_video_unreadable;
+
+  /// No description provided for @group_chat_media_error_photo_too_large.
+  ///
+  /// In en, this message translates to:
+  /// **'This photo is too large to send, even after compressing it.'**
+  String get group_chat_media_error_photo_too_large;
+
+  /// No description provided for @group_chat_media_error_too_large.
+  ///
+  /// In en, this message translates to:
+  /// **'This file is too large to send.'**
+  String get group_chat_media_error_too_large;
+
+  /// No description provided for @group_chat_media_error_too_long.
+  ///
+  /// In en, this message translates to:
+  /// **'Videos can be up to {max}.'**
+  String group_chat_media_error_too_long(String max);
+
+  /// No description provided for @group_chat_media_error_unsupported.
+  ///
+  /// In en, this message translates to:
+  /// **'This file type can’t be sent.'**
+  String get group_chat_media_error_unsupported;
+
+  /// No description provided for @group_chat_media_error_rate_limited.
+  ///
+  /// In en, this message translates to:
+  /// **'You’ve shared a lot of photos and videos. Try again later.'**
+  String get group_chat_media_error_rate_limited;
+
+  /// No description provided for @group_chat_media_error_disabled.
+  ///
+  /// In en, this message translates to:
+  /// **'Photos and videos are turned off in this chat.'**
+  String get group_chat_media_error_disabled;
+
   /// No description provided for @group_chat_media_video_busy.
   ///
   /// In en, this message translates to:

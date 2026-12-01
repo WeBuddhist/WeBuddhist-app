@@ -9,9 +9,24 @@ import 'package:intl/intl.dart';
 /// API). Mixing the two in one message is not allowed.
 const kChatMaxPhotos = 10;
 
-/// Largest video a member can attach, before compression.
+/// Largest video the API takes (`STANDARD`). It applies to the file sent,
+/// so it is checked after the device has compressed the clip: a phone's
+/// original is often far larger and still fits once compressed.
 const kChatMaxVideoMb = 40;
 const kChatMaxVideoBytes = kChatMaxVideoMb * 1024 * 1024;
+
+/// Largest photo the API takes (`STANDARD`).
+const kChatMaxPhotoBytes = 2 * 1024 * 1024;
+
+/// Longest edge of a sent photo (`STANDARD`).
+const kChatPhotoMaxEdge = 1600;
+
+/// A video's poster frame: longest edge and size the API takes.
+const kChatPosterMaxEdge = 640;
+const kChatMaxPosterBytes = 1024 * 1024;
+
+/// Video frame size sent (`STANDARD`): 720p.
+const kChatVideoMaxShortEdge = 720;
 
 /// Longest video a member can attach.
 const kChatMaxVideoDuration = Duration(seconds: 120);
@@ -25,9 +40,11 @@ class ChatVideoTooLarge extends ChatVideoProblem {
   const ChatVideoTooLarge(this.bytes);
   final int bytes;
 
-  /// One decimal place, e.g. `52.0`; whole numbers drop the `.0`.
+  /// One decimal place, rounded up so a file just over the limit never
+  /// reads as the limit itself ("40.1", not "40"); whole numbers drop the
+  /// `.0`.
   String get megabytes {
-    final mb = bytes / (1024 * 1024);
+    final mb = (bytes / (1024 * 1024) * 10).ceil() / 10;
     final fixed = mb.toStringAsFixed(1);
     return fixed.endsWith('.0') ? fixed.substring(0, fixed.length - 2) : fixed;
   }
@@ -38,14 +55,10 @@ class ChatVideoTooLong extends ChatVideoProblem {
   final Duration duration;
 }
 
-/// Checks a video against the chat limits. Size wins over duration, since a
-/// long clip is usually also the large one and size is what the user can
-/// see in the gallery tile.
-ChatVideoProblem? validateChatVideo({
-  required int bytes,
-  required Duration duration,
-}) {
-  if (bytes > kChatMaxVideoBytes) return ChatVideoTooLarge(bytes);
+/// Checks a picked video before it is sent. Only the length can be judged
+/// here; the size limit is for the compressed file (see
+/// [kChatMaxVideoBytes]).
+ChatVideoProblem? validateChatVideo({required Duration duration}) {
   if (duration > kChatMaxVideoDuration) return ChatVideoTooLong(duration);
   return null;
 }

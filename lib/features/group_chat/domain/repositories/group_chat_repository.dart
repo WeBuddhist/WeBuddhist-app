@@ -6,6 +6,7 @@ import 'package:flutter_pecha/features/group_chat/data/models/chat_prayer_intent
 import 'package:flutter_pecha/features/group_chat/data/models/chat_prayer_summary_dto.dart';
 import 'package:flutter_pecha/features/group_chat/data/models/chat_room_dto.dart';
 import 'package:flutter_pecha/features/group_chat/data/models/chat_message_media.dart';
+import 'package:flutter_pecha/features/group_chat/domain/chat_upload_cancellation.dart';
 import 'package:fpdart/fpdart.dart';
 
 abstract class GroupChatRepository {
@@ -63,15 +64,16 @@ abstract class GroupChatRepository {
   });
 
   Future<Either<Failure, ChatMessageMedia>> uploadChatMedia({
-    required List<int> fileBytes,
+    required String filePath,
     required String filename,
     required String mediaType, // IMAGE or VIDEO
     String quality = 'STANDARD',
-    List<int>? posterBytes,
+    String? posterPath,
     String? posterFilename,
     int? width,
     int? height,
     void Function(int sent, int total)? onSendProgress,
+    ChatUploadCancellation? cancellation,
   });
 
   Future<Either<Failure, Unit>> deleteChatMedia(String mediaId);

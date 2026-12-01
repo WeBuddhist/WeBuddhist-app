@@ -9,6 +9,7 @@ import 'package:flutter_pecha/features/group_chat/data/models/chat_prayer_summar
 import 'package:flutter_pecha/features/group_chat/data/models/chat_room_dto.dart';
 import 'package:flutter_pecha/features/group_chat/domain/chat_bulk_delete_unsupported.dart';
 import 'package:flutter_pecha/features/group_chat/domain/repositories/group_chat_repository.dart';
+import 'package:flutter_pecha/features/group_chat/domain/chat_upload_cancellation.dart';
 import 'package:fpdart/fpdart.dart';
 
 class GroupChatRepositoryImpl implements GroupChatRepository {
@@ -162,28 +163,30 @@ class GroupChatRepositoryImpl implements GroupChatRepository {
 
   @override
   Future<Either<Failure, ChatMessageMedia>> uploadChatMedia({
-    required List<int> fileBytes,
+    required String filePath,
     required String filename,
     required String mediaType,
     String quality = 'STANDARD',
-    List<int>? posterBytes,
+    String? posterPath,
     String? posterFilename,
     int? width,
     int? height,
     void Function(int sent, int total)? onSendProgress,
+    ChatUploadCancellation? cancellation,
   }) async {
     try {
       return Right(
         await _remote.uploadChatMedia(
-          fileBytes: fileBytes,
+          filePath: filePath,
           filename: filename,
           mediaType: mediaType,
           quality: quality,
-          posterBytes: posterBytes,
+          posterPath: posterPath,
           posterFilename: posterFilename,
           width: width,
           height: height,
           onSendProgress: onSendProgress,
+          cancellation: cancellation,
         ),
       );
     } catch (e) {

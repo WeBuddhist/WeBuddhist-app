@@ -5611,6 +5611,56 @@ class TolgeeAppLocalizations extends AppLocalizations {
   );
 
   @override
+  String get group_chat_media_video_unreadable => TolgeeBridge.get(
+    localeName,
+    'group_chat_media_video_unreadable',
+    () => _fallback.group_chat_media_video_unreadable,
+  );
+
+  @override
+  String get group_chat_media_error_photo_too_large => TolgeeBridge.get(
+    localeName,
+    'group_chat_media_error_photo_too_large',
+    () => _fallback.group_chat_media_error_photo_too_large,
+  );
+
+  @override
+  String get group_chat_media_error_too_large => TolgeeBridge.get(
+    localeName,
+    'group_chat_media_error_too_large',
+    () => _fallback.group_chat_media_error_too_large,
+  );
+
+  @override
+  String group_chat_media_error_too_long(String max) => TolgeeBridge.format(
+    localeName,
+    'group_chat_media_error_too_long',
+    <String, Object>{'max': max},
+    () => _fallback.group_chat_media_error_too_long(max),
+  );
+
+  @override
+  String get group_chat_media_error_unsupported => TolgeeBridge.get(
+    localeName,
+    'group_chat_media_error_unsupported',
+    () => _fallback.group_chat_media_error_unsupported,
+  );
+
+  @override
+  String get group_chat_media_error_rate_limited => TolgeeBridge.get(
+    localeName,
+    'group_chat_media_error_rate_limited',
+    () => _fallback.group_chat_media_error_rate_limited,
+  );
+
+  @override
+  String get group_chat_media_error_disabled => TolgeeBridge.get(
+    localeName,
+    'group_chat_media_error_disabled',
+    () => _fallback.group_chat_media_error_disabled,
+  );
+
+  @override
   String get group_chat_media_video_busy => TolgeeBridge.get(
     localeName,
     'group_chat_media_video_busy',

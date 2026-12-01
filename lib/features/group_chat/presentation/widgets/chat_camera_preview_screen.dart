@@ -71,6 +71,10 @@ class _ChatCameraPreviewScreenState extends State<ChatCameraPreviewScreen> {
   VideoPlayerController? _video;
   ChatVideoProblem? _problem;
   bool _checked = false;
+
+  /// The video could not be opened, so its length is unknown: Send stays
+  /// off rather than pass an unchecked clip to the upload.
+  bool _unreadable = false;
   int _page = 0;
 
   File get _file => widget.files.first;
@@ -91,21 +95,18 @@ class _ChatCameraPreviewScreenState extends State<ChatCameraPreviewScreen> {
         VideoPlayerController.file(_file);
     _video = controller;
     controller.addListener(_onVideoTick);
-    int bytes = 0;
-    try {
-      bytes = await _file.length();
-    } catch (_) {}
+    var opened = false;
     try {
       await controller.initialize();
-    } catch (_) {
-      // The poster stays black; the size check still applies.
-    }
+      opened = controller.value.isInitialized;
+    } catch (_) {}
     if (!mounted) return;
     setState(() {
-      _problem = validateChatVideo(
-        bytes: bytes,
-        duration: controller.value.duration,
-      );
+      _unreadable = !opened;
+      _problem =
+          opened
+              ? validateChatVideo(duration: controller.value.duration)
+              : null;
       _checked = true;
     });
   }
@@ -137,7 +138,7 @@ class _ChatCameraPreviewScreenState extends State<ChatCameraPreviewScreen> {
   @override
   Widget build(BuildContext context) {
     final problem = _problem;
-    final canSend = _checked && problem == null;
+    final canSend = _checked && problem == null && !_unreadable;
 
     return Scaffold(
       backgroundColor: Colors.black,
@@ -154,6 +155,11 @@ class _ChatCameraPreviewScreenState extends State<ChatCameraPreviewScreen> {
               ),
             ),
             Expanded(child: widget.isVideo ? _videoPreview() : _photoPreview()),
+            if (_unreadable)
+              ChatMediaErrorLine(
+                text: context.l10n.group_chat_media_video_unreadable,
+                onDark: true,
+              ),
             if (problem != null)
               ChatMediaErrorLine(
                 text: chatVideoProblemMessage(

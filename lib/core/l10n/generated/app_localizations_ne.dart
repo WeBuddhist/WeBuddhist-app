@@ -2909,6 +2909,35 @@ class AppLocalizationsNe extends AppLocalizations {
   }
 
   @override
+  String get group_chat_media_video_unreadable =>
+      'This video can’t be opened. Pick another one.';
+
+  @override
+  String get group_chat_media_error_photo_too_large =>
+      'This photo is too large to send, even after compressing it.';
+
+  @override
+  String get group_chat_media_error_too_large =>
+      'This file is too large to send.';
+
+  @override
+  String group_chat_media_error_too_long(String max) {
+    return 'Videos can be up to $max.';
+  }
+
+  @override
+  String get group_chat_media_error_unsupported =>
+      'This file type can’t be sent.';
+
+  @override
+  String get group_chat_media_error_rate_limited =>
+      'You’ve shared a lot of photos and videos. Try again later.';
+
+  @override
+  String get group_chat_media_error_disabled =>
+      'Photos and videos are turned off in this chat.';
+
+  @override
   String get group_chat_media_video_busy =>
       'Another video is still being prepared. Try again in a moment.';
 

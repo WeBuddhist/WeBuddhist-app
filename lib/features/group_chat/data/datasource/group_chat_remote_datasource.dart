@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:dio/dio.dart';
 import 'package:flutter_pecha/core/config/api_config.dart';
 import 'package:flutter_pecha/core/error/exceptions.dart';
@@ -9,6 +11,7 @@ import 'package:flutter_pecha/features/group_chat/data/models/chat_prayer_user_d
 import 'package:flutter_pecha/features/group_chat/data/models/chat_room_dto.dart';
 import 'package:flutter_pecha/features/group_chat/data/models/chat_room_member_dto.dart';
 import 'package:flutter_pecha/features/group_chat/domain/chat_bulk_delete_unsupported.dart';
+import 'package:flutter_pecha/features/group_chat/domain/chat_upload_cancellation.dart';
 import 'package:flutter_pecha/features/group_chat/data/models/chat_message_media.dart';
 
 int _pageInt(Object? value) => value is num ? value.toInt() : 0;
@@ -678,33 +681,40 @@ class GroupChatRemoteDatasource {
     try {
       await _dio.post(
         '${ApiConfig.chatV2Path}/rooms/$roomId/read',
-        queryParameters: {
-          if (messageType != null) 'message_type': messageType,
-        },
+        queryParameters: {if (messageType != null) 'message_type': messageType},
       );
     } on DioException catch (e) {
       throw _unwrap(e);
     }
   }
 
+  /// Streams [filePath] (and a video's [posterPath]) from disk, so a clip
+  /// is never held in memory whole. [cancellation] aborts the request
+  /// mid-send.
   Future<ChatMessageMedia> uploadChatMedia({
-    required List<int> fileBytes,
+    required String filePath,
     required String filename,
     required String mediaType, // IMAGE or VIDEO
     String quality = 'STANDARD',
-    List<int>? posterBytes,
+    String? posterPath,
     String? posterFilename,
     int? width,
     int? height,
     void Function(int sent, int total)? onSendProgress,
+    ChatUploadCancellation? cancellation,
   }) async {
+    final cancelToken = CancelToken();
+    unawaited(cancellation?.whenCancelled.then((_) => cancelToken.cancel()));
     try {
       final formData = FormData.fromMap({
-        'file': MultipartFile.fromBytes(fileBytes, filename: filename),
+        'file': await MultipartFile.fromFile(filePath, filename: filename),
         'media_type': mediaType,
         'quality': quality,
-        if (posterBytes != null && posterFilename != null)
-          'poster': MultipartFile.fromBytes(posterBytes, filename: posterFilename),
+        if (posterPath != null)
+          'poster': await MultipartFile.fromFile(
+            posterPath,
+            filename: posterFilename,
+          ),
         if (width != null) 'width': width,
         if (height != null) 'height': height,
       });
@@ -713,6 +723,7 @@ class GroupChatRemoteDatasource {
         '/chat/media',
         data: formData,
         onSendProgress: onSendProgress,
+        cancelToken: cancelToken,
       );
       return ChatMessageMedia.fromJson(response.data as Map<String, dynamic>);
     } on DioException catch (e) {

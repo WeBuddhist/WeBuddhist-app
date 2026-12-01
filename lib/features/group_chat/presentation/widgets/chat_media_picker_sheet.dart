@@ -193,13 +193,20 @@ class ChatMediaPickerSheet extends StatelessWidget {
     required bool isVideo,
   }) async {
     final picker = ImagePicker();
-    final XFile? captured =
-        isVideo
-            ? await picker.pickVideo(
-              source: ImageSource.camera,
-              maxDuration: kChatMaxVideoDuration,
-            )
-            : await picker.pickImage(source: ImageSource.camera);
+    final XFile? captured;
+    try {
+      captured =
+          isVideo
+              ? await picker.pickVideo(
+                source: ImageSource.camera,
+                maxDuration: kChatMaxVideoDuration,
+              )
+              : await picker.pickImage(source: ImageSource.camera);
+    } on PlatformException {
+      // Camera access denied or no camera: the system already told the
+      // member, and there is nothing to send.
+      return;
+    }
     if (captured == null || !navigator.mounted) return;
     await showChatCameraPreview(
       navigator,
@@ -368,12 +375,13 @@ class _GroupChatGalleryPickerState extends State<GroupChatGalleryPicker>
   bool get _hasMore => _assets.length < _totalCount;
   final List<AssetEntity> _selectedAssets = [];
 
-  /// Videos known to break the limits, keyed by asset id. Duration is known
-  /// straight away; size only once the file is read, and only for videos
-  /// already on the device, so the grid never pulls a clip down from iCloud
-  /// just to measure it.
+  /// Videos over the length limit, keyed by asset id. Duration is on the
+  /// asset, so they are marked at once. Size is not judged here: the limit
+  /// is for the compressed clip, checked when it is sent.
   final Map<String, ChatVideoProblem> _videoProblems = {};
-  final Map<String, int> _videoBytes = {};
+
+  /// Videos whose file was read once, so a second tap skips the probe.
+  final Set<String> _readableVideos = {};
 
   /// The problem shown in the red line above the caption.
   ChatVideoProblem? _shownProblem;
@@ -507,7 +515,6 @@ class _GroupChatGalleryPickerState extends State<GroupChatGalleryPicker>
         _loading = false;
         _markTooLong(assets);
       });
-      unawaited(_measureLocalVideos(assets));
     } catch (_) {
       if (!mounted) return;
       setState(() => _loading = false);
@@ -531,7 +538,6 @@ class _GroupChatGalleryPickerState extends State<GroupChatGalleryPicker>
         if (page.length < end - start) _totalCount = _assets.length;
         _markTooLong(page);
       });
-      unawaited(_measureLocalVideos(page));
     } catch (_) {
       // Leave the loaded part in place; the next scroll tries again.
     } finally {
@@ -544,37 +550,9 @@ class _GroupChatGalleryPickerState extends State<GroupChatGalleryPicker>
     for (final asset in assets) {
       if (asset.type != AssetType.video) continue;
       final tooLong = validateChatVideo(
-        bytes: 0,
         duration: Duration(seconds: asset.duration),
       );
       if (tooLong != null) _videoProblems[asset.id] = tooLong;
-    }
-  }
-
-  /// Reads the size of each on-device video so an oversized one is marked
-  /// before it is tapped. One at a time, in grid order.
-  Future<void> _measureLocalVideos(List<AssetEntity> assets) async {
-    for (final asset in assets) {
-      if (!mounted) return;
-      if (asset.type != AssetType.video) continue;
-      if (_videoBytes.containsKey(asset.id)) continue;
-      try {
-        if (!await asset.isLocallyAvailable()) continue;
-        final file = await asset.originFile;
-        if (file == null) continue;
-        final bytes = await file.length();
-        if (!mounted) return;
-        _videoBytes[asset.id] = bytes;
-        final problem = validateChatVideo(
-          bytes: bytes,
-          duration: Duration(seconds: asset.duration),
-        );
-        if (problem is ChatVideoTooLarge) {
-          setState(() => _videoProblems[asset.id] = problem);
-        }
-      } catch (_) {
-        // Size stays unknown; the tap re-checks.
-      }
     }
   }
 
@@ -588,23 +566,20 @@ class _GroupChatGalleryPickerState extends State<GroupChatGalleryPicker>
     });
 
     if (entity.type == AssetType.video) {
-      var problem = _videoProblems[entity.id];
-      if (problem == null && !_videoBytes.containsKey(entity.id)) {
+      final problem = _videoProblems[entity.id];
+      if (problem == null && !_readableVideos.contains(entity.id)) {
         // An unreadable file (an iCloud-only clip, say) is never selected:
-        // its size is unknown, and Send would find nothing to upload. Not
-        // remembered either, so a second tap tries again.
-        int? bytes;
+        // Send would find nothing to upload. Not remembered either, so a
+        // second tap tries again.
+        File? file;
         try {
-          final file = await entity.file;
-          if (file != null) bytes = await file.length();
+          file = await entity.file;
         } catch (_) {}
-        if (bytes == null) return;
-        _videoBytes[entity.id] = bytes;
-        problem = validateChatVideo(
-          bytes: bytes,
-          duration: Duration(seconds: entity.duration),
-        );
-        if (problem != null) _videoProblems[entity.id] = problem;
+        if (file == null) {
+          if (mounted) setState(() => _unreadableHit = true);
+          return;
+        }
+        _readableVideos.add(entity.id);
       }
       if (!mounted || _sending) return;
       if (problem != null) {
