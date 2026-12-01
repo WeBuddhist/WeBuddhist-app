@@ -118,12 +118,14 @@ class _MalaScreenState extends ConsumerState<MalaScreen> {
   bool _appliedInitialGroupSelection = false;
   bool _trackedOpened = false;
   late final MalaSessionTracker _session;
+  late final MalaSwitchTracker _switches;
   late final MalaSyncManager _sync;
 
   @override
   void initState() {
     super.initState();
     _session = MalaSessionTracker(ref.read(malaAnalyticsProvider))..start();
+    _switches = MalaSwitchTracker(ref.read(malaAnalyticsProvider));
     _sync = ref.read(malaSyncManagerProvider);
     // The catalogue provider is kept alive, so without this a reopen would
     // order by usage times from whenever it first loaded. This screen's order
@@ -135,6 +137,7 @@ class _MalaScreenState extends ConsumerState<MalaScreen> {
 
   @override
   void dispose() {
+    _switches.dispose();
     _session.dispose();
     // Best-effort flush of any group tail as the screen leaves. A preset's
     // personal tail is flushed by its counter.
@@ -189,16 +192,13 @@ class _MalaScreenState extends ConsumerState<MalaScreen> {
 
   void _switch(List<Mantra> items, int presetCount, int next) {
     if (next < 0 || next >= items.length || next == _index) return;
-    // Only preset-to-preset switches are a preset's analytics.
-    if (_index < presetCount && next < presetCount) {
-      ref
-          .read(malaAnalyticsProvider)
-          .mantraSwitched(
-            fromPresetId: items[_index].presetId,
-            toPresetId: items[next].presetId,
-            via: MalaSwitchVia.carousel,
-          );
-    }
+    // Reported only once the person settles on a mantra, so the ones swiped
+    // past are not switches. Only preset-to-preset switches are a preset's
+    // analytics, hence null for a space mantra.
+    _switches.moved(
+      fromPresetId: _index < presetCount ? items[_index].presetId : null,
+      toPresetId: next < presetCount ? items[next].presetId : null,
+    );
     setState(() {
       _index = next;
       _selectedId = items[next].presetId;
@@ -540,6 +540,7 @@ class _MalaScreenState extends ConsumerState<MalaScreen> {
       if (total == null) return;
       // Personal and group counts both move the preset to the front.
       recordMalaPresetUsed(ref, mantra.presetId);
+      _switches.settle();
       _session.onBead(
         presetId: mantra.presetId,
         mantraName: mantra.localizedName('en'),
@@ -617,6 +618,7 @@ class _MalaScreenState extends ConsumerState<MalaScreen> {
       );
       // Null means the tap was ignored, so no bead was counted.
       if (total == null) return;
+      _switches.settle();
       _session.onBead(
         presetId: null,
         groupAccumulatorId: accumulatorId,

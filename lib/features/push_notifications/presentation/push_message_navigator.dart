@@ -15,6 +15,7 @@ import 'package:flutter_pecha/features/push_notifications/domain/entities/push_m
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fpdart/fpdart.dart';
 import 'package:go_router/go_router.dart';
+import 'package:flutter_pecha/features/group_profile/presentation/utils/group_analytics.dart';
 
 /// FCM `session_type` values carried in the push `data` payload.
 /// See the "Push Notification Format" doc for the full contract.
@@ -381,7 +382,9 @@ class PushMessageNavigator {
 
       case PushTapTarget.groupProfile:
         router.go(AppRoutes.home);
-        router.push('/home/group/$sourceId');
+        router.push(
+          AppRoutes.groupProfilePath(sourceId, source: GroupViewSource.push),
+        );
 
       case PushTapTarget.practice:
         _openPracticeTab(router);
@@ -460,7 +463,13 @@ class PushMessageNavigator {
     }
     final router = _ref.read(appRouterProvider);
     router.go(AppRoutes.home);
-    router.push(AppRoutes.groupProfilePath(groupId, openPrayerRequests: true));
+    router.push(
+      AppRoutes.groupProfilePath(
+        groupId,
+        openPrayerRequests: true,
+        source: GroupViewSource.push,
+      ),
+    );
   }
 
   /// Lands on the event, then the event screen opens the prayer-request sheet

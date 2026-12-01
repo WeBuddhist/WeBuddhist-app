@@ -253,6 +253,66 @@ enum MalaSetting {
       this == MalaSetting.deityImage || this == MalaSetting.skin;
 }
 
+/// Reports `mala_mantra_switched` once the person settles on a mantra, so the
+/// mantras they only swipe past on the way are never counted.
+///
+/// Settling is counting a bead on the mantra ([settle]) or staying on it for
+/// [settleAfter]. The switch runs from the mantra they last settled on to the
+/// one they settle on now, so swiping away and back is no switch, and neither
+/// is leaving the screen before settling. Only preset-to-preset switches are
+/// reported: a space mantra has no preset of its own, so pass null for it.
+class MalaSwitchTracker {
+  MalaSwitchTracker(
+    this._analytics, {
+    this.settleAfter = const Duration(seconds: 2),
+  });
+
+  final MalaAnalytics _analytics;
+  final Duration settleAfter;
+
+  /// The mantra the person last settled on; null for a space mantra.
+  String? _settledPresetId;
+
+  /// The mantra on screen now; null for a space mantra.
+  String? _shownPresetId;
+  bool _moved = false;
+  Timer? _timer;
+
+  /// The carousel moved from one mantra to another.
+  void moved({required String? fromPresetId, required String? toPresetId}) {
+    if (!_moved) {
+      // The mantra the screen opened on counts as settled.
+      _moved = true;
+      _settledPresetId = fromPresetId;
+    }
+    _shownPresetId = toPresetId;
+    _timer?.cancel();
+    _timer = Timer(settleAfter, settle);
+  }
+
+  /// The person settled on the mantra on screen. Safe to call on every bead.
+  void settle() {
+    _timer?.cancel();
+    _timer = null;
+    if (!_moved) return;
+    final from = _settledPresetId;
+    final to = _shownPresetId;
+    _settledPresetId = to;
+    if (from == null || to == null || from == to) return;
+    _analytics.mantraSwitched(
+      fromPresetId: from,
+      toPresetId: to,
+      via: MalaSwitchVia.carousel,
+    );
+  }
+
+  /// Drops a switch that has not settled yet.
+  void dispose() {
+    _timer?.cancel();
+    _timer = null;
+  }
+}
+
 /// Groups counted beads into sessions for `mala_session_started`,
 /// `mala_round_completed` and `mala_session_ended`.
 ///

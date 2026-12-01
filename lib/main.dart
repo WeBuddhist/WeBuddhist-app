@@ -438,13 +438,15 @@ class _MyAppState extends ConsumerState<MyApp> with WidgetsBindingObserver {
 
     // Bottom tabs are not routes, so the screen name Clarity and PostHog give
     // the home shell has to follow the selected tab from here. Both are told
-    // before tab_viewed is sent, so that event carries the new tab's name.
+    // first. tab_viewed then waits one frame: the bottom bar selects the tab
+    // before it closes a screen that was open over the tabs, and until that
+    // screen is gone the event would carry its name instead of the tab's.
     ref.listen<int>(mainNavigationIndexProvider, (previous, next) {
       if (previous == next) return;
       final tab = MainTab.values[next].name;
       ClarityAnalyticsService.instance.setTab(tab);
       PostHogAnalyticsService.instance.setTab(tab);
-      ref.read(homeAnalyticsProvider).tabViewed(tab: tab);
+      ref.read(homeAnalyticsProvider).tabViewedAfterFrame(tab: tab);
     });
 
     // Get the singleton router instance - same instance is reused across rebuilds

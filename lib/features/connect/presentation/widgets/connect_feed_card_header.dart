@@ -6,6 +6,8 @@ import 'package:flutter_pecha/core/widgets/cached_network_image_widget.dart';
 import 'package:flutter_pecha/features/connect/presentation/utils/connect_relative_time.dart';
 import 'package:go_router/go_router.dart';
 import 'package:flutter_pecha/core/utils/network_image_utils.dart';
+import 'package:flutter_pecha/core/config/router/app_routes.dart';
+import 'package:flutter_pecha/features/group_profile/presentation/utils/group_analytics.dart';
 
 /// Shared author header for Connect feed cards (group avatar, name, time).
 class ConnectFeedCardHeader extends StatelessWidget {
@@ -71,15 +73,22 @@ class ConnectFeedCardHeader extends StatelessWidget {
     );
 
     final trimmedGroupId = groupId?.trim();
+    final groupPath =
+        trimmedGroupId == null || trimmedGroupId.isEmpty
+            ? null
+            : AppRoutes.groupProfilePath(
+              trimmedGroupId,
+              source: GroupViewSource.feed,
+            );
 
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 12, 8, 0),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          if (trimmedGroupId != null && trimmedGroupId.isNotEmpty)
+          if (groupPath != null)
             GestureDetector(
-              onTap: () => context.push('/home/group/$trimmedGroupId'),
+              onTap: () => context.push(groupPath),
               behavior: HitTestBehavior.opaque,
               child: avatar,
             )
@@ -88,10 +97,7 @@ class ConnectFeedCardHeader extends StatelessWidget {
           const SizedBox(width: 10),
           Expanded(
             child: GestureDetector(
-              onTap:
-                  trimmedGroupId != null && trimmedGroupId.isNotEmpty
-                      ? () => context.push('/home/group/$trimmedGroupId')
-                      : null,
+              onTap: groupPath != null ? () => context.push(groupPath) : null,
               behavior: HitTestBehavior.opaque,
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,

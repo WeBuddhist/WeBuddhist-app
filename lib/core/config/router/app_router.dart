@@ -422,6 +422,8 @@ final appRouterProvider = Provider<GoRouter>((ref) {
                   return GroupProfileScreen(
                     groupId: groupId,
                     openPrayerRequests: openPrayerRequests,
+                    analyticsSource:
+                        state.uri.queryParameters[AppRoutes.groupSourceQuery],
                   );
                 },
               ),

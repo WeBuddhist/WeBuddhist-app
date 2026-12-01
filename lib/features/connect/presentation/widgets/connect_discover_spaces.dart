@@ -8,6 +8,7 @@ import 'package:flutter_pecha/features/connect/presentation/providers/connect_pr
 import 'package:flutter_pecha/features/connect/presentation/widgets/group_search_result_card.dart';
 import 'package:flutter_pecha/features/group_profile/presentation/widgets/group_profile_tab_skeleton.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_pecha/features/group_profile/presentation/utils/group_analytics.dart';
 
 /// "Looking for" with the sort menu at the end, above the spaces list.
 class ConnectLookingForHeader extends StatelessWidget {
@@ -217,7 +218,10 @@ List<Widget> buildDiscoverSpaceSlivers(
     SliverList.builder(
       itemCount: groups.length,
       itemBuilder:
-          (context, index) => GroupSearchResultCard(group: groups[index]),
+          (context, index) => GroupSearchResultCard(
+            group: groups[index],
+            source: GroupViewSource.discover,
+          ),
     ),
     if (state.isLoadingMore)
       const SliverToBoxAdapter(

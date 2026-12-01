@@ -11,6 +11,8 @@ import 'package:flutter_pecha/features/connect/presentation/widgets/group_search
 import 'package:flutter_pecha/features/group_profile/presentation/widgets/group_profile_tab_skeleton.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:flutter_pecha/core/config/router/app_routes.dart';
+import 'package:flutter_pecha/features/group_profile/presentation/utils/group_analytics.dart';
 
 class GroupSearchScreen extends ConsumerStatefulWidget {
   const GroupSearchScreen({super.key});
@@ -270,7 +272,12 @@ class _GroupSearchScreenState extends ConsumerState<GroupSearchScreen> {
                     itemId: group.id,
                   );
               // The card's own default route.
-              context.push('/home/group/${group.id}');
+              context.push(
+                AppRoutes.groupProfilePath(
+                  group.id,
+                  source: GroupViewSource.search,
+                ),
+              );
             },
           );
         },

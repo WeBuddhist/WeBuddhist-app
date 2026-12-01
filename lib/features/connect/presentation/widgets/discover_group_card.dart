@@ -17,6 +17,8 @@ import 'package:flutter_pecha/shared/utils/helper_functions.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
+import 'package:flutter_pecha/core/config/router/app_routes.dart';
+import 'package:flutter_pecha/features/group_profile/presentation/utils/group_analytics.dart';
 
 class DiscoverGroupCard extends ConsumerWidget {
   const DiscoverGroupCard({
@@ -82,7 +84,13 @@ class DiscoverGroupCard extends ConsumerWidget {
     return Material(
       color: Colors.transparent,
       child: InkWell(
-        onTap: () => context.push('/home/group/${group.id}'),
+        onTap:
+            () => context.push(
+              AppRoutes.groupProfilePath(
+                group.id,
+                source: GroupViewSource.discover,
+              ),
+            ),
         borderRadius: BorderRadius.circular(16),
         child: Padding(
           padding: EdgeInsets.symmetric(

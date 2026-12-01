@@ -1,3 +1,4 @@
+import 'package:flutter/widgets.dart';
 import 'package:flutter_pecha/core/analytics/analytics_events.dart';
 import 'package:flutter_pecha/core/analytics/analytics_providers.dart';
 import 'package:flutter_pecha/core/analytics/analytics_service.dart';
@@ -48,6 +49,19 @@ class HomeAnalytics {
     _analytics.trackInBackground(AnalyticsEvents.tabViewed, {
       AnalyticsProperties.tab: tab,
     });
+  }
+
+  /// [tabViewed], one frame later.
+  ///
+  /// The bottom bar selects the new tab first and only then closes a screen
+  /// that was open over the tabs (Settings, a "see all" list, …). Sent at
+  /// once, the event would carry that closing screen as its `$screen_name`;
+  /// a frame later the screen trackers have seen it close and name the tab.
+  void tabViewedAfterFrame({required String tab}) {
+    final binding = WidgetsBinding.instance;
+    binding.addPostFrameCallback((_) => tabViewed(tab: tab));
+    // A post-frame callback does not ask for a frame by itself.
+    binding.ensureVisualUpdate();
   }
 
   /// A Home section was tapped. [targetId] is what it opens (a plan, event,

@@ -66,6 +66,7 @@ import 'package:url_launcher/url_launcher.dart';
 import 'package:youtube_player_flutter/youtube_player_flutter.dart';
 import 'package:flutter_pecha/core/utils/network_image_utils.dart';
 import 'package:flutter_pecha/core/widgets/screen_cache_builder.dart';
+import 'package:flutter_pecha/features/group_profile/presentation/utils/group_analytics.dart';
 
 enum _EventTab { videos, about, accumulations }
 
@@ -1360,7 +1361,13 @@ class _EventGroupRow extends ConsumerWidget {
       borderRadius: BorderRadius.circular(14),
       child: InkWell(
         borderRadius: BorderRadius.circular(14),
-        onTap: () => context.push('/home/group/${event.groupId}'),
+        onTap:
+            () => context.push(
+              AppRoutes.groupProfilePath(
+                event.groupId,
+                source: GroupViewSource.eventPage,
+              ),
+            ),
         child: Padding(
           padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
           child: Row(

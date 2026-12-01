@@ -13,6 +13,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:flutter_pecha/core/utils/network_image_utils.dart';
 import 'package:flutter_pecha/core/widgets/cached_network_image_widget.dart';
+import 'package:flutter_pecha/core/config/router/app_routes.dart';
+import 'package:flutter_pecha/features/group_profile/presentation/utils/group_analytics.dart';
 
 class SeriesInfoScreen extends ConsumerWidget {
   final String seriesId;
@@ -154,7 +156,13 @@ class SeriesInfoScreen extends ConsumerWidget {
         isDark ? AppColors.textTertiaryDark : AppColors.textSecondary;
 
     return GestureDetector(
-      onTap: () => context.push('/home/group/${group.id}'),
+      onTap:
+          () => context.push(
+            AppRoutes.groupProfilePath(
+              group.id,
+              source: GroupViewSource.seriesInfo,
+            ),
+          ),
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 16.0),
         child: Row(

@@ -9,6 +9,8 @@ import 'package:flutter_pecha/features/connect/presentation/screens/discover_gro
 import 'package:flutter_pecha/features/group_profile/domain/entities/group_profile.dart';
 import 'package:flutter_pecha/shared/utils/helper_functions.dart';
 import 'package:go_router/go_router.dart';
+import 'package:flutter_pecha/core/config/router/app_routes.dart';
+import 'package:flutter_pecha/features/group_profile/presentation/utils/group_analytics.dart';
 
 class DiscoverGroupsSection extends StatelessWidget {
   const DiscoverGroupsSection({
@@ -125,7 +127,13 @@ class _DiscoverGroupTile extends StatelessWidget {
     return SizedBox(
       width: 80,
       child: GestureDetector(
-        onTap: () => context.push('/home/group/${group.id}'),
+        onTap:
+            () => context.push(
+              AppRoutes.groupProfilePath(
+                group.id,
+                source: GroupViewSource.discover,
+              ),
+            ),
         child: Column(
           children: [
             Container(

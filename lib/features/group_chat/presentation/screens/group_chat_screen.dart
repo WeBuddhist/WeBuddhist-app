@@ -35,6 +35,7 @@ import 'package:flutter_pecha/features/group_profile/domain/entities/group_profi
 import 'package:flutter_pecha/features/group_profile/presentation/providers/group_profile_providers.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:flutter_pecha/features/group_profile/presentation/utils/group_analytics.dart';
 
 /// Where the screen stands on the room that backs this group. The room
 /// endpoint creates it on first use, so a member either has one or the
@@ -186,7 +187,10 @@ class _GroupChatScreenState extends ConsumerState<GroupChatScreen>
     unawaited(_markRoomRead());
   }
 
-  String get _profilePath => '/home/group/${widget.groupId}';
+  String get _profilePath => AppRoutes.groupProfilePath(
+    widget.groupId,
+    source: GroupViewSource.groupChat,
+  );
 
   void _goBack() {
     if (context.canPop()) {
