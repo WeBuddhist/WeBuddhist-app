@@ -69,8 +69,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:just_audio/just_audio.dart';
 
-/// Player for a library chant recording. It has no fixed URL: the
-/// presigned link is fetched on play and again after a player error.
+/// Player for a chant recording. A library one has no fixed URL: the
+/// presigned link is fetched on play and again after a player error. A
+/// chant book's recording ([ChantAudioTrack.url]) plays from its link.
 @visibleForTesting
 PlanSegmentAudioController chantRecordingAudioController(
   LibraryRepository repository,
@@ -78,13 +79,16 @@ PlanSegmentAudioController chantRecordingAudioController(
   AudioPlayer Function()? createPlayer,
   void Function(PlanAudioListen listen)? onListened,
 }) {
+  final url = track.url;
   return PlanSegmentAudioController(
-    url: null,
+    url: url,
     startMs: 0,
     endMs: null,
     onSegmentComplete: () {},
     onListened: onListened,
-    resolveUrl: () => repository.getRecordingAudioUrl(track.id),
+    // A chant book's recording comes with its link.
+    resolveUrl:
+        url != null ? null : () => repository.getRecordingAudioUrl(track.id),
     createPlayer: createPlayer,
   );
 }
@@ -243,15 +247,20 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen>
   /// a retry instead of hiding, so a passing error is not read as no audio.
   bool _chantRecordingsFailed = false;
 
-  /// Recordings of the chant on screen, titled in the UI language; empty
-  /// until they load.
+  /// Recordings of the chant on screen: those its space's chant book offers
+  /// (default voice first), then the library's, titled in the UI language,
+  /// once they load.
   List<ChantAudioTrack> get _chantTracks {
+    final book = widget.navigationContext?.currentBookAudio ?? const [];
     final recordings = _chantRecordings?.recordings ?? const [];
-    if (recordings.isEmpty) return const [];
-    return ChantAudioTrack.fromRecordings(
-      recordings,
-      Localizations.localeOf(context).languageCode,
-    );
+    if (recordings.isEmpty) return book;
+    return [
+      ...book,
+      ...ChantAudioTrack.fromRecordings(
+        recordings,
+        Localizations.localeOf(context).languageCode,
+      ),
+    ];
   }
 
   bool get _showsChantRetry => _chantRecordingsFailed && _chantTracks.isEmpty;
@@ -645,7 +654,15 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen>
     _chantRecordings = ChantRecordingsLoader(
       () => repository.getChantRecordings(editionId),
     )..addListener(_onChantRecordingsChanged);
-    unawaited(_fetchChantRecordings(play: ctx.autoPlay));
+    // A chant book's own voice needs no lookup: it starts at once, and the
+    // library's recordings join the list when they load.
+    final playsBookAudio = ctx.autoPlay && ctx.currentBookAudio.isNotEmpty;
+    if (playsBookAudio) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _playCurrentCollectionAudio();
+      });
+    }
+    unawaited(_fetchChantRecordings(play: ctx.autoPlay && !playsBookAudio));
   }
 
   /// Stops audio when the reader leaves or moves on to another text. The
@@ -708,8 +725,9 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen>
   }
 
   /// Swaps in [track] and starts it. When the file ends, playback stops
-  /// and the play button can start the same recording again. The file's
-  /// presigned link is fetched on play and again whenever it expires.
+  /// and the play button can start the same recording again. A library
+  /// file's presigned link is fetched on play and again whenever it
+  /// expires; a chant book's recording plays from its own link.
   void _replaceCollectionAudio(ChantAudioTrack track) {
     final repository = ref.read(libraryRepositoryProvider);
     final previous = _audioController;

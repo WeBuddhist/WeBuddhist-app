@@ -1,3 +1,4 @@
+import 'package:flutter_pecha/features/group_profile/data/models/group_practice_model.dart';
 import 'package:flutter_pecha/features/group_profile/domain/entities/group_practice.dart';
 import 'package:flutter_pecha/features/group_profile/presentation/providers/group_profile_providers.dart';
 import 'package:flutter_pecha/features/group_profile/presentation/widgets/group_recitation_collection_row.dart';
@@ -56,5 +57,74 @@ void main() {
       );
       expect(context.autoPlay, isFalse);
     });
+
+    test('each chant carries the recordings its book offers', () {
+      final withAudio = GroupRecitationCollection(
+        id: 'c',
+        groupId: 'g',
+        name: 'Morning',
+        items: [
+          const GroupRecitationCollectionItem(
+            id: 'a',
+            textId: 'edition-a',
+            title: 'Chant a',
+            language: 'bo',
+            type: '',
+            displayOrder: 0,
+            audio: [
+              GroupRecitationCollectionItemAudio(
+                id: 'x2',
+                title: 'Nuns',
+                url: 'https://s3/x2.mp3',
+              ),
+              GroupRecitationCollectionItemAudio(
+                id: 'x1',
+                title: 'Monks',
+                url: 'https://s3/x1.mp3',
+              ),
+            ],
+          ),
+          _item('b'),
+        ],
+      );
+
+      final context = groupRecitationCollectionNavigationContext(
+        key: key,
+        collection: withAudio,
+        item: withAudio.items.first,
+        completionState: const GroupRecitationCollectionCompletionState(),
+      );
+
+      expect(context.bookAudio.keys, ['a']);
+      expect(context.currentBookAudio.map((t) => (t.id, t.url)), [
+        ('x2', 'https://s3/x2.mp3'),
+        ('x1', 'https://s3/x1.mp3'),
+      ]);
+    });
+  });
+
+  test('a space chant reads its recordings, default first', () {
+    final item =
+        GroupRecitationCollectionItemModel.fromJson({
+          'id': 'i1',
+          'text_id': 't1',
+          'title': 'Refuge',
+          'display_order': 0,
+          'audio': [
+            {
+              'id': 'x2',
+              'title': 'Nuns chanting',
+              'reciter_name': ' Ani Choying ',
+              'asset_url': 'https://s3/x2.mp3',
+            },
+            {'id': 'x1', 'title': 'Monks', 'asset_url': 'https://s3/x1.mp3'},
+            {'id': 'x0', 'title': 'No link', 'asset_url': null},
+          ],
+        }).toEntity();
+
+    expect(item.audio.map((a) => (a.id, a.title)), [
+      ('x2', 'Ani Choying'),
+      ('x1', 'Monks'),
+    ]);
   });
 }

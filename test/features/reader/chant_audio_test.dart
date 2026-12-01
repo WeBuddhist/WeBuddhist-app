@@ -147,5 +147,56 @@ void main() {
       expect(player.urls, isEmpty);
       expect(controller.buttonState, PlanAudioButtonState.play);
     });
+
+    test('a chant book recording plays its own link, asking nothing', () async {
+      final server = LibraryTestServer({});
+      final player = FakeAudioPlayer();
+      final controller = chantRecordingAudioController(
+        server.repository(),
+        const ChantAudioTrack(
+          id: 'asset-1',
+          title: 'Monks chanting',
+          url: 'https://s3/space/asset-1.mp3',
+        ),
+        createPlayer: () => player,
+      );
+      addTearDown(controller.dispose);
+
+      expect(controller.hasAudio, isTrue);
+      await controller.maybeAutoPlay();
+
+      expect(player.urls, ['https://s3/space/asset-1.mp3']);
+      expect(server.requests, isEmpty);
+    });
+  });
+
+  group('bookAudio', () {
+    const book = ChantAudioTrack(id: 'a1', title: 'Monks', url: 'https://x/a1');
+
+    test('the chant on screen gets its book recordings, kept on copy', () {
+      final context = NavigationContext(
+        source: NavigationSource.groupRecitationCollection,
+        planTextItems: [
+          PlanTextItem.sourceReference(
+            textId: 't1',
+            title: 'Refuge',
+            subtaskId: 'i1',
+          ),
+          PlanTextItem.sourceReference(
+            textId: 't2',
+            title: 'Bodhicitta',
+            subtaskId: 'i2',
+          ),
+        ],
+        currentTextIndex: 0,
+        bookAudio: const {
+          'i1': [book],
+        },
+      );
+
+      expect(context.currentBookAudio, [book]);
+      expect(context.copyWith(currentTextIndex: 1).currentBookAudio, isEmpty);
+      expect(context.copyWith(currentTextIndex: 0).currentBookAudio, [book]);
+    });
   });
 }

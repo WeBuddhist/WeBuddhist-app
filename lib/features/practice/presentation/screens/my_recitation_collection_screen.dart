@@ -1682,6 +1682,14 @@ class _MyRecitationCollectionScreenState
             language: item.language ?? '',
             type: item.type ?? '',
             displayOrder: item.displayOrder.round(),
+            audio: [
+              for (final audio in item.audio)
+                GroupRecitationCollectionItemAudio(
+                  id: audio.id,
+                  title: (audio.reciterName ?? audio.title).trim(),
+                  url: audio.url,
+                ),
+            ],
           ),
       ],
     );

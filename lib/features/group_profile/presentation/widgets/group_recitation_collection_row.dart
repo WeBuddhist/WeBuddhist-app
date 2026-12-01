@@ -3,8 +3,10 @@ import 'package:flutter_pecha/features/group_profile/presentation/providers/grou
 import 'package:flutter_pecha/features/reader/data/models/navigation_context.dart';
 
 /// Reader context for one chant of a collection, carrying its siblings so
-/// the reader can step through and mark them complete. With [play] the
-/// reader starts the chant's first library recording once it has loaded.
+/// the reader can step through and mark them complete, and the recordings
+/// the space offers for each chant. With [play] the reader starts the
+/// chant's default voice, or its first library recording when the book
+/// offers none.
 NavigationContext groupRecitationCollectionNavigationContext({
   required GroupRecitationCollectionKey key,
   required GroupRecitationCollection collection,
@@ -27,6 +29,14 @@ NavigationContext groupRecitationCollectionNavigationContext({
   return NavigationContext(
     source: NavigationSource.groupRecitationCollection,
     planTextItems: planTextItems,
+    bookAudio: {
+      for (final collectionItem in collection.items)
+        if (collectionItem.audio.isNotEmpty)
+          collectionItem.id: [
+            for (final audio in collectionItem.audio)
+              ChantAudioTrack(id: audio.id, title: audio.title, url: audio.url),
+          ],
+    },
     currentTextIndex: currentIndex >= 0 ? currentIndex : 0,
     groupId: key.groupId,
     groupTitle: groupName,
