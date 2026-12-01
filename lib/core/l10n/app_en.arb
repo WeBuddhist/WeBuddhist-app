@@ -2331,6 +2331,38 @@
   "@practice_start_routine_hint": {
     "description": "Helper line under the Start a routine pill on the Practice tab."
   },
+  "settings_app_icon_row": "App icon",
+  "@settings_app_icon_row": {
+    "description": "Settings row that opens the app icon picker. Shown only to ITCC members (or while the LBDFI icon is on)."
+  },
+  "app_icon_choose_title": "Choose app icon",
+  "@app_icon_choose_title": {
+    "description": "Title of the bottom sheet listing the home-screen icons (WeBuddhist, LBDFI)."
+  },
+  "app_icon_lbdfi_prompt_title": "Use the LBDFI icon?",
+  "@app_icon_lbdfi_prompt_title": {
+    "description": "One-time prompt shown to members of the ITCC space. LBDFI is the organisation that runs ITCC; keep the name as is."
+  },
+  "app_icon_lbdfi_prompt_body": "As a member of ITCC, you can use the logo of Light of Buddhadharma Foundation International (LBDFI) as the WeBuddhist icon on your home screen. The app will also open with the LBDFI logo. You can change this anytime in Settings.",
+  "@app_icon_lbdfi_prompt_body": {
+    "description": "Body of the one-time LBDFI app icon prompt. ITCC and LBDFI are names; keep them as is."
+  },
+  "app_icon_lbdfi_prompt_use": "Use LBDFI icon",
+  "@app_icon_lbdfi_prompt_use": {
+    "description": "Button in the LBDFI app icon prompt that switches the home-screen icon."
+  },
+  "app_icon_lbdfi_prompt_not_now": "Not now",
+  "@app_icon_lbdfi_prompt_not_now": {
+    "description": "Button in the LBDFI app icon prompt that keeps the WeBuddhist icon."
+  },
+  "app_icon_applies_on_leave": "Your new icon shows on the home screen after you leave the app.",
+  "@app_icon_applies_on_leave": {
+    "description": "Android only: shown after picking an app icon, which the system applies once the app is in the background."
+  },
+  "app_icon_change_failed": "Couldn't change the app icon. Please try again.",
+  "@app_icon_change_failed": {
+    "description": "Shown when the device refuses to change the home-screen icon."
+  },
   "plan_day_locked": "This day is locked",
   "@plan_day_locked": {
     "description": "Shown in place of a plan day's tasks when the author has locked that day."

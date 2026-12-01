@@ -4545,6 +4545,33 @@ class AppLocalizationsMn extends AppLocalizations {
       'Эсвэл дадлага дээр дараад \"Миний дадлагад нэмэх\"-ийг сонгоно уу.';
 
   @override
+  String get settings_app_icon_row => 'Аппын дүрс тэмдэг';
+
+  @override
+  String get app_icon_choose_title => 'Аппын дүрс тэмдэг сонгох';
+
+  @override
+  String get app_icon_lbdfi_prompt_title => 'LBDFI дүрс тэмдгийг ашиглах уу?';
+
+  @override
+  String get app_icon_lbdfi_prompt_body =>
+      'Та ITCC-ийн гишүүн тул Light of Buddhadharma Foundation International (LBDFI)-ийн логог үндсэн дэлгэцэн дээрх WeBuddhist-ийн дүрс тэмдэг болгон ашиглаж болно. Апп нээгдэхдээ мөн LBDFI-ийн логог харуулна. Үүнийг хүссэн үедээ Тохиргоо хэсэгт өөрчилж болно.';
+
+  @override
+  String get app_icon_lbdfi_prompt_use => 'LBDFI дүрс тэмдэг ашиглах';
+
+  @override
+  String get app_icon_lbdfi_prompt_not_now => 'Одоо биш';
+
+  @override
+  String get app_icon_applies_on_leave =>
+      'Аппаас гарсны дараа шинэ дүрс тэмдэг үндсэн дэлгэцэн дээр харагдана.';
+
+  @override
+  String get app_icon_change_failed =>
+      'Аппын дүрс тэмдгийг өөрчилж чадсангүй. Дахин оролдоно уу.';
+
+  @override
   String get plan_day_locked => 'Энэ өдөр түгжигдсэн байна';
 
   @override

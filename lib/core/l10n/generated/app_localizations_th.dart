@@ -4480,6 +4480,33 @@ class AppLocalizationsTh extends AppLocalizations {
       'หรือแตะการปฏิบัติแล้วเลือก \"เพิ่มในการปฏิบัติของฉัน\"';
 
   @override
+  String get settings_app_icon_row => 'ไอคอนแอป';
+
+  @override
+  String get app_icon_choose_title => 'เลือกไอคอนแอป';
+
+  @override
+  String get app_icon_lbdfi_prompt_title => 'ใช้ไอคอน LBDFI หรือไม่';
+
+  @override
+  String get app_icon_lbdfi_prompt_body =>
+      'ในฐานะสมาชิก ITCC คุณสามารถใช้โลโก้ของ Light of Buddhadharma Foundation International (LBDFI) เป็นไอคอน WeBuddhist บนหน้าจอหลักได้ และแอปจะเปิดขึ้นพร้อมโลโก้ LBDFI ด้วย คุณเปลี่ยนได้ทุกเมื่อในการตั้งค่า';
+
+  @override
+  String get app_icon_lbdfi_prompt_use => 'ใช้ไอคอน LBDFI';
+
+  @override
+  String get app_icon_lbdfi_prompt_not_now => 'ไว้ทีหลัง';
+
+  @override
+  String get app_icon_applies_on_leave =>
+      'ไอคอนใหม่จะแสดงบนหน้าจอหลักหลังจากคุณออกจากแอป';
+
+  @override
+  String get app_icon_change_failed =>
+      'เปลี่ยนไอคอนแอปไม่สำเร็จ โปรดลองอีกครั้ง';
+
+  @override
   String get plan_day_locked => 'ถูกล็อกอยู่';
 
   @override

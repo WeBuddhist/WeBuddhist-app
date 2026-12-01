@@ -4538,6 +4538,34 @@ class AppLocalizationsBo extends AppLocalizations {
       'ཡང་ན་ཉམས་ལེན་ཞིག་མནན་ནས་ངའི་ཉམས་ལེན་ནང་སྣོན་ཞེས་པ་འདེམས།';
 
   @override
+  String get settings_app_icon_row => 'མཉེན་ཆས་ཀྱི་རྟགས་རིས།';
+
+  @override
+  String get app_icon_choose_title => 'མཉེན་ཆས་ཀྱི་རྟགས་རིས་འདེམས།';
+
+  @override
+  String get app_icon_lbdfi_prompt_title =>
+      'LBDFI ཡི་རྟགས་རིས་བེད་སྤྱོད་བྱེད་དམ།';
+
+  @override
+  String get app_icon_lbdfi_prompt_body =>
+      'ཁྱེད་ནི་ ITCC ཡི་ཚོགས་མི་ཡིན་པས། Light of Buddhadharma Foundation International (LBDFI) ཡི་མཚོན་རྟགས་དེ་ཁྱེད་ཀྱི་ཁ་པར་གཙོ་ངོས་ཀྱི་ WeBuddhist རྟགས་རིས་སུ་བེད་སྤྱོད་བྱེད་ཐུབ། མཉེན་ཆས་ཁ་ཕྱེ་སྐབས་ཀྱང་ LBDFI ཡི་མཚོན་རྟགས་མངོན་གྱི་རེད། སྒྲིག་འགོད་ནང་དུ་དུས་ནམ་ཡིན་ཡང་བསྒྱུར་ཆོག';
+
+  @override
+  String get app_icon_lbdfi_prompt_use => 'LBDFI ཡི་རྟགས་རིས་བེད་སྤྱོད།';
+
+  @override
+  String get app_icon_lbdfi_prompt_not_now => 'ད་ལྟ་མིན།';
+
+  @override
+  String get app_icon_applies_on_leave =>
+      'མཉེན་ཆས་ནས་ཕྱིར་ཐོན་རྗེས་རྟགས་རིས་གསར་པ་གཙོ་ངོས་སུ་མངོན་གྱི་རེད།';
+
+  @override
+  String get app_icon_change_failed =>
+      'མཉེན་ཆས་ཀྱི་རྟགས་རིས་བསྒྱུར་མ་ཐུབ། བསྐྱར་དུ་ཚོད་ལྟ་བྱོས།';
+
+  @override
   String get plan_day_locked => 'ཉིན་མོ་འདི་སྒོ་བརྒྱབ་ཡོད།';
 
   @override

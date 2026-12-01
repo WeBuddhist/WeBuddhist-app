@@ -4529,6 +4529,33 @@ class AppLocalizationsHi extends AppLocalizations {
       'या किसी अभ्यास पर टैप करके \"मेरे अभ्यास में जोड़ें\" चुनें।';
 
   @override
+  String get settings_app_icon_row => 'ऐप आइकन';
+
+  @override
+  String get app_icon_choose_title => 'ऐप आइकन चुनें';
+
+  @override
+  String get app_icon_lbdfi_prompt_title => 'LBDFI आइकन का उपयोग करें?';
+
+  @override
+  String get app_icon_lbdfi_prompt_body =>
+      'ITCC के सदस्य के रूप में, आप Light of Buddhadharma Foundation International (LBDFI) के लोगो को अपनी होम स्क्रीन पर WeBuddhist आइकन के रूप में इस्तेमाल कर सकते हैं। ऐप भी LBDFI लोगो के साथ खुलेगा। आप इसे कभी भी सेटिंग्स में बदल सकते हैं।';
+
+  @override
+  String get app_icon_lbdfi_prompt_use => 'LBDFI आइकन इस्तेमाल करें';
+
+  @override
+  String get app_icon_lbdfi_prompt_not_now => 'अभी नहीं';
+
+  @override
+  String get app_icon_applies_on_leave =>
+      'ऐप से बाहर निकलने के बाद आपका नया आइकन होम स्क्रीन पर दिखेगा।';
+
+  @override
+  String get app_icon_change_failed =>
+      'ऐप आइकन नहीं बदला जा सका। कृपया फिर से प्रयास करें।';
+
+  @override
   String get plan_day_locked => 'यह दिन लॉक है';
 
   @override
