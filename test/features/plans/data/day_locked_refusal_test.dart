@@ -102,8 +102,17 @@ class _FakeLocal extends PlansLocalDatasource {
     deleted.add('user_plan_day:$userId:$planId:$dayNumber');
   }
 
+  /// Set to simulate a later cache write, e.g. a days-list save re-filling
+  /// the day after the refusal dropped it.
+  PlanDaysModel? refillOnWatch;
+
   @override
-  Stream<void> watchKey(String key) => const Stream.empty();
+  Stream<void> watchKey(String key) async* {
+    final refill = refillOnWatch;
+    if (refill == null) return;
+    dayContent = refill;
+    yield null;
+  }
 }
 
 void main() {
@@ -179,6 +188,28 @@ void main() {
       );
       expect(local.dayContent, isNull);
       expect(local.deleted, ['plan_day_content:p1:4']);
+    });
+
+    // A stale days list re-saves the day without its lock; that copy must not
+    // replace the refusal.
+    test('preview: a later cache write does not undo the lock', () async {
+      final local =
+          _FakeLocal()
+            ..refillOnWatch = PlanDaysModel(id: 'd4', dayNumber: 4, tasks: []);
+      final repo = PlanDaysRepository(
+        planDaysRemoteDatasource: PlanDaysRemoteDatasource(
+          dio: _dio(403, _dayLockedBody),
+        ),
+        local: local,
+      );
+
+      final results = await repo.watchDayContent('p1', 4).toList();
+
+      expect(results, hasLength(1));
+      expect(
+        results.single.getLeft().toNullable(),
+        DayLockedFailure(_expectedLock),
+      );
     });
 
     test('preview: refresh returns DayLockedFailure', () async {

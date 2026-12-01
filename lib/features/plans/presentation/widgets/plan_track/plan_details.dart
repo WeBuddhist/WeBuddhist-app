@@ -412,9 +412,11 @@ class _PlanDetailsState extends ConsumerState<PlanDetails>
 
   /// The selected day's recordings (issue #869 copies the event's YouTube
   /// links onto the day), minus the streams that are live right now. Null
-  /// while the day is still loading.
+  /// while the day is still loading. A locked day offers none, so its
+  /// sessions can't be watched (or auto-played) while its tasks are closed.
   List<EventReplay>? _dayReplays() {
     if (!_hasEventHeader) return const [];
+    if (_selectedDayLock() != null) return const [];
     final day =
         ref
             .watch(

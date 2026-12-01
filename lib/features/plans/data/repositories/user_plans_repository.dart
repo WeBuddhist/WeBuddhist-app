@@ -519,8 +519,13 @@ class UserPlansRepository implements UserPlansRepositoryInterface {
       final refreshed = read();
       if (refreshed != null) yield Right(refreshed);
     } catch (e) {
-      // A locked day is reported even over a cached copy (now dropped).
-      if (cached == null || e is DayLockedException) {
+      // A locked day is reported even over a cached copy (now dropped), and
+      // ends the watch so no later cache write can replace the lock.
+      if (e is DayLockedException) {
+        yield Left(_toFailure(e, failureMessage));
+        return;
+      }
+      if (cached == null) {
         yield Left(_toFailure(e, failureMessage));
       }
     }

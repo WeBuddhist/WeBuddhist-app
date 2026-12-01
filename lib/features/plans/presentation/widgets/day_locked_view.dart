@@ -58,9 +58,16 @@ class DayLockedView extends StatelessWidget {
   }
 
   /// [unlocksAt] in the reader's time zone and locale, e.g. "Dec 8 10:30 AM".
+  ///
+  /// The time uses [clockTimeFormat], not `jm`, so Marathi gets "१०:३०"
+  /// rather than "१०:३० a". Tibetan follows the app's date convention (as in
+  /// the chat date separator): the fallback locale's month, Tibetan digits.
   static String formatUnlocksAt(BuildContext context, DateTime unlocksAt) {
     final locale = intlFormatLocaleOf(context);
-    final text = DateFormat.MMMd(locale).add_jm().format(unlocksAt.toLocal());
+    final local = unlocksAt.toLocal();
+    final text =
+        '${DateFormat.MMMd(locale).format(local)} '
+        '${clockTimeFormat(locale).format(local)}';
     return context.isTibetanLocale ? toTibetanDigits(text) : text;
   }
 }

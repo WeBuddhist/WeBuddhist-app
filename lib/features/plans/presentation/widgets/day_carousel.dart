@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_pecha/core/constants/app_assets.dart';
+import 'package:flutter_pecha/core/theme/app_colors.dart';
 import 'package:flutter_pecha/core/extensions/scroll_controller_ext.dart';
 import 'package:flutter_pecha/features/plans/data/models/plan_days_model.dart';
 import 'package:flutter_pecha/features/plans/domain/day_lock.dart';
@@ -218,7 +219,10 @@ class _DayCarouselState extends State<DayCarousel> {
                           child: Icon(
                             AppAssets.lock,
                             size: 14,
-                            color: disabledColor,
+                            color:
+                                theme.brightness == Brightness.dark
+                                    ? AppColors.textSubtleDark
+                                    : AppColors.textSecondary,
                           ),
                         ),
                       if (isCompleted)

@@ -101,7 +101,10 @@ class PlanDaysRepository implements PlanDaysRepositoryInterface {
       if (refreshed != null) yield Right(refreshed);
     } on DayLockedException catch (e) {
       // Locked wins over a cached copy: the cache was dropped on refusal.
+      // The watch ends here, so a later days-list save that re-fills this
+      // day's cache can't replace the lock with an out-of-date copy.
       yield Left(DayLockedFailure(e.lock));
+      return;
     } catch (e) {
       if (cached == null) {
         yield Left(
