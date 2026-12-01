@@ -383,6 +383,57 @@ void main() {
       });
     });
 
+    test('time in the background does not settle a mantra', () async {
+      switches.start();
+      switches.moved(fromPresetId: 'a', toPresetId: 'b');
+      binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
+      await Future<void>.delayed(longer);
+
+      expect(service.events, isEmpty);
+
+      // Back on screen, the wait starts again.
+      binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      await Future<void>.delayed(longer);
+
+      expect(service.events.single.properties, {
+        'from_preset_id': 'a',
+        'to_preset_id': 'b',
+        'via': 'carousel',
+      });
+    });
+
+    test('time under another page does not settle a mantra', () async {
+      switches.moved(fromPresetId: 'a', toPresetId: 'b');
+      switches.setCovered(true);
+      await Future<void>.delayed(longer);
+
+      expect(service.events, isEmpty);
+
+      switches.setCovered(false);
+      await Future<void>.delayed(longer);
+
+      expect(service.eventNames, [AnalyticsEvents.malaMantraSwitched]);
+    });
+
+    test('a bead after coming back still settles the mantra', () {
+      switches.moved(fromPresetId: 'a', toPresetId: 'b');
+      switches.setCovered(true);
+      switches.setCovered(false);
+      switches.settle();
+
+      expect(service.eventNames, [AnalyticsEvents.malaMantraSwitched]);
+    });
+
+    test('nothing is sent after dispose, even when uncovered', () async {
+      switches.moved(fromPresetId: 'a', toPresetId: 'b');
+      switches.setCovered(true);
+      switches.dispose();
+      switches.setCovered(false);
+      await Future<void>.delayed(longer);
+
+      expect(service.events, isEmpty);
+    });
+
     test('settling on a space mantra is not a preset switch', () {
       switches.moved(fromPresetId: 'a', toPresetId: null);
       switches.settle();

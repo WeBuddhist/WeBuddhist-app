@@ -125,7 +125,7 @@ class _MalaScreenState extends ConsumerState<MalaScreen> {
   void initState() {
     super.initState();
     _session = MalaSessionTracker(ref.read(malaAnalyticsProvider))..start();
-    _switches = MalaSwitchTracker(ref.read(malaAnalyticsProvider));
+    _switches = MalaSwitchTracker(ref.read(malaAnalyticsProvider))..start();
     _sync = ref.read(malaSyncManagerProvider);
     // The catalogue provider is kept alive, so without this a reopen would
     // order by usage times from whenever it first loaded. This screen's order
@@ -657,11 +657,18 @@ class _MalaScreenState extends ConsumerState<MalaScreen> {
     required Mantra mantra,
     SpaceMantraItem? space,
   }) async {
-    final outcome = await MalaSettingsScreen.show(
-      context,
-      mantra: mantra,
-      space: space,
-    );
+    // Settings covers this screen: time there is not time on a mantra.
+    _switches.setCovered(true);
+    final MalaSettingsOutcome? outcome;
+    try {
+      outcome = await MalaSettingsScreen.show(
+        context,
+        mantra: mantra,
+        space: space,
+      );
+    } finally {
+      _switches.setCovered(false);
+    }
     if (!context.mounted || outcome == null) return;
     final l10n = context.l10n;
     showMalaToast(context, switch (outcome) {
