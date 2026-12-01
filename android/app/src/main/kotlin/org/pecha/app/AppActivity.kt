@@ -14,10 +14,10 @@ import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
 
 /**
- * The app's only Flutter activity. Launcher entries are activity-aliases of it
- * in AndroidManifest.xml, one per app icon (issue #1203); the default one keeps
- * the name "MainActivity" so home-screen icons placed before the aliases
- * existed still open the app.
+ * The app's only Flutter activity. The home-screen icons are activity-aliases
+ * of [LauncherActivity], one per app icon (issue #1203), which starts this
+ * activity in its own task; the default alias keeps the name "MainActivity"
+ * so home-screen icons placed before the aliases existed still open the app.
  */
 class AppActivity : FlutterActivity() {
 
@@ -40,7 +40,10 @@ class AppActivity : FlutterActivity() {
         // when the task is removed, but some phones (Xiaomi HyperOS) kill that
         // service first, so a chosen icon never shows. Swap it as soon as the
         // app is out of sight instead; the service stays as a fallback and
-        // finds nothing left to do.
+        // finds nothing left to do. This is safe even when the app is only
+        // behind a share sheet, browser tab or photo picker: its task belongs
+        // to this activity, not to the alias being disabled (see
+        // LauncherActivity).
         if (!isChangingConfigurations) {
             try {
                 ComponentUtil.applyPendingIcon(this)
