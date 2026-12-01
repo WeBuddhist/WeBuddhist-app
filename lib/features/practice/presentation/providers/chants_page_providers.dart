@@ -96,13 +96,20 @@ final spaceDraftChantBooksProvider =
       final spaces = (await ref.watch(
         editableSpacesProvider.future,
       )).getOrElse((_) => const <ManagedSpaceModel>[]);
+      // Each space's list at once, not one after another.
+      final lists = await Future.wait([
+        for (final space in spaces)
+          ref.watch(spaceChantBooksForEditorsProvider(space.id).future),
+      ]);
       final drafts = <(MyRecitationCollectionModel, ManagedSpaceModel)>[];
-      for (final space in spaces) {
-        final books = (await ref.watch(
-          spaceChantBooksForEditorsProvider(space.id).future,
-        )).getOrElse((_) => const <MyRecitationCollectionModel>[]);
+      for (var i = 0; i < spaces.length; i++) {
+        final books = lists[i].getOrElse(
+          (_) => const <MyRecitationCollectionModel>[],
+        );
         for (final book in books) {
-          if (book.status == ChantBookStatus.draft) drafts.add((book, space));
+          if (book.status == ChantBookStatus.draft) {
+            drafts.add((book, spaces[i]));
+          }
         }
       }
       final never = DateTime.fromMillisecondsSinceEpoch(0);
@@ -132,6 +139,10 @@ final spaceDraftChantBooksProvider =
 /// the user joins or leaves a space, since both change which spaces count
 /// as joined. A list cut short by a failed feed page
 /// ([SpaceChantBooks.isPartial]) is shown but not kept.
+///
+/// The drafts load alongside the feed, which does not wait for them: the
+/// books come with the drafts already read, and drafts that arrive later
+/// (or change) read the books again. Without drafts nothing is re-read.
 final spaceChantBooksProvider =
     FutureProvider.autoDispose<Either<Failure, SpaceChantBooks>>((ref) async {
       ref.watch(authProvider.select((auth) => auth.isLoggedIn));
@@ -144,8 +155,25 @@ final spaceChantBooksProvider =
         spaceChantsCacheTime,
         cacheIf: (books) => !books.isPartial,
       );
-      final drafts = await ref.watch(spaceDraftChantBooksProvider.future);
-      return (await feed).map((books) => books.withDraftsFirst(drafts));
+
+      var drafts = const <ChantBook>[];
+      var returned = false;
+      ref.listen<AsyncValue<List<ChantBook>>>(spaceDraftChantBooksProvider, (
+        _,
+        next,
+      ) {
+        final loaded = next.valueOrNull;
+        if (loaded == null) return;
+        if (!returned) {
+          drafts = loaded;
+        } else if (loaded.isNotEmpty || drafts.isNotEmpty) {
+          ref.invalidateSelf();
+        }
+      }, fireImmediately: true);
+
+      final books = await feed;
+      returned = true;
+      return books.map((books) => books.withDraftsFirst(drafts));
     });
 
 /// Every chant inside the space chant books, split by joined space and by

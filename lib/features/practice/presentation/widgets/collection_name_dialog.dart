@@ -349,108 +349,116 @@ class _CollectionNameDialogState extends State<CollectionNameDialog> {
     required Color actionForeground,
     required Widget field,
   }) {
+    // At most most of the screen, so a long "Add to" list scrolls above the
+    // keyboard instead of running under it.
+    final maxHeight = MediaQuery.sizeOf(context).height * 0.9;
     return Padding(
       padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
-      child: ClipRRect(
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
-        child: ColoredBox(
-          color: ChantBookColors.sheet(isDark),
-          child: SafeArea(
-            top: false,
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                ColoredBox(
-                  color: ChantBookColors.tint(isDark),
-                  child: Column(
-                    children: [
-                      const SizedBox(height: 8),
-                      Container(
-                        width: 36,
-                        height: 4,
-                        decoration: BoxDecoration(
-                          color: titleColor.withValues(alpha: 0.2),
-                          borderRadius: BorderRadius.circular(2),
+      child: ConstrainedBox(
+        constraints: BoxConstraints(maxHeight: maxHeight),
+        child: ClipRRect(
+          borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
+          child: ColoredBox(
+            color: ChantBookColors.sheet(isDark),
+            child: SafeArea(
+              top: false,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  ColoredBox(
+                    color: ChantBookColors.tint(isDark),
+                    child: Column(
+                      children: [
+                        const SizedBox(height: 8),
+                        Container(
+                          width: 36,
+                          height: 4,
+                          decoration: BoxDecoration(
+                            color: titleColor.withValues(alpha: 0.2),
+                            borderRadius: BorderRadius.circular(2),
+                          ),
                         ),
-                      ),
-                      Padding(
-                        padding: const EdgeInsets.fromLTRB(20, 4, 8, 4),
-                        child: Row(
-                          children: [
-                            Expanded(
-                              child: Text(
-                                widget.title,
-                                style: TextStyle(
-                                  fontSize: 17,
-                                  fontWeight: FontWeight.w600,
-                                  color: titleColor,
+                        Padding(
+                          padding: const EdgeInsets.fromLTRB(20, 4, 8, 4),
+                          child: Row(
+                            children: [
+                              Expanded(
+                                child: Text(
+                                  widget.title,
+                                  style: TextStyle(
+                                    fontSize: 17,
+                                    fontWeight: FontWeight.w600,
+                                    color: titleColor,
+                                  ),
                                 ),
                               ),
-                            ),
-                            IconButton(
-                              tooltip: context.l10n.close,
-                              icon: Icon(AppAssets.x, color: titleColor),
-                              onPressed: _onCancel,
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(20, 16, 20, 16),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      field,
-                      if (widget.destinations case final destinations?
-                          when destinations.isNotEmpty) ...[
-                        const SizedBox(height: 12),
-                        Text(
-                          context.l10n.chant_book_add_to_label,
-                          style: TextStyle(
-                            fontSize: 13,
-                            fontWeight: FontWeight.w500,
-                            color: ChantBookColors.secondaryText(isDark),
+                              IconButton(
+                                tooltip: context.l10n.close,
+                                icon: Icon(AppAssets.x, color: titleColor),
+                                onPressed: _onCancel,
+                              ),
+                            ],
                           ),
                         ),
-                        for (var i = 0; i < destinations.length; i++)
-                          _DestinationRow(
-                            label: destinations[i].label,
-                            selected: i == _destination,
-                            titleColor: titleColor,
-                            isDark: isDark,
-                            onTap: () => setState(() => _destination = i),
-                          ),
                       ],
-                      const SizedBox(height: 14),
-                      Material(
-                        color: actionBackground,
-                        shape: const StadiumBorder(),
-                        child: InkWell(
-                          onTap: _isValid ? _onSubmit : null,
-                          customBorder: const StadiumBorder(),
-                          child: SizedBox(
-                            height: 50,
-                            child: Center(
-                              child: Text(
-                                widget.actionLabel,
-                                style: TextStyle(
-                                  color: actionForeground,
-                                  fontSize: 16,
-                                  fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  Flexible(
+                    child: SingleChildScrollView(
+                      padding: const EdgeInsets.fromLTRB(20, 16, 20, 16),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          field,
+                          if (widget.destinations case final destinations?
+                              when destinations.isNotEmpty) ...[
+                            const SizedBox(height: 12),
+                            Text(
+                              context.l10n.chant_book_add_to_label,
+                              style: TextStyle(
+                                fontSize: 13,
+                                fontWeight: FontWeight.w500,
+                                color: ChantBookColors.secondaryText(isDark),
+                              ),
+                            ),
+                            for (var i = 0; i < destinations.length; i++)
+                              _DestinationRow(
+                                label: destinations[i].label,
+                                selected: i == _destination,
+                                titleColor: titleColor,
+                                isDark: isDark,
+                                onTap: () => setState(() => _destination = i),
+                              ),
+                          ],
+                          const SizedBox(height: 14),
+                          Material(
+                            color: actionBackground,
+                            shape: const StadiumBorder(),
+                            child: InkWell(
+                              onTap: _isValid ? _onSubmit : null,
+                              customBorder: const StadiumBorder(),
+                              child: SizedBox(
+                                height: 50,
+                                child: Center(
+                                  child: Text(
+                                    widget.actionLabel,
+                                    style: TextStyle(
+                                      color: actionForeground,
+                                      fontSize: 16,
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                                  ),
                                 ),
                               ),
                             ),
                           ),
-                        ),
+                        ],
                       ),
-                    ],
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ),

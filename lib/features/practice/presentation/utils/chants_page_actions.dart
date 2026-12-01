@@ -121,13 +121,10 @@ Future<void> addChantToChantBook(
   final messenger = ScaffoldMessenger.of(context);
 
   // Someone who edits spaces first picks between the chant book and a
-  // recording of the chant for a space.
-  final spaces =
-      container
-          .read(editableSpacesProvider)
-          .valueOrNull
-          ?.getOrElse((_) => const <ManagedSpaceModel>[]) ??
-      const <ManagedSpaceModel>[];
+  // recording of the chant for a space. Their spaces may still be loading
+  // on a first visit: wait for them rather than read none.
+  final spaces = await _editableSpaces(container);
+  if (!context.mounted) return;
   if (spaces.isNotEmpty) {
     final l10n = context.l10n;
     final action = await showChantOptionsSheet<_ChantAction>(
@@ -171,13 +168,32 @@ Future<void> addChantToChantBook(
   if (choice == null || !context.mounted) return;
   switch (choice) {
     case NewChantBookChoice():
-      await _createChantBookWith(context, container, messenger, chant);
+      await _createChantBookWith(context, container, messenger, chant, spaces);
     case ExistingChantBookChoice(:final book):
       await _addToChantBook(context, container, messenger, chant, book);
   }
 }
 
 enum _ChantAction { book, audio }
+
+/// The spaces the user can add to, once loaded: listened to while it
+/// loads, so the read isn't dropped half-way. None when they can't be read.
+Future<List<ManagedSpaceModel>> _editableSpaces(
+  ProviderContainer container,
+) async {
+  final subscription = container.listen(
+    editableSpacesProvider.future,
+    (_, _) {},
+  );
+  try {
+    final result = await subscription.read();
+    return result.getOrElse((_) => const <ManagedSpaceModel>[]);
+  } catch (_) {
+    return const <ManagedSpaceModel>[];
+  } finally {
+    subscription.close();
+  }
+}
 
 /// The New chant book sheet, then the book with [chant] in it. Someone who
 /// edits spaces picks where it goes, a space first (it starts as a draft
@@ -189,15 +205,10 @@ Future<void> _createChantBookWith(
   ProviderContainer container,
   ScaffoldMessengerState messenger,
   RecitationModel chant,
+  List<ManagedSpaceModel> spaces,
 ) async {
   final l10n = context.l10n;
   final router = GoRouter.of(context);
-  final spaces =
-      container
-          .read(editableSpacesProvider)
-          .valueOrNull
-          ?.getOrElse((_) => const <ManagedSpaceModel>[]) ??
-      const <ManagedSpaceModel>[];
 
   if (spaces.isEmpty) {
     final name = await showCollectionNameSheet(

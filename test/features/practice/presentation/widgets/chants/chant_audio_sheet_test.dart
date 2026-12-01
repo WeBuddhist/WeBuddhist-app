@@ -7,6 +7,8 @@ import 'package:flutter_pecha/features/practice/presentation/providers/space_cha
 import 'package:flutter_pecha/features/practice/presentation/widgets/chants/chant_audio_sheet.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+import '../../../../plans/fake_audio_player.dart';
 import 'package:fpdart/fpdart.dart';
 
 SpaceAudioAssetModel _asset(String id, String title) => SpaceAudioAssetModel(
@@ -190,5 +192,35 @@ void main() {
 
     expect(saves, isEmpty);
     expect(find.text('A chant can offer up to 10 recordings'), findsOneWidget);
+  });
+
+  group('RecordingPreviewPlayer', () {
+    test('plays one recording, and stops it on a second tap', () async {
+      final player = FakeAudioPlayer();
+      final preview = RecordingPreviewPlayer(createPlayer: () => player);
+      addTearDown(preview.dispose);
+
+      await preview.toggle('a1', 'https://s3/a1.mp3');
+      expect(preview.playingId, 'a1');
+      expect(player.urls, ['https://s3/a1.mp3']);
+
+      await preview.toggle('a1', 'https://s3/a1.mp3');
+      expect(preview.playingId, isNull);
+    });
+
+    test('closing it mid-preview announces nothing after', () async {
+      final preview = RecordingPreviewPlayer(createPlayer: FakeAudioPlayer.new);
+      var announcements = 0;
+      preview.addListener(() => announcements++);
+      await preview.toggle('a1', 'https://s3/a1.mp3');
+      announcements = 0;
+
+      // Would throw in debug if stop() notified after dispose.
+      preview.dispose();
+      await pumpEventQueue();
+
+      expect(preview.playingId, isNull);
+      expect(announcements, 0);
+    });
   });
 }

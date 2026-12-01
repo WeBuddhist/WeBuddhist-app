@@ -60,6 +60,7 @@ import 'package:flutter_pecha/features/reader/presentation/widgets/reader_settin
 import 'package:flutter_pecha/core/extensions/context_ext.dart';
 import 'package:flutter_pecha/core/utils/get_language.dart';
 import 'package:flutter_pecha/shared/utils/helper_functions.dart';
+import 'package:flutter_pecha/features/practice/presentation/providers/my_recitation_collections_providers.dart';
 import 'package:flutter_pecha/features/recitation/data/models/recitation_live_position.dart';
 import 'package:flutter_pecha/features/recitation/data/models/recitation_model.dart';
 import 'package:flutter_pecha/features/recitation/presentation/providers/recitation_live_notifier.dart';
@@ -71,11 +72,14 @@ import 'package:just_audio/just_audio.dart';
 
 /// Player for a chant recording. A library one has no fixed URL: the
 /// presigned link is fetched on play and again after a player error. A
-/// chant book's recording ([ChantAudioTrack.url]) plays from its link.
+/// chant book's recording ([ChantAudioTrack.url]) starts from its link,
+/// which expires too: after a player error [refreshBookUrl] fetches a new
+/// one.
 @visibleForTesting
 PlanSegmentAudioController chantRecordingAudioController(
   LibraryRepository repository,
   ChantAudioTrack track, {
+  Future<String> Function()? refreshBookUrl,
   AudioPlayer Function()? createPlayer,
   void Function(PlanAudioListen listen)? onListened,
 }) {
@@ -86,9 +90,10 @@ PlanSegmentAudioController chantRecordingAudioController(
     endMs: null,
     onSegmentComplete: () {},
     onListened: onListened,
-    // A chant book's recording comes with its link.
     resolveUrl:
-        url != null ? null : () => repository.getRecordingAudioUrl(track.id),
+        url != null
+            ? refreshBookUrl
+            : () => repository.getRecordingAudioUrl(track.id),
     createPlayer: createPlayer,
   );
 }
@@ -742,9 +747,18 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen>
         AudioSurface.recitationCollection,
       _ => AudioSurface.reader,
     };
+    final collectionId = ctx?.collectionId;
+    final books = ref.read(myRecitationCollectionsRepositoryProvider);
     _audioController = chantRecordingAudioController(
       repository,
       track,
+      refreshBookUrl:
+          track.url == null || collectionId == null
+              ? null
+              : () => books.freshAudioUrl(
+                collectionId: collectionId,
+                assetId: track.id,
+              ),
       onListened: (listen) => media.audioPlayed(
         surface: surface,
         listened: listen.listened,

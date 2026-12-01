@@ -381,16 +381,25 @@ class _ChantAudioSheetState extends ConsumerState<ChantAudioSheet> {
 /// Plays one recording at a time, from the start, and says which: a
 /// remote one by its URL, or a picked file by its path ([isFile]).
 class RecordingPreviewPlayer extends ChangeNotifier {
+  RecordingPreviewPlayer({AudioPlayer Function()? createPlayer})
+    : _createPlayer = createPlayer ?? AudioPlayer.new;
+
   static final _logger = AppLogger('ChantAudioPreview');
+
+  /// Builds the player; tests pass a fake since just_audio needs a platform.
+  final AudioPlayer Function() _createPlayer;
 
   AudioPlayer? _player;
   StreamSubscription<PlayerState>? _state;
   String? playingId;
+  bool _disposed = false;
 
   Future<void> toggle(String id, String source, {bool isFile = false}) async {
+    if (_disposed) return;
     if (playingId == id) return stop();
     await stop();
-    final player = AudioPlayer();
+    if (_disposed) return;
+    final player = _createPlayer();
     _player = player;
     playingId = id;
     notifyListeners();
@@ -415,15 +424,18 @@ class RecordingPreviewPlayer extends ChangeNotifier {
     }
   }
 
+  /// Stops what is playing. Who is playing is cleared at once, before any
+  /// wait, so nothing is announced once this is disposed.
   Future<void> stop() async {
     final player = _player;
+    final state = _state;
     _player = null;
-    await _state?.cancel();
     _state = null;
     if (playingId != null) {
       playingId = null;
-      notifyListeners();
+      if (!_disposed) notifyListeners();
     }
+    await state?.cancel();
     if (player == null) return;
     try {
       await player.stop();
@@ -433,6 +445,8 @@ class RecordingPreviewPlayer extends ChangeNotifier {
 
   @override
   void dispose() {
+    _disposed = true;
+    // Clears who is playing now; the player itself is let go after.
     unawaited(stop());
     super.dispose();
   }

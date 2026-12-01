@@ -277,6 +277,31 @@ class MyRecitationCollectionsRepository {
     }
   }
 
+  /// A fresh link to recording [assetId] in book [collectionId]: the
+  /// links in a book expire. Reads the book as everyone sees it, or in its
+  /// admins' view when that hides it (a draft). Throws when the book can't
+  /// be read or no longer offers the recording.
+  Future<String> freshAudioUrl({
+    required String collectionId,
+    required String assetId,
+  }) async {
+    MyRecitationCollectionDetailModel detail;
+    try {
+      detail = await remoteDatasource.getCollectionDetail(collectionId);
+    } catch (_) {
+      detail = await remoteDatasource.getCollectionDetail(
+        collectionId,
+        manage: true,
+      );
+    }
+    for (final item in detail.items) {
+      for (final audio in item.audio) {
+        if (audio.id == assetId) return audio.url;
+      }
+    }
+    throw StateError('Recording $assetId is no longer in $collectionId');
+  }
+
   Future<Either<Failure, void>> deleteCollectionItem({
     required String collectionId,
     required String itemId,

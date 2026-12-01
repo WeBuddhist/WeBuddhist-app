@@ -28,6 +28,7 @@ import 'package:flutter_pecha/features/practice/data/models/my_recitation_collec
 import 'package:flutter_pecha/features/practice/data/utils/collection_display_order_plan.dart';
 import 'package:flutter_pecha/features/practice/presentation/controllers/bookmark_controller.dart';
 import 'package:flutter_pecha/features/practice/presentation/providers/bookmark_providers.dart';
+import 'package:flutter_pecha/features/practice/presentation/providers/chants_page_providers.dart';
 import 'package:flutter_pecha/features/practice/presentation/providers/my_recitation_collections_providers.dart';
 import 'package:flutter_pecha/features/practice/presentation/providers/space_chant_book_admin_providers.dart';
 import 'package:flutter_pecha/features/practice/presentation/screens/add_chants_to_collection_screen.dart';
@@ -744,10 +745,14 @@ class _MyRecitationCollectionScreenState
       _logger.error('Failed to $what: ${failure.message}');
       return failure;
     }
-    // The space's book lists (Add to chant book, the Chants page's drafts)
-    // show its chant count.
+    // The lists showing the book (its name, cover, chant count) may stay
+    // open under this page: the space's (Add to chant book, the Chants
+    // page's drafts), or the user's own.
     if (spaceId != null) {
       ref.invalidate(spaceChantBooksForEditorsProvider(spaceId));
+    } else {
+      ref.invalidate(myChantBooksProvider);
+      ref.invalidate(myChantBooksPagedProvider);
     }
     return null;
   }

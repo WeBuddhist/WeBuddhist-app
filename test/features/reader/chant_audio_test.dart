@@ -168,6 +168,36 @@ void main() {
       expect(player.urls, ['https://s3/space/asset-1.mp3']);
       expect(server.requests, isEmpty);
     });
+
+    test('an expired book link is fetched again and resumes', () async {
+      final server = LibraryTestServer({});
+      final player = FakeAudioPlayer();
+      var refreshes = 0;
+      final controller = chantRecordingAudioController(
+        server.repository(),
+        const ChantAudioTrack(
+          id: 'asset-1',
+          title: 'Monks chanting',
+          url: 'https://s3/space/asset-1.mp3?sig=old',
+        ),
+        refreshBookUrl:
+            () async => 'https://s3/space/asset-1.mp3?sig=${++refreshes}',
+        createPlayer: () => player,
+      );
+      addTearDown(controller.dispose);
+
+      await controller.maybeAutoPlay();
+      expect(player.urls, ['https://s3/space/asset-1.mp3?sig=old']);
+
+      player.advanceTo(const Duration(seconds: 40));
+      player.fail();
+      await pumpEventQueue();
+
+      expect(refreshes, 1);
+      expect(player.urls.last, 'https://s3/space/asset-1.mp3?sig=1');
+      expect(player.seeks.last, const Duration(seconds: 40));
+      expect(server.requests, isEmpty);
+    });
   });
 
   group('bookAudio', () {
