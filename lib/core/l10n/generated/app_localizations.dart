@@ -406,7 +406,7 @@ abstract class AppLocalizations {
   /// No description provided for @mala_groups_section.
   ///
   /// In en, this message translates to:
-  /// **'Groups'**
+  /// **'Events'**
   String get mala_groups_section;
 
   /// No description provided for @mala_group_untitled.

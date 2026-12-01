@@ -83,7 +83,7 @@
     }
   },
   "mala_group_accumulations": "पाठ को इसमें जोड़ें",
-  "mala_groups_section": "स्पेस",
+  "mala_groups_section": "कार्यक्रम",
   "mala_group_untitled": "बिना शीर्षक वाला स्पेस",
   "mala_all_time_accumulation": "मेरा अब तक का कुल संचय",
   "mala_personal_practice": "व्यक्तिगत अभ्यास",
@@ -1106,7 +1106,7 @@
   "help_contact_your_request": "आपका अनुरोध",
   "help_contact_open_chat": "चैट खोलें",
   "help_context_sent_from": "सहायता और संपर्क से भेजा गया",
-  "help_context_photos": "{count, plural, =1{1 फ़ोटो} other{{count} फ़ोटो}}",
+  "help_context_photos": "{count, plural,\n=1 {1 फ़ोटो}\nother {{count} फ़ोटो}\n}",
   "chat_official_badge": "आधिकारिक",
   "chat_team_reply_time": "आमतौर पर 1 दिन के भीतर जवाब देते हैं",
   "connect_event_participation_prompt": "आप कैसे शामिल हो रहे हैं?",

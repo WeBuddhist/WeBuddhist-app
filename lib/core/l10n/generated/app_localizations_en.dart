@@ -190,7 +190,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get mala_group_accumulations => 'Add recitation to';
 
   @override
-  String get mala_groups_section => 'Groups';
+  String get mala_groups_section => 'Events';
 
   @override
   String get mala_group_untitled => 'Untitled space';
