@@ -1,0 +1,88 @@
+[
+  {
+    "label": "flutter run prod",
+    "command": "flutter",
+    "args": [
+      "run",
+      "--flavor",
+      "prod",
+      "-t",
+      "lib/main_prod.dart"
+    ],
+    "use_new_terminal": true,
+    "reveal": "always"
+  },
+  {
+    "label": "flutter run dev",
+    "command": "flutter",
+    "args": [
+      "run",
+      "--flavor",
+      "dev",
+      "-t",
+      "lib/main_dev.dart"
+    ],
+    "use_new_terminal": true,
+    "reveal": "always"
+  },
+  {
+    "label": "flutter run staging",
+    "command": "flutter",
+    "args": [
+      "run",
+      "--flavor",
+      "staging",
+      "-t",
+      "lib/main_staging.dart"
+    ],
+    "use_new_terminal": true,
+    "reveal": "always"
+  },
+  {
+    "label": "flutter pub get",
+    "command": "flutter",
+    "args": [
+      "pub",
+      "get"
+    ]
+  },
+  {
+    "label": "flutter analyze",
+    "command": "flutter",
+    "args": [
+      "analyze"
+    ]
+  },
+  {
+    "label": "flutter test (current file)",
+    "command": "flutter",
+    "args": [
+      "test",
+      "\"$ZED_RELATIVE_FILE\""
+    ]
+  },
+  {
+    "label": "build_runner build",
+    "command": "dart",
+    "args": [
+      "run",
+      "build_runner",
+      "build",
+      "--delete-conflicting-outputs"
+    ]
+  },
+  {
+    "label": "flutter gen-l10n",
+    "command": "flutter",
+    "args": [
+      "gen-l10n"
+    ]
+  },
+  {
+    "label": "flutter devices",
+    "command": "flutter",
+    "args": [
+      "devices"
+    ]
+  }
+]
