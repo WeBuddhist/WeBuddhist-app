@@ -519,6 +519,11 @@ class _MalaScreenState extends ConsumerState<MalaScreen> {
 
     void onBead(MalaInput input) {
       if (counter.isSeeding || selectedEnded) return;
+      // The screen may have stayed open past the end time since it was built.
+      if (_selectedGroupHasEnded(groups, selection.groupAccumulatorId)) {
+        setState(() {});
+        return;
+      }
       final int? total;
       if (selection.isPersonal) {
         total = notifier.incrementBead(
@@ -608,6 +613,11 @@ class _MalaScreenState extends ConsumerState<MalaScreen> {
 
     void onBead(MalaInput input) {
       if (!ready || ended) return;
+      // The screen may have stayed open past the end time since it was built.
+      if (isPastEndDate(item.accumulation.endDate, DateTime.now())) {
+        setState(() {});
+        return;
+      }
       final total = counts.increment(
         groupAccumulatorId: accumulatorId,
         groups: const [],
