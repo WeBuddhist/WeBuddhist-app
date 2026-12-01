@@ -7880,6 +7880,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Or tap a practice and choose Add to my practices.'**
   String get practice_start_routine_hint;
+
+  /// Shown in place of a plan day's tasks when the author has locked that day.
+  ///
+  /// In en, this message translates to:
+  /// **'This day is locked'**
+  String get plan_day_locked;
+
+  /// Shown on a locked plan day that opens at a set time. {date} is the local date and time, e.g. 8 Dec, 10:30.
+  ///
+  /// In en, this message translates to:
+  /// **'Opens {date}'**
+  String plan_day_opens_at(String date);
 }
 
 class _AppLocalizationsDelegate

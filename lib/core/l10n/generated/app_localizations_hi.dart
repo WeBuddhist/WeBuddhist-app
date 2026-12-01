@@ -4527,4 +4527,12 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get practice_start_routine_hint =>
       'या किसी अभ्यास पर टैप करके \"मेरे अभ्यास में जोड़ें\" चुनें।';
+
+  @override
+  String get plan_day_locked => 'यह दिन लॉक है';
+
+  @override
+  String plan_day_opens_at(String date) {
+    return '$date को खुलेगा';
+  }
 }

@@ -4567,4 +4567,12 @@ class AppLocalizationsMy extends AppLocalizations {
   @override
   String get practice_start_routine_hint =>
       'သို့မဟုတ် ကျင့်စဉ်တစ်ခုကို နှိပ်ပြီး \"ကျွန်ုပ်၏ ကျင့်စဉ်များသို့ ထည့်ရန်\" ကို ရွေးပါ။';
+
+  @override
+  String get plan_day_locked => 'ဤနေ့ကို သော့ခတ်ထားသည်';
+
+  @override
+  String plan_day_opens_at(String date) {
+    return '$date တွင် ဖွင့်မည်';
+  }
 }

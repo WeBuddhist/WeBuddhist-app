@@ -4478,4 +4478,12 @@ class AppLocalizationsTh extends AppLocalizations {
   @override
   String get practice_start_routine_hint =>
       'หรือแตะการปฏิบัติแล้วเลือก \"เพิ่มในการปฏิบัติของฉัน\"';
+
+  @override
+  String get plan_day_locked => 'ถูกล็อกอยู่';
+
+  @override
+  String plan_day_opens_at(String date) {
+    return 'เปิด $date';
+  }
 }

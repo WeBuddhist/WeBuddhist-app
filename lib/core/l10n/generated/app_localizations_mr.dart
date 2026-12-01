@@ -4545,4 +4545,12 @@ class AppLocalizationsMr extends AppLocalizations {
   @override
   String get practice_start_routine_hint =>
       'किंवा एखाद्या साधनेवर टॅप करा आणि \"माझ्या साधनांमध्ये जोडा\" निवडा.';
+
+  @override
+  String get plan_day_locked => 'हा दिवस लॉक आहे';
+
+  @override
+  String plan_day_opens_at(String date) {
+    return '$date रोजी उघडेल';
+  }
 }

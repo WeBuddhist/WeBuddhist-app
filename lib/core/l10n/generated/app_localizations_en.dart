@@ -4502,4 +4502,12 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get practice_start_routine_hint =>
       'Or tap a practice and choose Add to my practices.';
+
+  @override
+  String get plan_day_locked => 'This day is locked';
+
+  @override
+  String plan_day_opens_at(String date) {
+    return 'Opens $date';
+  }
 }

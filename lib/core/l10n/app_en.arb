@@ -2330,5 +2330,18 @@
   "practice_start_routine_hint": "Or tap a practice and choose Add to my practices.",
   "@practice_start_routine_hint": {
     "description": "Helper line under the Start a routine pill on the Practice tab."
+  },
+  "plan_day_locked": "This day is locked",
+  "@plan_day_locked": {
+    "description": "Shown in place of a plan day's tasks when the author has locked that day."
+  },
+  "plan_day_opens_at": "Opens {date}",
+  "@plan_day_opens_at": {
+    "description": "Shown on a locked plan day that opens at a set time. {date} is the local date and time, e.g. 8 Dec, 10:30.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
   }
 }

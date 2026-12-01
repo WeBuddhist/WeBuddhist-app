@@ -4526,4 +4526,12 @@ class AppLocalizationsVi extends AppLocalizations {
   @override
   String get practice_start_routine_hint =>
       'Hoặc chạm vào một pháp tu và chọn \"Thêm vào pháp tu của tôi\".';
+
+  @override
+  String get plan_day_locked => 'Ngày này đã bị khóa';
+
+  @override
+  String plan_day_opens_at(String date) {
+    return 'Mở vào $date';
+  }
 }

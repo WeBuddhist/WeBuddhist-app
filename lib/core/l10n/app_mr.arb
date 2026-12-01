@@ -2330,5 +2330,14 @@
   "practice_start_routine_hint": "किंवा एखाद्या साधनेवर टॅप करा आणि \"माझ्या साधनांमध्ये जोडा\" निवडा.",
   "@practice_start_routine_hint": {
     "description": "Helper line under the Start a routine pill on the Practice tab."
+  },
+  "plan_day_locked": "हा दिवस लॉक आहे",
+  "plan_day_opens_at": "{date} रोजी उघडेल",
+  "@plan_day_opens_at": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
   }
 }

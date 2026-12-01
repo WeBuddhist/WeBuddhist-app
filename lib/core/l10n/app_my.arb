@@ -1214,5 +1214,7 @@
   "practice_search_no_results": "\"{query}\" အတွက် ရလဒ် မရှိပါ",
   "practice_popular_practices": "လူကြိုက်များသော ကျင့်စဉ်များ",
   "practice_start_routine": "ကျင့်စဉ် စတင်ရန်",
-  "practice_start_routine_hint": "သို့မဟုတ် ကျင့်စဉ်တစ်ခုကို နှိပ်ပြီး \"ကျွန်ုပ်၏ ကျင့်စဉ်များသို့ ထည့်ရန်\" ကို ရွေးပါ။"
+  "practice_start_routine_hint": "သို့မဟုတ် ကျင့်စဉ်တစ်ခုကို နှိပ်ပြီး \"ကျွန်ုပ်၏ ကျင့်စဉ်များသို့ ထည့်ရန်\" ကို ရွေးပါ။",
+  "plan_day_locked": "ဤနေ့ကို သော့ခတ်ထားသည်",
+  "plan_day_opens_at": "{date} တွင် ဖွင့်မည်"
 }

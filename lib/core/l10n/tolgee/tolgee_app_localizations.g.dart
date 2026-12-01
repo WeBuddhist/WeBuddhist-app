@@ -8987,4 +8987,19 @@ class TolgeeAppLocalizations extends AppLocalizations {
     'practice_start_routine_hint',
     () => _fallback.practice_start_routine_hint,
   );
+
+  @override
+  String get plan_day_locked => TolgeeBridge.get(
+    localeName,
+    'plan_day_locked',
+    () => _fallback.plan_day_locked,
+  );
+
+  @override
+  String plan_day_opens_at(String date) => TolgeeBridge.format(
+    localeName,
+    'plan_day_opens_at',
+    <String, Object>{'date': date},
+    () => _fallback.plan_day_opens_at(date),
+  );
 }

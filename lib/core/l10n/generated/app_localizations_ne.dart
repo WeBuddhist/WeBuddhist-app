@@ -4544,4 +4544,12 @@ class AppLocalizationsNe extends AppLocalizations {
   @override
   String get practice_start_routine_hint =>
       'वा कुनै अभ्यासमा ट्याप गरी \"मेरा अभ्यासहरूमा थप्नुहोस्\" छान्नुहोस्।';
+
+  @override
+  String get plan_day_locked => 'यो दिन लक गरिएको छ';
+
+  @override
+  String plan_day_opens_at(String date) {
+    return '$date मा खुल्नेछ';
+  }
 }

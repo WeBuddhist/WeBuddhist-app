@@ -1605,5 +1605,7 @@
   },
   "practice_popular_practices": "热门修持",
   "practice_start_routine": "开始日常修持",
-  "practice_start_routine_hint": "或点选一项修持，选择“加入我的修持”。"
+  "practice_start_routine_hint": "或点选一项修持，选择“加入我的修持”。",
+  "plan_day_locked": "此日已锁定",
+  "plan_day_opens_at": "{date} 开放"
 }

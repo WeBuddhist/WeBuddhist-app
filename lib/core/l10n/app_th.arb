@@ -1214,5 +1214,7 @@
   "practice_search_no_results": "ไม่พบผลลัพธ์สำหรับ \"{query}\"",
   "practice_popular_practices": "การปฏิบัติยอดนิยม",
   "practice_start_routine": "เริ่มกิจวัตร",
-  "practice_start_routine_hint": "หรือแตะการปฏิบัติแล้วเลือก \"เพิ่มในการปฏิบัติของฉัน\""
+  "practice_start_routine_hint": "หรือแตะการปฏิบัติแล้วเลือก \"เพิ่มในการปฏิบัติของฉัน\"",
+  "plan_day_locked": "ถูกล็อกอยู่",
+  "plan_day_opens_at": "เปิด {date}"
 }

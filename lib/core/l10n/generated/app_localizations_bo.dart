@@ -4536,4 +4536,12 @@ class AppLocalizationsBo extends AppLocalizations {
   @override
   String get practice_start_routine_hint =>
       'ཡང་ན་ཉམས་ལེན་ཞིག་མནན་ནས་ངའི་ཉམས་ལེན་ནང་སྣོན་ཞེས་པ་འདེམས།';
+
+  @override
+  String get plan_day_locked => 'ཉིན་མོ་འདི་སྒོ་བརྒྱབ་ཡོད།';
+
+  @override
+  String plan_day_opens_at(String date) {
+    return '$date ལ་སྒོ་འབྱེད།';
+  }
 }

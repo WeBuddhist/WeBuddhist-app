@@ -4358,6 +4358,14 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get practice_start_routine_hint => '或點選一項修持，選擇「加入我的修持」。';
+
+  @override
+  String get plan_day_locked => '此日已鎖定';
+
+  @override
+  String plan_day_opens_at(String date) {
+    return '$date 開放';
+  }
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hans`).
@@ -8465,4 +8473,12 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get practice_start_routine_hint => '或点选一项修持，选择“加入我的修持”。';
+
+  @override
+  String get plan_day_locked => '此日已锁定';
+
+  @override
+  String plan_day_opens_at(String date) {
+    return '$date 开放';
+  }
 }

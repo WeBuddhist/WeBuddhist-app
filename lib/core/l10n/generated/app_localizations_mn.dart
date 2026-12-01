@@ -4543,4 +4543,12 @@ class AppLocalizationsMn extends AppLocalizations {
   @override
   String get practice_start_routine_hint =>
       'Эсвэл дадлага дээр дараад \"Миний дадлагад нэмэх\"-ийг сонгоно уу.';
+
+  @override
+  String get plan_day_locked => 'Энэ өдөр түгжигдсэн байна';
+
+  @override
+  String plan_day_opens_at(String date) {
+    return '$date-нд нээгдэнэ';
+  }
 }
