@@ -39,6 +39,7 @@ import 'package:flutter_pecha/features/plans/data/models/user/user_plans_model.d
 import 'package:flutter_pecha/features/plans/data/utils/plan_utils.dart';
 import 'package:flutter_pecha/features/plans/data/utils/series_plan_utils.dart';
 import 'package:flutter_pecha/features/plans/data/models/user/user_tasks_dto.dart';
+import 'package:flutter_pecha/features/plans/domain/day_lock.dart';
 import 'package:flutter_pecha/features/plans/domain/subtask_navigation.dart';
 import 'package:flutter_pecha/features/plans/presentation/utils/event_replays.dart';
 import 'package:flutter_pecha/features/plans/presentation/utils/live_tracked_plan_text.dart';
@@ -56,6 +57,7 @@ import 'package:go_router/go_router.dart';
 import '../day_completion_bottom_sheet.dart';
 import '../plan_cover_image.dart';
 import '../day_carousel.dart';
+import '../day_locked_view.dart';
 import 'activity_list.dart';
 import 'missed_days_badge.dart';
 
@@ -100,7 +102,8 @@ class PlanDetails extends ConsumerStatefulWidget {
   ConsumerState<PlanDetails> createState() => _PlanDetailsState();
 }
 
-class _PlanDetailsState extends ConsumerState<PlanDetails> {
+class _PlanDetailsState extends ConsumerState<PlanDetails>
+    with DayUnlockRebuild {
   late int selectedDay;
   final Set<String> _togglingTaskIds = {};
   final Map<int, bool> _dayCompletionTracker = {};
@@ -188,6 +191,50 @@ class _PlanDetailsState extends ConsumerState<PlanDetails> {
           .valueOrNull
           ?.fold((_) => null, (status) => status);
 
+  PlanDaysParams get _selectedDayParams =>
+      PlanDaysParams(planId: widget.plan.id, dayNumber: selectedDay);
+
+  /// Days the server refused as locked (403 `DAY_LOCKED`) during this visit,
+  /// by day number. Kept up to date by [_selectedDayLock].
+  final Map<int, DayLock> _serverLocks = {};
+
+  /// The plan's days as last loaded, or null while loading or failed.
+  List<PlanDaysModel>? _loadedDays() => ref
+      .watch(planDaysByPlanIdFutureProvider(widget.plan.id))
+      .valueOrNull
+      ?.fold((_) => null, (days) => days);
+
+  /// The author's lock keeping the selected day closed, or null when it is
+  /// open. Read from the days list and the day itself (see [closingLock]),
+  /// and from a 403 `DAY_LOCKED` refusal.
+  DayLock? _selectedDayLock() {
+    final dayAsync = ref.watch(
+      userPlanDayContentFutureProvider(_selectedDayParams),
+    );
+    final failure = dayAsync.valueOrNull?.fold((f) => f, (_) => null);
+    if (failure is DayLockedFailure) {
+      // Remembered for the day strip, which reads only the days list.
+      _serverLocks[selectedDay] = failure.lock;
+      return failure.lock;
+    }
+    if (dayAsync.valueOrNull?.isRight() ?? false) {
+      _serverLocks.remove(selectedDay);
+    }
+    final listLock =
+        _loadedDays()
+            ?.where((day) => day.dayNumber == selectedDay)
+            .firstOrNull
+            ?.lock;
+    final detailLock = dayAsync.valueOrNull?.fold((_) => null, (d) => d.lock);
+    return closingLock(listLock: listLock, detailLock: detailLock);
+  }
+
+  /// A timed lock opened: fetch the day's content again.
+  @override
+  void onDayUnlockDue() {
+    ref.invalidate(userPlanDayContentFutureProvider(_selectedDayParams));
+  }
+
   void _selectDay(int day) {
     // A picked recording keeps playing; changing day only changes the menu.
     setState(() => selectedDay = day);
@@ -231,6 +278,11 @@ class _PlanDetailsState extends ConsumerState<PlanDetails> {
 
     // Nothing completes on a read-only page, so no day-done sheet either.
     if (!widget.readOnly) _listenForDayCompletion();
+    scheduleDayUnlock([
+      ...?_loadedDays()?.map((day) => day.lock),
+      if (_selectedDayLock() case final lock?) lock,
+      ..._serverLocks.values,
+    ]);
     final live = _liveStatus();
     // Until the event has loaded, nothing says which of today's videos is
     // the live stream, so the menu waits rather than offer it as a replay.
@@ -825,6 +877,7 @@ class _PlanDetailsState extends ConsumerState<PlanDetails> {
       startDate: widget.startDate,
       dayCompletionStatus: completionStatus,
       lockFutureDays: true,
+      serverLocks: Map.unmodifiable(_serverLocks),
       previewUnlockDayCount: _firstPlanPreviewUnlockDayCount(ref),
       onDaySelected: _selectDay,
     );
@@ -905,42 +958,46 @@ class _PlanDetailsState extends ConsumerState<PlanDetails> {
             selectedDay,
             completionStatus.valueOrNull,
           ),
-          userPlanDayContent.when(
-            data: (dayContentEither) {
-              return dayContentEither.fold(
-                (failure) => _buildDayContentError(),
-                (dayContent) {
-                  final tasks = _applyOptimisticState(dayContent.tasks);
-                  _scheduleLiveTrackedText(tasks, dayContent.audioUrl);
-                  return ActivityList(
-                    language: language,
-                    tasks: tasks,
-                    // The online attendee's recordings live in the Replays
-                    // menu above, not in the shorts carousel.
-                    videos: _hasEventHeader ? const [] : dayContent.videos,
-                    today: selectedDay,
-                    totalDays: tasks.length,
-                    planId: widget.plan.id,
-                    dayNumber: selectedDay,
-                    dayAudioUrl: dayContent.audioUrl,
-                    eventId: widget.eventId,
-                    // Only in-person readers follow the live recitation: the
-                    // stream already carries the text as hardcoded overlays.
-                    isOnlineAttendee: widget.showLiveStream,
-                    onActivityToggled:
-                        (taskId) => _handleTaskToggle(taskId, dayContent.tasks),
-                    onGroupAccumulationPracticed:
-                        (taskId) => _completeTask(taskId, dayContent.tasks),
-                    onReaderClosed: _onReaderClosed,
-                    readOnly: widget.readOnly,
-                    onPracticeLocked: _showPracticeLocked,
-                  );
-                },
-              );
-            },
-            loading: () => const DayContentSkeleton(),
-            error: (error, stackTrace) => _buildDayContentError(),
-          ),
+          if (_selectedDayLock() case final lock?)
+            DayLockedView(lock: lock)
+          else
+            userPlanDayContent.when(
+              data: (dayContentEither) {
+                return dayContentEither.fold(
+                  (failure) => _buildDayContentError(),
+                  (dayContent) {
+                    final tasks = _applyOptimisticState(dayContent.tasks);
+                    _scheduleLiveTrackedText(tasks, dayContent.audioUrl);
+                    return ActivityList(
+                      language: language,
+                      tasks: tasks,
+                      // The online attendee's recordings live in the Replays
+                      // menu above, not in the shorts carousel.
+                      videos: _hasEventHeader ? const [] : dayContent.videos,
+                      today: selectedDay,
+                      totalDays: tasks.length,
+                      planId: widget.plan.id,
+                      dayNumber: selectedDay,
+                      dayAudioUrl: dayContent.audioUrl,
+                      eventId: widget.eventId,
+                      // Only in-person readers follow the live recitation: the
+                      // stream already carries the text as hardcoded overlays.
+                      isOnlineAttendee: widget.showLiveStream,
+                      onActivityToggled:
+                          (taskId) =>
+                              _handleTaskToggle(taskId, dayContent.tasks),
+                      onGroupAccumulationPracticed:
+                          (taskId) => _completeTask(taskId, dayContent.tasks),
+                      onReaderClosed: _onReaderClosed,
+                      readOnly: widget.readOnly,
+                      onPracticeLocked: _showPracticeLocked,
+                    );
+                  },
+                );
+              },
+              loading: () => const DayContentSkeleton(),
+              error: (error, stackTrace) => _buildDayContentError(),
+            ),
         ],
       ),
     );
@@ -1393,6 +1450,7 @@ class _PlanDetailsState extends ConsumerState<PlanDetails> {
     AppLocalizations localizations,
   ) {
     if (widget.readOnly) return const SizedBox.shrink();
+    if (_selectedDayLock() != null) return const SizedBox.shrink();
     final dayContent = ref.watch(
       userPlanDayContentFutureProvider(
         PlanDaysParams(planId: widget.plan.id, dayNumber: selectedDay),
