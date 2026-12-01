@@ -1,13 +1,12 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
     <uses-permission android:name="android.permission.INTERNET"/>
-    <!-- Legacy storage through API 32. Chat in-app gallery (photo_manager) needs granular
-         media on API 33+; photo_manager does not merge these, so the app declares them. -->
+    <!-- Storage permissions only for Android 12 and below. Android 13+ picks photos and
+         videos (profile picture, chat) with the system Photo Picker, which needs no
+         permission: Google Play only allows READ_MEDIA_IMAGES/READ_MEDIA_VIDEO for apps
+         whose core purpose is the photo library, so never declare them here. -->
     <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="32"/>
     <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="32"/>
-    <uses-permission android:name="android.permission.READ_MEDIA_IMAGES"/>
-    <uses-permission android:name="android.permission.READ_MEDIA_VIDEO"/>
-    <uses-permission android:name="android.permission.READ_MEDIA_VISUAL_USER_SELECTED"/>
     <!-- Add this line for notifications -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
     <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM"/>

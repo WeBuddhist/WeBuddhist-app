@@ -10,14 +10,17 @@ import 'package:flutter_pecha/features/group_chat/presentation/widgets/chat_medi
 import 'package:flutter_pecha/features/group_chat/presentation/widgets/chat_media_picker_sheet.dart';
 import 'package:video_player/video_player.dart';
 
-/// Shows what the phone camera just captured, with a caption field and send,
-/// as in the "Camera" frames. A video over the limits shows the red line and
-/// cannot be sent.
+/// Shows what the phone camera just captured, or what the system photo
+/// picker returned (Android), with a caption field and send, as in the
+/// "Camera" frames. [files] is one video, or one to [kChatMaxPhotos] photos
+/// swiped through. A video over the limits shows the red line and cannot
+/// be sent.
 Future<void> showChatCameraPreview(
   NavigatorState navigator, {
-  required File file,
+  required List<File> files,
   required bool isVideo,
-  required void Function(File file, String caption) onSend,
+  bool fromCamera = true,
+  required void Function(List<File> files, String caption) onSend,
 }) {
   return navigator.push<void>(
     MaterialPageRoute(
@@ -26,8 +29,9 @@ Future<void> showChatCameraPreview(
       builder:
           (_) => ClarityMask(
             child: ChatCameraPreviewScreen(
-              file: file,
+              files: files,
               isVideo: isVideo,
+              fromCamera: fromCamera,
               onSend: onSend,
             ),
           ),
@@ -38,15 +42,21 @@ Future<void> showChatCameraPreview(
 class ChatCameraPreviewScreen extends StatefulWidget {
   const ChatCameraPreviewScreen({
     super.key,
-    required this.file,
+    required this.files,
     required this.isVideo,
     required this.onSend,
+    this.fromCamera = true,
     this.videoControllerFactory,
   });
 
-  final File file;
+  /// One video, or one or more photos. Never empty.
+  final List<File> files;
   final bool isVideo;
-  final void Function(File file, String caption) onSend;
+  final void Function(List<File> files, String caption) onSend;
+
+  /// Picks the "Record a shorter clip" wording for a video over the limits;
+  /// false for one chosen from the gallery.
+  final bool fromCamera;
 
   /// Tests swap in a fake controller; the app plays the file.
   final VideoPlayerController Function(File file)? videoControllerFactory;
@@ -61,6 +71,9 @@ class _ChatCameraPreviewScreenState extends State<ChatCameraPreviewScreen> {
   VideoPlayerController? _video;
   ChatVideoProblem? _problem;
   bool _checked = false;
+  int _page = 0;
+
+  File get _file => widget.files.first;
 
   @override
   void initState() {
@@ -74,13 +87,13 @@ class _ChatCameraPreviewScreenState extends State<ChatCameraPreviewScreen> {
 
   Future<void> _prepareVideo() async {
     final controller =
-        widget.videoControllerFactory?.call(widget.file) ??
-        VideoPlayerController.file(widget.file);
+        widget.videoControllerFactory?.call(_file) ??
+        VideoPlayerController.file(_file);
     _video = controller;
     controller.addListener(_onVideoTick);
     int bytes = 0;
     try {
-      bytes = await widget.file.length();
+      bytes = await _file.length();
     } catch (_) {}
     try {
       await controller.initialize();
@@ -112,7 +125,7 @@ class _ChatCameraPreviewScreenState extends State<ChatCameraPreviewScreen> {
   void _send() {
     final caption = _captionController.text.trim();
     Navigator.of(context).pop();
-    widget.onSend(widget.file, caption);
+    widget.onSend(widget.files, caption);
   }
 
   void _togglePlay() {
@@ -140,15 +153,13 @@ class _ChatCameraPreviewScreenState extends State<ChatCameraPreviewScreen> {
                 onPressed: () => Navigator.of(context).pop(),
               ),
             ),
-            Expanded(
-              child: widget.isVideo ? _videoPreview() : _photoPreview(),
-            ),
+            Expanded(child: widget.isVideo ? _videoPreview() : _photoPreview()),
             if (problem != null)
               ChatMediaErrorLine(
                 text: chatVideoProblemMessage(
                   context,
                   problem,
-                  fromCamera: true,
+                  fromCamera: widget.fromCamera,
                 ),
                 onDark: true,
               ),
@@ -159,7 +170,8 @@ class _ChatCameraPreviewScreenState extends State<ChatCameraPreviewScreen> {
                   Expanded(
                     child: ChatCaptionField(
                       controller: _captionController,
-                      hintText: context.l10n.group_chat_media_camera_caption_hint,
+                      hintText:
+                          context.l10n.group_chat_media_camera_caption_hint,
                       fill: const Color(0xFF222222),
                       textColor: Colors.white,
                       hintColor: Colors.white,
@@ -183,9 +195,34 @@ class _ChatCameraPreviewScreenState extends State<ChatCameraPreviewScreen> {
   }
 
   Widget _photoPreview() {
+    final files = widget.files;
+    if (files.length == 1) return _photo(files.first);
+    return Stack(
+      children: [
+        PageView.builder(
+          itemCount: files.length,
+          onPageChanged: (page) => setState(() => _page = page),
+          itemBuilder: (_, index) => _photo(files[index]),
+        ),
+        Positioned(
+          top: 8,
+          left: 0,
+          right: 0,
+          child: Center(
+            child: Text(
+              context.l10n.group_chat_media_position(_page + 1, files.length),
+              style: const TextStyle(color: Colors.white, fontSize: 14),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _photo(File file) {
     return Center(
       child: Image.file(
-        widget.file,
+        file,
         fit: BoxFit.contain,
         errorBuilder:
             (_, _, _) => const Icon(AppAssets.image, color: Colors.white54),
@@ -207,7 +244,9 @@ class _ChatCameraPreviewScreenState extends State<ChatCameraPreviewScreen> {
           if (ready)
             AspectRatio(
               aspectRatio:
-                  video.value.aspectRatio <= 0 ? 16 / 9 : video.value.aspectRatio,
+                  video.value.aspectRatio <= 0
+                      ? 16 / 9
+                      : video.value.aspectRatio,
               child: VideoPlayer(video),
             )
           else

@@ -51,7 +51,11 @@ class ChatMediaPickerSheet extends StatelessWidget {
           title: l10n.group_chat_media_gallery,
           onTap: () {
             Navigator.pop(context);
-            _openGalleryPicker(navigator.context);
+            if (Platform.isAndroid) {
+              unawaited(_pickFromSystemPicker(navigator));
+            } else {
+              _openGalleryPicker(navigator.context);
+            }
           },
         ),
         _ShareOptionData(
@@ -64,6 +68,73 @@ class ChatMediaPickerSheet extends StatelessWidget {
         ),
       ],
     );
+  }
+
+  /// Android: the system Photo Picker. It needs no photo or video
+  /// permission, which Google Play reserves for apps whose core purpose is
+  /// the photo library. The picker caps the count; the one-video and video
+  /// size and length rules are checked on what it returns.
+  Future<void> _pickFromSystemPicker(NavigatorState navigator) async {
+    final List<XFile> picked;
+    try {
+      picked = await ImagePicker().pickMultipleMedia(limit: kChatMaxPhotos);
+    } catch (_) {
+      return;
+    }
+    final context = navigator.context;
+    if (picked.isEmpty || !context.mounted) return;
+
+    final l10n = context.l10n;
+    final messenger = ScaffoldMessenger.maybeOf(context);
+    void note(String text) {
+      messenger
+        ?..hideCurrentSnackBar()
+        ..showSnackBar(SnackBar(content: Text(text)));
+    }
+
+    final isVideo = picked.any(_isVideoFile);
+    // A message holds photos or a single video, never both.
+    if (isVideo && picked.length > 1) {
+      note(l10n.group_chat_media_mixed_selection(kChatMaxPhotos));
+      return;
+    }
+    var files = picked;
+    // Older Android falls back to a picker that may ignore the limit.
+    if (files.length > kChatMaxPhotos) {
+      files = files.take(kChatMaxPhotos).toList();
+      note(l10n.group_chat_media_photo_limit(kChatMaxPhotos));
+    }
+
+    await showChatCameraPreview(
+      navigator,
+      files: [for (final f in files) File(f.path)],
+      isVideo: isVideo,
+      fromCamera: false,
+      onSend: (files, caption) {
+        onMediaSelected(files, isVideo ? 'VIDEO' : 'IMAGE', caption);
+      },
+    );
+  }
+
+  static const _videoExtensions = {
+    'mp4',
+    'mov',
+    'm4v',
+    '3gp',
+    '3g2',
+    'webm',
+    'mkv',
+    'avi',
+  };
+
+  /// The picker often leaves [XFile.mimeType] unset on Android, so the
+  /// extension decides when it is missing.
+  static bool _isVideoFile(XFile file) {
+    final mime = file.mimeType;
+    if (mime != null && mime.isNotEmpty) return mime.startsWith('video/');
+    final path = file.path.toLowerCase();
+    final dot = path.lastIndexOf('.');
+    return dot >= 0 && _videoExtensions.contains(path.substring(dot + 1));
   }
 
   void _openGalleryPicker(BuildContext context) {
@@ -117,7 +188,10 @@ class ChatMediaPickerSheet extends StatelessWidget {
     );
   }
 
-  Future<void> _capture(NavigatorState navigator, {required bool isVideo}) async {
+  Future<void> _capture(
+    NavigatorState navigator, {
+    required bool isVideo,
+  }) async {
     final picker = ImagePicker();
     final XFile? captured =
         isVideo
@@ -129,10 +203,10 @@ class ChatMediaPickerSheet extends StatelessWidget {
     if (captured == null || !navigator.mounted) return;
     await showChatCameraPreview(
       navigator,
-      file: File(captured.path),
+      files: [File(captured.path)],
       isVideo: isVideo,
-      onSend: (file, caption) {
-        onMediaSelected([file], isVideo ? 'VIDEO' : 'IMAGE', caption);
+      onSend: (files, caption) {
+        onMediaSelected(files, isVideo ? 'VIDEO' : 'IMAGE', caption);
       },
     );
   }
@@ -160,7 +234,8 @@ class _OptionsSheet extends StatelessWidget {
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final backgroundColor = isDark ? AppColors.surfaceVariantDark : _sheetFill;
-    final textColor = isDark ? AppColors.textPrimaryDark : AppColors.textPrimary;
+    final textColor =
+        isDark ? AppColors.textPrimaryDark : AppColors.textPrimary;
     final bottomInset = MediaQuery.viewPaddingOf(context).bottom;
 
     return Material(
@@ -215,7 +290,8 @@ class _ShareOption extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final titleColor = isDark ? AppColors.textPrimaryDark : AppColors.textPrimary;
+    final titleColor =
+        isDark ? AppColors.textPrimaryDark : AppColors.textPrimary;
     final borderColor = isDark ? AppColors.grey800 : _optionBorder;
     final fill = isDark ? AppColors.grey800 : AppColors.surfaceWhite;
 
@@ -603,7 +679,8 @@ class _GroupChatGalleryPickerState extends State<GroupChatGalleryPicker>
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final backgroundColor =
         isDark ? AppColors.surfaceVariantDark : AppColors.surfaceLight;
-    final textColor = isDark ? AppColors.textPrimaryDark : AppColors.textPrimary;
+    final textColor =
+        isDark ? AppColors.textPrimaryDark : AppColors.textPrimary;
     final media = MediaQuery.of(context);
 
     return Container(
@@ -689,12 +766,19 @@ class _GroupChatGalleryPickerState extends State<GroupChatGalleryPicker>
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Icon(AppAssets.prohibit, size: 48, color: AppColors.grey500),
+              const Icon(
+                AppAssets.prohibit,
+                size: 48,
+                color: AppColors.grey500,
+              ),
               const SizedBox(height: 16),
               Text(
                 l10n.group_chat_media_permission_title,
                 textAlign: TextAlign.center,
-                style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+                style: const TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w600,
+                ),
               ),
               const SizedBox(height: 8),
               Text(
@@ -797,7 +881,9 @@ class _GroupChatGalleryPickerState extends State<GroupChatGalleryPicker>
                 textColor:
                     isDark ? AppColors.textPrimaryDark : AppColors.textPrimary,
                 hintColor:
-                    isDark ? AppColors.textTertiaryDark : AppColors.textSecondary,
+                    isDark
+                        ? AppColors.textTertiaryDark
+                        : AppColors.textSecondary,
               ),
             ),
             const SizedBox(width: 8),
@@ -954,7 +1040,11 @@ class _GalleryTile extends StatelessWidget {
 
 /// The red "too large" line shared by the gallery and the camera preview.
 class ChatMediaErrorLine extends StatelessWidget {
-  const ChatMediaErrorLine({super.key, required this.text, this.onDark = false});
+  const ChatMediaErrorLine({
+    super.key,
+    required this.text,
+    this.onDark = false,
+  });
 
   final String text;
 
@@ -1021,7 +1111,10 @@ class ChatCaptionField extends StatelessWidget {
         filled: true,
         fillColor: fill,
         isDense: true,
-        contentPadding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: 18,
+          vertical: 10,
+        ),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(24),
           borderSide: BorderSide.none,
