@@ -1338,21 +1338,5 @@
   "app_icon_lbdfi_prompt_use": "LBDFI ཡི་རྟགས་རིས་བེད་སྤྱོད།",
   "app_icon_lbdfi_prompt_not_now": "ད་ལྟ་མིན།",
   "app_icon_applies_on_leave": "མཉེན་ཆས་ནས་ཕྱིར་ཐོན་རྗེས་རྟགས་རིས་གསར་པ་གཙོ་ངོས་སུ་མངོན་གྱི་རེད།",
-  "app_icon_change_failed": "མཉེན་ཆས་ཀྱི་རྟགས་རིས་བསྒྱུར་མ་ཐུབ། བསྐྱར་དུ་ཚོད་ལྟ་བྱོས།",
-  "group_remove_member_title": "ཚོགས་པ་ནས་ཕུད་དམ།",
-  "@group_remove_member_title": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "group_remove_member_message": "{name} ཚོགས་པ་འདི་ནས་ཕུད་འགྲོ་བ་དང་། བཀག་སྡོམ་མ་བཏང་བར་ཡང་བསྐྱར་ཞུགས་མི་ཐུབ།",
-  "@group_remove_member_message": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  }
+  "app_icon_change_failed": "མཉེན་ཆས་ཀྱི་རྟགས་རིས་བསྒྱུར་མ་ཐུབ། བསྐྱར་དུ་ཚོད་ལྟ་བྱོས།"
 }
