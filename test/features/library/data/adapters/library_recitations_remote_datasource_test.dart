@@ -89,46 +89,6 @@ LibraryRecitationsRemoteDatasource _datasource(
   );
 }
 
-/// Chants tagged TI, PA or neither, five per page, three pages.
-LibraryTestServer _taggedServer(List<Uri> seen) => LibraryTestServer({
-  '/v2/texts': (uri) {
-    seen.add(uri);
-    final offset = int.parse(uri.queryParameters['offset']!);
-    final limit = int.parse(uri.queryParameters['limit']!);
-    const tags = [
-      'TI',
-      'PA',
-      '',
-      'TI',
-      'PA',
-      'TI',
-      '',
-      '',
-      'TI',
-      'PA',
-      'PA',
-      'TI',
-    ];
-    final items = [
-      for (var i = offset; i < offset + limit && i < tags.length; i++)
-        textJson(
-          'T$i',
-          language: 'en',
-          editions: ['E$i'],
-          tagIds: ['CHANT', if (tags[i].isNotEmpty) tags[i]],
-        ),
-    ];
-    return jsonBody(
-      pageJson(
-        items,
-        hasMore: offset + limit < tags.length,
-        offset: offset,
-        limit: limit,
-      ),
-    );
-  },
-});
-
 List<String> _ids(RecitationsPageResponse page) =>
     page.recitations.map((r) => r.textId).toList();
 
@@ -264,18 +224,18 @@ void main() {
     await Future<void>.delayed(Duration.zero);
   });
 
-  test('no tradition filter: one tag, no cache params', () async {
+  test('no tradition filter: only the chants tag, no cache params', () async {
     final seen = <Uri>[];
     final ds = _datasource(_server(seen: seen));
     expect(ds.cacheKeyParams, isEmpty);
     await ds.fetchRecitationsPage(
       queryParams: RecitationsQueryParams(language: 'en'),
     );
-    expect(seen.single.queryParameters['tag_id'], 'TAG');
+    expect(seen.single.queryParametersAll['tag_id'], ['TAG']);
     expect(seen.single.queryParameters.containsKey('tag_id_match'), isFalse);
   });
 
-  test('one tradition is matched by the library with both tags', () async {
+  test('one tradition is a second tag_id: chants AND tradition', () async {
     final seen = <Uri>[];
     final ds = _datasource(_server(seen: seen), traditionTagIds: ['TI']);
     expect(ds.cacheKeyParams, ['tags-TI']);
@@ -284,72 +244,35 @@ void main() {
       queryParams: RecitationsQueryParams(language: 'en', skip: 0, limit: 20),
     );
 
-    // One request, `all` match (the library default), nothing dropped here.
-    expect(seen.single.queryParameters['tag_id'], 'TAG,TI');
+    expect(seen.single.queryParametersAll['tag_id'], ['TAG', 'TI']);
     expect(seen.single.queryParameters.containsKey('tag_id_match'), isFalse);
     expect(_ids(page), ['E1', 'E2']);
     expect(page.nextSkip, 3);
   });
 
-  test('two traditions filter chant pages here and fill the page', () async {
-    final seen = <Uri>[];
-    final ds = _datasource(_taggedServer(seen), traditionTagIds: ['TI', 'PA']);
-    expect(ds.cacheKeyParams, ['tags-TI-PA']);
+  test(
+    'several traditions are one OR group: chants AND (TI OR PA)',
+    () async {
+      final seen = <Uri>[];
+      final ds = _datasource(
+        _server(seen: seen),
+        traditionTagIds: ['TI', 'PA', 'TI'],
+      );
+      expect(ds.cacheKeyParams, ['tags-TI-PA-TI']);
 
-    final page = await ds.fetchRecitationsPage(
-      queryParams: RecitationsQueryParams(language: 'en', skip: 0, limit: 5),
-    );
+      final page = await ds.fetchRecitationsPage(
+        queryParams: RecitationsQueryParams(language: 'en', skip: 0, limit: 20),
+      );
 
-    // Page one has four matches, so page two is read to reach five.
-    expect(seen.map((u) => u.queryParameters['offset']), ['0', '5']);
-    expect(seen.map((u) => u.queryParameters['tag_id']).toSet(), {'TAG'});
-    expect(_ids(page), ['E0', 'E1', 'E3', 'E4', 'E5', 'E8', 'E9']);
-    // The offset counts every library text read, matched or not.
-    expect(page.nextSkip, 10);
-    expect(page.hasMore, isTrue);
-
-    final last = await ds.fetchRecitationsPage(
-      queryParams: RecitationsQueryParams(
-        language: 'en',
-        skip: page.nextSkip,
-        limit: 5,
-      ),
-    );
-    expect(_ids(last), ['E10', 'E11']);
-    expect(last.nextSkip, 12);
-    expect(last.hasMore, isFalse);
-  });
-
-  test('client filtering reads at most maxFilterPages pages', () async {
-    final seen = <Uri>[];
-    final server = LibraryTestServer({
-      '/v2/texts': (uri) {
-        seen.add(uri);
-        final offset = int.parse(uri.queryParameters['offset']!);
-        return jsonBody(
-          pageJson(
-            [
-              textJson('T$offset', language: 'en', editions: ['E$offset']),
-            ],
-            hasMore: true,
-            offset: offset,
-            limit: 1,
-          ),
-        );
-      },
-    });
-    final ds = _datasource(server, traditionTagIds: ['TI', 'PA']);
-
-    final page = await ds.fetchRecitationsPage(
-      queryParams: RecitationsQueryParams(language: 'en', skip: 0, limit: 1),
-    );
-
-    expect(seen, hasLength(LibraryRecitationsRemoteDatasource.maxFilterPages));
-    expect(page.recitations, isEmpty);
-    // The caller can keep paging from where the scan stopped.
-    expect(page.nextSkip, LibraryRecitationsRemoteDatasource.maxFilterPages);
-    expect(page.hasMore, isTrue);
-  });
+      // One request, filtered by the library; duplicates are dropped.
+      expect(seen.single.queryParametersAll['tag_id'], ['TAG', 'TI,PA']);
+      expect(seen.single.queryParameters['offset'], '0');
+      expect(seen.single.queryParameters['limit'], '20');
+      expect(_ids(page), ['E1', 'E2']);
+      expect(page.nextSkip, 3);
+      expect(page.hasMore, isTrue);
+    },
+  );
 
   test('collections stop when the server ignores skip', () async {
     final server = LibraryTestServer({
