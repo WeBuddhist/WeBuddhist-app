@@ -1,9 +1,11 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_pecha/core/analytics/share_analytics.dart';
 import 'package:flutter_pecha/core/constants/app_assets.dart';
 import 'package:flutter_pecha/core/constants/app_config.dart';
 import 'package:flutter_pecha/core/extensions/context_ext.dart';
+import 'package:flutter_pecha/core/services/share_count/share_counts_provider.dart';
 import 'package:flutter_pecha/core/theme/app_colors.dart';
 import 'package:flutter_pecha/core/theme/font_config.dart';
 import 'package:flutter_pecha/core/utils/url_opener.dart';
@@ -276,7 +278,12 @@ class _ConnectPostCardState extends ConsumerState<ConnectPostCard> {
               (
                 icon: AppAssets.readerShare,
                 iconColor: null,
-                count: null,
+                count: watchShareCount(
+                  ref,
+                  ShareSurface.post,
+                  post.id,
+                  base: post.shareCount,
+                ),
                 onTap: () => _sharePost(post),
               ),
             ],

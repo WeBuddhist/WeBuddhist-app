@@ -1,8 +1,10 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:flutter_pecha/core/analytics/share_analytics.dart';
 import 'package:flutter_pecha/core/constants/app_assets.dart';
 import 'package:flutter_pecha/core/extensions/context_ext.dart';
+import 'package:flutter_pecha/core/services/share_count/share_counts_provider.dart';
 import 'package:flutter_pecha/core/theme/app_colors.dart';
 import 'package:flutter_pecha/core/widgets/cached_network_image_widget.dart';
 import 'package:flutter_pecha/features/auth/presentation/providers/state_providers.dart';
@@ -432,7 +434,12 @@ class _ConnectPostMediaViewerActionsState
 
     final authState = ref.read(authProvider);
     if (authState.isGuest || !authState.isLoggedIn) {
-      LoginDrawer.show(context, ref, useRootNavigator: true, feature: 'post_like');
+      LoginDrawer.show(
+        context,
+        ref,
+        useRootNavigator: true,
+        feature: 'post_like',
+      );
       return;
     }
 
@@ -497,22 +504,25 @@ class _ConnectPostMediaViewerActionsState
           onTap: _likeState.isSubmitting ? null : _toggleLike,
         ),
         if (widget.onComment != null) ...[
-          const SizedBox(width: 12),
+          const SizedBox(width: 4),
           _FooterCountButton(
             icon: AppAssets.chatCircle,
             count: _post.commentCount,
             onTap: _openComments,
           ),
         ],
-        const SizedBox(width: 12),
-        IconButton(
-          onPressed: () => shareConnectPost(context, ref, _post),
-          icon: const Icon(
-            AppAssets.readerShare,
-            size: 20,
-            color: Colors.white,
-          ),
-          visualDensity: VisualDensity.compact,
+        const SizedBox(width: 4),
+        _FooterCountButton(
+          icon: AppAssets.readerShare,
+          count:
+              watchShareCount(
+                ref,
+                ShareSurface.post,
+                _post.id,
+                base: _post.shareCount,
+              ) ??
+              0,
+          onTap: () => shareConnectPost(context, ref, _post),
         ),
       ],
     );
@@ -535,32 +545,37 @@ class _FooterCountButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(20),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 4),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(icon, size: 20, color: iconColor),
-            if (count > 0) ...[
-              const SizedBox(width: 4),
-              Transform.translate(
-                offset: const Offset(0, 1),
-                child: Text(
-                  '$count',
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontSize: 13,
-                    fontWeight: FontWeight.w500,
-                    height: 1,
-                    leadingDistribution: TextLeadingDistribution.even,
+    return Semantics(
+      button: true,
+      enabled: onTap != null,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(20),
+        child: Container(
+          constraints: const BoxConstraints(minWidth: 40, minHeight: 40),
+          padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 4),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(icon, size: 20, color: iconColor),
+              if (count > 0) ...[
+                const SizedBox(width: 4),
+                Transform.translate(
+                  offset: const Offset(0, 1),
+                  child: Text(
+                    '$count',
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 13,
+                      fontWeight: FontWeight.w500,
+                      height: 1,
+                      leadingDistribution: TextLeadingDistribution.even,
+                    ),
                   ),
                 ),
-              ),
+              ],
             ],
-          ],
+          ),
         ),
       ),
     );

@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_pecha/core/analytics/share_analytics.dart';
 import 'package:flutter_pecha/core/constants/app_assets.dart';
 import 'package:flutter_pecha/core/constants/app_config.dart';
 import 'package:flutter_pecha/core/extensions/context_ext.dart';
+import 'package:flutter_pecha/core/services/share_count/share_counts_provider.dart';
 import 'package:flutter_pecha/core/theme/app_colors.dart';
 import 'package:flutter_pecha/core/theme/font_config.dart';
 import 'package:flutter_pecha/core/widgets/cached_network_image_widget.dart';
@@ -491,7 +493,16 @@ class _ConnectPostDetailPanelState
                 onTap: () => _commentFocusNode.requestFocus(),
               ),
               const SizedBox(width: 20),
-              _PostActionButton(icon: AppAssets.readerShare, onTap: _sharePost),
+              _PostActionButton(
+                icon: AppAssets.readerShare,
+                count: watchShareCount(
+                  ref,
+                  ShareSurface.post,
+                  _post.id,
+                  base: _post.shareCount,
+                ),
+                onTap: _sharePost,
+              ),
             ],
           ),
         ],

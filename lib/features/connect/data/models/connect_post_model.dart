@@ -102,6 +102,7 @@ class ConnectPostModel {
   final String? creatorImageUrl;
   final int likeCount;
   final int commentCount;
+  final int shareCount;
   final DateTime? createdAt;
   final DateTime? updatedAt;
   final bool likedByMe;
@@ -120,6 +121,7 @@ class ConnectPostModel {
     this.creatorImageUrl,
     this.likeCount = 0,
     this.commentCount = 0,
+    this.shareCount = 0,
     this.createdAt,
     this.updatedAt,
     this.likedByMe = false,
@@ -153,6 +155,7 @@ class ConnectPostModel {
       creatorImageUrl: json['creator_image_url'] as String?,
       likeCount: (json['like_count'] as num?)?.toInt() ?? 0,
       commentCount: (json['comment_count'] as num?)?.toInt() ?? 0,
+      shareCount: (json['share_count'] as num?)?.toInt() ?? 0,
       createdAt: _parseDateTime(json['created_at']),
       updatedAt: _parseDateTime(json['updated_at']),
       likedByMe: json['liked_by_me'] as bool? ?? false,
@@ -174,6 +177,7 @@ class ConnectPostModel {
       creatorImageUrl: creatorImageUrl,
       likeCount: likeCount,
       commentCount: commentCount,
+      shareCount: shareCount,
       createdAt: createdAt,
       updatedAt: updatedAt,
       likedByMe: likedByMe,

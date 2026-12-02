@@ -10,6 +10,10 @@ import 'package:flutter_pecha/core/analytics/no_op_analytics_service.dart';
 import 'package:flutter_pecha/core/constants/app_assets.dart';
 import 'package:flutter_pecha/core/error/failures.dart';
 import 'package:flutter_pecha/core/l10n/generated/app_localizations.dart';
+import 'package:flutter_pecha/core/analytics/share_analytics.dart';
+import 'package:flutter_pecha/core/services/share_count/share_count_service.dart';
+import 'package:flutter_pecha/core/services/share_count/share_counts_provider.dart';
+import 'package:flutter_pecha/features/connect/data/models/connect_post_model.dart';
 import 'package:flutter_pecha/features/auth/presentation/providers/auth_notifier.dart';
 import 'package:flutter_pecha/features/auth/presentation/providers/state_providers.dart';
 import 'package:flutter_pecha/features/auth/presentation/state/auth_state.dart';
@@ -52,6 +56,16 @@ class _FakeConnectRepository extends Fake implements ConnectRepository {
     calls.add('unlike:$postId');
     return gate?.future ?? const Right(null);
   }
+}
+
+class _FakeShareCounts extends Fake implements ShareCountService {
+  @override
+  Future<int?> trackShare(
+    ShareSurface surface,
+    String contentId, {
+    String? format,
+    String? channel,
+  }) async => 43;
 }
 
 ConnectPost _post(String id, {bool likedByMe = false, int likeCount = 0}) {
@@ -110,6 +124,7 @@ void main() {
           chatLinkPreviewProvider.overrideWith((ref, url) async => null),
           authProvider.overrideWith((ref) => _SignedInAuth()),
           connectRepositoryProvider.overrideWithValue(repository),
+          shareCountServiceProvider.overrideWithValue(_FakeShareCounts()),
         ],
         child: MaterialApp(
           locale: const Locale('en'),
@@ -162,6 +177,62 @@ void main() {
     of: find.byType(ConnectPostCard),
     matching: find.byIcon(icon),
   );
+
+  test('share_count survives parsing and copyWith', () {
+    final post =
+        ConnectPostModel.fromJson({'id': 'p', 'share_count': 7}).toEntity();
+    expect(post.shareCount, 7);
+    expect(post.copyWith(likeCount: 1).shareCount, 7);
+    expect(ConnectPostModel.fromJson({'id': 'p'}).toEntity().shareCount, 0);
+  });
+
+  testWidgets('a share updates the card and the open viewer', (tester) async {
+    shownPost.value = _post('a').copyWith(shareCount: 41);
+    await pumpCardAndOpenViewer(tester);
+    final inViewer = find.byType(ConnectPostMediaViewerActions);
+    Finder viewerText(String t) =>
+        find.descendant(of: inViewer, matching: find.text(t));
+    Finder cardText(String t) => find.descendant(
+      of: find.byType(ConnectPostCard, skipOffstage: false),
+      matching: find.text(t, skipOffstage: false),
+    );
+    expect(viewerText('41'), findsOneWidget);
+
+    await ProviderScope.containerOf(tester.element(inViewer))
+        .read(shareCountsProvider.notifier)
+        .recordShare(ShareSurface.post, 'a', base: 41);
+    await tester.pump();
+
+    expect(viewerText('43'), findsOneWidget);
+    expect(cardText('43'), findsOneWidget);
+    // A like from the viewer's older copy must not bring the old count back.
+    await tester.tap(_viewerHeart);
+    await tester.pumpAndSettle();
+    expect(cardText('43'), findsOneWidget);
+  });
+
+  testWidgets('viewer buttons are full-size and read as buttons', (
+    tester,
+  ) async {
+    final semantics = tester.ensureSemantics();
+    shownPost.value = _post('a');
+    await pumpCardAndOpenViewer(tester);
+    final share = find.ancestor(
+      of: find.descendant(
+        of: find.byType(ConnectPostMediaViewerActions),
+        matching: find.byIcon(AppAssets.readerShare),
+      ),
+      matching: find.byType(InkWell),
+    );
+    final size = tester.getSize(share.first);
+    expect(size.width, greaterThanOrEqualTo(40));
+    expect(size.height, greaterThanOrEqualTo(40));
+    expect(
+      tester.getSemantics(share.first),
+      isSemantics(isButton: true, hasTapAction: true),
+    );
+    semantics.dispose();
+  });
 
   testWidgets('like stays on the opened post when the card is reused', (
     tester,
