@@ -25,7 +25,9 @@ double splashTaglineLineHeight(String languageCode) {
   return switch (languageCode.toLowerCase()) {
     AppConfig.burmeseLanguageCode => 1.8,
     AppConfig.thaiLanguageCode => 1.7,
-    AppConfig.hindiLanguageCode || AppConfig.nepaliLanguageCode => 1.6,
+    AppConfig.hindiLanguageCode ||
+    AppConfig.nepaliLanguageCode ||
+    AppConfig.marathiLanguageCode => 1.6,
     _ => 1.4,
   };
 }

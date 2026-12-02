@@ -22,6 +22,7 @@ const Map<String, String> tolgeeSyncLanguageTags = <String, String>{
   'th': 'th',
   'my': 'my',
   'vi': 'vi-VN',
+  'mr': 'mr',
 };
 
 /// WeBuddhist API the `intentions` command reads. Override with

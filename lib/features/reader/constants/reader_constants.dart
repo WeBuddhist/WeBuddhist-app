@@ -51,6 +51,17 @@ class ReaderConstants {
   static const double appBarBottomHeight = 3.0;
   static const bool enableAppBarAutoHide = true; // Set to true to re-enable
 
+  /// Keeps the reader header on screen in every mode (scrolling, live
+  /// follow). Set to false to let focus mode slide it away again.
+  static const bool pinReaderHeader = true;
+
+  /// Whether the reader header shows: always while [pinned], else only
+  /// while focus mode has the bars out ([barsVisible]).
+  static bool headerVisible({
+    required bool barsVisible,
+    bool pinned = pinReaderHeader,
+  }) => pinned || barsVisible;
+
   /// The reading-progress line under the header.
   static const double progressLineHeight = 2.0;
 

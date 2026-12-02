@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:dio/dio.dart';
 import 'package:flutter_pecha/core/config/api_config.dart';
 import 'package:flutter_pecha/core/error/exceptions.dart';
@@ -9,6 +11,8 @@ import 'package:flutter_pecha/features/group_chat/data/models/chat_prayer_user_d
 import 'package:flutter_pecha/features/group_chat/data/models/chat_room_dto.dart';
 import 'package:flutter_pecha/features/group_chat/data/models/chat_room_member_dto.dart';
 import 'package:flutter_pecha/features/group_chat/domain/chat_bulk_delete_unsupported.dart';
+import 'package:flutter_pecha/features/group_chat/domain/chat_upload_cancellation.dart';
+import 'package:flutter_pecha/features/group_chat/data/models/chat_message_media.dart';
 
 int _pageInt(Object? value) => value is num ? value.toInt() : 0;
 
@@ -258,6 +262,7 @@ class GroupChatRemoteDatasource {
     String? parentMessageId,
     String? messageType,
     String? intention,
+    List<String>? mediaIds,
   }) async {
     return _sendMessage(
       '/chat/groups/$groupId/messages',
@@ -265,6 +270,7 @@ class GroupChatRemoteDatasource {
       parentMessageId: parentMessageId,
       messageType: messageType,
       intention: intention,
+      mediaIds: mediaIds,
     );
   }
 
@@ -274,6 +280,7 @@ class GroupChatRemoteDatasource {
     String? parentMessageId,
     String? messageType,
     String? intention,
+    List<String>? mediaIds,
   }) async {
     return _sendMessage(
       '/chat/events/$eventId/messages',
@@ -281,6 +288,7 @@ class GroupChatRemoteDatasource {
       parentMessageId: parentMessageId,
       messageType: messageType,
       intention: intention,
+      mediaIds: mediaIds,
     );
   }
 
@@ -291,11 +299,13 @@ class GroupChatRemoteDatasource {
     String userId, {
     required String body,
     String? parentMessageId,
+    List<String>? mediaIds,
   }) async {
     return _sendMessage(
       '/chat/users/$userId/messages',
       body: body,
       parentMessageId: parentMessageId,
+      mediaIds: mediaIds,
     );
   }
 
@@ -305,6 +315,7 @@ class GroupChatRemoteDatasource {
     String? parentMessageId,
     String? messageType,
     String? intention,
+    List<String>? mediaIds,
   }) async {
     try {
       final response = await _dio.post(
@@ -314,6 +325,7 @@ class GroupChatRemoteDatasource {
           if (parentMessageId != null) 'parent_message_id': parentMessageId,
           if (messageType != null) 'message_type': messageType,
           if (intention != null) 'intention': intention,
+          if (mediaIds != null) 'media_ids': mediaIds,
         },
       );
       return ChatMessageDTO.fromJson(response.data as Map<String, dynamic>);
@@ -669,10 +681,59 @@ class GroupChatRemoteDatasource {
     try {
       await _dio.post(
         '${ApiConfig.chatV2Path}/rooms/$roomId/read',
-        queryParameters: {
-          if (messageType != null) 'message_type': messageType,
-        },
+        queryParameters: {if (messageType != null) 'message_type': messageType},
       );
+    } on DioException catch (e) {
+      throw _unwrap(e);
+    }
+  }
+
+  /// Streams [filePath] (and a video's [posterPath]) from disk, so a clip
+  /// is never held in memory whole. [cancellation] aborts the request
+  /// mid-send.
+  Future<ChatMessageMedia> uploadChatMedia({
+    required String filePath,
+    required String filename,
+    required String mediaType, // IMAGE or VIDEO
+    String quality = 'STANDARD',
+    String? posterPath,
+    String? posterFilename,
+    int? width,
+    int? height,
+    void Function(int sent, int total)? onSendProgress,
+    ChatUploadCancellation? cancellation,
+  }) async {
+    final cancelToken = CancelToken();
+    unawaited(cancellation?.whenCancelled.then((_) => cancelToken.cancel()));
+    try {
+      final formData = FormData.fromMap({
+        'file': await MultipartFile.fromFile(filePath, filename: filename),
+        'media_type': mediaType,
+        'quality': quality,
+        if (posterPath != null)
+          'poster': await MultipartFile.fromFile(
+            posterPath,
+            filename: posterFilename,
+          ),
+        if (width != null) 'width': width,
+        if (height != null) 'height': height,
+      });
+
+      final response = await _dio.post(
+        '/chat/media',
+        data: formData,
+        onSendProgress: onSendProgress,
+        cancelToken: cancelToken,
+      );
+      return ChatMessageMedia.fromJson(response.data as Map<String, dynamic>);
+    } on DioException catch (e) {
+      throw _unwrap(e);
+    }
+  }
+
+  Future<void> deleteChatMedia(String mediaId) async {
+    try {
+      await _dio.delete('/chat/media/$mediaId');
     } on DioException catch (e) {
       throw _unwrap(e);
     }

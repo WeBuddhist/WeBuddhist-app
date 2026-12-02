@@ -60,6 +60,10 @@ class OnboardingScreenLanguage extends ConsumerStatefulWidget {
       locale: Locale(AppConfig.vietnameseLanguageCode),
       label: 'Tiếng Việt',
     ),
+    _LanguageOption(
+      locale: Locale(AppConfig.marathiLanguageCode),
+      label: 'मराठी',
+    ),
   ];
 
   @override

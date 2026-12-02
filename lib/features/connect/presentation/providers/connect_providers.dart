@@ -249,14 +249,22 @@ final discoverGroupsProvider = StateNotifierProvider.autoDispose<
 });
 
 /// Groups joined this session before the my-groups API reflects them.
-final pendingJoinedGroupsProvider = StateProvider<List<GroupProfile>>(
-  (ref) => const [],
-);
+/// Cleared on sign-in and sign-out, so one account's joins never show for
+/// the next account on this device.
+final pendingJoinedGroupsProvider = StateProvider<List<GroupProfile>>((ref) {
+  _watchSignedIn(ref);
+  return const [];
+});
 
 /// Groups unfollowed this session while the my-groups API still returns them.
-final pendingUnjoinedGroupIdsProvider = StateProvider<Set<String>>(
-  (ref) => const {},
-);
+/// Cleared on sign-in and sign-out, like [pendingJoinedGroupsProvider].
+final pendingUnjoinedGroupIdsProvider = StateProvider<Set<String>>((ref) {
+  _watchSignedIn(ref);
+  return const {};
+});
+
+void _watchSignedIn(Ref ref) =>
+    ref.watch(authProvider.select((a) => a.isLoggedIn && !a.isGuest));
 
 /// Stored page is the first state, refreshed in the background; pull-to-refresh
 /// goes through `refreshMyGroups`, not `ref.refresh`, so the UI keeps its data.

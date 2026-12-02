@@ -208,4 +208,16 @@ void main() {
       expect(find.text('Illuminating Rays'), findsNothing);
     });
   });
+
+  testWidgets('an opened source closes with its item, not onto the next', (
+    tester,
+  ) async {
+    await _pump(tester, const [_english, _englishToo]);
+    await tester.tap(find.text('Illuminating Rays'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('webuddhist.com'), findsOneWidget);
+
+    await _pump(tester, const [_englishToo]);
+    expect(find.text(_englishToo.title), findsOneWidget);
+  });
 }

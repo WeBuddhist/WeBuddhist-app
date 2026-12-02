@@ -98,7 +98,7 @@ String eventDetailLine(BuildContext context, CalendarEvent event) {
       !event.allDay &&
       startsAt != null) {
     final day = DateFormat('d MMMM y', locale).format(startsAt);
-    final time = DateFormat.jm(locale).format(startsAt).toLowerCase();
+    final time = clockTimeFormat(locale).format(startsAt).toLowerCase();
     return '$day · $time';
   }
   return when;

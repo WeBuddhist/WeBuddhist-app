@@ -2,12 +2,14 @@ import 'package:flutter_pecha/core/error/exception_mapper.dart';
 import 'package:flutter_pecha/core/error/failures.dart';
 import 'package:flutter_pecha/features/group_chat/data/datasource/group_chat_remote_datasource.dart';
 import 'package:flutter_pecha/features/group_chat/data/models/chat_message_dto.dart';
+import 'package:flutter_pecha/features/group_chat/data/models/chat_message_media.dart';
 import 'package:flutter_pecha/features/group_chat/data/models/chat_message_reaction_dto.dart';
 import 'package:flutter_pecha/features/group_chat/data/models/chat_prayer_intention_dto.dart';
 import 'package:flutter_pecha/features/group_chat/data/models/chat_prayer_summary_dto.dart';
 import 'package:flutter_pecha/features/group_chat/data/models/chat_room_dto.dart';
 import 'package:flutter_pecha/features/group_chat/domain/chat_bulk_delete_unsupported.dart';
 import 'package:flutter_pecha/features/group_chat/domain/repositories/group_chat_repository.dart';
+import 'package:flutter_pecha/features/group_chat/domain/chat_upload_cancellation.dart';
 import 'package:fpdart/fpdart.dart';
 
 class GroupChatRepositoryImpl implements GroupChatRepository {
@@ -95,6 +97,7 @@ class GroupChatRepositoryImpl implements GroupChatRepository {
     String? parentMessageId,
     String? messageType,
     String? intention,
+    List<String>? mediaIds,
   }) async {
     try {
       return Right(
@@ -104,6 +107,7 @@ class GroupChatRepositoryImpl implements GroupChatRepository {
           parentMessageId: parentMessageId,
           messageType: messageType,
           intention: intention,
+          mediaIds: mediaIds,
         ),
       );
     } catch (e) {
@@ -118,6 +122,7 @@ class GroupChatRepositoryImpl implements GroupChatRepository {
     String? parentMessageId,
     String? messageType,
     String? intention,
+    List<String>? mediaIds,
   }) async {
     try {
       return Right(
@@ -127,6 +132,7 @@ class GroupChatRepositoryImpl implements GroupChatRepository {
           parentMessageId: parentMessageId,
           messageType: messageType,
           intention: intention,
+          mediaIds: mediaIds,
         ),
       );
     } catch (e) {
@@ -139,6 +145,7 @@ class GroupChatRepositoryImpl implements GroupChatRepository {
     String userId, {
     required String body,
     String? parentMessageId,
+    List<String>? mediaIds,
   }) async {
     try {
       return Right(
@@ -146,10 +153,54 @@ class GroupChatRepositoryImpl implements GroupChatRepository {
           userId,
           body: body,
           parentMessageId: parentMessageId,
+          mediaIds: mediaIds,
         ),
       );
     } catch (e) {
       return Left(ExceptionMapper.map(e, context: 'sendDirectMessage'));
+    }
+  }
+
+  @override
+  Future<Either<Failure, ChatMessageMedia>> uploadChatMedia({
+    required String filePath,
+    required String filename,
+    required String mediaType,
+    String quality = 'STANDARD',
+    String? posterPath,
+    String? posterFilename,
+    int? width,
+    int? height,
+    void Function(int sent, int total)? onSendProgress,
+    ChatUploadCancellation? cancellation,
+  }) async {
+    try {
+      return Right(
+        await _remote.uploadChatMedia(
+          filePath: filePath,
+          filename: filename,
+          mediaType: mediaType,
+          quality: quality,
+          posterPath: posterPath,
+          posterFilename: posterFilename,
+          width: width,
+          height: height,
+          onSendProgress: onSendProgress,
+          cancellation: cancellation,
+        ),
+      );
+    } catch (e) {
+      return Left(ExceptionMapper.map(e, context: 'uploadChatMedia'));
+    }
+  }
+
+  @override
+  Future<Either<Failure, Unit>> deleteChatMedia(String mediaId) async {
+    try {
+      await _remote.deleteChatMedia(mediaId);
+      return const Right(unit);
+    } catch (e) {
+      return Left(ExceptionMapper.map(e, context: 'deleteChatMedia'));
     }
   }
 

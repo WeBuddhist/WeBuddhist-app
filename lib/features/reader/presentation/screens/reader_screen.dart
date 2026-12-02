@@ -141,8 +141,8 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen>
   static const double _defaultContentBottomPadding = 60;
   static const double _selectedSegmentOverlayFallbackHeight = 360;
 
-  // App bar visibility state
-  bool _isAppBarVisible = true;
+  /// Focus mode: false while scrolling down puts the bottom bars away.
+  bool _areBarsVisible = true;
 
   /// How far through the page the reader is, for the header's progress line.
   final ValueNotifier<double> _progress = ValueNotifier(0);
@@ -908,13 +908,13 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen>
     if (!ReaderConstants.enableAppBarAutoHide) return;
     final host = PlanEmbeddedScope.maybeOf(context);
     host?.setContentScrollingDown(isScrollingDown);
-    if (isScrollingDown && _isAppBarVisible) {
+    if (isScrollingDown && _areBarsVisible) {
       setState(() {
-        _isAppBarVisible = false;
+        _areBarsVisible = false;
       });
-    } else if (!isScrollingDown && !_isAppBarVisible) {
+    } else if (!isScrollingDown && !_areBarsVisible) {
       setState(() {
-        _isAppBarVisible = true;
+        _areBarsVisible = true;
       });
     }
   }
@@ -1150,9 +1150,12 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen>
         SafeArea(
           child: Column(
             children: [
-              // Focus mode: the app bar slides up out of view on scroll-down.
+              // Focus mode slides the header away with the bottom bars,
+              // unless [ReaderConstants.pinReaderHeader] keeps it pinned.
               SlideAwayHeader(
-                visible: _isAppBarVisible,
+                visible: ReaderConstants.headerVisible(
+                  barsVisible: _areBarsVisible,
+                ),
                 duration: ReaderConstants.focusModeDuration,
                 curve: ReaderConstants.focusModeCurve,
                 // Dimmed with the text while a verse's sheet is open (WF13).
@@ -1168,7 +1171,7 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen>
                 child: SwipeNavigationWrapper(
                   params: _activeParams,
                   textDetail: state.textDetail!,
-                  isAppBarVisible: _isAppBarVisible,
+                  barsVisible: _areBarsVisible,
                   aboveBottomBar: showAudioOnNav
                       ? _buildAudioCluster(gap: _playBarGap)
                       : null,

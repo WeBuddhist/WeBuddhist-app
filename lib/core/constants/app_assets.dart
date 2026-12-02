@@ -35,6 +35,9 @@ class AppAssets {
 
   // ========== LOGOS ==========
   static const String weBuddhistLogo = 'assets/images/webuddhist_logo.png';
+
+  /// The LBDFI emblem, for the splash members on the LBDFI app icon see.
+  static const String lbdfiLogo = 'assets/images/lbdfi_logo.png';
   static const String googleIcon = 'assets/images/google-icon.png';
   static const String googleMeetIcon = 'assets/images/google_meet_icon.png';
   static const String zoomIcon = 'assets/images/zoom_icon.png';
@@ -161,6 +164,8 @@ class AppAssets {
   static const IconData timerAmbientSound = PhosphorIconsRegular.waveform;
   static const IconData speakerSimpleHigh =
       PhosphorIconsRegular.speakerSimpleHigh;
+  static const IconData speakerSimpleX = PhosphorIconsRegular.speakerSimpleX;
+  static const IconData download = PhosphorIconsRegular.downloadSimple;
   static const IconData headphones = PhosphorIconsRegular.headphones;
   static const IconData monitorPlay = PhosphorIconsRegular.monitorPlay;
   static const IconData vibrate = PhosphorIconsRegular.vibrate;

@@ -150,6 +150,23 @@ void main() {
     expect(container.read(pendingUnjoinedGroupIdsProvider), {'g1'});
   });
 
+  test('signing out clears pending joins and unjoins', () async {
+    final container = build();
+    container.listen(pendingJoinedGroupsProvider, (_, __) {});
+    container.listen(pendingUnjoinedGroupIdsProvider, (_, __) {});
+    container.read(pendingJoinedGroupsProvider.notifier).state = [
+      GroupProfileModel.fromJson({'id': 'g9', 'slug': 'g9'}).toEntity(),
+    ];
+    container.read(pendingUnjoinedGroupIdsProvider.notifier).state = {'g1'};
+
+    (container.read(authProvider.notifier) as _Auth).state = const AuthState(
+      isLoggedIn: false,
+    );
+
+    expect(container.read(pendingJoinedGroupsProvider), isEmpty);
+    expect(container.read(pendingUnjoinedGroupIdsProvider), isEmpty);
+  });
+
   test('refreshing after a failed first read brings the spaces back', () async {
     remote.error = const NetworkException('offline');
     final container = build();
@@ -164,10 +181,10 @@ void main() {
     await pumpEventQueue();
 
     expect(_ids(container.read(myGroupsProvider)), ['g1', 'g2']);
-    expect(
-      container.read(joinedSpacesProvider).spaces.map((g) => g.id),
-      ['g1', 'g2'],
-    );
+    expect(container.read(joinedSpacesProvider).spaces.map((g) => g.id), [
+      'g1',
+      'g2',
+    ]);
   });
 
   test('refreshing joined spaces sends nothing for guests', () async {

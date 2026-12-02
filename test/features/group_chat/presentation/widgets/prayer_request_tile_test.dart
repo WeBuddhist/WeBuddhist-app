@@ -539,6 +539,7 @@ void main() {
     expect(prayerMantraForLocale(const Locale('mn')), 'Ум мани бадмэ хум');
     expect(prayerMantraForLocale(const Locale('hi')), 'ॐ मणि पद्मे हूँ');
     expect(prayerMantraForLocale(const Locale('ne')), 'ॐ मणि पद्मे हूँ');
+    expect(prayerMantraForLocale(const Locale('mr')), 'ॐ मणि पद्मे हूँ');
     expect(prayerMantraForLocale(const Locale('en')), 'Om Mani Padme Hum');
     expect(prayerMantraForLocale(const Locale('fr')), 'Om Mani Padme Hum');
   });

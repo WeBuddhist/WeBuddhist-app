@@ -13,6 +13,7 @@ String prayerMantraForLocale(Locale locale) {
   return switch (locale.languageCode) {
     'hi' => 'ॐ मणि पद्मे हूँ',
     'ne' => 'ॐ मणि पद्मे हूँ',
+    'mr' => 'ॐ मणि पद्मे हूँ',
     'mn' => 'Ум мани бадмэ хум',
     'bo' => 'ཨོཾ་མ་ཎི་པདྨེ་ཧཱུྃ།',
     'zh' => '嗡 嘛呢 叭咪 吽',

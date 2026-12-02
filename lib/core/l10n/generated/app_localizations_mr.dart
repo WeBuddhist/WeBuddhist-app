@@ -1,0 +1,5002 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for Marathi (`mr`).
+class AppLocalizationsMr extends AppLocalizations {
+  AppLocalizationsMr([String locale = 'mr']) : super(locale);
+
+  @override
+  String get appTitle => 'WeBuddhist';
+
+  @override
+  String get sign_in => 'साइन इन करा';
+
+  @override
+  String get logout => 'लॉग आउट करा';
+
+  @override
+  String get onboarding_welcome => 'आपले स्वागत आहे';
+
+  @override
+  String get onboarding_tagline => 'शिका, साधना करा आणि जोडले जा. दररोज.';
+
+  @override
+  String get onboarding_find_peace => 'सुरू करा';
+
+  @override
+  String get onboarding_continue => 'पुढे';
+
+  @override
+  String get onboarding_first_question => 'तुमची भाषा निवडा';
+
+  @override
+  String get onboarding_language_subtitle => 'यामुळे अ‍ॅपची भाषा ठरते';
+
+  @override
+  String get onboarding_all_set => 'सर्व तयारी झाली';
+
+  @override
+  String get onboarding_all_set_description =>
+      'तुमच्यासाठी हे सर्व वाट पाहत आहे:';
+
+  @override
+  String get onboarding_all_set_practice_title => 'साधना';
+
+  @override
+  String get onboarding_all_set_practice_body => 'योजना, पठण, माळा आणि ध्यान';
+
+  @override
+  String get onboarding_all_set_connect_title => 'कनेक्ट';
+
+  @override
+  String get onboarding_all_set_connect_body =>
+      'स्पेस, कार्यक्रम, न्यूजफीड आणि चॅट';
+
+  @override
+  String get home_today => 'आज';
+
+  @override
+  String get home_overall_stats => 'एकूण आकडेवारी';
+
+  @override
+  String home_plans_count(int count) {
+    return '$count योजना';
+  }
+
+  @override
+  String home_recitation_count(int count) {
+    return '$count पठण';
+  }
+
+  @override
+  String home_practices_sessions(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count सत्रे',
+      one: '1 सत्र',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get home_shortcut_plans => 'योजना';
+
+  @override
+  String get home_chants => 'पठण';
+
+  @override
+  String get home_mala => 'माळ';
+
+  @override
+  String get session_mala => 'माळा';
+
+  @override
+  String get bookmark_mala => 'माळा';
+
+  @override
+  String get bookmark_timers => 'टायमर';
+
+  @override
+  String get bookmark_texts => 'ग्रंथ';
+
+  @override
+  String get bookmark_group_accumulation => 'स्पेस संचय';
+
+  @override
+  String get mala_add_to_practice => 'माझ्या साधनांमध्ये जोडा';
+
+  @override
+  String get mala_add_mala_round => 'माळेची फेरी जोडा';
+
+  @override
+  String get mala_add_rounds_title => 'माळेच्या फेऱ्या जोडा:';
+
+  @override
+  String get mala_add_rounds_message =>
+      'अ‍ॅपबाहेर केलेल्या माळेच्या फेऱ्या जोडा';
+
+  @override
+  String mala_rounds_unit(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'फेऱ्या',
+      one: 'फेरी',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get mala_add_to_bookmark => 'बुकमार्क करा';
+
+  @override
+  String get mala_sound => 'आवाज';
+
+  @override
+  String get mala_vibration => 'कंपन';
+
+  @override
+  String get mala_reset_count => 'मोजणी रीसेट करा';
+
+  @override
+  String get mala_reset_title => 'ही माळ रीसेट करायची?';
+
+  @override
+  String get mala_reset_count_confirm =>
+      'तुमची सध्याची मोजणी पुन्हा शून्य होईल, पण तुमचा संचय तुमच्या आजवरच्या एकूण संख्येत कायम राहील';
+
+  @override
+  String get mala_reset_confirm => 'रीसेट करा';
+
+  @override
+  String get mala_action_coming_soon => 'लवकरच येत आहे';
+
+  @override
+  String mala_rounds_count(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count फेऱ्या',
+      one: '1 फेरी',
+      zero: '0 फेऱ्या',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get mala_hand_layout_tooltip => 'हाताची मांडणी बदला';
+
+  @override
+  String get mala_settings_section => 'माळ सेटिंग्ज';
+
+  @override
+  String get mala_speed_normal => 'सामान्य';
+
+  @override
+  String get mala_show_full_mantra => 'पूर्ण मंत्र दाखवा';
+
+  @override
+  String mala_counter_semantics(int bead, int total, String rounds) {
+    return 'मोजणी: $total पैकी $bead, $rounds';
+  }
+
+  @override
+  String get mala_group_accumulations => 'पठण यात जोडा';
+
+  @override
+  String get mala_groups_section => 'कार्यक्रम';
+
+  @override
+  String get mala_group_untitled => 'शीर्षक नसलेली स्पेस';
+
+  @override
+  String get mala_all_time_accumulation => 'माझा आजवरचा एकूण संचय';
+
+  @override
+  String get mala_personal_practice => 'वैयक्तिक साधना';
+
+  @override
+  String get mala_events_section => 'कार्यक्रम';
+
+  @override
+  String mala_my_total(String count) {
+    return 'माझे एकूण: $count';
+  }
+
+  @override
+  String mala_group_total(String count) {
+    return 'गटाचे एकूण: $count';
+  }
+
+  @override
+  String get home_timer => 'टायमर';
+
+  @override
+  String get preset_timers => 'पूर्वनिर्धारित टायमर';
+
+  @override
+  String get meditation_timer => 'ध्यान टायमर';
+
+  @override
+  String get timer_min => 'मि.';
+
+  @override
+  String get timer_finish => 'पूर्ण करा';
+
+  @override
+  String get timer_discard_session => 'सत्र टाकून द्या';
+
+  @override
+  String get home_hello_prefix => 'नमस्कार, ';
+
+  @override
+  String home_share_prompt(String appName) {
+    return '$appName आवडत आहे का?';
+  }
+
+  @override
+  String get home_share_support => 'तुमच्या पाठिंब्यामुळे आमचा समुदाय वाढतो';
+
+  @override
+  String get no_feature_content => 'कोणतीही वैशिष्ट्यीकृत सामग्री उपलब्ध नाही';
+
+  @override
+  String get nav_home => 'होम';
+
+  @override
+  String get nav_explore => 'एक्सप्लोर';
+
+  @override
+  String get nav_learn => 'शिका';
+
+  @override
+  String get nav_practice => 'साधना';
+
+  @override
+  String get nav_settings => 'सेटिंग्ज';
+
+  @override
+  String get nav_connect => 'कनेक्ट';
+
+  @override
+  String get nav_me => 'मी';
+
+  @override
+  String get tab_practices => 'साधना';
+
+  @override
+  String get text_search => 'शोधा';
+
+  @override
+  String get text_commentary => 'भाष्ये';
+
+  @override
+  String get resources => 'संसाधने';
+
+  @override
+  String get no_translation => 'कोणतीही भाषांतरे सापडली नाहीत';
+
+  @override
+  String get show_more => 'अधिक दाखवा';
+
+  @override
+  String get show_less => 'कमी दाखवा';
+
+  @override
+  String get more => 'आणखी';
+
+  @override
+  String get less => 'कमी दाखवा';
+
+  @override
+  String get no_content => 'कोणतीही सामग्री सापडली नाही';
+
+  @override
+  String commentary_not_available_for_language(String language) {
+    return '$language भाषेत भाष्य उपलब्ध नाही';
+  }
+
+  @override
+  String get loading => 'लोड होत आहे...';
+
+  @override
+  String get save => 'जतन करा';
+
+  @override
+  String get done => 'पूर्ण';
+
+  @override
+  String get my_plans => 'माझ्या योजना';
+
+  @override
+  String get browse_plans => 'योजना पाहा';
+
+  @override
+  String get plan_info => 'योजनेची माहिती';
+
+  @override
+  String get start_reading => 'आता साधना करा';
+
+  @override
+  String get tibetan => 'तिबेटी';
+
+  @override
+  String get sanskrit => 'संस्कृत';
+
+  @override
+  String get english => 'इंग्रजी';
+
+  @override
+  String get chinese => 'चिनी';
+
+  @override
+  String get classicalChinese => 'अभिजात चिनी';
+
+  @override
+  String get pali => 'पाली';
+
+  @override
+  String get language => 'भाषा';
+
+  @override
+  String get plan_unenroll => 'नोंदणी रद्द करा';
+
+  @override
+  String get unenroll_confirmation =>
+      'तुम्हाला नक्की या योजनेतून नावनोंदणी रद्द करायची आहे का:';
+
+  @override
+  String get unenroll_message =>
+      'तुमची प्रगती कायमची नष्ट होईल आणि ती परत मिळवता येणार नाही';
+
+  @override
+  String get practice_plan =>
+      'दैनंदिन साधना घडवा. तुम्हाला काय अनुकूल आहे ते शोधा.';
+
+  @override
+  String get search_plans => 'योजना शोधा...';
+
+  @override
+  String get search_for_plans => 'योजना शोधा';
+
+  @override
+  String get no_plans_found => 'कोणत्याही योजना सापडल्या नाहीत';
+
+  @override
+  String get no_days_available => 'कोणतेही दिवस सापडले नाहीत';
+
+  @override
+  String get recitations_search => 'पठण शोधा...';
+
+  @override
+  String get recitations_search_for => 'पठण शोधा';
+
+  @override
+  String get recitations_no_found => 'कोणतेही पठण सापडले नाही';
+
+  @override
+  String get recitations_no_content => 'कोणतेही पठण उपलब्ध नाही';
+
+  @override
+  String get chant_book_new_title => 'नवीन पठण पुस्तक';
+
+  @override
+  String get my_recitation_collection_next => 'पुढे';
+
+  @override
+  String get my_recitation_collection_create => 'तयार करा';
+
+  @override
+  String get my_recitation_collection_change_title => 'शीर्षक बदला';
+
+  @override
+  String get my_recitation_collection_change => 'बदला';
+
+  @override
+  String get my_recitation_collection_add_chants => 'पठणे जोडा';
+
+  @override
+  String get my_recitation_collection_search_chants => 'पठणे शोधा';
+
+  @override
+  String get chant_book_add_to => 'पठण पुस्तकात जोडा';
+
+  @override
+  String get chant_book_edit => 'पठण पुस्तक संपादित करा';
+
+  @override
+  String get chant_book_delete => 'पठण पुस्तक हटवा';
+
+  @override
+  String get chant_book_delete_title => 'पठण पुस्तक हटवायचे?';
+
+  @override
+  String get chant_book_delete_message => 'हे पठण पुस्तक कायमचे काढले जाईल';
+
+  @override
+  String get chant_book_fallback_title => 'पठण पुस्तक';
+
+  @override
+  String get chant_book_your_books => 'Your chant books';
+
+  @override
+  String get chant_book_name_hint => 'Chant book name';
+
+  @override
+  String chant_book_added_to(String book) {
+    return 'Added to $book';
+  }
+
+  @override
+  String get chant_book_view => 'View';
+
+  @override
+  String get chant_book_only_you => 'Only you';
+
+  @override
+  String get chant_book_private_note => 'Your chant books are private';
+
+  @override
+  String get chant_book_status_draft => 'Draft';
+
+  @override
+  String get chant_book_status_draft_note => 'Only admins can see it';
+
+  @override
+  String get chant_book_status_members => 'Only members';
+
+  @override
+  String chant_book_status_members_note(String spaceName) {
+    return 'Members of $spaceName';
+  }
+
+  @override
+  String get chant_book_status_members_note_no_space => 'Members of this space';
+
+  @override
+  String get chant_book_status_everyone => 'Everyone';
+
+  @override
+  String get chant_book_status_everyone_note =>
+      'Anyone on WeBuddhist can find it';
+
+  @override
+  String chant_book_add_chants_count(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Add $count chants',
+      one: 'Add 1 chant',
+      zero: 'Add chants',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get chant_book_add_to_label => 'Add to';
+
+  @override
+  String get chant_book_just_me => 'Just me';
+
+  @override
+  String chant_book_suggested_name(String chant) {
+    return '$chant chant book';
+  }
+
+  @override
+  String get chant_book_remove_chant_short => 'Remove chant';
+
+  @override
+  String chant_book_removed_chant(String chant) {
+    return 'Removed $chant';
+  }
+
+  @override
+  String chant_book_empty_title(String name) {
+    return '$name will be empty';
+  }
+
+  @override
+  String get chant_book_empty_message =>
+      'Delete the chant book, or keep it to add chants later. Deleting can\'t be undone.';
+
+  @override
+  String get chant_book_keep_it => 'Keep it';
+
+  @override
+  String get chant_book_save_failed => 'Couldn\'t save. Check your connection.';
+
+  @override
+  String get chant_book_no_chants_yet => 'No chants yet';
+
+  @override
+  String get chant_book_change => 'Change';
+
+  @override
+  String get chant_book_who_can_see => 'Who can see it';
+
+  @override
+  String chant_book_visible_members_toast(String spaceName) {
+    return '$spaceName members can now see it';
+  }
+
+  @override
+  String get chant_book_visible_members_toast_no_space =>
+      'Members can now see it';
+
+  @override
+  String get chant_book_visible_everyone_toast =>
+      'Anyone on WeBuddhist can now find it';
+
+  @override
+  String get chant_book_visible_draft_toast => 'Only admins can see it now';
+
+  @override
+  String chant_book_delete_named_title(String name) {
+    return 'Delete $name?';
+  }
+
+  @override
+  String get chant_book_delete_space_message =>
+      'Its chants and audio stay in the library. This can\'t be undone.';
+
+  @override
+  String get chant_book_audio => 'Audio';
+
+  @override
+  String get chant_book_add_audio => 'Add audio';
+
+  @override
+  String get chant_book_update_audio => 'Update audio';
+
+  @override
+  String get chant_book_default_voice => 'Default voice';
+
+  @override
+  String get chant_book_choose_default => 'Choose default';
+
+  @override
+  String get chant_book_default_badge => 'Default';
+
+  @override
+  String chant_book_now_default(String name) {
+    return '$name is now the default';
+  }
+
+  @override
+  String chant_book_audio_limit(int count) {
+    return 'A chant can offer up to $count recordings';
+  }
+
+  @override
+  String get chant_book_no_recordings => 'No recordings in this space yet';
+
+  @override
+  String get chant_book_upload_audio => 'Upload audio';
+
+  @override
+  String chant_book_uploading(int percent) {
+    return 'Uploading… $percent%';
+  }
+
+  @override
+  String get chant_book_upload_failed => 'Couldn\'t upload · Tap to try again';
+
+  @override
+  String chant_book_upload_too_large(int max) {
+    return 'Choose a file under $max MB';
+  }
+
+  @override
+  String get chant_book_upload_wrong_type =>
+      'Choose an MP3, M4A, WAV, AAC or OGG file';
+
+  @override
+  String chant_book_audio_added_to_space(String spaceName) {
+    return 'Added to $spaceName\'s audio';
+  }
+
+  @override
+  String get chant_book_recording_name_hint => 'Recording name';
+
+  @override
+  String get chant_book_remove_file => 'Remove file';
+
+  @override
+  String get chant_book_yours => 'Your chant book';
+
+  @override
+  String get chant_book_start => 'Start';
+
+  @override
+  String get chant_book_read_along => 'read along';
+
+  @override
+  String get chant_book_remove_chant => 'Remove from chant book';
+
+  @override
+  String get chant_book_remove_chant_title => 'Remove chant?';
+
+  @override
+  String chant_book_remove_chant_message(String chant) {
+    return '\"$chant\" will be removed from this chant book';
+  }
+
+  @override
+  String get chant_book_remove => 'Remove';
+
+  @override
+  String get chant_book_change_cover => 'Change cover';
+
+  @override
+  String get chant_book_rename => 'Rename chant book';
+
+  @override
+  String get chant_book_reorder_chant => 'Drag to reorder';
+
+  @override
+  String get chant_book_chant_options => 'Chant options';
+
+  @override
+  String chant_book_share_message(String name) {
+    return 'My chant book \"$name\" on WeBuddhist:';
+  }
+
+  @override
+  String get my_recitation_collection_unavailable => 'आता उपलब्ध नाही';
+
+  @override
+  String my_recitation_collection_chant_count(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count पठणे',
+      one: '1 पठण',
+      zero: '0 पठणे',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String my_recitation_collection_chant_count_owner(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count पठणे • मी',
+      one: '1 पठण • मी',
+      zero: '0 पठणे • मी',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get chant_book_bookmarks_empty_title =>
+      'अद्याप कोणतेही पठण पुस्तक बुकमार्क केलेले नाही';
+
+  @override
+  String get chant_book_bookmarks_empty_subtitle =>
+      'येथे जतन करण्यासाठी एखादे पठण पुस्तक बुकमार्क करा';
+
+  @override
+  String get notification_allow_title => 'सूचनांना परवानगी द्या';
+
+  @override
+  String get notification_allow_subtitle_disabled =>
+      'परवानगी आवश्यक आहे. सेटिंग्जमध्ये परवानगी देण्यासाठी टॅप करा';
+
+  @override
+  String get notification_snack_permission_denied =>
+      'सूचना ब्लॉक केल्या आहेत. त्या सेटिंग्जमध्ये सुरू करा';
+
+  @override
+  String get notification_snack_disable_alarms_in_settings =>
+      'सेटिंग्जमध्ये अलार्म आणि स्मरणपत्रे बंद करा';
+
+  @override
+  String get notification_allow_subtitle_on =>
+      'WeBuddhist कडून स्मरणपत्रे आणि अपडेट';
+
+  @override
+  String get notification_allow_subtitle_off =>
+      'बंद आहे. स्मरणपत्रे आणि अपडेट मिळवण्यासाठी सुरू करा.';
+
+  @override
+  String get notification_section_practice => 'साधना';
+
+  @override
+  String get notification_section_connect => 'कनेक्ट';
+
+  @override
+  String get notification_row_plans => 'योजना';
+
+  @override
+  String get notification_row_chants => 'पठण';
+
+  @override
+  String get notification_row_mala => 'माळ आणि संचय';
+
+  @override
+  String get notification_row_timer => 'टायमर';
+
+  @override
+  String get notification_row_group_posts => 'स्पेस पोस्ट';
+
+  @override
+  String get notification_row_group_chats => 'स्पेस चॅट';
+
+  @override
+  String get notification_row_my_prayer_requests => 'माझ्या प्रार्थना विनंत्या';
+
+  @override
+  String get notification_row_others_prayer_requests =>
+      'इतरांच्या प्रार्थना विनंत्या';
+
+  @override
+  String get profile_default_bio => 'WeBuddhist मध्ये आपले स्वागत आहे';
+
+  @override
+  String get profile_guest_title => 'अतिथी वापरकर्ता';
+
+  @override
+  String get profile_guest_subtitle => 'तुम्ही अतिथी म्हणून ब्राउझ करत आहात';
+
+  @override
+  String get profile_guest_benefits_header => 'साइन इन करून हे मिळवा:';
+
+  @override
+  String get profile_guest_benefit_save_progress => 'तुमची प्रगती जतन करा';
+
+  @override
+  String get profile_guest_benefit_personalized => 'वैयक्तिकृत सामग्री';
+
+  @override
+  String get profile_guest_benefit_notifications => 'सानुकूल सूचना';
+
+  @override
+  String get auth_drawer_title => 'पुढे सुरू ठेवण्यासाठी लॉग इन करा';
+
+  @override
+  String get auth_drawer_subtitle =>
+      'तुम्ही कुठेही असाल, कोणत्याही डिव्हाइसवर तुमची साधना पुढे सुरू ठेवा';
+
+  @override
+  String get routine_delete_block_message =>
+      'वेळ ब्लॉक आणि त्यातील सर्व आयटम काढले जातील';
+
+  @override
+  String get something_went_wrong => 'काहीतरी चुकले. कृपया पुन्हा प्रयत्न करा';
+
+  @override
+  String get onboarding_tradition_title =>
+      'तुम्ही बुद्धांच्या शिकवणीचे अनुसरण कसे करता?';
+
+  @override
+  String get onboarding_tradition_subtitle =>
+      'तुमच्या सामग्रीसाठी एक किंवा अधिक परंपरा निवडा. तुम्ही हे सेटिंग्जमध्ये कधीही बदलू शकता.';
+
+  @override
+  String get onboarding_tradition_show_all_title => 'मला सर्व काही दाखवा';
+
+  @override
+  String get plan_go_to_practice => 'साधनेकडे जा';
+
+  @override
+  String get plan_starts_soon_title => 'लवकरच सुरू होईल';
+
+  @override
+  String get plan_joining_late_title => 'सुरुवातीच्या तारखेनंतर सामील होत आहात';
+
+  @override
+  String get got_it => 'समजले';
+
+  @override
+  String get plan_no_tasks_error => 'कार्ये लोड करता आली नाहीत';
+
+  @override
+  String get plan_day_tasks_load_error => 'कार्ये लोड करता आली नाहीत';
+
+  @override
+  String get plans_empty_title => 'आणखी बरेच काही येत आहे';
+
+  @override
+  String get plans_empty_subtitle => 'आमचा संग्रह वाढत आहे. लवकरच पुन्हा पाहा.';
+
+  @override
+  String get find_plans_load_error =>
+      'लोड करता आले नाही.\nतुमचे कनेक्शन तपासा आणि पुन्हा प्रयत्न करा';
+
+  @override
+  String get connect_subtitle => 'स्पेस शोधा आणि एकत्र साधना करा';
+
+  @override
+  String get discover_groups => 'स्पेस शोधा';
+
+  @override
+  String get my_groups => 'माझे स्पेस';
+
+  @override
+  String get see_all => 'सर्व पहा';
+
+  @override
+  String get see_more => 'आणखी पहा';
+
+  @override
+  String get connect_groups_load_error =>
+      'स्पेस लोड करता आले नाहीत.\nतुमचे कनेक्शन तपासा आणि पुन्हा प्रयत्न करा';
+
+  @override
+  String get connect_groups_empty_title => 'आणखी स्पेस नाहीत';
+
+  @override
+  String get connect_tab_feed => 'फीड';
+
+  @override
+  String get connect_tab_events => 'कार्यक्रम';
+
+  @override
+  String get connect_tab_practices => 'साधना';
+
+  @override
+  String get connect_tab_groups => 'स्पेस';
+
+  @override
+  String get connect_landing_title => 'तुमच्या बौद्ध समुदायाशी जोडले जा';
+
+  @override
+  String get connect_looking_for => 'शोधत आहे';
+
+  @override
+  String get connect_sort_spaces => 'स्पेसची क्रमवारी लावा';
+
+  @override
+  String get connect_sort_popular => 'लोकप्रिय';
+
+  @override
+  String get connect_sort_newly_added => 'नवीन जोडलेले';
+
+  @override
+  String get connect_sort_most_active => 'सर्वाधिक सक्रिय';
+
+  @override
+  String get connect_find_your_space => 'तुमचे स्पेस शोधा';
+
+  @override
+  String connect_no_spaces_match(String query) {
+    return '\"$query\" शी जुळणारे कोणतेही स्पेस नाहीत';
+  }
+
+  @override
+  String get connect_your_spaces => 'तुमचे स्पेस';
+
+  @override
+  String get connect_segment_my => 'तुमचे स्पेस';
+
+  @override
+  String get connect_segment_discover => 'एक्सप्लोर';
+
+  @override
+  String get connect_empty_discover_events =>
+      'शोधण्यासाठी कोणतेही कार्यक्रम नाहीत';
+
+  @override
+  String get connect_empty_discover_feed => 'शोधण्यासाठी काहीही नाही';
+
+  @override
+  String get connect_empty_discover_groups => 'शोधण्यासाठी कोणतेही स्पेस नाहीत';
+
+  @override
+  String get connect_all_groups => 'सर्व स्पेस';
+
+  @override
+  String get connect_my_empty_feed_title => 'कोणतेही नवीन अपडेट नाहीत';
+
+  @override
+  String get connect_my_empty_events_title => 'कोणतेही आगामी कार्यक्रम नाहीत';
+
+  @override
+  String get connect_my_empty_groups_title => 'अद्याप कोणतेही स्पेस नाहीत';
+
+  @override
+  String get connect_my_empty_feed_subtitle =>
+      'तुमच्या स्पेसनी काहीही नवीन शेअर केलेले नाही';
+
+  @override
+  String get connect_my_empty_events_subtitle =>
+      'तुमच्या स्पेसनी अद्याप कोणतेही कार्यक्रम ठरवलेले नाहीत';
+
+  @override
+  String get connect_my_empty_groups_subtitle =>
+      'तुम्ही अद्याप कोणत्याही स्पेसमध्ये सामील झाला नाहीत. सोबत साधना करण्यासाठी काही स्पेस शोधा';
+
+  @override
+  String get connect_my_empty_feed_browse =>
+      'इतर स्पेस काय शेअर करत आहेत ते पाहा';
+
+  @override
+  String get connect_my_empty_events_browse => 'खुले कार्यक्रम पाहा';
+
+  @override
+  String connect_comment_replying_to(String handle) {
+    return '@$handle यांना उत्तर देत आहात';
+  }
+
+  @override
+  String get connect_comment_hint => 'तुम्हाला याबद्दल काय वाटते?';
+
+  @override
+  String get connect_comment_reply_hint => 'उत्तर लिहा...';
+
+  @override
+  String get connect_comment_reply => 'उत्तर द्या';
+
+  @override
+  String get connect_comment_delete_title => 'टिप्पणी हटवायची?';
+
+  @override
+  String get connect_comment_delete_message => 'ही टिप्पणी कायमची काढली जाईल';
+
+  @override
+  String get connect_comment_delete_failed => 'टिप्पणी हटवता आली नाही';
+
+  @override
+  String connect_post_comments_count(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count टिप्पण्या',
+      one: '1 टिप्पणी',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get connect_post_comments_empty =>
+      'अद्याप कोणत्याही टिप्पण्या नाहीत. संवाद सुरू करा';
+
+  @override
+  String get connect_post_media_viewer_hint =>
+      'झूम करण्यासाठी पिंच करा किंवा दोनदा टॅप करा · पुढील प्रतिमेसाठी स्वाइप करा';
+
+  @override
+  String get connect_online => 'ऑनलाइन';
+
+  @override
+  String get connect_ended => 'संपले';
+
+  @override
+  String connect_ended_on(String date) {
+    return '$date रोजी संपले';
+  }
+
+  @override
+  String get home_group_events => 'निवडक कार्यक्रम';
+
+  @override
+  String get home_community_feed => 'समुदायाकडून';
+
+  @override
+  String get home_poems => 'कविता';
+
+  @override
+  String get poems_load_error =>
+      'कविता लोड करता आल्या नाहीत.\nतुमचे कनेक्शन तपासा आणि पुन्हा प्रयत्न करा';
+
+  @override
+  String get poems_empty => 'अद्याप कोणत्याही कविता नाहीत. लवकरच पुन्हा पाहा';
+
+  @override
+  String get connect_events_filter_all => 'सर्व';
+
+  @override
+  String get connect_events_filter_in_person => 'प्रत्यक्ष';
+
+  @override
+  String get connect_events_filter_empty_online =>
+      'कोणतेही ऑनलाइन कार्यक्रम नाहीत';
+
+  @override
+  String get connect_events_filter_empty_in_person =>
+      'कोणतेही प्रत्यक्ष कार्यक्रम नाहीत';
+
+  @override
+  String get connect_events_filter_hybrid => 'हायब्रिड';
+
+  @override
+  String get connect_events_filter_empty_hybrid =>
+      'कोणतेही हायब्रिड कार्यक्रम नाहीत';
+
+  @override
+  String get connect_event_fallback_title => 'कार्यक्रम';
+
+  @override
+  String get connect_group_fallback_title => 'स्पेस';
+
+  @override
+  String get connect_event_participation_prompt =>
+      'तुम्ही कसे सहभागी होणार आहात?';
+
+  @override
+  String get connect_event_practice_in_person => 'प्रत्यक्ष साधना करा';
+
+  @override
+  String get connect_event_practice_online => 'ऑनलाइन साधना करा';
+
+  @override
+  String get connect_event_view_in_person => 'प्रत्यक्ष दृश्य';
+
+  @override
+  String get connect_event_view_online => 'ऑनलाइन दृश्य';
+
+  @override
+  String get connect_event_accumulation_online => 'ऑनलाइन';
+
+  @override
+  String get connect_event_accumulation_in_person => 'प्रत्यक्ष';
+
+  @override
+  String get connect_event_has_ended => 'हा कार्यक्रम संपला आहे';
+
+  @override
+  String get connect_event_join_to_practice =>
+      'साधना करण्यासाठी कार्यक्रमात सामील व्हा';
+
+  @override
+  String get connect_event_leave => 'कार्यक्रम सोडा';
+
+  @override
+  String get connect_event_leave_confirm_title => 'हा कार्यक्रम सोडायचा?';
+
+  @override
+  String connect_event_leave_confirm_message(String title) {
+    return 'तुम्ही यापुढे $title मध्ये सहभागी होणार नाही. तरीही तुम्ही कार्यक्रम पाहू शकता आणि कधीही पुन्हा सहभागी होऊ शकता.';
+  }
+
+  @override
+  String connect_event_participants_attending(int count) {
+    return '$count सहभागी';
+  }
+
+  @override
+  String connect_event_participants_attended(int count) {
+    return '$count उपस्थित';
+  }
+
+  @override
+  String get connect_event_participants_empty => 'अद्याप कोणीही सहभागी नाही';
+
+  @override
+  String get connect_event_organizer => 'आयोजक';
+
+  @override
+  String get connect_event_tab_videos => 'व्हिडिओ';
+
+  @override
+  String get connect_event_tab_about => 'माहिती';
+
+  @override
+  String get connect_event_links_title => 'कार्यक्रमाची अधिक माहिती';
+
+  @override
+  String get connect_event_date_tba => 'तारीख लवकरच जाहीर केली जाईल';
+
+  @override
+  String get connect_event_when => 'केव्हा';
+
+  @override
+  String get connect_event_where => 'कुठे';
+
+  @override
+  String get connect_event_tab_accumulations => 'संचय';
+
+  @override
+  String get connect_event_add_recitations => 'पठण जोडा';
+
+  @override
+  String get connect_event_add_recitations_message =>
+      'लाइव्हस्ट्रीमसोबत किंवा या अ‍ॅपबाहेर केलेले पठण जोडा';
+
+  @override
+  String get connect_event_every_day => 'दररोज';
+
+  @override
+  String connect_event_every_weekday(String weekday) {
+    return 'दर $weekday';
+  }
+
+  @override
+  String get connect_event_every_month => 'दर महिन्याला';
+
+  @override
+  String connect_event_every_date(String date) {
+    return 'दरवर्षी $date';
+  }
+
+  @override
+  String get connect_event_about_empty =>
+      'अद्याप कार्यक्रमाची कोणतीही माहिती नाही';
+
+  @override
+  String get search_groups => 'स्पेस शोधा';
+
+  @override
+  String get search_for_groups => 'स्पेस शोधा';
+
+  @override
+  String get no_groups_found => 'जुळणारे कोणतेही स्पेस सापडले नाहीत';
+
+  @override
+  String get explore_coming_soon_subtitle =>
+      'साधना, शिकवणी आणि समुदायाचे कार्यक्रम शोधण्यासाठी खास निवडलेली जागा';
+
+  @override
+  String get learn_coming_soon_subtitle =>
+      'तुमच्या दैनंदिन जीवनात सहज सामावणाऱ्या, खास तुमच्यासाठी तयार केलेल्या अभ्यास योजना';
+
+  @override
+  String get creator_featured_plan => 'निवडक योजना';
+
+  @override
+  String get home_no_series_found => 'कोणतीही मालिका आढळली नाही';
+
+  @override
+  String get home_no_tags_found => 'कोणतेही टॅग आढळले नाहीत';
+
+  @override
+  String get home_celebrated_by => 'साजरा करणारे: ';
+
+  @override
+  String get reader_font_size_tooltip => 'फॉन्ट आकार';
+
+  @override
+  String get reader_versions_load_error => 'आवृत्त्या लोड करता आल्या नाहीत';
+
+  @override
+  String get reader_languages_load_error => 'भाषा लोड करता आल्या नाहीत';
+
+  @override
+  String reader_no_versions_in_language(String language) {
+    return '$language मध्ये कोणतीही आवृत्ती उपलब्ध नाही';
+  }
+
+  @override
+  String get reader_no_languages => 'या ग्रंथासाठी कोणतीही भाषा उपलब्ध नाही';
+
+  @override
+  String get reader_license => 'परवाना';
+
+  @override
+  String get text_search_hint => 'शोधण्यासाठी टाइप करा';
+
+  @override
+  String get text_search_press_button => 'शोधण्यासाठी शोध बटण दाबा';
+
+  @override
+  String get text_search_error =>
+      'शोध घेता आला नाही.\nकृपया पुन्हा प्रयत्न करा';
+
+  @override
+  String get create_image_share_error =>
+      'शेअर करता आले नाही. कृपया पुन्हा प्रयत्न करा';
+
+  @override
+  String get my_plans_sign_in_prompt => 'तुमच्या योजना पाहण्यासाठी साइन इन करा';
+
+  @override
+  String plan_starts_soon_message(String date) {
+    return '$date रोजी सुरू होईल. तुम्ही आताच सामग्री पाहू शकता';
+  }
+
+  @override
+  String plan_joining_late_message(String date) {
+    return '$date रोजी सुरू झाली. तुम्ही मागील दिवसांची कार्येही पूर्ण करू शकता';
+  }
+
+  @override
+  String get select_language => 'भाषा निवडा';
+
+  @override
+  String get logout_confirmation => 'तुम्हाला नक्की लॉग आउट करायचे आहे का?';
+
+  @override
+  String get cancel => 'रद्द करा';
+
+  @override
+  String get copy => 'कॉपी करा';
+
+  @override
+  String get copied => 'कॉपी केले';
+
+  @override
+  String get share => 'शेअर करा';
+
+  @override
+  String get bookmark => 'बुकमार्क';
+
+  @override
+  String get collection_audio_versions => 'ऑडिओ आवृत्त्या';
+
+  @override
+  String get playback_speed => 'प्लेबॅक वेग';
+
+  @override
+  String get author => 'लेखक';
+
+  @override
+  String get plans_created => 'तयार केलेल्या योजना';
+
+  @override
+  String get ai_confirm => 'पुष्टी करा';
+
+  @override
+  String search_no_results(String query) {
+    return '\"$query\" साठी कोणतेही परिणाम सापडले नाहीत';
+  }
+
+  @override
+  String get search_all => 'सर्व';
+
+  @override
+  String get common_ok => 'ठीक आहे';
+
+  @override
+  String get comingSoonHeadline => 'लवकरच येत आहे';
+
+  @override
+  String get routine_title => 'माझ्या साधना';
+
+  @override
+  String routine_block_default_title(String title, int count) {
+    return '$title +$count आणखी';
+  }
+
+  @override
+  String get bookmarks => 'बुकमार्क';
+
+  @override
+  String get routine_empty_title => 'साधना';
+
+  @override
+  String get routine_edit => 'संपादित करा';
+
+  @override
+  String get routine_empty_description =>
+      'तुमच्या दिनक्रमात जोडण्यासाठी आणखी शिकवणी आणि साधना शोधा';
+
+  @override
+  String get routine_build => 'तुमचा दिनक्रम तयार करा';
+
+  @override
+  String get routine_add_session => 'सत्रात जोडा';
+
+  @override
+  String get routine_edit_title => 'तुमचा दिनक्रम संपादित करा';
+
+  @override
+  String get routine_delete_block => 'ब्लॉक काढा';
+
+  @override
+  String get routine_session_title_hint => 'शीर्षक...';
+
+  @override
+  String get routine_expand_all => 'सर्व उघडा';
+
+  @override
+  String get routine_collapse_all => 'सर्व बंद करा';
+
+  @override
+  String get routine_add_plan => 'योजना जोडा';
+
+  @override
+  String get routine_add_recitation => 'पठण जोडा';
+
+  @override
+  String get routine_add_plan_to_routine => 'दिनक्रमात जोडा';
+
+  @override
+  String get routine_load_error =>
+      'लोड करता आले नाही. तुमचे कनेक्शन तपासा आणि पुन्हा प्रयत्न करा';
+
+  @override
+  String get routine_empty_block_title_singular => 'रिकामा वेळ ब्लॉक';
+
+  @override
+  String routine_empty_block_title_plural(int count) {
+    return 'रिकामे वेळ ब्लॉक ($count)';
+  }
+
+  @override
+  String get routine_empty_block_message_singular =>
+      'हा वेळ ब्लॉक रिकामा आहे. आयटम जोडायचा की तो तुमच्या दिनक्रमातून काढायचा?';
+
+  @override
+  String routine_empty_block_message_plural(int count) {
+    return '$count वेळ ब्लॉक रिकामे आहेत. आयटम जोडायचे की ते तुमच्या दिनक्रमातून काढायचे?';
+  }
+
+  @override
+  String get routine_empty_block_add_items => 'आयटम जोडा';
+
+  @override
+  String get routine_empty_block_delete_singular => 'ब्लॉक काढा';
+
+  @override
+  String get routine_empty_block_delete_plural => 'ब्लॉक काढा';
+
+  @override
+  String get routine_notification_title => 'साधनेची सवय लावा';
+
+  @override
+  String get routine_notification_description =>
+      'साधनेची आठवण करून देता यावी म्हणून सूचनांना परवानगी द्या';
+
+  @override
+  String get routine_notification_enable => 'सूचना सुरू करा';
+
+  @override
+  String get routine_notification_skip => 'वगळा';
+
+  @override
+  String routine_time_adjusted(String time, int gap) {
+    return '$time वर बदलले (किमान $gap मिनिटांचे अंतर)';
+  }
+
+  @override
+  String get routine_add_block_label => 'वेळ ब्लॉक';
+
+  @override
+  String get continueWithGoogle => 'Google सह पुढे सुरू ठेवा';
+
+  @override
+  String get continueWithApple => 'Apple सह पुढे सुरू ठेवा';
+
+  @override
+  String get continueWithPhone => 'फोनसह पुढे सुरू ठेवा';
+
+  @override
+  String get login_last_used => 'शेवटचे वापरलेले';
+
+  @override
+  String get phone_login_title => 'तुमचा फोन नंबर प्रविष्ट करा';
+
+  @override
+  String get phone_login_subtitle =>
+      'तुमची ओळख निश्चित करण्यासाठी आम्ही तुम्हाला एसएमएसद्वारे कोड पाठवू.';
+
+  @override
+  String get phone_login_number_hint => 'फोन नंबर';
+
+  @override
+  String get phone_login_country_search => 'देश शोधा';
+
+  @override
+  String get phone_login_send_code => 'कोड पाठवा';
+
+  @override
+  String get phone_login_code_title => 'कोड प्रविष्ट करा';
+
+  @override
+  String phone_login_code_subtitle(String phoneNumber) {
+    return 'आम्ही $phoneNumber वर 6 अंकी कोड पाठवला आहे.';
+  }
+
+  @override
+  String get phone_login_code_hint => '6 अंकी कोड';
+
+  @override
+  String get phone_login_verify => 'पडताळणी करा';
+
+  @override
+  String get phone_login_resend => 'कोड पुन्हा पाठवा';
+
+  @override
+  String phone_login_resend_in(int seconds) {
+    return '$seconds सेकंदांनंतर कोड पुन्हा पाठवा';
+  }
+
+  @override
+  String get phone_login_change_number => 'नंबर बदला';
+
+  @override
+  String get login_error_invalid_phone => 'वैध फोन नंबर टाका.';
+
+  @override
+  String get login_error_invalid_code =>
+      'तो कोड बरोबर नाही. तो तपासा आणि पुन्हा प्रयत्न करा.';
+
+  @override
+  String get login_error_code_expired =>
+      'तो कोड कालबाह्य झाला आहे. नवीन कोड मागवा.';
+
+  @override
+  String get login_error_too_many_requests =>
+      'खूप जास्त प्रयत्न झाले. कृपया थोड्या वेळाने पुन्हा प्रयत्न करा.';
+
+  @override
+  String get login_error_network =>
+      'तुमचे इंटरनेट कनेक्शन तपासा आणि पुन्हा प्रयत्न करा.';
+
+  @override
+  String get login_error_email_not_verified =>
+      'या खात्याचा ईमेल पत्ता अद्याप सत्यापित झालेला नाही. तुमच्या प्रदात्याकडे तो सत्यापित करा आणि पुन्हा प्रयत्न करा.';
+
+  @override
+  String get login_error_generic =>
+      'आम्ही तुम्हाला साइन इन करू शकलो नाही. कृपया पुन्हा प्रयत्न करा.';
+
+  @override
+  String get exploreAsGuest => 'अतिथी म्हणून एक्सप्लोर करा';
+
+  @override
+  String get signIn => 'साइन इन करा';
+
+  @override
+  String get profileError => 'प्रोफाइल लोड करताना त्रुटी आली';
+
+  @override
+  String get profileTitle => 'प्रोफाइल';
+
+  @override
+  String get notLoggedIn => 'लॉग इन केलेले नाही';
+
+  @override
+  String get retry => 'पुन्हा प्रयत्न करा';
+
+  @override
+  String get back => 'मागे';
+
+  @override
+  String get delete => 'हटवा';
+
+  @override
+  String get close => 'बंद करा';
+
+  @override
+  String get tryAgain => 'पुन्हा प्रयत्न करा';
+
+  @override
+  String get pleaseTryAgain => 'कृपया पुन्हा प्रयत्न करा';
+
+  @override
+  String get error => 'त्रुटी';
+
+  @override
+  String get anonymous => 'अनामिक';
+
+  @override
+  String get noContentAvailable => 'कोणतीही सामग्री उपलब्ध नाही';
+
+  @override
+  String get unableToLoad =>
+      'लोड करता आले नाही. तुमचे कनेक्शन तपासा आणि पुन्हा प्रयत्न करा';
+
+  @override
+  String get reader_not_translated => 'भाषांतरित नाही';
+
+  @override
+  String get error_offline_title => 'कनेक्शन नाही';
+
+  @override
+  String get error_server_title => 'आत्ता लोड करता येत नाही';
+
+  @override
+  String get reader_error_server_message =>
+      'हा ग्रंथ सध्या लोड करता येत नाही. कृपया नंतर पुन्हा प्रयत्न करा.';
+
+  @override
+  String get chants_error_server_message =>
+      'सध्या पठण लोड करता येत नाहीत. कृपया नंतर पुन्हा प्रयत्न करा.';
+
+  @override
+  String get somethingWrong =>
+      'काहीतरी चुकले. तुमचे कनेक्शन तपासा आणि पुन्हा प्रयत्न करा';
+
+  @override
+  String get source => 'स्रोत';
+
+  @override
+  String get noTasks => 'कोणतीही कार्ये उपलब्ध नाहीत';
+
+  @override
+  String get taskNotFound => 'कार्य सापडले नाही';
+
+  @override
+  String get updateTaskError => 'कार्याची स्थिती अपडेट करता आली नाही';
+
+  @override
+  String get enrollError =>
+      'तुमची नोंदणी करता आली नाही. तुमचे कनेक्शन तपासा आणि पुन्हा प्रयत्न करा';
+
+  @override
+  String unenrollSuccess(String planTitle) {
+    return 'तुम्ही $planTitle मधून नावनोंदणी रद्द केली आहे';
+  }
+
+  @override
+  String get unenrollError =>
+      'तुमची नावनोंदणी रद्द करता आली नाही. तुमचे कनेक्शन तपासा आणि पुन्हा प्रयत्न करा';
+
+  @override
+  String get unenrollGenericError =>
+      'काहीतरी चुकले. तुमचे कनेक्शन तपासा आणि पुन्हा प्रयत्न करा';
+
+  @override
+  String get notFound =>
+      'हे आता उपलब्ध नाही. अपडेट करण्यासाठी तुमचा दिनक्रम संपादित करा';
+
+  @override
+  String get noTimeSlot =>
+      'कोणताही वेळ स्लॉट उपलब्ध नाही. आधी एखादा ब्लॉक काढून पाहा';
+
+  @override
+  String maxBlocks(int max) {
+    return 'कमाल $max वेळ ब्लॉकची मर्यादा गाठली आहे';
+  }
+
+  @override
+  String get duplicateItem => 'हा आयटम या ब्लॉकमध्ये आधीपासूनच आहे';
+
+  @override
+  String get removeItem => 'आयटम काढायचा?';
+
+  @override
+  String removeConfirmation(String itemName) {
+    return '\"$itemName\" या ब्लॉकमधून काढले जाईल';
+  }
+
+  @override
+  String shareError(String error) {
+    return 'शेअर करता आले नाही. कृपया पुन्हा प्रयत्न करा';
+  }
+
+  @override
+  String get captureError =>
+      'QR कोड कॅप्चर करता आला नाही. कृपया पुन्हा प्रयत्न करा';
+
+  @override
+  String get qrShareError =>
+      'QR कोड शेअर करता आला नाही. नंतर पुन्हा प्रयत्न करा';
+
+  @override
+  String errorDetail(String error) {
+    return 'त्रुटी: $error';
+  }
+
+  @override
+  String missedDaysCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count चुकलेले दिवस',
+      one: '1 चुकलेला दिवस',
+      zero: '0 चुकलेले दिवस',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get plan_status_on_track => 'योग्य मार्गावर!';
+
+  @override
+  String get start_now => 'आता सुरू करा';
+
+  @override
+  String get plan_enroll => 'नोंदणी करा';
+
+  @override
+  String get root_text => 'मूळ ग्रंथ';
+
+  @override
+  String get version => 'आवृत्त्या';
+
+  @override
+  String get reader_languages_title => 'भाषा';
+
+  @override
+  String get reader_sections_title => 'विभाग';
+
+  @override
+  String get reader_original_label => 'मूळ';
+
+  @override
+  String get reader_translation_label => 'भाषांतर';
+
+  @override
+  String get version_not_available => 'उपलब्ध नाही';
+
+  @override
+  String series_stats(int planCount, int totalDays) {
+    return '$planCount अध्याय · $totalDays दिवस';
+  }
+
+  @override
+  String get force_update_title => 'अपडेट आवश्यक आहे';
+
+  @override
+  String get force_update_message =>
+      'अ‍ॅपची नवीन आवृत्ती उपलब्ध आहे. पुढे सुरू ठेवण्यासाठी कृपया अपडेट करा';
+
+  @override
+  String get force_update_button => 'आता अपडेट करा';
+
+  @override
+  String get settings_section_personalisation => 'वैयक्तिकरण';
+
+  @override
+  String get settings_section_more => 'अधिक';
+
+  @override
+  String get settings_section_account => 'खाते';
+
+  @override
+  String get settings_edit_profile => 'प्रोफाइल संपादित करा';
+
+  @override
+  String get settings_signed_in_with_google => 'Google द्वारे साइन इन केले';
+
+  @override
+  String get settings_signed_in_with_apple => 'Apple द्वारे साइन इन केले';
+
+  @override
+  String get settings_signed_in_with_phone => 'फोन नंबरद्वारे साइन इन केले';
+
+  @override
+  String get settings_signed_in_as => 'साइन इन केलेले खाते';
+
+  @override
+  String get settings_theme => 'थीम';
+
+  @override
+  String get settings_notification_row => 'सूचना';
+
+  @override
+  String get settings_feedback_row => 'अभिप्राय';
+
+  @override
+  String get edit_profile_title => 'प्रोफाइल संपादित करा';
+
+  @override
+  String get edit_profile_save => 'जतन करा';
+
+  @override
+  String get edit_profile_display_name => 'प्रदर्शित नाव';
+
+  @override
+  String get edit_profile_bio => 'परिचय';
+
+  @override
+  String get edit_profile_bio_hint => 'तुमच्याबद्दल थोडेसे सांगा';
+
+  @override
+  String get edit_profile_delete_account => 'खाते हटवा';
+
+  @override
+  String get edit_profile_photo_not_uploaded => 'फोटो अपलोड झाला नाही';
+
+  @override
+  String get edit_profile_photo_too_large =>
+      'प्रतिमा खूप मोठी आहे. कृपया 1 MB पेक्षा लहान फोटो निवडा आणि पुन्हा प्रयत्न करा';
+
+  @override
+  String get edit_profile_photo_upload_failed =>
+      'तुमचा फोटो अपलोड करता आला नाही. कृपया पुन्हा प्रयत्न करा';
+
+  @override
+  String get edit_profile_choose_from_library => 'लायब्ररीमधून निवडा';
+
+  @override
+  String get edit_profile_take_photo => 'फोटो काढा';
+
+  @override
+  String get edit_profile_offline =>
+      'तुम्ही ऑफलाइन आहात. इंटरनेटशी कनेक्ट करा आणि पुन्हा प्रयत्न करा';
+
+  @override
+  String get edit_profile_save_failed =>
+      'तुमचे बदल जतन करता आले नाहीत. कृपया पुन्हा प्रयत्न करा';
+
+  @override
+  String get edit_profile_traditions => 'परंपरा';
+
+  @override
+  String get edit_profile_choose_traditions => 'तुमच्या परंपरा निवडा';
+
+  @override
+  String get edit_profile_tradition_remove_failed =>
+      'परंपरा काढता आली नाही. कृपया पुन्हा प्रयत्न करा';
+
+  @override
+  String get edit_profile_tradition_save_failed =>
+      'परंपरा जतन करता आल्या नाहीत. कृपया पुन्हा प्रयत्न करा';
+
+  @override
+  String get username_label => 'वापरकर्तानाव';
+
+  @override
+  String get username_taken => 'हे नाव आधीच कोणीतरी वापरले आहे';
+
+  @override
+  String get username_available_label => 'उपलब्ध:';
+
+  @override
+  String get username_check_error =>
+      'वापरकर्तानाव तपासता आले नाही. पुन्हा प्रयत्न करा';
+
+  @override
+  String get username_invalid_format => 'वापरकर्तानावाचे स्वरूप अवैध आहे';
+
+  @override
+  String get username_min_length => 'वापरकर्तानाव किमान 3 अक्षरांचे असावे';
+
+  @override
+  String get username_max_length =>
+      'वापरकर्तानाव जास्तीत जास्त 30 अक्षरांचे असावे';
+
+  @override
+  String get username_no_spaces => 'वापरकर्तानावात रिकामी जागा असू शकत नाही';
+
+  @override
+  String get username_invalid_chars =>
+      'फक्त अक्षरे, अंक आणि _ . - यांनाच परवानगी आहे';
+
+  @override
+  String get username_must_start_alphanumeric =>
+      'वापरकर्तानावाची सुरुवात अक्षराने किंवा अंकाने व्हायला हवी';
+
+  @override
+  String get username_must_end_alphanumeric =>
+      'वापरकर्तानावाचा शेवट अक्षराने किंवा अंकाने व्हायला हवा';
+
+  @override
+  String get person_name_min_length => 'किमान 1 अक्षर असावे';
+
+  @override
+  String get person_name_max_length => '50 किंवा त्यापेक्षा कमी अक्षरे असावीत';
+
+  @override
+  String get person_name_invalid_chars =>
+      'फक्त अक्षरे, स्पेस, हायफन आणि अपॉस्ट्रॉफी वापरता येतात';
+
+  @override
+  String get onboarding_profile_title => 'आम्ही तुम्हाला काय म्हणावे?';
+
+  @override
+  String get onboarding_profile_subtitle =>
+      'समुदायात इतरांना तुम्ही असेच दिसाल';
+
+  @override
+  String get onboarding_profile_note =>
+      'तुम्ही हे सेटिंग्जमध्ये कधीही बदलू शकता.';
+
+  @override
+  String get onboarding_profile_display_name_required =>
+      'प्रदर्शित नाव प्रविष्ट करा';
+
+  @override
+  String get about_title => 'परिचय';
+
+  @override
+  String get about_connect_with_us => 'आमच्याशी जोडलेले राहा...';
+
+  @override
+  String get about_description =>
+      'आम्ही बौद्धांना दररोज शिकणे, साधना करणे आणि एकमेकांशी जोडले जाणे यांद्वारे कमी हानी करण्यास, अधिक चांगले करण्यास आणि स्वतःचे मन अधिक चांगल्या प्रकारे जाणून घेण्यास मदत करतो.';
+
+  @override
+  String get about_social_website => 'वेबसाइट';
+
+  @override
+  String get me_guest_headline => 'संपूर्ण अनुभव घ्या';
+
+  @override
+  String get me_guest_subtitle =>
+      'तुमची प्रगती जतन करण्यासाठी मोफत खाते तयार करा';
+
+  @override
+  String get me_my_stats => 'माझी आकडेवारी';
+
+  @override
+  String me_day_streak(int count) {
+    return '$count दिवसांची सलग साधना';
+  }
+
+  @override
+  String me_best_streak(int count) {
+    return 'सर्वात मोठी सलग साधना: $count दिवस';
+  }
+
+  @override
+  String get accumulations => 'संचय';
+
+  @override
+  String get accumulations_search => 'संचय शोधा...';
+
+  @override
+  String get accumulations_search_for => 'संचय शोधा';
+
+  @override
+  String get accumulations_no_found => 'कोणताही संचय सापडला नाही';
+
+  @override
+  String get me_accumulation => 'एकूण संचय';
+
+  @override
+  String get me_minutes => 'मिनिटे';
+
+  @override
+  String get me_hours => 'तास';
+
+  @override
+  String get me_total_meditation_time => 'एकूण ध्यान वेळ';
+
+  @override
+  String get me_days_plan_practiced_suffix => 'एकूण योजना दिवस पूर्ण केले';
+
+  @override
+  String get me_streak_share_quote => 'WeBuddhist वरील माझी सध्याची सलग साधना!';
+
+  @override
+  String me_streak_days_count(int count) {
+    return '$count दिवस';
+  }
+
+  @override
+  String get share_this_streak => 'माझी सलग साधना शेअर करा';
+
+  @override
+  String get me_streak_share_error =>
+      'सलग साधना शेअर करता आली नाही. कृपया पुन्हा प्रयत्न करा';
+
+  @override
+  String get delete_account_title => 'खाते हटवा';
+
+  @override
+  String get delete_account_description =>
+      'तुम्ही तुमचे खाते हटवल्यास, WeBuddhist वरील तुमची सर्व माहिती, इतिहास आणि वैयक्तिक सेटिंग्ज कायमच्या हटवल्या जातील. लक्षात घ्या की ही कृती पूर्ववत करता येणार नाही. पुढे जाण्यासाठी खालील बटणावर टॅप करा.';
+
+  @override
+  String get delete_account_button => 'खाते हटवा';
+
+  @override
+  String get delete_account_confirm_message =>
+      'तुम्हाला खरोखर तुमचे WeBuddhist खाते हटवायचे आहे का?';
+
+  @override
+  String get legal_title => 'कायदेशीर';
+
+  @override
+  String get legal_terms_of_service => 'सेवा अटी';
+
+  @override
+  String get legal_privacy_policy => 'गोपनीयता धोरण';
+
+  @override
+  String get follow => 'फॉलो करा';
+
+  @override
+  String get calendar_title => 'कॅलेंडर';
+
+  @override
+  String get calendar_choose_calendar => 'कॅलेंडर निवडा';
+
+  @override
+  String get settings_calendar_row => 'कॅलेंडर';
+
+  @override
+  String get calendar_tradition_vajrayana => 'वज्रयान';
+
+  @override
+  String get calendar_tradition_theravada => 'थेरवाद';
+
+  @override
+  String get calendar_tradition_mahayana => 'महायान';
+
+  @override
+  String get calendar_type_phugpa => 'तिबेटी (फुगपा)';
+
+  @override
+  String get calendar_type_tsurphu => 'तिबेटी (त्सुरफू)';
+
+  @override
+  String get calendar_type_nyingmapa => 'न्यिंगमा';
+
+  @override
+  String get calendar_type_sinhalese => 'सिंहली';
+
+  @override
+  String get calendar_type_thai => 'थाई';
+
+  @override
+  String get calendar_type_burmese => 'बर्मी';
+
+  @override
+  String get calendar_type_lao => 'लाओ';
+
+  @override
+  String get calendar_type_chinese => 'चिनी';
+
+  @override
+  String get calendar_type_vietnamese => 'व्हिएतनामी';
+
+  @override
+  String get calendar_type_korean => 'कोरियन';
+
+  @override
+  String get calendar_type_japanese => 'जपानी';
+
+  @override
+  String get calendar_today => 'आज';
+
+  @override
+  String get calendar_no_events => 'कोणतेही कार्यक्रम नाहीत';
+
+  @override
+  String get calendar_source_lunar => 'चांद्र कॅलेंडर';
+
+  @override
+  String get calendar_add_event => 'कार्यक्रम जोडा';
+
+  @override
+  String get calendar_event_name => 'कार्यक्रमाचे नाव';
+
+  @override
+  String get calendar_event_name_hint => 'तुमच्या कॅलेंडरमध्ये कार्यक्रम जोडा';
+
+  @override
+  String get calendar_repeat => 'पुनरावृत्ती';
+
+  @override
+  String get calendar_does_not_repeat => 'पुनरावृत्ती नाही';
+
+  @override
+  String get calendar_repeat_weekly => 'साप्ताहिक';
+
+  @override
+  String get calendar_repeat_monthly => 'मासिक';
+
+  @override
+  String get calendar_repeat_yearly => 'वार्षिक';
+
+  @override
+  String calendar_repeat_monthly_lunar(String day) {
+    return 'मासिक (चांद्र तिथी $day)';
+  }
+
+  @override
+  String get calendar_repeat_yearly_lunar => 'वार्षिक (चांद्र तिथी)';
+
+  @override
+  String get calendar_delete_event => 'कार्यक्रम हटवा';
+
+  @override
+  String get calendar_delete_event_title => 'कार्यक्रम हटवायचा?';
+
+  @override
+  String calendar_delete_event_body(String title) {
+    return '\"$title\" तुमच्या कॅलेंडरमधून काढला जाईल. ही क्रिया पूर्ववत करता येणार नाही.';
+  }
+
+  @override
+  String get calendar_delete_repeating_title =>
+      'पुनरावृत्ती होणारा कार्यक्रम हटवायचा?';
+
+  @override
+  String calendar_delete_repeating_body(String title, String repeat) {
+    return '\"$title\" ($repeat) या कार्यक्रमाच्या सर्व तारखा तुमच्या कॅलेंडरमधून काढल्या जातील. ही क्रिया पूर्ववत करता येणार नाही.';
+  }
+
+  @override
+  String get calendar_event_deleted => 'कार्यक्रम हटवला';
+
+  @override
+  String get calendar_upcoming_events => 'आगामी कार्यक्रम';
+
+  @override
+  String get calendar_day_short => 'तिथी';
+
+  @override
+  String get calendar_day_label => 'तिथी';
+
+  @override
+  String calendar_lunar_month(String ordinal) {
+    return '$ordinal चांद्र महिना';
+  }
+
+  @override
+  String get moon_phase_new_moon => 'अमावास्या';
+
+  @override
+  String get moon_phase_first_quarter => 'शुक्ल अष्टमी';
+
+  @override
+  String get moon_phase_full_moon => 'पौर्णिमा';
+
+  @override
+  String get join => 'सामील व्हा';
+
+  @override
+  String get group_member => 'सदस्य';
+
+  @override
+  String get group_members => 'सदस्य';
+
+  @override
+  String get group_tab_members => 'सदस्य';
+
+  @override
+  String get group_tab_followers => 'अनुयायी';
+
+  @override
+  String group_members_heading(int count) {
+    return 'सदस्य ($count)';
+  }
+
+  @override
+  String group_followers_heading(int count) {
+    return 'अनुयायी($count)';
+  }
+
+  @override
+  String get group_invite => 'आमंत्रित करा';
+
+  @override
+  String get group_notifications_title => 'सूचना';
+
+  @override
+  String get group_notifications_chat => 'स्पेस चॅट';
+
+  @override
+  String get group_notifications_content => 'स्पेसमधील मजकूर';
+
+  @override
+  String get group_notifications_master_off => 'या अ‍ॅपसाठी सूचना बंद आहेत';
+
+  @override
+  String get group_notifications_open_settings => 'सुरू करा';
+
+  @override
+  String get group_notifications_update_failed =>
+      'सूचना सेटिंग्ज अपडेट करता आल्या नाहीत. पुन्हा प्रयत्न करा';
+
+  @override
+  String get group_notifications_load_failed =>
+      'सूचना सेटिंग्ज लोड करता आल्या नाहीत';
+
+  @override
+  String get group_chat_mute_notifications => 'चॅट सूचना म्यूट करा';
+
+  @override
+  String get group_chat_unmute_notifications => 'चॅट सूचना अनम्यूट करा';
+
+  @override
+  String get group_chat_notifications_muted => 'चॅट सूचना म्यूट केल्या';
+
+  @override
+  String get group_chat_notifications_unmuted => 'चॅट सूचना चालू आहेत';
+
+  @override
+  String get group_leave_confirm_message =>
+      'तुम्हाला या स्पेसकडून संदेश आणि अपडेट्स मिळणे बंद होईल';
+
+  @override
+  String get group_leave_space => 'स्पेस सोडा';
+
+  @override
+  String get group_leave_space_confirm_title => 'ही स्पेस सोडायची?';
+
+  @override
+  String get group_leave_space_failed =>
+      'स्पेस सोडता आली नाही. पुन्हा प्रयत्न करा';
+
+  @override
+  String get group_request_to_join => 'सामील होण्याची विनंती करा';
+
+  @override
+  String get group_request => 'विनंती करा';
+
+  @override
+  String get group_request_sent => 'विनंती पाठवली';
+
+  @override
+  String get group_join_request_title => 'सामील होण्याची विनंती';
+
+  @override
+  String get group_join_request_message_label => 'संदेश (ऐच्छिक)';
+
+  @override
+  String get group_join_request_message_hint =>
+      'तुम्ही साधना कशी करता, किंवा तुम्हाला कोणी आमंत्रित केले?';
+
+  @override
+  String get group_join_request_send => 'विनंती पाठवा';
+
+  @override
+  String get group_join_request_sent_snackbar =>
+      'विनंती पाठवली. प्रशासक तिचे पुनरावलोकन करतील';
+
+  @override
+  String get group_join_request_error =>
+      'विनंती पाठवता आली नाही. कृपया पुन्हा प्रयत्न करा';
+
+  @override
+  String get group_join_requests_title => 'सामील होण्याच्या विनंत्या';
+
+  @override
+  String get group_join_requests_admit => 'प्रवेश द्या';
+
+  @override
+  String get group_join_requests_deny => 'नाकारा';
+
+  @override
+  String get group_join_requests_empty => 'प्रलंबित विनंत्या नाहीत';
+
+  @override
+  String get group_join_requests_load_error =>
+      'सामील होण्याच्या विनंत्या लोड करता आल्या नाहीत. कृपया पुन्हा प्रयत्न करा';
+
+  @override
+  String get group_join_requests_admit_error =>
+      'ही विनंती स्वीकारता आली नाही. कृपया पुन्हा प्रयत्न करा';
+
+  @override
+  String get group_join_requests_deny_error =>
+      'ही विनंती नाकारता आली नाही. कृपया पुन्हा प्रयत्न करा';
+
+  @override
+  String get group_reports_title => 'तक्रारी';
+
+  @override
+  String get group_reports_section_posts => 'पोस्ट';
+
+  @override
+  String get group_reports_section_comments => 'टिप्पण्या';
+
+  @override
+  String get group_reports_section_messages => 'संदेश';
+
+  @override
+  String group_reports_count(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count तक्रारी',
+      one: '1 तक्रार',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get group_reports_view_post => 'पोस्ट पाहा';
+
+  @override
+  String get group_reports_view_message => 'संदेश पाहा';
+
+  @override
+  String get group_reports_delete_post => 'पोस्ट हटवा';
+
+  @override
+  String get group_reports_delete_comment => 'टिप्पणी हटवा';
+
+  @override
+  String get group_reports_delete_message => 'संदेश हटवा';
+
+  @override
+  String get group_reports_empty => 'पुनरावलोकनासाठी कोणत्याही तक्रारी नाहीत';
+
+  @override
+  String get group_reports_load_error =>
+      'तक्रारी लोड करता आल्या नाहीत. कृपया पुन्हा प्रयत्न करा';
+
+  @override
+  String get group_reports_delete_confirm_title => 'तुम्हाला खात्री आहे का?';
+
+  @override
+  String get group_reports_delete_message_confirm =>
+      'हा संदेश कायमचा काढून टाकला जाईल';
+
+  @override
+  String get group_reports_message_removed => 'संदेश काढून टाकण्यात आला आहे';
+
+  @override
+  String get group_reports_delete_message_error =>
+      'संदेश हटवता आला नाही. कृपया पुन्हा प्रयत्न करा';
+
+  @override
+  String get group_members_only_title => 'फक्त सदस्यांसाठी';
+
+  @override
+  String get group_members_only_message =>
+      'यातील मजकूर पाहण्यासाठी या स्पेसमध्ये सामील व्हा';
+
+  @override
+  String get group_join_request_waiting_title =>
+      'प्रशासकाच्या मंजुरीची प्रतीक्षा';
+
+  @override
+  String get group_join_request_waiting_message =>
+      'तुमच्या विनंतीचे पुनरावलोकन झाल्यावर आम्ही तुम्हाला कळवू';
+
+  @override
+  String get group_members_load_error =>
+      'सदस्य लोड करता आले नाहीत. कृपया पुन्हा प्रयत्न करा';
+
+  @override
+  String get group_followers_load_error =>
+      'अनुयायी लोड करता आले नाहीत. कृपया पुन्हा प्रयत्न करा.';
+
+  @override
+  String get group_members_empty => 'अद्याप कोणतेही सदस्य नाहीत';
+
+  @override
+  String get group_member_admin => 'प्रशासक';
+
+  @override
+  String get group_member_owner => 'मालक';
+
+  @override
+  String group_remove_member(String name) {
+    return '$name यांना काढून टाका';
+  }
+
+  @override
+  String group_remove_member_title(String name) {
+    return '$name यांना काढून टाका';
+  }
+
+  @override
+  String group_remove_member_message(String duration) {
+    return 'त्यांना या स्पेसमधून काढून टाकले जाईल आणि ते पुढील $duration पुन्हा सामील होऊ शकणार नाहीत.';
+  }
+
+  @override
+  String get group_remove_member_blocked_for => 'पुन्हा सामील होण्यावर बंदी';
+
+  @override
+  String get group_remove_member_duration_day => '1 दिवस';
+
+  @override
+  String group_remove_member_duration_days(int count) {
+    return '$count दिवस';
+  }
+
+  @override
+  String get group_remove_member_duration_year => '1 वर्ष';
+
+  @override
+  String get group_remove_member_reason_label => 'कारण (ऐच्छिक)';
+
+  @override
+  String get group_remove_member_reason_hint =>
+      'तुम्ही या सदस्याला का काढून टाकत आहात?';
+
+  @override
+  String get group_remove_member_action => 'सदस्याला काढून टाका';
+
+  @override
+  String group_remove_member_success(String name) {
+    return '$name यांना स्पेसमधून काढून टाकण्यात आले';
+  }
+
+  @override
+  String get group_remove_member_error =>
+      'या सदस्याला काढता आले नाही. पुन्हा प्रयत्न करा';
+
+  @override
+  String group_join_banned_until(String date) {
+    return 'तुम्हाला या स्पेसमधून काढून टाकण्यात आले आहे आणि तुम्ही $date पर्यंत पुन्हा सामील होऊ शकत नाही';
+  }
+
+  @override
+  String get group_join_banned =>
+      'तुम्हाला या स्पेसमधून काढून टाकण्यात आले आहे आणि तुम्ही अजून पुन्हा सामील होऊ शकत नाही';
+
+  @override
+  String get group_removed_title =>
+      'तुम्हाला या स्पेसमधून काढून टाकण्यात आले आहे';
+
+  @override
+  String group_removed_message(String group, String duration) {
+    return '$group मधील एका प्रशासकाने तुम्हाला या स्पेसमधून काढून टाकले आहे. पुढील $duration तुम्ही या स्पेसच्या पोस्ट, कार्यक्रम आणि साधना पाहू शकणार नाही, तसेच पुन्हा सामील होण्याची विनंतीही करू शकणार नाही.';
+  }
+
+  @override
+  String group_removed_message_no_date(String group) {
+    return '$group मधील एका प्रशासकाने तुम्हाला या स्पेसमधून काढून टाकले आहे. प्रशासक परवानगी देईपर्यंत तुम्ही पुन्हा सामील होऊ शकणार नाही';
+  }
+
+  @override
+  String get group_removed_rejoin_label =>
+      'या तारखेला तुम्ही या स्पेसमध्ये सामील होण्याची विनंती करू शकता';
+
+  @override
+  String group_removed_rejoin_value(String date, String remaining) {
+    return '$date · $remaining';
+  }
+
+  @override
+  String get group_removed_day_left => '1 दिवस शिल्लक';
+
+  @override
+  String group_removed_days_left(int count) {
+    return '$count दिवस शिल्लक';
+  }
+
+  @override
+  String get group_removed_last_day => 'एका दिवसापेक्षा कमी वेळ शिल्लक';
+
+  @override
+  String get group_followers_empty => 'अद्याप कोणतेही अनुयायी नाहीत';
+
+  @override
+  String get group_follower => 'अनुयायी';
+
+  @override
+  String get group_followers => 'अनुयायी';
+
+  @override
+  String get group_links_title => 'लिंक्स';
+
+  @override
+  String get group_about_description => 'वर्णन';
+
+  @override
+  String get group_about_empty => 'अद्याप कोणतीही माहिती उपलब्ध नाही';
+
+  @override
+  String group_and_more_links(int count) {
+    return 'आणि आणखी $count लिंक';
+  }
+
+  @override
+  String get group_practice_with_us => 'आमच्यासोबत साधना करा';
+
+  @override
+  String series_practicing_with_group(String groupName) {
+    return '$groupName सोबत साधना';
+  }
+
+  @override
+  String get group_change_practice_title => 'साधनेची स्पेस बदला';
+
+  @override
+  String get group_change_practice_message =>
+      'तुम्ही ही योजना आधीपासूनच दुसऱ्या स्पेससोबत करत आहात. तुम्हाला तुमची साधनेची स्पेस बदलायची आहे का?';
+
+  @override
+  String get group_join_to_contribute => 'योगदानासाठी सामील व्हा';
+
+  @override
+  String get group_accumulator_join_error =>
+      'संचयात सामील होता आले नाही. कृपया पुन्हा प्रयत्न करा';
+
+  @override
+  String get group_accumulator_practice_unavailable =>
+      'ही साधना सध्या उघडता येत नाही.';
+
+  @override
+  String get group_accumulator_join_before_practice =>
+      'हा संचय तुमच्या साधनांमध्ये जोडण्यापूर्वी त्यात सामील व्हा';
+
+  @override
+  String group_accumulator_participants(int count) {
+    return '$count सहभागी';
+  }
+
+  @override
+  String get group_accumulator_leaderboard => 'लीडरबोर्ड';
+
+  @override
+  String get group_accumulator_everyone => 'सर्वजण';
+
+  @override
+  String get group_accumulator_me => 'मी';
+
+  @override
+  String get group_accumulator_my_contributions => 'माझे योगदान';
+
+  @override
+  String get group_accumulator_recited => 'पठणे';
+
+  @override
+  String get group_accumulator_total => 'एकूण';
+
+  @override
+  String get group_accumulator_contributions_empty =>
+      'तुमच्या योगदानाची नोंद ठेवण्यासाठी या संचयात सामील व्हा';
+
+  @override
+  String get group_accumulator_leaderboard_empty => 'अद्याप कोणतेही पठण नाही';
+
+  @override
+  String get group_accumulator_recite_now => 'आता पठण करा';
+
+  @override
+  String get group_accumulator_view_practice => 'साधना पाहा';
+
+  @override
+  String get group_accumulator_chant_again => 'पुन्हा पठण करा';
+
+  @override
+  String get group_accumulator_finish_session => 'सत्र संपवा';
+
+  @override
+  String get group_accumulator_completed_recitations =>
+      'तुम्ही पूर्ण केलेली पठणे';
+
+  @override
+  String get group_accumulator_recite_again => 'पुन्हा पठण करा';
+
+  @override
+  String get group_accumulator_finish_and_count => 'पूर्ण करा आणि मोजा';
+
+  @override
+  String get group_accumulator_finish_without_counting => 'न मोजता संपवा';
+
+  @override
+  String group_accumulator_recitations_counted(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count पठणे मोजली',
+      one: '1 पठण मोजले',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String group_accumulator_recitation_count_badge(int count) {
+    return '×$count';
+  }
+
+  @override
+  String get undo => 'पूर्ववत करा';
+
+  @override
+  String get group_accumulator_offline_recitation => 'ऑफलाइन पठण';
+
+  @override
+  String get group_accumulator_add_offline_chants_title => 'ऑफलाइन पठण जोडा:';
+
+  @override
+  String get group_accumulator_add_offline_chants_message =>
+      'तुम्ही अ‍ॅपबाहेर केलेल्या पठणांची संख्या जोडा';
+
+  @override
+  String get group_accumulator_session_complete => 'सत्र पूर्ण झाले!';
+
+  @override
+  String group_accumulator_session_recitations(int count) {
+    return 'तुम्ही या सत्रात $count पठणे पूर्ण केली';
+  }
+
+  @override
+  String group_accumulator_session_share_message(
+    int count,
+    String accumulation,
+    String group,
+  ) {
+    return 'मी WeBuddhist वर $group या स्पेसच्या \"$accumulation\" संचयात $count पठणे पूर्ण केली. माझ्यासोबत सामील व्हा!';
+  }
+
+  @override
+  String group_accumulator_session_share_message_no_group(
+    int count,
+    String accumulation,
+  ) {
+    return 'मी WeBuddhist वर \"$accumulation\" संचयात $count पठणे पूर्ण केली. माझ्यासोबत सामील व्हा!';
+  }
+
+  @override
+  String get group_accumulator_session_share_error =>
+      'सत्र शेअर करता आले नाही. कृपया पुन्हा प्रयत्न करा';
+
+  @override
+  String group_recitation_collection_share_message(
+    String collection,
+    String group,
+  ) {
+    return 'WeBuddhist वर $group चे पठण पुस्तक \"$collection\" पाहा. साधनेत आमच्यासोबत सामील व्हा!';
+  }
+
+  @override
+  String group_recitation_collection_share_message_no_group(String collection) {
+    return 'WeBuddhist वरील पठण पुस्तक \"$collection\" पाहा. साधनेत आमच्यासोबत सामील व्हा!';
+  }
+
+  @override
+  String group_recitation_collection_completed_title(String collection) {
+    return '$collection पूर्ण झाले';
+  }
+
+  @override
+  String get group_recitation_collection_dedication =>
+      'या पुण्याने सर्व प्राणिमात्र\nदुःखातून मुक्त होवोत';
+
+  @override
+  String get share_this_verse => 'हा श्लोक शेअर करा';
+
+  @override
+  String get shared_from => 'येथून शेअर केले';
+
+  @override
+  String get verse_share_error =>
+      'उद्धरण शेअर करता आले नाही. कृपया पुन्हा प्रयत्न करा';
+
+  @override
+  String verse_comments_title(int count) {
+    return 'टिप्पण्या · $count';
+  }
+
+  @override
+  String verse_likes_title(int count) {
+    return 'लाइक्स · $count';
+  }
+
+  @override
+  String get verse_like_failed =>
+      'लाइक अपडेट करता आला नाही. कृपया पुन्हा प्रयत्न करा';
+
+  @override
+  String get verse_comment_failed =>
+      'टिप्पणी पोस्ट करता आली नाही. कृपया पुन्हा प्रयत्न करा';
+
+  @override
+  String verse_comment_replying_to(String name) {
+    return '$name यांना उत्तर देत आहात';
+  }
+
+  @override
+  String get share_app_message =>
+      'दैनंदिन बौद्ध साधनेची सवय लावण्यासाठी मी हे अ‍ॅप वापरत आहे, आणि तुम्हालाही ते नक्की आवडेल असे मला वाटले.';
+
+  @override
+  String get share_streak_message =>
+      'मी रोज साधना करण्याची सवय लावत आहे आणि मला ते तुमच्यासोबत शेअर करायचे होते. मित्रासोबत ही सवय टिकवणे अधिक सोपे जाते. WeBuddhist वर माझ्यासोबत सामील व्हा.';
+
+  @override
+  String get share_chant_message =>
+      'मला हे पठण तुमच्यासोबत शेअर करायचे होते. तुम्ही याची साधना करू शकता आणि WeBuddhist वर इतर पठणे आणि ग्रंथांचा संपूर्ण संग्रह पाहू शकता.';
+
+  @override
+  String get share_quote_message =>
+      'मला WeBuddhist वरील हे उद्धरण आवडले आणि ते तुमच्यासोबत शेअर करायचे होते. WeBuddhist अ‍ॅपवर अशी आणखी अर्थपूर्ण उद्धरणे वाचा.';
+
+  @override
+  String get share_poem_message =>
+      'मला WeBuddhist वरील ही कविता आवडली आणि ती तुमच्यासोबत शेअर करायची होती.';
+
+  @override
+  String share_poem_title(String title) {
+    return '“$title”';
+  }
+
+  @override
+  String get share_mala_message =>
+      'मी WeBuddhist वरील ही डिजिटल माळ वापरत आहे आणि मला ती तुमच्यासोबत शेअर करायची होती. कुठेही असलात तरी साधना करण्याचा हा एक सोपा मार्ग आहे.';
+
+  @override
+  String get share_passage_message =>
+      'मला हा उतारा आवडला आणि तो तुमच्यासोबत शेअर करायचा होता. संपूर्ण उद्धरण त्याच्या संदर्भासह तुम्ही WeBuddhist वर वाचू शकता.';
+
+  @override
+  String get share_timer_message =>
+      'मला WeBuddhist वरील हा ध्यान टायमर तुमच्यासोबत शेअर करायचा होता. यामुळे ध्यानाची साधना घडवणे सोपे होते.';
+
+  @override
+  String get share_plan_message =>
+      'मी ही बौद्ध साधना योजना पाळत आहे आणि मला ती तुमच्यासोबत शेअर करायची होती. WeBuddhist वर तुम्ही विनामूल्य माझ्यासोबत सामील होऊ शकता.';
+
+  @override
+  String get share_plan_subject => 'WeBuddhist वर माझ्यासोबत सामील व्हा';
+
+  @override
+  String get share_group_invite_message =>
+      'या स्पेसमध्ये माझ्यासोबत सामील व्हा. चला, WeBuddhist वर एकत्र साधना करूया!';
+
+  @override
+  String get weekday_monday => 'सोम';
+
+  @override
+  String get weekday_tuesday => 'मंगळ';
+
+  @override
+  String get weekday_wednesday => 'बुध';
+
+  @override
+  String get weekday_thursday => 'गुरु';
+
+  @override
+  String get weekday_friday => 'शुक्र';
+
+  @override
+  String get weekday_saturday => 'शनि';
+
+  @override
+  String get weekday_sunday => 'रवि';
+
+  @override
+  String get reader_search_failed =>
+      'शोध अयशस्वी झाला.\nकृपया पुन्हा प्रयत्न करा';
+
+  @override
+  String get reader_swipe_up_for_more => 'अधिक पर्यायांसाठी वर स्वाइप करा';
+
+  @override
+  String get reader_videos => 'व्हिडिओ';
+
+  @override
+  String get mala_no_mantras => 'कोणतेही मंत्र उपलब्ध नाहीत';
+
+  @override
+  String get mala_count_load_error => 'तुमची मोजणी लोड करता आली नाही';
+
+  @override
+  String get bookmarks_empty_all_title => 'अद्याप काहीही बुकमार्क केलेले नाही';
+
+  @override
+  String get bookmarks_empty_all_subtitle =>
+      'कोणतीही गोष्ट येथे जतन करण्यासाठी ती बुकमार्क करा';
+
+  @override
+  String get bookmarks_empty_plans_title =>
+      'अद्याप कोणतीही योजना बुकमार्क केलेली नाही';
+
+  @override
+  String get bookmarks_empty_plans_subtitle =>
+      'येथे जतन करण्यासाठी एखादी योजना बुकमार्क करा';
+
+  @override
+  String get bookmarks_empty_malas_title =>
+      'अद्याप कोणतीही माळ बुकमार्क केलेली नाही';
+
+  @override
+  String get bookmarks_empty_malas_subtitle =>
+      'येथे जतन करण्यासाठी एखादी माळ बुकमार्क करा';
+
+  @override
+  String get bookmarks_empty_group_accumulations_title =>
+      'अद्याप कोणताही स्पेस संचय बुकमार्क केलेला नाही';
+
+  @override
+  String get bookmarks_empty_group_accumulations_subtitle =>
+      'येथे जतन करण्यासाठी एखादा संचय बुकमार्क करा';
+
+  @override
+  String get bookmarks_empty_timers_title =>
+      'अद्याप कोणताही टायमर बुकमार्क केलेला नाही';
+
+  @override
+  String get bookmarks_empty_timers_subtitle =>
+      'येथे जतन करण्यासाठी एखादा टायमर बुकमार्क करा';
+
+  @override
+  String get bookmarks_empty_texts_title =>
+      'अद्याप कोणताही ग्रंथ बुकमार्क केलेला नाही';
+
+  @override
+  String get bookmarks_empty_texts_subtitle =>
+      'येथे जतन करण्यासाठी एखादा ग्रंथ बुकमार्क करा';
+
+  @override
+  String get bookmark_removed => 'बुकमार्क काढला';
+
+  @override
+  String get bookmark_remove_failed => 'बुकमार्क काढता आला नाही';
+
+  @override
+  String get bookmark_saved => 'बुकमार्क जतन केला';
+
+  @override
+  String get bookmark_save_failed => 'बुकमार्क जतन करता आला नाही';
+
+  @override
+  String get bookmarks_yesterday => 'काल';
+
+  @override
+  String get webview_timeout_error =>
+      'पेज लोड होण्यास खूप वेळ लागला. कृपया तुमचे इंटरनेट कनेक्शन तपासा';
+
+  @override
+  String get webview_load_failed => 'पेज लोड करता आले नाही';
+
+  @override
+  String get privacy_policy_load_error =>
+      'गोपनीयता धोरणाचे पृष्ठ लोड करता आले नाही';
+
+  @override
+  String get terms_of_service_load_error => 'सेवा अटींचे पेज लोड करता आले नाही';
+
+  @override
+  String get series_enroll_error => 'मालिकेत नावनोंदणी करता आली नाही';
+
+  @override
+  String series_share_message(String title, String url) {
+    return 'WeBuddhist वर $title ची साधना करण्यासाठी माझ्यासोबत सामील व्हा.\n\n$url';
+  }
+
+  @override
+  String get player_back_10 => '10 सेकंद मागे';
+
+  @override
+  String get player_pause => 'थांबवा';
+
+  @override
+  String get player_play => 'प्ले करा';
+
+  @override
+  String get player_forward_10 => '10 सेकंद पुढे';
+
+  @override
+  String get player_fullscreen => 'पूर्ण स्क्रीन';
+
+  @override
+  String get player_exit_fullscreen => 'पूर्ण स्क्रीनमधून बाहेर पडा';
+
+  @override
+  String get session_plans_load_error =>
+      'योजना लोड करता आल्या नाहीत.\nकृपया नंतर पुन्हा प्रयत्न करा';
+
+  @override
+  String get session_chants_load_error => 'पठण लोड करता आले नाही';
+
+  @override
+  String get session_no_chants => 'कोणतेही पठण सापडले नाही';
+
+  @override
+  String get session_malas_load_error => 'माळा लोड करता आल्या नाहीत';
+
+  @override
+  String get session_no_malas => 'कोणतीही माळ सापडली नाही';
+
+  @override
+  String get session_timers_load_error => 'टायमर लोड करता आले नाहीत';
+
+  @override
+  String get session_no_timers => 'कोणताही टायमर सापडला नाही';
+
+  @override
+  String days_count(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count दिवस',
+      one: '1 दिवस',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String timer_minute_session(int minutes) {
+    return '$minutes मिनिटांचे सत्र';
+  }
+
+  @override
+  String get timer_notification_in_progress => 'ध्यान सुरू आहे';
+
+  @override
+  String timer_notification_paused(String time) {
+    return 'थांबवले · $time शिल्लक';
+  }
+
+  @override
+  String get timer_notification_complete => 'तुमचे सत्र पूर्ण झाले';
+
+  @override
+  String plan_day_of(int day, int total) {
+    return 'दिवस $day / $total';
+  }
+
+  @override
+  String pagination_position(int current, int total) {
+    return '$total पैकी $current';
+  }
+
+  @override
+  String get plan_shorts_title => 'समुदायाचे शॉर्ट्स';
+
+  @override
+  String get author_details_load_error =>
+      'लेखकाचे तपशील लोड करता आले नाहीत.\nकृपया पुन्हा प्रयत्न करा';
+
+  @override
+  String get link_cannot_open => 'ही लिंक उघडता येत नाही';
+
+  @override
+  String get link_invalid => 'अवैध लिंक';
+
+  @override
+  String get author_no_plans => 'अद्याप कोणतीही योजना तयार केलेली नाही';
+
+  @override
+  String get author_plans_load_error => 'योजना लोड करता आल्या नाहीत';
+
+  @override
+  String get drag_to_resize => 'आकार बदलण्यासाठी ओढा';
+
+  @override
+  String get day_completion_share_message =>
+      'मी आत्ताच WeBuddhist वर माझ्या साधनेचा एक दिवस पूर्ण केला. माझ्यासोबत सामील व्हा आणि आपण मिळून रोजच्या साधनेची सवय लावूया.';
+
+  @override
+  String group_accumulator_share_message(String accumulation, String group) {
+    return 'मी WeBuddhist वर $group या स्पेसच्या \"$accumulation\" संचयात सहभागी होत आहे. माझ्यासोबत सामील व्हा!';
+  }
+
+  @override
+  String group_accumulator_share_message_no_group(String accumulation) {
+    return 'मी WeBuddhist वर \"$accumulation\" संचयात सहभागी होत आहे. माझ्यासोबत सामील व्हा!';
+  }
+
+  @override
+  String get chats_title => 'चॅट';
+
+  @override
+  String get chats_empty_title => 'अद्याप कोणतेही चॅट नाही';
+
+  @override
+  String get chats_empty_body =>
+      'चॅट सुरू करण्यासाठी एखाद्या स्पेसमध्ये सामील व्हा';
+
+  @override
+  String get group_chat_inappropriate =>
+      'हा संदेश पाठवता आला नाही कारण त्यात अनुमती नसलेली भाषा आहे';
+
+  @override
+  String get group_chat_not_a_member => 'फक्त सदस्यच हे चॅट उघडू शकतात';
+
+  @override
+  String get group_chat_open => 'चॅट';
+
+  @override
+  String get group_chat_message_hint => 'संदेश';
+
+  @override
+  String get group_chat_today => 'आज';
+
+  @override
+  String get group_chat_yesterday => 'काल';
+
+  @override
+  String get group_chat_empty_title => 'अद्याप कोणतेही संदेश नाहीत';
+
+  @override
+  String get group_chat_empty_body => 'तुमच्या स्पेससोबत संवाद सुरू करा';
+
+  @override
+  String get group_chat_load_failed => 'संदेश लोड करता आले नाहीत';
+
+  @override
+  String get chat_room_closed => 'हे चॅट बंद करण्यात आले आहे.';
+
+  @override
+  String get group_chat_message_not_found => 'हा संदेश आता चॅटमध्ये नाही';
+
+  @override
+  String get group_chat_message_too_far_back =>
+      'हा संदेश चॅटमध्ये बराच मागे आहे';
+
+  @override
+  String get group_chat_keep_looking => 'शोधत राहा';
+
+  @override
+  String get group_chat_retry => 'पुन्हा प्रयत्न करा';
+
+  @override
+  String get group_chat_unknown_sender => 'सदस्य';
+
+  @override
+  String get group_chat_reactions_all => 'सर्व';
+
+  @override
+  String get group_chat_reacted => 'प्रतिक्रिया दिली';
+
+  @override
+  String get group_chat_reply => 'उत्तर द्या';
+
+  @override
+  String get group_chat_copy => 'कॉपी करा';
+
+  @override
+  String get group_chat_copied => 'संदेश कॉपी केला';
+
+  @override
+  String get group_chat_report => 'तक्रार करा';
+
+  @override
+  String get group_chat_report_title => 'तुम्ही याची तक्रार का करत आहात?';
+
+  @override
+  String get group_chat_report_privacy => 'तुमचे नाव गोपनीय राहील';
+
+  @override
+  String get group_chat_report_reason_harassment => 'छळ किंवा दादागिरी';
+
+  @override
+  String get group_chat_report_reason_hate => 'द्वेषपूर्ण किंवा हानिकारक भाषा';
+
+  @override
+  String get group_chat_report_reason_sexual => 'लैंगिक किंवा अश्लील मजकूर';
+
+  @override
+  String get group_chat_report_reason_spam => 'स्पॅम किंवा फसवणूक';
+
+  @override
+  String get group_chat_report_reason_off_topic =>
+      'विषयाशी असंबंधित किंवा व्यत्यय आणणारे';
+
+  @override
+  String get group_chat_report_reason_other => 'आणखी काही';
+
+  @override
+  String get group_chat_report_note_title => 'टीप जोडा';
+
+  @override
+  String get group_chat_report_note_hint => 'आणखी काही...';
+
+  @override
+  String get group_chat_report_submit => 'तक्रार पाठवा';
+
+  @override
+  String get group_chat_report_thanks => 'तुमच्या अभिप्रायाबद्दल धन्यवाद';
+
+  @override
+  String get group_chat_report_offline =>
+      'तुम्ही ऑफलाइन आहात. नंतर पुन्हा प्रयत्न करा';
+
+  @override
+  String get group_chat_report_failed => 'तक्रार पाठवता आली नाही';
+
+  @override
+  String get group_chat_report_retry => 'पुन्हा प्रयत्न करा';
+
+  @override
+  String get group_chat_delete => 'हटवा';
+
+  @override
+  String get group_chat_delete_title => 'संदेश हटवायचा?';
+
+  @override
+  String group_chat_delete_title_many(int count) {
+    return '$count संदेश हटवायचे?';
+  }
+
+  @override
+  String group_chat_delete_confirm_body(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'हे संदेश चॅटमधून सर्वांसाठी काढून टाकले जातील',
+      one: 'हा संदेश चॅटमधून सर्वांसाठी काढून टाकला जाईल',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String group_chat_delete_failed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count संदेश हटवता आले नाहीत',
+      one: 'संदेश हटवता आला नाही',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String group_chat_selection_limit(int count) {
+    return 'तुम्ही जास्तीत जास्त $count संदेश निवडू शकता';
+  }
+
+  @override
+  String get group_chat_message_deleted_by_sender => 'हा संदेश हटवला गेला';
+
+  @override
+  String get group_chat_reaction_failed =>
+      'तुमची प्रतिक्रिया जतन करता आली नाही';
+
+  @override
+  String group_chat_reactions_count(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count प्रतिक्रिया',
+      one: '1 प्रतिक्रिया',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get group_chat_you => 'तुम्ही';
+
+  @override
+  String get group_chat_tap_to_remove => 'काढण्यासाठी टॅप करा';
+
+  @override
+  String get group_chat_reply_parent_gone =>
+      'तो संदेश आता उपलब्ध नाही, म्हणून अवतरण काढून टाकले. तुमचा संदेश पोस्ट करण्यासाठी पुन्हा पाठवा';
+
+  @override
+  String get group_chat_preview_photo => 'Photo';
+
+  @override
+  String group_chat_preview_photos(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count photos',
+      one: '1 photo',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get group_chat_preview_video => 'Video';
+
+  @override
+  String group_chat_preview_videos(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count videos',
+      one: '1 video',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get group_chat_preview_media => 'Media';
+
+  @override
+  String get group_chat_media_upload_failed =>
+      'Couldn\'t upload media. Try again';
+
+  @override
+  String group_chat_media_sending(int current, int total) {
+    return 'Sending $current of $total';
+  }
+
+  @override
+  String get group_chat_media_failed => 'Failed';
+
+  @override
+  String get group_chat_media_share_title => 'Share in chat';
+
+  @override
+  String get group_chat_media_gallery => 'Gallery';
+
+  @override
+  String get group_chat_media_camera => 'Camera';
+
+  @override
+  String get group_chat_media_photo => 'Photo';
+
+  @override
+  String get group_chat_media_video => 'Video';
+
+  @override
+  String get group_chat_media_caption_hint => 'Message…';
+
+  @override
+  String get group_chat_media_camera_caption_hint => 'Add a caption…';
+
+  @override
+  String get group_chat_media_send => 'Send';
+
+  @override
+  String get group_chat_media_limited_access =>
+      'Only the photos you allowed are shown.';
+
+  @override
+  String get group_chat_media_select_more => 'Select more';
+
+  @override
+  String get group_chat_media_permission_title => 'Allow photo access';
+
+  @override
+  String get group_chat_media_permission_body =>
+      'Allow access to your photos in Settings to share photos and videos.';
+
+  @override
+  String get group_chat_media_open_settings => 'Open Settings';
+
+  @override
+  String get group_chat_media_empty =>
+      'No photos or videos found on this device.';
+
+  @override
+  String get group_chat_media_empty_limited =>
+      'None of the photos you allowed are here yet.';
+
+  @override
+  String get group_chat_media_unreadable =>
+      'Some items couldn’t be loaded and were deselected. Select them again or send the rest.';
+
+  @override
+  String group_chat_media_photo_limit(int count) {
+    return 'You can select up to $count photos.';
+  }
+
+  @override
+  String group_chat_media_mixed_selection(int count) {
+    return 'Send up to $count photos, or one video on its own.';
+  }
+
+  @override
+  String get group_chat_media_video_unreadable =>
+      'This video can’t be opened. Pick another one.';
+
+  @override
+  String get group_chat_media_error_photo_too_large =>
+      'This photo is too large to send, even after compressing it.';
+
+  @override
+  String get group_chat_media_error_too_large =>
+      'This file is too large to send.';
+
+  @override
+  String group_chat_media_error_too_long(String max) {
+    return 'Videos can be up to $max.';
+  }
+
+  @override
+  String get group_chat_media_error_unsupported =>
+      'This file type can’t be sent.';
+
+  @override
+  String get group_chat_media_error_rate_limited =>
+      'You’ve shared a lot of photos and videos. Try again later.';
+
+  @override
+  String get group_chat_media_error_disabled =>
+      'Photos and videos are turned off in this chat.';
+
+  @override
+  String get group_chat_media_video_busy =>
+      'Another video is still being prepared. Try again in a moment.';
+
+  @override
+  String group_chat_media_video_too_large(String size, int max) {
+    return 'This video is $size MB. Videos can be up to $max MB, so it can’t be added.';
+  }
+
+  @override
+  String group_chat_media_video_too_long(String duration, String max) {
+    return 'This video is $duration. Videos can be up to $max, so it can’t be added.';
+  }
+
+  @override
+  String group_chat_media_camera_too_large(String size, int max) {
+    return 'This video is $size MB. Videos can be up to $max MB. Record a shorter clip.';
+  }
+
+  @override
+  String group_chat_media_camera_too_long(String duration, String max) {
+    return 'This video is $duration. Videos can be up to $max. Record a shorter clip.';
+  }
+
+  @override
+  String group_chat_media_position(int index, int total) {
+    return '$index of $total';
+  }
+
+  @override
+  String get group_chat_media_download => 'Download';
+
+  @override
+  String get group_chat_media_saved => 'Saved to your photos';
+
+  @override
+  String get group_chat_media_save_failed => 'Couldn\'t save. Try again';
+
+  @override
+  String get group_chat_media_save_denied =>
+      'Allow photo access in Settings to save';
+
+  @override
+  String get group_chat_media_mute => 'Mute';
+
+  @override
+  String get group_chat_media_unmute => 'Unmute';
+
+  @override
+  String get group_chat_browser_open_external => 'Open in browser';
+
+  @override
+  String get group_chat_browser_copy_link => 'Copy link';
+
+  @override
+  String get group_chat_browser_link_copied => 'Link copied';
+
+  @override
+  String get group_chat_browser_back => 'Back';
+
+  @override
+  String get group_chat_browser_forward => 'Forward';
+
+  @override
+  String get group_chat_browser_load_failed => 'This page couldn\'t be loaded';
+
+  @override
+  String get group_tab_posts => 'पोस्ट';
+
+  @override
+  String get group_tab_events => 'कार्यक्रम';
+
+  @override
+  String get group_posts_empty_title => 'अद्याप कोणत्याही पोस्ट नाहीत';
+
+  @override
+  String get group_posts_empty_message =>
+      'तुमच्या स्पेसचे पहिले अपडेट शेअर करा';
+
+  @override
+  String get group_posts_load_error =>
+      'पोस्ट लोड करता आल्या नाहीत. कृपया पुन्हा प्रयत्न करा';
+
+  @override
+  String get group_post_button => 'पोस्ट करा';
+
+  @override
+  String get group_post_new_title => 'नवीन पोस्ट';
+
+  @override
+  String get group_post_posting_to => 'येथे पोस्ट करत आहात:';
+
+  @override
+  String get group_post_caption_hint => 'नवीन काय आहे?';
+
+  @override
+  String get group_post_photos => 'फोटो';
+
+  @override
+  String get group_post_link => 'लिंक';
+
+  @override
+  String get group_post_discard_title => 'पोस्ट टाकून द्यायची?';
+
+  @override
+  String get group_post_discard_message => 'तुम्ही लिहिलेले सर्व हरवेल';
+
+  @override
+  String get group_post_keep_editing => 'संपादन सुरू ठेवा';
+
+  @override
+  String get group_post_discard => 'टाकून द्या';
+
+  @override
+  String get group_post_add_link_title => 'लिंक जोडा';
+
+  @override
+  String get group_post_add_link_hint =>
+      'लिंक पेस्ट करा, आम्ही तिचे पूर्वावलोकन दाखवू';
+
+  @override
+  String get group_post_link_field_hint => 'लिंक';
+
+  @override
+  String get group_post_attach => 'जोडा';
+
+  @override
+  String get group_post_attach_as_link => 'लिंक म्हणून जोडा';
+
+  @override
+  String get group_post_preview_failed_title => 'पूर्वावलोकन लोड करता आले नाही';
+
+  @override
+  String get group_post_preview_failed_message =>
+      'तरीही तुम्ही ती लिंक म्हणून जोडू शकता';
+
+  @override
+  String get group_post_invalid_link =>
+      'वैध लिंक टाका, उदाहरणार्थ: https://example.com';
+
+  @override
+  String get group_post_in_app_content => 'अ‍ॅपमधील मजकूर';
+
+  @override
+  String get group_post_add_in_app_content_title => 'अ‍ॅपमधील मजकूर जोडा';
+
+  @override
+  String get group_post_in_app_content_empty => 'अद्याप जोडण्यासारखे काही नाही';
+
+  @override
+  String group_post_photo_limit(int count) {
+    return 'तुम्ही जास्तीत जास्त $count फोटो जोडू शकता';
+  }
+
+  @override
+  String get group_post_upload_error =>
+      'फोटो अपलोड करता आले नाहीत. कृपया पुन्हा प्रयत्न करा';
+
+  @override
+  String get group_post_publish_error =>
+      'तुमची पोस्ट प्रकाशित करता आली नाही. कृपया पुन्हा प्रयत्न करा';
+
+  @override
+  String get group_post_published => 'तुमची पोस्ट प्रकाशित झाली आहे.';
+
+  @override
+  String get group_post_delete_title => 'पोस्ट हटवायची?';
+
+  @override
+  String get group_post_delete_message => 'ही पोस्ट कायमची काढून टाकली जाईल';
+
+  @override
+  String get group_post_delete_failed =>
+      'पोस्ट हटवता आली नाही. कृपया पुन्हा प्रयत्न करा';
+
+  @override
+  String get edit => 'संपादित करा';
+
+  @override
+  String get group_post_edit_title => 'पोस्ट संपादित करा';
+
+  @override
+  String get group_post_update_error =>
+      'तुमचे बदल जतन करता आले नाहीत. कृपया पुन्हा प्रयत्न करा';
+
+  @override
+  String get group_post_updated => 'तुमचे बदल जतन झाले आहेत';
+
+  @override
+  String get chant_book_already_in_practices =>
+      'हे पठण पुस्तक आधीच तुमच्या साधनांमध्ये आहे';
+
+  @override
+  String get practice_group_accumulator_already_added =>
+      'हा संचय आधीच तुमच्या साधनांमध्ये आहे';
+
+  @override
+  String get event_live_badge => 'लाइव्ह';
+
+  @override
+  String get event_live_video_mode => 'व्हिडिओ';
+
+  @override
+  String get event_live_audio_mode => 'ऑडिओ';
+
+  @override
+  String get event_live_go_live => 'लाइव्ह';
+
+  @override
+  String get event_replays => 'रिप्ले';
+
+  @override
+  String event_replay_session(String day, String session) {
+    return 'दिवस $day · सत्र $session';
+  }
+
+  @override
+  String get event_replay_recording => 'रेकॉर्डिंग';
+
+  @override
+  String get event_replay_back_to_live => 'लाइव्हवर परत जा';
+
+  @override
+  String get event_replays_empty => 'अद्याप कोणतेही रेकॉर्डिंग नाही';
+
+  @override
+  String get event_puja_starts_in => 'पूजा सुरू होण्यास उरलेला वेळ';
+
+  @override
+  String get event_puja_not_started => 'पूजा अद्याप सुरू झालेली नाही';
+
+  @override
+  String get event_prayer_requests => 'प्रार्थना विनंत्या';
+
+  @override
+  String event_prayer_request_count(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      one: '1 विनंती',
+      other: '$count विनंत्या',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get event_prayer_empty_title => 'अद्याप कोणतीही प्रार्थना विनंती नाही';
+
+  @override
+  String get event_prayer_empty_body =>
+      'तुमची विनंती आणि तुमच्या स्पेसमधील विनंत्या येथे दिसतील';
+
+  @override
+  String get event_prayer_add => 'प्रार्थना विनंती जोडा';
+
+  @override
+  String get event_prayer_hint => 'प्रार्थना विनंती शेअर करा';
+
+  @override
+  String event_prayer_hint_intention(String topics) {
+    return 'यासाठी प्रार्थनेची विनंती करा: $topics';
+  }
+
+  @override
+  String get event_prayer_load_failed =>
+      'प्रार्थना विनंत्या लोड करता आल्या नाहीत';
+
+  @override
+  String get event_prayer_closed =>
+      'या कार्यक्रमासाठी प्रार्थना विनंत्या बंद झाल्या आहेत';
+
+  @override
+  String get group_prayer_closed => 'या स्पेससाठी प्रार्थना विनंत्या बंद आहेत';
+
+  @override
+  String get group_prayer_delete_body =>
+      'ती या स्पेसमधील सर्वांसाठी काढून टाकली जाईल.';
+
+  @override
+  String get event_prayer_pray => 'प्रार्थना करा';
+
+  @override
+  String event_prayer_my_count(int count) {
+    return '+$count';
+  }
+
+  @override
+  String get event_prayer_new_request => 'नवीन प्रार्थना विनंती';
+
+  @override
+  String get event_prayer_edit_request => 'प्रार्थना विनंती संपादित करा';
+
+  @override
+  String get event_prayer_delete_title => 'प्रार्थना विनंती हटवायची?';
+
+  @override
+  String get event_prayer_delete_body =>
+      'ती या कार्यक्रमातील सर्वांसाठी काढून टाकली जाईल.';
+
+  @override
+  String get event_prayer_delete_failed => 'प्रार्थना विनंती हटवता आली नाही';
+
+  @override
+  String get event_prayer_choose_intention => 'हेतू निवडा';
+
+  @override
+  String get event_prayer_intentions_failed => 'हेतू लोड करता आले नाहीत';
+
+  @override
+  String get event_prayer_request_button => 'प्रार्थनेची विनंती करा';
+
+  @override
+  String get event_prayer_you => 'तुम्ही';
+
+  @override
+  String get event_prayer_waiting_first => 'पहिल्या प्रार्थनेची प्रतीक्षा...';
+
+  @override
+  String event_prayer_more_praying(int count) {
+    return '+$count इतरांनी प्रार्थना केली';
+  }
+
+  @override
+  String event_prayer_people_praying(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count लोकांनी प्रार्थना केली',
+      one: '$count व्यक्तीने प्रार्थना केली',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get event_prayer_praying_for_you => 'तुमच्यासाठी प्रार्थना केली';
+
+  @override
+  String get event_prayer_your_request => 'तुमची विनंती';
+
+  @override
+  String get event_prayer_supporters_failed =>
+      'कोण प्रार्थना करत आहे ते लोड करता आले नाही.';
+
+  @override
+  String get event_prayer_no_supporters => 'अद्याप कोणीही प्रार्थना करत नाही';
+
+  @override
+  String get event_prayer_sort_by => 'प्रार्थना कोणासाठी';
+
+  @override
+  String get event_prayer_sort_needs_prayers => 'प्रार्थनेची गरज असलेल्या';
+
+  @override
+  String get event_prayer_sort_most_prayed => 'सर्वाधिक प्रार्थना झालेल्या';
+
+  @override
+  String get event_prayer_sort_newest => 'सर्वात नवीन';
+
+  @override
+  String get event_prayer_sort_oldest => 'सर्वात जुन्या';
+
+  @override
+  String get event_prayer_sort_by_intention => 'हेतूनुसार';
+
+  @override
+  String get event_prayer_clear_intention => 'हेतू काढून टाका';
+
+  @override
+  String get event_prayer_filter_empty_title => 'जुळणाऱ्या विनंत्या नाहीत';
+
+  @override
+  String get event_prayer_filter_empty_body =>
+      'दुसरी क्रमवारी किंवा दुसरा हेतू निवडून पाहा';
+
+  @override
+  String get event_prayer_see_translation => 'भाषांतर पाहा';
+
+  @override
+  String get event_prayer_see_original => 'मूळ पाहा';
+
+  @override
+  String event_prayer_translated_from(String language) {
+    return '$language मधून भाषांतरित';
+  }
+
+  @override
+  String get event_prayer_translated => 'भाषांतरित';
+
+  @override
+  String get event_prayer_sort_mine => 'माझ्या प्रार्थना';
+
+  @override
+  String get event_prayer_section_active => 'सक्रिय';
+
+  @override
+  String get event_prayer_section_accomplished => 'पूर्ण झालेल्या';
+
+  @override
+  String get event_prayer_mark_accomplished => 'पूर्ण झाली';
+
+  @override
+  String get event_prayer_mark_active => 'सक्रिय म्हणून चिन्हांकित करा';
+
+  @override
+  String get event_prayer_mine_empty_title =>
+      'अद्याप तुमची कोणतीही प्रार्थना विनंती नाही';
+
+  @override
+  String get event_prayer_mine_empty_body =>
+      'तुम्ही येथे पोस्ट केलेल्या विनंत्या या यादीत दिसतील';
+
+  @override
+  String get event_prayer_update_failed =>
+      'प्रार्थना विनंती अपडेट करता आली नाही';
+
+  @override
+  String get event_prayer_find => 'तुमच्यासाठी एक प्रार्थना शोधा';
+
+  @override
+  String get event_prayer_random => 'यादृच्छिक';
+
+  @override
+  String get event_prayer_finding => 'प्रार्थना शोधत आहे...';
+
+  @override
+  String get event_prayer_found => 'तुमच्यासाठी एक प्रार्थना';
+
+  @override
+  String get event_prayer_skip => 'वगळा';
+
+  @override
+  String get event_prayer_next => 'पुढील प्रार्थना';
+
+  @override
+  String get event_prayer_be_first => 'सर्वप्रथम प्रार्थना करा';
+
+  @override
+  String get event_prayer_random_empty_title =>
+      'शोधण्यासाठी अद्याप प्रार्थना नाहीत';
+
+  @override
+  String get event_prayer_random_empty_body =>
+      'येथे अद्याप इतर कोणीही विनंती पोस्ट केलेली नाही';
+
+  @override
+  String get event_prayer_random_failed => 'प्रार्थना सापडली नाही';
+
+  @override
+  String event_prayer_people_count(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count लोक',
+      one: '1 व्यक्ती',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String event_prayer_prayers_count(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count प्रार्थना',
+      one: '1 प्रार्थना',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get me_prayer_requests => 'माझ्या प्रार्थना विनंत्या';
+
+  @override
+  String get me_prayer_requests_empty_title =>
+      'अद्याप कोणतीही प्रार्थना विनंती नाही';
+
+  @override
+  String get me_prayer_requests_empty_body =>
+      'तुम्ही स्पेस आणि कार्यक्रमांमध्ये पोस्ट केलेल्या विनंत्या येथे दिसतील';
+
+  @override
+  String get me_prayer_delete_body =>
+      'ही विनंती त्या स्पेस किंवा कार्यक्रमातील सर्वांसाठी काढून टाकली जाईल.';
+
+  @override
+  String get recitation_live_sync => 'सिंक';
+
+  @override
+  String get recitation_live_label => 'लाइव्ह';
+
+  @override
+  String get recitation_live_session_ended => 'लाइव्ह सत्र संपले आहे';
+
+  @override
+  String get feedback_add_image => 'प्रतिमा जोडा';
+
+  @override
+  String feedback_image_limit(int count) {
+    return 'तुम्ही जास्तीत जास्त $count प्रतिमा जोडू शकता';
+  }
+
+  @override
+  String get feedback_send => 'पाठवा';
+
+  @override
+  String get feedback_error_offline =>
+      'तुम्ही ऑफलाइन आहात. कृपया नंतर पुन्हा प्रयत्न करा';
+
+  @override
+  String get feedback_error_rate_limited =>
+      'खूप जास्त विनंत्या. थोडा वेळ थांबा आणि पुन्हा प्रयत्न करा';
+
+  @override
+  String get feedback_error_too_large =>
+      'प्रतिमा खूप मोठ्या आहेत. एक काढा आणि पुन्हा प्रयत्न करा';
+
+  @override
+  String get feedback_error_failed =>
+      'अभिप्राय पाठवता आला नाही. कृपया पुन्हा प्रयत्न करा';
+
+  @override
+  String get feedback_error_unavailable => 'अभिप्राय सध्या उपलब्ध नाही';
+
+  @override
+  String get settings_help_contact_row => 'मदत आणि संपर्क';
+
+  @override
+  String get help_contact_title => 'मदत आणि संपर्क';
+
+  @override
+  String get help_contact_intro =>
+      'समस्या कळवा, कल्पना शेअर करा, किंवा मदत किंवा सहयोग करण्याची तयारी दाखवा. आम्ही प्रत्येक संदेश वाचतो.';
+
+  @override
+  String get help_contact_message => 'संदेश';
+
+  @override
+  String get help_contact_photos => 'फोटो किंवा स्क्रीनशॉट (ऐच्छिक)';
+
+  @override
+  String get help_contact_topic => 'हे कशाबद्दल आहे? (ऐच्छिक)';
+
+  @override
+  String get help_contact_hint_default => 'तुम्हाला आम्हाला काय सांगायचे आहे?';
+
+  @override
+  String get help_contact_hint_report_problem =>
+      'काय झाले, आणि त्याच्या आधी तुम्ही काय करत होता? स्क्रीनशॉट दिल्यास मदत होते.';
+
+  @override
+  String get help_contact_hint_idea_feedback =>
+      'WeBuddhist तुमच्या साधनेसाठी अधिक उपयुक्त कशामुळे होईल?';
+
+  @override
+  String get help_contact_hint_suggest_content =>
+      'तुम्हाला येथे कोणती शिकवण, ग्रंथ किंवा गुरू पाहायला आवडतील? लिंक्सचे स्वागत आहे.';
+
+  @override
+  String get help_contact_hint_help_collaborate =>
+      'तुम्ही कशी मदत करू इच्छिता? तुमची कौशल्ये, भाषा किंवा तुम्ही देऊ शकणारा वेळ सांगा.';
+
+  @override
+  String get help_topic_report_problem => 'समस्या कळवा';
+
+  @override
+  String get help_topic_idea_feedback => 'कल्पना किंवा अभिप्राय';
+
+  @override
+  String get help_topic_suggest_content => 'मजकूर सुचवा';
+
+  @override
+  String get help_topic_help_collaborate => 'मदत किंवा सहयोग';
+
+  @override
+  String get help_contact_footer =>
+      'WeBuddhist टीमची उत्तरे तुमच्या चॅट्समध्ये येतात.';
+
+  @override
+  String get help_contact_sent_title => 'संदेश पाठवला';
+
+  @override
+  String get help_contact_sent_body =>
+      'धन्यवाद. आम्ही सहसा 1 दिवसात उत्तर देतो. उत्तर तुम्हाला तुमच्या चॅट्समध्ये WeBuddhist टीमकडून मिळेल.';
+
+  @override
+  String help_contact_sent_body_named(String name) {
+    return 'धन्यवाद, $name. आम्ही सहसा 1 दिवसात उत्तर देतो. उत्तर तुम्हाला तुमच्या चॅट्समध्ये WeBuddhist टीमकडून मिळेल.';
+  }
+
+  @override
+  String get help_contact_your_request => 'तुमची विनंती';
+
+  @override
+  String get help_contact_open_chat => 'चॅट उघडा';
+
+  @override
+  String get help_context_sent_from => 'मदत आणि संपर्क येथून पाठवले';
+
+  @override
+  String help_context_photos(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count फोटो',
+      one: '1 फोटो',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get chat_official_badge => 'अधिकृत';
+
+  @override
+  String get chat_team_reply_time => 'सहसा 1 दिवसात उत्तर देतात';
+
+  @override
+  String get connect_failed_load_discover_groups_error =>
+      'स्पेस लोड करता आले नाहीत';
+
+  @override
+  String get connect_failed_like_post_error => 'पोस्ट लाइक करता आली नाही';
+
+  @override
+  String get connect_failed_unlike_post_error =>
+      'पोस्टवरील लाइक काढता आला नाही';
+
+  @override
+  String get group_events_load_error =>
+      'कार्यक्रम लोड करता आले नाहीत. कृपया पुन्हा प्रयत्न करा.';
+
+  @override
+  String get group_events_empty => 'अद्याप कोणतेही कार्यक्रम नाहीत';
+
+  @override
+  String get group_events_empty_message =>
+      'तुमचा पहिला मेळावा तयार करा — सदस्यांना सूचना मिळेल.';
+
+  @override
+  String get group_event_create_button => 'कार्यक्रम तयार करा';
+
+  @override
+  String get group_event_new_title => 'नवीन कार्यक्रम';
+
+  @override
+  String group_event_step_of(int current, int total) {
+    return '$total पैकी पायरी $current';
+  }
+
+  @override
+  String get group_event_step_about => 'माहिती';
+
+  @override
+  String get group_event_cover_image => 'मुखपृष्ठ प्रतिमा';
+
+  @override
+  String get group_event_add_cover_photo => 'कव्हर फोटो जोडा';
+
+  @override
+  String get group_event_change_cover => 'बदला';
+
+  @override
+  String get group_event_name_and_description => 'नाव आणि वर्णन';
+
+  @override
+  String get group_event_name_label => 'कार्यक्रमाचे नाव';
+
+  @override
+  String get group_event_name_hint => 'उदा. बुधवारची गट साधना';
+
+  @override
+  String get group_event_description_label => 'वर्णन (ऐच्छिक)';
+
+  @override
+  String get group_event_description_hint =>
+      'तुम्ही एकत्र कोणती साधना कराल? काही सोबत आणायचे आहे का?';
+
+  @override
+  String get group_event_write => 'लिहा';
+
+  @override
+  String get group_event_preview => 'पूर्वावलोकन';
+
+  @override
+  String get group_event_preview_empty => 'अद्याप पूर्वावलोकनासाठी काहीही नाही';
+
+  @override
+  String get group_event_continue => 'पुढे';
+
+  @override
+  String get group_event_name_required_hint =>
+      'पुढे जाण्यासाठी कार्यक्रमाचे नाव जोडा';
+
+  @override
+  String get group_event_languages_title => 'कार्यक्रमाच्या भाषा';
+
+  @override
+  String get group_event_languages_add => 'भाषा जोडा';
+
+  @override
+  String get group_event_languages_hint =>
+      'तुमच्या स्पेसच्या भाषांमधून आधीच निवडलेल्या. उपलब्ध असल्यास वाचकांना कार्यक्रम त्यांच्या भाषेत दिसतो.';
+
+  @override
+  String get group_event_discard_title => 'कार्यक्रम टाकून द्यायचा?';
+
+  @override
+  String get group_event_discard_message => 'तुम्ही भरलेली माहिती नष्ट होईल';
+
+  @override
+  String get group_event_format_bold => 'ठळक';
+
+  @override
+  String get group_event_format_italic => 'तिरपे';
+
+  @override
+  String get group_event_format_heading => 'शीर्षक';
+
+  @override
+  String get group_event_format_bullet_list => 'बुलेट सूची';
+
+  @override
+  String get group_event_format_numbered_list => 'क्रमांकित सूची';
+
+  @override
+  String get group_event_format_link => 'लिंक';
+
+  @override
+  String get group_event_link_title => 'लिंक घाला';
+
+  @override
+  String get group_event_link_text_hint => 'मजकूर';
+
+  @override
+  String get group_event_link_url_hint => 'https://';
+
+  @override
+  String get group_event_link_insert => 'घाला';
+
+  @override
+  String get group_event_step_when_where => 'केव्हा आणि कुठे';
+
+  @override
+  String get group_event_when => 'केव्हा';
+
+  @override
+  String get group_event_where => 'कुठे';
+
+  @override
+  String get group_event_one_time => 'एकदाच';
+
+  @override
+  String get group_event_recurring => 'आवर्ती';
+
+  @override
+  String get group_event_date => 'तारीख';
+
+  @override
+  String get group_event_start_date => 'सुरुवातीची तारीख';
+
+  @override
+  String get group_event_end_date => 'समाप्तीची तारीख';
+
+  @override
+  String get group_event_first_date => 'पहिली तारीख';
+
+  @override
+  String get group_event_choose_date => 'तारीख निवडा';
+
+  @override
+  String get group_event_multi_day => 'अनेक दिवसांचा कार्यक्रम';
+
+  @override
+  String get group_event_all_day => 'दिवसभर';
+
+  @override
+  String get group_event_all_day_hint =>
+      'कार्यक्रमाच्या पेजवर दिवसभराचा कार्यक्रम म्हणून दाखवला जाईल.';
+
+  @override
+  String get group_event_start_time => 'सुरुवातीची वेळ';
+
+  @override
+  String get group_event_end_time => 'समाप्तीची वेळ';
+
+  @override
+  String get group_event_add_start_time => 'सुरुवातीची वेळ जोडा';
+
+  @override
+  String get group_event_add_end_time => 'समाप्तीची वेळ जोडा';
+
+  @override
+  String group_event_time_starts(String time) {
+    return '$time ला सुरू होते';
+  }
+
+  @override
+  String group_event_time_ends(String time) {
+    return '$time ला संपते';
+  }
+
+  @override
+  String get group_event_timezone => 'वेळ क्षेत्र';
+
+  @override
+  String get group_event_repeats => 'पुनरावृत्ती';
+
+  @override
+  String get group_event_choose_repeats => 'पुनरावृत्ती कशी होईल ते निवडा';
+
+  @override
+  String get group_event_duration => 'कालावधी';
+
+  @override
+  String get group_event_duration_decrease => 'कालावधी कमी करा';
+
+  @override
+  String get group_event_duration_increase => 'कालावधी वाढवा';
+
+  @override
+  String group_event_duration_days(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count दिवस',
+      one: '1 दिवस',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String group_event_repeats_weekly(String weekday) {
+    return 'दर आठवड्याला $weekday रोजी';
+  }
+
+  @override
+  String group_event_repeats_monthly(String day) {
+    return 'दर महिन्याच्या $day तारखेला';
+  }
+
+  @override
+  String group_event_repeats_monthly_lunar(String day) {
+    return 'दर महिन्याच्या $day चांद्र तिथीला';
+  }
+
+  @override
+  String group_event_repeats_yearly(String date) {
+    return 'दरवर्षी $date रोजी';
+  }
+
+  @override
+  String get group_event_repeats_yearly_lunar => 'दरवर्षी या चांद्र तिथीला';
+
+  @override
+  String get group_event_full_moon => 'पौर्णिमा';
+
+  @override
+  String get group_event_new_moon => 'अमावास्या';
+
+  @override
+  String get group_event_gregorian => 'ग्रेगोरियन';
+
+  @override
+  String get group_event_tibetan_lunar => 'तिबेटी चांद्र';
+
+  @override
+  String get group_event_next_dates => 'पुढील तारखा';
+
+  @override
+  String get group_event_repeats_hint => 'पर्याय पहिल्या तारखेवर आधारित आहेत.';
+
+  @override
+  String get group_event_in_person => 'प्रत्यक्ष';
+
+  @override
+  String get group_event_live => 'लाइव्ह';
+
+  @override
+  String get group_event_both => 'दोन्ही';
+
+  @override
+  String get group_event_venue => 'स्थळ';
+
+  @override
+  String get group_event_add_venue => 'कार्यक्रमाचे ठिकाण जोडा';
+
+  @override
+  String get group_event_venue_search_hint =>
+      'परिसर, रस्ता किंवा ओळखीचे ठिकाण शोधा';
+
+  @override
+  String get group_event_venue_no_results => 'कोणतीही ठिकाणे सापडली नाहीत';
+
+  @override
+  String get group_event_venue_search_error => 'शोध सध्या उपलब्ध नाही';
+
+  @override
+  String get group_event_drop_pin => 'पिन लावा';
+
+  @override
+  String get group_event_drop_pin_hint => 'नकाशावर ठिकाण निवडा';
+
+  @override
+  String get group_event_pin_marker => 'कार्यक्रमाचे स्थळ';
+
+  @override
+  String get group_event_selected_location => 'निवडलेले ठिकाण';
+
+  @override
+  String get group_event_pin_unnamed => 'पिन केलेले ठिकाण';
+
+  @override
+  String get group_event_confirm_location => 'ठिकाणाची पुष्टी करा';
+
+  @override
+  String get group_event_name_location => 'ठिकाणाला नाव द्या';
+
+  @override
+  String get group_event_venue_name => 'स्थळाचे नाव';
+
+  @override
+  String get group_event_venue_name_hint => 'उदा. वज्रसत्त्व धर्म केंद्र';
+
+  @override
+  String get group_event_save_venue => 'स्थळ जतन करा';
+
+  @override
+  String get group_event_live_link => 'लाइव्ह लिंक';
+
+  @override
+  String get group_event_live_link_hint => 'youtube.com/… किंवा मीटिंग लिंक';
+
+  @override
+  String get group_event_use_channel_link => 'चॅनेल लिंक वापरा';
+
+  @override
+  String get group_event_live_link_youtube_help =>
+      'तुमच्या स्पेसचे YouTube लाइव्ह. ते WeBuddhist मध्येच चालते. ते बदलण्यासाठी वेगळी लिंक पेस्ट करा.';
+
+  @override
+  String get group_event_live_link_custom_help =>
+      'सानुकूल लिंक. प्रेक्षक ती WeBuddhist च्या बाहेर उघडतात.';
+
+  @override
+  String get group_event_live_link_invalid => 'ही अजून लिंकसारखी दिसत नाही';
+
+  @override
+  String get group_event_pick_date_hint => 'पुढे जाण्यासाठी तारीख निवडा';
+
+  @override
+  String get group_event_pick_repeats_hint =>
+      'पुढे जाण्यासाठी पुनरावृत्ती कशी होईल ते निवडा';
+
+  @override
+  String get group_event_end_date_hint =>
+      'समाप्तीची तारीख सुरुवातीच्या तारखेनंतरची असावी';
+
+  @override
+  String get group_event_end_time_hint =>
+      'समाप्तीची वेळ सुरुवातीच्या वेळेनंतरची असावी';
+
+  @override
+  String get group_event_venue_hint => 'पुढे जाण्यासाठी स्थळ निवडा';
+
+  @override
+  String get group_event_link_required_hint =>
+      'पुढे जाण्यासाठी मीटिंग लिंक जोडा';
+
+  @override
+  String get group_event_map_attribution => '© OpenStreetMap योगदानकर्ते';
+
+  @override
+  String get group_event_step_practices => 'साधना आणि व्हिडिओ';
+
+  @override
+  String get group_event_optional_note =>
+      'येथील सर्व काही ऐच्छिक आहे. तुम्ही हे तपशील नंतर जोडू शकता.';
+
+  @override
+  String get group_event_practices_section => 'कार्यक्रमातील साधना';
+
+  @override
+  String get group_event_add_practice => 'साधना जोडा';
+
+  @override
+  String get group_event_practice_search_hint => 'तुमच्या स्पेसमधील साधना शोधा';
+
+  @override
+  String get group_event_practice_filter_all => 'सर्व';
+
+  @override
+  String get group_event_practice_filter_content => 'योजना आणि मालिका';
+
+  @override
+  String get group_event_practice_filter_collections => 'पठण पुस्तके';
+
+  @override
+  String get group_event_practice_filter_accumulators => 'संचय';
+
+  @override
+  String get group_event_practice_rule =>
+      'प्रत्येक कार्यक्रमात एक योजना किंवा मालिका आणि एक पठण संग्रह. तुम्हाला हवे तितके संचय जोडा.';
+
+  @override
+  String group_event_practice_replaced(String chosen, String previous) {
+    return '$chosen ने $previous ची जागा घेतली.';
+  }
+
+  @override
+  String get group_event_practices_empty =>
+      'या स्पेसमध्ये अद्याप कोणतीही साधना नाही';
+
+  @override
+  String get group_event_practices_load_error =>
+      'साधना लोड करता आल्या नाहीत. कृपया पुन्हा प्रयत्न करा.';
+
+  @override
+  String get group_event_practices_none_match => 'जुळणारी कोणतीही साधना नाही';
+
+  @override
+  String group_event_add_practices_count(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count साधना जोडा',
+      one: '1 साधना जोडा',
+      zero: 'साधना जोडा',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get group_event_counted_by => 'मोजणी करणारे';
+
+  @override
+  String get group_event_count_mode_title => 'संख्या कोण जोडेल?';
+
+  @override
+  String get group_event_count_mode_attendees => 'सहभागी अ‍ॅपमध्ये जोडतात';
+
+  @override
+  String get group_event_count_mode_attendees_hint =>
+      'प्रत्येक व्यक्ती कार्यक्रमादरम्यान किंवा नंतर स्वतःचे पठण जोडते';
+
+  @override
+  String get group_event_count_mode_admin =>
+      'प्रत्यक्ष सहभागींची संख्या प्रशासक जोडतात';
+
+  @override
+  String get group_event_count_mode_admin_hint =>
+      'तुम्ही गटाची संख्या भरता, म्हणजे लोक × फेऱ्या';
+
+  @override
+  String get group_event_count_mode_admin_short => 'प्रशासक जोडतात';
+
+  @override
+  String get group_event_count_mode_attendees_taken =>
+      'दुसरा संचय हे आधीच वापरत आहे. सहभागी प्रत्येक कार्यक्रमात फक्त एकाच संचयात संख्या जोडू शकतात.';
+
+  @override
+  String group_event_remove_practice(String title) {
+    return '$title काढा';
+  }
+
+  @override
+  String get group_event_videos_section => 'परिचय व्हिडिओ';
+
+  @override
+  String get group_event_videos_hint =>
+      'कार्यक्रमाच्या माहिती पृष्ठावर दाखवले जातात. कार्यक्रमाचा परिचय देण्यासाठी किंवा काय अपेक्षित आहे ते समजावण्यासाठी त्यांचा वापर करा.';
+
+  @override
+  String get group_event_add_video => 'व्हिडिओ जोडा';
+
+  @override
+  String get group_event_video_link => 'YouTube लिंक';
+
+  @override
+  String get group_event_video_link_hint => 'https://youtu.be/…';
+
+  @override
+  String get group_event_paste => 'पेस्ट करा';
+
+  @override
+  String get group_event_video_loading => 'व्हिडिओचे तपशील मिळवत आहे…';
+
+  @override
+  String get group_event_video_invalid =>
+      'ही YouTube लिंक असल्याचे दिसत नाही. YouTube वरील लिंक पेस्ट करा.';
+
+  @override
+  String get group_event_video_source => 'YouTube';
+
+  @override
+  String get group_event_video_untitled => 'YouTube व्हिडिओ';
+
+  @override
+  String get group_event_remove_video => 'व्हिडिओ काढा';
+
+  @override
+  String get group_event_skip => 'वगळा';
+
+  @override
+  String get group_event_step_review => 'तपासा आणि प्रकाशित करा';
+
+  @override
+  String get group_event_review_event => 'कार्यक्रम';
+
+  @override
+  String get group_event_review_settings => 'सेटिंग्ज';
+
+  @override
+  String get group_event_review_name => 'नाव';
+
+  @override
+  String get group_event_review_languages => 'भाषा';
+
+  @override
+  String get group_event_review_when => 'केव्हा';
+
+  @override
+  String get group_event_review_where => 'कुठे';
+
+  @override
+  String get group_event_review_live_link => 'लाइव्ह लिंक';
+
+  @override
+  String get group_event_review_practices => 'साधना';
+
+  @override
+  String get group_event_review_videos => 'परिचय व्हिडिओ';
+
+  @override
+  String get group_event_review_event_settings => 'कार्यक्रम सेटिंग्ज';
+
+  @override
+  String get group_event_review_none => 'काहीही नाही';
+
+  @override
+  String get group_event_review_tap_hint =>
+      'बदलण्यासाठी कोणत्याही ओळीवर टॅप करा.';
+
+  @override
+  String get group_event_review_notify_hint =>
+      'तुम्ही प्रकाशित केल्यावर सदस्यांना सूचना मिळते.';
+
+  @override
+  String group_event_review_more(String first, int count) {
+    return '$first + आणखी $count';
+  }
+
+  @override
+  String group_event_review_recurring_from(
+    String rule,
+    String times,
+    String date,
+  ) {
+    return '$rule · $times · $date पासून';
+  }
+
+  @override
+  String get group_event_review_youtube_live => 'YouTube लाइव्ह';
+
+  @override
+  String get group_event_review_online => 'ऑनलाइन';
+
+  @override
+  String get group_event_chat_on => 'चॅट सुरू';
+
+  @override
+  String get group_event_chat_off => 'चॅट बंद';
+
+  @override
+  String get group_event_notifications_on => 'सूचना सुरू';
+
+  @override
+  String get group_event_notifications_off => 'सूचना बंद';
+
+  @override
+  String get group_event_all_intentions => 'सर्व हेतू';
+
+  @override
+  String group_event_intentions_count(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count हेतू',
+      one: '1 हेतू',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get group_event_publish => 'प्रकाशित करा';
+
+  @override
+  String get group_event_publish_error =>
+      'कार्यक्रम प्रकाशित करता आला नाही. कृपया पुन्हा प्रयत्न करा';
+
+  @override
+  String get group_event_settings_title => 'कार्यक्रम सेटिंग्ज';
+
+  @override
+  String get group_event_settings_chat => 'कार्यक्रम चॅट';
+
+  @override
+  String get group_event_settings_chat_hint =>
+      'कार्यक्रमासाठी स्वतंत्र चॅट देते, जिथे सदस्य संवाद साधू शकतात आणि प्रार्थना विनंत्या पोस्ट करू शकतात.';
+
+  @override
+  String get group_event_settings_notifications => 'सूचना';
+
+  @override
+  String get group_event_settings_notifications_hint =>
+      'तुम्ही प्रकाशित केल्यावरची सूचना, कार्यक्रम सुरू होण्यापूर्वीचे स्मरणपत्र आणि तुम्ही स्वतः पाठवलेल्या सूचना.';
+
+  @override
+  String get group_event_settings_intentions => 'प्रार्थनेचे हेतू';
+
+  @override
+  String get group_event_settings_intentions_hint =>
+      'सर्व हेतूंना परवानगी देण्यासाठी कोणताही पर्याय निवडू नका.';
+
+  @override
+  String get group_event_settings_intentions_error =>
+      'सध्या हेतू लोड करता आले नाहीत.';
+
+  @override
+  String get group_event_published_title => 'प्रकाशित झाले';
+
+  @override
+  String group_event_published_headline(String name) {
+    return '$name आता उपलब्ध आहे';
+  }
+
+  @override
+  String group_event_published_message(String group) {
+    return '$group मधील सदस्यांना सूचना पाठवली आहे. तुम्ही कार्यक्रम पृष्ठावरून तो कधीही संपादित करू शकता.';
+  }
+
+  @override
+  String get group_event_published_message_silent =>
+      'तुम्ही कार्यक्रम पृष्ठावरून तो कधीही संपादित करू शकता.';
+
+  @override
+  String get group_event_view_event => 'कार्यक्रम पाहा';
+
+  @override
+  String get group_event_drafts_section => 'मसुदे';
+
+  @override
+  String get group_event_draft_label => 'मसुदा';
+
+  @override
+  String get group_event_draft_untitled => 'शीर्षक नसलेला कार्यक्रम';
+
+  @override
+  String get group_event_draft_menu_continue => 'संपादन सुरू ठेवा';
+
+  @override
+  String get group_event_draft_menu_delete => 'मसुदा हटवा';
+
+  @override
+  String get group_event_draft_menu_delete_hint => 'हे पूर्ववत करता येणार नाही';
+
+  @override
+  String get group_event_draft_saved => 'मसुदा म्हणून जतन केले';
+
+  @override
+  String get group_event_draft_save_error =>
+      'मसुदा जतन करता आला नाही. कृपया पुन्हा प्रयत्न करा';
+
+  @override
+  String get group_event_draft_deleted => 'मसुदा हटवला';
+
+  @override
+  String get group_event_draft_delete_error =>
+      'मसुदा हटवता आला नाही. कृपया पुन्हा प्रयत्न करा';
+
+  @override
+  String get group_event_draft_delete_title => 'मसुदा हटवायचा?';
+
+  @override
+  String get group_event_draft_delete_message =>
+      'हा मसुदा कायमचा काढून टाकला जाईल';
+
+  @override
+  String get group_event_edit_draft_title => 'मसुदा संपादित करा';
+
+  @override
+  String get group_event_edit_title => 'कार्यक्रम संपादित करा';
+
+  @override
+  String get group_event_save_changes => 'बदल जतन करा';
+
+  @override
+  String get group_event_changes_saved => 'बदल जतन केले';
+
+  @override
+  String get group_event_manage => 'कार्यक्रम व्यवस्थापित करा';
+
+  @override
+  String get group_event_manage_details => 'तपशील';
+
+  @override
+  String get group_event_manage_counts => 'संख्या';
+
+  @override
+  String get group_event_manage_accumulations => 'संचय';
+
+  @override
+  String get group_event_manage_admin_adds_pending => 'प्रशासक जोडतात';
+
+  @override
+  String group_event_manage_admin_adds(String count) {
+    return 'प्रशासक जोडतात · आतापर्यंत $count';
+  }
+
+  @override
+  String get group_event_manage_attendees_add_pending =>
+      'सहभागी अ‍ॅपमध्ये जोडतात';
+
+  @override
+  String group_event_manage_attendees_add(String count, int people) {
+    String _temp0 = intl.Intl.pluralLogic(
+      people,
+      locale: localeName,
+      other: 'सहभागी अ‍ॅपमध्ये जोडतात · $people लोकांकडून $count',
+      one: 'सहभागी अ‍ॅपमध्ये जोडतात · 1 व्यक्तीकडून $count',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get group_event_manage_add_count => 'संख्या जोडा';
+
+  @override
+  String get group_event_manage_no_accumulations =>
+      'या कार्यक्रमात कोणतेही संचय नाहीत.';
+
+  @override
+  String get group_event_manage_recurring_note =>
+      'आवर्ती कार्यक्रमांसाठी सहभागींच्या याद्या ठेवल्या जात नाहीत. सर्व सत्रांमधील संख्या एकत्र मोजली जाते.';
+
+  @override
+  String group_event_in_person_of_target(String count, String target) {
+    return '$target पैकी $count';
+  }
+
+  @override
+  String group_event_in_person_in_total(String count) {
+    return 'एकूण $count';
+  }
+
+  @override
+  String get group_event_in_person_legend_app => 'अ‍ॅप';
+
+  @override
+  String get group_event_in_person_legend_in_person => 'प्रत्यक्ष';
+
+  @override
+  String get group_event_in_person_add_day => 'दिवस जोडा';
+
+  @override
+  String get group_event_in_person_day => 'दिवस';
+
+  @override
+  String get group_event_in_person_count => 'संख्या';
+
+  @override
+  String get group_event_in_person_empty =>
+      'अद्याप कोणतीही प्रत्यक्ष संख्या नाही.';
+
+  @override
+  String get group_event_in_person_invalid_count =>
+      'किमान 1 इतकी पूर्ण संख्या भरा';
+
+  @override
+  String get group_event_in_person_added => 'प्रत्यक्ष संख्या जोडली';
+
+  @override
+  String get group_event_in_person_updated => 'प्रत्यक्ष संख्या अपडेट केली';
+
+  @override
+  String get group_event_in_person_deleted => 'प्रत्यक्ष संख्या हटवली';
+
+  @override
+  String get group_event_in_person_delete_title => 'प्रत्यक्ष संख्या हटवायची?';
+
+  @override
+  String group_event_in_person_delete_message(String count, String day) {
+    return '$day साठीची $count संख्या संचयाच्या एकूण संख्येतून वजा केली जाईल.';
+  }
+
+  @override
+  String get group_event_in_person_exists =>
+      'त्या दिवसासाठी आधीच संख्या आहे. त्याऐवजी ती संपादित करा.';
+
+  @override
+  String get group_event_in_person_no_accumulation =>
+      'प्रत्यक्ष संख्या नोंदवण्यासाठी या कार्यक्रमाशी गटाचा संचय जोडा.';
+
+  @override
+  String get group_event_in_person_save_error => 'संख्या जतन करता आली नाही.';
+
+  @override
+  String get group_event_in_person_load_more => 'आणखी लोड करा';
+
+  @override
+  String get mala_failed_load_catalogue_error => 'सूची लोड करता आली नाही';
+
+  @override
+  String get chant_collection_reload_error =>
+      'क्रम बदलण्यासाठी पठण पुस्तक पुन्हा लोड करता आले नाही';
+
+  @override
+  String get chant_collection_reorder_error => 'पठणांचा क्रम बदलता आला नाही';
+
+  @override
+  String get timer_duration_label => 'कालावधी';
+
+  @override
+  String get timer_ambient_sound_label => 'पार्श्वध्वनी';
+
+  @override
+  String get timer_begin_session => 'सत्र सुरू करा';
+
+  @override
+  String get timer_save_changes => 'बदल जतन करा';
+
+  @override
+  String get timer_new_title => 'नवीन टायमर';
+
+  @override
+  String get timer_title_hint => 'शीर्षक...';
+
+  @override
+  String get timer_edit_title => 'टायमर संपादित करा';
+
+  @override
+  String get timer_your_timers => 'तुमचे टायमर';
+
+  @override
+  String get timer_ambient_sounds_title => 'पार्श्वध्वनी';
+
+  @override
+  String get timer_ambient_sound_none => 'डीफॉल्ट (आवाज नाही)';
+
+  @override
+  String get timer_ambient_sounds_load_error =>
+      'पार्श्वध्वनी लोड करता आले नाहीत';
+
+  @override
+  String get timer_volume_label => 'आवाजाची पातळी';
+
+  @override
+  String get timer_duration_title => 'कालावधी';
+
+  @override
+  String get timer_edit => 'टायमर संपादित करा';
+
+  @override
+  String get timer_delete => 'टायमर हटवा';
+
+  @override
+  String get timer_delete_title => 'टायमर हटवायचा?';
+
+  @override
+  String get timer_delete_message => 'हा टायमर तुमच्या टायमरमधून काढला जाईल.';
+
+  @override
+  String get timer_duration_must_be_greater_than_error =>
+      'कालावधी 0 पेक्षा जास्त असावा';
+
+  @override
+  String get timer_duplicate_setup =>
+      'हाच कालावधी, आवाज आणि शीर्षक असलेला टायमर आधीच अस्तित्वात आहे.';
+
+  @override
+  String get splash_tagline_1 => 'आम्ही बौद्ध एकत्र साधना करतो';
+
+  @override
+  String get splash_tagline_2 => 'आम्ही बौद्ध दररोज साधना करतो';
+
+  @override
+  String get timer_create_custom => 'स्वतःचा टायमर तयार करा';
+
+  @override
+  String get timer_starting => 'सुरू होत आहे...';
+
+  @override
+  String get timer_duration_hours => 'तास';
+
+  @override
+  String get timer_duration_hr => 'तास';
+
+  @override
+  String get timer_duration_sec => 'सेकंद';
+
+  @override
+  String get timer_resume => 'पुन्हा सुरू करा';
+
+  @override
+  String get timer_paused_caption => 'थांबवले · पुन्हा सुरू करण्यासाठी टॅप करा';
+
+  @override
+  String get timer_discard_title => 'हे सत्र टाकून द्यायचे?';
+
+  @override
+  String timer_discard_message(String elapsed) {
+    return 'तुमची $elapsed ची साधना जतन होणार नाही';
+  }
+
+  @override
+  String get timer_save_session => 'सत्र जतन करा';
+
+  @override
+  String get timer_session_saved => 'सत्र जतन केले';
+
+  @override
+  String get timer_session_complete => 'सत्र पूर्ण झाले';
+
+  @override
+  String timer_saved_to_practice(String elapsed) {
+    return '$elapsed · तुमच्या साधनेत जतन केले';
+  }
+
+  @override
+  String get reader_display_title => 'प्रदर्शन';
+
+  @override
+  String get text_size => 'मजकुराचा आकार';
+
+  @override
+  String get reader_more_settings => 'आणखी सेटिंग्ज';
+
+  @override
+  String get reader_spacing => 'ओळींमधील अंतर';
+
+  @override
+  String get reader_spacing_compact => 'दाट';
+
+  @override
+  String get reader_spacing_normal => 'सामान्य';
+
+  @override
+  String get reader_spacing_relaxed => 'मोकळे';
+
+  @override
+  String get reader_background => 'पार्श्वभूमी';
+
+  @override
+  String get reader_background_rice_paper => 'राइस पेपर';
+
+  @override
+  String get reader_background_gold => 'सोनेरी';
+
+  @override
+  String get reader_background_sky => 'आकाशी';
+
+  @override
+  String get reader_background_white => 'पांढरा';
+
+  @override
+  String get reader_background_plum => 'जांभळा';
+
+  @override
+  String get reader_background_temple_red => 'मंदिर लाल';
+
+  @override
+  String get reader_background_robe_saffron => 'चीवर भगवा';
+
+  @override
+  String get reader_in_the_text => 'ग्रंथात';
+
+  @override
+  String get reader_ritual_instructions => 'विधी सूचना';
+
+  @override
+  String get reader_verse_numbers => 'श्लोक क्रमांक';
+
+  @override
+  String get reader_change_languages => 'भाषा बदला';
+
+  @override
+  String get reader_live_paused => 'थांबवले आहे';
+
+  @override
+  String get reader_text_smaller => 'लहान मजकूर';
+
+  @override
+  String get reader_text_larger => 'मोठा मजकूर';
+
+  @override
+  String reader_section_position(String current, String total) {
+    return 'विभाग $current / $total';
+  }
+
+  @override
+  String reader_round_position(String current, String total) {
+    return 'फेरी $current / $total';
+  }
+
+  @override
+  String reader_round_number(String current) {
+    return 'फेरी $current';
+  }
+
+  @override
+  String reader_count_position(String current, String total) {
+    return '$current / $total';
+  }
+
+  @override
+  String reader_show_script_in(String language) {
+    return '$language या लिपीत दाखवा';
+  }
+
+  @override
+  String reader_verse_label(String number) {
+    return 'श्लोक $number';
+  }
+
+  @override
+  String get reader_tab_commentary => 'भाष्य';
+
+  @override
+  String get reader_tab_versions => 'आवृत्त्या';
+
+  @override
+  String get chants_filter_all => 'सर्व';
+
+  @override
+  String get chants_chant_books => 'पठण पुस्तके';
+
+  @override
+  String get chants_filter_single_chants => 'एकल पठण';
+
+  @override
+  String get chants_my_chant_books_title => 'माझी पठण पुस्तके';
+
+  @override
+  String get chants_text_only => 'फक्त मजकूर असलेले पठण';
+
+  @override
+  String get chants_from_your_spaces => 'तुमच्या स्पेसमधून';
+
+  @override
+  String get chants_explore_more => 'आणखी पाहा';
+
+  @override
+  String get chants_create_chant_book => 'पठण पुस्तक';
+
+  @override
+  String get chants_open_chant => 'पठण उघडा';
+
+  @override
+  String get chants_your_spaces => 'तुमचे स्पेस';
+
+  @override
+  String get chants_other_spaces => 'इतर स्पेस';
+
+  @override
+  String get chants_search_hint_chant_books => 'पठण आणि पठण पुस्तके शोधा';
+
+  @override
+  String get chants_cant_find => 'तुम्ही शोधत असलेला ग्रंथ सापडत नाही?';
+
+  @override
+  String get chants_request_text => 'ग्रंथाची विनंती करा';
+
+  @override
+  String get chants_request_done => 'विनंती पाठवली';
+
+  @override
+  String get chants_request_sent => 'धन्यवाद. तुमची विनंती आम्हाला मिळाली आहे.';
+
+  @override
+  String get chants_request_limit =>
+      'तुम्ही आज बऱ्याच विनंत्या पाठवल्या आहेत. कृपया नंतर पुन्हा प्रयत्न करा.';
+
+  @override
+  String get chants_with_audio => 'ऑडिओसह पठण';
+
+  @override
+  String get chants_audio_chants => 'ऑडिओ पठण';
+
+  @override
+  String get reader_no_resources_title =>
+      'या भागासाठी कोणतेही भाष्य किंवा आवृत्ती उपलब्ध नाहीत';
+
+  @override
+  String get reader_no_resources_subtitle =>
+      'आम्ही नियमितपणे नवीन ग्रंथ जोडतो; लवकरच पुन्हा पाहा';
+
+  @override
+  String get mala_section_practice => 'साधना';
+
+  @override
+  String get mala_section_appearance => 'स्वरूप';
+
+  @override
+  String get mala_section_save_share => 'जतन करा आणि शेअर करा';
+
+  @override
+  String get mala_mantra_animation => 'मंत्र अ‍ॅनिमेशन';
+
+  @override
+  String get mala_play_animation => 'अ‍ॅनिमेशन चालवा';
+
+  @override
+  String get mala_speed => 'वेग';
+
+  @override
+  String get mala_animation_off => 'बंद';
+
+  @override
+  String get mala_bead_style => 'मण्यांची शैली';
+
+  @override
+  String get mala_bead_default => 'डीफॉल्ट';
+
+  @override
+  String get mala_use_this_style => 'ही शैली वापरा';
+
+  @override
+  String get mala_bead_style_updated => 'मण्यांची शैली अपडेट झाली';
+
+  @override
+  String get mala_change_image => 'प्रतिमा बदला';
+
+  @override
+  String get mala_use_image => 'वापरा';
+
+  @override
+  String get mala_restore_default_image => 'डीफॉल्ट पुनर्संचयित करा';
+
+  @override
+  String get mala_image_updated => 'प्रतिमा अपडेट झाली';
+
+  @override
+  String get mala_images_empty => 'कोणत्याही प्रतिमा उपलब्ध नाहीत';
+
+  @override
+  String get mala_images_load_error => 'प्रतिमा लोड करता आल्या नाहीत';
+
+  @override
+  String get mala_bookmarked => 'बुकमार्क केले';
+
+  @override
+  String get mala_beads_load_error => 'मण्यांच्या शैली लोड करता आल्या नाहीत';
+
+  @override
+  String get mala_appearance_save_failed =>
+      'जतन करता आले नाही. कृपया पुन्हा प्रयत्न करा';
+
+  @override
+  String get session_search_plans_hint => 'योजना शोधा';
+
+  @override
+  String get session_search_chants_hint => 'पठण शोधा';
+
+  @override
+  String get session_search_malas_hint => 'माळा शोधा';
+
+  @override
+  String get session_search_timers_hint => 'नाव किंवा कालावधीनुसार टायमर शोधा';
+
+  @override
+  String search_min_query_length(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'शोधण्यासाठी किमान $count अक्षरे टाइप करा',
+      one: 'शोधण्यासाठी किमान 1 अक्षर टाइप करा',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get practice_next_session => 'पुढील सत्र';
+
+  @override
+  String practice_more_in_session(int count) {
+    return 'या सत्रात आणखी +$count';
+  }
+
+  @override
+  String get practice_from_your_spaces => 'तुमच्या स्पेसमधून';
+
+  @override
+  String get practice_discover_more => 'आणखी शोधा';
+
+  @override
+  String get practice_space_accumulations => 'स्पेस संचय';
+
+  @override
+  String get practice_no_space_accumulations =>
+      'सध्या इतर स्पेसमधून कोणताही संचय नाही';
+
+  @override
+  String get practice_search_hint => 'साधना शोधा';
+
+  @override
+  String get practice_search_recent => 'अलीकडील';
+
+  @override
+  String practice_search_no_results(String query) {
+    return '\"$query\" साठी कोणतेही परिणाम नाहीत';
+  }
+
+  @override
+  String get practice_popular_practices => 'लोकप्रिय साधना';
+
+  @override
+  String get practice_start_routine => 'दिनक्रम सुरू करा';
+
+  @override
+  String get practice_start_routine_hint =>
+      'किंवा एखाद्या साधनेवर टॅप करा आणि \"माझ्या साधनांमध्ये जोडा\" निवडा.';
+
+  @override
+  String get settings_app_icon_row => 'App icon';
+
+  @override
+  String get app_icon_choose_title => 'Choose app icon';
+
+  @override
+  String get app_icon_lbdfi_prompt_title => 'Use the LBDFI icon?';
+
+  @override
+  String get app_icon_lbdfi_prompt_body =>
+      'As a member of ITCC, you can use the logo of Light of Buddhadharma Foundation International (LBDFI) as the WeBuddhist icon on your home screen. The app will also open with the LBDFI logo. You can change this anytime in Settings.';
+
+  @override
+  String get app_icon_lbdfi_prompt_use => 'Use LBDFI icon';
+
+  @override
+  String get app_icon_lbdfi_prompt_not_now => 'Not now';
+
+  @override
+  String get app_icon_applies_on_leave =>
+      'Your new icon shows on the home screen after you leave the app.';
+
+  @override
+  String get app_icon_change_failed =>
+      'Couldn\'t change the app icon. Please try again.';
+}

@@ -6,12 +6,14 @@ import 'package:flutter_test/flutter_test.dart';
 SegmentInfo _info({
   int commentaries = 0,
   int translations = 0,
+  List<String> editions = const [],
   bool videos = false,
   bool rootText = false,
 }) => SegmentInfo(
   segmentId: 'S',
   textId: 'T',
   translations: translations,
+  translationEditionIds: editions,
   relatedText: SegmentRelatedTextInfo(
     commentaries: commentaries,
     rootText: 0,
@@ -49,6 +51,24 @@ void main() {
         ReaderResourceTab.versions,
       ]);
       expect(readerResourceTabs(_info()), isEmpty);
+    });
+
+    test('Versions only when one is left besides the page\'s', () {
+      final one = _info(translations: 1, editions: ['en'], rootText: true);
+      expect(readerResourceTabs(one, shownTranslationId: 'en'), [
+        ReaderResourceTab.rootText,
+      ]);
+      expect(
+        readerResourceTabs(one, shownTranslationId: 'fr'),
+        contains(ReaderResourceTab.versions),
+      );
+      expect(
+        readerResourceTabs(
+          _info(translations: 2, editions: ['en', 'fr']),
+          shownTranslationId: 'en',
+        ),
+        [ReaderResourceTab.versions],
+      );
     });
 
     test('none while the counts load; a failed count keeps two', () {

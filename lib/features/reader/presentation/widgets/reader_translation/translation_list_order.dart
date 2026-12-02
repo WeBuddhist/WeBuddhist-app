@@ -10,17 +10,27 @@ class TranslationListOrder {
 
   final SegmentTranslation? pinned;
   final List<MapEntry<String, List<SegmentTranslation>>> groups;
+
+  bool get isEmpty => pinned == null && groups.isEmpty;
 }
 
 TranslationListOrder orderTranslations({
   required List<SegmentTranslation> translations,
   required String textLanguage,
   String? translationTextId,
+  String? hiddenEditionId,
 }) {
+  // The version already on the page: the sheet offers others to compare.
+  final shown = [
+    for (final translation in translations)
+      if (hiddenEditionId == null || translation.editionId != hiddenEditionId)
+        translation,
+  ];
+
   final id = translationTextId?.trim();
   SegmentTranslation? pinned;
   if (id != null && id.isNotEmpty) {
-    for (final translation in translations) {
+    for (final translation in shown) {
       if (translation.textId == id) {
         pinned = translation;
         break;
@@ -29,7 +39,7 @@ TranslationListOrder orderTranslations({
   }
 
   final grouped = <String, List<SegmentTranslation>>{};
-  for (final translation in translations) {
+  for (final translation in shown) {
     if (identical(translation, pinned)) continue;
     grouped.putIfAbsent(translation.language, () => []).add(translation);
   }

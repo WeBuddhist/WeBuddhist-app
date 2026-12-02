@@ -1,10 +1,13 @@
+import 'package:flutter_pecha/features/reader/data/models/secondary_reader_state.dart';
+import 'package:flutter_pecha/features/reader/presentation/utils/reader_shown_translation.dart';
 import 'package:flutter_pecha/features/reader/presentation/widgets/reader_translation/translation_list_order.dart';
 import 'package:flutter_pecha/features/texts/data/models/translation/segment_translation.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-SegmentTranslation _card(String textId, String language) {
+SegmentTranslation _card(String textId, String language, {String? edition}) {
   return SegmentTranslation(
     textId: textId,
+    editionId: edition,
     title: textId,
     language: language,
     segments: const [],
@@ -46,5 +49,80 @@ void main() {
 
     expect(order.pinned, isNull);
     expect(order.groups.map((g) => g.key), ['bo', 'en']);
+  });
+
+  group('versions the reader is drawing', () {
+    test('are left out of the list', () {
+      final other = _card('zh', 'zh', edition: 'zh-ed');
+      final order = orderTranslations(
+        translations: [_card('en', 'en', edition: 'en-ed'), other],
+        textLanguage: 'en',
+        hiddenEditionId: 'en-ed',
+      );
+
+      expect(order.groups.single.value.single, same(other));
+    });
+
+    test('are not pinned even when the plan names them', () {
+      final order = orderTranslations(
+        translations: [
+          _card('plan-en', 'en', edition: 'en-ed'),
+          _card('zh', 'zh', edition: 'zh-ed'),
+        ],
+        textLanguage: 'bo',
+        translationTextId: 'plan-en',
+        hiddenEditionId: 'en-ed',
+      );
+
+      expect(order.pinned, isNull);
+      expect(order.groups.map((g) => g.key), ['zh']);
+    });
+
+    test('leave an empty list when nothing else is left', () {
+      final order = orderTranslations(
+        translations: [_card('en', 'en', edition: 'en-ed')],
+        textLanguage: 'en',
+        hiddenEditionId: 'en-ed',
+      );
+
+      expect(order.isEmpty, isTrue);
+    });
+
+    test('cards without an edition id are kept', () {
+      final order = orderTranslations(
+        translations: [_card('en', 'en')],
+        textLanguage: 'en',
+        hiddenEditionId: 'en-ed',
+      );
+
+      expect(order.groups.single.value, hasLength(1));
+    });
+  });
+
+  group('a translation line counts as shown', () {
+    test('once loaded, and while it loads', () {
+      const loaded = SecondaryReaderState(contentBySegmentNumber: {1: 'Om'});
+      expect(readerShowsTranslationLine(loaded, 1), isTrue);
+      expect(
+        readerShowsTranslationLine(
+          const SecondaryReaderState(isLoading: true),
+          1,
+        ),
+        isTrue,
+      );
+    });
+
+    test('not when it is missing, blank or failed', () {
+      const loaded = SecondaryReaderState(contentBySegmentNumber: {1: ' '});
+      expect(readerShowsTranslationLine(loaded, 1), isFalse);
+      expect(readerShowsTranslationLine(loaded, 2), isFalse);
+      expect(
+        readerShowsTranslationLine(
+          const SecondaryReaderState(errorMessage: 'offline'),
+          1,
+        ),
+        isFalse,
+      );
+    });
   });
 }
