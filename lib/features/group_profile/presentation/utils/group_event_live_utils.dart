@@ -1,7 +1,7 @@
 import 'package:flutter_pecha/core/constants/app_config.dart';
 import 'package:flutter_pecha/core/utils/get_language.dart';
+import 'package:flutter_pecha/features/connect/presentation/utils/connect_post_link_utils.dart';
 import 'package:flutter_pecha/features/group_profile/domain/entities/group_event.dart';
-import 'package:youtube_player_flutter/youtube_player_flutter.dart';
 
 abstract final class GroupEventLiveUtils {
   /// The app's own stream languages, in menu order. A stream in any other
@@ -17,21 +17,22 @@ abstract final class GroupEventLiveUtils {
     AppConfig.englishLanguageCode: 'En',
     AppConfig.tibetanLanguageCode: 'བོད',
     AppConfig.chineseLanguageCode: '中文',
+    'zh-hans': '简体',
   };
 
-  /// The stream starts on the content language when it is one of
-  /// [languages]; [pickLanguage] corrects it once the event's own list is in.
+  /// The language the viewer wants the stream in until they pick another:
+  /// the content language. [pickLanguage] settles on one the event has.
   static String initialLanguage(String contentLanguage) {
     final code = contentLanguage.trim().toLowerCase();
-    return languages.contains(code) ? code : AppConfig.englishLanguageCode;
+    return code.isEmpty ? AppConfig.englishLanguageCode : code;
   }
 
-  /// Languages the event streams in: those of its YouTube links, each once,
-  /// lower-case. [languages] come first in their order, then the rest in
-  /// link order.
+  /// Languages the event streams in: those of its playable YouTube links,
+  /// each once, lower-case. [languages] come first in their order, then the
+  /// rest in link order.
   static List<String> streamLanguages(GroupEvent event) {
     final links =
-        event.youtube.where((link) => link.url.trim().isNotEmpty).toList()
+        event.youtube.where((link) => _videoIdOfLink(link) != null).toList()
           ..sort((a, b) => a.displayOrder.compareTo(b.displayOrder));
     final codes = <String>{
       for (final link in links)
@@ -44,15 +45,23 @@ abstract final class GroupEventLiveUtils {
     ];
   }
 
-  /// [current] when the event streams in it, or while its languages are not
-  /// known yet; otherwise English, else the first language it has.
-  static String pickLanguage(List<String> available, String current) {
-    if (available.isEmpty || available.contains(current)) return current;
+  /// The language to stream in for a viewer who wants [preferred]: that one
+  /// when the event has it, or while its languages are not known. Otherwise
+  /// another variant of it ('zh' for 'zh-hans'), then English, then the first
+  /// language the event has.
+  static String pickLanguage(List<String> available, String preferred) {
+    if (available.isEmpty || available.contains(preferred)) return preferred;
+    final base = _baseOf(preferred);
+    for (final code in available) {
+      if (_baseOf(code) == base) return code;
+    }
     if (available.contains(AppConfig.englishLanguageCode)) {
       return AppConfig.englishLanguageCode;
     }
     return available.first;
   }
+
+  static String _baseOf(String code) => code.split('-').first;
 
   /// Pill label: the short form for the app's languages, else the code.
   static String shortLabel(String code) {
@@ -97,10 +106,21 @@ abstract final class GroupEventLiveUtils {
     return !now.isBefore(liveEndOf(event) ?? start.add(liveGrace));
   }
 
+  /// The event's stream link: the first one, in display order, that the
+  /// player can open. A channel page or a malformed link is passed over.
+  static GroupEventLink? streamLinkOf(GroupEvent event) {
+    final playable = event.youtube.where((link) => _videoIdOfLink(link) != null);
+    if (playable.isEmpty) return null;
+    return playable.reduce((a, b) => b.displayOrder < a.displayOrder ? b : a);
+  }
+
   /// YouTube id of the event's stream, or null when it has none.
   static String? videoIdOf(GroupEvent event) {
-    final link = event.liveYoutubeLink;
-    if (link == null) return null;
-    return YoutubePlayer.convertUrlToId(link.url.trim());
+    final link = streamLinkOf(event);
+    return link == null ? null : _videoIdOfLink(link);
   }
+
+  /// Also reads the `/live/` links the player's own parser does not.
+  static String? _videoIdOfLink(GroupEventLink link) =>
+      ConnectPostLinkUtils.youtubeVideoId(link.url);
 }

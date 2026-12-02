@@ -316,7 +316,7 @@ Future<void> _pumpEventPage(
           ),
         ),
         groupEventStreamLanguagesProvider.overrideWith(
-          (ref, eventId) => const <String>[],
+          (ref, eventId) => const AsyncData(<String>[]),
         ),
         userPlanDayContentFutureProvider.overrideWith(
           () => AutoDisposeScreenCacheFamilyNotifier.fixed(Right(_day)),

@@ -190,6 +190,10 @@ Future<void> _pumpLiveEventDetails(
   bool withAccumulationTask = false,
   // Languages of the event's YouTube links, for the language menu.
   List<String> streamLanguages = const ['en', 'bo', 'zh'],
+  // The language list as it changes; wins over [streamLanguages].
+  StateProvider<AsyncValue<List<String>>>? languageList,
+  // Answers the request for every language; the list is then read from it.
+  Future<Either<Failure, GroupEvent>> Function()? fetchAllLanguages,
   // Answers by the language asked for; wins over [fetch].
   Future<Either<Failure, GroupEvent>> Function(String language)? fetchIn,
 }) async {
@@ -222,9 +226,19 @@ Future<void> _pumpLiveEventDetails(
                     : (stream ?? Completer<Either<Failure, GroupEvent>>()).future,
           ),
         ),
-        groupEventStreamLanguagesProvider.overrideWith(
-          (ref, eventId) => streamLanguages,
-        ),
+        if (fetchAllLanguages != null)
+          groupEventAllLanguagesProvider.overrideWith(
+            () => GroupEventDetailNotifier(
+              (ref, id, bind) => fetchAllLanguages(),
+            ),
+          )
+        else
+          groupEventStreamLanguagesProvider.overrideWith(
+            (ref, eventId) =>
+                languageList == null
+                    ? AsyncData(streamLanguages)
+                    : ref.watch(languageList),
+          ),
         userPlanDayContentFutureProvider.overrideWith(
           () => AutoDisposeScreenCacheFamilyNotifier.fixed(Right(day)),
         ),
@@ -348,10 +362,229 @@ void main() {
     await tester.pump();
     await tester.pump();
 
-    expect(asked, containsAllInOrder(['en', 'bo']));
+    // Known from the start, so no English request is wasted.
+    expect(asked, ['bo']);
     expect(find.byType(GroupEventMediaToggle), findsOneWidget);
     // One language: nothing to choose.
     expect(find.byType(GroupEventLanguageDropdown), findsNothing);
+  });
+
+  group('stream language', () {
+    StateProvider<AsyncValue<List<String>>> listOf(
+      AsyncValue<List<String>> initial,
+    ) => StateProvider((ref) => initial);
+
+    Future<void> setLanguages(
+      WidgetTester tester,
+      StateProvider<AsyncValue<List<String>>> provider,
+      AsyncValue<List<String>> value,
+    ) async {
+      ProviderScope.containerOf(
+        tester.element(find.byType(PlanDetails)),
+      ).read(provider.notifier).state = value;
+      await _settle(tester);
+      await _settle(tester);
+    }
+
+    GroupEventLivePlayer player(WidgetTester tester) =>
+        tester.widget<GroupEventLivePlayer>(find.byType(GroupEventLivePlayer));
+
+    testWidgets('no recording plays while another language may be live', (
+      tester,
+    ) async {
+      final list = listOf(const AsyncLoading());
+      await _pumpLiveEventDetails(
+        tester,
+        languageList: list,
+        videos: [_video('v1', _session1Id, 1)],
+        fetchIn:
+            (language) async =>
+                language == 'bo'
+                    ? Right(_liveEvent())
+                    : const Left(NotFoundFailure('no stream')),
+      );
+      await _settle(tester);
+
+      // No English stream, but the languages are not in yet.
+      expect(find.byType(GroupEventLivePlayer), findsNothing);
+      expect(find.byType(GroupEventNotStartedCard), findsNothing);
+
+      await setLanguages(tester, list, const AsyncData(['bo']));
+      expect(player(tester).videoId, _liveVideoId);
+      expect(player(tester).isReplay, isFalse);
+    });
+
+    testWidgets('a failed language list does not hold the page back', (
+      tester,
+    ) async {
+      final list = listOf(const AsyncLoading());
+      await _pumpLiveEventDetails(
+        tester,
+        languageList: list,
+        videos: [_video('v1', _session1Id, 1)],
+        fetchIn: (_) async => const Left(NotFoundFailure('no stream')),
+        startDate: DateTime.now().subtract(const Duration(days: 1)),
+      );
+      await _settle(tester);
+      expect(find.byType(GroupEventLivePlayer), findsNothing);
+
+      await setLanguages(
+        tester,
+        list,
+        const AsyncError(NetworkFailure('test'), StackTrace.empty),
+      );
+      expect(player(tester).videoId, _session1Id);
+      expect(player(tester).isReplay, isTrue);
+    });
+
+    testWidgets('returns to the wanted language once it is streamed', (
+      tester,
+    ) async {
+      final list = listOf(const AsyncData(['bo', 'zh']));
+      await _pumpLiveEventDetails(
+        tester,
+        languageList: list,
+        fetchIn: (_) async => Right(_liveEvent()),
+      );
+      await _settle(tester);
+      expect(find.text('བོད'), findsOneWidget);
+
+      await setLanguages(tester, list, const AsyncData(['en', 'bo', 'zh']));
+      expect(find.text('En'), findsOneWidget);
+    });
+
+    testWidgets('a picked language outlives a change of the list', (
+      tester,
+    ) async {
+      final list = listOf(const AsyncData(['bo', 'zh']));
+      await _pumpLiveEventDetails(
+        tester,
+        languageList: list,
+        fetchIn: (_) async => Right(_liveEvent()),
+      );
+      await _settle(tester);
+      await tester.tap(find.text('བོད'));
+      await _settle(tester);
+      await tester.tap(find.text('中文'));
+      await _settle(tester);
+      await _settle(tester);
+
+      await setLanguages(tester, list, const AsyncData(['en', 'bo', 'zh']));
+      expect(find.text('中文'), findsOneWidget);
+      expect(find.text('En'), findsNothing);
+    });
+
+    testWidgets('a failed refresh keeps the languages last known', (
+      tester,
+    ) async {
+      final list = listOf(const AsyncData(['bo', 'zh']));
+      await _pumpLiveEventDetails(
+        tester,
+        languageList: list,
+        fetchIn: (_) async => Right(_liveEvent()),
+      );
+      await _settle(tester);
+
+      await setLanguages(
+        tester,
+        list,
+        const AsyncError(NetworkFailure('test'), StackTrace.empty),
+      );
+      expect(find.text('བོད'), findsOneWidget);
+    });
+
+    testWidgets('the English fallback does not keep an ended stream live', (
+      tester,
+    ) async {
+      var over = false;
+      final list = listOf(const AsyncLoading());
+      await _pumpLiveEventDetails(
+        tester,
+        languageList: list,
+        videos: [
+          _video('live', _liveVideoId, 1),
+          _video('v1', _session1Id, 2),
+        ],
+        startDate: DateTime.now().subtract(const Duration(days: 1)),
+        fetchIn:
+            (_) async =>
+                over
+                    ? const Left(NotFoundFailure('gone'))
+                    : Right(_liveEvent()),
+      );
+      await _settle(tester);
+      // Seen live under a language the event turns out not to have.
+      await setLanguages(tester, list, const AsyncData(['bo', 'zh']));
+      expect(player(tester).isReplay, isFalse);
+
+      over = true;
+      await tester.tap(find.text('བོད'));
+      await _settle(tester);
+      await tester.tap(find.text('中文'));
+      await _settle(tester);
+      await _settle(tester);
+      await tester.tap(find.text('中文'));
+      await _settle(tester);
+      await tester.tap(find.text('བོད་ཡིག'));
+      await _settle(tester);
+      await _settle(tester);
+
+      // The stream that ended is now a recording like any other.
+      expect(player(tester).isReplay, isTrue);
+      expect(player(tester).videoId, _liveVideoId);
+    });
+
+    testWidgets('the language list is refreshed while a stream plays', (
+      tester,
+    ) async {
+      var asked = 0;
+      GroupEventLink link(String id, String language) => GroupEventLink(
+        id: id,
+        type: 'youtube',
+        url: 'https://youtu.be/$_liveVideoId',
+        language: language,
+      );
+      GroupEvent event(List<GroupEventLink> links) => GroupEvent(
+        id: 'event-1',
+        groupId: 'group-1',
+        startDate: DateTime.now().subtract(const Duration(hours: 1)),
+        youtube: links,
+      );
+      await _pumpLiveEventDetails(
+        tester,
+        fetchIn: (_) async => Right(event([link('a', 'EN')])),
+        fetchAllLanguages: () async {
+          asked++;
+          if (asked == 1) return const Left(NetworkFailure('test'));
+          return Right(
+            event([
+              link('a', 'EN'),
+              link('b', 'BO'),
+              if (asked > 2) link('c', 'ZH'),
+            ]),
+          );
+        },
+      );
+      await _settle(tester);
+      expect(player(tester).isReplay, isFalse);
+      expect(find.byType(GroupEventLanguageDropdown), findsNothing);
+
+      // The first request failed: asked again soon.
+      await tester.pump(const Duration(seconds: 31));
+      await _settle(tester);
+      expect(asked, 2);
+      expect(find.byType(GroupEventLanguageDropdown), findsOneWidget);
+
+      // Known by now, so it is only looked at every two minutes.
+      await tester.pump(const Duration(seconds: 60));
+      expect(asked, 2);
+      await tester.pump(const Duration(seconds: 61));
+      await _settle(tester);
+      expect(asked, 3);
+      await tester.tap(find.text('En'));
+      await _settle(tester);
+      expect(find.text('中文'), findsOneWidget);
+    });
   });
 
   testWidgets('an in-person attendee gets the plain layout despite a stream', (

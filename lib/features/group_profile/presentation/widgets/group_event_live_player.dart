@@ -82,11 +82,18 @@ class _GroupEventLiveHeaderState extends ConsumerState<GroupEventLiveHeader> {
   // while the event is on.
   static const _retryInterval = Duration(seconds: 30);
 
+  // A language can be added, or its link replaced, while a stream plays.
+  static const _languagesInterval = Duration(minutes: 2);
+
   GroupEventLiveStream? _stream;
   String _groupId = '';
   DateTime? _startsAt;
   DateTime? _endsAt;
   Timer? _retry;
+
+  /// Refreshes the language list while a stream plays.
+  Timer? _languagesRefresh;
+  Duration? _languagesRefreshIn;
 
   /// Fires at the start, when the retry window opens. The header owns it,
   /// not the countdown card, so a replay hiding the card still gets there.
@@ -99,6 +106,7 @@ class _GroupEventLiveHeaderState extends ConsumerState<GroupEventLiveHeader> {
   @override
   void dispose() {
     _retry?.cancel();
+    _languagesRefresh?.cancel();
     _startCheck?.cancel();
     super.dispose();
   }
@@ -137,6 +145,29 @@ class _GroupEventLiveHeaderState extends ConsumerState<GroupEventLiveHeader> {
     });
   }
 
+  /// Keeps the language list current while a stream plays, when [_syncRetry]
+  /// is not polling. Sooner while the list is not known: without it there is
+  /// no language menu.
+  void _syncLanguagesRefresh({required bool playing, required bool known}) {
+    if (!playing) {
+      _languagesRefresh?.cancel();
+      _languagesRefresh = null;
+      _languagesRefreshIn = null;
+      return;
+    }
+    final interval = known ? _languagesInterval : _retryInterval;
+    if (_languagesRefreshIn == interval) return;
+    _languagesRefresh?.cancel();
+    _languagesRefreshIn = interval;
+    _languagesRefresh = Timer.periodic(interval, (_) {
+      if (_inLiveWindow(DateTime.now())) {
+        ref.invalidate(groupEventAllLanguagesProvider(widget.eventId));
+      } else {
+        _syncLanguagesRefresh(playing: false, known: known);
+      }
+    });
+  }
+
   void _syncStartCheck({required bool waiting}) {
     final start = _startsAt;
     if (!waiting || start == null || !DateTime.now().isBefore(start)) {
@@ -169,13 +200,25 @@ class _GroupEventLiveHeaderState extends ConsumerState<GroupEventLiveHeader> {
 
     final stream = widget.showsStream ? _stream : null;
     final replay = widget.replay;
-    final fetching = eventAsync.isLoading && !eventAsync.hasValue;
+    final languages = ref.watch(
+      groupEventStreamLanguagesProvider(widget.eventId),
+    );
+    // With no stream in this language, the languages say whether there is one
+    // in another; until they are in, "not started" would be a guess.
+    final fetching =
+        (eventAsync.isLoading && !eventAsync.hasValue) ||
+        (stream == null && languages.isLoading && !languages.hasValue);
     final startsAt = _startsAt;
     // Keep asking for the stream link while a replay plays: once it turns
     // up, the page returns to the live stream on its own.
     final waiting = stream == null && !fetching;
     _syncStartCheck(waiting: waiting);
-    _syncRetry(waiting: waiting && _inLiveWindow(DateTime.now()));
+    final inLiveWindow = _inLiveWindow(DateTime.now());
+    _syncRetry(waiting: waiting && inLiveWindow);
+    _syncLanguagesRefresh(
+      playing: stream != null && inLiveWindow,
+      known: languages.hasValue,
+    );
 
     final Widget child;
     if (replay != null) {
@@ -219,7 +262,9 @@ class _GroupEventLiveHeaderState extends ConsumerState<GroupEventLiveHeader> {
     final title = event.title.trim();
     return GroupEventLiveStream(
       videoId: videoId,
-      isLive: GroupEventLiveUtils.isLiveLabel(event.liveYoutubeLink?.label),
+      isLive: GroupEventLiveUtils.isLiveLabel(
+        GroupEventLiveUtils.streamLinkOf(event)?.label,
+      ),
       subtitle: title.isNotEmpty ? title : widget.fallbackTitle,
     );
   }

@@ -1685,7 +1685,7 @@ typedef GroupEventInLanguageNotifier =
       GroupEventLanguageKey
     >;
 
-/// Event detail in an explicit language, for the live stream language toggle.
+/// Event detail in an explicit language, for the live stream.
 final groupEventInLanguageProvider = AsyncNotifierProvider.autoDispose
     .family<
       GroupEventInLanguageNotifier,
@@ -1717,16 +1717,19 @@ final groupEventAllLanguagesProvider = AsyncNotifierProvider.autoDispose
       });
     });
 
-/// Languages the event's live stream can be watched in, for the language
-/// menu. Empty while loading or when the request fails.
+/// Languages the event's live stream can be watched in. An event with no
+/// stream answers with an empty list; a failed request is an error, so the
+/// two can be told apart.
 final groupEventStreamLanguagesProvider = Provider.autoDispose
-    .family<List<String>, String>((ref, eventId) {
-      final either = ref.watch(groupEventAllLanguagesProvider(eventId));
-      return either.valueOrNull?.fold(
-            (_) => const <String>[],
-            GroupEventLiveUtils.streamLanguages,
-          ) ??
-          const <String>[];
+    .family<AsyncValue<List<String>>, String>((ref, eventId) {
+      final event = ref.watch(groupEventAllLanguagesProvider(eventId));
+      return event.whenData(
+        (either) => either.fold(
+          (failure) =>
+              failure is NotFoundFailure ? const <String>[] : throw failure,
+          GroupEventLiveUtils.streamLanguages,
+        ),
+      );
     });
 
 class GroupEventParticipantsState {

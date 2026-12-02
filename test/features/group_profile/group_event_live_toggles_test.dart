@@ -114,4 +114,60 @@ void main() {
 
     expect(selected, 'ja');
   });
+
+  testWidgets('the menu sits 4px under the pill\'s 44px hit area', (
+    tester,
+  ) async {
+    await pump(tester, onChanged: (_) {});
+    await tester.tap(find.text('En'));
+    await tester.pumpAndSettle();
+
+    final trigger = tester.getRect(find.byType(GroupEventLanguageDropdown));
+    final menu = tester.getRect(find.byType(SingleChildScrollView));
+    expect(trigger.height, 44);
+    expect(menu.top, trigger.bottom + 4);
+    expect(menu.right, trigger.right);
+    expect(menu.width, 200);
+  });
+
+  testWidgets('resizing the window closes the menu', (tester) async {
+    tester.view.physicalSize = const Size(800, 600);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+    String? selected;
+    await pump(tester, onChanged: (code) => selected = code);
+    await tester.tap(find.text('En'));
+    await tester.pumpAndSettle();
+    expect(find.text('English'), findsOneWidget);
+
+    tester.view.physicalSize = const Size(500, 600);
+    await tester.pumpAndSettle();
+
+    expect(find.text('English'), findsNothing);
+    expect(selected, isNull);
+    // The pill still works.
+    await tester.tap(find.text('En'));
+    await tester.pumpAndSettle();
+    expect(find.text('English'), findsOneWidget);
+  });
+
+  testWidgets('the menu closes when the pill goes away', (tester) async {
+    await pump(tester, onChanged: (_) {});
+    await tester.tap(find.text('En'));
+    await tester.pumpAndSettle();
+    expect(find.text('English'), findsOneWidget);
+
+    await tester.pumpWidget(
+      const MaterialApp(
+        locale: Locale('en'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: Scaffold(body: SizedBox()),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('English'), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
 }

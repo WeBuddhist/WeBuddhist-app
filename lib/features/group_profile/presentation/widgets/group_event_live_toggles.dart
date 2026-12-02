@@ -60,7 +60,36 @@ class GroupEventLanguageDropdown extends StatefulWidget {
 
 class _GroupEventLanguageDropdownState
     extends State<GroupEventLanguageDropdown> {
-  bool _open = false;
+  /// The menu while it is open.
+  _LanguageMenuRoute? _menu;
+  Size? _windowSize;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final size = MediaQuery.sizeOf(context);
+    // The menu is placed once, against the pill. When the window changes size
+    // the pill moves away from under it.
+    if (_windowSize != null && _windowSize != size) _closeMenu();
+    _windowSize = size;
+  }
+
+  @override
+  void dispose() {
+    // The pill goes when the stream is down to one language; a menu left
+    // behind would have nobody to report to.
+    _closeMenu();
+    super.dispose();
+  }
+
+  /// After the frame: routes cannot change while the tree is being built.
+  void _closeMenu() {
+    final menu = _menu;
+    if (menu == null) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (menu.isActive) menu.navigator?.removeRoute(menu);
+    });
+  }
 
   Future<void> _openMenu() async {
     final navigator = Navigator.of(context);
@@ -77,19 +106,18 @@ class _GroupEventLanguageDropdownState
         : bar.localToGlobal(Offset.zero, ancestor: overlay).dy +
               bar.size.height;
 
-    setState(() => _open = true);
-    final picked = await navigator.push<String>(
-      _LanguageMenuRoute(
-        anchor: anchor,
-        scrimTop: scrimTop,
-        overlaySize: overlay.size,
-        languages: widget.languages,
-        selected: widget.language,
-        barrierLabel: MaterialLocalizations.of(context).modalBarrierDismissLabel,
-      ),
+    final menu = _LanguageMenuRoute(
+      anchor: anchor,
+      scrimTop: scrimTop,
+      overlaySize: overlay.size,
+      languages: widget.languages,
+      selected: widget.language,
+      barrierLabel: MaterialLocalizations.of(context).modalBarrierDismissLabel,
     );
+    setState(() => _menu = menu);
+    final picked = await navigator.push<String>(menu);
     if (!mounted) return;
-    setState(() => _open = false);
+    setState(() => _menu = null);
     if (picked != null && picked != widget.language) widget.onChanged(picked);
   }
 
@@ -131,7 +159,7 @@ class _GroupEventLanguageDropdownState
                     ),
                     const SizedBox(width: 4),
                     Icon(
-                      _open ? AppAssets.caretUp : AppAssets.caretDown,
+                      _menu != null ? AppAssets.caretUp : AppAssets.caretDown,
                       size: 16,
                       color: textColor,
                     ),
