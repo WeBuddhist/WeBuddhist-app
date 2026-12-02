@@ -3,12 +3,14 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_pecha/core/analytics/analytics_service.dart';
 import 'package:flutter_pecha/core/analytics/analytics_providers.dart';
+import 'package:flutter_pecha/core/analytics/app_open_analytics.dart';
 import 'package:flutter_pecha/core/constants/app_assets.dart';
 import 'package:flutter_pecha/core/error/failures.dart';
 import 'package:flutter_pecha/core/l10n/generated/app_localizations.dart';
 import 'package:flutter_pecha/core/utils/local_storage_service.dart';
 import 'package:flutter_pecha/features/group_profile/domain/entities/group_event.dart';
 import 'package:flutter_pecha/features/group_profile/presentation/providers/group_profile_providers.dart';
+import 'package:flutter_pecha/features/group_profile/presentation/utils/group_event_live_watch_store.dart';
 import 'package:flutter_pecha/features/group_profile/presentation/widgets/group_event_live_player.dart';
 import 'package:flutter_pecha/features/group_profile/presentation/widgets/group_event_live_toggles.dart';
 import 'package:flutter_pecha/features/group_profile/presentation/widgets/group_event_not_started_card.dart';
@@ -58,6 +60,23 @@ class _FakeAnalyticsService implements AnalyticsService {
 
   @override
   List<NavigatorObserver> get routeObservers => [NavigatorObserver()];
+}
+
+class _FakeAppOpenStore implements AppOpenStore {
+  @override
+  Future<String?> getString(String key) async => null;
+
+  @override
+  Future<bool?> getBool(String key) async => null;
+
+  @override
+  Future<void> setString(String key, String value) async {}
+
+  @override
+  Future<void> setBool(String key, bool value) async {}
+
+  @override
+  Future<void> remove(String key) async {}
 }
 
 class _FakeStorage implements LocalStorageService {
@@ -204,6 +223,10 @@ Future<void> _pumpLiveEventDetails(
     ProviderScope(
       overrides: [
         analyticsServiceProvider.overrideWithValue(_FakeAnalyticsService()),
+        // The player saves its watch time; no preferences plugin in tests.
+        groupEventLiveWatchStoreProvider.overrideWithValue(
+          GroupEventLiveWatchStore(_FakeAppOpenStore()),
+        ),
         localStorageServiceProvider.overrideWithValue(_FakeStorage()),
         // Still loading counts as live; a failure means no stream.
         groupEventInLanguageProvider.overrideWith(
