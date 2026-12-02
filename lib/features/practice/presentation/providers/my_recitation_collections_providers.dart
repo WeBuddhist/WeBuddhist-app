@@ -3,9 +3,11 @@ import 'package:flutter_pecha/core/cache/screen_cache/screen_cache_notifier.dart
 import 'package:flutter_pecha/core/di/core_providers.dart';
 import 'package:flutter_pecha/core/error/failures.dart';
 import 'package:flutter_pecha/features/auth/presentation/providers/state_providers.dart';
+import 'package:flutter_pecha/features/library/presentation/providers/library_providers.dart';
 import 'package:flutter_pecha/features/practice/data/datasource/my_recitation_collections_remote_datasource.dart';
 import 'package:flutter_pecha/features/practice/data/models/my_recitation_collection_models.dart';
 import 'package:flutter_pecha/features/practice/data/repositories/my_recitation_collections_repository.dart';
+import 'package:flutter_pecha/features/practice/data/services/chant_names.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fpdart/fpdart.dart';
 
@@ -15,6 +17,16 @@ final myRecitationCollectionsRemoteDatasourceProvider =
         dio: ref.watch(dioProvider),
       );
     });
+
+final chantNamesProvider = Provider<ChantNames>((ref) {
+  return ChantNames(ref.watch(libraryRepositoryProvider));
+});
+
+/// A chant's name and language from its edition id; null when the library
+/// has none. v2 chant books send only the id.
+final chantNameProvider = FutureProvider.autoDispose.family<ChantName?, String>(
+  (ref, editionId) => ref.watch(chantNamesProvider).nameOf(editionId),
+);
 
 final myRecitationCollectionsRepositoryProvider =
     Provider<MyRecitationCollectionsRepository>((ref) {

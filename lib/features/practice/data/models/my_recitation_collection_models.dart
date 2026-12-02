@@ -300,6 +300,24 @@ class MyRecitationCollectionDetailModel {
 
   bool get isSpaceBook => spaceId != null;
 
+  /// The same book with [items] in place of its chants.
+  MyRecitationCollectionDetailModel withItems(
+    List<MyRecitationCollectionItemModel> items,
+  ) {
+    return MyRecitationCollectionDetailModel(
+      id: id,
+      name: name,
+      imgUrl: imgUrl,
+      createdAt: createdAt,
+      updatedAt: updatedAt,
+      items: items,
+      ownerName: ownerName,
+      isImported: isImported,
+      spaceId: spaceId,
+      status: status,
+    );
+  }
+
   /// Who owns it, for calls that take the owner.
   ChantBookOwner get owner {
     final space = spaceId;
@@ -476,6 +494,23 @@ class MyRecitationCollectionItemModel {
   });
 
   bool get hasAudio => audio.isNotEmpty;
+
+  /// v2 sends only the chant's edition id ([textId]); its name and
+  /// language come from the library. Whether this chant still needs them.
+  bool get needsText => (title?.trim() ?? '').isEmpty;
+
+  /// The same chant with its name and language filled in.
+  MyRecitationCollectionItemModel withText({String? title, String? language}) {
+    return MyRecitationCollectionItemModel(
+      id: id,
+      textId: textId,
+      title: title,
+      language: language,
+      type: type,
+      displayOrder: displayOrder,
+      audio: audio,
+    );
+  }
 
   factory MyRecitationCollectionItemModel.fromJson(Map<String, dynamic> json) {
     return MyRecitationCollectionItemModel(

@@ -167,6 +167,37 @@ class _MyRecitationCollectionScreenState
     );
   }
 
+  /// [collection] with its chants named. v2 sends each chant's edition id
+  /// only; its name and language come from the library. A chant shows no
+  /// name while its name loads (rather than its id), and its id when the
+  /// library has none.
+  MyRecitationCollectionDetailModel _withChantNames(
+    MyRecitationCollectionDetailModel collection,
+  ) {
+    if (!collection.items.any((item) => item.needsText)) return collection;
+    return collection.withItems([
+      for (final item in collection.items)
+        if (item.needsText) _named(item) else item,
+    ]);
+  }
+
+  MyRecitationCollectionItemModel _named(MyRecitationCollectionItemModel item) {
+    return ref
+        .watch(chantNameProvider(item.textId))
+        .when(
+          data:
+              (name) =>
+                  name == null
+                      ? item.withText(language: item.language)
+                      : item.withText(
+                        title: name.title,
+                        language: name.language,
+                      ),
+          loading: () => item.withText(title: '', language: item.language),
+          error: (_, _) => item.withText(language: item.language),
+        );
+  }
+
   /// The cover and name can be changed: the user's own book, or a space
   /// book they may edit.
   bool _canEditBook(MyRecitationCollectionDetailModel collection) {
@@ -226,7 +257,8 @@ class _MyRecitationCollectionScreenState
   @override
   Widget build(BuildContext context) {
     final detailAsync = ref.watch(_detailProvider);
-    final detail = detailAsync.valueOrNull?.fold((_) => null, (value) => value);
+    final loaded = detailAsync.valueOrNull?.fold((_) => null, (value) => value);
+    final detail = loaded == null ? null : _withChantNames(loaded);
     // Set first: a book opened without its space finds it here.
     _detail = detail;
     final completions = _completions(watch: true);
@@ -290,7 +322,8 @@ class _MyRecitationCollectionScreenState
                       (either) => either.fold(
                         (failure) =>
                             ErrorStateWidget(error: failure, onRetry: _reload),
-                        (collection) => _buildContent(collection, isDark),
+                        (collection) =>
+                            _buildContent(_withChantNames(collection), isDark),
                       ),
                   loading:
                       () => const Center(child: CircularProgressIndicator()),
@@ -1747,8 +1780,10 @@ class _MyRecitationCollectionScreenState
 Failure? _failureOf<T>(Either<Failure, T> result) =>
     result.fold((failure) => failure, (_) => null);
 
+/// The chant's name; none while it loads (an empty title), its id when the
+/// library has none (no title).
 String _titleOf(MyRecitationCollectionItemModel item) =>
-    item.title?.trim().isNotEmpty == true ? item.title!.trim() : item.textId;
+    item.title?.trim() ?? item.textId;
 
 Future<void> _openChantReader(
   BuildContext context,
