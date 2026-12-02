@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_pecha/core/constants/app_assets.dart';
 import 'package:flutter_pecha/core/error/failures.dart';
@@ -49,6 +50,35 @@ Future<void> showChantAudioSheet(
         ),
   );
 }
+
+/// One change to a chant's offered recordings: the list as it stands in,
+/// the list wanted out. Returning the same list means nothing to save.
+typedef _OfferedChange = List<String> Function(List<String> offered);
+
+/// Offers [id] last, unless it is offered already.
+_OfferedChange _offer(String id) =>
+    (offered) => offered.contains(id) ? offered : [...offered, id];
+
+/// Stops offering [id].
+_OfferedChange _withdraw(String id) =>
+    (offered) =>
+        offered.contains(id)
+            ? [
+              for (final other in offered)
+                if (other != id) other,
+            ]
+            : offered;
+
+/// Offers [id] first, as the default voice, whether or not it is offered.
+_OfferedChange _makeFirst(String id) =>
+    (offered) =>
+        offered.isNotEmpty && offered.first == id
+            ? offered
+            : [
+              id,
+              for (final other in offered)
+                if (other != id) other,
+            ];
 
 class ChantAudioSheet extends ConsumerStatefulWidget {
   const ChantAudioSheet({
@@ -120,11 +150,22 @@ class _ChantAudioSheetState extends ConsumerState<ChantAudioSheet> {
     messenger?.showSnackBar(SnackBar(content: Text(message), action: action));
   }
 
-  /// Saves [next] as the offered list, shown at once and put back if the
-  /// save fails. Returns whether it saved.
-  Future<bool> _apply(List<String> next) async {
+  /// Makes [change] to the offered list and saves the result, shown at once
+  /// and put back if the save fails. Returns whether the list now holds
+  /// the change.
+  ///
+  /// [change] is given the list as it is when it runs, never a copy taken
+  /// earlier: Retry and Undo run it again later, after other ticks may
+  /// have saved, and must not put an old list back over them.
+  Future<bool> _apply(_OfferedChange change) async {
     if (_saving) return false;
     final previous = _offered;
+    final next = change(previous);
+    if (listEquals(next, previous)) return true;
+    if (next.length > ChantAudioSheet.maxOffered) {
+      _toast(context.l10n.chant_book_audio_limit(ChantAudioSheet.maxOffered));
+      return false;
+    }
     setState(() {
       _offered = next;
       _saving = true;
@@ -141,7 +182,7 @@ class _ChantAudioSheetState extends ConsumerState<ChantAudioSheet> {
         l10n.chant_book_save_failed,
         action: SnackBarAction(
           label: l10n.retry,
-          onPressed: () => _apply(next),
+          onPressed: () => _apply(change),
         ),
       );
       return false;
@@ -153,33 +194,34 @@ class _ChantAudioSheetState extends ConsumerState<ChantAudioSheet> {
     SpaceAudioAssetModel asset,
     Map<String, SpaceAudioAssetModel> library,
   ) async {
-    final l10n = context.l10n;
-    if (_offered.contains(asset.id)) {
-      final previous = _offered;
-      final next = [..._offered]..remove(asset.id);
-      final wasDefault = previous.first == asset.id;
-      if (!await _apply(next) || !mounted) return;
-      if (wasDefault && next.isNotEmpty) {
-        _toast(
-          l10n.chant_book_now_default(_titleOf(next.first, library)),
-          action: SnackBarAction(
-            label: l10n.undo,
-            onPressed: () => _apply(previous),
-          ),
-        );
-      }
+    final id = asset.id;
+    if (!_offered.contains(id)) {
+      await _apply(_offer(id));
       return;
     }
-    if (_offered.length >= ChantAudioSheet.maxOffered) {
-      _toast(l10n.chant_book_audio_limit(ChantAudioSheet.maxOffered));
-      return;
+    final wasDefault = _offered.first == id;
+    if (!await _apply(_withdraw(id)) || !mounted) return;
+    if (wasDefault && _offered.isNotEmpty) {
+      final l10n = context.l10n;
+      _toast(
+        l10n.chant_book_now_default(_titleOf(_offered.first, library)),
+        action: SnackBarAction(
+          label: l10n.undo,
+          // Back as the default voice, in the list as it is by then.
+          onPressed: () => _apply(_makeFirst(id)),
+        ),
+      );
     }
-    await _apply([..._offered, asset.id]);
   }
 
   /// Upload audio: a recording added to the space, then offered here.
   Future<void> _uploadAndOffer() async {
     if (_saving) return;
+    // Said before the upload, not after it: a full chant can't offer it.
+    if (_offered.length >= ChantAudioSheet.maxOffered) {
+      _toast(context.l10n.chant_book_audio_limit(ChantAudioSheet.maxOffered));
+      return;
+    }
     await _preview.stop();
     if (!mounted) return;
     final uploaded = await pickAndUploadRecording(
@@ -194,19 +236,11 @@ class _ChantAudioSheetState extends ConsumerState<ChantAudioSheet> {
     );
     if (uploaded == null || !mounted) return;
     _offeredTitles[uploaded.asset.id] = uploaded.asset.title;
-    if (_offered.length >= ChantAudioSheet.maxOffered) {
-      _toast(context.l10n.chant_book_audio_limit(ChantAudioSheet.maxOffered));
-      return;
-    }
-    await _apply([..._offered, uploaded.asset.id]);
+    await _apply(_offer(uploaded.asset.id));
   }
 
   Future<void> _makeDefault(String id) async {
-    if (_offered.first == id) {
-      setState(() => _choosingDefault = false);
-      return;
-    }
-    final saved = await _apply([id, ..._offered.where((i) => i != id)]);
+    final saved = await _apply(_makeFirst(id));
     if (saved && mounted) setState(() => _choosingDefault = false);
   }
 

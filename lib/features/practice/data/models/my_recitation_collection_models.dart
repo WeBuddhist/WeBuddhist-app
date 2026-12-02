@@ -1,5 +1,5 @@
 // Models for v2 `/chant-collections`, which serves personal and space
-// books alike. A space book carries `group_id` and a status; the rest of
+// books alike. A space book carries `space_id` and a status; the rest of
 // the shape is shared.
 
 import 'package:flutter_pecha/core/utils/audio_url.dart';
@@ -170,7 +170,7 @@ class MyRecitationCollectionModel {
   /// True when the user imported this collection by reference.
   final bool isImported;
 
-  /// The owning space (`group_id`); null for a personal book.
+  /// The owning space (`space_id`); null for a personal book.
   final String? spaceId;
 
   /// Who can see it; null when the API did not say.
@@ -208,10 +208,16 @@ class MyRecitationCollectionModel {
       updatedAt: _parseDate(json['updated_at']),
       ownerName: _ownerName(referenceOwner) ?? _ownerName(json['owner']),
       isImported: reference is Map<String, dynamic>,
-      spaceId: _blankToNull(json['group_id']),
+      spaceId: _spaceIdOf(json),
       status: ChantBookStatus.tryParse(json['status']),
     );
   }
+
+  /// The space a book belongs to. v2 renames every `group` key to `space`,
+  /// so it says `space_id`; `group_id` is what v1 said, and what a detail
+  /// cached before the rename still holds.
+  static String? _spaceIdOf(Map<String, dynamic> json) =>
+      _blankToNull(json['space_id']) ?? _blankToNull(json['group_id']);
 
   static String? _blankToNull(Object? value) {
     if (value is! String) return null;
@@ -279,7 +285,11 @@ class MyRecitationCollectionDetailModel {
   /// from here.
   final bool isImported;
 
-  /// The owning space (`group_id`); null for a personal book.
+  /// The API named the book's owner, which it does only for a caller who
+  /// does not own it (someone else's public book, imported or not).
+  final bool hasOwner;
+
+  /// The owning space (`space_id`); null for a personal book.
   final String? spaceId;
 
   /// Who can see it; null when the API did not say.
@@ -294,11 +304,18 @@ class MyRecitationCollectionDetailModel {
     this.items = const [],
     this.ownerName,
     this.isImported = false,
+    this.hasOwner = false,
     this.spaceId,
     this.status,
   });
 
   bool get isSpaceBook => spaceId != null;
+
+  /// The signed-in user's own book: the only kind they may rename, give a
+  /// cover, add to, reorder and delete as theirs. A space's book, an
+  /// imported book and another person's public book are not, whichever
+  /// page they were opened from.
+  bool get isOwn => !isSpaceBook && !isImported && !hasOwner;
 
   /// The same book with [items] in place of its chants.
   MyRecitationCollectionDetailModel withItems(
@@ -313,6 +330,7 @@ class MyRecitationCollectionDetailModel {
       items: items,
       ownerName: ownerName,
       isImported: isImported,
+      hasOwner: hasOwner,
       spaceId: spaceId,
       status: status,
     );
@@ -349,7 +367,8 @@ class MyRecitationCollectionDetailModel {
           MyRecitationCollectionModel._ownerName(referenceOwner) ??
           MyRecitationCollectionModel._ownerName(json['owner']),
       isImported: reference is Map<String, dynamic>,
-      spaceId: MyRecitationCollectionModel._blankToNull(json['group_id']),
+      hasOwner: json['owner'] is Map<String, dynamic>,
+      spaceId: MyRecitationCollectionModel._spaceIdOf(json),
       status: ChantBookStatus.tryParse(json['status']),
     );
   }

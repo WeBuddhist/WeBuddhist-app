@@ -40,7 +40,6 @@ import 'package:flutter_pecha/features/practice/presentation/widgets/chants/chan
 import 'package:flutter_pecha/features/practice/presentation/widgets/chants/chant_text.dart';
 import 'package:flutter_pecha/features/practice/presentation/widgets/my_recitation_collection_options_sheet.dart';
 import 'package:flutter_pecha/features/reader/data/models/navigation_context.dart';
-import 'package:flutter_pecha/features/recitation/data/models/recitation_model.dart';
 import 'package:flutter_pecha/shared/domain/validators/collection_name_validator.dart';
 import 'package:flutter_pecha/shared/utils/helper_functions.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -199,9 +198,9 @@ class _MyRecitationCollectionScreenState
   }
 
   /// The cover and name can be changed: the user's own book, or a space
-  /// book they may edit.
+  /// book they may edit. Someone else's book only reads, imported or not.
   bool _canEditBook(MyRecitationCollectionDetailModel collection) {
-    if (!_isSpace) return !collection.isImported;
+    if (!_isSpace) return collection.isOwn;
     if (!widget.spaceEditor) return false;
     return ref
             .watch(spaceChantBookAccessProvider(_spaceId!))
@@ -295,7 +294,7 @@ class _MyRecitationCollectionScreenState
           child: Column(
             children: [
               _TopBar(
-                // An imported collection is someone else's: no edit or
+                // Someone else's book (imported or public): no edit or
                 // delete. A space book's menu has who can see it and
                 // delete, for those allowed.
                 onMenuTap:
@@ -305,7 +304,7 @@ class _MyRecitationCollectionScreenState
                         ? (_canEditBook(detail)
                             ? () => _showSpaceBookMenu(detail)
                             : null)
-                        : detail.isImported
+                        : !detail.isOwn
                         ? null
                         : () => MyRecitationCollectionOptionsSheet.show(
                           context,
@@ -396,10 +395,12 @@ class _MyRecitationCollectionScreenState
           SliverReorderableList(
             itemCount: items.length,
             itemBuilder: (context, index) => row(index),
-            // newIndex already counts the moved chant as removed.
-            onReorderItem:
-                (oldIndex, newIndex) =>
-                    _onReorder(collection, items, oldIndex, newIndex),
+            // onReorder's newIndex still counts the moved chant in its old
+            // slot; _onReorder wants the index after it is removed.
+            onReorder: (oldIndex, newIndex) {
+              if (newIndex > oldIndex) newIndex -= 1;
+              _onReorder(collection, items, oldIndex, newIndex);
+            },
             proxyDecorator:
                 (child, _, _) => Material(
                   color: ChantBookColors.pageBottom(isDark),
@@ -435,11 +436,7 @@ class _MyRecitationCollectionScreenState
           SliverToBoxAdapter(
             child: _AddChantsRow(
               isDark: isDark,
-              onTap:
-                  () =>
-                      _isSpace
-                          ? _addSpaceChants(collection)
-                          : _addChants(collection),
+              onTap: () => _addChants(collection),
             ),
           ),
         SliverToBoxAdapter(child: SizedBox(height: 32 + bottomInset)),
@@ -604,7 +601,7 @@ class _MyRecitationCollectionScreenState
   ) {
     final l10n = context.l10n;
     if (!_isSpace) {
-      if (collection.isImported) return null;
+      if (!collection.isOwn) return null;
       return _Visibility(
         l10n.chant_book_only_you,
         l10n.chant_book_private_note,
@@ -1441,70 +1438,12 @@ class _MyRecitationCollectionScreenState
     if (saved) _trackUpdate(collection, itemsRemoved: 1);
   }
 
-  /// The add-chants picker, starting from the book's chants: chants picked
-  /// are added, chants unpicked are removed.
+  /// The add-chants picker: chants already in the book are shown but
+  /// locked, and only the new picks are added, at the end. It never
+  /// removes: a chant leaves the book from its own row. (A book refuses a
+  /// chant twice - a personal one with a 400, a space's with a 500 - so
+  /// none is sent again.)
   Future<void> _addChants(MyRecitationCollectionDetailModel collection) async {
-    if (_isSaving) return;
-    final current = [
-      for (final item in collection.items)
-        RecitationModel(
-          textId: item.textId,
-          title: _titleOf(item),
-          language: item.language,
-        ),
-    ];
-    final picked = await openAddChantsToCollectionScreen(
-      context,
-      initiallySelected: current,
-    );
-    if (picked == null || !mounted) return;
-
-    final pickedIds = {for (final chant in picked) chant.textId};
-    final currentIds = {for (final item in collection.items) item.textId};
-    final removed = [
-      for (final item in collection.items)
-        if (!pickedIds.contains(item.textId) && item.id.isNotEmpty) item,
-    ];
-    final added = [
-      for (final chant in picked)
-        if (!currentIds.contains(chant.textId)) chant.textId,
-    ];
-    if (removed.isEmpty && added.isEmpty) return;
-
-    final repository = ref.read(myRecitationCollectionsRepositoryProvider);
-    final saved = await _save('update chants', () async {
-      for (final item in removed) {
-        final failure = _failureOf(
-          await repository.deleteCollectionItem(
-            collectionId: collection.id,
-            itemId: item.id,
-          ),
-        );
-        if (failure != null) return failure;
-      }
-      if (added.isEmpty) return null;
-      return _failureOf(
-        await repository.addItemsToCollection(
-          collectionId: collection.id,
-          textIds: added,
-        ),
-      );
-    });
-    if (saved) {
-      _trackUpdate(
-        collection,
-        itemsAdded: added.length,
-        itemsRemoved: removed.length,
-      );
-    }
-  }
-
-  /// The add-chants picker for a space book: chants already in it are
-  /// shown but locked, and only the new picks are added, at the end. (A
-  /// space book refuses a chant twice with a 500, so none is sent again.)
-  Future<void> _addSpaceChants(
-    MyRecitationCollectionDetailModel collection,
-  ) async {
     if (_isSaving) return;
     final picked = await openAddChantsToCollectionScreen(
       context,

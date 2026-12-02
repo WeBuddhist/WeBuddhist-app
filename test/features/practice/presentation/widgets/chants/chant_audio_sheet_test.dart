@@ -172,6 +172,84 @@ void main() {
     expect(find.text('Default voice'), findsOneWidget);
   });
 
+  testWidgets('Undo keeps what was ticked after the message appeared', (
+    tester,
+  ) async {
+    final saves = await _open(
+      tester,
+      library: library,
+      offered: [
+        _offered('a1', 'Monks chanting'),
+        _offered('a2', 'Nuns chanting'),
+      ],
+    );
+    final ticks = find.byWidgetPredicate(
+      (w) => w is Semantics && w.properties.checked != null,
+    );
+
+    // Untick the default, then tick a third while Undo is still offered.
+    await tester.tap(ticks.at(0));
+    await tester.pumpAndSettle();
+    await tester.tap(ticks.at(2));
+    await tester.pumpAndSettle();
+    expect(saves.last, ['a2', 'a3']);
+
+    // Undo brings the old default back first; the third stays offered.
+    await tester.tap(find.text('Undo'));
+    await tester.pumpAndSettle();
+    expect(saves.last, ['a1', 'a2', 'a3']);
+  });
+
+  testWidgets('Retry keeps what was ticked after the save failed', (
+    tester,
+  ) async {
+    final saves = await _open(
+      tester,
+      library: library,
+      failWith: (call) => call == 1 ? const NetworkFailure('offline') : null,
+    );
+    final ticks = find.byWidgetPredicate(
+      (w) => w is Semantics && w.properties.checked != null,
+    );
+
+    // The first tick fails; a second one saves while Retry is still offered.
+    await tester.tap(ticks.at(0));
+    await tester.pumpAndSettle();
+    await tester.tap(ticks.at(1));
+    await tester.pumpAndSettle();
+    expect(saves.last, ['a2']);
+
+    // Retry adds the failed tick to the list as it is now.
+    await tester.tap(find.text('Retry'));
+    await tester.pumpAndSettle();
+    expect(saves.last, ['a2', 'a1']);
+  });
+
+  testWidgets('Undo and Retry save nothing once their change is in place', (
+    tester,
+  ) async {
+    final saves = await _open(
+      tester,
+      library: library,
+      failWith: (call) => call == 1 ? const NetworkFailure('offline') : null,
+    );
+    final ticks = find.byWidgetPredicate(
+      (w) => w is Semantics && w.properties.checked != null,
+    );
+
+    // The tick fails, then the same recording is ticked again by hand.
+    await tester.tap(ticks.at(0));
+    await tester.pumpAndSettle();
+    await tester.tap(ticks.at(0));
+    await tester.pumpAndSettle();
+    expect(saves.length, 2);
+
+    await tester.tap(find.text('Retry'));
+    await tester.pumpAndSettle();
+    expect(saves.length, 2);
+    expect(saves.last, ['a1']);
+  });
+
   testWidgets('a chant offers at most 10 recordings', (tester) async {
     // Tall enough for all eleven rows.
     tester.view.physicalSize = const Size(800, 2400);
