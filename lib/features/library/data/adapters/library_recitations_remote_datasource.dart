@@ -23,7 +23,7 @@ class LibraryRecitationsRemoteDatasource extends RecitationsRemoteDatasource {
   }) : _library = library,
        _collections = collections,
        _tagId = tagId,
-       _traditionTagIds = List.unmodifiable(traditionTagIds);
+       _traditionTagIds = List.unmodifiable(traditionTagIds.toSet());
 
   final LibraryRepository _library;
   final MyRecitationCollectionsRemoteDatasource _collections;
@@ -39,15 +39,17 @@ class LibraryRecitationsRemoteDatasource extends RecitationsRemoteDatasource {
   static const int _collectionsPageSize = 20;
   static const int _maxCollectionPages = 50;
 
+  /// `chants-and-` sets these apart from the `tags-` pages older builds stored,
+  /// which can hold other traditions' chants (issue #1118).
   @override
   List<String> get cacheKeyParams => _traditionTagIds.isEmpty
       ? const []
-      : ['tags-${_traditionTagIds.join('-')}'];
+      : ['chants-and-${_traditionTagIds.join('-')}'];
 
   /// `tag_id` groups sent to the library: (chants) AND (any tradition).
   List<String> _tagGroups(String chantsTagId) => [
     chantsTagId,
-    if (_traditionTagIds.isNotEmpty) _traditionTagIds.toSet().join(','),
+    if (_traditionTagIds.isNotEmpty) _traditionTagIds.join(','),
   ];
 
   /// `search` becomes the library title filter; `total` is synthesized from

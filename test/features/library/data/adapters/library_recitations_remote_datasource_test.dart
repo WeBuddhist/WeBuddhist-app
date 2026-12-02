@@ -238,7 +238,7 @@ void main() {
   test('one tradition is a second tag_id: chants AND tradition', () async {
     final seen = <Uri>[];
     final ds = _datasource(_server(seen: seen), traditionTagIds: ['TI']);
-    expect(ds.cacheKeyParams, ['tags-TI']);
+    expect(ds.cacheKeyParams, ['chants-and-TI']);
 
     final page = await ds.fetchRecitationsPage(
       queryParams: RecitationsQueryParams(language: 'en', skip: 0, limit: 20),
@@ -258,7 +258,7 @@ void main() {
         _server(seen: seen),
         traditionTagIds: ['TI', 'PA', 'TI'],
       );
-      expect(ds.cacheKeyParams, ['tags-TI-PA-TI']);
+      expect(ds.cacheKeyParams, ['chants-and-TI-PA']);
 
       final page = await ds.fetchRecitationsPage(
         queryParams: RecitationsQueryParams(language: 'en', skip: 0, limit: 20),
