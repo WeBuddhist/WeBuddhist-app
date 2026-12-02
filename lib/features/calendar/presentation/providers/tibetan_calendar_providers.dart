@@ -514,12 +514,47 @@ final monthItemsProvider = Provider.family<
     );
   }
 
-  for (final list in items.values) {
+  for (final entry in items.entries) {
+    final list = dedupeCalendarItems(entry.value);
     // Stable: calendar items keep their calendar's order.
     _stableSort(list, (a, b) => a.kind.index.compareTo(b.kind.index));
+    items[entry.key] = list;
   }
   return items;
 });
+
+/// Several calendars often mark the same day ("Guru Rinpoche Day" in Phugpa,
+/// Nyingma and a group's calendar): it is listed once. The copy with a
+/// description wins, else the first calendar's.
+List<CalendarEvent> dedupeCalendarItems(List<CalendarEvent> items) {
+  // The app's own names match the data's ("Full moon" / "Full Moon").
+  String? keyOf(CalendarEvent e) {
+    if (e.kind != CalendarEventKind.calendar) return null;
+    return switch (e.observance) {
+      TibetanObservance.medicineBuddhaDay => 'medicine buddha day',
+      TibetanObservance.guruRinpocheDay => 'guru rinpoche day',
+      TibetanObservance.fullMoon => 'full moon',
+      TibetanObservance.dakiniDay => 'dakini day',
+      TibetanObservance.newMoon => 'new moon',
+      TibetanObservance.losar => 'losar',
+      null => e.title.trim().toLowerCase(),
+    };
+  }
+
+  final result = <CalendarEvent>[];
+  final indexByKey = <String, int>{};
+  for (final item in items) {
+    final key = keyOf(item);
+    final existing = key == null ? null : indexByKey[key];
+    if (existing == null) {
+      if (key != null) indexByKey[key] = result.length;
+      result.add(item);
+    } else if (!result[existing].isTappable && item.isTappable) {
+      result[existing] = item;
+    }
+  }
+  return result;
+}
 
 /// Every item in the Gregorian [month], ordered by date then kind.
 final monthEventsProvider = Provider.family<List<CalendarEvent>, DateTime>((
