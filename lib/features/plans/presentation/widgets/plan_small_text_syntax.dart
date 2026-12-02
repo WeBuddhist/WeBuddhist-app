@@ -5,13 +5,19 @@ import 'package:markdown/markdown.dart' as md;
 /// Tag the plan markdown view draws yigchung (small text) runs with.
 const String planSmallTag = 'small';
 
+/// A [planSmallTag] element. Its one child is the raw inner text: the builder
+/// replaces the element's single child widget, so parsed children would be
+/// drawn twice. The parsed inner markdown rides along in [inner].
+class _SmallElement extends md.Element {
+  final List<md.Node> inner;
+
+  _SmallElement(String raw, this.inner) : super(planSmallTag, [md.Text(raw)]);
+}
+
 /// Parses Studio's `<small>…</small>` (yigchung, e.g. "recite three times")
 /// in plan TEXT subtasks into a `small` element, so it is drawn by
 /// [SmallTextBuilder] instead of shown as raw HTML. An unclosed `<small>`
 /// doesn't match and stays plain text.
-///
-/// The inner markdown is kept as one raw text node: the builder replaces the
-/// element's single child widget, so parsing it here would draw it twice.
 class SmallTextSyntax extends md.InlineSyntax {
   SmallTextSyntax()
     : super(
@@ -22,24 +28,29 @@ class SmallTextSyntax extends md.InlineSyntax {
 
   @override
   bool onMatch(md.InlineParser parser, Match match) {
-    parser.addNode(md.Element(planSmallTag, [md.Text(match[1]!)]));
+    final raw = match[1]!;
+    // Parsed against the outer document, so links inside the tag can use its
+    // reference definitions (`[guide][ref]` with `[ref]: …` elsewhere).
+    final inner = md.InlineParser(raw, parser.document).parse();
+    parser.addNode(_SmallElement(raw, inner));
     return true;
   }
 }
 
-/// Draws a [planSmallTag] element as one inline text run in [style] over its
-/// parent's. `flutter_markdown_plus` drops stylesheet entries for custom tags,
-/// so the style is applied here. Returning [Text.rich] lets the run merge into
-/// the paragraph's selectable text.
+/// Draws a [planSmallTag] element as one inline text run, styled by
+/// [styleFor] its text over its parent's style. `flutter_markdown_plus` drops
+/// stylesheet entries for custom tags, so the style is applied here.
+/// Returning [Text.rich] lets the run merge into the paragraph's selectable
+/// text.
 ///
 /// Bold, italic, strikethrough, code and links inside the tag keep their look.
 /// Links are styled but not tappable.
 class SmallTextBuilder extends MarkdownElementBuilder {
-  final TextStyle style;
+  final TextStyle Function(String text) styleFor;
   final TextStyle? linkStyle;
   final TextStyle? codeStyle;
 
-  SmallTextBuilder({required this.style, this.linkStyle, this.codeStyle});
+  SmallTextBuilder({required this.styleFor, this.linkStyle, this.codeStyle});
 
   @override
   Widget? visitElementAfterWithContext(
@@ -48,10 +59,12 @@ class SmallTextBuilder extends MarkdownElementBuilder {
     TextStyle? preferredStyle,
     TextStyle? parentStyle,
   ) {
-    final nodes = md.Document(
-      encodeHtml: false,
-    ).parseInline(element.textContent);
-    final base = (parentStyle ?? const TextStyle()).merge(style);
+    final text = element.textContent;
+    final nodes =
+        element is _SmallElement
+            ? element.inner
+            : md.Document(encodeHtml: false).parseInline(text);
+    final base = (parentStyle ?? const TextStyle()).merge(styleFor(text));
     return Text.rich(TextSpan(children: _leaves(nodes, base)));
   }
 

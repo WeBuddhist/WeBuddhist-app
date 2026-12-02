@@ -117,14 +117,60 @@ void main() {
       expect(small.color, smallColor(tester));
     });
 
-    for (final language in ['zh', 'hi']) {
+    for (final (language, small) in [('zh', '三遍'), ('hi', '३ बार')]) {
       testWidgets('keeps $language yigchung upright', (tester) async {
-        await _pump(tester, '<small>note</small>', locale: Locale(language));
+        await _pump(
+          tester,
+          'x <small>$small</small>',
+          locale: Locale(language),
+        );
 
-        expect(_styleOf(tester, 'note').fontSize, _smallSize);
-        expect(_styleOf(tester, 'note').fontStyle, FontStyle.normal);
+        expect(_styleOf(tester, small).fontSize, _smallSize);
+        expect(_styleOf(tester, small).fontStyle, FontStyle.normal);
       });
     }
+
+    // A content language without a UI translation (`tib`, `ja`) leaves the UI
+    // in English: the style must follow the text, not the UI language.
+    testWidgets('styles Tibetan content as Tibetan under an English UI', (
+      tester,
+    ) async {
+      await _pump(tester, 'སྐྱབས་འགྲོ་ <small>ལན་གསུམ།</small>');
+
+      final small = _styleOf(tester, 'ལན་གསུམ།');
+      expect(small.fontSize, _smallSizeTibetan);
+      expect(small.fontStyle, FontStyle.normal);
+    });
+
+    testWidgets('keeps Japanese content upright under an English UI', (
+      tester,
+    ) async {
+      await _pump(tester, '帰依 <small>三回唱える</small>');
+
+      expect(_styleOf(tester, '三回唱える').fontStyle, FontStyle.normal);
+    });
+
+    testWidgets('keeps Tibetan with a Latin aside upright', (tester) async {
+      await _pump(tester, 'x <small>ལན་གསུམ། (3x)</small>');
+
+      final small = _styleOf(tester, 'ལན་གསུམ། (3x)');
+      expect(small.fontSize, _smallSizeTibetan);
+      expect(small.fontStyle, FontStyle.normal);
+    });
+
+    testWidgets('links inside <small> use outer reference definitions', (
+      tester,
+    ) async {
+      await _pump(
+        tester,
+        'Read <small>the [guide][ref]</small>.\n\n[ref]: https://example.com',
+      );
+
+      expect(_allText(tester), 'Read the guide.');
+      final link = _styleOf(tester, 'guide');
+      expect(link.decoration, TextDecoration.underline);
+      expect(link.fontSize, _smallSize);
+    });
 
     testWidgets('fades the dark theme text colour', (tester) async {
       await _pump(tester, '<small>note</small>', brightness: Brightness.dark);

@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_markdown_plus/flutter_markdown_plus.dart';
 import 'package:flutter_pecha/core/extensions/context_ext.dart';
-import 'package:flutter_pecha/core/theme/font_config.dart';
 import 'package:flutter_pecha/features/group_profile/presentation/widgets/group_profile_drawer.dart';
 import 'package:flutter_pecha/features/plans/presentation/widgets/plan_small_text_syntax.dart';
 import 'package:flutter_pecha/features/texts/presentation/widgets/segment_drawer.dart';
@@ -14,6 +13,10 @@ import 'package:flutter_pecha/core/utils/url_opener.dart';
 const double _planYigchungOpacity = 0.8;
 const double _planYigchungScaleTibetan = 0.8;
 const double _planYigchungScale = 0.875;
+
+final RegExp _tibetanScript = RegExp(r'\p{Script=Tibetan}', unicode: true);
+final RegExp _letter = RegExp(r'\p{L}', unicode: true);
+final RegExp _latinLetter = RegExp(r'\p{Script=Latin}', unicode: true);
 
 /// Renders markdown content for plan TEXT subtasks.
 ///
@@ -48,7 +51,7 @@ class PlanInlineMarkdownView extends StatelessWidget {
       inlineSyntaxes: [SmallTextSyntax()],
       builders: {
         planSmallTag: SmallTextBuilder(
-          style: _yigchungStyle(theme, language),
+          styleFor: (text) => _yigchungStyle(theme, text),
           linkStyle: _linkStyle(theme),
           codeStyle: TextStyle(
             fontFamily: 'monospace',
@@ -120,14 +123,21 @@ class PlanInlineMarkdownView extends StatelessWidget {
     decoration: TextDecoration.underline,
   );
 
-  /// Italic only for Latin text: Tibetan, Devanagari and Chinese have no
-  /// italic face, and the design keeps Tibetan upright.
-  TextStyle _yigchungStyle(ThemeData theme, String language) {
-    final tibetan = AppFontConfig.isTibetanLanguage(language);
+  /// Styled by the script of the yigchung itself, not the UI language: a
+  /// content language without a UI translation (e.g. `tib`, `ja`) keeps the
+  /// UI in English. Tibetan gets its own size; italic only when every letter
+  /// is Latin, since Tibetan, Devanagari and Chinese have no italic face.
+  TextStyle _yigchungStyle(ThemeData theme, String text) {
+    final tibetan = _tibetanScript.hasMatch(text);
+    final letters = _letter.allMatches(text).map((m) => m[0]!).toList();
+    final latin =
+        !tibetan &&
+        letters.isNotEmpty &&
+        letters.every((letter) => _latinLetter.hasMatch(letter));
     return TextStyle(
       fontSize:
           fontSize * (tibetan ? _planYigchungScaleTibetan : _planYigchungScale),
-      fontStyle: language == 'en' ? FontStyle.italic : FontStyle.normal,
+      fontStyle: latin ? FontStyle.italic : FontStyle.normal,
       color: theme.colorScheme.onSurface.withValues(
         alpha: _planYigchungOpacity,
       ),
