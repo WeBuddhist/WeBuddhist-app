@@ -59,12 +59,14 @@ class SmallTextBuilder extends MarkdownElementBuilder {
     TextStyle? preferredStyle,
     TextStyle? parentStyle,
   ) {
-    final text = element.textContent;
     final nodes =
         element is _SmallElement
             ? element.inner
-            : md.Document(encodeHtml: false).parseInline(text);
-    final base = (parentStyle ?? const TextStyle()).merge(styleFor(text));
+            : md.Document(encodeHtml: false).parseInline(element.textContent);
+    // The displayed text: link destinations and reference names in the raw
+    // markdown are never shown, so they must not pick the style.
+    final visible = nodes.map((node) => node.textContent).join();
+    final base = (parentStyle ?? const TextStyle()).merge(styleFor(visible));
     return Text.rich(TextSpan(children: _leaves(nodes, base)));
   }
 

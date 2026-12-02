@@ -197,6 +197,23 @@ void main() {
       expect(_styleOf(tester, 'x').fontFamily, 'monospace');
     });
 
+    // Only the displayed text picks the style, not hidden link parts.
+    for (final content in [
+      'x <small>Read [guide][བོད]</small>\n\n[བོད]: https://example.com',
+      'x <small>Read [guide](https://example.com/བོད)</small>',
+    ]) {
+      testWidgets('hidden Tibetan in a link leaves English styling: $content', (
+        tester,
+      ) async {
+        await _pump(tester, content);
+
+        expect(_allText(tester), 'x Read guide');
+        final small = _styleOf(tester, 'Read ');
+        expect(small.fontSize, _smallSize);
+        expect(small.fontStyle, FontStyle.italic);
+      });
+    }
+
     // Day 1 TEXT subtasks as dev Studio sends them (series
     // 10c73666-46a1-4bfa-92a3-99f1bc1b10e6), in each plan's language.
     const studioPayloads = [
