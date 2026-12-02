@@ -156,4 +156,27 @@ void main() {
       'group_id': 'g1',
     });
   });
+
+  test('completions from an event page name the event', () {
+    analytics.recitationCollectionItemCompleted(
+      collectionId: 'c1',
+      groupId: 'g1',
+      textId: 't9',
+      completedCount: 1,
+      itemCount: 4,
+      eventId: 'e1',
+    );
+    analytics.recitationCollectionCompleted(
+      collectionId: 'c1',
+      groupId: 'g1',
+      eventId: 'e1',
+    );
+
+    expect(service.events.first.properties['event_id'], 'e1');
+    expect(service.events.last.properties, {
+      'collection_id': 'c1',
+      'group_id': 'g1',
+      'event_id': 'e1',
+    });
+  });
 }
