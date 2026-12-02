@@ -232,12 +232,23 @@ class _PlanDetailsState extends ConsumerState<PlanDetails>
     return closingLock(listLock: listLock, detailLock: detailLock);
   }
 
-  /// A timed lock opened: fetch the selected day again, and every day the
-  /// server refused whose lock has passed, so none keeps its cached refusal.
+  /// Whether the server refuses the selected day although its unlock time has
+  /// passed here: this device's clock is ahead of the server's.
+  bool _refusedPastUnlock() {
+    final failure = ref
+        .watch(userPlanDayContentFutureProvider(_selectedDayParams))
+        .valueOrNull
+        ?.fold((f) => f, (_) => null);
+    return failure is DayLockedFailure && !failure.lock.isClosedByAuthor();
+  }
+
+  /// A lock may have opened: fetch the days list and the selected day again,
+  /// and every day the server refused whose lock has passed.
   @override
   void onDayUnlockDue() {
     final opened = daysOpenedSince(_serverLocks);
     _serverLocks.removeWhere((day, _) => opened.contains(day));
+    ref.invalidate(planDaysByPlanIdFutureProvider(widget.plan.id));
     for (final day in {selectedDay, ...opened}) {
       ref.invalidate(
         userPlanDayContentFutureProvider(
@@ -294,7 +305,7 @@ class _PlanDetailsState extends ConsumerState<PlanDetails>
       ...?_loadedDays()?.map((day) => day.lock),
       if (_selectedDayLock() case final lock?) lock,
       ..._serverLocks.values,
-    ]);
+    ], refusedPastUnlock: _refusedPastUnlock());
     final live = _liveStatus();
     // Until the event has loaded, nothing says which of today's videos is
     // the live stream, so the menu waits rather than offer it as a replay.
@@ -1093,6 +1104,13 @@ class _PlanDetailsState extends ConsumerState<PlanDetails>
             planStartDate: widget.startDate,
             totalDays: widget.plan.totalDays,
             completionStatus: completionStatus,
+            lockedDays: {
+              for (final planDay in _loadedDays() ?? const <PlanDaysModel>[])
+                if (planDay.lock.isClosedByAuthor()) planDay.dayNumber,
+              for (final MapEntry(key: lockedDay, value: lock)
+                  in _serverLocks.entries)
+                if (lock.isClosedByAuthor()) lockedDay,
+            },
             onTap: (firstMissedDay) {
               HapticFeedback.lightImpact();
               _selectDay(firstMissedDay);
@@ -1407,15 +1425,13 @@ class _PlanDetailsState extends ConsumerState<PlanDetails>
       return;
     }
 
-    // The next open task is only a timer: run it, as tapping it would.
+    // Only timers are left in the next open task: run one.
     final next = _nextOpenTask(tasks);
     final timer =
         next == null
             ? null
-            : PlanSubtaskNavigation.timerSubtaskForUserTask(next);
-    if (next != null &&
-        timer != null &&
-        !PlanSubtaskNavigation.hasUserTaskReaderContent(next)) {
+            : PlanSubtaskNavigation.timerToStartForUserTask(next);
+    if (next != null && timer != null) {
       await _runTimer(context, next, timer);
       return;
     }
@@ -1456,29 +1472,21 @@ class _PlanDetailsState extends ConsumerState<PlanDetails>
     ).then((_) => _onReaderClosed());
   }
 
-  /// Runs a timer-only task's [timer]; when it ran its full length, completes
-  /// the subtask so the day's progress counts it.
+  /// Runs [timer]; its subtask is completed when the bell rings.
   Future<void> _runTimer(
     BuildContext context,
     UserTasksDto task,
     UserSubtasksDto timer,
   ) async {
-    final durationMs = timer.timerDurationMs;
-    if (durationMs == null) return;
-    final completion = ref.read(planSubtaskCompletionProvider);
-    final dayNumber = selectedDay;
-    final ranToEnd = await openPlanTimer(
+    await runPlanTimer(
       context,
-      name: task.title.trim().isNotEmpty ? task.title : context.l10n.home_timer,
-      durationMs: durationMs,
+      task: task,
+      timer: timer,
+      completion:
+          widget.readOnly ? null : ref.read(planSubtaskCompletionProvider),
+      planId: widget.plan.id,
+      dayNumber: selectedDay,
     );
-    if (ranToEnd && !widget.readOnly && !timer.isCompleted) {
-      await completion.completeSubtasks(
-        planId: widget.plan.id,
-        dayNumber: dayNumber,
-        subtaskIds: [timer.id],
-      );
-    }
     _onReaderClosed();
   }
 

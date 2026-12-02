@@ -8,6 +8,9 @@ class MissedDaysBadge extends StatelessWidget {
   final int totalDays;
   final Map<int, bool> completionStatus;
 
+  /// Days the author has closed right now; they are not missed.
+  final Set<int> lockedDays;
+
   /// Called when the badge is tapped. Receives the first missed day number.
   final void Function(int firstMissedDay)? onTap;
 
@@ -16,6 +19,7 @@ class MissedDaysBadge extends StatelessWidget {
     required this.planStartDate,
     required this.totalDays,
     required this.completionStatus,
+    this.lockedDays = const {},
     this.onTap,
   });
 
@@ -32,7 +36,9 @@ class MissedDaysBadge extends StatelessWidget {
     final upperBound = isPlanOver ? totalDays : todayDayNumber - 1;
 
     for (int day = 1; day <= upperBound; day++) {
-      if (completionStatus[day] != true) return day;
+      if (completionStatus[day] != true && !lockedDays.contains(day)) {
+        return day;
+      }
     }
     return null;
   }
@@ -43,6 +49,7 @@ class MissedDaysBadge extends StatelessWidget {
       planStartDate,
       totalDays,
       completionStatus,
+      lockedDays: lockedDays,
     );
 
     if (missedDays <= 0) return const SizedBox.shrink();

@@ -4,6 +4,7 @@ import 'package:flutter_pecha/core/storage/preferences_service.dart';
 import 'package:flutter_pecha/core/storage/storage_keys.dart';
 import 'package:flutter_pecha/core/utils/app_logger.dart';
 import 'package:flutter_pecha/features/plans/data/models/plan_days_model.dart';
+import 'package:flutter_pecha/features/plans/domain/day_lock.dart';
 import 'package:flutter_pecha/features/plans/data/models/plan_progress_model.dart';
 import 'package:flutter_pecha/features/plans/data/models/plans_model.dart';
 import 'package:flutter_pecha/features/plans/data/models/response/user_plan_day_detail_response.dart';
@@ -324,6 +325,24 @@ class PlansLocalDatasource {
     for (final day in days) {
       await savePlanDayContent(planId, day.dayNumber, day);
     }
+  }
+
+  /// Copies a freshly fetched day's [lock] into the stored days list, so an
+  /// older list cannot keep a day closed after the author opened it.
+  Future<void> savePlanDayLock(
+    String planId,
+    int dayNumber,
+    DayLock lock,
+  ) async {
+    final days = readPlanDays(planId);
+    if (days == null) return;
+    final index = days.indexWhere((day) => day.dayNumber == dayNumber);
+    if (index < 0 || days[index].lock == lock) return;
+    days[index] = days[index].withLock(lock);
+    await _writeModelList(
+      planDaysKey(planId),
+      days.map((day) => day.toJson()).toList(),
+    );
   }
 
   PlanDaysModel? readPlanDayContent(String planId, int dayNumber) {

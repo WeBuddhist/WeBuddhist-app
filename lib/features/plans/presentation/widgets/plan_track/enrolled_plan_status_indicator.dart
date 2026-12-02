@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_pecha/features/plans/data/utils/plan_utils.dart';
+import 'package:flutter_pecha/features/plans/presentation/providers/plan_days_providers.dart';
 import 'package:flutter_pecha/features/plans/presentation/providers/user_plans_provider.dart';
 import 'package:flutter_pecha/features/plans/presentation/widgets/plan_track/missed_days_badge.dart';
 import 'package:flutter_pecha/features/plans/presentation/widgets/plan_track/on_track_badge.dart';
@@ -42,14 +43,18 @@ class EnrolledPlanStatusIndicator extends ConsumerWidget {
     return asyncStatus.when(
       data: (either) => either.fold(
         (_) => const SizedBox.shrink(),
-        (completion) => _resolveBadge(completion),
+        (completion) => _resolveBadge(completion, {
+          for (final MapEntry(key: day, value: lock)
+              in ref.watch(storedPlanDayLocksProvider(planId)).entries)
+            if (lock.isClosedByAuthor()) day,
+        }),
       ),
       loading: () => const SizedBox.shrink(),
       error: (_, __) => const SizedBox.shrink(),
     );
   }
 
-  Widget _resolveBadge(Map<int, bool> completion) {
+  Widget _resolveBadge(Map<int, bool> completion, Set<int> lockedDays) {
     final totalDays = dateRange.totalDays;
     final allCompleted = List<int>.generate(
       totalDays,
@@ -61,6 +66,7 @@ class EnrolledPlanStatusIndicator extends ConsumerWidget {
       dateRange.start,
       totalDays,
       completion,
+      lockedDays: lockedDays,
     );
 
     if (dateRange.isCurrent && missed == 0) return const OnTrackBadge();
@@ -69,6 +75,7 @@ class EnrolledPlanStatusIndicator extends ConsumerWidget {
       planStartDate: dateRange.start,
       totalDays: totalDays,
       completionStatus: completion,
+      lockedDays: lockedDays,
     );
   }
 }

@@ -81,9 +81,16 @@ class DayLockedView extends StatelessWidget {
 mixin DayUnlockRebuild<T extends StatefulWidget> on State<T> {
   Timer? _unlockTimer;
   DateTime? _unlockTimerAt;
+  Timer? _retryTimer;
+  Duration _retryWait = _firstRetry;
+  bool _hasClosedDay = false;
+
+  static const _firstRetry = Duration(seconds: 15);
+  static const _longestRetry = Duration(minutes: 5);
   AppLifecycleListener? _lifecycle;
 
-  /// Called when a scheduled unlock time passes or the app resumes.
+  /// Called when a scheduled unlock time passes, to retry a refusal whose time
+  /// has passed, or when the app resumes with a day still closed.
   void onDayUnlockDue() {}
 
   @override
@@ -96,10 +103,20 @@ mixin DayUnlockRebuild<T extends StatefulWidget> on State<T> {
   void dispose() {
     _lifecycle?.dispose();
     _unlockTimer?.cancel();
+    _retryTimer?.cancel();
     super.dispose();
   }
 
-  void scheduleDayUnlock(Iterable<DayLock> locks) {
+  /// [refusedPastUnlock] is true while the server still refuses the selected
+  /// day after its unlock time, as it does when this device's clock is ahead.
+  /// The day is then asked for again, with growing waits.
+  void scheduleDayUnlock(
+    Iterable<DayLock> locks, {
+    bool refusedPastUnlock = false,
+  }) {
+    _hasClosedDay =
+        refusedPastUnlock || locks.any((lock) => lock.isClosedByAuthor());
+    _scheduleRetry(refusedPastUnlock);
     final next = nextUnlockAt(locks);
     if (next == _unlockTimerAt) return;
     _unlockTimer?.cancel();
@@ -110,10 +127,31 @@ mixin DayUnlockRebuild<T extends StatefulWidget> on State<T> {
     _unlockTimer = Timer(wait, _fireUnlock);
   }
 
-  /// A suspended app misses its [Timer]; catch up if the unlock has passed.
+  void _scheduleRetry(bool refusedPastUnlock) {
+    if (!refusedPastUnlock) {
+      _retryTimer?.cancel();
+      _retryTimer = null;
+      _retryWait = _firstRetry;
+      return;
+    }
+    if (_retryTimer != null) return;
+    _retryTimer = Timer(_retryWait, () {
+      _retryTimer = null;
+      final doubled = _retryWait * 2;
+      _retryWait = doubled > _longestRetry ? _longestRetry : doubled;
+      if (!mounted) return;
+      onDayUnlockDue();
+      setState(() {});
+    });
+  }
+
+  /// A suspended app misses its [Timer], and the author may have opened a day
+  /// meanwhile, so catch up whenever a day is closed.
   void _onResume() {
     final due = _unlockTimerAt;
-    if (due != null && !DateTime.now().isBefore(due)) _fireUnlock();
+    if (_hasClosedDay || (due != null && !DateTime.now().isBefore(due))) {
+      _fireUnlock();
+    }
   }
 
   void _fireUnlock() {

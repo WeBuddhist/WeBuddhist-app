@@ -155,8 +155,8 @@ DayLock? dayLockFromErrorBody(Object? body) {
 /// The lock that closes a day right now, or null when the day is open to read.
 ///
 /// [listLock] comes from the days list and [detailLock] from the day itself.
-/// Either can be a cached copy, so the day stays closed if either says so;
-/// the next refresh of the stale one opens it.
+/// Either can be a cached copy, so the day stays closed if either says so. A
+/// fetched day writes its lock into the list, so a stale list opens with it.
 DayLock? closingLock({DayLock? listLock, DayLock? detailLock, DateTime? now}) {
   for (final lock in [detailLock, listLock]) {
     if (lock != null && lock.isClosedByAuthor(now: now)) return lock;

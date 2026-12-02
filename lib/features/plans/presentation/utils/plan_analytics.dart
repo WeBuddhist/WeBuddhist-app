@@ -139,6 +139,19 @@ class PlanAnalytics {
     });
   }
 
+  /// A TIMER subtask was marked done because its timer ran to the end.
+  void subtaskCompletedByTimer({
+    required String planId,
+    required int dayNumber,
+  }) {
+    _analytics.trackInBackground(AnalyticsEvents.planSubtaskCompleted, {
+      AnalyticsProperties.planId: planId,
+      AnalyticsProperties.dayNumber: dayNumber,
+      AnalyticsProperties.via: 'timer',
+      AnalyticsProperties.itemCount: 1,
+    });
+  }
+
   /// A day's last task was completed; [isOnTime] on its scheduled date.
   void planDayCompleted({
     required String planId,

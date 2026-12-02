@@ -94,7 +94,7 @@ class ActivityList extends ConsumerWidget {
                 !isGroupAccumulation &&
                 hasReaderContent &&
                 _taskHasAudio(task);
-            final timer = PlanSubtaskNavigation.timerSubtaskForUserTask(task);
+            final timers = PlanSubtaskNavigation.timerSubtasksForUserTask(task);
             return Container(
               margin: const EdgeInsets.symmetric(vertical: 10),
               child: Column(
@@ -139,7 +139,7 @@ class ActivityList extends ConsumerWidget {
                       ],
                     ],
                   ),
-                  if (timer != null)
+                  for (final timer in timers)
                     Padding(
                       padding: EdgeInsets.only(
                         left: readOnly ? 0 : 34,
@@ -169,35 +169,22 @@ class ActivityList extends ConsumerWidget {
     return task.subTasks.any((s) => s.hasOwnAudio);
   }
 
-  /// Runs [timer] and, when it ran its full length, completes the subtask so
-  /// plan progress counts it. A read-only page completes nothing.
+  /// Runs [timer]; its subtask is completed when the bell rings, so plan
+  /// progress counts it. A read-only page completes nothing.
   Future<void> _openTimer(
     BuildContext context,
     WidgetRef ref,
     UserTasksDto task,
     UserSubtasksDto timer,
   ) async {
-    final durationMs = timer.timerDurationMs;
-    if (durationMs == null) return;
-    final completion = ref.read(planSubtaskCompletionProvider);
-    final ranToEnd = await openPlanTimer(
+    await runPlanTimer(
       context,
-      name: task.title.trim().isNotEmpty ? task.title : context.l10n.home_timer,
-      durationMs: durationMs,
+      task: task,
+      timer: timer,
+      completion: readOnly ? null : ref.read(planSubtaskCompletionProvider),
+      planId: planId,
+      dayNumber: dayNumber,
     );
-    final planId = this.planId;
-    final dayNumber = this.dayNumber;
-    if (ranToEnd &&
-        !readOnly &&
-        !timer.isCompleted &&
-        planId != null &&
-        dayNumber != null) {
-      await completion.completeSubtasks(
-        planId: planId,
-        dayNumber: dayNumber,
-        subtaskIds: [timer.id],
-      );
-    }
     onReaderClosed?.call();
   }
 
@@ -210,7 +197,7 @@ class ActivityList extends ConsumerWidget {
     final accumulatorId = PlanSubtaskNavigation.groupAccumulationIdForUserTask(
       task,
     );
-    final timer = PlanSubtaskNavigation.timerSubtaskForUserTask(task);
+    final timer = PlanSubtaskNavigation.timerToStartForUserTask(task);
     if (timer != null &&
         accumulatorId == null &&
         !PlanSubtaskNavigation.hasUserTaskReaderContent(task)) {

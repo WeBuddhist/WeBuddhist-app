@@ -4,7 +4,11 @@ import 'package:flutter_pecha/core/extensions/context_ext.dart';
 import 'package:flutter_pecha/core/l10n/generated/app_localizations.dart';
 import 'package:flutter_pecha/core/theme/app_colors.dart';
 import 'package:flutter_pecha/core/utils/tibetan_numerals.dart';
+import 'package:flutter_pecha/features/plans/data/models/user/user_subtasks_dto.dart';
+import 'package:flutter_pecha/features/plans/data/models/user/user_tasks_dto.dart';
+import 'package:flutter_pecha/features/plans/presentation/widgets/plan_navigation/plan_subtask_completion.dart';
 import 'package:flutter_pecha/features/timer/domain/entities/preset_timer.dart';
+import 'package:flutter_pecha/features/timer/presentation/models/active_timer_args.dart';
 import 'package:go_router/go_router.dart';
 
 /// A timer's length for its row, e.g. "10 min" or "1hr 30min", in the
@@ -29,18 +33,54 @@ String planTimerLengthLabel(
 PresetTimer planSubtaskTimer({required String name, required int durationMs}) =>
     PresetTimer(id: '', name: name, durationMs: durationMs);
 
-/// Opens the timer screen for a plan's TIMER subtask. True when the timer ran
-/// its full length (not saved early, discarded or cancelled).
-Future<bool> openPlanTimer(
+/// Opens the timer screen for a plan's TIMER subtask. [onRanToEnd] runs when
+/// the bell rings (not when saved early, discarded or cancelled).
+Future<void> openPlanTimer(
   BuildContext context, {
   required String name,
   required int durationMs,
+  VoidCallback? onRanToEnd,
+}) => context.push<void>(
+  '/home/timers/active',
+  extra: ActiveTimerArgs(
+    timer: planSubtaskTimer(name: name, durationMs: durationMs),
+    onRanToEnd: onRanToEnd,
+  ),
+);
+
+/// Runs an enrolled task's [timer] and completes its subtask when the bell
+/// rings, so leaving or losing the finished screen doesn't lose it. The plan
+/// day refreshes only after the screen closes, so the day-completed sheet
+/// never opens over the timer. A null [completion] completes nothing.
+Future<void> runPlanTimer(
+  BuildContext context, {
+  required UserTasksDto task,
+  required UserSubtasksDto timer,
+  required PlanSubtaskCompletionService? completion,
+  required String? planId,
+  required int? dayNumber,
 }) async {
-  final ranToEnd = await context.push<bool>(
-    '/home/timers/active',
-    extra: planSubtaskTimer(name: name, durationMs: durationMs),
+  final durationMs = timer.timerDurationMs;
+  if (durationMs == null) return;
+  Future<bool>? completing;
+  await openPlanTimer(
+    context,
+    name: task.title.trim().isNotEmpty ? task.title : context.l10n.home_timer,
+    durationMs: durationMs,
+    onRanToEnd: () {
+      if (completion == null || planId == null || dayNumber == null) return;
+      if (timer.isCompleted) return;
+      completing = completion.completeTimer(
+        planId: planId,
+        dayNumber: dayNumber,
+        subtaskId: timer.id,
+      );
+    },
   );
-  return ranToEnd == true;
+  final pending = completing;
+  if (pending != null && await pending) {
+    completion?.refreshPlanDay(planId, dayNumber);
+  }
 }
 
 /// A timer subtask under its task's title: "⏱ 10 min", with the author's

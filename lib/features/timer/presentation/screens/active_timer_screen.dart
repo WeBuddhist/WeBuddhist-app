@@ -28,6 +28,7 @@ class ActiveTimerScreen extends ConsumerStatefulWidget {
   const ActiveTimerScreen({
     super.key,
     required this.presetTimer,
+    this.onRanToEnd,
     @visibleForTesting TimerBellPlayer? soundPlayer,
     @visibleForTesting TimerSessionNotifications? sessionNotifier,
     @visibleForTesting TimerLockScreenActivity? liveActivity,
@@ -40,6 +41,10 @@ class ActiveTimerScreen extends ConsumerStatefulWidget {
        _clock = clock;
 
   final PresetTimer presetTimer;
+
+  /// Called once when the timer runs its full length, not when it is saved
+  /// early, discarded or cancelled.
+  final VoidCallback? onRanToEnd;
   final TimerBellPlayer? _soundPlayer;
   final TimerSessionNotifications? _sessionNotifier;
   final TimerLockScreenActivity? _liveActivity;
@@ -504,6 +509,7 @@ class _ActiveTimerScreenState extends ConsumerState<ActiveTimerScreen>
     unawaited(_ambientPlayer.stop());
     _clearBackgroundSurfaces();
     _reportTimerStop();
+    widget.onRanToEnd?.call();
     ref
         .read(timerAnalyticsProvider)
         .timerCompleted(
@@ -596,17 +602,13 @@ class _ActiveTimerScreenState extends ConsumerState<ActiveTimerScreen>
     });
   }
 
-  /// Whether the timer ran its full length: the bell, not Save session.
-  bool get _ranToEnd => _phase == _TimerPhase.finished && !_isSavedEarly;
-
-  /// Leaves the finished screen, popping [_ranToEnd] as the route result so a
-  /// caller such as a plan's timer subtask can count the session. Guarded like
-  /// [_discardSession], so Done landing in the same frame as system back
-  /// cannot pop the screen underneath.
+  /// Leaves the finished screen. Guarded like [_discardSession], so Done
+  /// landing in the same frame as system back cannot pop the screen
+  /// underneath.
   void _leave() {
     if (_hasLeft) return;
     _hasLeft = true;
-    context.pop(_ranToEnd);
+    context.pop();
   }
 
   void _discardSession() {
@@ -935,14 +937,15 @@ class _ActiveTimerScreenState extends ConsumerState<ActiveTimerScreen>
     final sessionWasStored = _presetId.isNotEmpty;
 
     return PopScope(
-      // System back on the finished screen leaves through [_leave], so it
-      // pops the same result as Done.
-      canPop: false,
+      canPop: _phase == _TimerPhase.finished,
       onPopInvokedWithResult: (didPop, _) {
-        if (didPop) return;
-        if (_phase == _TimerPhase.finished) {
-          _leave();
-        } else if (_phase == _TimerPhase.countdown) {
+        if (didPop) {
+          // System back on the finished screen: a Done tap in the same frame
+          // must not pop again.
+          _hasLeft = true;
+          return;
+        }
+        if (_phase == _TimerPhase.countdown) {
           _discardSession();
         }
       },

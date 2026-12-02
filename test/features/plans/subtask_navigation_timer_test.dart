@@ -103,7 +103,7 @@ void main() {
       final task = _task([timer]);
       expect(PlanSubtaskNavigation.isUserTaskNavigable(task), isTrue);
       expect(PlanSubtaskNavigation.hasUserTaskReaderContent(task), isFalse);
-      expect(PlanSubtaskNavigation.timerSubtaskForUserTask(task), same(timer));
+      expect(PlanSubtaskNavigation.timerSubtasksForUserTask(task), [timer]);
       expect(PlanSubtaskNavigation.fromUserTasks([task]), isEmpty);
     });
 
@@ -112,15 +112,36 @@ void main() {
       final items = PlanSubtaskNavigation.fromUserTasks([task]);
 
       expect(PlanSubtaskNavigation.hasUserTaskReaderContent(task), isTrue);
-      expect(PlanSubtaskNavigation.timerSubtaskForUserTask(task), same(timer));
+      expect(PlanSubtaskNavigation.timerSubtasksForUserTask(task), [timer]);
       expect(items, hasLength(1));
       expect(items.single.subtaskIds, ['text-1']);
+    });
+
+    test('Start runs the timer only once the reader part is done', () {
+      UserSubtasksDto text({required bool done}) => UserSubtasksDto(
+        id: 'text-1',
+        isCompleted: done,
+        contentType: PlanContentTypes.text,
+        content: 'Chant this',
+        displayOrder: 0,
+      );
+      UserSubtasksDto? start(List<UserSubtasksDto> subtasks) =>
+          PlanSubtaskNavigation.timerToStartForUserTask(_task(subtasks));
+      final doneTimer = UserSubtasksDto.fromJson(
+        _timerJson()..['is_completed'] = true,
+      );
+
+      expect(start([text(done: false), timer]), isNull);
+      expect(start([text(done: true), timer]), same(timer));
+      expect(start([text(done: true), doneTimer]), isNull);
+      expect(start([doneTimer, timer]), same(timer));
+      expect(start([doneTimer]), same(doneTimer));
     });
 
     test('a timer with a bad length is skipped', () {
       final bad = UserSubtasksDto.fromJson(_timerJson(durationMs: 500));
       final task = _task([bad]);
-      expect(PlanSubtaskNavigation.timerSubtaskForUserTask(task), isNull);
+      expect(PlanSubtaskNavigation.timerSubtasksForUserTask(task), isEmpty);
       expect(PlanSubtaskNavigation.isUserTaskNavigable(task), isFalse);
     });
 
@@ -133,7 +154,7 @@ void main() {
       expect(PlanSubtaskNavigation.isPlanTaskNavigable(task), isTrue);
       expect(PlanSubtaskNavigation.hasPlanTaskReaderContent(task), isFalse);
       expect(
-        PlanSubtaskNavigation.timerSubtaskForPlanTask(task)?.id,
+        PlanSubtaskNavigation.timerSubtasksForPlanTask(task).single.id,
         'timer-1',
       );
     });

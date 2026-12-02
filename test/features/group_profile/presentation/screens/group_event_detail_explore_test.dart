@@ -324,7 +324,7 @@ Future<void> _pumpEventPage(
           ),
         ),
         planDaysByPlanIdFutureProvider.overrideWith(
-          () => ScreenCacheFamilyNotifier.fixed(const Right(<PlanDaysModel>[])),
+          () => AutoDisposeScreenCacheFamilyNotifier.fixed(const Right(<PlanDaysModel>[])),
         ),
       ],
       child: MaterialApp.router(

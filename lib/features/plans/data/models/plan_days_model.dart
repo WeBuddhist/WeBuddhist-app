@@ -36,6 +36,21 @@ class PlanDaysModel {
 
   DayLock get lock => DayLock(mode: lockMode, unlocksAt: unlocksAt);
 
+  /// This day with exactly [lock]; unlike [copyWith] it can clear the lock.
+  PlanDaysModel withLock(DayLock lock) => PlanDaysModel(
+    id: id,
+    dayNumber: dayNumber,
+    title: title,
+    tasks: tasks,
+    audioUrl: audioUrl,
+    audioDurationMs: audioDurationMs,
+    thumbnailUrl: thumbnailUrl,
+    shareableImageUrl: shareableImageUrl,
+    videos: videos,
+    lockMode: lock.mode,
+    unlocksAt: lock.unlocksAt,
+  );
+
   bool get hasAudio => hasPlayableAudio(audioUrl);
 
   factory PlanDaysModel.fromJson(Map<String, dynamic> json) {

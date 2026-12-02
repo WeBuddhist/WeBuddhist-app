@@ -5,6 +5,7 @@ import 'package:flutter_pecha/features/plans/data/models/user/user_tasks_dto.dar
 import 'package:flutter_pecha/features/plans/presentation/widgets/plan_navigation/plan_subtask_completion.dart';
 import 'package:flutter_pecha/features/plans/presentation/widgets/plan_track/activity_list.dart';
 import 'package:flutter_pecha/features/timer/domain/entities/preset_timer.dart';
+import 'package:flutter_pecha/features/timer/presentation/models/active_timer_args.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -12,12 +13,20 @@ import 'package:go_router/go_router.dart';
 class _RecordingCompletion implements PlanSubtaskCompletionService {
   final calls = <(String, int, String)>[];
 
+  int refreshes = 0;
+
   @override
-  Future<void> completeSubtasks({
+  Future<bool> completeTimer({
     required String planId,
     required int dayNumber,
-    required Iterable<String> subtaskIds,
-  }) async => calls.add((planId, dayNumber, subtaskIds.join(',')));
+    required String subtaskId,
+  }) async {
+    calls.add((planId, dayNumber, subtaskId));
+    return true;
+  }
+
+  @override
+  void refreshPlanDay(String? planId, int? dayNumber) => refreshes++;
 
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
@@ -40,8 +49,8 @@ UserTasksDto _task(List<UserSubtasksDto> subtasks) => UserTasksDto(
   subTasks: subtasks,
 );
 
-/// The plan day, with a stand-in timer route that pops [ranToEnd] at once and
-/// records the timer it was given.
+/// The plan day, with a stand-in timer route that rings at once when
+/// [ranToEnd] and records the timer it was given.
 Future<void> _pump(
   WidgetTester tester, {
   required UserTasksDto task,
@@ -71,11 +80,20 @@ Future<void> _pump(
       GoRoute(
         path: '/home/timers/active',
         builder: (context, state) {
-          opened.add(state.extra! as PresetTimer);
+          final args = state.extra! as ActiveTimerArgs;
+          opened.add(args.timer);
           return Scaffold(
-            body: TextButton(
-              onPressed: () => context.pop(ranToEnd),
-              child: const Text('Done'),
+            body: Column(
+              children: [
+                TextButton(
+                  onPressed: ranToEnd ? args.onRanToEnd : null,
+                  child: const Text('Ring'),
+                ),
+                TextButton(
+                  onPressed: () => context.pop(),
+                  child: const Text('Done'),
+                ),
+              ],
             ),
           );
         },
@@ -129,9 +147,16 @@ void main() {
     expect(opened.single.name, 'Meditate');
     expect(opened.single.id, isEmpty);
 
+    await tester.tap(find.text('Ring'));
+    await tester.pumpAndSettle();
+    // Completed at the bell; the day refreshes only once the screen closes.
+    expect(completion.calls, [('plan-1', 2, 'timer-1')]);
+    expect(completion.refreshes, 0);
+
     await tester.tap(find.text('Done'));
     await tester.pumpAndSettle();
-    expect(completion.calls, [('plan-1', 2, 'timer-1')]);
+    expect(completion.calls, hasLength(1));
+    expect(completion.refreshes, 1);
   });
 
   testWidgets('a timer-only task opens the timer from its title too', (
@@ -150,6 +175,32 @@ void main() {
     expect(opened, hasLength(1));
   });
 
+  testWidgets('every timer of a task has its own row', (tester) async {
+    final completion = _RecordingCompletion();
+    await _pump(
+      tester,
+      task: _task([
+        _timer,
+        UserSubtasksDto(
+          id: 'timer-2',
+          isCompleted: false,
+          contentType: 'TIMER',
+          content: '',
+          durationMs: 300000,
+        ),
+      ]),
+      completion: completion,
+      opened: [],
+    );
+
+    expect(find.text('10 min'), findsOneWidget);
+    await tester.tap(find.text('5 min'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Ring'));
+    await tester.pumpAndSettle();
+    expect(completion.calls, [('plan-1', 2, 'timer-2')]);
+  });
+
   testWidgets('a timer stopped early completes nothing', (tester) async {
     final completion = _RecordingCompletion();
     await _pump(
@@ -161,6 +212,8 @@ void main() {
     );
 
     await tester.tap(find.text('10 min'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Ring'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Done'));
     await tester.pumpAndSettle();
@@ -180,6 +233,8 @@ void main() {
     );
 
     await tester.tap(find.text('10 min'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Ring'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Done'));
     await tester.pumpAndSettle();

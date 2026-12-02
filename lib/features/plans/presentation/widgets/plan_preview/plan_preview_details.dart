@@ -140,12 +140,23 @@ class _PlanPreviewDetailsState extends ConsumerState<PlanPreviewDetails>
     return closingLock(listLock: listLock, detailLock: detailLock);
   }
 
-  /// A timed lock opened: fetch the selected day again, and every day the
-  /// server refused whose lock has passed, so none keeps its cached refusal.
+  /// Whether the server refuses the selected day although its unlock time has
+  /// passed here: this device's clock is ahead of the server's.
+  bool _refusedPastUnlock() {
+    final failure = ref
+        .watch(planDayContentFutureProvider(_selectedDayParams))
+        .valueOrNull
+        ?.fold((f) => f, (_) => null);
+    return failure is DayLockedFailure && !failure.lock.isClosedByAuthor();
+  }
+
+  /// A lock may have opened: fetch the days list and the selected day again,
+  /// and every day the server refused whose lock has passed.
   @override
   void onDayUnlockDue() {
     final opened = daysOpenedSince(_serverLocks);
     _serverLocks.removeWhere((day, _) => opened.contains(day));
+    ref.invalidate(planDaysByPlanIdFutureProvider(widget.plan.id));
     for (final day in {selectedDay, ...opened}) {
       ref.invalidate(
         planDayContentFutureProvider(
@@ -230,7 +241,7 @@ class _PlanPreviewDetailsState extends ConsumerState<PlanPreviewDetails>
       ...?_loadedDays()?.map((day) => day.lock),
       if (_selectedDayLock() case final lock?) lock,
       ..._serverLocks.values,
-    ]);
+    ], refusedPastUnlock: _refusedPastUnlock());
 
     return Scaffold(
       appBar: _buildAppBar(context, alreadyInRoutine),

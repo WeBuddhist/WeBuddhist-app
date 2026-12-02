@@ -130,6 +130,7 @@ class PlanDaysRepository implements PlanDaysRepositoryInterface {
         dayNumber,
       );
       await local.savePlanDayContent(planId, dayNumber, result);
+      await local.savePlanDayLock(planId, dayNumber, result.lock);
       return Right(result);
     } on DayLockedException catch (e) {
       await local.deletePlanDayContent(planId, dayNumber);
@@ -153,6 +154,7 @@ class PlanDaysRepository implements PlanDaysRepositoryInterface {
         dayNumber,
       );
       await local.savePlanDayContent(planId, dayNumber, result);
+      await local.savePlanDayLock(planId, dayNumber, result.lock);
     } on DayLockedException {
       // Don't leave a locked day's content readable offline.
       await local.deletePlanDayContent(planId, dayNumber);

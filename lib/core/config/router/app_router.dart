@@ -70,6 +70,7 @@ import 'package:flutter_pecha/features/notifications/presentation/notification_s
 import 'package:flutter_pecha/features/reader/data/models/navigation_context.dart';
 import 'package:flutter_pecha/features/reader/presentation/screens/reader_screen.dart';
 import 'package:flutter_pecha/features/recitation/data/models/recitation_model.dart';
+import 'package:flutter_pecha/features/timer/presentation/models/active_timer_args.dart';
 import 'package:flutter_pecha/features/timer/presentation/screens/active_timer_screen.dart';
 import 'package:flutter_pecha/features/timer/presentation/screens/new_timer_screen.dart';
 import 'package:flutter_pecha/features/timer/presentation/screens/preset_timers_screen.dart';
@@ -547,7 +548,14 @@ final appRouterProvider = Provider<GoRouter>((ref) {
                     // and hits duplicate page keys.
                     parentNavigatorKey: rootNavigatorKey,
                     builder: (context, state) {
-                      final timer = state.extra as PresetTimer?;
+                      final extra = state.extra;
+                      if (extra is ActiveTimerArgs) {
+                        return ActiveTimerScreen(
+                          presetTimer: extra.timer,
+                          onRanToEnd: extra.onRanToEnd,
+                        );
+                      }
+                      final timer = extra as PresetTimer?;
                       if (timer == null) {
                         throw Exception('Missing preset timer');
                       }

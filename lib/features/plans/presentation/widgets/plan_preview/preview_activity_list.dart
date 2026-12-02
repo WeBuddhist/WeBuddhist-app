@@ -97,7 +97,7 @@ class PreviewActivityList extends ConsumerWidget {
                 !isGroupAccumulation &&
                 PlanSubtaskNavigation.hasPlanTaskReaderContent(task) &&
                 _taskHasAudio(task);
-            final timer = PlanSubtaskNavigation.timerSubtaskForPlanTask(task);
+            final timers = PlanSubtaskNavigation.timerSubtasksForPlanTask(task);
             return Container(
               margin: const EdgeInsets.symmetric(vertical: 10),
               child: Column(
@@ -134,7 +134,7 @@ class PreviewActivityList extends ConsumerWidget {
                       ],
                     ],
                   ),
-                  if (timer != null)
+                  for (final timer in timers)
                     Padding(
                       padding: const EdgeInsets.only(top: 4),
                       child: PlanTimerRow(
@@ -158,7 +158,7 @@ class PreviewActivityList extends ConsumerWidget {
     return task.subtasks.any((s) => s.hasOwnAudio);
   }
 
-  /// Runs [timer]. A preview completes nothing, so the result is ignored.
+  /// Runs [timer]. A preview completes nothing.
   /// Timers are login-gated, so a guest gets the sign-in sheet instead.
   void _openTimer(
     BuildContext context,
@@ -188,7 +188,8 @@ class PreviewActivityList extends ConsumerWidget {
     final accumulatorId = PlanSubtaskNavigation.groupAccumulationIdForPlanTask(
       task,
     );
-    final timer = PlanSubtaskNavigation.timerSubtaskForPlanTask(task);
+    final timer =
+        PlanSubtaskNavigation.timerSubtasksForPlanTask(task).firstOrNull;
     if (timer != null &&
         accumulatorId == null &&
         !PlanSubtaskNavigation.hasPlanTaskReaderContent(task)) {

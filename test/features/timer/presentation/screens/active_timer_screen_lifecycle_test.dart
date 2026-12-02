@@ -919,40 +919,28 @@ void main() {
   });
 
   // A plan's timer subtask completes only when the timer ran its full length.
-  group('route result', () {
-    testWidgets('Done after the bell returns true', (tester) async {
+  group('onRanToEnd', () {
+    testWidgets('is called once, at the bell', (tester) async {
       final clock = _FakeClock();
-      final results = <bool?>[];
+      var rang = 0;
 
-      await _pumpPushedScreen(tester, clock: clock, results: results);
+      await _pumpPushedScreen(tester, clock: clock, onRanToEnd: () => rang++);
       await _advanceThroughCountdown(tester, clock);
+      expect(rang, 0);
       await _advanceBy(tester, clock, _timerDuration);
+      expect(rang, 1);
+
       await tester.tap(find.text('Done'));
       await tester.pumpAndSettle();
-
       expect(find.byType(ActiveTimerScreen), findsNothing);
-      expect(results, [true]);
+      expect(rang, 1);
     });
 
-    testWidgets('system back after the bell returns true', (tester) async {
+    testWidgets('is not called when saved early', (tester) async {
       final clock = _FakeClock();
-      final results = <bool?>[];
+      var rang = 0;
 
-      await _pumpPushedScreen(tester, clock: clock, results: results);
-      await _advanceThroughCountdown(tester, clock);
-      await _advanceBy(tester, clock, _timerDuration);
-      await tester.binding.handlePopRoute();
-      await tester.pumpAndSettle();
-
-      expect(find.byType(ActiveTimerScreen), findsNothing);
-      expect(results, [true]);
-    });
-
-    testWidgets('saving early returns false', (tester) async {
-      final clock = _FakeClock();
-      final results = <bool?>[];
-
-      await _pumpPushedScreen(tester, clock: clock, results: results);
+      await _pumpPushedScreen(tester, clock: clock, onRanToEnd: () => rang++);
       await _advanceThroughCountdown(tester, clock);
       await _advanceBy(tester, clock, const Duration(seconds: 4));
       await _openFinishDialog(tester);
@@ -960,21 +948,28 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.text('Done'));
       await tester.pumpAndSettle();
-
-      expect(results, [false]);
+      expect(rang, 0);
     });
+  });
 
-    testWidgets('cancelling the countdown returns no result', (tester) async {
-      final clock = _FakeClock();
-      final results = <bool?>[];
+  // iOS swipe-back needs a route that may pop.
+  testWidgets('only the finished screen lets the route pop', (tester) async {
+    final clock = _FakeClock();
+    PopScope scope() => tester.widget(
+      find.descendant(
+        of: find.byType(ActiveTimerScreen),
+        matching: find.byWidgetPredicate((w) => w is PopScope),
+      ),
+    );
 
-      await _pumpPushedScreen(tester, clock: clock, results: results);
-      await tester.tap(find.widgetWithText(OutlinedButton, 'Cancel'));
-      await tester.pumpAndSettle();
-
-      expect(find.byType(ActiveTimerScreen), findsNothing);
-      expect(results, [null]);
-    });
+    await _pumpPushedScreen(tester, clock: clock);
+    await _advanceThroughCountdown(tester, clock);
+    expect(scope().canPop, isFalse);
+    await _advanceBy(tester, clock, _timerDuration);
+    expect(scope().canPop, isTrue);
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(find.byType(ActiveTimerScreen), findsNothing);
   });
 
   group('bare-duration routine timer', () {
@@ -1143,11 +1138,11 @@ Future<void> _pumpRoutedScreen(
   await tester.pump();
 }
 
-/// The timer pushed over a page that records what it pops with.
+/// The timer pushed over another page.
 Future<void> _pumpPushedScreen(
   WidgetTester tester, {
   required _FakeClock clock,
-  required List<bool?> results,
+  VoidCallback? onRanToEnd,
 }) async {
   final router = GoRouter(
     routes: [
@@ -1156,8 +1151,7 @@ Future<void> _pumpPushedScreen(
         builder:
             (context, __) => Scaffold(
               body: TextButton(
-                onPressed:
-                    () async => results.add(await context.push<bool>('/timer')),
+                onPressed: () => context.push('/timer'),
                 child: const Text('Open timer'),
               ),
             ),
@@ -1167,6 +1161,7 @@ Future<void> _pumpPushedScreen(
             builder:
                 (_, __) => _buildScreen(
                   clock: clock,
+                  onRanToEnd: onRanToEnd,
                   notifier: _FakeTimerSessionNotifications(),
                   soundPlayer: _FakeTimerBellPlayer(),
                 ),
@@ -1212,8 +1207,10 @@ ActiveTimerScreen _buildScreen({
   required _FakeTimerBellPlayer soundPlayer,
   _FakeTimerKeepAlive? keepAlive,
   PresetTimer? presetTimer,
+  VoidCallback? onRanToEnd,
 }) {
   return ActiveTimerScreen(
+    onRanToEnd: onRanToEnd,
     presetTimer:
         presetTimer ??
         const PresetTimer(id: 'timer-1', name: 'Meditation', durationMs: 10000),
