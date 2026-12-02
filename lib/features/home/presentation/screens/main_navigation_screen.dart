@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_pecha/features/app_icon/presentation/widgets/lbdfi_icon_prompt_host.dart';
 import 'package:flutter_pecha/features/auth/presentation/providers/state_providers.dart';
 import 'package:flutter_pecha/features/more/presentation/me_screen.dart';
 import 'package:flutter_pecha/features/plans/data/models/user/user_plans_model.dart';
@@ -163,7 +162,7 @@ class HomeShellScaffold extends ConsumerWidget {
         !isAndroid || (!hasRouteToPop && isHomeTab && isAtHomeRoute);
 
     final scaffold = Scaffold(
-      body: LbdfiIconPromptHost(child: child),
+      body: child,
       bottomNavigationBar:
           hideBottomNav
               ? null

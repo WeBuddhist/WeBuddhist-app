@@ -35,9 +35,6 @@ class AppAssets {
 
   // ========== LOGOS ==========
   static const String weBuddhistLogo = 'assets/images/webuddhist_logo.png';
-
-  /// The LBDFI emblem, for the splash members on the LBDFI app icon see.
-  static const String lbdfiLogo = 'assets/images/lbdfi_logo.png';
   static const String googleIcon = 'assets/images/google-icon.png';
   static const String googleMeetIcon = 'assets/images/google_meet_icon.png';
   static const String zoomIcon = 'assets/images/zoom_icon.png';
