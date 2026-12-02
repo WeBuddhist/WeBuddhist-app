@@ -210,6 +210,8 @@ class AppAssets {
   static const IconData bookOpen = PhosphorIconsRegular.bookOpen;
   static const IconData calendarDots = PhosphorIconsRegular.calendarDots;
   static const IconData calendarBlank = PhosphorIconsRegular.calendarBlank;
+  static const IconData cake = PhosphorIconsRegular.cake;
+  static const IconData checkCircleFill = PhosphorIconsFill.checkCircle;
   static const IconData hourglass = PhosphorIconsRegular.hourglass;
   static const IconData mapPinFill = PhosphorIconsFill.mapPin;
   static const IconData mapPin = PhosphorIconsRegular.mapPin;

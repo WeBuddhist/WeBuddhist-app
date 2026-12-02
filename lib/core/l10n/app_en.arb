@@ -2844,5 +2844,152 @@
         "type": "String"
       }
     }
-  }
+  },
+  "calendar_settings_title": "Calendar settings",
+  "calendar_menu_calendars": "Calendars",
+  "calendar_menu_birthday": "Birthday",
+  "calendar_choose_calendars": "Choose calendars",
+  "calendar_default_label": "{name} (default)",
+  "@calendar_default_label": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "calendar_from_your_groups": "From your groups",
+  "calendar_intro_calendars": "{names} {count, plural, =1{calendar} other{calendars}}",
+  "@calendar_intro_calendars": {
+    "placeholders": {
+      "names": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "calendar_list_and": "{first} and {last}",
+  "@calendar_list_and": {
+    "placeholders": {
+      "first": {
+        "type": "String"
+      },
+      "last": {
+        "type": "String"
+      }
+    }
+  },
+  "calendar_change": "Change",
+  "calendar_more_options": "More options",
+  "calendar_todays_astrology": "Today’s astrology",
+  "calendar_astrology": "Astrology",
+  "calendar_day_repeated": "Day {day} (repeated)",
+  "@calendar_day_repeated": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "calendar_day_number": "Day {day}",
+  "@calendar_day_number": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "calendar_tibetan_year": "Tibetan year {year}",
+  "@calendar_tibetan_year": {
+    "placeholders": {
+      "year": {
+        "type": "String"
+      }
+    }
+  },
+  "calendar_show_more_count": "Show {count} more",
+  "@calendar_show_more_count": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "calendar_observance_medicine_buddha": "Medicine Buddha Day",
+  "calendar_observance_guru_rinpoche": "Guru Rinpoche Day",
+  "calendar_observance_dakini": "Dakini Day",
+  "calendar_observance_losar": "Losar · Tibetan New Year",
+  "calendar_astrology_yours": "Your astrology",
+  "calendar_astrology_general": "General astrology",
+  "calendar_astrology_month": "Month: {designation}",
+  "@calendar_astrology_month": {
+    "placeholders": {
+      "designation": {
+        "type": "String"
+      }
+    }
+  },
+  "calendar_birth_sign": "Birth sign",
+  "calendar_tibetan_age": "Tibetan age",
+  "calendar_birth_mewa": "Birth mewa",
+  "calendar_la_rests_at": "La rests at",
+  "calendar_gu_mig_title": "Gu-mig year",
+  "calendar_gu_mig_body": " — a year traditionally met with extra care and protective practice.",
+  "calendar_five_energies": "Your five energies",
+  "calendar_energy": "Energy",
+  "calendar_this_year": "This year",
+  "calendar_energy_life_force": "Life force (sog)",
+  "calendar_energy_body": "Body (lü)",
+  "calendar_energy_power": "Power (wangthang)",
+  "calendar_energy_wind_horse": "Wind horse (lungta)",
+  "calendar_energy_soul": "Soul (la)",
+  "calendar_rating_very_good": "Very good",
+  "calendar_rating_good": "Good",
+  "calendar_rating_neutral": "Neutral",
+  "calendar_rating_bad": "Bad",
+  "calendar_rating_very_bad": "Very bad",
+  "calendar_days_of_week": "Your days of the week",
+  "calendar_soul_day": "Soul day",
+  "calendar_life_force_day": "Life-force day",
+  "calendar_obstacle_day": "Obstacle day",
+  "calendar_add_birthday_prompt": "Add your birthday to see your birth sign, five energies and days of the week.",
+  "calendar_add_birthday": "Add birthday",
+  "calendar_daily_guidance": "Daily guidance",
+  "calendar_lunar_mansion": "Lunar mansion",
+  "calendar_solar_term": "Solar term",
+  "calendar_auspicious_times": "Auspicious times",
+  "calendar_torma_offering": "Torma offering",
+  "calendar_empty_vase": "Empty vase",
+  "calendar_avoid": "Avoid",
+  "calendar_guidance_naga_day": "Naga day",
+  "calendar_guidance_flag_day": "Prayer flags",
+  "calendar_guidance_fire_ritual": "Fire ritual",
+  "calendar_guidance_hair_cutting": "Hair cutting",
+  "calendar_guidance_inauspicious_day": "Inauspicious day",
+  "calendar_status_very_auspicious": "very auspicious",
+  "calendar_status_auspicious": "auspicious",
+  "calendar_status_neutral": "neutral",
+  "calendar_status_avoid": "avoid",
+  "calendar_status_caution": "caution",
+  "calendar_status_not_recommended": "not recommended",
+  "calendar_guidance_tag": "{type}: {status}",
+  "@calendar_guidance_tag": {
+    "placeholders": {
+      "type": {
+        "type": "String"
+      },
+      "status": {
+        "type": "String"
+      }
+    }
+  },
+  "calendar_astrology_unavailable": "Astrology isn’t available for this day yet.",
+  "calendar_birthday_title": "Birthday",
+  "calendar_birthday_privacy": "Only you can see your birthday. It’s used for your astrology.",
+  "calendar_remove_birthday": "Remove birthday",
+  "calendar_birthday_removed": "Birthday removed",
+  "calendar_offline_toast": "You’re offline. Showing saved dates.",
+  "calendar_load_failed_toast": "Couldn’t load the calendar.",
+  "calendar_try_again": "Try again"
 }
