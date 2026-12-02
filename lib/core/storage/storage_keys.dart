@@ -51,8 +51,7 @@ class StorageKeys {
 
   /// The backend user id of that same account, which is how a later sign-in
   /// is recognised as it.
-  static const String legacyAuth0BackendUserId =
-      'legacy_auth0_backend_user_id';
+  static const String legacyAuth0BackendUserId = 'legacy_auth0_backend_user_id';
 
   /// How the signed-in account logged in: `google`, `apple` or `phone`.
   static const String signInMethod = 'sign_in_method';
@@ -69,6 +68,17 @@ class StorageKeys {
   // ========== CALENDAR ==========
   /// Calendar type the calendar is shown in (`phugpa`, `tsurphu`, …)
   static const String calendarType = 'calendar_type';
+
+  /// The viewer's calendars (JSON: tradition calendar codes and spaces).
+  /// Replaces [calendarType], which is read once to carry an old pick over.
+  static const String calendarSelection = 'calendar_selection';
+
+  /// Set once the viewer closed the first-visit "Change calendar" card or
+  /// changed their calendars.
+  static const String calendarIntroDismissed = 'calendar_intro_dismissed';
+
+  /// The viewer's birthday (`yyyy-MM-dd`), suffixed with their user id.
+  static const String calendarBirthday = 'calendar_birthday';
 
   /// Onboarding data JSON
   static const String onboardingData = 'onboarding_data';
