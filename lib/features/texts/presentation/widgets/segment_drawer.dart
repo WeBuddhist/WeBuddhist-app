@@ -124,14 +124,17 @@ class _SegmentContent extends StatelessWidget {
           if (title.isNotEmpty) const SizedBox(height: 16),
           // Segment content is library HTML (`<br>`, yigchung spans,
           // footnotes): drawn as the reader draws it, not as raw text.
-          SegmentHtmlWidget(
-            htmlContent: content,
-            segmentIndex: 0,
-            fontSize: 16,
-            lineHeight: lineHeight,
-            language: language,
-            fontFamily: fontFamily,
-            textColor: theme.colorScheme.onSurface,
+          // SelectionArea keeps the passage selectable, as it was before.
+          SelectionArea(
+            child: SegmentHtmlWidget(
+              htmlContent: content,
+              segmentIndex: 0,
+              fontSize: 16,
+              lineHeight: lineHeight,
+              language: language,
+              fontFamily: fontFamily,
+              textColor: theme.colorScheme.onSurface,
+            ),
           ),
           const SizedBox(height: 32),
         ],
