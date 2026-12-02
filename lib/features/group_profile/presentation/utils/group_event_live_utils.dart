@@ -1,26 +1,70 @@
 import 'package:flutter_pecha/core/constants/app_config.dart';
+import 'package:flutter_pecha/core/utils/get_language.dart';
 import 'package:flutter_pecha/features/group_profile/domain/entities/group_event.dart';
 import 'package:youtube_player_flutter/youtube_player_flutter.dart';
 
 abstract final class GroupEventLiveUtils {
-  /// Languages the live stream can be requested in, in toggle order.
+  /// The app's own stream languages, in menu order. A stream in any other
+  /// language is listed after them.
   static const List<String> languages = [
     AppConfig.englishLanguageCode,
     AppConfig.tibetanLanguageCode,
     AppConfig.chineseLanguageCode,
   ];
 
+  /// Short labels for the language pill.
   static const Map<String, String> languageLabels = {
     AppConfig.englishLanguageCode: 'En',
     AppConfig.tibetanLanguageCode: 'བོད',
     AppConfig.chineseLanguageCode: '中文',
   };
 
-  /// The toggle starts on the content language when the stream supports it.
+  /// The stream starts on the content language when it is one of
+  /// [languages]; [pickLanguage] corrects it once the event's own list is in.
   static String initialLanguage(String contentLanguage) {
     final code = contentLanguage.trim().toLowerCase();
     return languages.contains(code) ? code : AppConfig.englishLanguageCode;
   }
+
+  /// Languages the event streams in: those of its YouTube links, each once,
+  /// lower-case. [languages] come first in their order, then the rest in
+  /// link order.
+  static List<String> streamLanguages(GroupEvent event) {
+    final links =
+        event.youtube.where((link) => link.url.trim().isNotEmpty).toList()
+          ..sort((a, b) => a.displayOrder.compareTo(b.displayOrder));
+    final codes = <String>{
+      for (final link in links)
+        if ((link.language ?? '').trim().isNotEmpty)
+          link.language!.trim().toLowerCase(),
+    };
+    return [
+      ...languages.where(codes.contains),
+      ...codes.where((code) => !languages.contains(code)),
+    ];
+  }
+
+  /// [current] when the event streams in it, or while its languages are not
+  /// known yet; otherwise English, else the first language it has.
+  static String pickLanguage(List<String> available, String current) {
+    if (available.isEmpty || available.contains(current)) return current;
+    if (available.contains(AppConfig.englishLanguageCode)) {
+      return AppConfig.englishLanguageCode;
+    }
+    return available.first;
+  }
+
+  /// Pill label: the short form for the app's languages, else the code.
+  static String shortLabel(String code) {
+    final label = languageLabels[code];
+    if (label != null) return label;
+    if (code.isEmpty) return code;
+    return code[0].toUpperCase() + code.substring(1);
+  }
+
+  /// Menu label: the language's name in its own script, else the code.
+  static String menuLabel(String code) =>
+      getNativeLanguageName(code) ?? code.toUpperCase();
 
   static final _liveWord = RegExp(r'\blive\b', caseSensitive: false);
 

@@ -158,6 +158,21 @@ class _GroupEventCollectionLiveScreenState
   bool _knowsStream(_LiveStatus live) =>
       live != _LiveStatus.loading && live != _LiveStatus.failed;
 
+  /// The languages the event streams in, once it is live. Moves the stream
+  /// off a language the event does not have (the content language, at
+  /// first) onto one it does.
+  List<String> _streamLanguages(_LiveStatus live) {
+    if (live != _LiveStatus.live) return const [];
+    final languages = ref.watch(groupEventStreamLanguagesProvider(_event.id));
+    final language = GroupEventLiveUtils.pickLanguage(languages, _liveLanguage);
+    if (language != _liveLanguage) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) setState(() => _liveLanguage = language);
+      });
+    }
+    return languages;
+  }
+
   /// A collection has no days, so its recordings are the event's own
   /// YouTube links, minus the streams that are live right now.
   List<EventReplay> _replays(GroupEvent event) {
@@ -196,6 +211,7 @@ class _GroupEventCollectionLiveScreenState
   Widget build(BuildContext context) {
     final live = _liveStatus();
     final event = _liveEvent();
+    final languages = _streamLanguages(live);
     final replays = _knowsStream(live)
         ? _replays(event)
         : const <EventReplay>[];
@@ -230,6 +246,7 @@ class _GroupEventCollectionLiveScreenState
                     children: [
                       _buildAppBar(
                         live: live,
+                        languages: languages,
                         replays: replays,
                         replay: replay,
                       ),
@@ -263,6 +280,7 @@ class _GroupEventCollectionLiveScreenState
   /// only the Replays menu and the player toggles.
   AppBar _buildAppBar({
     required _LiveStatus live,
+    required List<String> languages,
     required List<EventReplay> replays,
     required EventReplay? replay,
   }) {
@@ -291,10 +309,11 @@ class _GroupEventCollectionLiveScreenState
                 onChanged: (audioOnly) =>
                     setState(() => _liveAudioOnly = audioOnly),
               ),
-              if (isLive) ...[
+              if (isLive && languages.length > 1) ...[
                 const SizedBox(width: 8),
-                GroupEventLanguageToggle(
+                GroupEventLanguageDropdown(
                   language: _liveLanguage,
+                  languages: languages,
                   onChanged: (language) =>
                       setState(() => _liveLanguage = language),
                 ),

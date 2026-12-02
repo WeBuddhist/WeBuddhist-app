@@ -24,6 +24,7 @@ import 'package:flutter_pecha/features/group_profile/domain/usecases/get_group_p
 import 'package:flutter_pecha/features/group_profile/presentation/providers/group_event_composer_providers.dart';
 import 'package:flutter_pecha/features/group_profile/presentation/providers/group_post_providers.dart';
 import 'package:flutter_pecha/features/group_profile/presentation/utils/group_analytics.dart';
+import 'package:flutter_pecha/features/group_profile/presentation/utils/group_event_live_utils.dart';
 import 'package:flutter_pecha/features/home/presentation/providers/series_enrollment_provider.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fpdart/fpdart.dart';
@@ -1701,6 +1702,31 @@ final groupEventInLanguageProvider = AsyncNotifierProvider.autoDispose
           ),
         );
       });
+    });
+
+/// The event in every language at once, so its YouTube links all come back
+/// with their languages. Feeds [groupEventStreamLanguagesProvider].
+final groupEventAllLanguagesProvider = AsyncNotifierProvider.autoDispose
+    .family<GroupEventDetailNotifier, Either<Failure, GroupEvent>, String>(() {
+      return GroupEventDetailNotifier((ref, eventId, bind) {
+        ref.watch(authProvider);
+        final repository = ref.watch(groupProfileRepositoryProvider);
+        return bind.source(
+          repository.groupEventDetailSource(eventId, language: ''),
+        );
+      });
+    });
+
+/// Languages the event's live stream can be watched in, for the language
+/// menu. Empty while loading or when the request fails.
+final groupEventStreamLanguagesProvider = Provider.autoDispose
+    .family<List<String>, String>((ref, eventId) {
+      final either = ref.watch(groupEventAllLanguagesProvider(eventId));
+      return either.valueOrNull?.fold(
+            (_) => const <String>[],
+            GroupEventLiveUtils.streamLanguages,
+          ) ??
+          const <String>[];
     });
 
 class GroupEventParticipantsState {

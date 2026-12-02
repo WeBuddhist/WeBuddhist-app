@@ -16,6 +16,71 @@ void main() {
     });
   });
 
+  group('GroupEventLiveUtils.streamLanguages', () {
+    GroupEventLink link(String id, String? language, int order) =>
+        GroupEventLink(
+          id: id,
+          type: 'youtube',
+          url: 'https://youtu.be/$id',
+          language: language,
+          displayOrder: order,
+        );
+
+    test('lists each link language once, app languages first', () {
+      final event = GroupEvent(
+        id: 'e1',
+        groupId: 'g1',
+        youtube: [
+          link('a', 'HI', 0),
+          link('b', 'zh', 1),
+          link('c', 'EN', 2),
+          link('d', 'en', 3),
+          link('e', null, 4),
+        ],
+      );
+      expect(GroupEventLiveUtils.streamLanguages(event), ['en', 'zh', 'hi']);
+    });
+
+    test('skips links without a url', () {
+      const event = GroupEvent(
+        id: 'e1',
+        groupId: 'g1',
+        youtube: [
+          GroupEventLink(id: 'a', type: 'youtube', url: ' ', language: 'bo'),
+        ],
+      );
+      expect(GroupEventLiveUtils.streamLanguages(event), isEmpty);
+    });
+  });
+
+  group('GroupEventLiveUtils.pickLanguage', () {
+    test('keeps the current language when the event has it', () {
+      expect(GroupEventLiveUtils.pickLanguage(['en', 'bo'], 'bo'), 'bo');
+    });
+
+    test('keeps the current language while the list is unknown', () {
+      expect(GroupEventLiveUtils.pickLanguage(const [], 'bo'), 'bo');
+    });
+
+    test('moves to English, else the first language', () {
+      expect(GroupEventLiveUtils.pickLanguage(['zh', 'en'], 'bo'), 'en');
+      expect(GroupEventLiveUtils.pickLanguage(['zh', 'hi'], 'bo'), 'zh');
+    });
+  });
+
+  group('GroupEventLiveUtils labels', () {
+    test('pill uses the short form, else the capitalized code', () {
+      expect(GroupEventLiveUtils.shortLabel('en'), 'En');
+      expect(GroupEventLiveUtils.shortLabel('hi'), 'Hi');
+    });
+
+    test('menu uses the native name, else the code', () {
+      expect(GroupEventLiveUtils.menuLabel('en'), 'English');
+      expect(GroupEventLiveUtils.menuLabel('bo'), 'བོད་ཡིག');
+      expect(GroupEventLiveUtils.menuLabel('xx'), 'XX');
+    });
+  });
+
   group('GroupEventLiveUtils.isLiveLabel', () {
     test('detects live in the label', () {
       expect(GroupEventLiveUtils.isLiveLabel('live'), isTrue);

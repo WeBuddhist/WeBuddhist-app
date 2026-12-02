@@ -343,6 +343,23 @@ class _PlanDetailsState extends ConsumerState<PlanDetails> {
     return _liveStreams.isNotEmpty ? _LiveStatus.live : status;
   }
 
+  /// The languages the event streams in, once it is live. Moves the stream
+  /// off a language the event does not have (the content language, at
+  /// first) onto one it does. Called from build.
+  List<String> _streamLanguages(_LiveStatus live) {
+    if (live != _LiveStatus.live || !_hasEventHeader) return const [];
+    final languages = ref.watch(
+      groupEventStreamLanguagesProvider(widget.eventId!),
+    );
+    final language = GroupEventLiveUtils.pickLanguage(languages, _liveLanguage);
+    if (language != _liveLanguage) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) setState(() => _liveLanguage = language);
+      });
+    }
+    return languages;
+  }
+
   void _retryLiveEvent() {
     ref.invalidate(groupEventInLanguageProvider(_liveKey));
   }
@@ -597,6 +614,7 @@ class _PlanDetailsState extends ConsumerState<PlanDetails> {
     bool primary = true,
   }) {
     final isLiveEvent = live == _LiveStatus.live;
+    final languages = _streamLanguages(live);
     final isEvent = widget.eventId != null;
     // A playing recording keeps the video / audio switch without a stream.
     final showsPlayer = isLiveEvent || replay != null;
@@ -643,10 +661,11 @@ class _PlanDetailsState extends ConsumerState<PlanDetails> {
                       (audioOnly) =>
                           setState(() => _liveAudioOnly = audioOnly),
                 ),
-                if (isLiveEvent) ...[
+                if (isLiveEvent && languages.length > 1) ...[
                   const SizedBox(width: 8),
-                  GroupEventLanguageToggle(
+                  GroupEventLanguageDropdown(
                     language: _liveLanguage,
+                    languages: languages,
                     onChanged:
                         (language) =>
                             setState(() => _liveLanguage = language),

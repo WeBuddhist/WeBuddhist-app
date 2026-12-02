@@ -188,6 +188,8 @@ Future<void> _pumpLiveEventDetails(
   bool readOnly = false,
   bool taskCompleted = false,
   bool withAccumulationTask = false,
+  // Languages of the event's YouTube links, for the language menu.
+  List<String> streamLanguages = const ['en', 'bo', 'zh'],
 }) async {
   tester.view.physicalSize = viewSize;
   tester.view.devicePixelRatio = 1.0;
@@ -215,6 +217,9 @@ Future<void> _pumpLiveEventDetails(
                     ? Future.value(const Left(NetworkFailure('test')))
                     : (stream ?? Completer<Either<Failure, GroupEvent>>()).future,
           ),
+        ),
+        groupEventStreamLanguagesProvider.overrideWith(
+          (ref, eventId) => streamLanguages,
         ),
         userPlanDayContentFutureProvider.overrideWith(
           () => AutoDisposeScreenCacheFamilyNotifier.fixed(Right(day)),
@@ -310,7 +315,7 @@ void main() {
     // An event page carries no plan title.
     expect(find.text('Green Tara'), findsNothing);
     expect(find.byType(GroupEventMediaToggle), findsNothing);
-    expect(find.byType(GroupEventLanguageToggle), findsNothing);
+    expect(find.byType(GroupEventLanguageDropdown), findsNothing);
     expect(find.byType(PlanEmbeddedHeader), findsNothing);
     expect(find.text('Tara of the day'), findsOneWidget);
     // No cover image: the header says the puja has not started.
@@ -669,6 +674,19 @@ void main() {
     await _settle(tester);
   }
 
+  /// Opens the language menu from the pill labelled [from] and picks [to].
+  /// A language switch fetches on the next frame and renders the answer on
+  /// the one after, so it settles twice.
+  Future<void> pickLanguage(
+    WidgetTester tester, {
+    required String from,
+    required String to,
+  }) async {
+    await tester.tap(find.text(from));
+    await _settle(tester);
+    await pick(tester, to);
+  }
+
   group('replays', () {
     final twoSessions = [
       _video('v2', _session2Id, 2),
@@ -757,7 +775,7 @@ void main() {
       expect(chip.center.dy, closeTo(pill.center.dy, 1));
       // Video / audio stays; the language switch belongs to the stream.
       expect(find.byType(GroupEventMediaToggle), findsOneWidget);
-      expect(find.byType(GroupEventLanguageToggle), findsOneWidget);
+      expect(find.byType(GroupEventLanguageDropdown), findsOneWidget);
 
       // Reopened, the list checks the session that is playing.
       await openReplays(tester);
@@ -845,7 +863,7 @@ void main() {
       expect(find.byType(GroupEventBackToLivePill), findsNothing);
       // Audio mode still offered; no stream language to switch.
       expect(find.byType(GroupEventMediaToggle), findsOneWidget);
-      expect(find.byType(GroupEventLanguageToggle), findsNothing);
+      expect(find.byType(GroupEventLanguageDropdown), findsNothing);
       // Prayer requests under the player only, not doubled in the bar.
       expect(find.text('Prayer requests'), findsOneWidget);
       expect(
@@ -902,8 +920,22 @@ void main() {
 
       expect(replaysTrigger, findsOneWidget);
       expect(find.byType(GroupEventMediaToggle), findsOneWidget);
-      expect(find.byType(GroupEventLanguageToggle), findsOneWidget);
+      expect(find.byType(GroupEventLanguageDropdown), findsOneWidget);
       expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('a stream in one language has no language menu', (
+      tester,
+    ) async {
+      await _pumpLiveEventDetails(
+        tester,
+        fetch: () async => Right(_liveEvent()),
+        streamLanguages: const ['en'],
+      );
+      await _settle(tester);
+
+      expect(find.byType(GroupEventMediaToggle), findsOneWidget);
+      expect(find.byType(GroupEventLanguageDropdown), findsNothing);
     });
 
     testWidgets('the menu waits for the stream before listing recordings', (
@@ -970,11 +1002,9 @@ void main() {
       // reachable, and the English stream is still kept out of the list.
       // A language switch fetches on the next frame and renders the answer
       // on the one after, so settle twice.
-      await tester.tap(find.text('བོད'));
-      await _settle(tester);
-      await _settle(tester);
+      await pickLanguage(tester, from: 'En', to: 'བོད་ཡིག');
       expect(fetches, 2);
-      expect(find.byType(GroupEventLanguageToggle), findsOneWidget);
+      expect(find.byType(GroupEventLanguageDropdown), findsOneWidget);
       await openReplays(tester);
       expect(find.text('Day 1 · Session 1'), findsOneWidget);
       expect(find.text('Day 1 · Session 2'), findsNothing);
@@ -984,13 +1014,11 @@ void main() {
 
       // Back in English the link is gone for good: the day's first
       // recording plays, and the stream that ended joins the list.
-      await tester.tap(find.text('En'));
-      await _settle(tester);
-      await _settle(tester);
+      await pickLanguage(tester, from: 'བོད', to: 'English');
       expect(fetches, 3);
       expect(player(tester).videoId, _session1Id);
       expect(player(tester).isReplay, isTrue);
-      expect(find.byType(GroupEventLanguageToggle), findsNothing);
+      expect(find.byType(GroupEventLanguageDropdown), findsNothing);
       expect(find.byType(GroupEventBackToLivePill), findsNothing);
       await openReplays(tester);
       expect(find.text('Day 1 · Session 1'), findsOneWidget);

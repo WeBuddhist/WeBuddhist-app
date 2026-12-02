@@ -315,6 +315,9 @@ Future<void> _pumpEventPage(
                     : Future.value(const Left(NetworkFailure('test'))),
           ),
         ),
+        groupEventStreamLanguagesProvider.overrideWith(
+          (ref, eventId) => const <String>[],
+        ),
         userPlanDayContentFutureProvider.overrideWith(
           () => AutoDisposeScreenCacheFamilyNotifier.fixed(Right(_day)),
         ),
