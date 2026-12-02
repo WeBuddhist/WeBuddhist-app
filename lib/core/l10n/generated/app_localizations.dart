@@ -847,6 +847,378 @@ abstract class AppLocalizations {
   /// **'Chant book'**
   String get chant_book_fallback_title;
 
+  /// Heading over the user's own chant books in the Add to chant book sheet.
+  ///
+  /// In en, this message translates to:
+  /// **'Your chant books'**
+  String get chant_book_your_books;
+
+  /// Placeholder in the empty name field of the New chant book sheet.
+  ///
+  /// In en, this message translates to:
+  /// **'Chant book name'**
+  String get chant_book_name_hint;
+
+  /// Toast after a chant is added to an existing chant book; book is its name.
+  ///
+  /// In en, this message translates to:
+  /// **'Added to {book}'**
+  String chant_book_added_to(String book);
+
+  /// Toast action that opens the chant book the chant was just added to.
+  ///
+  /// In en, this message translates to:
+  /// **'View'**
+  String get chant_book_view;
+
+  /// Who can see a personal chant book.
+  ///
+  /// In en, this message translates to:
+  /// **'Only you'**
+  String get chant_book_only_you;
+
+  /// Line under Only you on a personal chant book.
+  ///
+  /// In en, this message translates to:
+  /// **'Your chant books are private'**
+  String get chant_book_private_note;
+
+  /// Who can see a space chant book: only its admins (status DRAFT).
+  ///
+  /// In en, this message translates to:
+  /// **'Draft'**
+  String get chant_book_status_draft;
+
+  /// Line under Draft on a space chant book.
+  ///
+  /// In en, this message translates to:
+  /// **'Only admins can see it'**
+  String get chant_book_status_draft_note;
+
+  /// Who can see a space chant book: the space's members (status PRIVATE).
+  ///
+  /// In en, this message translates to:
+  /// **'Only members'**
+  String get chant_book_status_members;
+
+  /// Line under Only members, naming the space.
+  ///
+  /// In en, this message translates to:
+  /// **'Members of {spaceName}'**
+  String chant_book_status_members_note(String spaceName);
+
+  /// Line under Only members when the space's name is not loaded.
+  ///
+  /// In en, this message translates to:
+  /// **'Members of this space'**
+  String get chant_book_status_members_note_no_space;
+
+  /// Who can see a space chant book: everyone (status PUBLIC).
+  ///
+  /// In en, this message translates to:
+  /// **'Everyone'**
+  String get chant_book_status_everyone;
+
+  /// Line under Everyone on a space chant book.
+  ///
+  /// In en, this message translates to:
+  /// **'Anyone on WeBuddhist can find it'**
+  String get chant_book_status_everyone_note;
+
+  /// Button on Add chants for a space chant book: how many new chants it adds.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0 {Add chants} =1 {Add 1 chant} other {Add {count} chants}}'**
+  String chant_book_add_chants_count(int count);
+
+  /// Label over the places a new chant book can go, in New chant book.
+  ///
+  /// In en, this message translates to:
+  /// **'Add to'**
+  String get chant_book_add_to_label;
+
+  /// New chant book's place for the user's own book, under the spaces they edit.
+  ///
+  /// In en, this message translates to:
+  /// **'Just me'**
+  String get chant_book_just_me;
+
+  /// Name suggested for a new chant book made from a chant.
+  ///
+  /// In en, this message translates to:
+  /// **'{chant} chant book'**
+  String chant_book_suggested_name(String chant);
+
+  /// In a space chant book's chant menu: remove the chant from the book.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove chant'**
+  String get chant_book_remove_chant_short;
+
+  /// Toast after a chant is removed from a chant book; Undo follows.
+  ///
+  /// In en, this message translates to:
+  /// **'Removed {chant}'**
+  String chant_book_removed_chant(String chant);
+
+  /// Dialog title when removing a chant book's last chant.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} will be empty'**
+  String chant_book_empty_title(String name);
+
+  /// Dialog text when removing a chant book's last chant.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete the chant book, or keep it to add chants later. Deleting can\'t be undone.'**
+  String get chant_book_empty_message;
+
+  /// Keep the chant book empty instead of deleting it.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep it'**
+  String get chant_book_keep_it;
+
+  /// Toast when a chant book change could not be saved; Retry follows.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t save. Check your connection.'**
+  String get chant_book_save_failed;
+
+  /// Shown in a chant book with no chants.
+  ///
+  /// In en, this message translates to:
+  /// **'No chants yet'**
+  String get chant_book_no_chants_yet;
+
+  /// Next to who can see a space chant book: opens Who can see it.
+  ///
+  /// In en, this message translates to:
+  /// **'Change'**
+  String get chant_book_change;
+
+  /// Title of the sheet choosing who can see a space chant book, and its row in the book's menu.
+  ///
+  /// In en, this message translates to:
+  /// **'Who can see it'**
+  String get chant_book_who_can_see;
+
+  /// Toast after a space chant book is set to Only members; Undo follows.
+  ///
+  /// In en, this message translates to:
+  /// **'{spaceName} members can now see it'**
+  String chant_book_visible_members_toast(String spaceName);
+
+  /// As chant_book_visible_members_toast when the space's name is not loaded.
+  ///
+  /// In en, this message translates to:
+  /// **'Members can now see it'**
+  String get chant_book_visible_members_toast_no_space;
+
+  /// Toast after a space chant book is set to Everyone; Undo follows.
+  ///
+  /// In en, this message translates to:
+  /// **'Anyone on WeBuddhist can now find it'**
+  String get chant_book_visible_everyone_toast;
+
+  /// Toast after a space chant book is set back to Draft; Undo follows.
+  ///
+  /// In en, this message translates to:
+  /// **'Only admins can see it now'**
+  String get chant_book_visible_draft_toast;
+
+  /// Title of the confirmation before deleting a chant book.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete {name}?'**
+  String chant_book_delete_named_title(String name);
+
+  /// Text of the confirmation before deleting a space chant book.
+  ///
+  /// In en, this message translates to:
+  /// **'Its chants and audio stay in the library. This can\'t be undone.'**
+  String get chant_book_delete_space_message;
+
+  /// Title of the sheet where a space chant book editor picks a chant's recordings.
+  ///
+  /// In en, this message translates to:
+  /// **'Audio'**
+  String get chant_book_audio;
+
+  /// In a space chant's menu, when it has no recordings: opens Audio.
+  ///
+  /// In en, this message translates to:
+  /// **'Add audio'**
+  String get chant_book_add_audio;
+
+  /// In a space chant's menu, when it has recordings: opens Audio.
+  ///
+  /// In en, this message translates to:
+  /// **'Update audio'**
+  String get chant_book_update_audio;
+
+  /// Row in Audio naming the recording members hear first; opens Choose default.
+  ///
+  /// In en, this message translates to:
+  /// **'Default voice'**
+  String get chant_book_default_voice;
+
+  /// Title of the page picking a chant's default recording.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose default'**
+  String get chant_book_choose_default;
+
+  /// Badge on the recording a chant plays first.
+  ///
+  /// In en, this message translates to:
+  /// **'Default'**
+  String get chant_book_default_badge;
+
+  /// Toast when unticking the default recording makes the next one the default; Undo follows.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} is now the default'**
+  String chant_book_now_default(String name);
+
+  /// Toast when ticking more recordings than a chant can offer.
+  ///
+  /// In en, this message translates to:
+  /// **'A chant can offer up to {count} recordings'**
+  String chant_book_audio_limit(int count);
+
+  /// Shown in Audio when the space has no recordings.
+  ///
+  /// In en, this message translates to:
+  /// **'No recordings in this space yet'**
+  String get chant_book_no_recordings;
+
+  /// Uploads a recording to a space's audio; also the title of that sheet.
+  ///
+  /// In en, this message translates to:
+  /// **'Upload audio'**
+  String get chant_book_upload_audio;
+
+  /// Status of a recording being uploaded.
+  ///
+  /// In en, this message translates to:
+  /// **'Uploading… {percent}%'**
+  String chant_book_uploading(int percent);
+
+  /// Status of a recording that failed to upload; tapping it retries.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t upload · Tap to try again'**
+  String get chant_book_upload_failed;
+
+  /// Shown when a picked recording is too big to upload.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a file under {max} MB'**
+  String chant_book_upload_too_large(int max);
+
+  /// Shown when a picked file is not a supported audio type.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose an MP3, M4A, WAV, AAC or OGG file'**
+  String get chant_book_upload_wrong_type;
+
+  /// Toast after a recording is uploaded to a space from Chants.
+  ///
+  /// In en, this message translates to:
+  /// **'Added to {spaceName}\'s audio'**
+  String chant_book_audio_added_to_space(String spaceName);
+
+  /// Placeholder of a recording's name field.
+  ///
+  /// In en, this message translates to:
+  /// **'Recording name'**
+  String get chant_book_recording_name_hint;
+
+  /// Drops the picked recording before it is uploaded.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove file'**
+  String get chant_book_remove_file;
+
+  /// Follows the chant count on the user's own chant book page, e.g. 1 chant · Your chant book.
+  ///
+  /// In en, this message translates to:
+  /// **'Your chant book'**
+  String get chant_book_yours;
+
+  /// Button on a chant book page that opens its first chant.
+  ///
+  /// In en, this message translates to:
+  /// **'Start'**
+  String get chant_book_start;
+
+  /// Follows the language on a text-only chant row in a chant book, e.g. Tibetan · read along.
+  ///
+  /// In en, this message translates to:
+  /// **'read along'**
+  String get chant_book_read_along;
+
+  /// Option in a chant row's menu on the user's chant book page.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove from chant book'**
+  String get chant_book_remove_chant;
+
+  /// Title of the dialog confirming a chant's removal from a chant book.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove chant?'**
+  String get chant_book_remove_chant_title;
+
+  /// Body of the dialog confirming a chant's removal; chant is its title.
+  ///
+  /// In en, this message translates to:
+  /// **'\"{chant}\" will be removed from this chant book'**
+  String chant_book_remove_chant_message(String chant);
+
+  /// Confirm button that removes a chant from a chant book.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get chant_book_remove;
+
+  /// Spoken label for the camera button on a chant book's cover.
+  ///
+  /// In en, this message translates to:
+  /// **'Change cover'**
+  String get chant_book_change_cover;
+
+  /// Title of the sheet that changes a chant book's cover: choose a photo or take one.
+  ///
+  /// In en, this message translates to:
+  /// **'Cover image'**
+  String get chant_book_cover_image;
+
+  /// Spoken label for the tappable chant book name that edits it in place.
+  ///
+  /// In en, this message translates to:
+  /// **'Rename chant book'**
+  String get chant_book_rename;
+
+  /// Spoken label for a chant row's drag handle.
+  ///
+  /// In en, this message translates to:
+  /// **'Drag to reorder'**
+  String get chant_book_reorder_chant;
+
+  /// Spoken label for a chant row's three-dot menu on a chant book page.
+  ///
+  /// In en, this message translates to:
+  /// **'Chant options'**
+  String get chant_book_chant_options;
+
+  /// First line of the text shared for a personal chant book; its chants follow, one per line.
+  ///
+  /// In en, this message translates to:
+  /// **'My chant book \"{name}\" on WeBuddhist:'**
+  String chant_book_share_message(String name);
+
   /// No description provided for @my_recitation_collection_unavailable.
   ///
   /// In en, this message translates to:

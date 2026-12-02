@@ -54,7 +54,7 @@ LibraryTestServer _server({List<Uri>? seen}) => LibraryTestServer({
       ),
     );
   },
-  '/users/me/recitation-collections': (uri) {
+  '/v2/chant-collections': (uri) {
     final skip = uri.queryParameters['skip'];
     if (skip == '0') {
       return jsonBody({
@@ -227,7 +227,7 @@ void main() {
   test('chants still list when the collections request fails', () async {
     final server = LibraryTestServer({
       ..._server().routes,
-      '/users/me/recitation-collections':
+      '/v2/chant-collections':
           (_) => jsonBody({'detail': 'boom'}, statusCode: 500),
     });
 
@@ -247,7 +247,7 @@ void main() {
   test('a chant failure surfaces alone, collections errors handled', () async {
     final server = LibraryTestServer({
       '/v2/texts': (_) => jsonBody({'detail': 'down'}, statusCode: 503),
-      '/users/me/recitation-collections':
+      '/v2/chant-collections':
           (_) => jsonBody({'detail': 'boom'}, statusCode: 500),
     });
 
@@ -354,7 +354,7 @@ void main() {
   test('collections stop when the server ignores skip', () async {
     final server = LibraryTestServer({
       ..._server().routes,
-      '/users/me/recitation-collections':
+      '/v2/chant-collections':
           (_) => jsonBody({
             'collections': [_collection('c0', 'only', 1)],
             'skip': 0,
@@ -373,6 +373,6 @@ void main() {
     );
 
     expect(page.collections.map((c) => c.collectionId), ['c0']);
-    expect(server.count('/users/me/recitation-collections'), 2);
+    expect(server.count('/v2/chant-collections'), 2);
   });
 }

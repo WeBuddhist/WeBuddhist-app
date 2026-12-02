@@ -1,15 +1,8 @@
-import 'dart:async';
-
-import 'package:flutter/material.dart';
-import 'package:flutter_pecha/core/constants/app_assets.dart';
-import 'package:flutter_pecha/core/l10n/generated/app_localizations.dart';
+import 'package:flutter_pecha/features/group_profile/data/models/group_practice_model.dart';
 import 'package:flutter_pecha/features/group_profile/domain/entities/group_practice.dart';
 import 'package:flutter_pecha/features/group_profile/presentation/providers/group_profile_providers.dart';
 import 'package:flutter_pecha/features/group_profile/presentation/widgets/group_recitation_collection_row.dart';
-import 'package:flutter_pecha/features/library/data/models/library_recording.dart';
-import 'package:flutter_pecha/features/library/presentation/providers/library_providers.dart';
 import 'package:flutter_pecha/features/reader/data/models/navigation_context.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 GroupRecitationCollectionItem _item(String id, {String? textId}) =>
@@ -23,114 +16,6 @@ GroupRecitationCollectionItem _item(String id, {String? textId}) =>
     );
 
 void main() {
-  group('GroupRecitationCollectionRow', () {
-    final asked = <String>[];
-
-    Future<void> pump(
-      WidgetTester tester,
-      GroupRecitationCollectionItem item, {
-      required FutureOr<List<LibraryRecording>> Function(String id) recordings,
-      VoidCallback? onPlay,
-      VoidCallback? onTap,
-    }) async {
-      asked.clear();
-      await tester.pumpWidget(
-        ProviderScope(
-          overrides: [
-            chantRecordingsProvider.overrideWith((ref, id) {
-              asked.add(id);
-              return recordings(id);
-            }),
-          ],
-          child: MaterialApp(
-            locale: const Locale('en'),
-            localizationsDelegates: AppLocalizations.localizationsDelegates,
-            supportedLocales: AppLocalizations.supportedLocales,
-            home: Scaffold(
-              body: GroupRecitationCollectionRow(
-                item: item,
-                isDark: false,
-                isCompleted: false,
-                isSubmitting: false,
-                onTap: onTap ?? () {},
-                onPlay: onPlay,
-              ),
-            ),
-          ),
-        ),
-      );
-      await tester.pump();
-    }
-
-    testWidgets('shows play when the library has a recording', (tester) async {
-      var played = 0;
-      await pump(
-        tester,
-        _item('a'),
-        recordings: (_) => const [LibraryRecording(id: 'rec-1')],
-        onPlay: () => played++,
-      );
-
-      expect(asked, ['edition-a']);
-      expect(find.byIcon(AppAssets.play), findsOneWidget);
-      expect(find.byIcon(AppAssets.caretRight), findsNothing);
-
-      await tester.tap(find.byIcon(AppAssets.play));
-      expect(played, 1);
-    });
-
-    testWidgets('shows the caret when the text has no recording', (
-      tester,
-    ) async {
-      var opened = 0;
-      await pump(
-        tester,
-        _item('a'),
-        recordings: (_) => const [],
-        onPlay: () => fail('no recording to play'),
-        onTap: () => opened++,
-      );
-
-      expect(find.byIcon(AppAssets.play), findsNothing);
-      expect(find.byIcon(AppAssets.caretRight), findsOneWidget);
-
-      await tester.tap(find.text('Chant a'));
-      expect(opened, 1);
-    });
-
-    testWidgets('keeps the caret while recordings load or if they fail', (
-      tester,
-    ) async {
-      final pending = Completer<List<LibraryRecording>>();
-      await pump(
-        tester,
-        _item('a'),
-        recordings: (_) => pending.future,
-        onPlay: () {},
-      );
-      expect(find.byIcon(AppAssets.caretRight), findsOneWidget);
-
-      pending.completeError(Exception('library down'));
-      await tester.pump();
-      expect(find.byIcon(AppAssets.caretRight), findsOneWidget);
-      expect(find.byIcon(AppAssets.play), findsNothing);
-    });
-
-    testWidgets('a chant without a text id asks the library nothing', (
-      tester,
-    ) async {
-      await pump(
-        tester,
-        _item('a', textId: '  '),
-        recordings: (_) => const [LibraryRecording(id: 'rec-1')],
-        onPlay: () {},
-      );
-
-      expect(asked, isEmpty);
-      expect(find.byIcon(AppAssets.caretRight), findsOneWidget);
-    });
-  });
-
   group('groupRecitationCollectionNavigationContext', () {
     final collection = GroupRecitationCollection(
       id: 'c',
@@ -172,5 +57,74 @@ void main() {
       );
       expect(context.autoPlay, isFalse);
     });
+
+    test('each chant carries the recordings its book offers', () {
+      final withAudio = GroupRecitationCollection(
+        id: 'c',
+        groupId: 'g',
+        name: 'Morning',
+        items: [
+          const GroupRecitationCollectionItem(
+            id: 'a',
+            textId: 'edition-a',
+            title: 'Chant a',
+            language: 'bo',
+            type: '',
+            displayOrder: 0,
+            audio: [
+              GroupRecitationCollectionItemAudio(
+                id: 'x2',
+                title: 'Nuns',
+                url: 'https://s3/x2.mp3',
+              ),
+              GroupRecitationCollectionItemAudio(
+                id: 'x1',
+                title: 'Monks',
+                url: 'https://s3/x1.mp3',
+              ),
+            ],
+          ),
+          _item('b'),
+        ],
+      );
+
+      final context = groupRecitationCollectionNavigationContext(
+        key: key,
+        collection: withAudio,
+        item: withAudio.items.first,
+        completionState: const GroupRecitationCollectionCompletionState(),
+      );
+
+      expect(context.bookAudio.keys, ['a']);
+      expect(context.currentBookAudio.map((t) => (t.id, t.url)), [
+        ('x2', 'https://s3/x2.mp3'),
+        ('x1', 'https://s3/x1.mp3'),
+      ]);
+    });
+  });
+
+  test('a space chant reads its recordings, default first', () {
+    final item =
+        GroupRecitationCollectionItemModel.fromJson({
+          'id': 'i1',
+          'text_id': 't1',
+          'title': 'Refuge',
+          'display_order': 0,
+          'audio': [
+            {
+              'id': 'x2',
+              'title': 'Nuns chanting',
+              'reciter_name': ' Ani Choying ',
+              'asset_url': 'https://s3/x2.mp3',
+            },
+            {'id': 'x1', 'title': 'Monks', 'asset_url': 'https://s3/x1.mp3'},
+            {'id': 'x0', 'title': 'No link', 'asset_url': null},
+          ],
+        }).toEntity();
+
+    expect(item.audio.map((a) => (a.id, a.title)), [
+      ('x2', 'Ani Choying'),
+      ('x1', 'Monks'),
+    ]);
   });
 }

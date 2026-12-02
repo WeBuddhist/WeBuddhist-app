@@ -635,7 +635,11 @@ class ChantAudioTrack {
   final String id;
   final String title;
 
-  const ChantAudioTrack({required this.id, required this.title});
+  /// A file to play as is: a recording a space offers in its book. Null for
+  /// a library recording, whose link is asked for on play.
+  final String? url;
+
+  const ChantAudioTrack({required this.id, required this.title, this.url});
 
   /// One track per recording, in the library's order (those that follow the
   /// edition first), titled in [language] when the library has it.
@@ -663,10 +667,13 @@ class ChantAudioTrack {
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
-      other is ChantAudioTrack && other.id == id && other.title == title;
+      other is ChantAudioTrack &&
+          other.id == id &&
+          other.title == title &&
+          other.url == url;
 
   @override
-  int get hashCode => Object.hash(id, title);
+  int get hashCode => Object.hash(id, title, url);
 }
 
 /// Context for navigation to reader / plan-text screens.
@@ -686,6 +693,17 @@ class NavigationContext {
 
   /// The day-level audio URL shared by all tasks in this plan day.
   final String? dayAudioUrl;
+
+  /// The recordings a space's chant book offers, by chant (its item id,
+  /// the [PlanTextItem.subtaskId]), default voice first. The reader plays
+  /// them before the library's recordings of the chant.
+  final Map<String, List<ChantAudioTrack>> bookAudio;
+
+  /// [bookAudio] of the chant on screen; empty when it offers none.
+  List<ChantAudioTrack> get currentBookAudio {
+    final id = currentItem?.subtaskId;
+    return id == null ? const [] : bookAudio[id] ?? const [];
+  }
 
   /// Group accumulation chant session — set when [source] is
   /// [NavigationSource.groupAccumulatorChant].
@@ -751,6 +769,7 @@ class NavigationContext {
     this.isOnlineAttendee = false,
     this.taskIsLive,
     this.fromBookmarks = false,
+    this.bookAudio = const {},
   });
 
   /// Opened from the Bookmarks screen; only changes `reader_opened.source`.
@@ -882,6 +901,7 @@ class NavigationContext {
     bool? isOnlineAttendee,
     bool? taskIsLive,
     bool? fromBookmarks,
+    Map<String, List<ChantAudioTrack>>? bookAudio,
   }) {
     return NavigationContext(
       source: source ?? this.source,
@@ -908,6 +928,7 @@ class NavigationContext {
       isOnlineAttendee: isOnlineAttendee ?? this.isOnlineAttendee,
       taskIsLive: taskIsLive ?? this.taskIsLive,
       fromBookmarks: fromBookmarks ?? this.fromBookmarks,
+      bookAudio: bookAudio ?? this.bookAudio,
     );
   }
 

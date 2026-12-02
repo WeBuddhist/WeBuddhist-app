@@ -23,6 +23,7 @@ class ChantBook extends Equatable {
     this.groupId,
     this.groupAvatarUrl,
     this.isJoinedSpace = false,
+    this.isDraft = false,
   });
 
   final String id;
@@ -40,6 +41,9 @@ class ChantBook extends Equatable {
   final String? groupAvatarUrl;
   final bool isJoinedSpace;
 
+  /// A space book still in draft, which only the space's editors see.
+  final bool isDraft;
+
   bool get hasAudio => audioItemCount > 0;
 
   @override
@@ -54,6 +58,7 @@ class ChantBook extends Equatable {
     groupId,
     groupAvatarUrl,
     isJoinedSpace,
+    isDraft,
   ];
 }
 
@@ -97,6 +102,18 @@ class SpaceChantBooks extends Equatable {
   /// The design's "new user" layout applies when the user's spaces have no
   /// chant books: no Your / Other split, no toggle.
   bool get hasYourSpaces => yours.isNotEmpty;
+
+  /// [drafts] (books only their space's editors see) at the front of
+  /// [yours], each book once.
+  SpaceChantBooks withDraftsFirst(List<ChantBook> drafts) {
+    if (drafts.isEmpty) return this;
+    final ids = {for (final book in drafts) book.id};
+    return SpaceChantBooks(
+      yours: [...drafts, ...yours.where((book) => !ids.contains(book.id))],
+      others: [...others.where((book) => !ids.contains(book.id))],
+      isPartial: isPartial,
+    );
+  }
 
   @override
   List<Object?> get props => [yours, others, isPartial];

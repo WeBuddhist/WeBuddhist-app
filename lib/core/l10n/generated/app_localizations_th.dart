@@ -416,6 +416,236 @@ class AppLocalizationsTh extends AppLocalizations {
   String get chant_book_fallback_title => 'ชุดบทสวด';
 
   @override
+  String get chant_book_your_books => 'ชุดบทสวดของคุณ';
+
+  @override
+  String get chant_book_name_hint => 'ชื่อชุดบทสวด';
+
+  @override
+  String chant_book_added_to(String book) {
+    return 'เพิ่มลงใน $book แล้ว';
+  }
+
+  @override
+  String get chant_book_view => 'ดู';
+
+  @override
+  String get chant_book_only_you => 'เฉพาะคุณ';
+
+  @override
+  String get chant_book_private_note => 'ชุดบทสวดของคุณเป็นแบบส่วนตัว';
+
+  @override
+  String get chant_book_status_draft => 'ฉบับร่าง';
+
+  @override
+  String get chant_book_status_draft_note => 'เฉพาะผู้ดูแลเท่านั้นที่มองเห็น';
+
+  @override
+  String get chant_book_status_members => 'เฉพาะสมาชิก';
+
+  @override
+  String chant_book_status_members_note(String spaceName) {
+    return 'สมาชิกของ $spaceName';
+  }
+
+  @override
+  String get chant_book_status_members_note_no_space => 'สมาชิกของกลุ่มนี้';
+
+  @override
+  String get chant_book_status_everyone => 'ทุกคน';
+
+  @override
+  String get chant_book_status_everyone_note => 'ทุกคนบน WeBuddhist ค้นหาได้';
+
+  @override
+  String chant_book_add_chants_count(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'เพิ่ม $count บทสวด',
+      zero: 'เพิ่มบทสวด',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get chant_book_add_to_label => 'เพิ่มไปที่';
+
+  @override
+  String get chant_book_just_me => 'เฉพาะฉัน';
+
+  @override
+  String chant_book_suggested_name(String chant) {
+    return 'ชุดบทสวด $chant';
+  }
+
+  @override
+  String get chant_book_remove_chant_short => 'นำบทสวดออก';
+
+  @override
+  String chant_book_removed_chant(String chant) {
+    return 'นำ $chant ออกแล้ว';
+  }
+
+  @override
+  String chant_book_empty_title(String name) {
+    return '$name จะว่างเปล่า';
+  }
+
+  @override
+  String get chant_book_empty_message =>
+      'ลบชุดบทสวด หรือเก็บไว้เพื่อเพิ่มบทสวดภายหลัง การลบไม่สามารถย้อนกลับได้';
+
+  @override
+  String get chant_book_keep_it => 'เก็บไว้';
+
+  @override
+  String get chant_book_save_failed =>
+      'บันทึกไม่สำเร็จ โปรดตรวจสอบการเชื่อมต่อ';
+
+  @override
+  String get chant_book_no_chants_yet => 'ยังไม่มีบทสวด';
+
+  @override
+  String get chant_book_change => 'เปลี่ยน';
+
+  @override
+  String get chant_book_who_can_see => 'ใครมองเห็นได้';
+
+  @override
+  String chant_book_visible_members_toast(String spaceName) {
+    return 'ตอนนี้สมาชิก $spaceName มองเห็นได้แล้ว';
+  }
+
+  @override
+  String get chant_book_visible_members_toast_no_space =>
+      'ตอนนี้สมาชิกมองเห็นได้แล้ว';
+
+  @override
+  String get chant_book_visible_everyone_toast =>
+      'ตอนนี้ทุกคนบน WeBuddhist ค้นหาได้แล้ว';
+
+  @override
+  String get chant_book_visible_draft_toast =>
+      'ตอนนี้เฉพาะผู้ดูแลเท่านั้นที่มองเห็น';
+
+  @override
+  String chant_book_delete_named_title(String name) {
+    return 'ลบ $name ไหม';
+  }
+
+  @override
+  String get chant_book_delete_space_message =>
+      'บทสวดและเสียงยังอยู่ในคลัง การลบไม่สามารถย้อนกลับได้';
+
+  @override
+  String get chant_book_audio => 'เสียง';
+
+  @override
+  String get chant_book_add_audio => 'เพิ่มเสียง';
+
+  @override
+  String get chant_book_update_audio => 'อัปเดตเสียง';
+
+  @override
+  String get chant_book_default_voice => 'เสียงเริ่มต้น';
+
+  @override
+  String get chant_book_choose_default => 'เลือกเสียงเริ่มต้น';
+
+  @override
+  String get chant_book_default_badge => 'เริ่มต้น';
+
+  @override
+  String chant_book_now_default(String name) {
+    return 'ตอนนี้ $name เป็นเสียงเริ่มต้น';
+  }
+
+  @override
+  String chant_book_audio_limit(int count) {
+    return 'บทสวดหนึ่งมีบันทึกเสียงได้สูงสุด $count รายการ';
+  }
+
+  @override
+  String get chant_book_no_recordings => 'กลุ่มนี้ยังไม่มีบันทึกเสียง';
+
+  @override
+  String get chant_book_upload_audio => 'อัปโหลดเสียง';
+
+  @override
+  String chant_book_uploading(int percent) {
+    return 'กำลังอัปโหลด… $percent%';
+  }
+
+  @override
+  String get chant_book_upload_failed =>
+      'อัปโหลดไม่สำเร็จ · แตะเพื่อลองอีกครั้ง';
+
+  @override
+  String chant_book_upload_too_large(int max) {
+    return 'เลือกไฟล์ที่เล็กกว่า $max MB';
+  }
+
+  @override
+  String get chant_book_upload_wrong_type =>
+      'เลือกไฟล์ MP3, M4A, WAV, AAC หรือ OGG';
+
+  @override
+  String chant_book_audio_added_to_space(String spaceName) {
+    return 'เพิ่มในเสียงของ $spaceName แล้ว';
+  }
+
+  @override
+  String get chant_book_recording_name_hint => 'ชื่อบันทึกเสียง';
+
+  @override
+  String get chant_book_remove_file => 'นำไฟล์ออก';
+
+  @override
+  String get chant_book_yours => 'ชุดบทสวดของคุณ';
+
+  @override
+  String get chant_book_start => 'เริ่ม';
+
+  @override
+  String get chant_book_read_along => 'อ่านตาม';
+
+  @override
+  String get chant_book_remove_chant => 'นำออกจากชุดบทสวด';
+
+  @override
+  String get chant_book_remove_chant_title => 'นำบทสวดออกหรือไม่';
+
+  @override
+  String chant_book_remove_chant_message(String chant) {
+    return '\"$chant\" จะถูกนำออกจากชุดบทสวดนี้';
+  }
+
+  @override
+  String get chant_book_remove => 'นำออก';
+
+  @override
+  String get chant_book_change_cover => 'เปลี่ยนปก';
+
+  @override
+  String get chant_book_cover_image => 'ภาพปก';
+
+  @override
+  String get chant_book_rename => 'เปลี่ยนชื่อชุดบทสวด';
+
+  @override
+  String get chant_book_reorder_chant => 'ลากเพื่อจัดลำดับ';
+
+  @override
+  String get chant_book_chant_options => 'ตัวเลือกบทสวด';
+
+  @override
+  String chant_book_share_message(String name) {
+    return 'ชุดบทสวดของฉัน \"$name\" บน WeBuddhist:';
+  }
+
+  @override
   String get my_recitation_collection_unavailable => 'ไม่มีให้ใช้งานแล้ว';
 
   @override

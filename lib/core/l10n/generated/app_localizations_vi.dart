@@ -422,6 +422,235 @@ class AppLocalizationsVi extends AppLocalizations {
   String get chant_book_fallback_title => 'Tuyển tập bài tụng';
 
   @override
+  String get chant_book_your_books => 'Tuyển tập của bạn';
+
+  @override
+  String get chant_book_name_hint => 'Tên tuyển tập';
+
+  @override
+  String chant_book_added_to(String book) {
+    return 'Đã thêm vào $book';
+  }
+
+  @override
+  String get chant_book_view => 'Xem';
+
+  @override
+  String get chant_book_only_you => 'Chỉ mình bạn';
+
+  @override
+  String get chant_book_private_note => 'Tuyển tập của bạn là riêng tư';
+
+  @override
+  String get chant_book_status_draft => 'Bản nháp';
+
+  @override
+  String get chant_book_status_draft_note => 'Chỉ quản trị viên mới thấy';
+
+  @override
+  String get chant_book_status_members => 'Chỉ thành viên';
+
+  @override
+  String chant_book_status_members_note(String spaceName) {
+    return 'Thành viên của $spaceName';
+  }
+
+  @override
+  String get chant_book_status_members_note_no_space =>
+      'Thành viên của nhóm này';
+
+  @override
+  String get chant_book_status_everyone => 'Mọi người';
+
+  @override
+  String get chant_book_status_everyone_note =>
+      'Mọi người trên WeBuddhist đều có thể tìm thấy';
+
+  @override
+  String chant_book_add_chants_count(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Thêm $count bài tụng',
+      zero: 'Thêm bài tụng',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get chant_book_add_to_label => 'Thêm vào';
+
+  @override
+  String get chant_book_just_me => 'Chỉ mình tôi';
+
+  @override
+  String chant_book_suggested_name(String chant) {
+    return 'Tuyển tập $chant';
+  }
+
+  @override
+  String get chant_book_remove_chant_short => 'Xóa bài tụng';
+
+  @override
+  String chant_book_removed_chant(String chant) {
+    return 'Đã xóa $chant';
+  }
+
+  @override
+  String chant_book_empty_title(String name) {
+    return '$name sẽ trống';
+  }
+
+  @override
+  String get chant_book_empty_message =>
+      'Xóa tuyển tập, hoặc giữ lại để thêm bài tụng sau. Không thể hoàn tác việc xóa.';
+
+  @override
+  String get chant_book_keep_it => 'Giữ lại';
+
+  @override
+  String get chant_book_save_failed => 'Không lưu được. Hãy kiểm tra kết nối.';
+
+  @override
+  String get chant_book_no_chants_yet => 'Chưa có bài tụng';
+
+  @override
+  String get chant_book_change => 'Thay đổi';
+
+  @override
+  String get chant_book_who_can_see => 'Ai có thể xem';
+
+  @override
+  String chant_book_visible_members_toast(String spaceName) {
+    return 'Thành viên $spaceName giờ đã có thể xem';
+  }
+
+  @override
+  String get chant_book_visible_members_toast_no_space =>
+      'Thành viên giờ đã có thể xem';
+
+  @override
+  String get chant_book_visible_everyone_toast =>
+      'Mọi người trên WeBuddhist giờ đã có thể tìm thấy';
+
+  @override
+  String get chant_book_visible_draft_toast => 'Giờ chỉ quản trị viên mới thấy';
+
+  @override
+  String chant_book_delete_named_title(String name) {
+    return 'Xóa $name?';
+  }
+
+  @override
+  String get chant_book_delete_space_message =>
+      'Các bài tụng và âm thanh vẫn còn trong thư viện. Không thể hoàn tác.';
+
+  @override
+  String get chant_book_audio => 'Âm thanh';
+
+  @override
+  String get chant_book_add_audio => 'Thêm âm thanh';
+
+  @override
+  String get chant_book_update_audio => 'Cập nhật âm thanh';
+
+  @override
+  String get chant_book_default_voice => 'Giọng mặc định';
+
+  @override
+  String get chant_book_choose_default => 'Chọn mặc định';
+
+  @override
+  String get chant_book_default_badge => 'Mặc định';
+
+  @override
+  String chant_book_now_default(String name) {
+    return '$name giờ là mặc định';
+  }
+
+  @override
+  String chant_book_audio_limit(int count) {
+    return 'Mỗi bài tụng có tối đa $count bản ghi âm';
+  }
+
+  @override
+  String get chant_book_no_recordings => 'Nhóm này chưa có bản ghi âm';
+
+  @override
+  String get chant_book_upload_audio => 'Tải âm thanh lên';
+
+  @override
+  String chant_book_uploading(int percent) {
+    return 'Đang tải lên… $percent%';
+  }
+
+  @override
+  String get chant_book_upload_failed => 'Không tải lên được · Chạm để thử lại';
+
+  @override
+  String chant_book_upload_too_large(int max) {
+    return 'Chọn tệp nhỏ hơn $max MB';
+  }
+
+  @override
+  String get chant_book_upload_wrong_type =>
+      'Chọn tệp MP3, M4A, WAV, AAC hoặc OGG';
+
+  @override
+  String chant_book_audio_added_to_space(String spaceName) {
+    return 'Đã thêm vào âm thanh của $spaceName';
+  }
+
+  @override
+  String get chant_book_recording_name_hint => 'Tên bản ghi âm';
+
+  @override
+  String get chant_book_remove_file => 'Xóa tệp';
+
+  @override
+  String get chant_book_yours => 'Tuyển tập của bạn';
+
+  @override
+  String get chant_book_start => 'Bắt đầu';
+
+  @override
+  String get chant_book_read_along => 'đọc theo';
+
+  @override
+  String get chant_book_remove_chant => 'Xóa khỏi tuyển tập';
+
+  @override
+  String get chant_book_remove_chant_title => 'Xóa bài tụng?';
+
+  @override
+  String chant_book_remove_chant_message(String chant) {
+    return '\"$chant\" sẽ bị xóa khỏi tuyển tập này';
+  }
+
+  @override
+  String get chant_book_remove => 'Xóa';
+
+  @override
+  String get chant_book_change_cover => 'Đổi ảnh bìa';
+
+  @override
+  String get chant_book_cover_image => 'Ảnh bìa';
+
+  @override
+  String get chant_book_rename => 'Đổi tên tuyển tập';
+
+  @override
+  String get chant_book_reorder_chant => 'Kéo để sắp xếp';
+
+  @override
+  String get chant_book_chant_options => 'Tùy chọn bài tụng';
+
+  @override
+  String chant_book_share_message(String name) {
+    return 'Tuyển tập \"$name\" của tôi trên WeBuddhist:';
+  }
+
+  @override
   String get my_recitation_collection_unavailable => 'Không còn khả dụng';
 
   @override

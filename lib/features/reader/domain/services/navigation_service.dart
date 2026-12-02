@@ -88,6 +88,7 @@ class NavigationService {
         collectionImageUrl: currentContext.collectionImageUrl,
         language: target.language,
         eventId: currentContext.eventId,
+        bookAudio: currentContext.bookAudio,
       );
     }
 

@@ -45,7 +45,7 @@ class _FakeRepository implements MyRecitationCollectionsRepository {
 
   @override
   Future<Either<Failure, MyRecitationCollectionDetailModel>>
-  getCollectionDetail(String collectionId) async {
+  getCollectionDetail(String collectionId, {bool manage = false}) async {
     detailLoads++;
     return Right(reloaded);
   }

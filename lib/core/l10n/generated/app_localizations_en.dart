@@ -422,6 +422,235 @@ class AppLocalizationsEn extends AppLocalizations {
   String get chant_book_fallback_title => 'Chant book';
 
   @override
+  String get chant_book_your_books => 'Your chant books';
+
+  @override
+  String get chant_book_name_hint => 'Chant book name';
+
+  @override
+  String chant_book_added_to(String book) {
+    return 'Added to $book';
+  }
+
+  @override
+  String get chant_book_view => 'View';
+
+  @override
+  String get chant_book_only_you => 'Only you';
+
+  @override
+  String get chant_book_private_note => 'Your chant books are private';
+
+  @override
+  String get chant_book_status_draft => 'Draft';
+
+  @override
+  String get chant_book_status_draft_note => 'Only admins can see it';
+
+  @override
+  String get chant_book_status_members => 'Only members';
+
+  @override
+  String chant_book_status_members_note(String spaceName) {
+    return 'Members of $spaceName';
+  }
+
+  @override
+  String get chant_book_status_members_note_no_space => 'Members of this space';
+
+  @override
+  String get chant_book_status_everyone => 'Everyone';
+
+  @override
+  String get chant_book_status_everyone_note =>
+      'Anyone on WeBuddhist can find it';
+
+  @override
+  String chant_book_add_chants_count(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Add $count chants',
+      one: 'Add 1 chant',
+      zero: 'Add chants',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get chant_book_add_to_label => 'Add to';
+
+  @override
+  String get chant_book_just_me => 'Just me';
+
+  @override
+  String chant_book_suggested_name(String chant) {
+    return '$chant chant book';
+  }
+
+  @override
+  String get chant_book_remove_chant_short => 'Remove chant';
+
+  @override
+  String chant_book_removed_chant(String chant) {
+    return 'Removed $chant';
+  }
+
+  @override
+  String chant_book_empty_title(String name) {
+    return '$name will be empty';
+  }
+
+  @override
+  String get chant_book_empty_message =>
+      'Delete the chant book, or keep it to add chants later. Deleting can\'t be undone.';
+
+  @override
+  String get chant_book_keep_it => 'Keep it';
+
+  @override
+  String get chant_book_save_failed => 'Couldn\'t save. Check your connection.';
+
+  @override
+  String get chant_book_no_chants_yet => 'No chants yet';
+
+  @override
+  String get chant_book_change => 'Change';
+
+  @override
+  String get chant_book_who_can_see => 'Who can see it';
+
+  @override
+  String chant_book_visible_members_toast(String spaceName) {
+    return '$spaceName members can now see it';
+  }
+
+  @override
+  String get chant_book_visible_members_toast_no_space =>
+      'Members can now see it';
+
+  @override
+  String get chant_book_visible_everyone_toast =>
+      'Anyone on WeBuddhist can now find it';
+
+  @override
+  String get chant_book_visible_draft_toast => 'Only admins can see it now';
+
+  @override
+  String chant_book_delete_named_title(String name) {
+    return 'Delete $name?';
+  }
+
+  @override
+  String get chant_book_delete_space_message =>
+      'Its chants and audio stay in the library. This can\'t be undone.';
+
+  @override
+  String get chant_book_audio => 'Audio';
+
+  @override
+  String get chant_book_add_audio => 'Add audio';
+
+  @override
+  String get chant_book_update_audio => 'Update audio';
+
+  @override
+  String get chant_book_default_voice => 'Default voice';
+
+  @override
+  String get chant_book_choose_default => 'Choose default';
+
+  @override
+  String get chant_book_default_badge => 'Default';
+
+  @override
+  String chant_book_now_default(String name) {
+    return '$name is now the default';
+  }
+
+  @override
+  String chant_book_audio_limit(int count) {
+    return 'A chant can offer up to $count recordings';
+  }
+
+  @override
+  String get chant_book_no_recordings => 'No recordings in this space yet';
+
+  @override
+  String get chant_book_upload_audio => 'Upload audio';
+
+  @override
+  String chant_book_uploading(int percent) {
+    return 'Uploading… $percent%';
+  }
+
+  @override
+  String get chant_book_upload_failed => 'Couldn\'t upload · Tap to try again';
+
+  @override
+  String chant_book_upload_too_large(int max) {
+    return 'Choose a file under $max MB';
+  }
+
+  @override
+  String get chant_book_upload_wrong_type =>
+      'Choose an MP3, M4A, WAV, AAC or OGG file';
+
+  @override
+  String chant_book_audio_added_to_space(String spaceName) {
+    return 'Added to $spaceName\'s audio';
+  }
+
+  @override
+  String get chant_book_recording_name_hint => 'Recording name';
+
+  @override
+  String get chant_book_remove_file => 'Remove file';
+
+  @override
+  String get chant_book_yours => 'Your chant book';
+
+  @override
+  String get chant_book_start => 'Start';
+
+  @override
+  String get chant_book_read_along => 'read along';
+
+  @override
+  String get chant_book_remove_chant => 'Remove from chant book';
+
+  @override
+  String get chant_book_remove_chant_title => 'Remove chant?';
+
+  @override
+  String chant_book_remove_chant_message(String chant) {
+    return '\"$chant\" will be removed from this chant book';
+  }
+
+  @override
+  String get chant_book_remove => 'Remove';
+
+  @override
+  String get chant_book_change_cover => 'Change cover';
+
+  @override
+  String get chant_book_cover_image => 'Cover image';
+
+  @override
+  String get chant_book_rename => 'Rename chant book';
+
+  @override
+  String get chant_book_reorder_chant => 'Drag to reorder';
+
+  @override
+  String get chant_book_chant_options => 'Chant options';
+
+  @override
+  String chant_book_share_message(String name) {
+    return 'My chant book \"$name\" on WeBuddhist:';
+  }
+
+  @override
   String get my_recitation_collection_unavailable => 'No longer available';
 
   @override

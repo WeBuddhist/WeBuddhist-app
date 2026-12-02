@@ -3,9 +3,11 @@ import 'package:flutter_pecha/core/cache/screen_cache/screen_cache_notifier.dart
 import 'package:flutter_pecha/core/di/core_providers.dart';
 import 'package:flutter_pecha/core/error/failures.dart';
 import 'package:flutter_pecha/features/auth/presentation/providers/state_providers.dart';
+import 'package:flutter_pecha/features/library/presentation/providers/library_providers.dart';
 import 'package:flutter_pecha/features/practice/data/datasource/my_recitation_collections_remote_datasource.dart';
 import 'package:flutter_pecha/features/practice/data/models/my_recitation_collection_models.dart';
 import 'package:flutter_pecha/features/practice/data/repositories/my_recitation_collections_repository.dart';
+import 'package:flutter_pecha/features/practice/data/services/chant_names.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fpdart/fpdart.dart';
 
@@ -16,6 +18,16 @@ final myRecitationCollectionsRemoteDatasourceProvider =
       );
     });
 
+final chantNamesProvider = Provider<ChantNames>((ref) {
+  return ChantNames(ref.watch(libraryRepositoryProvider));
+});
+
+/// A chant's name and language from its edition id; null when the library
+/// has none. v2 chant books send only the id.
+final chantNameProvider = FutureProvider.autoDispose.family<ChantName?, String>(
+  (ref, editionId) => ref.watch(chantNamesProvider).nameOf(editionId),
+);
+
 final myRecitationCollectionsRepositoryProvider =
     Provider<MyRecitationCollectionsRepository>((ref) {
       return MyRecitationCollectionsRepository(
@@ -25,6 +37,16 @@ final myRecitationCollectionsRepositoryProvider =
         store: ref.watch(screenCacheStoreProvider),
       );
     });
+
+/// The user's own chant books, for the Add to chant book sheet.
+final ownChantBooksProvider = FutureProvider.autoDispose<
+  Either<Failure, List<MyRecitationCollectionModel>>
+>((ref) {
+  ref.watch(authProvider);
+  return ref
+      .watch(myRecitationCollectionsRepositoryProvider)
+      .getOwnCollections();
+});
 
 /// Stored detail is the first state, refreshed in the background.
 final myRecitationCollectionDetailProvider = AsyncNotifierProvider.autoDispose
@@ -46,6 +68,28 @@ final myRecitationCollectionDetailProvider = AsyncNotifierProvider.autoDispose
         );
       });
     });
+
+/// A space chant book in its admins' view (drafts and status included),
+/// stored first and refreshed in the background. Only for users who may
+/// edit the space's books: anyone else gets a 403.
+final spaceChantBookDetailProvider = AsyncNotifierProvider.autoDispose.family<
+  AutoDisposeScreenCacheFamilyNotifier<
+    MyRecitationCollectionDetailModel,
+    Either<Failure, MyRecitationCollectionDetailModel>,
+    String
+  >,
+  Either<Failure, MyRecitationCollectionDetailModel>,
+  String
+>(() {
+  return AutoDisposeScreenCacheFamilyNotifier((ref, collectionId, bind) {
+    ref.watch(authProvider);
+    return bind.source(
+      ref
+          .watch(myRecitationCollectionsRepositoryProvider)
+          .collectionDetailSource(collectionId, manage: true),
+    );
+  });
+});
 
 enum MyChantCompletionResult { completed, failed }
 

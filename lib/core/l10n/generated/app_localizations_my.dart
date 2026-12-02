@@ -424,6 +424,236 @@ class AppLocalizationsMy extends AppLocalizations {
   String get chant_book_fallback_title => 'ရွတ်ဆိုရန်စာ စုစည်းမှု';
 
   @override
+  String get chant_book_your_books => 'သင့်စုစည်းမှုများ';
+
+  @override
+  String get chant_book_name_hint => 'စုစည်းမှုအမည်';
+
+  @override
+  String chant_book_added_to(String book) {
+    return '$book သို့ ထည့်ပြီး';
+  }
+
+  @override
+  String get chant_book_view => 'ကြည့်ရန်';
+
+  @override
+  String get chant_book_only_you => 'သင်တစ်ဦးတည်း';
+
+  @override
+  String get chant_book_private_note =>
+      'သင့်စုစည်းမှုများသည် ကိုယ်ပိုင်ဖြစ်သည်';
+
+  @override
+  String get chant_book_status_draft => 'မူကြမ်း';
+
+  @override
+  String get chant_book_status_draft_note => 'စီမံသူများသာ မြင်နိုင်သည်';
+
+  @override
+  String get chant_book_status_members => 'အဖွဲ့ဝင်များသာ';
+
+  @override
+  String chant_book_status_members_note(String spaceName) {
+    return '$spaceName ၏ အဖွဲ့ဝင်များ';
+  }
+
+  @override
+  String get chant_book_status_members_note_no_space => 'ဤအဖွဲ့၏ အဖွဲ့ဝင်များ';
+
+  @override
+  String get chant_book_status_everyone => 'လူတိုင်း';
+
+  @override
+  String get chant_book_status_everyone_note =>
+      'WeBuddhist ပေါ်ရှိ မည်သူမဆို ရှာတွေ့နိုင်သည်';
+
+  @override
+  String chant_book_add_chants_count(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'ရွတ်ဆိုရန်စာ $count ပုဒ် ထည့်ရန်',
+      zero: 'ရွတ်ဆိုရန်စာ ထည့်ရန်',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get chant_book_add_to_label => 'ထည့်မည့်နေရာ';
+
+  @override
+  String get chant_book_just_me => 'ကျွန်ုပ်တစ်ဦးတည်း';
+
+  @override
+  String chant_book_suggested_name(String chant) {
+    return '$chant စုစည်းမှု';
+  }
+
+  @override
+  String get chant_book_remove_chant_short => 'ရွတ်ဆိုရန်စာ ဖယ်ရှားရန်';
+
+  @override
+  String chant_book_removed_chant(String chant) {
+    return '$chant ကို ဖယ်ရှားပြီး';
+  }
+
+  @override
+  String chant_book_empty_title(String name) {
+    return '$name ဗလာ ဖြစ်သွားမည်';
+  }
+
+  @override
+  String get chant_book_empty_message =>
+      'စုစည်းမှုကို ဖျက်ပါ၊ သို့မဟုတ် နောက်မှ ရွတ်ဆိုရန်စာ ထည့်ရန် ထားပါ။ ဖျက်ပြီးလျှင် ပြန်ယူ၍ မရပါ။';
+
+  @override
+  String get chant_book_keep_it => 'ထားမည်';
+
+  @override
+  String get chant_book_save_failed =>
+      'သိမ်းဆည်း၍ မရပါ။ ချိတ်ဆက်မှုကို စစ်ဆေးပါ။';
+
+  @override
+  String get chant_book_no_chants_yet => 'ရွတ်ဆိုရန်စာ မရှိသေးပါ';
+
+  @override
+  String get chant_book_change => 'ပြောင်းရန်';
+
+  @override
+  String get chant_book_who_can_see => 'မည်သူ မြင်နိုင်သနည်း';
+
+  @override
+  String chant_book_visible_members_toast(String spaceName) {
+    return 'ယခု $spaceName အဖွဲ့ဝင်များ မြင်နိုင်ပြီ';
+  }
+
+  @override
+  String get chant_book_visible_members_toast_no_space =>
+      'ယခု အဖွဲ့ဝင်များ မြင်နိုင်ပြီ';
+
+  @override
+  String get chant_book_visible_everyone_toast =>
+      'ယခု WeBuddhist ပေါ်ရှိ မည်သူမဆို ရှာတွေ့နိုင်ပြီ';
+
+  @override
+  String get chant_book_visible_draft_toast => 'ယခု စီမံသူများသာ မြင်နိုင်သည်';
+
+  @override
+  String chant_book_delete_named_title(String name) {
+    return '$name ကို ဖျက်မလား။';
+  }
+
+  @override
+  String get chant_book_delete_space_message =>
+      '၎င်း၏ ရွတ်ဆိုရန်စာနှင့် အသံများ စာကြည့်တိုက်တွင် ကျန်ရှိမည်။ ပြန်ယူ၍ မရပါ။';
+
+  @override
+  String get chant_book_audio => 'အသံ';
+
+  @override
+  String get chant_book_add_audio => 'အသံ ထည့်ရန်';
+
+  @override
+  String get chant_book_update_audio => 'အသံ ပြင်ဆင်ရန်';
+
+  @override
+  String get chant_book_default_voice => 'မူလ အသံ';
+
+  @override
+  String get chant_book_choose_default => 'မူလ ရွေးရန်';
+
+  @override
+  String get chant_book_default_badge => 'မူလ';
+
+  @override
+  String chant_book_now_default(String name) {
+    return 'ယခု $name သည် မူလ ဖြစ်သည်';
+  }
+
+  @override
+  String chant_book_audio_limit(int count) {
+    return 'ရွတ်ဆိုရန်စာ တစ်ပုဒ်တွင် အသံသွင်းချက် $count ခုအထိသာ ရှိနိုင်သည်';
+  }
+
+  @override
+  String get chant_book_no_recordings => 'ဤအဖွဲ့တွင် အသံသွင်းချက် မရှိသေးပါ';
+
+  @override
+  String get chant_book_upload_audio => 'အသံ တင်ရန်';
+
+  @override
+  String chant_book_uploading(int percent) {
+    return 'တင်နေသည်… $percent%';
+  }
+
+  @override
+  String get chant_book_upload_failed => 'တင်၍ မရပါ · ထပ်စမ်းရန် နှိပ်ပါ';
+
+  @override
+  String chant_book_upload_too_large(int max) {
+    return '$max MB အောက် ဖိုင်ကို ရွေးပါ';
+  }
+
+  @override
+  String get chant_book_upload_wrong_type =>
+      'MP3, M4A, WAV, AAC သို့မဟုတ် OGG ဖိုင်ကို ရွေးပါ';
+
+  @override
+  String chant_book_audio_added_to_space(String spaceName) {
+    return '$spaceName ၏ အသံတွင် ထည့်ပြီး';
+  }
+
+  @override
+  String get chant_book_recording_name_hint => 'အသံသွင်းချက် အမည်';
+
+  @override
+  String get chant_book_remove_file => 'ဖိုင် ဖယ်ရှားရန်';
+
+  @override
+  String get chant_book_yours => 'သင့်စုစည်းမှု';
+
+  @override
+  String get chant_book_start => 'စတင်ရန်';
+
+  @override
+  String get chant_book_read_along => 'လိုက်ဖတ်ရန်';
+
+  @override
+  String get chant_book_remove_chant => 'စုစည်းမှုမှ ဖယ်ရှားရန်';
+
+  @override
+  String get chant_book_remove_chant_title => 'ရွတ်ဆိုချက်ကို ဖယ်ရှားမလား။';
+
+  @override
+  String chant_book_remove_chant_message(String chant) {
+    return '\"$chant\" ကို ဤစုစည်းမှုမှ ဖယ်ရှားပါမည်';
+  }
+
+  @override
+  String get chant_book_remove => 'ဖယ်ရှားရန်';
+
+  @override
+  String get chant_book_change_cover => 'မျက်နှာဖုံး ပြောင်းရန်';
+
+  @override
+  String get chant_book_cover_image => 'မျက်နှာဖုံးပုံ';
+
+  @override
+  String get chant_book_rename => 'စုစည်းမှုအမည် ပြောင်းရန်';
+
+  @override
+  String get chant_book_reorder_chant => 'အစီအစဉ်ပြောင်းရန် ဆွဲပါ';
+
+  @override
+  String get chant_book_chant_options => 'ရွတ်ဆိုချက် ရွေးချယ်စရာများ';
+
+  @override
+  String chant_book_share_message(String name) {
+    return 'WeBuddhist ပေါ်ရှိ ကျွန်ုပ်၏စုစည်းမှု \"$name\":';
+  }
+
+  @override
   String get my_recitation_collection_unavailable => 'မရရှိနိုင်တော့ပါ';
 
   @override

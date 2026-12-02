@@ -424,6 +424,238 @@ class AppLocalizationsNe extends AppLocalizations {
   String get chant_book_fallback_title => 'जप पुस्तक';
 
   @override
+  String get chant_book_your_books => 'तपाईंका जप पुस्तकहरू';
+
+  @override
+  String get chant_book_name_hint => 'जप पुस्तकको नाम';
+
+  @override
+  String chant_book_added_to(String book) {
+    return '$book मा थपियो';
+  }
+
+  @override
+  String get chant_book_view => 'हेर्नुहोस्';
+
+  @override
+  String get chant_book_only_you => 'तपाईं मात्र';
+
+  @override
+  String get chant_book_private_note => 'तपाईंका जप पुस्तकहरू निजी छन्';
+
+  @override
+  String get chant_book_status_draft => 'मस्यौदा';
+
+  @override
+  String get chant_book_status_draft_note => 'एडमिनहरूले मात्र हेर्न सक्छन्';
+
+  @override
+  String get chant_book_status_members => 'सदस्यहरू मात्र';
+
+  @override
+  String chant_book_status_members_note(String spaceName) {
+    return '$spaceName का सदस्यहरू';
+  }
+
+  @override
+  String get chant_book_status_members_note_no_space => 'यो स्पेसका सदस्यहरू';
+
+  @override
+  String get chant_book_status_everyone => 'सबैजना';
+
+  @override
+  String get chant_book_status_everyone_note =>
+      'WeBuddhist मा जो कोहीले यसलाई भेट्टाउन सक्छन्';
+
+  @override
+  String chant_book_add_chants_count(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count पाठ थप्नुहोस्',
+      zero: 'पाठ थप्नुहोस्',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get chant_book_add_to_label => 'यसमा थप्नुहोस्';
+
+  @override
+  String get chant_book_just_me => 'म मात्र';
+
+  @override
+  String chant_book_suggested_name(String chant) {
+    return '$chant जप पुस्तक';
+  }
+
+  @override
+  String get chant_book_remove_chant_short => 'पाठ हटाउनुहोस्';
+
+  @override
+  String chant_book_removed_chant(String chant) {
+    return '$chant हटाइयो';
+  }
+
+  @override
+  String chant_book_empty_title(String name) {
+    return '$name खाली हुनेछ';
+  }
+
+  @override
+  String get chant_book_empty_message =>
+      'जप पुस्तक मेटाउनुहोस्, वा पछि पाठ थप्न यसलाई राख्नुहोस्। मेटाएपछि फिर्ता गर्न सकिँदैन।';
+
+  @override
+  String get chant_book_keep_it => 'राख्नुहोस्';
+
+  @override
+  String get chant_book_save_failed =>
+      'सुरक्षित गर्न सकिएन। आफ्नो जडान जाँच गर्नुहोस्।';
+
+  @override
+  String get chant_book_no_chants_yet => 'अहिलेसम्म कुनै पाठ छैन';
+
+  @override
+  String get chant_book_change => 'परिवर्तन गर्नुहोस्';
+
+  @override
+  String get chant_book_who_can_see => 'यसलाई कसले हेर्न सक्छ';
+
+  @override
+  String chant_book_visible_members_toast(String spaceName) {
+    return 'अब $spaceName का सदस्यहरूले यो हेर्न सक्छन्';
+  }
+
+  @override
+  String get chant_book_visible_members_toast_no_space =>
+      'अब सदस्यहरूले यो हेर्न सक्छन्';
+
+  @override
+  String get chant_book_visible_everyone_toast =>
+      'अब WeBuddhist मा जो कोहीले यसलाई भेट्टाउन सक्छन्';
+
+  @override
+  String get chant_book_visible_draft_toast =>
+      'अब एडमिनहरूले मात्र हेर्न सक्छन्';
+
+  @override
+  String chant_book_delete_named_title(String name) {
+    return '$name मेटाउने?';
+  }
+
+  @override
+  String get chant_book_delete_space_message =>
+      'यसका पाठ र अडियो पुस्तकालयमा रहनेछन्। यो फिर्ता गर्न सकिँदैन।';
+
+  @override
+  String get chant_book_audio => 'अडियो';
+
+  @override
+  String get chant_book_add_audio => 'अडियो थप्नुहोस्';
+
+  @override
+  String get chant_book_update_audio => 'अडियो अद्यावधिक गर्नुहोस्';
+
+  @override
+  String get chant_book_default_voice => 'पूर्वनिर्धारित आवाज';
+
+  @override
+  String get chant_book_choose_default => 'पूर्वनिर्धारित छान्नुहोस्';
+
+  @override
+  String get chant_book_default_badge => 'पूर्वनिर्धारित';
+
+  @override
+  String chant_book_now_default(String name) {
+    return 'अब $name पूर्वनिर्धारित हो';
+  }
+
+  @override
+  String chant_book_audio_limit(int count) {
+    return 'एउटा पाठमा बढीमा $count रेकर्डिङ हुन सक्छन्';
+  }
+
+  @override
+  String get chant_book_no_recordings =>
+      'यो स्पेसमा अहिलेसम्म कुनै रेकर्डिङ छैन';
+
+  @override
+  String get chant_book_upload_audio => 'अडियो अपलोड गर्नुहोस्';
+
+  @override
+  String chant_book_uploading(int percent) {
+    return 'अपलोड हुँदैछ… $percent%';
+  }
+
+  @override
+  String get chant_book_upload_failed =>
+      'अपलोड गर्न सकिएन · फेरि प्रयास गर्न ट्याप गर्नुहोस्';
+
+  @override
+  String chant_book_upload_too_large(int max) {
+    return '$max MB भन्दा सानो फाइल छान्नुहोस्';
+  }
+
+  @override
+  String get chant_book_upload_wrong_type =>
+      'MP3, M4A, WAV, AAC वा OGG फाइल छान्नुहोस्';
+
+  @override
+  String chant_book_audio_added_to_space(String spaceName) {
+    return '$spaceName को अडियोमा थपियो';
+  }
+
+  @override
+  String get chant_book_recording_name_hint => 'रेकर्डिङको नाम';
+
+  @override
+  String get chant_book_remove_file => 'फाइल हटाउनुहोस्';
+
+  @override
+  String get chant_book_yours => 'तपाईंको जप पुस्तक';
+
+  @override
+  String get chant_book_start => 'सुरु गर्नुहोस्';
+
+  @override
+  String get chant_book_read_along => 'सँगै पढ्नुहोस्';
+
+  @override
+  String get chant_book_remove_chant => 'जप पुस्तकबाट हटाउनुहोस्';
+
+  @override
+  String get chant_book_remove_chant_title => 'जप हटाउने?';
+
+  @override
+  String chant_book_remove_chant_message(String chant) {
+    return '\"$chant\" यस जप पुस्तकबाट हटाइनेछ';
+  }
+
+  @override
+  String get chant_book_remove => 'हटाउनुहोस्';
+
+  @override
+  String get chant_book_change_cover => 'आवरण बदल्नुहोस्';
+
+  @override
+  String get chant_book_cover_image => 'आवरण तस्बिर';
+
+  @override
+  String get chant_book_rename => 'जप पुस्तकको नाम बदल्नुहोस्';
+
+  @override
+  String get chant_book_reorder_chant => 'क्रम बदल्न तान्नुहोस्';
+
+  @override
+  String get chant_book_chant_options => 'जप विकल्पहरू';
+
+  @override
+  String chant_book_share_message(String name) {
+    return 'WeBuddhist मा मेरो जप पुस्तक \"$name\":';
+  }
+
+  @override
   String get my_recitation_collection_unavailable => 'अब उपलब्ध छैन';
 
   @override

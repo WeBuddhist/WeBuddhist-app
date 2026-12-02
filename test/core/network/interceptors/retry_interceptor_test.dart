@@ -272,4 +272,26 @@ void main() {
       expect(options.extra['retry_count'], isNull);
     });
   });
+
+  group('no_auth_refresh', () {
+    test('a 401 on a marked request goes to the caller without a refresh',
+        () async {
+      final options = RequestOptions(
+        path: '/../v2/spaces',
+        extra: {RetryInterceptor.noAuthRefreshKey: true},
+      );
+      final err = DioException(
+        requestOptions: options,
+        response: Response(requestOptions: options, statusCode: 401),
+        type: DioExceptionType.badResponse,
+      );
+
+      interceptor.onError(err, handler);
+      await untilCalled(handler.next(any));
+
+      expect(authExpiredCalls, 0);
+      verify(handler.next(err)).called(1);
+      verifyNever(authService.forceRefreshAccessToken());
+    });
+  });
 }

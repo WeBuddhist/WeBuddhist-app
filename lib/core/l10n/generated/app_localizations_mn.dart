@@ -424,6 +424,237 @@ class AppLocalizationsMn extends AppLocalizations {
   String get chant_book_fallback_title => 'Магтаалын ном';
 
   @override
+  String get chant_book_your_books => 'Таны магтаалын номууд';
+
+  @override
+  String get chant_book_name_hint => 'Магтаалын номын нэр';
+
+  @override
+  String chant_book_added_to(String book) {
+    return '$book-д нэмэгдлээ';
+  }
+
+  @override
+  String get chant_book_view => 'Харах';
+
+  @override
+  String get chant_book_only_you => 'Зөвхөн та';
+
+  @override
+  String get chant_book_private_note => 'Таны магтаалын номууд хувийнх';
+
+  @override
+  String get chant_book_status_draft => 'Ноорог';
+
+  @override
+  String get chant_book_status_draft_note => 'Зөвхөн админууд харах боломжтой';
+
+  @override
+  String get chant_book_status_members => 'Зөвхөн гишүүд';
+
+  @override
+  String chant_book_status_members_note(String spaceName) {
+    return '$spaceName-ийн гишүүд';
+  }
+
+  @override
+  String get chant_book_status_members_note_no_space => 'Энэ орон зайн гишүүд';
+
+  @override
+  String get chant_book_status_everyone => 'Бүгд';
+
+  @override
+  String get chant_book_status_everyone_note =>
+      'WeBuddhist дээрх хэн ч олох боломжтой';
+
+  @override
+  String chant_book_add_chants_count(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count уншлага нэмэх',
+      zero: 'Уншлага нэмэх',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get chant_book_add_to_label => 'Нэмэх газар';
+
+  @override
+  String get chant_book_just_me => 'Зөвхөн би';
+
+  @override
+  String chant_book_suggested_name(String chant) {
+    return '$chant магтаалын ном';
+  }
+
+  @override
+  String get chant_book_remove_chant_short => 'Уншлагыг хасах';
+
+  @override
+  String chant_book_removed_chant(String chant) {
+    return '$chant-г хаслаа';
+  }
+
+  @override
+  String chant_book_empty_title(String name) {
+    return '$name хоосон болно';
+  }
+
+  @override
+  String get chant_book_empty_message =>
+      'Магтаалын номыг устгах эсвэл дараа уншлага нэмэхээр үлдээнэ үү. Устгасныг буцаах боломжгүй.';
+
+  @override
+  String get chant_book_keep_it => 'Үлдээх';
+
+  @override
+  String get chant_book_save_failed =>
+      'Хадгалж чадсангүй. Холболтоо шалгана уу.';
+
+  @override
+  String get chant_book_no_chants_yet => 'Одоогоор уншлага алга';
+
+  @override
+  String get chant_book_change => 'Өөрчлөх';
+
+  @override
+  String get chant_book_who_can_see => 'Хэн харах вэ';
+
+  @override
+  String chant_book_visible_members_toast(String spaceName) {
+    return '$spaceName-ийн гишүүд одоо харах боломжтой';
+  }
+
+  @override
+  String get chant_book_visible_members_toast_no_space =>
+      'Гишүүд одоо харах боломжтой';
+
+  @override
+  String get chant_book_visible_everyone_toast =>
+      'WeBuddhist дээрх хэн ч одоо олох боломжтой';
+
+  @override
+  String get chant_book_visible_draft_toast =>
+      'Одоо зөвхөн админууд харах боломжтой';
+
+  @override
+  String chant_book_delete_named_title(String name) {
+    return '$name-г устгах уу?';
+  }
+
+  @override
+  String get chant_book_delete_space_message =>
+      'Уншлага, аудио нь санд үлдэнэ. Үүнийг буцаах боломжгүй.';
+
+  @override
+  String get chant_book_audio => 'Аудио';
+
+  @override
+  String get chant_book_add_audio => 'Аудио нэмэх';
+
+  @override
+  String get chant_book_update_audio => 'Аудио шинэчлэх';
+
+  @override
+  String get chant_book_default_voice => 'Үндсэн дуу хоолой';
+
+  @override
+  String get chant_book_choose_default => 'Үндсэнийг сонгох';
+
+  @override
+  String get chant_book_default_badge => 'Үндсэн';
+
+  @override
+  String chant_book_now_default(String name) {
+    return '$name одоо үндсэн боллоо';
+  }
+
+  @override
+  String chant_book_audio_limit(int count) {
+    return 'Нэг уншлагад дээд тал нь $count бичлэг байж болно';
+  }
+
+  @override
+  String get chant_book_no_recordings => 'Энэ орон зайд одоогоор бичлэг алга';
+
+  @override
+  String get chant_book_upload_audio => 'Аудио байршуулах';
+
+  @override
+  String chant_book_uploading(int percent) {
+    return 'Байршуулж байна… $percent%';
+  }
+
+  @override
+  String get chant_book_upload_failed =>
+      'Байршуулж чадсангүй · Дахин оролдохын тулд дарна уу';
+
+  @override
+  String chant_book_upload_too_large(int max) {
+    return '$max MB-аас бага файл сонгоно уу';
+  }
+
+  @override
+  String get chant_book_upload_wrong_type =>
+      'MP3, M4A, WAV, AAC эсвэл OGG файл сонгоно уу';
+
+  @override
+  String chant_book_audio_added_to_space(String spaceName) {
+    return '$spaceName-ийн аудиод нэмлээ';
+  }
+
+  @override
+  String get chant_book_recording_name_hint => 'Бичлэгийн нэр';
+
+  @override
+  String get chant_book_remove_file => 'Файлыг хасах';
+
+  @override
+  String get chant_book_yours => 'Таны магтаалын ном';
+
+  @override
+  String get chant_book_start => 'Эхлэх';
+
+  @override
+  String get chant_book_read_along => 'хамт унших';
+
+  @override
+  String get chant_book_remove_chant => 'Магтаалын номоос хасах';
+
+  @override
+  String get chant_book_remove_chant_title => 'Магтаалыг хасах уу?';
+
+  @override
+  String chant_book_remove_chant_message(String chant) {
+    return '\"$chant\" энэ магтаалын номоос хасагдана';
+  }
+
+  @override
+  String get chant_book_remove => 'Хасах';
+
+  @override
+  String get chant_book_change_cover => 'Хавтас солих';
+
+  @override
+  String get chant_book_cover_image => 'Хавтасны зураг';
+
+  @override
+  String get chant_book_rename => 'Магтаалын номын нэр солих';
+
+  @override
+  String get chant_book_reorder_chant => 'Дарааллыг өөрчлөхийн тулд чирэх';
+
+  @override
+  String get chant_book_chant_options => 'Магтаалын сонголтууд';
+
+  @override
+  String chant_book_share_message(String name) {
+    return 'WeBuddhist дээрх миний магтаалын ном \"$name\":';
+  }
+
+  @override
   String get my_recitation_collection_unavailable => 'Цаашид боломжгүй';
 
   @override

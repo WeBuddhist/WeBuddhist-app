@@ -278,8 +278,16 @@ class _ChantBookGrid extends StatelessWidget {
                     child: ChantBookCard(
                       name: book.name,
                       chantCount: book.chantCount,
-                      subtitle: book.subtitle,
-                      imageUrl: book.imageUrl ?? book.groupAvatarUrl,
+                      // A draft says so in place of its space, and shows its own
+                      // cover or none.
+                      subtitle:
+                          book.isDraft
+                              ? context.l10n.chant_book_status_draft
+                              : book.subtitle,
+                      imageUrl:
+                          book.isDraft
+                              ? book.imageUrl
+                              : book.imageUrl ?? book.groupAvatarUrl,
                       hasAudio: book.hasAudio,
                       width: cell,
                       onTap: () => onTap(book),

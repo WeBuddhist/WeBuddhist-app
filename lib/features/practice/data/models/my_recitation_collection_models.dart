@@ -1,9 +1,9 @@
-// Models for user recitation-collection endpoints under
-// `/users/me/recitation-collections`.
-//
-// Separate from group-scoped collections (`GroupRecitationCollectionModel`).
+// Models for v2 `/chant-collections`, which serves personal and space
+// books alike. A space book carries `space_id` and a status; the rest of
+// the shape is shared.
 
 import 'package:flutter_pecha/core/utils/audio_url.dart';
+import 'package:flutter_pecha/features/practice/data/models/chant_book_owner.dart';
 
 /// Request body for `POST /users/me/recitation-collections`.
 class CreateMyRecitationCollectionRequest {
@@ -23,20 +23,51 @@ class CreateMyRecitationCollectionRequest {
   Map<String, dynamic> toJson() => {'name': name, 'img_url': imgUrl};
 }
 
-/// Request body for `PUT /users/me/recitation-collections/{id}`.
+/// Request body for `PATCH /chant-collections/{id}`. Only the fields sent
+/// change.
 ///
 /// [imgUrl] is the storage key from a prior upload. Omit when the cover is
 /// unchanged so the API keeps the existing image.
 class UpdateMyRecitationCollectionRequest {
-  final String name;
+  final String? name;
   final String? imgUrl;
+  final ChantBookStatus? status;
 
-  const UpdateMyRecitationCollectionRequest({required this.name, this.imgUrl});
+  const UpdateMyRecitationCollectionRequest({
+    this.name,
+    this.imgUrl,
+    this.status,
+  });
 
   Map<String, dynamic> toJson() => {
-    'name': name,
+    if (name != null) 'name': name,
     if (imgUrl != null && imgUrl!.isNotEmpty) 'img_url': imgUrl,
+    if (status != null) 'status': status!.apiValue,
   };
+}
+
+/// Request body for `PUT /chant-collections/{id}/items/order` (space books).
+class ReorderChantBookItemsRequest {
+  final List<String> itemIds;
+
+  const ReorderChantBookItemsRequest({required this.itemIds});
+
+  Map<String, dynamic> toJson() => {'item_ids': itemIds};
+}
+
+/// Request body for `PUT /chant-collections/{id}/items/{itemId}/audio`.
+///
+/// The list is the whole state, in order: the first is the chant's default
+/// voice, `[]` clears it. A space book takes at most
+/// [maxRecordingsPerChant], all from its own space's library.
+class SetChantBookItemAudioRequest {
+  static const int maxRecordingsPerChant = 10;
+
+  final List<String> assetIds;
+
+  const SetChantBookItemAudioRequest({required this.assetIds});
+
+  Map<String, dynamic> toJson() => {'asset_ids': assetIds};
 }
 
 /// Request body for
@@ -109,19 +140,13 @@ class MyRecitationCollectionImageUploadResponse {
   }
 }
 
-/// `scope` of `GET /users/me/recitation-collections`.
+/// Which of the user's books `GET /chant-collections` lists.
 enum RecitationCollectionScope {
   /// The user's own collections (server default).
-  own('own'),
+  own,
 
-  /// Own collections plus the ones the user imported.
-  withImports('with_imports'),
-
-  /// PUBLIC collections the user can import.
-  public('public');
-
-  const RecitationCollectionScope(this.apiValue);
-  final String apiValue;
+  /// Own collections plus the ones the user imported (`include=imports`).
+  withImports,
 }
 
 /// Response from `POST /users/me/recitation-collections` (201).
@@ -145,6 +170,12 @@ class MyRecitationCollectionModel {
   /// True when the user imported this collection by reference.
   final bool isImported;
 
+  /// The owning space (`space_id`); null for a personal book.
+  final String? spaceId;
+
+  /// Who can see it; null when the API did not say.
+  final ChantBookStatus? status;
+
   const MyRecitationCollectionModel({
     required this.id,
     required this.name,
@@ -155,9 +186,13 @@ class MyRecitationCollectionModel {
     this.updatedAt,
     this.ownerName,
     this.isImported = false,
+    this.spaceId,
+    this.status,
   });
 
   bool get hasAudio => audioItemCount > 0;
+
+  bool get isSpaceBook => spaceId != null;
 
   factory MyRecitationCollectionModel.fromJson(Map<String, dynamic> json) {
     final reference = json['reference'];
@@ -173,7 +208,21 @@ class MyRecitationCollectionModel {
       updatedAt: _parseDate(json['updated_at']),
       ownerName: _ownerName(referenceOwner) ?? _ownerName(json['owner']),
       isImported: reference is Map<String, dynamic>,
+      spaceId: _spaceIdOf(json),
+      status: ChantBookStatus.tryParse(json['status']),
     );
+  }
+
+  /// The space a book belongs to. v2 renames every `group` key to `space`,
+  /// so it says `space_id`; `group_id` is what v1 said, and what a detail
+  /// cached before the rename still holds.
+  static String? _spaceIdOf(Map<String, dynamic> json) =>
+      _blankToNull(json['space_id']) ?? _blankToNull(json['group_id']);
+
+  static String? _blankToNull(Object? value) {
+    if (value is! String) return null;
+    final trimmed = value.trim();
+    return trimmed.isEmpty ? null : trimmed;
   }
 
   static String? _ownerName(Object? owner) {
@@ -236,6 +285,16 @@ class MyRecitationCollectionDetailModel {
   /// from here.
   final bool isImported;
 
+  /// The API named the book's owner, which it does only for a caller who
+  /// does not own it (someone else's public book, imported or not).
+  final bool hasOwner;
+
+  /// The owning space (`space_id`); null for a personal book.
+  final String? spaceId;
+
+  /// Who can see it; null when the API did not say.
+  final ChantBookStatus? status;
+
   const MyRecitationCollectionDetailModel({
     required this.id,
     required this.name,
@@ -245,7 +304,43 @@ class MyRecitationCollectionDetailModel {
     this.items = const [],
     this.ownerName,
     this.isImported = false,
+    this.hasOwner = false,
+    this.spaceId,
+    this.status,
   });
+
+  bool get isSpaceBook => spaceId != null;
+
+  /// The signed-in user's own book: the only kind they may rename, give a
+  /// cover, add to, reorder and delete as theirs. A space's book, an
+  /// imported book and another person's public book are not, whichever
+  /// page they were opened from.
+  bool get isOwn => !isSpaceBook && !isImported && !hasOwner;
+
+  /// The same book with [items] in place of its chants.
+  MyRecitationCollectionDetailModel withItems(
+    List<MyRecitationCollectionItemModel> items,
+  ) {
+    return MyRecitationCollectionDetailModel(
+      id: id,
+      name: name,
+      imgUrl: imgUrl,
+      createdAt: createdAt,
+      updatedAt: updatedAt,
+      items: items,
+      ownerName: ownerName,
+      isImported: isImported,
+      hasOwner: hasOwner,
+      spaceId: spaceId,
+      status: status,
+    );
+  }
+
+  /// Who owns it, for calls that take the owner.
+  ChantBookOwner get owner {
+    final space = spaceId;
+    return space == null ? ChantBookOwner.me : SpaceChantBookOwner(space);
+  }
 
   factory MyRecitationCollectionDetailModel.fromJson(
     Map<String, dynamic> json,
@@ -272,6 +367,9 @@ class MyRecitationCollectionDetailModel {
           MyRecitationCollectionModel._ownerName(referenceOwner) ??
           MyRecitationCollectionModel._ownerName(json['owner']),
       isImported: reference is Map<String, dynamic>,
+      hasOwner: json['owner'] is Map<String, dynamic>,
+      spaceId: MyRecitationCollectionModel._spaceIdOf(json),
+      status: ChantBookStatus.tryParse(json['status']),
     );
   }
 }
@@ -342,7 +440,9 @@ class MyRecitationCollectionCompletionDaysCountResponse {
   }
 }
 
-/// One recording attached to a personal collection chant (`ItemAudioDTO`).
+/// One recording attached to a chant: a personal book's `ItemAudioDTO`, or
+/// a space book's `GroupAssetDTO` (which says `asset_url` and is already in
+/// order, without `display_order`).
 class MyRecitationCollectionItemAudioModel {
   final String id;
   final String title;
@@ -366,15 +466,18 @@ class MyRecitationCollectionItemAudioModel {
     this.imageUrl,
   });
 
+  /// [position] is the row's index in the list, the order when the API
+  /// sends no `display_order`.
   factory MyRecitationCollectionItemAudioModel.fromJson(
-    Map<String, dynamic> json,
-  ) {
+    Map<String, dynamic> json, {
+    int position = 0,
+  }) {
     return MyRecitationCollectionItemAudioModel(
       id: json['id'] as String? ?? '',
       title: (json['title'] as String?)?.trim() ?? '',
-      url: json['url'] as String? ?? '',
+      url: json['url'] as String? ?? json['asset_url'] as String? ?? '',
       durationMs: (json['duration_ms'] as num?)?.toInt(),
-      displayOrder: (json['display_order'] as num?)?.toInt() ?? 0,
+      displayOrder: (json['display_order'] as num?)?.toInt() ?? position,
       reciterName: _blankToNull(json['reciter_name']),
       imageUrl: _blankToNull(json['image_url']),
     );
@@ -411,6 +514,23 @@ class MyRecitationCollectionItemModel {
 
   bool get hasAudio => audio.isNotEmpty;
 
+  /// v2 sends only the chant's edition id ([textId]); its name and
+  /// language come from the library. Whether this chant still needs them.
+  bool get needsText => (title?.trim() ?? '').isEmpty;
+
+  /// The same chant with its name and language filled in.
+  MyRecitationCollectionItemModel withText({String? title, String? language}) {
+    return MyRecitationCollectionItemModel(
+      id: id,
+      textId: textId,
+      title: title,
+      language: language,
+      type: type,
+      displayOrder: displayOrder,
+      audio: audio,
+    );
+  }
+
   factory MyRecitationCollectionItemModel.fromJson(Map<String, dynamic> json) {
     return MyRecitationCollectionItemModel(
       id: json['id'] as String? ?? json['chant_id'] as String? ?? '',
@@ -424,13 +544,14 @@ class MyRecitationCollectionItemModel {
   }
 
   /// Drops recordings without a playable URL, then sorts by display order.
+  /// The first is the chant's default voice.
   static List<MyRecitationCollectionItemAudioModel> _parseAudio(Object? raw) {
     if (raw is! List) return const [];
-    return raw
-        .whereType<Map<String, dynamic>>()
-        .map(MyRecitationCollectionItemAudioModel.fromJson)
-        .where((audio) => hasPlayableAudio(audio.url))
-        .toList()
+    final rows = raw.whereType<Map<String, dynamic>>().toList();
+    return [
+        for (var i = 0; i < rows.length; i++)
+          MyRecitationCollectionItemAudioModel.fromJson(rows[i], position: i),
+      ].where((audio) => hasPlayableAudio(audio.url)).toList()
       ..sort((a, b) => a.displayOrder.compareTo(b.displayOrder));
   }
 }

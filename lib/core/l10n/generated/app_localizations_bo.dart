@@ -422,6 +422,237 @@ class AppLocalizationsBo extends AppLocalizations {
   String get chant_book_fallback_title => 'ཞལ་འདོན་དེབ།';
 
   @override
+  String get chant_book_your_books => 'ཁྱེད་ཀྱི་ཞལ་འདོན་དེབ།';
+
+  @override
+  String get chant_book_name_hint => 'ཞལ་འདོན་དེབ་ཀྱི་མིང་།';
+
+  @override
+  String chant_book_added_to(String book) {
+    return '$book ནང་བསྣན་ཟིན།';
+  }
+
+  @override
+  String get chant_book_view => 'ལྟ་བ།';
+
+  @override
+  String get chant_book_only_you => 'ཁྱེད་རང་ཁོ་ན།';
+
+  @override
+  String get chant_book_private_note =>
+      'ཁྱེད་ཀྱི་ཞལ་འདོན་དེབ་རྣམས་སྒེར་གྱི་ཡིན།';
+
+  @override
+  String get chant_book_status_draft => 'ཟིན་བྲིས།';
+
+  @override
+  String get chant_book_status_draft_note => 'དོ་དམ་པ་ཁོ་ནས་མཐོང་ཐུབ།';
+
+  @override
+  String get chant_book_status_members => 'ཚོགས་མི་ཁོ་ན།';
+
+  @override
+  String chant_book_status_members_note(String spaceName) {
+    return '$spaceName གི་ཚོགས་མི།';
+  }
+
+  @override
+  String get chant_book_status_members_note_no_space => 'ཚོགས་པ་འདིའི་ཚོགས་མི།';
+
+  @override
+  String get chant_book_status_everyone => 'ཚང་མ།';
+
+  @override
+  String get chant_book_status_everyone_note =>
+      'WeBuddhist ཐོག་གི་སུས་ཀྱང་རྙེད་ཐུབ།';
+
+  @override
+  String chant_book_add_chants_count(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'ཞལ་འདོན་ $count ཁ་སྣོན།',
+      zero: 'ཞལ་འདོན་ཁ་སྣོན།',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get chant_book_add_to_label => 'ཁ་སྣོན་ས།';
+
+  @override
+  String get chant_book_just_me => 'ང་རང་ཁོ་ན།';
+
+  @override
+  String chant_book_suggested_name(String chant) {
+    return '$chant ཞལ་འདོན་དེབ།';
+  }
+
+  @override
+  String get chant_book_remove_chant_short => 'ཞལ་འདོན་ཕྱིར་འབུད།';
+
+  @override
+  String chant_book_removed_chant(String chant) {
+    return '$chant ཕྱིར་བུད་ཟིན།';
+  }
+
+  @override
+  String chant_book_empty_title(String name) {
+    return '$name སྟོང་པ་ཆགས་འགྲོ།';
+  }
+
+  @override
+  String get chant_book_empty_message =>
+      'ཞལ་འདོན་དེབ་བསུབ་པའམ། རྗེས་སུ་ཞལ་འདོན་ཁ་སྣོན་ཆེད་ཉར་ཚགས་བྱོས། བསུབ་ཚར་ན་ཕྱིར་ལྡོག་མི་ཐུབ།';
+
+  @override
+  String get chant_book_keep_it => 'ཉར་ཚགས།';
+
+  @override
+  String get chant_book_save_failed =>
+      'ཉར་ཚགས་མ་ཐུབ། དྲ་རྒྱའི་འབྲེལ་མཐུད་ལ་ལྟ་རོགས།';
+
+  @override
+  String get chant_book_no_chants_yet => 'ད་དུང་ཞལ་འདོན་མེད།';
+
+  @override
+  String get chant_book_change => 'བསྒྱུར།';
+
+  @override
+  String get chant_book_who_can_see => 'སུས་མཐོང་ཐུབ།';
+
+  @override
+  String chant_book_visible_members_toast(String spaceName) {
+    return 'ད་ནི་ $spaceName གི་ཚོགས་མིས་མཐོང་ཐུབ།';
+  }
+
+  @override
+  String get chant_book_visible_members_toast_no_space =>
+      'ད་ནི་ཚོགས་མིས་མཐོང་ཐུབ།';
+
+  @override
+  String get chant_book_visible_everyone_toast =>
+      'ད་ནི་ WeBuddhist ཐོག་གི་སུས་ཀྱང་རྙེད་ཐུབ།';
+
+  @override
+  String get chant_book_visible_draft_toast => 'ད་ནི་དོ་དམ་པ་ཁོ་ནས་མཐོང་ཐུབ།';
+
+  @override
+  String chant_book_delete_named_title(String name) {
+    return '$name བསུབ་བམ།';
+  }
+
+  @override
+  String get chant_book_delete_space_message =>
+      'དེའི་ཞལ་འདོན་དང་སྒྲ་ཟིན་དཔེ་མཛོད་ནང་ལུས་ཡོད། འདི་ཕྱིར་ལྡོག་མི་ཐུབ།';
+
+  @override
+  String get chant_book_audio => 'སྒྲ།';
+
+  @override
+  String get chant_book_add_audio => 'སྒྲ་ཁ་སྣོན།';
+
+  @override
+  String get chant_book_update_audio => 'སྒྲ་གསར་བསྒྱུར།';
+
+  @override
+  String get chant_book_default_voice => 'སྔོན་སྒྲིག་སྐད།';
+
+  @override
+  String get chant_book_choose_default => 'སྔོན་སྒྲིག་འདེམས།';
+
+  @override
+  String get chant_book_default_badge => 'སྔོན་སྒྲིག';
+
+  @override
+  String chant_book_now_default(String name) {
+    return 'ད་ནི་ $name སྔོན་སྒྲིག་ཡིན།';
+  }
+
+  @override
+  String chant_book_audio_limit(int count) {
+    return 'ཞལ་འདོན་རེར་སྒྲ་ཟིན་ $count ལས་མང་བ་སྤྲོད་མི་ཐུབ།';
+  }
+
+  @override
+  String get chant_book_no_recordings => 'ཚོགས་པ་འདིར་ད་དུང་སྒྲ་ཟིན་མེད།';
+
+  @override
+  String get chant_book_upload_audio => 'སྒྲ་ཡར་འཇུག';
+
+  @override
+  String chant_book_uploading(int percent) {
+    return 'ཡར་འཇུག་བྱེད་བཞིན་པ… $percent%';
+  }
+
+  @override
+  String get chant_book_upload_failed =>
+      'ཡར་འཇུག་མ་ཐུབ། · ཡང་བསྐྱར་ཚོད་ལྟ་བྱེད་པར་མནན།';
+
+  @override
+  String chant_book_upload_too_large(int max) {
+    return 'MB $max ལས་ཆུང་བའི་ཡིག་ཆ་འདེམས།';
+  }
+
+  @override
+  String get chant_book_upload_wrong_type =>
+      'MP3, M4A, WAV, AAC ཡང་ན་ OGG ཡིག་ཆ་འདེམས།';
+
+  @override
+  String chant_book_audio_added_to_space(String spaceName) {
+    return '$spaceName གི་སྒྲ་ནང་བསྣན་ཟིན།';
+  }
+
+  @override
+  String get chant_book_recording_name_hint => 'སྒྲ་ཟིན་གྱི་མིང་།';
+
+  @override
+  String get chant_book_remove_file => 'ཡིག་ཆ་ཕྱིར་འབུད།';
+
+  @override
+  String get chant_book_yours => 'ཁྱེད་ཀྱི་ཞལ་འདོན་དེབ།';
+
+  @override
+  String get chant_book_start => 'འགོ་འཛུགས།';
+
+  @override
+  String get chant_book_read_along => 'མཉམ་དུ་ཀློག';
+
+  @override
+  String get chant_book_remove_chant => 'ཞལ་འདོན་དེབ་ནས་ཕྱིར་འདོན།';
+
+  @override
+  String get chant_book_remove_chant_title => 'ཞལ་འདོན་ཕྱིར་འདོན་བྱེད་དམ།';
+
+  @override
+  String chant_book_remove_chant_message(String chant) {
+    return '\"$chant\" ཞལ་འདོན་དེབ་འདི་ནས་ཕྱིར་འདོན་བྱེད་ངེས།';
+  }
+
+  @override
+  String get chant_book_remove => 'ཕྱིར་འདོན།';
+
+  @override
+  String get chant_book_change_cover => 'ཁ་ཤོག་བསྒྱུར།';
+
+  @override
+  String get chant_book_cover_image => 'ཁ་ཤོག་གི་འདྲ་པར།';
+
+  @override
+  String get chant_book_rename => 'ཞལ་འདོན་དེབ་ཀྱི་མིང་བསྒྱུར།';
+
+  @override
+  String get chant_book_reorder_chant => 'འཐེན་ནས་གོ་རིམ་བསྒྱུར།';
+
+  @override
+  String get chant_book_chant_options => 'ཞལ་འདོན་གདམ་ག';
+
+  @override
+  String chant_book_share_message(String name) {
+    return 'WeBuddhist ཐོག་གི་ངའི་ཞལ་འདོན་དེབ། \"$name\"';
+  }
+
+  @override
   String get my_recitation_collection_unavailable => 'ད་ལྟ་མི་འདུག';
 
   @override

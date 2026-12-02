@@ -114,6 +114,7 @@ class AppAssets {
       PhosphorIconsRegular.dotsThreeVertical;
   static const IconData dotsThreeVerticalBold =
       PhosphorIconsBold.dotsThreeVertical;
+  static const IconData dotsSixVertical = PhosphorIconsRegular.dotsSixVertical;
   static const IconData paperPlaneRight = PhosphorIconsRegular.paperPlaneRight;
   static const IconData arrowCircleUp = PhosphorIconsFill.arrowCircleUp;
   static const IconData handsPraying = PhosphorIconsRegular.handsPraying;
@@ -141,6 +142,7 @@ class AppAssets {
   static const IconData deviceMobile = PhosphorIconsRegular.deviceMobile;
   static const IconData prohibit = PhosphorIconsRegular.prohibit;
   static const IconData fileText = PhosphorIconsRegular.fileText;
+  static const IconData fileAudio = PhosphorIconsRegular.fileAudio;
   static const IconData bookmarkSimple = PhosphorIconsRegular.bookmarkSimple;
   static const IconData bookmarkSimpleFill = PhosphorIconsFill.bookmarkSimple;
   static const IconData image = PhosphorIconsRegular.image;

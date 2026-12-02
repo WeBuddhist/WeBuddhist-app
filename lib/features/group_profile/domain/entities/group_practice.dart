@@ -6,6 +6,22 @@ import 'package:flutter_pecha/shared/domain/value_objects/responsive_image.dart'
 
 enum GroupPracticeType { accumulator, series, collection, plan }
 
+/// A recording a space offers for one chant of its book.
+class GroupRecitationCollectionItemAudio extends Equatable {
+  final String id;
+  final String title;
+  final String url;
+
+  const GroupRecitationCollectionItemAudio({
+    required this.id,
+    required this.title,
+    required this.url,
+  });
+
+  @override
+  List<Object?> get props => [id, title, url];
+}
+
 class GroupRecitationCollectionItem extends Equatable {
   final String id;
   final String textId;
@@ -14,6 +30,9 @@ class GroupRecitationCollectionItem extends Equatable {
   final String type;
   final int displayOrder;
 
+  /// The recordings the space offers for this chant, default voice first.
+  final List<GroupRecitationCollectionItemAudio> audio;
+
   const GroupRecitationCollectionItem({
     required this.id,
     required this.textId,
@@ -21,10 +40,19 @@ class GroupRecitationCollectionItem extends Equatable {
     required this.language,
     required this.type,
     required this.displayOrder,
+    this.audio = const [],
   });
 
   @override
-  List<Object?> get props => [id, textId, title, language, type, displayOrder];
+  List<Object?> get props => [
+    id,
+    textId,
+    title,
+    language,
+    type,
+    displayOrder,
+    audio,
+  ];
 }
 
 class GroupRecitationCollection extends Equatable {

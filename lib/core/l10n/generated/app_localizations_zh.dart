@@ -413,6 +413,228 @@ class AppLocalizationsZh extends AppLocalizations {
   String get chant_book_fallback_title => '持誦集';
 
   @override
+  String get chant_book_your_books => '你的持誦集';
+
+  @override
+  String get chant_book_name_hint => '持誦集名稱';
+
+  @override
+  String chant_book_added_to(String book) {
+    return '已加入$book';
+  }
+
+  @override
+  String get chant_book_view => '查看';
+
+  @override
+  String get chant_book_only_you => '僅限你';
+
+  @override
+  String get chant_book_private_note => '你的持誦集為私人';
+
+  @override
+  String get chant_book_status_draft => '草稿';
+
+  @override
+  String get chant_book_status_draft_note => '僅管理員可見';
+
+  @override
+  String get chant_book_status_members => '僅限成員';
+
+  @override
+  String chant_book_status_members_note(String spaceName) {
+    return '$spaceName 的成員';
+  }
+
+  @override
+  String get chant_book_status_members_note_no_space => '此社群的成員';
+
+  @override
+  String get chant_book_status_everyone => '所有人';
+
+  @override
+  String get chant_book_status_everyone_note => 'WeBuddhist 上的任何人都能找到';
+
+  @override
+  String chant_book_add_chants_count(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '加入 $count 段持誦',
+      zero: '加入持誦',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get chant_book_add_to_label => '加入到';
+
+  @override
+  String get chant_book_just_me => '只有我';
+
+  @override
+  String chant_book_suggested_name(String chant) {
+    return '$chant持誦集';
+  }
+
+  @override
+  String get chant_book_remove_chant_short => '移除持誦';
+
+  @override
+  String chant_book_removed_chant(String chant) {
+    return '已移除 $chant';
+  }
+
+  @override
+  String chant_book_empty_title(String name) {
+    return '$name 將變為空的';
+  }
+
+  @override
+  String get chant_book_empty_message => '刪除此持誦集，或保留以便日後加入持誦。刪除後無法復原。';
+
+  @override
+  String get chant_book_keep_it => '保留';
+
+  @override
+  String get chant_book_save_failed => '無法儲存，請檢查網路連線。';
+
+  @override
+  String get chant_book_no_chants_yet => '尚無持誦';
+
+  @override
+  String get chant_book_change => '更改';
+
+  @override
+  String get chant_book_who_can_see => '誰可以看到';
+
+  @override
+  String chant_book_visible_members_toast(String spaceName) {
+    return '$spaceName 的成員現在可以看到';
+  }
+
+  @override
+  String get chant_book_visible_members_toast_no_space => '成員現在可以看到';
+
+  @override
+  String get chant_book_visible_everyone_toast => 'WeBuddhist 上的任何人現在都能找到';
+
+  @override
+  String get chant_book_visible_draft_toast => '現在僅管理員可見';
+
+  @override
+  String chant_book_delete_named_title(String name) {
+    return '要刪除 $name 嗎？';
+  }
+
+  @override
+  String get chant_book_delete_space_message => '其中的持誦與音訊仍保留在資料庫中。此操作無法復原。';
+
+  @override
+  String get chant_book_audio => '音訊';
+
+  @override
+  String get chant_book_add_audio => '加入音訊';
+
+  @override
+  String get chant_book_update_audio => '更新音訊';
+
+  @override
+  String get chant_book_default_voice => '預設聲音';
+
+  @override
+  String get chant_book_choose_default => '選擇預設';
+
+  @override
+  String get chant_book_default_badge => '預設';
+
+  @override
+  String chant_book_now_default(String name) {
+    return '$name 現在是預設';
+  }
+
+  @override
+  String chant_book_audio_limit(int count) {
+    return '每段持誦最多可提供 $count 個錄音';
+  }
+
+  @override
+  String get chant_book_no_recordings => '此社群尚無錄音';
+
+  @override
+  String get chant_book_upload_audio => '上傳音訊';
+
+  @override
+  String chant_book_uploading(int percent) {
+    return '正在上傳… $percent%';
+  }
+
+  @override
+  String get chant_book_upload_failed => '無法上傳 · 點一下重試';
+
+  @override
+  String chant_book_upload_too_large(int max) {
+    return '請選擇小於 $max MB 的檔案';
+  }
+
+  @override
+  String get chant_book_upload_wrong_type => '請選擇 MP3、M4A、WAV、AAC 或 OGG 檔案';
+
+  @override
+  String chant_book_audio_added_to_space(String spaceName) {
+    return '已加入 $spaceName 的音訊';
+  }
+
+  @override
+  String get chant_book_recording_name_hint => '錄音名稱';
+
+  @override
+  String get chant_book_remove_file => '移除檔案';
+
+  @override
+  String get chant_book_yours => '你的持誦集';
+
+  @override
+  String get chant_book_start => '開始';
+
+  @override
+  String get chant_book_read_along => '跟讀';
+
+  @override
+  String get chant_book_remove_chant => '從持誦集移除';
+
+  @override
+  String get chant_book_remove_chant_title => '移除持誦？';
+
+  @override
+  String chant_book_remove_chant_message(String chant) {
+    return '「$chant」將從此持誦集移除';
+  }
+
+  @override
+  String get chant_book_remove => '移除';
+
+  @override
+  String get chant_book_change_cover => '更換封面';
+
+  @override
+  String get chant_book_cover_image => '封面圖片';
+
+  @override
+  String get chant_book_rename => '重新命名持誦集';
+
+  @override
+  String get chant_book_reorder_chant => '拖曳以重新排序';
+
+  @override
+  String get chant_book_chant_options => '持誦選項';
+
+  @override
+  String chant_book_share_message(String name) {
+    return '我在 WeBuddhist 上的持誦集「$name」：';
+  }
+
+  @override
   String get my_recitation_collection_unavailable => '已無法使用';
 
   @override
@@ -4993,6 +5215,228 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get chant_book_fallback_title => '持诵集';
+
+  @override
+  String get chant_book_your_books => '你的持诵集';
+
+  @override
+  String get chant_book_name_hint => '持诵集名称';
+
+  @override
+  String chant_book_added_to(String book) {
+    return '已加入$book';
+  }
+
+  @override
+  String get chant_book_view => '查看';
+
+  @override
+  String get chant_book_only_you => '仅限你';
+
+  @override
+  String get chant_book_private_note => '你的持诵集为私人';
+
+  @override
+  String get chant_book_status_draft => '草稿';
+
+  @override
+  String get chant_book_status_draft_note => '仅管理员可见';
+
+  @override
+  String get chant_book_status_members => '仅限成员';
+
+  @override
+  String chant_book_status_members_note(String spaceName) {
+    return '$spaceName 的成员';
+  }
+
+  @override
+  String get chant_book_status_members_note_no_space => '此社群的成员';
+
+  @override
+  String get chant_book_status_everyone => '所有人';
+
+  @override
+  String get chant_book_status_everyone_note => 'WeBuddhist 上的任何人都能找到';
+
+  @override
+  String chant_book_add_chants_count(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '加入 $count 段持诵',
+      zero: '加入持诵',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get chant_book_add_to_label => '加入到';
+
+  @override
+  String get chant_book_just_me => '只有我';
+
+  @override
+  String chant_book_suggested_name(String chant) {
+    return '$chant持诵集';
+  }
+
+  @override
+  String get chant_book_remove_chant_short => '移除持诵';
+
+  @override
+  String chant_book_removed_chant(String chant) {
+    return '已移除 $chant';
+  }
+
+  @override
+  String chant_book_empty_title(String name) {
+    return '$name 将变为空的';
+  }
+
+  @override
+  String get chant_book_empty_message => '删除此持诵集，或保留以便日后加入持诵。删除后无法恢复。';
+
+  @override
+  String get chant_book_keep_it => '保留';
+
+  @override
+  String get chant_book_save_failed => '无法保存，请检查网络连接。';
+
+  @override
+  String get chant_book_no_chants_yet => '尚无持诵';
+
+  @override
+  String get chant_book_change => '更改';
+
+  @override
+  String get chant_book_who_can_see => '谁可以看到';
+
+  @override
+  String chant_book_visible_members_toast(String spaceName) {
+    return '$spaceName 的成员现在可以看到';
+  }
+
+  @override
+  String get chant_book_visible_members_toast_no_space => '成员现在可以看到';
+
+  @override
+  String get chant_book_visible_everyone_toast => 'WeBuddhist 上的任何人现在都能找到';
+
+  @override
+  String get chant_book_visible_draft_toast => '现在仅管理员可见';
+
+  @override
+  String chant_book_delete_named_title(String name) {
+    return '要删除 $name 吗？';
+  }
+
+  @override
+  String get chant_book_delete_space_message => '其中的持诵与音频仍保留在资料库中。此操作无法恢复。';
+
+  @override
+  String get chant_book_audio => '音频';
+
+  @override
+  String get chant_book_add_audio => '加入音频';
+
+  @override
+  String get chant_book_update_audio => '更新音频';
+
+  @override
+  String get chant_book_default_voice => '默认声音';
+
+  @override
+  String get chant_book_choose_default => '选择默认';
+
+  @override
+  String get chant_book_default_badge => '默认';
+
+  @override
+  String chant_book_now_default(String name) {
+    return '$name 现在是默认';
+  }
+
+  @override
+  String chant_book_audio_limit(int count) {
+    return '每段持诵最多可提供 $count 个录音';
+  }
+
+  @override
+  String get chant_book_no_recordings => '此社群尚无录音';
+
+  @override
+  String get chant_book_upload_audio => '上传音频';
+
+  @override
+  String chant_book_uploading(int percent) {
+    return '正在上传… $percent%';
+  }
+
+  @override
+  String get chant_book_upload_failed => '无法上传 · 点一下重试';
+
+  @override
+  String chant_book_upload_too_large(int max) {
+    return '请选择小于 $max MB 的文件';
+  }
+
+  @override
+  String get chant_book_upload_wrong_type => '请选择 MP3、M4A、WAV、AAC 或 OGG 文件';
+
+  @override
+  String chant_book_audio_added_to_space(String spaceName) {
+    return '已加入 $spaceName 的音频';
+  }
+
+  @override
+  String get chant_book_recording_name_hint => '录音名称';
+
+  @override
+  String get chant_book_remove_file => '移除文件';
+
+  @override
+  String get chant_book_yours => '你的持诵集';
+
+  @override
+  String get chant_book_start => '开始';
+
+  @override
+  String get chant_book_read_along => '跟读';
+
+  @override
+  String get chant_book_remove_chant => '从持诵集移除';
+
+  @override
+  String get chant_book_remove_chant_title => '移除持诵？';
+
+  @override
+  String chant_book_remove_chant_message(String chant) {
+    return '“$chant”将从此持诵集移除';
+  }
+
+  @override
+  String get chant_book_remove => '移除';
+
+  @override
+  String get chant_book_change_cover => '更换封面';
+
+  @override
+  String get chant_book_cover_image => '封面图片';
+
+  @override
+  String get chant_book_rename => '重命名持诵集';
+
+  @override
+  String get chant_book_reorder_chant => '拖动以重新排序';
+
+  @override
+  String get chant_book_chant_options => '持诵选项';
+
+  @override
+  String chant_book_share_message(String name) {
+    return '我在 WeBuddhist 上的持诵集“$name”：';
+  }
 
   @override
   String get my_recitation_collection_unavailable => '已无法使用';
