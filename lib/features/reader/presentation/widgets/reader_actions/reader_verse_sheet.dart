@@ -20,6 +20,7 @@ import 'package:flutter_pecha/features/reader/presentation/providers/reader_seco
 import 'package:flutter_pecha/features/reader/presentation/style/reader_style.dart';
 import 'package:flutter_pecha/features/reader/presentation/utils/reader_analytics.dart';
 import 'package:flutter_pecha/features/reader/presentation/utils/reader_numerals.dart';
+import 'package:flutter_pecha/features/reader/presentation/utils/reader_shown_translation.dart';
 import 'package:flutter_pecha/features/reader/presentation/utils/reader_transliteration.dart';
 import 'package:flutter_pecha/features/reader/presentation/widgets/reader_commentary/commentary_skeleton.dart';
 import 'package:flutter_pecha/features/reader/presentation/widgets/reader_commentary/reader_commentary_panel.dart';
@@ -143,6 +144,9 @@ class ReaderVerseSheet extends ConsumerStatefulWidget {
 class _ReaderVerseSheetState extends ConsumerState<ReaderVerseSheet> {
   bool _closedDuringDrag = false;
 
+  /// The verse last built and the translation it showed on the page.
+  (String, String?)? _shown;
+
   ReaderNotifier get _notifier =>
       ref.read(readerNotifierProvider(widget.params).notifier);
 
@@ -176,6 +180,22 @@ class _ReaderVerseSheetState extends ConsumerState<ReaderVerseSheet> {
     _notifier.openResourceTab(widget.segment.segmentId, tab);
   }
 
+  /// The translation on the page came or went and took the open tab's only
+  /// version with it, or brought one back: opens the first tab with
+  /// something, or none.
+  void _reopenFirstTab(SegmentInfo info, List<ReaderResourceTab> tabs) {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || widget.segment.segmentId != info.segmentId) return;
+      _notifier.openFirstResourceTab(
+        info.segmentId,
+        hasCommentaries: tabs.contains(ReaderResourceTab.commentary),
+        hasVersions: tabs.contains(ReaderResourceTab.versions),
+        hasVideos: tabs.contains(ReaderResourceTab.videos),
+        hasRootText: tabs.contains(ReaderResourceTab.rootText),
+      );
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     final palette = ReaderPalette.resolve(Theme.of(context), ref);
@@ -183,8 +203,28 @@ class _ReaderVerseSheetState extends ConsumerState<ReaderVerseSheet> {
     final state = ref.watch(readerNotifierProvider(widget.params));
     final segmentId = widget.segment.segmentId;
     final info = ref.watch(segmentInfoFutureProvider(segmentId));
-    final tabs = readerResourceTabs(info.valueOrNull, failed: info.hasError);
+    final shownId = readerShownTranslationId(
+      ref,
+      params: widget.params,
+      segmentNumber: widget.segment.segmentNumber,
+      watch: true,
+    );
+    final tabs = readerResourceTabs(
+      info.valueOrNull,
+      failed: info.hasError,
+      shownTranslationId: shownId,
+    );
     final open = state.resourceTab;
+    final before = _shown;
+    _shown = (segmentId, shownId);
+    final loaded = info.valueOrNull;
+    if (loaded != null &&
+        before != null &&
+        before.$1 == segmentId &&
+        before.$2 != shownId &&
+        !tabs.contains(open)) {
+      _reopenFirstTab(loaded, tabs);
+    }
     final language = state.textDetail?.language ?? 'en';
     // Keeps each tab's picked language while the sheet is open, including
     // while the next verse's list is loading.
@@ -290,10 +330,12 @@ class _ReaderVerseSheetState extends ConsumerState<ReaderVerseSheet> {
 
 /// The tabs a verse has something for, in the sheet's order. Before its
 /// counts arrive it has none; a failed count is not a zero, so Commentary
-/// and Versions stay and report their own errors.
+/// and Versions stay and report their own errors. The translation on the page
+/// ([shownTranslationId]) is not a version to list.
 List<ReaderResourceTab> readerResourceTabs(
   SegmentInfo? info, {
   bool failed = false,
+  String? shownTranslationId,
 }) {
   if (info == null) {
     return failed
@@ -302,7 +344,8 @@ List<ReaderResourceTab> readerResourceTabs(
   }
   return [
     if (info.relatedText.commentaries > 0) ReaderResourceTab.commentary,
-    if (info.translations > 0) ReaderResourceTab.versions,
+    if (info.versionsBesides(shownTranslationId) > 0)
+      ReaderResourceTab.versions,
     if (info.videos.isNotEmpty) ReaderResourceTab.videos,
     if (info.relatedText.hasRootText) ReaderResourceTab.rootText,
   ];

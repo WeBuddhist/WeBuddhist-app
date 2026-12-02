@@ -1,4 +1,3 @@
-import 'package:flutter_pecha/features/reader/data/models/reader_slot_config.dart';
 import 'package:flutter_pecha/features/texts/data/models/translation/segment_translation.dart';
 
 /// How the versions sheet lists its cards.
@@ -15,39 +14,16 @@ class TranslationListOrder {
   bool get isEmpty => pinned == null && groups.isEmpty;
 }
 
-/// Editions the reader is drawing for a verse under [dual]: the original
-/// while it shows ([loadedTextId], the id the reader loaded, which may name
-/// the text rather than its edition), and the translation layer while the
-/// verse's line from it is on screen ([translationLineShown]). A translation
-/// that failed to load, or has no line for the verse, leaves the original
-/// drawn in its place, so it is not counted. The versions sheet leaves these
-/// out, since the person is already reading them.
-Set<String> readerShownEditionIds(
-  ReaderDualLayoutSettings dual, {
-  required String loadedTextId,
-  required bool translationLineShown,
-}) {
-  final translationId = dual.secondary.versionId;
-  final translationShown =
-      dual.secondaryEnabled && translationId != null && translationLineShown;
-  return {
-    if (dual.originalVisible || !translationShown)
-      dual.primary.versionId ?? loadedTextId,
-    if (translationShown) translationId,
-  };
-}
-
 TranslationListOrder orderTranslations({
   required List<SegmentTranslation> translations,
   required String textLanguage,
   String? translationTextId,
-  Set<String> hiddenEditionIds = const {},
+  String? hiddenEditionId,
 }) {
-  // A loaded id may name the text instead of the edition, so either counts.
+  // The version already on the page: the sheet offers others to compare.
   final shown = [
     for (final translation in translations)
-      if (!hiddenEditionIds.contains(translation.editionId) &&
-          !hiddenEditionIds.contains(translation.textId))
+      if (hiddenEditionId == null || translation.editionId != hiddenEditionId)
         translation,
   ];
 

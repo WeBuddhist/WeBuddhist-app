@@ -41,6 +41,9 @@ class LibrarySegmentRepository implements SegmentRepositoryInterface {
       segmentId: segmentId,
       textId: '',
       translations: resources.translations.length,
+      translationEditionIds: [
+        for (final edition in resources.translations) edition.editionId,
+      ],
       relatedText: SegmentRelatedTextInfo(
         commentaries: resources.commentaryEditionCount,
         rootText: resources.rootTexts.length,

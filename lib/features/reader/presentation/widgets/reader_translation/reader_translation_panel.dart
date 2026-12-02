@@ -1,12 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_pecha/core/extensions/context_ext.dart';
-import 'package:flutter_pecha/features/reader/presentation/providers/reader_dual_settings_provider.dart';
-import 'package:flutter_pecha/features/reader/data/models/reader_slot_config.dart';
-import 'package:flutter_pecha/features/reader/data/models/secondary_reader_state.dart';
 import 'package:flutter_pecha/features/reader/presentation/providers/reader_notifier.dart';
-import 'package:flutter_pecha/features/reader/presentation/providers/reader_secondary_content_provider.dart';
-import 'package:flutter_pecha/features/reader/presentation/widgets/reader_content/interlinear_segment_item.dart'
-    show interlinearTranslationFor;
+import 'package:flutter_pecha/features/reader/presentation/utils/reader_shown_translation.dart';
 import 'package:flutter_pecha/features/reader/presentation/widgets/reader_commentary/commentary_skeleton.dart';
 import 'package:flutter_pecha/features/reader/presentation/widgets/reader_panels/reader_panel_constants.dart';
 import 'package:flutter_pecha/features/reader/presentation/widgets/reader_panels/reader_resource_list.dart';
@@ -44,18 +39,11 @@ class ReaderTranslationPanel extends ConsumerWidget {
             ? segmentRootTextsFutureProvider(segmentId)
             : segmentTranslationsFutureProvider(segmentId);
     final segmentTranslations = ref.watch(provider);
-    // The sheet offers other versions to compare, so the ones on the page
-    // (the original, the translation layer) are left out. The loaded id is
-    // the edition the reader loaded, which navigation's language can make
-    // another than the one it was opened with.
-    final loadedId = ref.watch(
-      readerNotifierProvider(params).select((s) => s.textDetail?.id),
-    );
-    final dual = ref.watch(readerDualSettingsProvider(params.settingsScope));
-    final hiddenEditionIds = readerShownEditionIds(
-      dual,
-      loadedTextId: loadedId ?? params.textId,
-      translationLineShown: _translationLineShown(ref, dual),
+    final hiddenEditionId = readerShownTranslationId(
+      ref,
+      params: params,
+      segmentNumber: segmentNumber,
+      watch: true,
     );
 
     return segmentTranslations.when(
@@ -64,7 +52,7 @@ class ReaderTranslationPanel extends ConsumerWidget {
             translations: data.translations,
             textLanguage: textLanguage,
             rootText: rootText,
-            hiddenEditionIds: hiddenEditionIds,
+            hiddenEditionId: hiddenEditionId,
             translationTextId:
                 rootText
                     ? null
@@ -78,23 +66,6 @@ class ReaderTranslationPanel extends ConsumerWidget {
       loading: () => const CommentarySkeleton(),
     );
   }
-
-  /// Whether this verse shows its line from the translation layer, as the
-  /// reader draws it ([interlinearTranslationFor]). Reads the reader's own
-  /// layer state and never starts a load of its own.
-  bool _translationLineShown(WidgetRef ref, ReaderDualLayoutSettings dual) {
-    final versionId = dual.secondary.versionId;
-    if (!dual.secondaryEnabled || versionId == null) return false;
-    final layer = secondaryReaderProvider(
-      SecondaryReaderKey(
-        textId: dual.primary.versionId ?? params.textId,
-        versionId: versionId,
-      ),
-    );
-    if (!ref.exists(layer)) return false;
-    final lines = ref.watch(layer.select((s) => s.contentBySegmentNumber));
-    return interlinearTranslationFor(lines, segmentNumber) != null;
-  }
 }
 
 class _TranslationList extends StatelessWidget {
@@ -103,14 +74,14 @@ class _TranslationList extends StatelessWidget {
     required this.textLanguage,
     required this.rootText,
     required this.translationTextId,
-    required this.hiddenEditionIds,
+    required this.hiddenEditionId,
   });
 
   final List<SegmentTranslation> translations;
   final String textLanguage;
   final bool rootText;
   final String? translationTextId;
-  final Set<String> hiddenEditionIds;
+  final String? hiddenEditionId;
 
   @override
   Widget build(BuildContext context) {
@@ -118,7 +89,7 @@ class _TranslationList extends StatelessWidget {
       translations: translations,
       textLanguage: textLanguage,
       translationTextId: translationTextId,
-      hiddenEditionIds: hiddenEditionIds,
+      hiddenEditionId: hiddenEditionId,
     );
     if (order.isEmpty) {
       return const _EmptyState();
@@ -138,6 +109,7 @@ class _TranslationList extends StatelessWidget {
 
   static ReaderResourceEntry _entry(SegmentTranslation translation) =>
       ReaderResourceEntry(
+        id: translation.editionId,
         content: translation.segments
             .map((s) => normalizeSegmentHtml(s.content))
             .where((s) => s.isNotEmpty)

@@ -1,4 +1,5 @@
-import 'package:flutter_pecha/features/reader/data/models/reader_slot_config.dart';
+import 'package:flutter_pecha/features/reader/data/models/secondary_reader_state.dart';
+import 'package:flutter_pecha/features/reader/presentation/utils/reader_shown_translation.dart';
 import 'package:flutter_pecha/features/reader/presentation/widgets/reader_translation/translation_list_order.dart';
 import 'package:flutter_pecha/features/texts/data/models/translation/segment_translation.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -56,7 +57,7 @@ void main() {
       final order = orderTranslations(
         translations: [_card('en', 'en', edition: 'en-ed'), other],
         textLanguage: 'en',
-        hiddenEditionIds: {'en-ed'},
+        hiddenEditionId: 'en-ed',
       );
 
       expect(order.groups.single.value.single, same(other));
@@ -70,7 +71,7 @@ void main() {
         ],
         textLanguage: 'bo',
         translationTextId: 'plan-en',
-        hiddenEditionIds: {'en-ed'},
+        hiddenEditionId: 'en-ed',
       );
 
       expect(order.pinned, isNull);
@@ -81,106 +82,47 @@ void main() {
       final order = orderTranslations(
         translations: [_card('en', 'en', edition: 'en-ed')],
         textLanguage: 'en',
-        hiddenEditionIds: {'en-ed'},
+        hiddenEditionId: 'en-ed',
       );
 
       expect(order.isEmpty, isTrue);
-    });
-
-    test('a hidden text id hides its card too', () {
-      final other = _card('zh', 'zh', edition: 'zh-ed');
-      final order = orderTranslations(
-        translations: [_card('bo-text', 'bo', edition: 'bo-ed'), other],
-        textLanguage: 'bo',
-        hiddenEditionIds: {'bo-text'},
-      );
-
-      expect(order.groups.single.value.single, same(other));
     });
 
     test('cards without an edition id are kept', () {
       final order = orderTranslations(
         translations: [_card('en', 'en')],
         textLanguage: 'en',
-        hiddenEditionIds: {'en-ed'},
+        hiddenEditionId: 'en-ed',
       );
 
       expect(order.groups.single.value, hasLength(1));
     });
   });
 
-  group('readerShownEditionIds', () {
-    const primary = ReaderSlotConfig(
-      languageCode: 'bo',
-      languageLabel: 'Tibetan',
-      versionId: 'bo-ed',
-    );
-    const secondary = ReaderSlotConfig(
-      languageCode: 'en',
-      languageLabel: 'English',
-      versionId: 'en-ed',
-    );
-
-    test('a translation shown alone hides only the translation', () {
-      final ids = readerShownEditionIds(
-        const ReaderDualLayoutSettings(
-          secondaryEnabled: true,
-          originalVisible: false,
-          primary: primary,
-          secondary: secondary,
+  group('a translation line counts as shown', () {
+    test('once loaded, and while it loads', () {
+      const loaded = SecondaryReaderState(contentBySegmentNumber: {1: 'Om'});
+      expect(readerShowsTranslationLine(loaded, 1), isTrue);
+      expect(
+        readerShowsTranslationLine(
+          const SecondaryReaderState(isLoading: true),
+          1,
         ),
-        loadedTextId: 'bo-ed',
-        translationLineShown: true,
+        isTrue,
       );
-
-      expect(ids, {'en-ed'});
     });
 
-    test('original and translation together hide both', () {
-      final ids = readerShownEditionIds(
-        const ReaderDualLayoutSettings(
-          secondaryEnabled: true,
-          primary: primary,
-          secondary: secondary,
+    test('not when it is missing, blank or failed', () {
+      const loaded = SecondaryReaderState(contentBySegmentNumber: {1: ' '});
+      expect(readerShowsTranslationLine(loaded, 1), isFalse);
+      expect(readerShowsTranslationLine(loaded, 2), isFalse);
+      expect(
+        readerShowsTranslationLine(
+          const SecondaryReaderState(errorMessage: 'offline'),
+          1,
         ),
-        loadedTextId: 'bo-ed',
-        translationLineShown: true,
+        isFalse,
       );
-
-      expect(ids, {'bo-ed', 'en-ed'});
-    });
-
-    test('no translation layer hides the loaded text', () {
-      final ids = readerShownEditionIds(
-        const ReaderDualLayoutSettings(
-          secondaryEnabled: false,
-          primary: ReaderSlotConfig(
-            languageCode: 'en',
-            languageLabel: 'English',
-          ),
-          secondary: secondary,
-        ),
-        loadedTextId: 'loaded-ed',
-        translationLineShown: false,
-      );
-
-      expect(ids, {'loaded-ed'});
-    });
-    test('a translation whose line is not on screen stays listed', () {
-      // The layer failed or has no line for the verse: the original is
-      // drawn in its place, even with "translation only" on.
-      final ids = readerShownEditionIds(
-        const ReaderDualLayoutSettings(
-          secondaryEnabled: true,
-          originalVisible: false,
-          primary: primary,
-          secondary: secondary,
-        ),
-        loadedTextId: 'bo-ed',
-        translationLineShown: false,
-      );
-
-      expect(ids, {'bo-ed'});
     });
   });
 }
