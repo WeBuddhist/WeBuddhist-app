@@ -22,6 +22,7 @@ import 'package:flutter_pecha/features/connect/presentation/widgets/connect_feed
 import 'package:flutter_pecha/features/connect/presentation/widgets/connect_feed_card_header.dart';
 import 'package:flutter_pecha/features/connect/presentation/widgets/connect_feed_card_layout.dart';
 import 'package:flutter_pecha/features/connect/presentation/widgets/connect_post_detail_drawer.dart';
+import 'package:flutter_pecha/features/connect/presentation/widgets/connect_post_likers_sheet.dart';
 import 'package:flutter_pecha/features/connect/presentation/widgets/connect_post_link_card.dart';
 import 'package:flutter_pecha/features/connect/presentation/widgets/connect_post_media_grid.dart';
 import 'package:flutter_pecha/features/connect/presentation/widgets/connect_post_media_viewer.dart';
@@ -268,12 +269,20 @@ class _ConnectPostCardState extends ConsumerState<ConnectPostCard> {
                             : AppColors.textSecondary),
                 count: _likeCount,
                 onTap: _toggleLike,
+                onCountTap:
+                    () => ConnectPostLikersSheet.show(
+                      context,
+                      ref,
+                      postId: post.id,
+                      likeCount: _likeCount,
+                    ),
               ),
               (
                 icon: AppAssets.chatCircle,
                 iconColor: null,
                 count: post.commentCount,
                 onTap: _openDetail,
+                onCountTap: null,
               ),
               (
                 icon: AppAssets.readerShare,
@@ -285,6 +294,7 @@ class _ConnectPostCardState extends ConsumerState<ConnectPostCard> {
                   base: post.shareCount,
                 ),
                 onTap: () => _sharePost(post),
+                onCountTap: null,
               ),
             ],
           ),

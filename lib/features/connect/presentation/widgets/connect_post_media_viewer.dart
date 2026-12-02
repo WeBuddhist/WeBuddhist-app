@@ -13,6 +13,7 @@ import 'package:flutter_pecha/features/connect/domain/entities/connect_post.dart
 import 'package:flutter_pecha/features/connect/presentation/providers/connect_post_like_actions.dart';
 import 'package:flutter_pecha/features/connect/presentation/utils/connect_like_utils.dart';
 import 'package:flutter_pecha/features/connect/presentation/utils/connect_post_share.dart';
+import 'package:flutter_pecha/features/connect/presentation/widgets/connect_post_likers_sheet.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// Full-screen photo viewer for a post: swipe between photos, pinch or
@@ -502,6 +503,14 @@ class _ConnectPostMediaViewerActionsState
           iconColor: isLiked ? AppColors.error : Colors.white,
           count: likeCount,
           onTap: _likeState.isSubmitting ? null : _toggleLike,
+          onCountTap:
+              () => ConnectPostLikersSheet.show(
+                context,
+                ref,
+                postId: _post.id,
+                likeCount: _likeCount,
+                useRootNavigator: true,
+              ),
         ),
         if (widget.onComment != null) ...[
           const SizedBox(width: 4),
@@ -536,6 +545,7 @@ class _FooterCountButton extends StatelessWidget {
     required this.count,
     required this.onTap,
     this.iconColor = Colors.white,
+    this.onCountTap,
   });
 
   final IconData icon;
@@ -543,8 +553,45 @@ class _FooterCountButton extends StatelessWidget {
   final int count;
   final VoidCallback? onTap;
 
+  /// Gives a non-zero count its own tap target beside the icon.
+  final VoidCallback? onCountTap;
+
   @override
   Widget build(BuildContext context) {
+    final iconWidget = Icon(icon, size: 20, color: iconColor);
+    final label =
+        count > 0
+            ? Transform.translate(
+              offset: const Offset(0, 1),
+              child: Text(
+                '$count',
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontSize: 13,
+                  fontWeight: FontWeight.w500,
+                  height: 1,
+                  leadingDistribution: TextLeadingDistribution.even,
+                ),
+              ),
+            )
+            : null;
+
+    if (label != null && onCountTap != null) {
+      return Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          _target(onTap, [iconWidget]),
+          _target(onCountTap, [label]),
+        ],
+      );
+    }
+    return _target(onTap, [
+      iconWidget,
+      if (label != null) ...[const SizedBox(width: 4), label],
+    ]);
+  }
+
+  Widget _target(VoidCallback? onTap, List<Widget> children) {
     return Semantics(
       button: true,
       enabled: onTap != null,
@@ -554,28 +601,7 @@ class _FooterCountButton extends StatelessWidget {
         child: Container(
           constraints: const BoxConstraints(minWidth: 40, minHeight: 40),
           padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 4),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(icon, size: 20, color: iconColor),
-              if (count > 0) ...[
-                const SizedBox(width: 4),
-                Transform.translate(
-                  offset: const Offset(0, 1),
-                  child: Text(
-                    '$count',
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontSize: 13,
-                      fontWeight: FontWeight.w500,
-                      height: 1,
-                      leadingDistribution: TextLeadingDistribution.even,
-                    ),
-                  ),
-                ),
-              ],
-            ],
-          ),
+          child: Row(mainAxisSize: MainAxisSize.min, children: children),
         ),
       ),
     );

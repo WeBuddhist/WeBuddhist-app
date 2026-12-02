@@ -19,6 +19,7 @@ import 'package:flutter_pecha/features/connect/presentation/utils/connect_like_u
 import 'package:flutter_pecha/features/connect/presentation/utils/connect_post_share.dart';
 import 'package:flutter_pecha/features/connect/presentation/widgets/connect_post_comment_tile.dart';
 import 'package:flutter_pecha/features/connect/presentation/widgets/connect_comment_composer.dart';
+import 'package:flutter_pecha/features/connect/presentation/widgets/connect_post_likers_sheet.dart';
 import 'package:flutter_pecha/features/connect/presentation/widgets/connect_post_media_grid.dart';
 import 'package:flutter_pecha/features/connect/presentation/widgets/connect_post_media_viewer.dart';
 import 'package:flutter_pecha/features/connect/presentation/widgets/connect_comments_skeleton.dart';
@@ -485,6 +486,13 @@ class _ConnectPostDetailPanelState
                 count: _likeCount,
                 isLoading: _likeState.isSubmitting,
                 onTap: _toggleLike,
+                onCountTap:
+                    () => ConnectPostLikersSheet.show(
+                      context,
+                      ref,
+                      postId: _post.id,
+                      likeCount: _likeCount,
+                    ),
               ),
               const SizedBox(width: 20),
               _PostActionButton(
@@ -576,6 +584,7 @@ class _PostActionButton extends StatelessWidget {
     this.iconColor,
     this.count,
     this.isLoading = false,
+    this.onCountTap,
   });
 
   final IconData icon;
@@ -584,6 +593,9 @@ class _PostActionButton extends StatelessWidget {
   final int? count;
   final bool isLoading;
 
+  /// Gives a non-zero count its own tap target beside the icon.
+  final VoidCallback? onCountTap;
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -591,41 +603,70 @@ class _PostActionButton extends StatelessWidget {
     final defaultColor =
         isDark ? AppColors.textSecondaryDark : AppColors.textSecondary;
 
+    final radius = BorderRadius.circular(20);
+    final iconWidget =
+        isLoading
+            ? SizedBox(
+              width: 18,
+              height: 18,
+              child: CircularProgressIndicator(
+                strokeWidth: 2,
+                color: iconColor ?? defaultColor,
+              ),
+            )
+            : Icon(icon, size: 20, color: iconColor ?? defaultColor);
+    final label =
+        count == null
+            ? null
+            : Transform.translate(
+              offset: const Offset(0, 1),
+              child: Text(
+                '$count',
+                style: TextStyle(
+                  color: defaultColor,
+                  fontSize: 14,
+                  fontWeight: FontWeight.w500,
+                  height: 1,
+                  leadingDistribution: TextLeadingDistribution.even,
+                ),
+              ),
+            );
+
+    if (label != null && count! > 0 && onCountTap != null) {
+      return Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          InkWell(
+            onTap: isLoading ? null : onTap,
+            borderRadius: radius,
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(4, 4, 2, 4),
+              child: iconWidget,
+            ),
+          ),
+          InkWell(
+            onTap: onCountTap,
+            borderRadius: radius,
+            child: Container(
+              height: 28,
+              padding: const EdgeInsets.symmetric(horizontal: 4),
+              child: Center(widthFactor: 1, child: label),
+            ),
+          ),
+        ],
+      );
+    }
+
     return InkWell(
       onTap: isLoading ? null : onTap,
-      borderRadius: BorderRadius.circular(20),
+      borderRadius: radius,
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            if (isLoading)
-              SizedBox(
-                width: 18,
-                height: 18,
-                child: CircularProgressIndicator(
-                  strokeWidth: 2,
-                  color: iconColor ?? defaultColor,
-                ),
-              )
-            else
-              Icon(icon, size: 20, color: iconColor ?? defaultColor),
-            if (count != null) ...[
-              const SizedBox(width: 6),
-              Transform.translate(
-                offset: const Offset(0, 1),
-                child: Text(
-                  '$count',
-                  style: TextStyle(
-                    color: defaultColor,
-                    fontSize: 14,
-                    fontWeight: FontWeight.w500,
-                    height: 1,
-                    leadingDistribution: TextLeadingDistribution.even,
-                  ),
-                ),
-              ),
-            ],
+            iconWidget,
+            if (label != null) ...[const SizedBox(width: 6), label],
           ],
         ),
       ),
