@@ -28,15 +28,8 @@
         android:dataExtractionRules="@xml/data_extraction_rules"
         tools:replace="android:allowBackup,android:fullBackupContent,android:dataExtractionRules"
         android:enableOnBackInvokedCallback="true">
-        <!-- The launcher entries are the activity-aliases below, one per app
-             icon (see lib/features/app_icon); they open LauncherActivity,
-             which starts this activity. The MAIN/LAUNCHER filter below only
-             tells the Flutter tool which activity to run before the first
-             build; src/debug, src/profile and src/release remove it from every
-             built app, or the launcher would show this activity as a second
-             icon. -->
         <activity
-            android:name=".AppActivity"
+            android:name=".MainActivity"
             android:exported="true"
             android:launchMode="singleTask"
             android:screenOrientation="portrait"
@@ -93,54 +86,7 @@
                 <data android:scheme="https" android:host="${airbridgeAppName}.abr.ge" />
             </intent-filter>
         </activity>
-        <!-- What the home-screen icons open: hands the launch on to AppActivity
-             in the app's own task, so switching icons never closes the running
-             app (see LauncherActivity.kt). No affinity, finished at once, never
-             in Recents. LaunchTheme so the system shows the usual launch screen,
-             with the tapped icon, while the app process starts. Exported like
-             AppActivity, which is all it can start. -->
-        <activity
-            android:name=".LauncherActivity"
-            android:exported="true"
-            android:taskAffinity=""
-            android:excludeFromRecents="true"
-            android:noHistory="true"
-            android:screenOrientation="portrait"
-            android:theme="@style/LaunchTheme" />
-        <!-- App icons. Exactly one alias is enabled at a time; the app switches
-             them with flutter_dynamic_icon_plus. -->
-        <!-- WeBuddhist, the default. Named MainActivity, the launcher
-             activity's old name, so existing home-screen icons keep working. -->
-        <activity-alias
-            android:name=".MainActivity"
-            android:targetActivity=".LauncherActivity"
-            android:icon="@mipmap/launcher_icon"
-            android:enabled="true"
-            android:exported="true">
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN"/>
-                <category android:name="android.intent.category.LAUNCHER"/>
-            </intent-filter>
-        </activity-alias>
-        <!-- LBDFI, for members of the ITCC space who choose it. -->
-        <activity-alias
-            android:name=".LbdfiIcon"
-            android:targetActivity=".LauncherActivity"
-            android:icon="@mipmap/launcher_icon_lbdfi"
-            android:enabled="false"
-            android:exported="true">
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN"/>
-                <category android:name="android.intent.category.LAUNCHER"/>
-            </intent-filter>
-        </activity-alias>
-        <!-- Fallback for applying a chosen app icon when the task is removed;
-             AppActivity applies it as soon as the app is out of sight. -->
-        <service
-            android:name="com.solusibejo.flutter_dynamic_icon_plus.FlutterDynamicIconPlusService"
-            android:exported="false"
-            android:stopWithTask="false" />
-        <activity
+        <activity 
             android:name="com.auth0.android.provider.RedirectActivity"
             android:exported="true"
             android:launchMode="singleTask"

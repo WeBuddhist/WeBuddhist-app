@@ -8,9 +8,6 @@ import 'package:flutter_pecha/core/utils/app_logger.dart';
 import 'package:flutter_pecha/core/config/router/pending_route_provider.dart';
 import 'package:flutter_pecha/core/config/router/splash_exit_transition.dart';
 import 'package:flutter_pecha/core/config/router/splash_hold_provider.dart';
-import 'package:flutter_pecha/features/app_icon/domain/app_icon.dart';
-import 'package:flutter_pecha/features/app_icon/presentation/providers/app_icon_providers.dart';
-import 'package:flutter_pecha/features/app_icon/presentation/widgets/lbdfi_splash_screen.dart';
 import 'package:flutter_pecha/features/auth/presentation/providers/state_providers.dart';
 import 'package:flutter_pecha/features/auth/presentation/screens/login_page.dart';
 import 'package:flutter_pecha/features/auth/presentation/screens/splash_screen.dart';
@@ -159,28 +156,17 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         path: '/splash',
         name: 'splash',
         // Only the launch splash plays the intro, holds the route for it,
-        // and has the next screen fade in over it. Members on the LBDFI app
-        // icon see LBDFI's splash instead.
-        builder: (context, state) {
-          final playIntro = ref.read(splashHoldProvider);
-          void onIntroComplete() {
-            final hold = ref.read(splashHoldProvider.notifier);
-            if (!hold.state) return;
-            splashExit.arm();
-            hold.state = false;
-          }
-
-          if (ref.read(appIconProvider).selected == AppIcon.lbdfi) {
-            return LbdfiSplashScreen(
-              playIntro: playIntro,
-              onIntroComplete: onIntroComplete,
-            );
-          }
-          return SplashScreen(
-            playIntro: playIntro,
-            onIntroComplete: onIntroComplete,
-          );
-        },
+        // and has the next screen fade in over it.
+        builder:
+            (context, state) => SplashScreen(
+              playIntro: ref.read(splashHoldProvider),
+              onIntroComplete: () {
+                final hold = ref.read(splashHoldProvider.notifier);
+                if (!hold.state) return;
+                splashExit.arm();
+                hold.state = false;
+              },
+            ),
       ),
 
       // Defensive fallback for the Airbridge tracking URL if it is ever handed
