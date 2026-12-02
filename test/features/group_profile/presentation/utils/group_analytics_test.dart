@@ -68,6 +68,29 @@ void main() {
     expect(service.events.single.properties['source'], 'connect_tab');
   });
 
+  test('group view sources are sent in snake_case', () {
+    expect(GroupViewSource.values, [
+      'connect_tab',
+      'search',
+      'discover',
+      'my_groups',
+      'feed',
+      'event_page',
+      'series_info',
+      'group_chat',
+      'my_prayer_requests',
+      'push',
+      'deep_link',
+      'deep_link_parent',
+    ]);
+  });
+
+  test('only known group view sources are kept', () {
+    expect(GroupViewSource.parse('search'), 'search');
+    expect(GroupViewSource.parse('anything'), isNull);
+    expect(GroupViewSource.parse(null), isNull);
+  });
+
   test('groupTabViewed names the group and the tab', () {
     analytics.groupTabViewed(groupId: 'g1', tab: 'events');
 

@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_pecha/core/analytics/entry_analytics.dart';
 import 'package:flutter_pecha/core/config/router/app_routes.dart';
 import 'package:flutter_pecha/core/utils/app_logger.dart';
+import 'package:flutter_pecha/features/group_profile/presentation/utils/group_analytics.dart';
 import 'package:flutter_pecha/features/mala/presentation/utils/mala_analytics.dart';
 import 'package:flutter_pecha/features/reader/data/models/navigation_context.dart';
 import 'package:go_router/go_router.dart';
@@ -238,7 +239,10 @@ class DeepLinkRouter {
       final collectionId = segments[4];
       return _DeepLinkDestination(
         '/home/group/${Uri.encodeComponent(groupId)}/recitation-collections/${Uri.encodeComponent(collectionId)}',
-        parentLocation: '/home/group/${Uri.encodeComponent(groupId)}',
+        parentLocation: AppRoutes.groupProfilePath(
+          Uri.encodeComponent(groupId),
+          source: GroupViewSource.deepLinkParent,
+        ),
         routeKind: 'group_collection',
         targetId: collectionId,
         opensOnTop: true,
@@ -250,7 +254,7 @@ class DeepLinkRouter {
         segments[1] == 'group') {
       final groupId = segments[2];
       return _DeepLinkDestination(
-        '/home/group/$groupId',
+        AppRoutes.groupProfilePath(groupId, source: GroupViewSource.deepLink),
         routeKind: 'group',
         targetId: groupId,
         opensOnTop: true,
@@ -280,7 +284,10 @@ class DeepLinkRouter {
       return _DeepLinkDestination(
         '/home/group-accumulator/${Uri.encodeComponent(accumulatorId)}',
         parentLocation: groupId != null && groupId.isNotEmpty
-            ? '/home/group/${Uri.encodeComponent(groupId)}'
+            ? AppRoutes.groupProfilePath(
+                Uri.encodeComponent(groupId),
+                source: GroupViewSource.deepLinkParent,
+              )
             : null,
         routeKind: 'group_accumulator',
         targetId: accumulatorId,

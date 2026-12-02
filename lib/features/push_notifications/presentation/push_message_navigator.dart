@@ -8,6 +8,7 @@ import 'package:flutter_pecha/core/config/router/app_routes.dart';
 import 'package:flutter_pecha/core/error/failures.dart';
 import 'package:flutter_pecha/features/group_chat/data/models/chat_room_dto.dart';
 import 'package:flutter_pecha/features/group_chat/presentation/providers/group_chat_providers.dart';
+import 'package:flutter_pecha/features/group_profile/presentation/utils/group_analytics.dart';
 import 'package:flutter_pecha/features/home/presentation/screens/main_navigation_screen.dart';
 import 'package:flutter_pecha/features/notifications/data/models/notification_nav.dart';
 import 'package:flutter_pecha/features/practice/data/models/routine_model.dart';
@@ -381,7 +382,9 @@ class PushMessageNavigator {
 
       case PushTapTarget.groupProfile:
         router.go(AppRoutes.home);
-        router.push('/home/group/$sourceId');
+        router.push(
+          AppRoutes.groupProfilePath(sourceId, source: GroupViewSource.push),
+        );
 
       case PushTapTarget.practice:
         _openPracticeTab(router);
@@ -460,7 +463,13 @@ class PushMessageNavigator {
     }
     final router = _ref.read(appRouterProvider);
     router.go(AppRoutes.home);
-    router.push(AppRoutes.groupProfilePath(groupId, openPrayerRequests: true));
+    router.push(
+      AppRoutes.groupProfilePath(
+        groupId,
+        openPrayerRequests: true,
+        source: GroupViewSource.push,
+      ),
+    );
   }
 
   /// Lands on the event, then the event screen opens the prayer-request sheet

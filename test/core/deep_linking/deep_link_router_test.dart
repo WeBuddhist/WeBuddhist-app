@@ -17,6 +17,12 @@ GoRouter _buildTestRouter() {
             path: 'group/:groupId',
             builder: (_, state) =>
                 Text('group:${state.pathParameters['groupId']}'),
+            routes: [
+              GoRoute(
+                path: 'recitation-collections/:collectionId',
+                builder: (_, __) => const Text('collection'),
+              ),
+            ],
           ),
           GoRoute(
             path: 'group-accumulator/:accumulatorId',
@@ -74,6 +80,10 @@ void main() {
         router.pop();
         await tester.pumpAndSettle();
         expect(find.text('group:grp-1'), findsOneWidget);
+        expect(
+          router.state.uri.queryParameters['from'],
+          'deep_link_parent',
+        );
 
         router.pop();
         await tester.pumpAndSettle();
@@ -104,6 +114,29 @@ void main() {
       },
     );
 
+    testWidgets('the space beneath a collection link is its parent', (
+      tester,
+    ) async {
+      final router = _buildTestRouter();
+      await tester.pumpWidget(MaterialApp.router(routerConfig: router));
+
+      DeepLinkRouter.route(
+        Uri.parse(
+          'https://webuddhist.com/open/group/grp-1/recitation-collections/c1',
+        ),
+        router,
+        source: 'test',
+        baseLocation: '/home',
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('collection'), findsOneWidget);
+
+      router.pop();
+      await tester.pumpAndSettle();
+      expect(find.text('group:grp-1'), findsOneWidget);
+      expect(router.state.uri.queryParameters['from'], 'deep_link_parent');
+    });
+
     testWidgets('existing group link still opens the group page', (
       tester,
     ) async {
@@ -120,6 +153,7 @@ void main() {
 
       expect(routed, isTrue);
       expect(find.text('group:grp-9'), findsOneWidget);
+      expect(router.state.uri.queryParameters['from'], 'deep_link');
 
       router.pop();
       await tester.pumpAndSettle();

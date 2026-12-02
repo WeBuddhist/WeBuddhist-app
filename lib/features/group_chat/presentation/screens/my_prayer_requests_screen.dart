@@ -14,6 +14,7 @@ import 'package:flutter_pecha/features/group_chat/presentation/widgets/prayer_re
 import 'package:flutter_pecha/features/group_chat/presentation/widgets/prayer_supporters_sheet.dart';
 import 'package:flutter_pecha/features/group_chat/presentation/widgets/prayer_requests_skeleton.dart';
 import 'package:flutter_pecha/features/group_chat/presentation/utils/chat_analytics.dart';
+import 'package:flutter_pecha/features/group_profile/presentation/utils/group_analytics.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -235,7 +236,11 @@ String? myPrayerRequestSourcePath(ChatMessageDTO request) {
   }
   final groupId = request.group?.id ?? '';
   if (groupId.isNotEmpty) {
-    return AppRoutes.groupProfilePath(groupId, openPrayerRequests: true);
+    return AppRoutes.groupProfilePath(
+      groupId,
+      openPrayerRequests: true,
+      source: GroupViewSource.myPrayerRequests,
+    );
   }
   return null;
 }

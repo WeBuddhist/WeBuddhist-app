@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_pecha/core/config/router/app_routes.dart';
 import 'package:flutter_pecha/core/constants/app_assets.dart';
 import 'package:flutter_pecha/core/extensions/context_ext.dart';
 import 'package:flutter_pecha/core/l10n/intl_format_locale.dart';
@@ -10,17 +11,22 @@ import 'package:intl/intl.dart';
 
 /// A space as one flat row: avatar, name and member count. Opens the space's
 /// page unless [onTap] is given; [trailing] sits at the end, e.g. an unread dot.
+/// [source] names the list this row is in, for `group_viewed`.
 class GroupSearchResultCard extends StatelessWidget {
   const GroupSearchResultCard({
     super.key,
     required this.group,
     this.onTap,
     this.trailing,
+    this.source,
   });
 
   final GroupProfile group;
   final VoidCallback? onTap;
   final Widget? trailing;
+
+  /// A `GroupViewSource` value; used only by the default tap.
+  final String? source;
 
   @override
   Widget build(BuildContext context) {
@@ -30,7 +36,11 @@ class GroupSearchResultCard extends StatelessWidget {
         isDark ? AppColors.textSecondaryDark : AppColors.textSecondary;
 
     return InkWell(
-      onTap: onTap ?? () => context.push('/home/group/${group.id}'),
+      onTap:
+          onTap ??
+          () => context.push(
+            AppRoutes.groupProfilePath(group.id, source: source),
+          ),
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
         child: Row(

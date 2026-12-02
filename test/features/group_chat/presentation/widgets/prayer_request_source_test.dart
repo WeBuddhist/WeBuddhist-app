@@ -140,7 +140,10 @@ void main() {
       final request = ChatMessageDTO.fromMyPrayerRequestJson(
         _myRequestJson(group: _space),
       );
-      expect(myPrayerRequestSourcePath(request), '/home/group/g1?prayers=1');
+      expect(
+        myPrayerRequestSourcePath(request),
+        '/home/group/g1?prayers=1&from=my_prayer_requests',
+      );
     });
 
     test('is null without a source', () {

@@ -214,6 +214,9 @@ abstract final class AnalyticsEvents {
 
 /// Shared analytics property keys.
 abstract final class AnalyticsProperties {
+  /// PostHog's own property. Set only to override the screen it fills in.
+  static const String screenName = r'$screen_name';
+
   // Auth
   static const String method = 'method';
   static const String reason = 'reason';

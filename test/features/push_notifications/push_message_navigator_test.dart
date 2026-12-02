@@ -473,7 +473,7 @@ void main() {
       repository.complete('room-1', Right(_room('room-1', groupId: 'grp-1')));
       await tester.pumpAndSettle();
 
-      expect(location(), '/home/group/grp-1?prayers=1');
+      expect(location(), '/home/group/grp-1?prayers=1&from=push');
       expect(find.text('group grp-1 prayers=1'), findsOneWidget);
     });
 

@@ -33,6 +33,7 @@ import 'package:flutter_pecha/features/group_chat/presentation/screens/group_cha
 import 'package:flutter_pecha/features/group_chat/presentation/screens/my_prayer_requests_screen.dart';
 import 'package:flutter_pecha/features/group_profile/presentation/screens/group_profile_screen.dart';
 import 'package:flutter_pecha/features/group_profile/presentation/screens/group_recitation_collection_screen.dart';
+import 'package:flutter_pecha/features/group_profile/presentation/utils/group_analytics.dart';
 import 'package:flutter_pecha/features/home/domain/entities/series.dart';
 import 'package:flutter_pecha/features/home/presentation/screens/community_feed_screen.dart';
 import 'package:flutter_pecha/features/home/presentation/screens/group_events_screen.dart';
@@ -436,6 +437,9 @@ final appRouterProvider = Provider<GoRouter>((ref) {
                   return GroupProfileScreen(
                     groupId: groupId,
                     openPrayerRequests: openPrayerRequests,
+                    analyticsSource: GroupViewSource.parse(
+                      state.uri.queryParameters[AppRoutes.groupSourceQuery],
+                    ),
                   );
                 },
               ),

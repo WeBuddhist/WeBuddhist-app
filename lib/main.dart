@@ -448,7 +448,7 @@ class _MyAppState extends ConsumerState<MyApp> with WidgetsBindingObserver {
 
     // Bottom tabs are not routes, so the screen name Clarity and PostHog give
     // the home shell has to follow the selected tab from here. Both are told
-    // before tab_viewed is sent, so that event carries the new tab's name.
+    // first; tab_viewed names its tab itself.
     ref.listen<int>(mainNavigationIndexProvider, (previous, next) {
       if (previous == next) return;
       final tab = MainTab.values[next].name;
