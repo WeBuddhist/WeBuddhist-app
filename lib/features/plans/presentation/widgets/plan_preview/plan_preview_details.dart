@@ -12,6 +12,7 @@ import 'package:flutter_pecha/features/plans/data/utils/plan_utils.dart';
 import 'package:flutter_pecha/features/plans/data/utils/series_plan_utils.dart';
 import 'package:flutter_pecha/features/plans/domain/entities/plan.dart';
 import 'package:flutter_pecha/core/config/locale/locale_notifier.dart';
+import 'package:flutter_pecha/features/plans/domain/day_lock.dart';
 import 'package:flutter_pecha/features/plans/domain/subtask_navigation.dart';
 import 'package:flutter_pecha/features/plans/presentation/providers/plan_days_providers.dart';
 import 'package:flutter_pecha/features/plans/presentation/utils/live_tracked_plan_text.dart';
@@ -25,6 +26,7 @@ import 'package:flutter_pecha/core/extensions/context_ext.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import '../day_carousel.dart';
+import '../day_locked_view.dart';
 import '../plan_cover_image.dart';
 import 'preview_activity_list.dart';
 
@@ -77,7 +79,8 @@ class PlanPreviewDetails extends ConsumerStatefulWidget {
 
 final _logger = AppLogger('PlanPreviewDetails');
 
-class _PlanPreviewDetailsState extends ConsumerState<PlanPreviewDetails> {
+class _PlanPreviewDetailsState extends ConsumerState<PlanPreviewDetails>
+    with DayUnlockRebuild {
   late int selectedDay;
   bool _didOpenLiveText = false;
 
@@ -97,6 +100,70 @@ class _PlanPreviewDetailsState extends ConsumerState<PlanPreviewDetails> {
           totalDays: widget.plan.totalDays,
           source: _previewSource,
         );
+  }
+
+  PlanDaysParams get _selectedDayParams =>
+      PlanDaysParams(planId: widget.plan.id, dayNumber: selectedDay);
+
+  /// Days the server refused as locked (403 `DAY_LOCKED`) during this visit,
+  /// by day number. Kept up to date by [_selectedDayLock].
+  final Map<int, DayLock> _serverLocks = {};
+
+  /// The plan's days as last loaded, or null while loading or failed.
+  List<PlanDaysModel>? _loadedDays() => ref
+      .watch(planDaysByPlanIdFutureProvider(widget.plan.id))
+      .valueOrNull
+      ?.fold((_) => null, (days) => days);
+
+  /// The author's lock keeping the selected day closed, or null when it is
+  /// open. Read from the days list and the day itself (see [closingLock]),
+  /// and from a 403 `DAY_LOCKED` refusal.
+  DayLock? _selectedDayLock() {
+    final dayAsync = ref.watch(
+      planDayContentFutureProvider(_selectedDayParams),
+    );
+    final failure = dayAsync.valueOrNull?.fold((f) => f, (_) => null);
+    if (failure is DayLockedFailure) {
+      // Remembered for the day strip, which reads only the days list.
+      _serverLocks[selectedDay] = failure.lock;
+      return failure.lock;
+    }
+    if (dayAsync.valueOrNull?.isRight() ?? false) {
+      _serverLocks.remove(selectedDay);
+    }
+    final listLock =
+        _loadedDays()
+            ?.where((day) => day.dayNumber == selectedDay)
+            .firstOrNull
+            ?.lock;
+    final detailLock = dayAsync.valueOrNull?.fold((_) => null, (d) => d.lock);
+    return closingLock(listLock: listLock, detailLock: detailLock);
+  }
+
+  /// Whether the server refuses the selected day although its unlock time has
+  /// passed here: this device's clock is ahead of the server's.
+  bool _refusedPastUnlock() {
+    final failure = ref
+        .watch(planDayContentFutureProvider(_selectedDayParams))
+        .valueOrNull
+        ?.fold((f) => f, (_) => null);
+    return failure is DayLockedFailure && !failure.lock.isClosedByAuthor();
+  }
+
+  /// A lock may have opened: fetch the days list and the selected day again,
+  /// and every day the server refused whose lock has passed.
+  @override
+  void onDayUnlockDue() {
+    final opened = daysOpenedSince(_serverLocks);
+    _serverLocks.removeWhere((day, _) => opened.contains(day));
+    ref.invalidate(planDaysByPlanIdFutureProvider(widget.plan.id));
+    for (final day in {selectedDay, ...opened}) {
+      ref.invalidate(
+        planDayContentFutureProvider(
+          PlanDaysParams(planId: widget.plan.id, dayNumber: day),
+        ),
+      );
+    }
   }
 
   PlanPreviewSource get _previewSource {
@@ -170,6 +237,11 @@ class _PlanPreviewDetailsState extends ConsumerState<PlanPreviewDetails> {
     final isGuest = authState.isGuest;
     final alreadyInRoutine = _isCurrentlyInRoutine();
     final isFuturePlan = _isFuturePlan();
+    scheduleDayUnlock([
+      ...?_loadedDays()?.map((day) => day.lock),
+      if (_selectedDayLock() case final lock?) lock,
+      ..._serverLocks.values,
+    ], refusedPastUnlock: _refusedPastUnlock());
 
     return Scaffold(
       appBar: _buildAppBar(context, alreadyInRoutine),
@@ -239,6 +311,7 @@ class _PlanPreviewDetailsState extends ConsumerState<PlanPreviewDetails> {
       days: days,
       selectedDay: selectedDay,
       lockFutureDays: true,
+      serverLocks: Map.unmodifiable(_serverLocks),
       previewUnlockDayCount: _firstPlanPreviewUnlockDayCount(ref),
       startDate: widget.plan.startDate ?? DateTime.now(),
       dayCompletionStatus: null, // No completion status in preview mode
@@ -299,33 +372,36 @@ class _PlanPreviewDetailsState extends ConsumerState<PlanPreviewDetails> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           _buildDayTitle(context, language, selectedDay),
-          dayContent.when(
-            data: (contentEither) {
-              return contentEither.fold(
-                (failure) => _buildDayContentError(context),
-                (content) {
-                  final tasks = content.tasks ?? [];
-                  _scheduleLiveTrackedText(tasks, content.audioUrl);
-                  return PreviewActivityList(
-                    language: language,
-                    tasks: tasks,
-                    videos: content.videos,
-                    today: selectedDay,
-                    totalDays: widget.plan.totalDays,
-                    planId: widget.plan.id,
-                    dayNumber: selectedDay,
-                    dayAudioUrl: content.audioUrl,
-                    eventId: widget.eventId,
-                    isOnlineAttendee: widget.showLiveStream,
-                    onPracticeLocked:
-                        widget.readOnly ? _showPracticeLocked : null,
-                  );
-                },
-              );
-            },
-            loading: () => const DayContentSkeleton(),
-            error: (error, stackTrace) => _buildDayContentError(context),
-          ),
+          if (_selectedDayLock() case final lock?)
+            DayLockedView(lock: lock)
+          else
+            dayContent.when(
+              data: (contentEither) {
+                return contentEither.fold(
+                  (failure) => _buildDayContentError(context),
+                  (content) {
+                    final tasks = content.tasks ?? [];
+                    _scheduleLiveTrackedText(tasks, content.audioUrl);
+                    return PreviewActivityList(
+                      language: language,
+                      tasks: tasks,
+                      videos: content.videos,
+                      today: selectedDay,
+                      totalDays: widget.plan.totalDays,
+                      planId: widget.plan.id,
+                      dayNumber: selectedDay,
+                      dayAudioUrl: content.audioUrl,
+                      eventId: widget.eventId,
+                      isOnlineAttendee: widget.showLiveStream,
+                      onPracticeLocked:
+                          widget.readOnly ? _showPracticeLocked : null,
+                    );
+                  },
+                );
+              },
+              loading: () => const DayContentSkeleton(),
+              error: (error, stackTrace) => _buildDayContentError(context),
+            ),
         ],
       ),
     );

@@ -67,8 +67,28 @@ class PlanSubtaskCompletionService {
     final completedCount = results.where((ok) => ok).length;
     if (completedCount > 0) {
       _trackCompleted(navContext.planId, navContext.dayNumber, completedCount);
-      _refreshPlanDay(navContext.planId, navContext.dayNumber);
+      refreshPlanDay(navContext.planId, navContext.dayNumber);
     }
+  }
+
+  /// Completes a TIMER subtask whose timer ran to the end. The caller calls
+  /// [refreshPlanDay] once the timer screen has closed.
+  ///
+  /// Unlike [completeCurrent] it skips the session de-dupe: each finished
+  /// timer is a deliberate run, and the reader may have unticked the task
+  /// since. A repeat POST is harmless (the datasource treats 409 as success).
+  Future<bool> completeTimer({
+    required String planId,
+    required int dayNumber,
+    required String subtaskId,
+  }) async {
+    final completed = await _complete(subtaskId);
+    if (completed) {
+      _ref
+          .read(planAnalyticsProvider)
+          .subtaskCompletedByTimer(planId: planId, dayNumber: dayNumber);
+    }
+    return completed;
   }
 
   Future<bool> _complete(String subtaskId) async {
@@ -111,7 +131,7 @@ class PlanSubtaskCompletionService {
   /// Invalidates the plan-day providers so the plan detail UI re-fetches.
   /// Runs only after the completion POST has succeeded, so the re-fetch
   /// reads the updated backend state rather than racing it.
-  void _refreshPlanDay(String? planId, int? dayNumber) {
+  void refreshPlanDay(String? planId, int? dayNumber) {
     if (planId == null || dayNumber == null) return;
     _ref.invalidate(
       userPlanDayContentFutureProvider(

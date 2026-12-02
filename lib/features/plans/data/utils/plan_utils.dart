@@ -99,14 +99,16 @@ class PlanUtils {
   /// Always counts from Day 1 regardless of when the user enrolled, so late
   /// joiners see the full backlog they need to catch up on. Excludes today
   /// while the plan is still active (the user still has time to finish it),
-  /// but includes the last day once the plan has fully ended.
+  /// but includes the last day once the plan has fully ended. [lockedDays],
+  /// closed by the author right now, can't be completed, so they don't count.
   ///
   /// [planStartDate]: Day 1 anchor (= `plan.startDate ?? plan.startedAt`).
   static int calculateMissedDays(
     DateTime planStartDate,
     int totalDays,
-    Map<int, bool> completionStatus,
-  ) {
+    Map<int, bool> completionStatus, {
+    Set<int> lockedDays = const {},
+  }) {
     final now = DateTime.now();
     final normalizedToday = DateTime(now.year, now.month, now.day);
     final todayDayNumber = dayNumberFor(planStartDate, now, totalDays);
@@ -122,7 +124,9 @@ class PlanUtils {
 
     int missedCount = 0;
     for (int day = 1; day <= upperBound; day++) {
-      if (completionStatus[day] != true) missedCount++;
+      if (completionStatus[day] != true && !lockedDays.contains(day)) {
+        missedCount++;
+      }
     }
 
     _logger.info(

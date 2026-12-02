@@ -1392,5 +1392,7 @@
   "app_icon_lbdfi_prompt_use": "使用 LBDFI 圖示",
   "app_icon_lbdfi_prompt_not_now": "暫時不要",
   "app_icon_applies_on_leave": "離開應用程式後，新圖示就會顯示在主畫面上。",
-  "app_icon_change_failed": "無法更改應用程式圖示，請再試一次。"
+  "app_icon_change_failed": "無法更改應用程式圖示，請再試一次。",
+  "plan_day_locked": "此日已鎖定",
+  "plan_day_opens_at": "{date} 開放"
 }

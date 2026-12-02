@@ -1402,5 +1402,7 @@
   "app_icon_lbdfi_prompt_use": "LBDFI आइकन इस्तेमाल करें",
   "app_icon_lbdfi_prompt_not_now": "अभी नहीं",
   "app_icon_applies_on_leave": "ऐप से बाहर निकलने के बाद आपका नया आइकन होम स्क्रीन पर दिखेगा।",
-  "app_icon_change_failed": "ऐप आइकन नहीं बदला जा सका। कृपया फिर से प्रयास करें।"
+  "app_icon_change_failed": "ऐप आइकन नहीं बदला जा सका। कृपया फिर से प्रयास करें।",
+  "plan_day_locked": "यह दिन लॉक है",
+  "plan_day_opens_at": "{date} को खुलेगा"
 }

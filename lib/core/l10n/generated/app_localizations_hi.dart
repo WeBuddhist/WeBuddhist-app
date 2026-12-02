@@ -4985,4 +4985,12 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get app_icon_change_failed =>
       'ऐप आइकन नहीं बदला जा सका। कृपया फिर से प्रयास करें।';
+
+  @override
+  String get plan_day_locked => 'यह दिन लॉक है';
+
+  @override
+  String plan_day_opens_at(String date) {
+    return '$date को खुलेगा';
+  }
 }

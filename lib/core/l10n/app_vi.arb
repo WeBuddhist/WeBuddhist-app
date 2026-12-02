@@ -1284,5 +1284,7 @@
   "app_icon_lbdfi_prompt_use": "Dùng biểu tượng LBDFI",
   "app_icon_lbdfi_prompt_not_now": "Để sau",
   "app_icon_applies_on_leave": "Biểu tượng mới sẽ hiện trên màn hình chính sau khi bạn rời ứng dụng.",
-  "app_icon_change_failed": "Không thể đổi biểu tượng ứng dụng. Vui lòng thử lại."
+  "app_icon_change_failed": "Không thể đổi biểu tượng ứng dụng. Vui lòng thử lại.",
+  "plan_day_locked": "Ngày này đã bị khóa",
+  "plan_day_opens_at": "Mở vào {date}"
 }

@@ -1675,5 +1675,7 @@
   "app_icon_lbdfi_prompt_use": "使用 LBDFI 图标",
   "app_icon_lbdfi_prompt_not_now": "暂时不用",
   "app_icon_applies_on_leave": "离开应用程序后，新图标就会显示在主屏幕上。",
-  "app_icon_change_failed": "无法更改应用程序图标，请再试一次。"
+  "app_icon_change_failed": "无法更改应用程序图标，请再试一次。",
+  "plan_day_locked": "此日已锁定",
+  "plan_day_opens_at": "{date} 开放"
 }

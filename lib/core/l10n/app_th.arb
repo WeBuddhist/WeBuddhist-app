@@ -1284,5 +1284,7 @@
   "app_icon_lbdfi_prompt_use": "ใช้ไอคอน LBDFI",
   "app_icon_lbdfi_prompt_not_now": "ไว้ทีหลัง",
   "app_icon_applies_on_leave": "ไอคอนใหม่จะแสดงบนหน้าจอหลักหลังจากคุณออกจากแอป",
-  "app_icon_change_failed": "เปลี่ยนไอคอนแอปไม่สำเร็จ โปรดลองอีกครั้ง"
+  "app_icon_change_failed": "เปลี่ยนไอคอนแอปไม่สำเร็จ โปรดลองอีกครั้ง",
+  "plan_day_locked": "ถูกล็อกอยู่",
+  "plan_day_opens_at": "เปิด {date}"
 }

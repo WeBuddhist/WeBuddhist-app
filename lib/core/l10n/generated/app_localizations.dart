@@ -8606,6 +8606,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Couldn\'t change the app icon. Please try again.'**
   String get app_icon_change_failed;
+
+  /// Shown in place of a plan day's tasks when the author has locked that day.
+  ///
+  /// In en, this message translates to:
+  /// **'This day is locked'**
+  String get plan_day_locked;
+
+  /// Shown on a locked plan day that opens at a set time. {date} is the local date and time, e.g. 8 Dec, 10:30.
+  ///
+  /// In en, this message translates to:
+  /// **'Opens {date}'**
+  String plan_day_opens_at(String date);
 }
 
 class _AppLocalizationsDelegate

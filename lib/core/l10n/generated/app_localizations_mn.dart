@@ -5002,4 +5002,12 @@ class AppLocalizationsMn extends AppLocalizations {
   @override
   String get app_icon_change_failed =>
       'Аппын дүрс тэмдгийг өөрчилж чадсангүй. Дахин оролдоно уу.';
+
+  @override
+  String get plan_day_locked => 'Энэ өдөр түгжигдсэн байна';
+
+  @override
+  String plan_day_opens_at(String date) {
+    return '$date-нд нээгдэнэ';
+  }
 }

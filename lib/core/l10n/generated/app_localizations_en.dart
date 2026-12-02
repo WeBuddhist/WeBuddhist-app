@@ -4959,4 +4959,12 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get app_icon_change_failed =>
       'Couldn\'t change the app icon. Please try again.';
+
+  @override
+  String get plan_day_locked => 'This day is locked';
+
+  @override
+  String plan_day_opens_at(String date) {
+    return 'Opens $date';
+  }
 }

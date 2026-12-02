@@ -1284,5 +1284,7 @@
   "app_icon_lbdfi_prompt_use": "LBDFI အိုင်ကွန် အသုံးပြုရန်",
   "app_icon_lbdfi_prompt_not_now": "ယခု မလုပ်သေးပါ",
   "app_icon_applies_on_leave": "အက်ပ်မှ ထွက်ပြီးနောက် အိုင်ကွန်အသစ်ကို ပင်မစခရင်တွင် မြင်ရပါမည်။",
-  "app_icon_change_failed": "အက်ပ် အိုင်ကွန်ကို ပြောင်း၍ မရပါ။ ထပ်ကြိုးစားပါ။"
+  "app_icon_change_failed": "အက်ပ် အိုင်ကွန်ကို ပြောင်း၍ မရပါ။ ထပ်ကြိုးစားပါ။",
+  "plan_day_locked": "ဤနေ့ကို သော့ခတ်ထားသည်",
+  "plan_day_opens_at": "{date} တွင် ဖွင့်မည်"
 }

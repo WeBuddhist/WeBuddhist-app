@@ -4996,4 +4996,12 @@ class AppLocalizationsBo extends AppLocalizations {
   @override
   String get app_icon_change_failed =>
       'མཉེན་ཆས་ཀྱི་རྟགས་རིས་བསྒྱུར་མ་ཐུབ། བསྐྱར་དུ་ཚོད་ལྟ་བྱོས།';
+
+  @override
+  String get plan_day_locked => 'ཉིན་མོ་འདི་སྒོ་བརྒྱབ་ཡོད།';
+
+  @override
+  String plan_day_opens_at(String date) {
+    return '$date ལ་སྒོ་འབྱེད།';
+  }
 }

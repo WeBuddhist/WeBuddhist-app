@@ -4983,4 +4983,12 @@ class AppLocalizationsVi extends AppLocalizations {
   @override
   String get app_icon_change_failed =>
       'Không thể đổi biểu tượng ứng dụng. Vui lòng thử lại.';
+
+  @override
+  String get plan_day_locked => 'Ngày này đã bị khóa';
+
+  @override
+  String plan_day_opens_at(String date) {
+    return 'Mở vào $date';
+  }
 }

@@ -5004,4 +5004,12 @@ class AppLocalizationsNe extends AppLocalizations {
   @override
   String get app_icon_change_failed =>
       'एप आइकन परिवर्तन गर्न सकिएन। कृपया फेरि प्रयास गर्नुहोस्।';
+
+  @override
+  String get plan_day_locked => 'यो दिन लक गरिएको छ';
+
+  @override
+  String plan_day_opens_at(String date) {
+    return '$date मा खुल्नेछ';
+  }
 }

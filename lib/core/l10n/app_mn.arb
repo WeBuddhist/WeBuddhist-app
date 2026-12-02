@@ -1402,5 +1402,7 @@
   "app_icon_lbdfi_prompt_use": "LBDFI дүрс тэмдэг ашиглах",
   "app_icon_lbdfi_prompt_not_now": "Одоо биш",
   "app_icon_applies_on_leave": "Аппаас гарсны дараа шинэ дүрс тэмдэг үндсэн дэлгэцэн дээр харагдана.",
-  "app_icon_change_failed": "Аппын дүрс тэмдгийг өөрчилж чадсангүй. Дахин оролдоно уу."
+  "app_icon_change_failed": "Аппын дүрс тэмдгийг өөрчилж чадсангүй. Дахин оролдоно уу.",
+  "plan_day_locked": "Энэ өдөр түгжигдсэн байна",
+  "plan_day_opens_at": "{date}-нд нээгдэнэ"
 }

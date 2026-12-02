@@ -4936,4 +4936,12 @@ class AppLocalizationsTh extends AppLocalizations {
   @override
   String get app_icon_change_failed =>
       'เปลี่ยนไอคอนแอปไม่สำเร็จ โปรดลองอีกครั้ง';
+
+  @override
+  String get plan_day_locked => 'ถูกล็อกอยู่';
+
+  @override
+  String plan_day_opens_at(String date) {
+    return 'เปิด $date';
+  }
 }

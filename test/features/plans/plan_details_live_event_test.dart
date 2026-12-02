@@ -223,7 +223,7 @@ Future<void> _pumpLiveEventDetails(
           () => AutoDisposeScreenCacheFamilyNotifier.fixed(Right(completion)),
         ),
         planDaysByPlanIdFutureProvider.overrideWith(
-          () => ScreenCacheFamilyNotifier.fixed(const Right(<PlanDaysModel>[])),
+          () => AutoDisposeScreenCacheFamilyNotifier.fixed(const Right(<PlanDaysModel>[])),
         ),
         seriesListFutureProvider.overrideWith(
           () => ScreenCacheNotifier.fixed(const Left(NetworkFailure('test'))),

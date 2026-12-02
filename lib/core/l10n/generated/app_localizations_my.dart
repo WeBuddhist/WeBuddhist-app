@@ -5025,4 +5025,12 @@ class AppLocalizationsMy extends AppLocalizations {
   @override
   String get app_icon_change_failed =>
       'အက်ပ် အိုင်ကွန်ကို ပြောင်း၍ မရပါ။ ထပ်ကြိုးစားပါ။';
+
+  @override
+  String get plan_day_locked => 'ဤနေ့ကို သော့ခတ်ထားသည်';
+
+  @override
+  String plan_day_opens_at(String date) {
+    return '$date တွင် ဖွင့်မည်';
+  }
 }

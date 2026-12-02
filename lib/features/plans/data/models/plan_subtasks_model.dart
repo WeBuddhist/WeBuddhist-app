@@ -18,6 +18,9 @@ class PlanSubtasksModel {
   final String? referenceId;
   final PlanGroupAccumulationRef? reference;
 
+  /// Length of a TIMER subtask (`duration_ms`); null on every other type.
+  final int? durationMs;
+
   const PlanSubtasksModel({
     required this.id,
     this.label,
@@ -33,6 +36,7 @@ class PlanSubtasksModel {
     this.endMs,
     this.referenceId,
     this.reference,
+    this.durationMs,
   });
 
   /// True when this subtask carries its own audio file. A subtask-level
@@ -58,6 +62,10 @@ class PlanSubtasksModel {
     return (id == null || id.isEmpty) ? null : id;
   }
 
+  /// [durationMs] when this is a TIMER with a usable length, else null.
+  int? get timerDurationMs =>
+      PlanContentTypes.validTimerDurationMs(contentType, durationMs);
+
   factory PlanSubtasksModel.fromJson(Map<String, dynamic> json) {
     return PlanSubtasksModel(
       id: json['id'] as String,
@@ -81,6 +89,7 @@ class PlanSubtasksModel {
                 json['reference'] as Map<String, dynamic>,
               )
               : null,
+      durationMs: (json['duration_ms'] as num?)?.toInt(),
     );
   }
 
@@ -100,6 +109,7 @@ class PlanSubtasksModel {
       'end_ms': endMs,
       'reference_id': referenceId,
       'reference': reference?.toJson(),
+      'duration_ms': durationMs,
     };
   }
 
@@ -118,6 +128,7 @@ class PlanSubtasksModel {
     int? endMs,
     String? referenceId,
     PlanGroupAccumulationRef? reference,
+    int? durationMs,
   }) {
     return PlanSubtasksModel(
       id: id ?? this.id,
@@ -134,6 +145,7 @@ class PlanSubtasksModel {
       endMs: endMs ?? this.endMs,
       referenceId: referenceId ?? this.referenceId,
       reference: reference ?? this.reference,
+      durationMs: durationMs ?? this.durationMs,
     );
   }
 }

@@ -4806,6 +4806,14 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get app_icon_change_failed => '無法更改應用程式圖示，請再試一次。';
+
+  @override
+  String get plan_day_locked => '此日已鎖定';
+
+  @override
+  String plan_day_opens_at(String date) {
+    return '$date 開放';
+  }
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hans`).
@@ -9160,4 +9168,12 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get app_icon_change_failed => '无法更改应用程序图标，请再试一次。';
+
+  @override
+  String get plan_day_locked => '此日已锁定';
+
+  @override
+  String plan_day_opens_at(String date) {
+    return '$date 开放';
+  }
 }

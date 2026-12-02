@@ -86,7 +86,7 @@ List<Override> _overridesFor(UserPlanDayDetailResponse day) => [
     ),
   ),
   planDaysByPlanIdFutureProvider.overrideWith(
-    () => ScreenCacheFamilyNotifier.fixed(const Right(<PlanDaysModel>[])),
+    () => AutoDisposeScreenCacheFamilyNotifier.fixed(const Right(<PlanDaysModel>[])),
   ),
   seriesListFutureProvider.overrideWith(
     () => ScreenCacheNotifier.fixed(const Left(NetworkFailure('test'))),

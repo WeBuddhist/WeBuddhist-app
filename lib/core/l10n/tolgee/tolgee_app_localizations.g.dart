@@ -9868,4 +9868,19 @@ class TolgeeAppLocalizations extends AppLocalizations {
     'app_icon_change_failed',
     () => _fallback.app_icon_change_failed,
   );
+
+  @override
+  String get plan_day_locked => TolgeeBridge.get(
+    localeName,
+    'plan_day_locked',
+    () => _fallback.plan_day_locked,
+  );
+
+  @override
+  String plan_day_opens_at(String date) => TolgeeBridge.format(
+    localeName,
+    'plan_day_opens_at',
+    <String, Object>{'date': date},
+    () => _fallback.plan_day_opens_at(date),
+  );
 }

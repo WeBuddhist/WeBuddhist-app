@@ -28,6 +28,7 @@ class ActiveTimerScreen extends ConsumerStatefulWidget {
   const ActiveTimerScreen({
     super.key,
     required this.presetTimer,
+    this.onRanToEnd,
     @visibleForTesting TimerBellPlayer? soundPlayer,
     @visibleForTesting TimerSessionNotifications? sessionNotifier,
     @visibleForTesting TimerLockScreenActivity? liveActivity,
@@ -40,6 +41,10 @@ class ActiveTimerScreen extends ConsumerStatefulWidget {
        _clock = clock;
 
   final PresetTimer presetTimer;
+
+  /// Called once when the timer runs its full length, not when it is saved
+  /// early, discarded or cancelled.
+  final VoidCallback? onRanToEnd;
   final TimerBellPlayer? _soundPlayer;
   final TimerSessionNotifications? _sessionNotifier;
   final TimerLockScreenActivity? _liveActivity;
@@ -504,6 +509,7 @@ class _ActiveTimerScreenState extends ConsumerState<ActiveTimerScreen>
     unawaited(_ambientPlayer.stop());
     _clearBackgroundSurfaces();
     _reportTimerStop();
+    widget.onRanToEnd?.call();
     ref
         .read(timerAnalyticsProvider)
         .timerCompleted(
