@@ -136,6 +136,7 @@ class _VerseOfDayCardState extends ConsumerState<VerseOfDayCard> {
                             context,
                             verseId: verse.id,
                           ),
+                      onShareCountTap: _onShareTap,
                       trailing: _ShareButton(
                         key: _shareIconKey,
                         isSharing: _isSharing,
