@@ -59,10 +59,9 @@ recitation/
 - **Tradition filter** — a signed-in user's traditions narrow the catalogue.
   `traditionTagFilterProvider` (onboarding) resolves their library tags;
   `recitationsRemoteDatasourceProvider` passes them to the library adapter.
-  The library matches all or any of `tag_id`, never "chants and any of
-  these": one tradition is sent as `chants,tradition`; two or more fetch
-  chant pages and keep texts tagged with any of them client-side (up to
-  `maxFilterPages` library pages per requested page). Empty tags = no
+  They are sent as a second `tag_id` group, `tag_id=chants&tag_id=t1,t2`
+  (repeated keys are AND, commas inside one are OR), so the library returns
+  chants from any of the user's traditions in one request. Empty tags = no
   filter (guest, none/all selected, lookup failed). Every stored chant list
   key carries `cacheKeyParams` so a tradition change never shows the old
   list, and the list providers stay pending while the tags are loading.
