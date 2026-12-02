@@ -74,8 +74,9 @@ class ProtectedRoutes {
     '/events/{eventId}/participants',
     '/events/{eventId}/participants/me',
 
-    // Post likes (like / unlike require auth)
+    // Post likes (like / unlike require auth) and likers list.
     '/groups/author/posts/{postId}/likes',
+    '/groups/author/posts/{postId}/likes/users',
 
     // Comment delete / like require auth
     '/groups/author/comments/{commentId}',
