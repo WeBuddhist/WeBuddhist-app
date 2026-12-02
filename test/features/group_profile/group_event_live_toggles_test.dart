@@ -7,6 +7,7 @@ void main() {
   Future<void> pump(
     WidgetTester tester, {
     required ValueChanged<String> onChanged,
+    List<String> languages = const ['en', 'bo', 'zh'],
   }) {
     return tester.pumpWidget(
       MaterialApp(
@@ -18,7 +19,7 @@ void main() {
             actions: [
               GroupEventLanguageDropdown(
                 language: 'en',
-                languages: const ['en', 'bo', 'zh'],
+                languages: languages,
                 onChanged: onChanged,
               ),
             ],
@@ -67,5 +68,50 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(selected, isNull);
+  });
+
+  testWidgets('a long menu scrolls so its last language can be picked', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(390, 500);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+    String? selected;
+    await pump(
+      tester,
+      onChanged: (code) => selected = code,
+      // Eleven 48px rows: taller than the room under the pill.
+      languages: const [
+        'en',
+        'bo',
+        'zh',
+        'hi',
+        'ne',
+        'mn',
+        'th',
+        'my',
+        'vi',
+        'mr',
+        'ja',
+      ],
+    );
+
+    await tester.tap(find.text('En'));
+    await tester.pumpAndSettle();
+
+    final menu = find.byType(SingleChildScrollView);
+    expect(tester.getBottomLeft(menu).dy, lessThanOrEqualTo(500));
+    await tester.scrollUntilVisible(
+      find.text('日本語'),
+      100,
+      scrollable: find.descendant(
+        of: menu,
+        matching: find.byType(Scrollable),
+      ),
+    );
+    await tester.tap(find.text('日本語'));
+    await tester.pumpAndSettle();
+
+    expect(selected, 'ja');
   });
 }

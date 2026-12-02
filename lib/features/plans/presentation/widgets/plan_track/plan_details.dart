@@ -343,11 +343,13 @@ class _PlanDetailsState extends ConsumerState<PlanDetails> {
     return _liveStreams.isNotEmpty ? _LiveStatus.live : status;
   }
 
-  /// The languages the event streams in, once it is live. Moves the stream
-  /// off a language the event does not have (the content language, at
-  /// first) onto one it does. Called from build.
-  List<String> _streamLanguages(_LiveStatus live) {
-    if (live != _LiveStatus.live || !_hasEventHeader) return const [];
+  /// The languages the event streams in. Moves the stream off a language
+  /// the event does not have (the content language, at first) onto one it
+  /// does. Watched whether or not a stream was found: the backend falls back
+  /// to English only, so an event without English has no stream in the
+  /// starting language until this moves it. Called from build.
+  List<String> _streamLanguages() {
+    if (!_hasEventHeader) return const [];
     final languages = ref.watch(
       groupEventStreamLanguagesProvider(widget.eventId!),
     );
@@ -362,6 +364,7 @@ class _PlanDetailsState extends ConsumerState<PlanDetails> {
 
   void _retryLiveEvent() {
     ref.invalidate(groupEventInLanguageProvider(_liveKey));
+    ref.invalidate(groupEventAllLanguagesProvider(widget.eventId!));
   }
 
   /// The event as last fetched in the stream language, or null. Watched
@@ -614,7 +617,7 @@ class _PlanDetailsState extends ConsumerState<PlanDetails> {
     bool primary = true,
   }) {
     final isLiveEvent = live == _LiveStatus.live;
-    final languages = _streamLanguages(live);
+    final languages = _streamLanguages();
     final isEvent = widget.eventId != null;
     // A playing recording keeps the video / audio switch without a stream.
     final showsPlayer = isLiveEvent || replay != null;

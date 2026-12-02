@@ -103,9 +103,13 @@ class _GroupEventLiveHeaderState extends ConsumerState<GroupEventLiveHeader> {
     super.dispose();
   }
 
+  /// Polls the link in the stream language and the event's language list
+  /// together: before the start neither has a link yet, and a stream only
+  /// in another language is found through the list.
   void _refresh() {
     if (!mounted) return;
     ref.invalidate(groupEventInLanguageProvider(_key));
+    ref.invalidate(groupEventAllLanguagesProvider(widget.eventId));
   }
 
   /// Whether the stream link can still turn up at [now]: from the start until

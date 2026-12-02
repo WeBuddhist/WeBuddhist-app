@@ -222,6 +222,10 @@ class _LanguageMenuRoute extends PopupRoute<String> {
     Animation<double> animation,
     Animation<double> secondaryAnimation,
   ) {
+    final top = anchor.bottom + 4;
+    // Room down to the bottom inset, so every row stays reachable.
+    final maxHeight =
+        overlaySize.height - top - MediaQuery.paddingOf(context).bottom - 16;
     return FadeTransition(
       opacity: CurvedAnimation(parent: animation, curve: Curves.easeOut),
       child: Stack(
@@ -233,11 +237,12 @@ class _LanguageMenuRoute extends PopupRoute<String> {
             ),
           ),
           Positioned(
-            top: anchor.bottom + 4,
+            top: top,
             right: overlaySize.width - anchor.right,
             child: _LanguageMenu(
               languages: languages,
               selected: selected,
+              maxHeight: maxHeight,
               onSelected: (code) => Navigator.of(context).pop(code),
             ),
           ),
@@ -248,15 +253,17 @@ class _LanguageMenuRoute extends PopupRoute<String> {
 }
 
 /// Surface fill, strong stroke, 12px radius and no shadow; 48px rows with a
-/// check on the current language.
+/// check on the current language. Scrolls past [maxHeight].
 class _LanguageMenu extends StatelessWidget {
   final List<String> languages;
   final String selected;
+  final double maxHeight;
   final ValueChanged<String> onSelected;
 
   const _LanguageMenu({
     required this.languages,
     required this.selected,
+    required this.maxHeight,
     required this.onSelected,
   });
 
@@ -273,9 +280,14 @@ class _LanguageMenu extends StatelessWidget {
         side: BorderSide(color: isDark ? AppColors.grey600 : AppColors.grey800),
       ),
       clipBehavior: Clip.antiAlias,
-      child: SizedBox(
-        width: 200,
-        child: Padding(
+      child: ConstrainedBox(
+        constraints: BoxConstraints(
+          minWidth: 200,
+          maxWidth: 200,
+          // At least one row, even on a very short screen.
+          maxHeight: maxHeight < 56 ? 56 : maxHeight,
+        ),
+        child: SingleChildScrollView(
           padding: const EdgeInsets.all(4),
           child: Column(
             mainAxisSize: MainAxisSize.min,

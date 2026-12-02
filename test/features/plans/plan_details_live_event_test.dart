@@ -190,6 +190,8 @@ Future<void> _pumpLiveEventDetails(
   bool withAccumulationTask = false,
   // Languages of the event's YouTube links, for the language menu.
   List<String> streamLanguages = const ['en', 'bo', 'zh'],
+  // Answers by the language asked for; wins over [fetch].
+  Future<Either<Failure, GroupEvent>> Function(String language)? fetchIn,
 }) async {
   tester.view.physicalSize = viewSize;
   tester.view.devicePixelRatio = 1.0;
@@ -211,7 +213,9 @@ Future<void> _pumpLiveEventDetails(
         groupEventInLanguageProvider.overrideWith(
           () => GroupEventInLanguageNotifier(
             (ref, key, bind) =>
-                fetch != null
+                fetchIn != null
+                    ? fetchIn(key.language)
+                    : fetch != null
                     ? fetch()
                     : streamKnownAbsent
                     ? Future.value(const Left(NetworkFailure('test')))
@@ -322,6 +326,32 @@ void main() {
     expect(find.byType(GroupEventNotStartedCard), findsOneWidget);
     expect(find.text('Puja not started yet'), findsOneWidget);
     expect(find.byType(PlanCoverImage), findsNothing);
+  });
+
+  testWidgets('an event without English moves to the language it streams in', (
+    tester,
+  ) async {
+    final asked = <String>[];
+    await _pumpLiveEventDetails(
+      tester,
+      streamLanguages: const ['bo'],
+      // The backend falls back to English only, so an English request finds
+      // no link on a Tibetan-only event.
+      fetchIn: (language) async {
+        asked.add(language);
+        return language == 'bo'
+            ? Right(_liveEvent())
+            : const Left(NotFoundFailure('no stream'));
+      },
+    );
+    await tester.pump();
+    await tester.pump();
+    await tester.pump();
+
+    expect(asked, containsAllInOrder(['en', 'bo']));
+    expect(find.byType(GroupEventMediaToggle), findsOneWidget);
+    // One language: nothing to choose.
+    expect(find.byType(GroupEventLanguageDropdown), findsNothing);
   });
 
   testWidgets('an in-person attendee gets the plain layout despite a stream', (

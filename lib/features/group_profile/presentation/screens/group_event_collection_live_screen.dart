@@ -158,11 +158,12 @@ class _GroupEventCollectionLiveScreenState
   bool _knowsStream(_LiveStatus live) =>
       live != _LiveStatus.loading && live != _LiveStatus.failed;
 
-  /// The languages the event streams in, once it is live. Moves the stream
-  /// off a language the event does not have (the content language, at
-  /// first) onto one it does.
-  List<String> _streamLanguages(_LiveStatus live) {
-    if (live != _LiveStatus.live) return const [];
+  /// The languages the event streams in. Moves the stream off a language
+  /// the event does not have (the content language, at first) onto one it
+  /// does. Watched whether or not a stream was found: the backend falls back
+  /// to English only, so an event without English has no stream in the
+  /// starting language until this moves it.
+  List<String> _streamLanguages() {
     final languages = ref.watch(groupEventStreamLanguagesProvider(_event.id));
     final language = GroupEventLiveUtils.pickLanguage(languages, _liveLanguage);
     if (language != _liveLanguage) {
@@ -211,7 +212,7 @@ class _GroupEventCollectionLiveScreenState
   Widget build(BuildContext context) {
     final live = _liveStatus();
     final event = _liveEvent();
-    final languages = _streamLanguages(live);
+    final languages = _streamLanguages();
     final replays = _knowsStream(live)
         ? _replays(event)
         : const <EventReplay>[];
