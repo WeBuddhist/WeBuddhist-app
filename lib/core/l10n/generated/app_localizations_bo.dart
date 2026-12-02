@@ -636,6 +636,9 @@ class AppLocalizationsBo extends AppLocalizations {
   String get chant_book_change_cover => 'ཁ་ཤོག་བསྒྱུར།';
 
   @override
+  String get chant_book_cover_image => 'ཁ་ཤོག་གི་འདྲ་པར།';
+
+  @override
   String get chant_book_rename => 'ཞལ་འདོན་དེབ་ཀྱི་མིང་བསྒྱུར།';
 
   @override

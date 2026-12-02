@@ -179,6 +179,7 @@
   "chant_book_remove_chant_message": "\"{chant}\" ကို ဤစုစည်းမှုမှ ဖယ်ရှားပါမည်",
   "chant_book_remove": "ဖယ်ရှားရန်",
   "chant_book_change_cover": "မျက်နှာဖုံး ပြောင်းရန်",
+  "chant_book_cover_image": "မျက်နှာဖုံးပုံ",
   "chant_book_rename": "စုစည်းမှုအမည် ပြောင်းရန်",
   "chant_book_reorder_chant": "အစီအစဉ်ပြောင်းရန် ဆွဲပါ",
   "chant_book_chant_options": "ရွတ်ဆိုချက် ရွေးချယ်စရာများ",

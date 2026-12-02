@@ -242,6 +242,7 @@
   "chant_book_remove_chant_message": "\"{chant}\" यस जप पुस्तकबाट हटाइनेछ",
   "chant_book_remove": "हटाउनुहोस्",
   "chant_book_change_cover": "आवरण बदल्नुहोस्",
+  "chant_book_cover_image": "आवरण तस्बिर",
   "chant_book_rename": "जप पुस्तकको नाम बदल्नुहोस्",
   "chant_book_reorder_chant": "क्रम बदल्न तान्नुहोस्",
   "chant_book_chant_options": "जप विकल्पहरू",

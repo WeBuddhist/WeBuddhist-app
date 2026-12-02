@@ -637,6 +637,9 @@ class AppLocalizationsMy extends AppLocalizations {
   String get chant_book_change_cover => 'မျက်နှာဖုံး ပြောင်းရန်';
 
   @override
+  String get chant_book_cover_image => 'မျက်နှာဖုံးပုံ';
+
+  @override
   String get chant_book_rename => 'စုစည်းမှုအမည် ပြောင်းရန်';
 
   @override

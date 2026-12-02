@@ -618,6 +618,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get chant_book_change_cover => '更換封面';
 
   @override
+  String get chant_book_cover_image => '封面圖片';
+
+  @override
   String get chant_book_rename => '重新命名持誦集';
 
   @override
@@ -5417,6 +5420,9 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get chant_book_change_cover => '更换封面';
+
+  @override
+  String get chant_book_cover_image => '封面图片';
 
   @override
   String get chant_book_rename => '重命名持诵集';

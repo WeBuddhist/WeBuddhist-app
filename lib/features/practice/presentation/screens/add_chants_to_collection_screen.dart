@@ -131,11 +131,20 @@ class _AddChantsToCollectionScreenState
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final languageCode = ref.watch(practiceRecitationsLanguageProvider);
-    final buttonBg = isDark ? AppColors.surfaceWhite : AppColors.textPrimary;
-    final buttonFg = isDark ? AppColors.textPrimary : AppColors.onPrimary;
     final bottomInset = MediaQuery.paddingOf(context).bottom;
     final addsOnly = widget.alreadyAdded != null;
     final canConfirm = !addsOnly || _selectedById.isNotEmpty;
+    // The button floats over the list, so it stays solid with nothing
+    // picked: greyed out, never see-through.
+    final Color buttonBg;
+    final Color buttonFg;
+    if (canConfirm) {
+      buttonBg = isDark ? AppColors.surfaceWhite : AppColors.textPrimary;
+      buttonFg = isDark ? AppColors.textPrimary : AppColors.onPrimary;
+    } else {
+      buttonBg = isDark ? AppColors.grey800 : AppColors.grey300;
+      buttonFg = isDark ? AppColors.grey300 : AppColors.textSecondary;
+    }
 
     return Scaffold(
       appBar: AppBar(
@@ -194,7 +203,7 @@ class _AddChantsToCollectionScreenState
             right: 20,
             bottom: 16 + bottomInset,
             child: Material(
-              color: canConfirm ? buttonBg : buttonBg.withValues(alpha: 0.4),
+              color: buttonBg,
               elevation: canConfirm ? 2 : 0,
               shadowColor: Colors.black.withValues(alpha: 0.25),
               shape: const StadiumBorder(),

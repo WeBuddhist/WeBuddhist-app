@@ -629,6 +629,9 @@ class AppLocalizationsTh extends AppLocalizations {
   String get chant_book_change_cover => 'เปลี่ยนปก';
 
   @override
+  String get chant_book_cover_image => 'ภาพปก';
+
+  @override
   String get chant_book_rename => 'เปลี่ยนชื่อชุดบทสวด';
 
   @override

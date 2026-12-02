@@ -242,6 +242,7 @@
   "chant_book_remove_chant_message": "「{chant}」將從此持誦集移除",
   "chant_book_remove": "移除",
   "chant_book_change_cover": "更換封面",
+  "chant_book_cover_image": "封面圖片",
   "chant_book_rename": "重新命名持誦集",
   "chant_book_reorder_chant": "拖曳以重新排序",
   "chant_book_chant_options": "持誦選項",

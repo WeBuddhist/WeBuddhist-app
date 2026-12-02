@@ -52,6 +52,9 @@ import 'package:share_plus/share_plus.dart';
 const double _kCoverSize = 187;
 const double _kPagePadding = 20;
 
+/// Left edge of a chant row that has a drag handle.
+const double _kHandleInset = 16;
+
 /// The page of one of the user's chant books, or of a space's chant book
 /// for someone who may edit it (`GET /chant-collections/{id}`).
 ///
@@ -459,6 +462,9 @@ class _MyRecitationCollectionScreenState
     final owner =
         _isSpace ? spaceName ?? '' : collection.ownerName?.trim() ?? '';
     final visibility = _visibilityOf(collection, spaceName);
+    final isDraft =
+        _isSpace &&
+        (_pendingStatus ?? collection.status) == ChantBookStatus.draft;
     final bookmarkTarget = BookmarkTarget(
       type:
           _isSpace
@@ -530,50 +536,54 @@ class _MyRecitationCollectionScreenState
           ),
         ],
         const SizedBox(height: 16),
-        Wrap(
-          spacing: 8,
-          runSpacing: 8,
-          children: [
-            _ActionChip(
-              icon: AppAssets.plus,
-              label: l10n.nav_practice,
-              isDark: isDark,
-              onTap: () => _addToPractices(collection),
-            ),
-            _ActionChip(
-              icon:
-                  isBookmarked
-                      ? AppAssets.bookmarkSimpleFill
-                      : AppAssets.bookmarkSimple,
-              label: l10n.bookmark,
-              isDark: isDark,
-              onTap: () {
-                final bookmarks = BookmarkController(
-                  ref: ref,
-                  context: context,
-                );
-                if (_isSpace) {
-                  bookmarks.toggleGroupRecitationCollection(
-                    collection.id,
-                    name: collection.name,
+        // A draft is still being put together and only its admins can open
+        // it: there is nothing yet to practise from, keep or send.
+        if (!isDraft) ...[
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              _ActionChip(
+                icon: AppAssets.plus,
+                label: l10n.nav_practice,
+                isDark: isDark,
+                onTap: () => _addToPractices(collection),
+              ),
+              _ActionChip(
+                icon:
+                    isBookmarked
+                        ? AppAssets.bookmarkSimpleFill
+                        : AppAssets.bookmarkSimple,
+                label: l10n.bookmark,
+                isDark: isDark,
+                onTap: () {
+                  final bookmarks = BookmarkController(
+                    ref: ref,
+                    context: context,
                   );
-                } else {
-                  bookmarks.toggleRecitationCollection(
-                    collection.id,
-                    name: collection.name,
-                  );
-                }
-              },
-            ),
-            _ActionChip(
-              icon: AppAssets.share,
-              label: l10n.share,
-              isDark: isDark,
-              onTap: () => _share(collection, items),
-            ),
-          ],
-        ),
-        const SizedBox(height: 16),
+                  if (_isSpace) {
+                    bookmarks.toggleGroupRecitationCollection(
+                      collection.id,
+                      name: collection.name,
+                    );
+                  } else {
+                    bookmarks.toggleRecitationCollection(
+                      collection.id,
+                      name: collection.name,
+                    );
+                  }
+                },
+              ),
+              _ActionChip(
+                icon: AppAssets.share,
+                label: l10n.share,
+                isDark: isDark,
+                onTap: () => _share(collection, items),
+              ),
+            ],
+          ),
+          const SizedBox(height: 16),
+        ],
         Builder(
           builder: (context) {
             // A space book with audio plays from the top; others start
@@ -905,31 +915,23 @@ class _MyRecitationCollectionScreenState
     }
   }
 
+  /// The Cover image sheet: a photo from the library, or a new one.
   Future<ImageSource?> _pickCoverSource() {
     final l10n = context.l10n;
-    return showModalBottomSheet<ImageSource>(
-      context: context,
-      useRootNavigator: true,
-      builder:
-          (sheetContext) => SafeArea(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                ListTile(
-                  leading: const Icon(AppAssets.camera),
-                  title: Text(l10n.edit_profile_take_photo),
-                  onTap:
-                      () => Navigator.of(sheetContext).pop(ImageSource.camera),
-                ),
-                ListTile(
-                  leading: const Icon(AppAssets.image),
-                  title: Text(l10n.edit_profile_choose_from_library),
-                  onTap:
-                      () => Navigator.of(sheetContext).pop(ImageSource.gallery),
-                ),
-              ],
+    return showChantOptionsSheet<ImageSource>(
+      context,
+      title: l10n.chant_book_cover_image,
+      options:
+          (sheetContext) => [
+            ChantSheetOption(
+              label: l10n.edit_profile_choose_from_library,
+              onTap: () => Navigator.of(sheetContext).pop(ImageSource.gallery),
             ),
-          ),
+            ChantSheetOption(
+              label: l10n.edit_profile_take_photo,
+              onTap: () => Navigator.of(sheetContext).pop(ImageSource.camera),
+            ),
+          ],
     );
   }
 
@@ -1402,20 +1404,18 @@ class _MyRecitationCollectionScreenState
   ) async {
     if (_isSpace) return _showSpaceChantOptions(collection, item);
     final l10n = context.l10n;
-    final remove = await showModalBottomSheet<bool>(
-      context: context,
-      useRootNavigator: true,
-      builder:
-          (sheetContext) => SafeArea(
-            child: ListTile(
-              leading: const Icon(AppAssets.trash, color: AppColors.error),
-              title: Text(
-                l10n.chant_book_remove_chant,
-                style: const TextStyle(color: AppColors.error),
-              ),
+    // The chant's own sheet, as a space chant has: its name, then Remove
+    // chant.
+    final remove = await showChantOptionsSheet<bool>(
+      context,
+      title: _titleOf(item),
+      options:
+          (sheetContext) => [
+            ChantSheetOption(
+              label: l10n.chant_book_remove_chant_short,
               onTap: () => Navigator.of(sheetContext).pop(true),
             ),
-          ),
+          ],
     );
     if (remove != true || !mounted) return;
 
@@ -2145,8 +2145,10 @@ class _ChantRow extends StatelessWidget {
     return InkWell(
       onTap: onOpen,
       child: Padding(
+        // A handle's own box pads its dots, so its row starts nearer the
+        // edge than the page's column; the ⋮ does the same on the right.
         padding: EdgeInsets.fromLTRB(
-          isOwn ? 8 : _kPagePadding,
+          isOwn ? _kHandleInset : _kPagePadding,
           10,
           isOwn ? 8 : _kPagePadding,
           10,

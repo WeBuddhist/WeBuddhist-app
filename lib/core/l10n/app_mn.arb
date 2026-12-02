@@ -242,6 +242,7 @@
   "chant_book_remove_chant_message": "\"{chant}\" энэ магтаалын номоос хасагдана",
   "chant_book_remove": "Хасах",
   "chant_book_change_cover": "Хавтас солих",
+  "chant_book_cover_image": "Хавтасны зураг",
   "chant_book_rename": "Магтаалын номын нэр солих",
   "chant_book_reorder_chant": "Дарааллыг өөрчлөхийн тулд чирэх",
   "chant_book_chant_options": "Магтаалын сонголтууд",

@@ -497,6 +497,10 @@
   "@chant_book_change_cover": {
     "description": "Spoken label for the camera button on a chant book's cover."
   },
+  "chant_book_cover_image": "Cover image",
+  "@chant_book_cover_image": {
+    "description": "Title of the sheet that changes a chant book's cover: choose a photo or take one."
+  },
   "chant_book_rename": "Rename chant book",
   "@chant_book_rename": {
     "description": "Spoken label for the tappable chant book name that edits it in place."

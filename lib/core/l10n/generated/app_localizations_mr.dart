@@ -633,6 +633,9 @@ class AppLocalizationsMr extends AppLocalizations {
   String get chant_book_change_cover => 'Change cover';
 
   @override
+  String get chant_book_cover_image => 'Cover image';
+
+  @override
   String get chant_book_rename => 'Rename chant book';
 
   @override

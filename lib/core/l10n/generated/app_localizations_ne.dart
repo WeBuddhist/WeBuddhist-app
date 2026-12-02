@@ -639,6 +639,9 @@ class AppLocalizationsNe extends AppLocalizations {
   String get chant_book_change_cover => 'आवरण बदल्नुहोस्';
 
   @override
+  String get chant_book_cover_image => 'आवरण तस्बिर';
+
+  @override
   String get chant_book_rename => 'जप पुस्तकको नाम बदल्नुहोस्';
 
   @override

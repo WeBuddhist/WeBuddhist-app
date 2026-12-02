@@ -108,4 +108,32 @@ void main() {
 
     expect(popped, isFalse);
   });
+
+  testWidgets('the button is solid over the list, picked or not', (
+    tester,
+  ) async {
+    await _open(tester, alreadyAdded: {'refuge'});
+
+    Color buttonColor(String label) =>
+        tester
+            .widget<Material>(
+              find
+                  .ancestor(
+                    of: find.text(label).last,
+                    matching: find.byType(Material),
+                  )
+                  .first,
+            )
+            .color!;
+
+    // Nothing picked: greyed out, but the chants behind don't show through.
+    final idle = buttonColor('Add chants');
+    expect(idle.a, 1.0);
+
+    await tester.tap(find.text('Bodhicitta'));
+    await tester.pump();
+    final ready = buttonColor('Add 1 chant');
+    expect(ready.a, 1.0);
+    expect(ready, isNot(idle));
+  });
 }

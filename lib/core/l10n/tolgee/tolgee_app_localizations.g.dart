@@ -1198,6 +1198,13 @@ class TolgeeAppLocalizations extends AppLocalizations {
   );
 
   @override
+  String get chant_book_cover_image => TolgeeBridge.get(
+    localeName,
+    'chant_book_cover_image',
+    () => _fallback.chant_book_cover_image,
+  );
+
+  @override
   String get chant_book_rename => TolgeeBridge.get(
     localeName,
     'chant_book_rename',

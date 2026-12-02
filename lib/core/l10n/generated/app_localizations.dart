@@ -1189,6 +1189,12 @@ abstract class AppLocalizations {
   /// **'Change cover'**
   String get chant_book_change_cover;
 
+  /// Title of the sheet that changes a chant book's cover: choose a photo or take one.
+  ///
+  /// In en, this message translates to:
+  /// **'Cover image'**
+  String get chant_book_cover_image;
+
   /// Spoken label for the tappable chant book name that edits it in place.
   ///
   /// In en, this message translates to:

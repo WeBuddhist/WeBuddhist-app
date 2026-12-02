@@ -634,6 +634,9 @@ class AppLocalizationsVi extends AppLocalizations {
   String get chant_book_change_cover => 'Đổi ảnh bìa';
 
   @override
+  String get chant_book_cover_image => 'Ảnh bìa';
+
+  @override
   String get chant_book_rename => 'Đổi tên tuyển tập';
 
   @override

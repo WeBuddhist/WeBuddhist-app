@@ -179,6 +179,7 @@
   "chant_book_remove_chant_message": "\"{chant}\" sẽ bị xóa khỏi tuyển tập này",
   "chant_book_remove": "Xóa",
   "chant_book_change_cover": "Đổi ảnh bìa",
+  "chant_book_cover_image": "Ảnh bìa",
   "chant_book_rename": "Đổi tên tuyển tập",
   "chant_book_reorder_chant": "Kéo để sắp xếp",
   "chant_book_chant_options": "Tùy chọn bài tụng",

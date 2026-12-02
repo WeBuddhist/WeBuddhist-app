@@ -636,6 +636,9 @@ class AppLocalizationsHi extends AppLocalizations {
   String get chant_book_change_cover => 'कवर बदलें';
 
   @override
+  String get chant_book_cover_image => 'कवर चित्र';
+
+  @override
   String get chant_book_rename => 'जप पुस्तक का नाम बदलें';
 
   @override

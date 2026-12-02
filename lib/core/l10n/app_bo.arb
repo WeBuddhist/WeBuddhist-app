@@ -242,6 +242,7 @@
   "chant_book_remove_chant_message": "\"{chant}\" ཞལ་འདོན་དེབ་འདི་ནས་ཕྱིར་འདོན་བྱེད་ངེས།",
   "chant_book_remove": "ཕྱིར་འདོན།",
   "chant_book_change_cover": "ཁ་ཤོག་བསྒྱུར།",
+  "chant_book_cover_image": "ཁ་ཤོག་གི་འདྲ་པར།",
   "chant_book_rename": "ཞལ་འདོན་དེབ་ཀྱི་མིང་བསྒྱུར།",
   "chant_book_reorder_chant": "འཐེན་ནས་གོ་རིམ་བསྒྱུར།",
   "chant_book_chant_options": "ཞལ་འདོན་གདམ་ག",

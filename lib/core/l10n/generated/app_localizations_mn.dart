@@ -638,6 +638,9 @@ class AppLocalizationsMn extends AppLocalizations {
   String get chant_book_change_cover => 'Хавтас солих';
 
   @override
+  String get chant_book_cover_image => 'Хавтасны зураг';
+
+  @override
   String get chant_book_rename => 'Магтаалын номын нэр солих';
 
   @override
