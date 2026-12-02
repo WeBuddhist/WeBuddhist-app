@@ -1,13 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_pecha/core/theme/app_colors.dart';
 
-/// A single day cell in the calendar grid: the Gregorian date on top and the
-/// Tibetan lunar day beneath, with an optional event dot.
+/// One day of the grid: the Gregorian date top left, the lunar day bottom
+/// right ("10", "M10 1" where a lunar month starts, "3ʹ" on a doubled day) and
+/// a blue dot when the day has items. Today has an outline; the selected day
+/// is a black cell.
 class CalendarDayCell extends StatelessWidget {
   const CalendarDayCell({
     super.key,
     required this.gregorianDay,
-    required this.lunarDay,
+    required this.lunarLabel,
     this.isOutside = false,
     this.isSelected = false,
     this.isToday = false,
@@ -15,7 +17,7 @@ class CalendarDayCell extends StatelessWidget {
   });
 
   final int gregorianDay;
-  final int? lunarDay;
+  final String? lunarLabel;
   final bool isOutside;
   final bool isSelected;
   final bool isToday;
@@ -25,67 +27,80 @@ class CalendarDayCell extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final dark = theme.brightness == Brightness.dark;
+    final onSurface = theme.colorScheme.onSurface;
 
     final Color fill;
-    if (isOutside) {
+    final Color dateColor;
+    final Color lunarColor;
+    if (isSelected) {
+      fill = dark ? AppColors.surfaceWhite : AppColors.textPrimary;
+      dateColor = dark ? AppColors.textPrimary : AppColors.surfaceWhite;
+      lunarColor = dateColor.withValues(alpha: 0.8);
+    } else if (isOutside) {
       fill = Colors.transparent;
+      dateColor = onSurface.withValues(alpha: 0.35);
+      lunarColor = onSurface.withValues(alpha: 0.3);
     } else {
-      fill = dark ? AppColors.surfaceVariantDark : AppColors.surfaceWhite;
+      fill = dark ? AppColors.surfaceVariantDark : AppColors.goldLight;
+      dateColor = onSurface;
+      lunarColor = onSurface.withValues(alpha: 0.6);
     }
-
-    final Color primaryText =
-        isOutside
-            ? theme.colorScheme.onSurface.withValues(alpha: 0.35)
-            : theme.colorScheme.onSurface;
-    final Color lunarText = theme.colorScheme.onSurface.withValues(
-      alpha: isOutside ? 0.3 : 0.55,
-    );
 
     return Container(
       margin: const EdgeInsets.all(2),
       decoration: BoxDecoration(
         color: fill,
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: BorderRadius.circular(8),
         border:
-            isSelected ? Border.all(color: theme.colorScheme.onSurface) : null,
+            isToday && !isSelected
+                ? Border.all(color: onSurface, width: 1.2)
+                : null,
       ),
       child: Stack(
         children: [
-          Center(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(
-                  '$gregorianDay',
-                  style: theme.textTheme.titleSmall?.copyWith(
-                    color: primaryText,
-                    fontWeight:
-                        isSelected || isToday
-                            ? FontWeight.w700
-                            : FontWeight.w500,
-                    decoration: isToday ? TextDecoration.underline : null,
-                  ),
-                ),
-                const SizedBox(height: 1),
-                Text(
-                  lunarDay != null ? '$lunarDay' : '',
-                  style: theme.textTheme.labelSmall?.copyWith(
-                    color: lunarText,
-                    fontSize: 10,
-                  ),
-                ),
-              ],
+          Positioned(
+            top: 4,
+            left: 6,
+            child: Text(
+              '$gregorianDay',
+              style: theme.textTheme.titleSmall?.copyWith(
+                fontSize: 15,
+                color: dateColor,
+                fontWeight:
+                    isSelected || isToday ? FontWeight.w700 : FontWeight.w500,
+              ),
             ),
           ),
+          if (lunarLabel != null)
+            Positioned(
+              right: 5,
+              bottom: 4,
+              left: 4,
+              child: Text(
+                lunarLabel!,
+                maxLines: 1,
+                softWrap: false,
+                overflow: TextOverflow.visible,
+                textAlign: TextAlign.right,
+                style: theme.textTheme.labelSmall?.copyWith(
+                  fontSize: 10,
+                  color: lunarColor,
+                  fontWeight:
+                      lunarLabel!.startsWith('M')
+                          ? FontWeight.w600
+                          : FontWeight.w400,
+                ),
+              ),
+            ),
           if (hasEvent)
             Positioned(
               top: 5,
-              right: 6,
+              right: 5,
               child: Container(
-                width: 5,
-                height: 5,
+                width: 6,
+                height: 6,
                 decoration: BoxDecoration(
-                  color: dark ? AppColors.blueDark : AppColors.blue,
+                  color: dark ? AppColors.blueDark : AppColors.brandblue,
                   shape: BoxShape.circle,
                 ),
               ),
