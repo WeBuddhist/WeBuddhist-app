@@ -228,6 +228,39 @@ void main() {
       expect(service.events.last.properties['media'], 'audio');
     });
 
+    test('a mode changed and changed back while paused is not mixed', () {
+      final tracker = trackerWith();
+      tracker.onPlayerState(PlayerState.playing);
+      tracker.onPlayerState(PlayerState.paused);
+      tracker.setAudioOnly(true);
+      tracker.setAudioOnly(false);
+      tracker.onPlayerState(PlayerState.playing);
+      tracker.end();
+
+      expect(service.events.last.properties['media'], 'video');
+    });
+
+    test('a mode picked while paused counts once it plays', () {
+      final tracker = trackerWith();
+      tracker.onPlayerState(PlayerState.playing);
+      tracker.onPlayerState(PlayerState.paused);
+      tracker.setAudioOnly(true);
+      tracker.onPlayerState(PlayerState.playing);
+      tracker.end();
+
+      expect(service.events.last.properties['media'], 'mixed');
+    });
+
+    test('a mode picked while paused that never plays is not counted', () {
+      final tracker = trackerWith();
+      tracker.onPlayerState(PlayerState.playing);
+      tracker.onPlayerState(PlayerState.paused);
+      tracker.setAudioOnly(true);
+      tracker.end();
+
+      expect(service.events.last.properties['media'], 'video');
+    });
+
     test('a new session after the stream ended starts unmixed', () {
       final tracker = trackerWith();
       tracker.onPlayerState(PlayerState.playing);
@@ -308,6 +341,28 @@ void main() {
 
       expect(memory.pending?['duration_s'], 10);
       expect(memory.pending?['saved_at'], lastPlayed.millisecondsSinceEpoch);
+    });
+
+    test('a pause is saved at the moment the stream stops', () async {
+      tracker.onPlayerState(PlayerState.playing);
+      clock.advance(const Duration(seconds: 7));
+      now = now.add(const Duration(seconds: 7));
+      final stoppedAt = now;
+      tracker.onPlayerState(PlayerState.paused);
+      now = now.add(const Duration(hours: 1));
+      await Future<void>.delayed(aFewTicks);
+
+      expect(memory.pending?['duration_s'], 7);
+      expect(memory.pending?['saved_at'], stoppedAt.millisecondsSinceEpoch);
+    });
+
+    test('a mode picked while paused is not saved', () async {
+      tracker.onPlayerState(PlayerState.playing);
+      tracker.onPlayerState(PlayerState.paused);
+      tracker.setAudioOnly(true);
+      await Future<void>.delayed(aFewTicks);
+
+      expect(memory.pending?['media'], 'video');
     });
 
     test('a mode change is saved at once', () async {

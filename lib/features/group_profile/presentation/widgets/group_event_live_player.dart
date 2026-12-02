@@ -266,28 +266,46 @@ class GroupEventLivePlaybackTracker {
   bool _opened = false;
   bool _ended = false;
 
-  /// Audio or video as the session started; mixed once that changed.
-  GroupEventLiveMedia _media = GroupEventLiveMedia.video;
+  // The modes this session really played in. A mode picked while paused
+  // counts only once the stream plays in it.
+  bool _playedAudio = false;
+  bool _playedVideo = false;
   Timer? _checkpoint;
   int? _savedSeconds;
   GroupEventLiveMedia? _savedMedia;
+
+  /// Audio or video; mixed once the session has played in both.
+  GroupEventLiveMedia get _media {
+    if (_playedAudio && _playedVideo) return GroupEventLiveMedia.mixed;
+    if (_playedAudio) return GroupEventLiveMedia.audio;
+    return GroupEventLiveMedia.video;
+  }
 
   /// The listener turned audio-only mode on or off.
   void setAudioOnly(bool audioOnly) {
     if (audioOnly == _audioOnly) return;
     _audioOnly = audioOnly;
-    if (_opened && !_ended) {
-      _media = GroupEventLiveMedia.mixed;
+    // A change while paused may be undone before the stream plays again.
+    if (_playing && _opened && !_ended) {
+      _markModePlayed();
       _saveCheckpoint();
     }
   }
 
+  void _markModePlayed() {
+    if (_audioOnly) {
+      _playedAudio = true;
+    } else {
+      _playedVideo = true;
+    }
+  }
+
   void onPlayerState(PlayerState state) {
+    final wasPlaying = _playing;
     _playing = state == PlayerState.playing;
+    if (_playing) _markModePlayed();
     if (_playing && !_opened) {
       _opened = true;
-      _media =
-          _audioOnly ? GroupEventLiveMedia.audio : GroupEventLiveMedia.video;
       analytics.eventLiveOpened(
         eventId: eventId,
         groupId: groupId,
@@ -302,7 +320,12 @@ class GroupEventLivePlaybackTracker {
       // The mounted player can resume or load another stream: count anew.
       _opened = false;
       _ended = false;
+      _playedAudio = false;
+      _playedVideo = false;
       _clock.reset();
+    } else if (wasPlaying && !_playing) {
+      // Save the stop itself, so the saved moment is when it last played.
+      _saveCheckpoint(force: true);
     }
   }
 
@@ -335,11 +358,12 @@ class GroupEventLivePlaybackTracker {
 
   /// Saves the time played so far. Skipped while nothing has moved since the
   /// last save, so the saved moment stays the last one the stream played.
-  void _saveCheckpoint() {
+  /// With [force] it saves anyway: a stop is saved when it happens.
+  void _saveCheckpoint({bool force = false}) {
     final store = this.store;
     if (store == null || !_opened || _ended) return;
     final seconds = _clock.elapsed.inSeconds;
-    if (seconds == _savedSeconds && _media == _savedMedia) return;
+    if (!force && seconds == _savedSeconds && _media == _savedMedia) return;
     _savedSeconds = seconds;
     _savedMedia = _media;
     store.save(
@@ -535,11 +559,16 @@ JSON.stringify((function () {
       // Live time stops at the replay; the stream counts anew on return.
       _tracker.end();
       if (!widget.isReplay) _tracker = _newTracker();
-    } else if (!widget.isReplay && widget.videoId != oldWidget.videoId) {
-      // Another stream, such as another language: its time and language are
-      // reported on their own.
+    } else if (!widget.isReplay &&
+        (widget.videoId != oldWidget.videoId ||
+            widget.language != oldWidget.language)) {
+      // Another stream or another language: its time and language are
+      // reported on their own. Two languages can share one video.
+      final sameVideo = widget.videoId == oldWidget.videoId;
       _tracker.end();
       _tracker = _newTracker();
+      // A shared video that never paused for the change plays on: count it.
+      if (sameVideo && _isPlaying) _tracker.onPlayerState(_playerState);
     }
     if (widget.audioOnly != oldWidget.audioOnly) {
       _tracker.setAudioOnly(widget.audioOnly);
