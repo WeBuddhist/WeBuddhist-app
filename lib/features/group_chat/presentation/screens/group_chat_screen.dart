@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_pecha/core/config/router/app_routes.dart';
@@ -17,6 +18,12 @@ import 'package:flutter_pecha/features/group_chat/presentation/providers/group_c
 import 'package:flutter_pecha/features/group_chat/presentation/utils/chat_analytics.dart';
 import 'package:flutter_pecha/features/group_chat/presentation/utils/chat_composer_controller.dart';
 import 'package:flutter_pecha/features/group_chat/presentation/utils/chat_link_spans.dart';
+import 'package:flutter_pecha/features/group_chat/presentation/utils/chat_media_cleanup.dart';
+import 'package:flutter_pecha/features/group_chat/presentation/utils/chat_media_errors.dart';
+import 'package:flutter_pecha/features/group_chat/presentation/utils/chat_media_send.dart';
+import 'package:flutter_pecha/features/group_chat/presentation/utils/chat_local_media_cache.dart';
+import 'package:flutter_pecha/features/group_chat/presentation/utils/chat_media_uploader.dart';
+import 'package:flutter_pecha/features/group_chat/presentation/widgets/chat_pending_media_bubble.dart';
 import 'package:flutter_pecha/features/group_chat/presentation/utils/chat_rooms_list.dart';
 import 'package:flutter_pecha/features/push_notifications/domain/entities/push_message.dart';
 import 'package:flutter_pecha/features/push_notifications/presentation/providers/push_notification_providers.dart';
@@ -26,6 +33,7 @@ import 'package:flutter_pecha/features/group_chat/presentation/widgets/group_cha
 import 'package:flutter_pecha/features/group_chat/presentation/widgets/group_chat_composer_link_preview.dart';
 import 'package:flutter_pecha/features/group_chat/presentation/widgets/group_chat_error_state.dart';
 import 'package:flutter_pecha/features/group_chat/presentation/widgets/group_chat_header.dart';
+import 'package:flutter_pecha/features/group_chat/presentation/widgets/group_chat_message_bubble.dart';
 import 'package:flutter_pecha/features/group_chat/presentation/widgets/group_chat_notification_bell.dart';
 import 'package:flutter_pecha/features/group_chat/presentation/widgets/group_chat_reply_preview.dart';
 import 'package:flutter_pecha/features/group_chat/presentation/widgets/group_chat_selection_header.dart';
@@ -73,6 +81,19 @@ class _GroupChatScreenState extends ConsumerState<GroupChatScreen>
   StreamSubscription<PushMessage>? _pushSub;
   bool _redirecting = false;
   bool _sending = false;
+  ChatMediaUploader? _mediaUpload;
+
+  /// A media upload is running. Separate from [_sending], which is the text
+  /// composer's: media goes out in its own bubble and leaves the composer free.
+  bool _sendingMedia = false;
+
+  /// The media message on its way out, drawn in the thread until it lands.
+  /// Stays after a failure so it can be retried.
+  ChatPendingMedia? _pendingMedia;
+
+  /// The server answered that photos and videos are off for this chat:
+  /// the attach button is hidden for the rest of the visit.
+  bool _mediaDisabled = false;
   bool _resolvingRoom = false;
   _RoomState _roomState = _RoomState.resolving;
   String? _roomId;
@@ -144,6 +165,10 @@ class _GroupChatScreenState extends ConsumerState<GroupChatScreen>
   void dispose() {
     _disposed = true;
     WidgetsBinding.instance.removeObserver(this);
+    // Leaving the chat abandons a media message still uploading: stop the
+    // compression and upload now rather than finish one nobody will send.
+    _mediaUpload?.cancel();
+    _mediaUpload = null;
     unawaited(_pushSub?.cancel());
     _pushSub = null;
     _providers.read(foregroundPushFilterProvider).release(this);
@@ -385,6 +410,227 @@ class _GroupChatScreenState extends ConsumerState<GroupChatScreen>
     setState(() => _selection = selection);
   }
 
+  void _openMediaPicker() {
+    showChatMediaAttachSheet(
+      context,
+      onMediaSelected: (files, mediaType, caption) {
+        unawaited(_sendMedia(files, mediaType, caption));
+      },
+    );
+  }
+
+  /// Stops an upload in flight, or drops a failed one.
+  void _cancelMediaUpload() {
+    final upload = _mediaUpload;
+    if (upload != null) {
+      upload.cancel();
+    } else if (!_sendingMedia) {
+      setState(() => _pendingMedia = null);
+    }
+  }
+
+  void _retryMediaUpload() {
+    final pending = _pendingMedia;
+    if (pending == null || !pending.failed) return;
+    unawaited(
+      _sendMedia(
+        pending.files,
+        pending.mediaType,
+        pending.caption,
+        parent: pending.parent,
+        isRetry: true,
+      ),
+    );
+  }
+
+  /// Says why a photo or video message didn't upload. Media switched off
+  /// for the chat also takes the attach button away.
+  void _showMediaUploadError(ChatMediaUploadResult upload) {
+    final error = upload.error;
+    if (error == null) return;
+    if (error == ChatMediaUploadError.disabled) {
+      setState(() => _mediaDisabled = true);
+    }
+    ScaffoldMessenger.maybeOf(context)
+      ?..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Text(
+            chatMediaUploadErrorMessage(
+              context,
+              error,
+              videoBytes: upload.videoBytes,
+            ),
+          ),
+        ),
+      );
+  }
+
+  Future<void> _sendMedia(
+    List<File> files,
+    String mediaType,
+    String caption, {
+    ChatMessageDTO? parent,
+    bool isRetry = false,
+  }) async {
+    if (_sendingMedia || files.isEmpty) return;
+    // A failed message keeps its files, caption and Retry until the member
+    // retries or discards it; a new attachment never replaces it.
+    if (!isRetry && (_pendingMedia?.failed ?? false)) return;
+    parent = isRetry ? parent : _replyingTo;
+    // Held while the photo's shape is read, so a double tap can't send twice.
+    _sendingMedia = true;
+    final singleAspect =
+        mediaType != 'VIDEO' && files.length == 1
+            ? await resolveLocalImageAspect(files.first)
+            : null;
+    if (!mounted) return;
+    final repository = _providers.read(groupChatRepositoryProvider);
+    final session = startChatMediaUpload(
+      repository: repository,
+      files: files,
+      mediaType: mediaType,
+      onProgress: (current, total) {
+        if (!mounted) return;
+        setState(() {
+          _pendingMedia = _pendingMedia?.copyWith(
+            current: current,
+            total: total,
+          );
+        });
+      },
+      onFraction: (fraction) {
+        if (!mounted) return;
+        setState(() {
+          _pendingMedia = _pendingMedia?.copyWith(progress: fraction);
+        });
+      },
+    );
+    setState(() {
+      _sendingMedia = true;
+      _mediaUpload = session.uploader;
+      _pendingMedia = ChatPendingMedia(
+        files: files,
+        mediaType: mediaType,
+        caption: caption,
+        parent: parent,
+        current: 0,
+        total: files.length,
+        singleAspectRatio: singleAspect,
+      );
+      // The reply now travels with the pending message.
+      if (!isRetry) _replyingTo = null;
+    });
+    var failed = false;
+    var pendingMediaIds = <String>[];
+    // The upload's own files; deleted below unless the message goes out.
+    var localMediaIds = const <String>[];
+    var sent = false;
+    try {
+      final upload = await session.future;
+      // The ids now belong to the message about to be sent; Cancel goes
+      // away rather than deleting media the message carries.
+      if (mounted) setState(() => _mediaUpload = null);
+      pendingMediaIds = List<String>.from(upload.mediaIds);
+      // Handed to the cache straight away, so every early return below
+      // (the screen closed, say) still deletes them in `finally`.
+      ChatLocalMediaCache.instance.registerAll(upload.localFiles);
+      localMediaIds = upload.localFiles.keys.toList();
+      // Closed or cancelled while uploading: `finally` deletes what was
+      // uploaded, once.
+      if (!mounted || upload.isCancelled) return;
+      if (upload.failed || pendingMediaIds.isEmpty) {
+        // With media switched off a retry can't succeed: the message is
+        // dropped and the snackbar says why.
+        failed = upload.error != ChatMediaUploadError.disabled;
+        _showMediaUploadError(upload);
+        return;
+      }
+
+      final analytics = _providers.read(groupChatAnalyticsProvider);
+      final result = await repository.sendGroupMessage(
+        widget.groupId,
+        body: caption,
+        parentMessageId: parent?.id,
+        mediaIds: pendingMediaIds,
+      );
+      result.map((message) {
+        _trackOpened(message.roomId, source: ChatOpenSource.firstSend);
+        analytics.messageSent(
+          groupId: widget.groupId,
+          roomId: message.roomId,
+          messageId: message.id,
+          parentMessageId: parent?.id,
+        );
+      });
+      // Sent media belongs to the message whether or not this screen is
+      // still open: it is never deleted, and its local copies are kept.
+      final message = result.toNullable();
+      if (message != null) {
+        pendingMediaIds = [];
+        sent = true;
+        ChatLocalMediaCache.instance.seedDiskCaches(message.media);
+      }
+      if (!mounted) return;
+      await result.fold(
+        (failure) async {
+          // `finally` deletes the unsent media.
+          failed = true;
+          // A reply to a message that is gone is retried as a plain message.
+          if (chatSendErrorKind(failure) == ChatSendErrorKind.invalidParent) {
+            parent = null;
+          }
+          presentChatSendError(context, failure);
+        },
+        (message) async {
+          await _persistRoomId(message.roomId);
+          if (!mounted) return;
+          final newRoom = _roomId != message.roomId;
+          // Pending goes in the same frame the sent message arrives, so the
+          // two are never on screen together.
+          setState(() {
+            _roomId = message.roomId;
+            _roomState = _RoomState.joined;
+            _sendingMedia = false;
+            _mediaUpload = null;
+            _pendingMedia = null;
+          });
+          _providers
+              .read(groupChatThreadProvider(message.roomId).notifier)
+              .appendLive(message);
+          unawaited(_markRoomRead());
+          if (newRoom) _attachLive(message.roomId);
+        },
+      );
+    } finally {
+      if (!sent) {
+        unawaited(ChatLocalMediaCache.instance.discard(localMediaIds));
+      }
+      if (pendingMediaIds.isNotEmpty) {
+        await deletePendingChatMedia(repository, pendingMediaIds);
+      }
+      if (mounted) {
+        setState(() {
+          _sendingMedia = false;
+          _mediaUpload = null;
+          _pendingMedia =
+              failed
+                  ? ChatPendingMedia(
+                    files: files,
+                    mediaType: mediaType,
+                    caption: caption,
+                    parent: parent,
+                    current: 0,
+                    total: files.length,
+                    failed: true,
+                    singleAspectRatio: singleAspect,
+                  )
+                  : null;
+        });
+      }
+    }
+  }
+
   Future<void> _send() async {
     final body = _bodyController.text.trim();
     if (body.isEmpty || _sending) return;
@@ -537,6 +783,7 @@ class _GroupChatScreenState extends ConsumerState<GroupChatScreen>
                 targetMessageId: widget.targetMessageId,
                 onReply: _startReply,
                 onSelectionChanged: _onSelectionChanged,
+                pending: _pendingBubble(),
               ),
       },
       // A confirmed member may always write: a lookup that failed still
@@ -557,7 +804,8 @@ class _GroupChatScreenState extends ConsumerState<GroupChatScreen>
     bool closed = false,
   }) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final user = ref.watch(userProvider).user;
+    // Rebuilt on a profile change, so the pending bubble's avatar follows.
+    ref.watch(userProvider);
     // The selection belongs to the thread State that published it. Any other
     // body means that State is gone — a profile reload swaps in the spinner
     // — and a disposed State can never publish the null that dismisses the
@@ -638,8 +886,10 @@ class _GroupChatScreenState extends ConsumerState<GroupChatScreen>
                     hintText: context.l10n.group_chat_message_hint,
                     isSending: _sending,
                     onSubmit: _send,
-                    avatarUrl: user?.avatarUrl,
-                    displayName: user?.visibleNameOrNull ?? user?.email,
+                    onAddMediaPressed:
+                        _mediaDisabled ? null : _openMediaPicker,
+                    addMediaEnabled:
+                        !_sendingMedia && !(_pendingMedia?.failed ?? false),
                   ),
                 ],
               )
@@ -648,6 +898,29 @@ class _GroupChatScreenState extends ConsumerState<GroupChatScreen>
   }
 
   Widget _buildLoading() {
+    final pending = _pendingBubble();
+    // No room yet means this is the first send: show it at the bottom so
+    // Cancel is still in reach while the room is created.
+    if (pending != null) {
+      return Align(alignment: Alignment.bottomCenter, child: pending);
+    }
     return const GroupChatSkeleton();
+  }
+
+  Widget? _pendingBubble() {
+    final pending = _pendingMedia;
+    if (pending == null) return null;
+    final user = ref.read(userProvider).user;
+    return ChatPendingMediaBubble(
+      pending: pending,
+      onCancel:
+          _mediaUpload != null || pending.failed ? _cancelMediaUpload : null,
+      onRetry: _retryMediaUpload,
+      avatar: GroupChatAvatar(
+        avatarUrl: user?.avatarUrl,
+        displayName: user?.visibleNameOrNull ?? user?.email,
+        isDark: Theme.of(context).brightness == Brightness.dark,
+      ),
+    );
   }
 }

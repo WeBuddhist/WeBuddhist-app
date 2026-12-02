@@ -1,7 +1,10 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
     <uses-permission android:name="android.permission.INTERNET"/>
-    <!-- Storage permissions only for Android 12 and below (Android 13+ uses Photo Picker without permissions) -->
+    <!-- Storage permissions only for Android 12 and below. Android 13+ picks photos and
+         videos (profile picture, chat) with the system Photo Picker, which needs no
+         permission: Google Play only allows READ_MEDIA_IMAGES/READ_MEDIA_VIDEO for apps
+         whose core purpose is the photo library, so never declare them here. -->
     <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="32"/>
     <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="32"/>
     <!-- Add this line for notifications -->
