@@ -118,7 +118,7 @@ above the shell:
 | `/home/group/:groupId/recitation-collections/:collectionId` | home-group-recitation-collection | `GroupRecitationCollectionScreen` — root |
 | `/home/recitation-collection/:collectionId` | recitation-collection | `GroupRecitationCollectionScreen(groupId: '')` — root |
 | `/home/my-recitation-collection/:collectionId` | my-recitation-collection | `MyRecitationCollectionScreen` — root |
-| `/home/group/:groupId` | home-group-profile | `GroupProfileScreen` — root |
+| `/home/group/:groupId` | home-group-profile | `GroupProfileScreen` (`?prayers=1`, `?from=` a `GroupViewSource`) — root |
 | `/home/group-accumulator/:accumulatorId` | home-group-accumulator | `GroupAccumulatorScreen` — root |
 | `/home/group-events` | home-group-events | `GroupEventsScreen` — root |
 | `/home/events/:eventId` | home-group-event | `GroupEventDetailScreen` (`?prayers=1`, extra `HomeLiveEventEntry?`) — root |

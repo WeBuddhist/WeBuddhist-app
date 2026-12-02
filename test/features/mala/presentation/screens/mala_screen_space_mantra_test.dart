@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:math';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_pecha/core/analytics/analytics_events.dart';
 import 'package:flutter_pecha/core/analytics/analytics_providers.dart';
 import 'package:flutter_pecha/core/constants/app_assets.dart';
 import 'package:flutter_pecha/core/config/locale/locale_notifier.dart';
@@ -19,6 +20,7 @@ import 'package:flutter_pecha/features/mala/presentation/providers/mala_last_use
 import 'package:flutter_pecha/features/mala/presentation/providers/mala_providers.dart';
 import 'package:flutter_pecha/features/mala/presentation/providers/mala_sync_manager.dart';
 import 'package:flutter_pecha/features/mala/presentation/screens/mala_screen.dart';
+import 'package:flutter_pecha/features/mala/presentation/widgets/add_mala_rounds_button.dart';
 import 'package:flutter_pecha/features/mala/presentation/widgets/mala_beads.dart';
 import 'package:flutter_pecha/core/cache/screen_cache/screen_cache_notifier.dart';
 import 'package:flutter_pecha/features/mala/data/models/accumulator_model.dart';
@@ -444,6 +446,7 @@ Future<_Harness> _pumpCarousel(
   Stream<Either<Failure, List<Mantra>>>? refreshes,
   MalaLastUsedStore? lastUsed,
   void Function()? onCatalogueRefresh,
+  RecordingAnalyticsService? analytics,
 }) async {
   final h = _Harness(serverTotal: 42);
   final remote = _OfflineRemote();
@@ -461,7 +464,9 @@ Future<_Harness> _pumpCarousel(
         ),
         malaSyncManagerProvider.overrideWithValue(h.sync),
         malaSoundPlayerProvider.overrideWithValue(SilentMalaSoundPlayer()),
-        analyticsServiceProvider.overrideWithValue(RecordingAnalyticsService()),
+        analyticsServiceProvider.overrideWithValue(
+          analytics ?? RecordingAnalyticsService(),
+        ),
         contentLanguageProvider.overrideWith((ref) => _FixedContentLanguage()),
         groupAccumulatorRepositoryProvider.overrideWithValue(
           _Repository(h.server),
@@ -526,6 +531,29 @@ void _goTo(WidgetTester tester, int index) {
 }
 
 void carouselTests() {
+  testWidgets('adding rounds settles the mantra swiped to', (tester) async {
+    final analytics = RecordingAnalyticsService();
+    final h = await _pumpCarousel(
+      tester,
+      const [],
+      presets: [_preset('a'), _preset('b')],
+      analytics: analytics,
+    );
+    _goTo(tester, 1);
+    await h.settle(tester);
+    expect(
+      analytics.eventNames,
+      isNot(contains(AnalyticsEvents.malaMantraSwitched)),
+    );
+
+    tester
+        .widget<AddMalaRoundsButton>(find.byType(AddMalaRoundsButton))
+        .onAdded!();
+
+    expect(analytics.eventNames, contains(AnalyticsEvents.malaMantraSwitched));
+    await h.leave(tester);
+  });
+
   testWidgets('a joined space mantra is listed after the presets', (
     tester,
   ) async {

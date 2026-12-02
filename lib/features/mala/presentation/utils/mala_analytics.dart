@@ -256,8 +256,8 @@ enum MalaSetting {
 /// Reports `mala_mantra_switched` once the person settles on a mantra, so the
 /// mantras they only swipe past on the way are never counted.
 ///
-/// Settling is counting a bead on the mantra ([settle]) or staying on it for
-/// [settleAfter] while the screen is visible. The wait stops while the app is
+/// Settling is counting a bead or adding rounds on the mantra ([settle]), or
+/// staying on it for [settleAfter] while the screen is visible. The wait stops while the app is
 /// in the background or another page covers the screen ([setCovered]), and
 /// starts again from zero when the screen is back. The switch runs from the
 /// mantra they last settled on to the one they settle on now, so swiping away

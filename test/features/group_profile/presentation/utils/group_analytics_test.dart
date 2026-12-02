@@ -81,7 +81,14 @@ void main() {
       'my_prayer_requests',
       'push',
       'deep_link',
+      'deep_link_parent',
     ]);
+  });
+
+  test('only known group view sources are kept', () {
+    expect(GroupViewSource.parse('search'), 'search');
+    expect(GroupViewSource.parse('anything'), isNull);
+    expect(GroupViewSource.parse(null), isNull);
   });
 
   test('groupTabViewed names the group and the tab', () {

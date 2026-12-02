@@ -43,6 +43,10 @@ abstract final class GroupViewSource {
   /// A link opened from outside the app, or tapped in a post or chat.
   static const String deepLink = 'deep_link';
 
+  /// Put under a collection or accumulation link so Back lands on its space.
+  /// It loads with the link, so the person may never have seen it.
+  static const String deepLinkParent = 'deep_link_parent';
+
   static const List<String> values = [
     connectTab,
     search,
@@ -55,7 +59,12 @@ abstract final class GroupViewSource {
     myPrayerRequests,
     push,
     deepLink,
+    deepLinkParent,
   ];
+
+  /// [value] when it is a known source, else null. The route's query is free
+  /// text, so it is checked before it reaches analytics.
+  static String? parse(String? value) => values.contains(value) ? value : null;
 }
 
 /// Product analytics for groups and recitation collections: one method per

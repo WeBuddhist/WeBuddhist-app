@@ -568,7 +568,11 @@ class _MalaScreenState extends ConsumerState<MalaScreen> {
       addRounds:
           widget.openedFromEndedAccumulator || selectedEnded
               ? null
-              : AddMalaRoundsButton(mantra: mantra, size: 32),
+              : AddMalaRoundsButton(
+                mantra: mantra,
+                size: 32,
+                onAdded: _switches.settle,
+              ),
       footer:
           widget.openedFromEndedAccumulator
               ? null

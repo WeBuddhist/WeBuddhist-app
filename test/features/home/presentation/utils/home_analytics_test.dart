@@ -61,21 +61,9 @@ void main() {
     HomeAnalytics(service).tabViewed(tab: 'connect');
 
     expect(service.eventNames, [AnalyticsEvents.tabViewed]);
-    expect(service.events.single.properties, {'tab': 'connect'});
-  });
-
-  testWidgets('tabViewedAfterFrame sends tab_viewed after the next frame', (
-    tester,
-  ) async {
-    final service = RecordingAnalyticsService();
-    HomeAnalytics(service).tabViewedAfterFrame(tab: 'me');
-
-    // Not yet: a screen open over the tabs is still closing.
-    expect(service.events, isEmpty);
-
-    await tester.pump();
-
-    expect(service.eventNames, [AnalyticsEvents.tabViewed]);
-    expect(service.events.single.properties, {'tab': 'me'});
+    expect(service.events.single.properties, {
+      'tab': 'connect',
+      r'$screen_name': 'tab-connect',
+    });
   });
 }

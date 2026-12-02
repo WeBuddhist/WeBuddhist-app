@@ -1,8 +1,8 @@
-import 'package:flutter/widgets.dart';
 import 'package:flutter_pecha/core/analytics/analytics_events.dart';
 import 'package:flutter_pecha/core/analytics/analytics_providers.dart';
 import 'package:flutter_pecha/core/analytics/analytics_service.dart';
 import 'package:flutter_pecha/core/analytics/analytics_tracking.dart';
+import 'package:flutter_pecha/core/analytics/clarity_screen_tracker.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// The Home section a tap came from, carried on `home_card_tapped`.
@@ -45,23 +45,15 @@ class HomeAnalytics {
 
   /// The selected bottom tab changed; [tab] is `home`, `practice`, `connect`
   /// or `me`. The tab shown at launch is not a change, so it is not tracked.
+  ///
+  /// Names the screen itself: the tab is selected before a screen open over
+  /// the tabs closes (bottom bar), or just before one opens there (plan
+  /// notifications), so the screen on top is not the tab's.
   void tabViewed({required String tab}) {
     _analytics.trackInBackground(AnalyticsEvents.tabViewed, {
       AnalyticsProperties.tab: tab,
+      AnalyticsProperties.screenName: '$tabScreenPrefix$tab',
     });
-  }
-
-  /// [tabViewed], one frame later.
-  ///
-  /// The bottom bar selects the new tab first and only then closes a screen
-  /// that was open over the tabs (Settings, a "see all" list, …). Sent at
-  /// once, the event would carry that closing screen as its `$screen_name`;
-  /// a frame later the screen trackers have seen it close and name the tab.
-  void tabViewedAfterFrame({required String tab}) {
-    final binding = WidgetsBinding.instance;
-    binding.addPostFrameCallback((_) => tabViewed(tab: tab));
-    // A post-frame callback does not ask for a frame by itself.
-    binding.ensureVisualUpdate();
   }
 
   /// A Home section was tapped. [targetId] is what it opens (a plan, event,

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_pecha/core/analytics/search_analytics.dart';
+import 'package:flutter_pecha/core/config/router/app_routes.dart';
 import 'package:flutter_pecha/core/constants/app_assets.dart';
 import 'package:flutter_pecha/core/extensions/context_ext.dart';
 import 'package:flutter_pecha/core/theme/app_colors.dart';
@@ -8,11 +9,10 @@ import 'package:flutter_pecha/features/connect/presentation/providers/connect_pr
 import 'package:flutter_pecha/features/connect/presentation/providers/group_search_provider.dart';
 import 'package:flutter_pecha/features/connect/presentation/widgets/connect_discover_spaces.dart';
 import 'package:flutter_pecha/features/connect/presentation/widgets/group_search_result_card.dart';
+import 'package:flutter_pecha/features/group_profile/presentation/utils/group_analytics.dart';
 import 'package:flutter_pecha/features/group_profile/presentation/widgets/group_profile_tab_skeleton.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:flutter_pecha/core/config/router/app_routes.dart';
-import 'package:flutter_pecha/features/group_profile/presentation/utils/group_analytics.dart';
 
 class GroupSearchScreen extends ConsumerStatefulWidget {
   const GroupSearchScreen({super.key});

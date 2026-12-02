@@ -553,6 +553,11 @@ The older mala calls stay on v1.
 `MalaSessionTracker` groups from the first counted bead until the screen
 closes, the app backgrounds, or five minutes pass without a bead.
 
+`MalaSwitchTracker` sends `mala_mantra_switched` only once the person settles
+on a mantra: a bead counted, rounds added, or two seconds with it on screen
+(paused while the app is in the background or Mala settings covers it).
+Mantras only swiped past are not switches.
+
 `mala_screen_opened` carries `source` (`MalaOpenSource`): whoever pushes
 `/mala` puts it in the route's extra under `'source'`, and the route hands it
 to `MalaScreen`.
