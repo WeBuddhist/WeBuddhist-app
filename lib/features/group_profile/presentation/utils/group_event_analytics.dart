@@ -10,6 +10,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 /// What "enter the live event" opened, carried on `group_event_live_entered`.
 enum GroupEventLiveTarget { series, plan, collection }
 
+/// What a stream listener had on, carried as `media` on the live stream
+/// events: `mixed` once they changed between the two while it played.
+enum GroupEventLiveMedia { audio, video, mixed }
+
 /// Whether an event has started, is on or is over, carried as `status`.
 /// Decided the same way as the live player ([GroupEventLiveUtils]), so
 /// analytics agrees with what the screen shows.
@@ -74,25 +78,48 @@ class GroupEventAnalytics {
     });
   }
 
-  /// The embedded live stream started playing for this viewer.
-  void eventLiveOpened({required String eventId, required String groupId}) {
+  /// The embedded live stream started playing for this viewer. [language] is
+  /// the stream's language; [media] says whether it started audio-only.
+  void eventLiveOpened({
+    required String eventId,
+    required String groupId,
+    String? language,
+    GroupEventLiveMedia? media,
+  }) {
     _analytics.trackInBackground(AnalyticsEvents.groupEventLiveOpened, {
       AnalyticsProperties.eventId: eventId,
       AnalyticsProperties.groupId: groupId,
+      if (language != null) AnalyticsProperties.language: language,
+      if (media != null) AnalyticsProperties.media: media.name,
     });
   }
 
   /// The live stream stopped or the screen left; [durationSeconds] is the
   /// time it was actually playing.
+  ///
+  /// [lastPlayedAt] marks a session whose app was killed while the stream
+  /// played, sent at the next start from what was saved. The event then
+  /// carries `recovered` and `last_played_at`, because its own time is that
+  /// of the next start, not of the listening.
   void eventLiveEnded({
     required String eventId,
     required String groupId,
     required int durationSeconds,
+    String? language,
+    GroupEventLiveMedia? media,
+    DateTime? lastPlayedAt,
   }) {
     _analytics.trackInBackground(AnalyticsEvents.groupEventLiveEnded, {
       AnalyticsProperties.eventId: eventId,
       AnalyticsProperties.groupId: groupId,
       AnalyticsProperties.durationSeconds: durationSeconds,
+      if (language != null) AnalyticsProperties.language: language,
+      if (media != null) AnalyticsProperties.media: media.name,
+      if (lastPlayedAt != null) ...{
+        AnalyticsProperties.recovered: true,
+        AnalyticsProperties.lastPlayedAt:
+            lastPlayedAt.toUtc().toIso8601String(),
+      },
     });
   }
 

@@ -266,6 +266,9 @@ abstract final class AnalyticsProperties {
   static const String linkType = 'link_type';
   static const String session = 'session';
   static const String videoId = 'video_id';
+  static const String media = 'media';
+  static const String recovered = 'recovered';
+  static const String lastPlayedAt = 'last_played_at';
 
   // Search
   static const String queryLength = 'query_length';

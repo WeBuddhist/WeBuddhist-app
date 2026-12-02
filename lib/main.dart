@@ -38,6 +38,7 @@ import 'package:flutter_pecha/features/push_notifications/application/push_notif
 import 'package:flutter_pecha/features/push_notifications/presentation/providers/push_notification_providers.dart';
 import 'package:flutter_pecha/features/home/data/datasource/home_local_datasource.dart';
 import 'package:flutter_pecha/features/home/presentation/providers/use_case_providers.dart';
+import 'package:flutter_pecha/features/group_profile/presentation/utils/group_event_live_watch_store.dart';
 import 'package:flutter_pecha/features/app_icon/presentation/providers/app_icon_providers.dart';
 import 'package:flutter_pecha/features/auth/presentation/providers/firebase_session_providers.dart';
 import 'package:flutter_pecha/features/auth/presentation/providers/state_providers.dart';
@@ -287,6 +288,10 @@ Future<ProviderContainer> initServices({bool reportCrashes = true}) async {
 
   // Set container reference for notification navigation
   NotificationService.setContainer(container);
+
+  // A live stream that was playing when the app was killed never reported
+  // its listening time. What was saved goes out once the app is shown.
+  container.read(groupEventLiveRecoveryProvider).attach();
 
   // Initialize Airbridge deep link handler
   try {

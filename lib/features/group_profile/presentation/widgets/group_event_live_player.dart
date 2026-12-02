@@ -15,6 +15,7 @@ import 'package:flutter_pecha/features/group_profile/domain/entities/group_event
 import 'package:flutter_pecha/features/group_profile/presentation/providers/group_profile_providers.dart';
 import 'package:flutter_pecha/features/group_profile/presentation/utils/group_event_analytics.dart';
 import 'package:flutter_pecha/features/group_profile/presentation/utils/group_event_live_utils.dart';
+import 'package:flutter_pecha/features/group_profile/presentation/utils/group_event_live_watch_store.dart';
 import 'package:flutter_pecha/features/group_profile/presentation/widgets/group_event_not_started_card.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:skeletonizer/skeletonizer.dart';
@@ -83,6 +84,10 @@ class _GroupEventLiveHeaderState extends ConsumerState<GroupEventLiveHeader> {
   static const _retryInterval = Duration(seconds: 30);
 
   GroupEventLiveStream? _stream;
+
+  /// The language [_stream] was fetched for. While another language loads,
+  /// the old stream keeps playing, so this is not always the selected one.
+  String? _streamLanguage;
   String _groupId = '';
   DateTime? _startsAt;
   DateTime? _endsAt;
@@ -158,6 +163,7 @@ class _GroupEventLiveHeaderState extends ConsumerState<GroupEventLiveHeader> {
     // fetch drops it so the old language's player does not linger.
     eventAsync.valueOrNull?.fold((_) => _stream = null, (event) {
       _stream = _resolve(event);
+      _streamLanguage = widget.language;
       _groupId = event.groupId;
       _startsAt = event.startDate;
       _endsAt = GroupEventLiveUtils.liveEndOf(event);
@@ -192,6 +198,7 @@ class _GroupEventLiveHeaderState extends ConsumerState<GroupEventLiveHeader> {
         isLive: stream.isLive,
         subtitle: stream.subtitle,
         audioOnly: widget.audioOnly,
+        language: _streamLanguage,
         isSwitching: fetching,
       );
     } else if (fetching) {
@@ -221,28 +228,73 @@ class _GroupEventLiveHeaderState extends ConsumerState<GroupEventLiveHeader> {
   }
 }
 
-/// Live analytics for one player mount; the clock runs only while playing.
+/// Live analytics for one stream on one player mount; the clock runs only
+/// while playing.
+///
+/// With a [store], the time played is also saved on the phone as it grows,
+/// so a session cut short by the app being killed is still reported at the
+/// next start (see [GroupEventLiveRecovery]).
 class GroupEventLivePlaybackTracker {
   GroupEventLivePlaybackTracker({
     required this.analytics,
     required this.eventId,
     required this.groupId,
+    this.language,
+    bool audioOnly = false,
+    this.store,
+    this.checkpointEvery = const Duration(seconds: 15),
     Stopwatch? clock,
-  }) : _clock = clock ?? Stopwatch();
+    DateTime Function()? now,
+  }) : _audioOnly = audioOnly,
+       _clock = clock ?? Stopwatch(),
+       _now = now ?? DateTime.now;
 
   final GroupEventAnalytics analytics;
   final String eventId;
   final String groupId;
+
+  /// The stream's language, as picked on the event page.
+  final String? language;
+  final GroupEventLiveWatchStore? store;
+
+  /// How often the time played is saved while a session is open.
+  final Duration checkpointEvery;
   final Stopwatch _clock;
+  final DateTime Function() _now;
+  bool _audioOnly;
   bool _playing = false;
   bool _opened = false;
   bool _ended = false;
+
+  /// Audio or video as the session started; mixed once that changed.
+  GroupEventLiveMedia _media = GroupEventLiveMedia.video;
+  Timer? _checkpoint;
+  int? _savedSeconds;
+  GroupEventLiveMedia? _savedMedia;
+
+  /// The listener turned audio-only mode on or off.
+  void setAudioOnly(bool audioOnly) {
+    if (audioOnly == _audioOnly) return;
+    _audioOnly = audioOnly;
+    if (_opened && !_ended) {
+      _media = GroupEventLiveMedia.mixed;
+      _saveCheckpoint();
+    }
+  }
 
   void onPlayerState(PlayerState state) {
     _playing = state == PlayerState.playing;
     if (_playing && !_opened) {
       _opened = true;
-      analytics.eventLiveOpened(eventId: eventId, groupId: groupId);
+      _media =
+          _audioOnly ? GroupEventLiveMedia.audio : GroupEventLiveMedia.video;
+      analytics.eventLiveOpened(
+        eventId: eventId,
+        groupId: groupId,
+        language: language,
+        media: _media,
+      );
+      _startCheckpoints();
     }
     _syncClock();
     if (state == PlayerState.ended) {
@@ -257,12 +309,48 @@ class GroupEventLivePlaybackTracker {
   /// The stream ended or the player is going; nothing if it never played.
   void end() {
     _clock.stop();
+    _checkpoint?.cancel();
+    _checkpoint = null;
     if (!_opened || _ended) return;
     _ended = true;
     analytics.eventLiveEnded(
       eventId: eventId,
       groupId: groupId,
       durationSeconds: _clock.elapsed.inSeconds,
+      language: language,
+      media: _media,
+    );
+    // Reported, so there is nothing left for the next start to recover.
+    store?.clear();
+    _savedSeconds = null;
+    _savedMedia = null;
+  }
+
+  void _startCheckpoints() {
+    if (store == null) return;
+    _saveCheckpoint();
+    _checkpoint?.cancel();
+    _checkpoint = Timer.periodic(checkpointEvery, (_) => _saveCheckpoint());
+  }
+
+  /// Saves the time played so far. Skipped while nothing has moved since the
+  /// last save, so the saved moment stays the last one the stream played.
+  void _saveCheckpoint() {
+    final store = this.store;
+    if (store == null || !_opened || _ended) return;
+    final seconds = _clock.elapsed.inSeconds;
+    if (seconds == _savedSeconds && _media == _savedMedia) return;
+    _savedSeconds = seconds;
+    _savedMedia = _media;
+    store.save(
+      PendingLiveSession(
+        eventId: eventId,
+        groupId: groupId,
+        language: language,
+        media: _media,
+        durationSeconds: seconds,
+        savedAt: _now(),
+      ),
     );
   }
 
@@ -294,6 +382,9 @@ class GroupEventLivePlayer extends StatefulWidget {
   /// A recording rather than the event's stream: live analytics stay off.
   final bool isReplay;
 
+  /// The language this stream is in, for the live analytics.
+  final String? language;
+
   const GroupEventLivePlayer({
     super.key,
     required this.videoId,
@@ -304,6 +395,7 @@ class GroupEventLivePlayer extends StatefulWidget {
     required this.subtitle,
     this.isSwitching = false,
     this.isReplay = false,
+    this.language,
   });
 
   @override
@@ -366,13 +458,14 @@ JSON.stringify((function () {
   }
 
   GroupEventLivePlaybackTracker _newTracker() {
+    final container = ProviderScope.containerOf(context, listen: false);
     return GroupEventLivePlaybackTracker(
-      analytics: ProviderScope.containerOf(
-        context,
-        listen: false,
-      ).read(groupEventAnalyticsProvider),
+      analytics: container.read(groupEventAnalyticsProvider),
       eventId: widget.eventId,
       groupId: widget.groupId,
+      language: widget.language,
+      audioOnly: widget.audioOnly,
+      store: container.read(groupEventLiveWatchStoreProvider),
     );
   }
 
@@ -442,6 +535,14 @@ JSON.stringify((function () {
       // Live time stops at the replay; the stream counts anew on return.
       _tracker.end();
       if (!widget.isReplay) _tracker = _newTracker();
+    } else if (!widget.isReplay && widget.videoId != oldWidget.videoId) {
+      // Another stream, such as another language: its time and language are
+      // reported on their own.
+      _tracker.end();
+      _tracker = _newTracker();
+    }
+    if (widget.audioOnly != oldWidget.audioOnly) {
+      _tracker.setAudioOnly(widget.audioOnly);
     }
     if (_fullscreenRoute != null) {
       WidgetsBinding.instance.addPostFrameCallback((_) {

@@ -144,8 +144,13 @@ class GroupRecitationCompletionService {
           textId: textId,
           completedCount: chantIds.where(state.isCompleted).length,
           itemCount: chantIds.length,
+          eventId: _eventIdOf(navContext),
         );
   }
+
+  /// The event whose page the collection was opened from, if any.
+  String? _eventIdOf(NavigationContext navContext) =>
+      navContext.isFromEvent ? navContext.eventId : null;
 
   /// Reports the collection when every chant in it is now done.
   void _trackCollectionIfCompleted(
@@ -160,6 +165,7 @@ class GroupRecitationCompletionService {
         .recitationCollectionCompleted(
           collectionId: key.collectionId,
           groupId: key.groupId,
+          eventId: _eventIdOf(navContext),
         );
   }
 

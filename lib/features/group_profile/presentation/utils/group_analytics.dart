@@ -103,13 +103,15 @@ class GroupAnalytics {
     });
   }
 
-  /// One item of a collection was confirmed complete for today.
+  /// One item of a collection was confirmed complete for today. [eventId]
+  /// when the collection was opened from an event page.
   void recitationCollectionItemCompleted({
     required String collectionId,
     required String? groupId,
     required String textId,
     required int completedCount,
     required int itemCount,
+    String? eventId,
   }) {
     _analytics
         .trackInBackground(AnalyticsEvents.recitationCollectionItemCompleted, {
@@ -118,19 +120,22 @@ class GroupAnalytics {
           AnalyticsProperties.textId: textId,
           AnalyticsProperties.completedCount: completedCount,
           AnalyticsProperties.itemCount: itemCount,
+          if (eventId != null) AnalyticsProperties.eventId: eventId,
         });
   }
 
   /// The last item of a collection was completed; fired right after the
-  /// item event.
+  /// item event. [eventId] as on the item event.
   void recitationCollectionCompleted({
     required String collectionId,
     required String? groupId,
+    String? eventId,
   }) {
     _analytics
         .trackInBackground(AnalyticsEvents.recitationCollectionCompleted, {
           AnalyticsProperties.collectionId: collectionId,
           AnalyticsProperties.groupId: groupId,
+          if (eventId != null) AnalyticsProperties.eventId: eventId,
         });
   }
 }
