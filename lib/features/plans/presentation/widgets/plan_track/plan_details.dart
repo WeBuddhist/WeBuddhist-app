@@ -113,7 +113,17 @@ class _PlanDetailsState extends ConsumerState<PlanDetails>
   final Map<String, bool> _optimisticCompletions = {};
   final GlobalKey _shareButtonKey = GlobalKey();
   bool _isSharing = false;
+
+  /// The language the viewer wants: the content language, until they pick
+  /// one. Kept apart from [_liveLanguage] so a move to another language lasts
+  /// only while the event does not stream in this one.
+  late String _preferredLanguage;
+
+  /// The language the stream is shown in, settled on each build.
   late String _liveLanguage;
+
+  /// Languages the event streams in, as last known; null until then.
+  List<String>? _streamLanguages;
   bool _liveAudioOnly = false;
 
   /// YouTube ids of the streams seen live, by language. They keep the page
@@ -137,9 +147,10 @@ class _PlanDetailsState extends ConsumerState<PlanDetails>
     super.initState();
     selectedDay = widget.selectedDay;
     _embedded.addListener(_onEmbeddedChanged);
-    _liveLanguage = GroupEventLiveUtils.initialLanguage(
+    _preferredLanguage = GroupEventLiveUtils.initialLanguage(
       ref.read(contentLanguageProvider),
     );
+    _liveLanguage = _preferredLanguage;
     _logger.info(
       'PlanDetails opened — id: ${widget.plan.id} | title: "${widget.plan.title}"',
     );
@@ -392,6 +403,7 @@ class _PlanDetailsState extends ConsumerState<PlanDetails>
   /// page opens has no live stream; its link is one of the recordings.
   _LiveStatus _liveStatus() {
     if (!_hasEventHeader) return _LiveStatus.none;
+    _settleLanguage();
     final eventAsync = ref.watch(groupEventInLanguageProvider(_liveKey));
     final either = eventAsync.valueOrNull;
     if (either == null) {
@@ -415,11 +427,48 @@ class _PlanDetailsState extends ConsumerState<PlanDetails>
       },
     );
     if (status == _LiveStatus.none) _liveStreams.remove(_liveLanguage);
-    return _liveStreams.isNotEmpty ? _LiveStatus.live : status;
+    // A stream seen under a language the event does not have was the
+    // backend's English fallback, or its link is gone: nothing asks in that
+    // language again, so it would keep the page live for good.
+    final languages = _streamLanguages;
+    if (languages != null && status != _LiveStatus.failed) {
+      _liveStreams.removeWhere(
+        (code, _) => code != _liveLanguage && !languages.contains(code),
+      );
+    }
+    if (_liveStreams.isNotEmpty) return _LiveStatus.live;
+    // No stream in this language, but another may have one: wait for the list
+    // rather than start a recording in its place.
+    if (status == _LiveStatus.none && languages == null && _languagesLoading) {
+      return _LiveStatus.loading;
+    }
+    return status;
+  }
+
+  /// Whether the event's languages are being asked for, as opposed to having
+  /// failed.
+  bool get _languagesLoading =>
+      ref.watch(groupEventStreamLanguagesProvider(widget.eventId!)).isLoading;
+
+  /// Settles [_liveLanguage] on a language the event streams in. Runs on
+  /// every build, whether or not a stream was found: the backend falls back
+  /// to English only, so an event without English has no stream in any other
+  /// missing language. A failed refresh keeps the languages last known.
+  void _settleLanguage() {
+    _streamLanguages =
+        ref
+            .watch(groupEventStreamLanguagesProvider(widget.eventId!))
+            .valueOrNull ??
+        _streamLanguages;
+    _liveLanguage = GroupEventLiveUtils.pickLanguage(
+      _streamLanguages ?? const [],
+      _preferredLanguage,
+    );
   }
 
   void _retryLiveEvent() {
     ref.invalidate(groupEventInLanguageProvider(_liveKey));
+    ref.invalidate(groupEventAllLanguagesProvider(widget.eventId!));
   }
 
   /// The event as last fetched in the stream language, or null. Watched
@@ -674,6 +723,7 @@ class _PlanDetailsState extends ConsumerState<PlanDetails>
     bool primary = true,
   }) {
     final isLiveEvent = live == _LiveStatus.live;
+    final languages = _streamLanguages ?? const <String>[];
     final isEvent = widget.eventId != null;
     // A playing recording keeps the video / audio switch without a stream.
     final showsPlayer = isLiveEvent || replay != null;
@@ -720,13 +770,14 @@ class _PlanDetailsState extends ConsumerState<PlanDetails>
                       (audioOnly) =>
                           setState(() => _liveAudioOnly = audioOnly),
                 ),
-                if (isLiveEvent) ...[
+                if (isLiveEvent && languages.length > 1) ...[
                   const SizedBox(width: 8),
-                  GroupEventLanguageToggle(
+                  GroupEventLanguageDropdown(
                     language: _liveLanguage,
+                    languages: languages,
                     onChanged:
                         (language) =>
-                            setState(() => _liveLanguage = language),
+                            setState(() => _preferredLanguage = language),
                   ),
                 ],
                 const SizedBox(width: 12),

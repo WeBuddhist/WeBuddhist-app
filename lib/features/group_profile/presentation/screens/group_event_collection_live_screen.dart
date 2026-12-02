@@ -55,7 +55,17 @@ class GroupEventCollectionLiveScreen extends ConsumerStatefulWidget {
 class _GroupEventCollectionLiveScreenState
     extends ConsumerState<GroupEventCollectionLiveScreen> {
   final _embedded = PlanEmbeddedController();
+
+  /// The language the viewer wants: the content language, until they pick
+  /// one. Kept apart from [_liveLanguage] so a move to another language lasts
+  /// only while the event does not stream in this one.
+  late String _preferredLanguage;
+
+  /// The language the stream is shown in, settled on each build.
   late String _liveLanguage;
+
+  /// Languages the event streams in, as last known; null until then.
+  List<String>? _streamLanguages;
   bool _liveAudioOnly = false;
   bool _leaving = false;
 
@@ -71,9 +81,10 @@ class _GroupEventCollectionLiveScreenState
   @override
   void initState() {
     super.initState();
-    _liveLanguage = GroupEventLiveUtils.initialLanguage(
+    _preferredLanguage = GroupEventLiveUtils.initialLanguage(
       ref.read(contentLanguageProvider),
     );
+    _liveLanguage = _preferredLanguage;
     final navigationContext = widget.args.navigationContext;
     final item = navigationContext.currentItem;
     if (item != null) {
@@ -131,6 +142,7 @@ class _GroupEventCollectionLiveScreenState
   /// Same rules as the plan event page: sticky per language once a stream
   /// was seen, and only a successful answer with no stream ends it.
   _LiveStatus _liveStatus() {
+    _settleLanguage();
     final eventAsync = ref.watch(groupEventInLanguageProvider(_liveKey));
     final either = eventAsync.valueOrNull;
     if (either == null) {
@@ -152,7 +164,41 @@ class _GroupEventCollectionLiveScreenState
       },
     );
     if (status == _LiveStatus.none) _liveStreams.remove(_liveLanguage);
-    return _liveStreams.isNotEmpty ? _LiveStatus.live : status;
+    // A stream seen under a language the event does not have was the
+    // backend's English fallback, or its link is gone: nothing asks in that
+    // language again, so it would keep the page live for good.
+    final languages = _streamLanguages;
+    if (languages != null && status != _LiveStatus.failed) {
+      _liveStreams.removeWhere(
+        (code, _) => code != _liveLanguage && !languages.contains(code),
+      );
+    }
+    if (_liveStreams.isNotEmpty) return _LiveStatus.live;
+    // No stream in this language, but another may have one: wait for the list
+    // rather than start a recording in its place.
+    if (status == _LiveStatus.none && languages == null && _languagesLoading) {
+      return _LiveStatus.loading;
+    }
+    return status;
+  }
+
+  /// Whether the event's languages are being asked for, as opposed to having
+  /// failed.
+  bool get _languagesLoading =>
+      ref.watch(groupEventStreamLanguagesProvider(_event.id)).isLoading;
+
+  /// Settles [_liveLanguage] on a language the event streams in. Runs on
+  /// every build, whether or not a stream was found: the backend falls back
+  /// to English only, so an event without English has no stream in any other
+  /// missing language. A failed refresh keeps the languages last known.
+  void _settleLanguage() {
+    _streamLanguages =
+        ref.watch(groupEventStreamLanguagesProvider(_event.id)).valueOrNull ??
+        _streamLanguages;
+    _liveLanguage = GroupEventLiveUtils.pickLanguage(
+      _streamLanguages ?? const [],
+      _preferredLanguage,
+    );
   }
 
   bool _knowsStream(_LiveStatus live) =>
@@ -267,6 +313,7 @@ class _GroupEventCollectionLiveScreenState
     required EventReplay? replay,
   }) {
     final isLive = live == _LiveStatus.live;
+    final languages = _streamLanguages ?? const <String>[];
     final showsPlayer = isLive || replay != null;
     return AppBar(
       primary: false,
@@ -291,12 +338,13 @@ class _GroupEventCollectionLiveScreenState
                 onChanged: (audioOnly) =>
                     setState(() => _liveAudioOnly = audioOnly),
               ),
-              if (isLive) ...[
+              if (isLive && languages.length > 1) ...[
                 const SizedBox(width: 8),
-                GroupEventLanguageToggle(
+                GroupEventLanguageDropdown(
                   language: _liveLanguage,
+                  languages: languages,
                   onChanged: (language) =>
-                      setState(() => _liveLanguage = language),
+                      setState(() => _preferredLanguage = language),
                 ),
               ],
               const SizedBox(width: 12),

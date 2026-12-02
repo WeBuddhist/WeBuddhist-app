@@ -539,6 +539,8 @@ class GroupProfileRemoteDatasource {
     );
   }
 
+  /// An empty [language] asks for every language: the event then carries
+  /// all its links, each with its own language.
   Future<Map<String, dynamic>> fetchGroupEventDetailJson(
     String eventId, {
     required String language,
@@ -546,7 +548,7 @@ class GroupProfileRemoteDatasource {
     try {
       final response = await dio.get(
         '/events/$eventId',
-        queryParameters: {'language': language},
+        queryParameters: {if (language.isNotEmpty) 'language': language},
         // `is_joined` and `participant_count` change on every attend/leave;
         // always fetch fresh rather than risk a stale cache hit.
         options: Options(extra: {'no_cache': true}),

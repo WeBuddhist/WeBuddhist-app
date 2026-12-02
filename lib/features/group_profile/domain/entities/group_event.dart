@@ -288,13 +288,6 @@ class GroupEvent {
 
   /// See [GroupEventAccumulations.primary].
   GroupEventAccumulation? get primaryAccumulation => allAccumulations.primary;
-
-  /// First YouTube stream by display order, or null when the event has none.
-  GroupEventLink? get liveYoutubeLink {
-    final playable = youtube.where((link) => link.url.trim().isNotEmpty);
-    if (playable.isEmpty) return null;
-    return playable.reduce((a, b) => b.displayOrder < a.displayOrder ? b : a);
-  }
 }
 
 class GroupEventParticipantsPage {
