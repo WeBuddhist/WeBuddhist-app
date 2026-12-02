@@ -23,6 +23,7 @@ import 'package:flutter_pecha/features/reader/presentation/providers/reader_sett
 import 'package:flutter_pecha/features/reader/presentation/providers/reader_text_size_provider.dart';
 import 'package:flutter_pecha/features/reader/presentation/providers/reader_verse_numbers_provider.dart';
 import 'package:flutter_pecha/features/reader/presentation/style/reader_style.dart';
+import 'package:flutter_pecha/features/reader/presentation/utils/reader_shown_translation.dart';
 import 'package:flutter_pecha/features/reader/presentation/utils/collapsed_reader_items.dart';
 import 'package:flutter_pecha/features/reader/presentation/utils/reader_initial_layout_applier.dart';
 import 'package:flutter_pecha/features/reader/presentation/utils/reader_toc_titles.dart';
@@ -1747,7 +1748,7 @@ class _ReaderContentPartState extends ConsumerState<ReaderContentPart> {
     final deselecting = before.selectedSegment?.segmentId == segment.segmentId;
     notifier.toggleSegmentSelection(segment);
     if (deselecting) return;
-    _openFirstTab(index, segment.segmentId);
+    _openFirstTab(index, segment);
   }
 
   /// After the person's scroll settles with a verse's sheet open, the
@@ -1776,7 +1777,7 @@ class _ReaderContentPartState extends ConsumerState<ReaderContentPart> {
       return;
     }
     ref.read(readerNotifierProvider(params).notifier).followVerse(segment);
-    _openFirstTab(index, segment.segmentId, scroll: false);
+    _openFirstTab(index, segment, scroll: false);
   }
 
   /// The started source whose verse has its sheet open, if any.
@@ -1794,9 +1795,10 @@ class _ReaderContentPartState extends ConsumerState<ReaderContentPart> {
   /// brought to the top of the text ([scroll]).
   Future<void> _openFirstTab(
     int index,
-    String segmentId, {
+    Segment segment, {
     bool scroll = true,
   }) async {
+    final segmentId = segment.segmentId;
     SegmentInfo? info;
     try {
       info = await ref.read(segmentInfoFutureProvider(segmentId).future);
@@ -1817,7 +1819,17 @@ class _ReaderContentPartState extends ConsumerState<ReaderContentPart> {
     notifier.openFirstResourceTab(
       segmentId,
       hasCommentaries: info == null || info.relatedText.commentaries > 0,
-      hasVersions: info == null || info.translations > 0,
+      hasVersions:
+          info == null ||
+          info.versionsBesides(
+                readerShownTranslationId(
+                  ref,
+                  params: widget.sources[index],
+                  segmentNumber: segment.segmentNumber,
+                  watch: false,
+                ),
+              ) >
+              0,
       hasVideos: info?.videos.isNotEmpty ?? false,
       hasRootText: info?.relatedText.hasRootText ?? false,
     );

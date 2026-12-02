@@ -12,6 +12,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 /// text (HTML) and where it comes from.
 class ReaderResourceEntry {
   const ReaderResourceEntry({
+    this.id,
     required this.content,
     required this.language,
     required this.title,
@@ -19,11 +20,16 @@ class ReaderResourceEntry {
     this.license,
   });
 
+  /// Tells the item from the others when the list changes around it; its
+  /// text and title stand in when it has none.
+  final String? id;
   final String content;
   final String language;
   final String title;
   final String? source;
   final String? license;
+
+  Object get key => id ?? (language, title, content);
 }
 
 /// The order of a tab's language chips: the interface's language first, as
@@ -81,8 +87,9 @@ class ReaderResourceList extends ConsumerStatefulWidget {
 
 class _ReaderResourceListState extends ConsumerState<ReaderResourceList> {
   String? _language;
-  int? _expandedContent;
-  int? _expandedSource;
+  // By item, not position: items come and go while the sheet is open.
+  Object? _expandedContent;
+  Object? _expandedSource;
 
   void _choose(String language) {
     setState(() {
@@ -150,18 +157,26 @@ class _ReaderResourceListState extends ConsumerState<ReaderResourceList> {
                   content: entries[i].content,
                   language: entries[i].language,
                   segmentIndex: i,
-                  isExpanded: _expandedContent == i,
+                  isExpanded: _expandedContent == entries[i].key,
                   onToggle:
                       () => setState(
-                        () => _expandedContent = _expandedContent == i ? null : i,
+                        () =>
+                            _expandedContent =
+                                _expandedContent == entries[i].key
+                                    ? null
+                                    : entries[i].key,
                       ),
                 ),
                 _SourceLine(
                   entry: entries[i],
-                  isExpanded: _expandedSource == i,
+                  isExpanded: _expandedSource == entries[i].key,
                   onToggle:
                       () => setState(
-                        () => _expandedSource = _expandedSource == i ? null : i,
+                        () =>
+                            _expandedSource =
+                                _expandedSource == entries[i].key
+                                    ? null
+                                    : entries[i].key,
                       ),
                 ),
               ],

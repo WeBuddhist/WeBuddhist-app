@@ -24,9 +24,8 @@ class LibrarySegmentRepository implements SegmentRepositoryInterface {
     final segment = await _library.getSegment(segmentId);
     final content = await _library.loadResourceContent(segment);
     final textId = segment.textId;
-    final title = textId == null
-        ? ''
-        : (await _library.getText(textId)).displayTitle;
+    final title =
+        textId == null ? '' : (await _library.getText(textId)).displayTitle;
     return SegmentDetailWithText(
       id: segmentId,
       content: content.html,
@@ -42,6 +41,9 @@ class LibrarySegmentRepository implements SegmentRepositoryInterface {
       segmentId: segmentId,
       textId: '',
       translations: resources.translations.length,
+      translationEditionIds: [
+        for (final edition in resources.translations) edition.editionId,
+      ],
       relatedText: SegmentRelatedTextInfo(
         commentaries: resources.commentaryEditionCount,
         rootText: resources.rootTexts.length,
@@ -92,6 +94,7 @@ class LibrarySegmentRepository implements SegmentRepositoryInterface {
         for (var i = 0; i < editions.length; i++)
           SegmentTranslation(
             textId: editions[i].textId,
+            editionId: editions[i].editionId,
             title: editions[i].title,
             language: editions[i].language,
             source: contents[i].source,
