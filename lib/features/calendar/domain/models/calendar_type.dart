@@ -38,6 +38,30 @@ class CalendarTradition {
 /// The calendar used until the viewer picks another; also the backend default.
 const defaultCalendarType = 'phugpa';
 
+/// Calendars whose days follow the Tibetan lunar calendar: the Vajrayana
+/// calendars. Only these get practice days, Losar and astrology.
+const vajrayanaCalendarTypes = <String>{'phugpa', 'tsurphu', 'nyingmapa'};
+
+bool isVajrayanaCalendar(String code) => vajrayanaCalendarTypes.contains(code);
+
+/// Astrology is one per tradition: every Vajrayana viewer gets it from the
+/// Nyingma calendar, whichever calendars they added.
+const astrologyCalendarType = 'nyingmapa';
+
+/// Each tradition's default calendar.
+const defaultCalendarByTradition = <String, String>{'vajrayana': 'phugpa'};
+
+/// The default calendar of [tradition]: its listed default, else its first
+/// supported calendar.
+String? defaultCalendarOf(CalendarTradition tradition) {
+  final listed = defaultCalendarByTradition[tradition.code];
+  if (listed != null && tradition.types.contains(listed)) return listed;
+  for (final type in tradition.types) {
+    if (supportedCalendarTypes.contains(type)) return type;
+  }
+  return null;
+}
+
 /// Calendar types the backend computes days for (its `CalendarType` enum).
 /// `GET /calendar/types` already lists Theravada and Mahayana calendars, but
 /// `/calendar/{year}/{month}` rejects them, so they stay hidden until the

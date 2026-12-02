@@ -1,3 +1,6 @@
+import 'dart:convert';
+
+import 'package:flutter_pecha/core/config/locale/locale_notifier.dart';
 import 'package:flutter_pecha/core/di/core_providers.dart';
 import 'package:flutter_pecha/core/storage/preferences_service.dart'
     show SharedPreferencesService;
@@ -5,66 +8,441 @@ import 'package:flutter_pecha/core/storage/storage_keys.dart';
 import 'package:flutter_pecha/core/storage/storage_service.dart';
 import 'package:flutter_pecha/core/utils/app_logger.dart';
 import 'package:flutter_pecha/features/auth/presentation/providers/state_providers.dart';
+import 'package:flutter_pecha/features/calendar/data/datasource/calendar_preferences_remote.dart';
+import 'package:flutter_pecha/features/calendar/data/models/personal_calendar_models.dart'
+    show formatApiDate;
+import 'package:flutter_pecha/features/calendar/domain/models/calendar_space.dart';
 import 'package:flutter_pecha/features/calendar/domain/models/calendar_type.dart';
+import 'package:flutter_pecha/features/calendar/presentation/providers/calendar_event_sources_providers.dart';
 import 'package:flutter_pecha/features/calendar/presentation/providers/tibetan_calendar_providers.dart';
 import 'package:flutter_pecha/features/more/presentation/providers/user_traditions_provider.dart';
+import 'package:flutter_pecha/features/reader/data/datasource/user_settings_remote_datasource.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 final _logger = AppLogger('CalendarTypeProviders');
 
-// ============ The viewer's calendar ============
+// ============ The viewer's calendars ============
 
-/// The calendar type the calendar is shown in, kept on this device. Read
-/// synchronously when preferences are already loaded, so the first frame asks
-/// the backend for the right calendar.
-class SelectedCalendarTypeNotifier extends StateNotifier<String> {
-  SelectedCalendarTypeNotifier(this._storage)
-    : super(_sanitize(_readSync(_storage))) {
+/// The calendars the viewer added: tradition calendars and space calendars.
+/// Never empty: the last calendar can't be removed.
+class CalendarSelection {
+  const CalendarSelection({
+    required this.calendarTypes,
+    this.spaces = const [],
+  });
+
+  static const initial = CalendarSelection(
+    calendarTypes: [defaultCalendarType],
+  );
+
+  /// Supported tradition calendar codes, in [supportedCalendarTypes] order.
+  final List<String> calendarTypes;
+  final List<CalendarSpace> spaces;
+
+  int get count => calendarTypes.length + spaces.length;
+
+  /// The calendar the grid's lunar days are in: the first tradition calendar.
+  String get primaryType =>
+      calendarTypes.isNotEmpty ? calendarTypes.first : defaultCalendarType;
+
+  /// Astrology is only served for the Tibetan (Vajrayana) calendars.
+  bool get hasVajrayana => calendarTypes.any(isVajrayanaCalendar);
+
+  bool hasType(String code) => calendarTypes.contains(code);
+  bool hasSpace(String id) => spaces.any((s) => s.id == id);
+
+  Map<String, dynamic> toJson() => {
+    'types': calendarTypes,
+    'spaces': [for (final space in spaces) space.toJson()],
+  };
+
+  /// Null when [json] holds no calendar the app supports.
+  static CalendarSelection? fromJson(Object? json) {
+    if (json is String) {
+      try {
+        json = jsonDecode(json);
+      } catch (_) {
+        return null;
+      }
+    }
+    if (json is! Map) return null;
+    final types = json['types'];
+    final spaces = json['spaces'];
+    final selection = CalendarSelection(
+      calendarTypes: _ordered([
+        if (types is List) ...types.whereType<String>(),
+      ]),
+      spaces: [
+        if (spaces is List)
+          for (final row in spaces)
+            if (CalendarSpace.fromJson(row) case final space?) space,
+      ],
+    );
+    return selection.count == 0 ? null : selection;
+  }
+
+  CalendarSelection copyWith({
+    List<String>? calendarTypes,
+    List<CalendarSpace>? spaces,
+  }) => CalendarSelection(
+    calendarTypes: _ordered(calendarTypes ?? this.calendarTypes),
+    spaces: spaces ?? this.spaces,
+  );
+
+  /// Supported codes only, once each, in the order the app lists them.
+  static List<String> _ordered(Iterable<String> codes) {
+    final wanted = codes.toSet();
+    return [
+      for (final code in supportedCalendarTypes)
+        if (wanted.contains(code)) code,
+    ];
+  }
+
+  @override
+  bool operator ==(Object other) =>
+      other is CalendarSelection &&
+      _listEquals(other.calendarTypes, calendarTypes) &&
+      _listEquals(other.spaces, spaces);
+
+  @override
+  int get hashCode =>
+      Object.hash(Object.hashAll(calendarTypes), Object.hashAll(spaces));
+}
+
+bool _listEquals<T>(List<T> a, List<T> b) {
+  if (a.length != b.length) return false;
+  for (var i = 0; i < a.length; i++) {
+    if (a[i] != b[i]) return false;
+  }
+  return true;
+}
+
+/// Saves the viewer's calendars to their account; null for guests.
+typedef CalendarSelectionSaver = Future<void> Function(Map<String, dynamic>);
+
+/// The viewer's calendars, kept on this device and, when signed in, in their
+/// account (`preferences.calendars`). Read synchronously when preferences are
+/// already loaded, so the first frame asks the backend for the right calendar.
+class CalendarSelectionNotifier extends StateNotifier<CalendarSelection> {
+  CalendarSelectionNotifier(this._storage, {CalendarSelectionSaver? saveRemote})
+    : _saveRemote = saveRemote,
+      super(_readSync(_storage) ?? CalendarSelection.initial) {
+    if (_readSync(_storage) == null) _load();
+  }
+
+  final StorageService _storage;
+  final CalendarSelectionSaver? _saveRemote;
+
+  /// Set once the viewer changes their calendars, so a slow first read can't
+  /// undo it.
+  bool _changed = false;
+
+  static CalendarSelection? _readSync(StorageService storage) {
+    if (storage is! SharedPreferencesService) return null;
+    return CalendarSelection.fromJson(
+          storage.getSync<String>(StorageKeys.calendarSelection),
+        ) ??
+        _legacy(storage.getSync<String>(StorageKeys.calendarType));
+  }
+
+  /// The single calendar the app kept before calendars could be combined.
+  static CalendarSelection? _legacy(String? code) =>
+      code != null && supportedCalendarTypes.contains(code)
+          ? CalendarSelection(calendarTypes: [code])
+          : null;
+
+  Future<void> _load() async {
+    try {
+      final stored =
+          CalendarSelection.fromJson(
+            await _storage.get<String>(StorageKeys.calendarSelection),
+          ) ??
+          _legacy(await _storage.get<String>(StorageKeys.calendarType));
+      if (mounted && !_changed && stored != null) state = stored;
+    } catch (e, stackTrace) {
+      _logger.error('Failed to read the calendars', e, stackTrace);
+    }
+  }
+
+  /// Takes the calendars saved in the viewer's account, unless they changed
+  /// them on this device first.
+  void adoptRemote(Object? json) {
+    if (_changed) return;
+    final remote = CalendarSelection.fromJson(json);
+    if (remote == null || remote == state) return;
+    state = remote;
+    _storeLocally(remote);
+  }
+
+  Future<void> addType(String code) async {
+    if (!supportedCalendarTypes.contains(code) || state.hasType(code)) return;
+    await _set(state.copyWith(calendarTypes: [...state.calendarTypes, code]));
+  }
+
+  /// The last calendar stays.
+  Future<void> removeType(String code) async {
+    if (!state.hasType(code) || state.count <= 1) return;
+    await _set(
+      state.copyWith(
+        calendarTypes: state.calendarTypes.where((c) => c != code).toList(),
+      ),
+    );
+  }
+
+  Future<void> addSpace(CalendarSpace space) async {
+    if (state.hasSpace(space.id)) return;
+    await _set(state.copyWith(spaces: [...state.spaces, space]));
+  }
+
+  Future<void> removeSpace(String id) async {
+    if (!state.hasSpace(id) || state.count <= 1) return;
+    await _set(
+      state.copyWith(spaces: state.spaces.where((s) => s.id != id).toList()),
+    );
+  }
+
+  /// Refreshes the names and logos of added spaces from the viewer's joined
+  /// spaces, and drops spaces they no longer belong to (keeping at least one
+  /// calendar).
+  void syncSpaces(List<CalendarSpace> joined) {
+    final byId = {for (final space in joined) space.id: space};
+    final kept = [
+      for (final space in state.spaces)
+        if (byId[space.id] case final fresh?) fresh,
+    ];
+    if (kept.isEmpty && state.calendarTypes.isEmpty) return;
+    final next = state.copyWith(spaces: kept);
+    if (next == state) return;
+    state = next;
+    _storeLocally(next);
+  }
+
+  Future<void> _set(CalendarSelection next) async {
+    _changed = true;
+    if (next == state) return;
+    state = next;
+    await _storeLocally(next);
+    final save = _saveRemote;
+    if (save == null) return;
+    try {
+      await save(next.toJson());
+    } catch (e, stackTrace) {
+      _logger.error('Failed to save the calendars', e, stackTrace);
+    }
+  }
+
+  Future<void> _storeLocally(CalendarSelection selection) async {
+    try {
+      await _storage.set<String>(
+        StorageKeys.calendarSelection,
+        jsonEncode(selection.toJson()),
+      );
+      // Changing calendars answers the first-visit card for good.
+      await _storage.set<bool>(StorageKeys.calendarIntroDismissed, true);
+    } catch (e, stackTrace) {
+      _logger.error('Failed to store the calendars', e, stackTrace);
+    }
+  }
+}
+
+/// The calendar part of the viewer's account settings; null without an
+/// account.
+final calendarPreferencesRemoteProvider = Provider<CalendarPreferencesRemote?>((
+  ref,
+) {
+  final userId = ref.watch(calendarViewerProvider.select((v) => v.id));
+  if (userId == null) return null;
+  return CalendarPreferencesRemote(
+    UserSettingsRemoteDatasource(dio: ref.watch(dioProvider)),
+  );
+});
+
+final calendarSelectionProvider =
+    StateNotifierProvider<CalendarSelectionNotifier, CalendarSelection>((ref) {
+      return CalendarSelectionNotifier(
+        ref.watch(storageServiceProvider),
+        // Read at save time, so the calendars don't depend on who is signed
+        // in until they change.
+        saveRemote: (json) async {
+          final remote = ref.read(calendarPreferencesRemoteProvider);
+          if (remote == null) return;
+          await remote.write(CalendarPreferencesRemote.calendarsKey, json);
+        },
+      );
+    });
+
+/// The calendar the grid, today and the event feed are in: the viewer's first
+/// tradition calendar. Changing it refetches months, today and the feed.
+final selectedCalendarTypeProvider = Provider<String>(
+  (ref) => ref.watch(calendarSelectionProvider.select((s) => s.primaryType)),
+);
+
+/// Whether the viewer gets astrology: only the Tibetan (Vajrayana) calendars
+/// have it.
+final showsAstrologyProvider = Provider<bool>(
+  (ref) => ref.watch(calendarSelectionProvider.select((s) => s.hasVajrayana)),
+);
+
+// ============ First visit ============
+
+/// True until the viewer closes the first-visit calendar card or changes
+/// their calendars.
+class CalendarIntroNotifier extends StateNotifier<bool> {
+  CalendarIntroNotifier(this._storage) : super(_readSync(_storage) ?? false) {
     if (_readSync(_storage) == null) _load();
   }
 
   final StorageService _storage;
 
-  /// Set once the viewer picks, so a slow first read can't undo the pick.
-  bool _picked = false;
-
-  static String? _readSync(StorageService storage) =>
-      storage is SharedPreferencesService
-          ? storage.getSync<String>(StorageKeys.calendarType)
-          : null;
-
-  /// A stored type the app no longer supports falls back to the default.
-  static String _sanitize(String? code) =>
-      code != null && supportedCalendarTypes.contains(code)
-          ? code
-          : defaultCalendarType;
+  static bool? _readSync(StorageService storage) {
+    if (storage is! SharedPreferencesService) return null;
+    final dismissed = storage.getSync<bool>(StorageKeys.calendarIntroDismissed);
+    return dismissed == true ? false : true;
+  }
 
   Future<void> _load() async {
     try {
-      final stored = await _storage.get<String>(StorageKeys.calendarType);
-      if (mounted && !_picked && stored != null) state = _sanitize(stored);
+      final dismissed = await _storage.get<bool>(
+        StorageKeys.calendarIntroDismissed,
+      );
+      if (mounted) state = dismissed != true;
     } catch (e, stackTrace) {
-      _logger.error('Failed to read the calendar type', e, stackTrace);
+      _logger.error('Failed to read the calendar intro flag', e, stackTrace);
     }
   }
 
-  Future<void> select(String code) async {
-    if (!supportedCalendarTypes.contains(code)) return;
-    _picked = true;
-    if (state == code) return;
-    state = code;
+  Future<void> dismiss() async {
+    state = false;
     try {
-      await _storage.set<String>(StorageKeys.calendarType, code);
+      await _storage.set<bool>(StorageKeys.calendarIntroDismissed, true);
     } catch (e, stackTrace) {
-      _logger.error('Failed to save the calendar type', e, stackTrace);
+      _logger.error('Failed to store the calendar intro flag', e, stackTrace);
     }
   }
 }
 
-final selectedCalendarTypeProvider =
-    StateNotifierProvider<SelectedCalendarTypeNotifier, String>(
-      (ref) => SelectedCalendarTypeNotifier(ref.watch(storageServiceProvider)),
+final calendarIntroVisibleProvider =
+    StateNotifierProvider<CalendarIntroNotifier, bool>((ref) {
+      final notifier = CalendarIntroNotifier(ref.watch(storageServiceProvider));
+      // Changing calendars closes the card too.
+      ref.listen(calendarSelectionProvider, (previous, next) {
+        if (previous != null && previous != next) notifier.dismiss();
+      });
+      return notifier;
+    });
+
+// ============ Birthday ============
+
+/// The viewer's birthday for personal astrology. [loaded] is false until the
+/// stored value has been read.
+typedef BirthdayState = ({DateTime? date, bool loaded});
+
+/// Kept on this device per account and in the account
+/// (`preferences.birth_date`). Only the viewer sees it.
+class BirthdayNotifier extends StateNotifier<BirthdayState> {
+  BirthdayNotifier(this._storage, {required this.userId, this.remote})
+    : super((date: null, loaded: userId == null)) {
+    if (userId != null) _load();
+  }
+
+  final StorageService _storage;
+  final String? userId;
+  final CalendarPreferencesRemote? remote;
+
+  bool _changed = false;
+
+  String get _key => '${StorageKeys.calendarBirthday}_$userId';
+
+  Future<void> _load() async {
+    try {
+      final stored = parseBirthday(await _storage.get<String>(_key));
+      if (mounted && !_changed) state = (date: stored, loaded: true);
+    } catch (e, stackTrace) {
+      _logger.error('Failed to read the birthday', e, stackTrace);
+      if (mounted && !_changed) state = (date: null, loaded: true);
+    }
+  }
+
+  /// Takes the birthday saved in the account, unless it changed here first.
+  void adoptRemote(Object? value) {
+    if (_changed || userId == null) return;
+    final date = parseBirthday(value);
+    if (date == state.date && state.loaded) return;
+    state = (date: date, loaded: true);
+    _storeLocally(date);
+  }
+
+  /// Saves [date]; null removes the birthday. Returns false when the account
+  /// could not be updated (the change stays on this device).
+  Future<bool> save(DateTime? date) async {
+    if (userId == null) return false;
+    _changed = true;
+    final day = date == null ? null : DateTime(date.year, date.month, date.day);
+    state = (date: day, loaded: true);
+    await _storeLocally(day);
+    final remote = this.remote;
+    if (remote == null) return true;
+    try {
+      await remote.write(
+        CalendarPreferencesRemote.birthDateKey,
+        day == null ? null : formatApiDate(day),
+      );
+      return true;
+    } catch (e, stackTrace) {
+      _logger.error('Failed to save the birthday', e, stackTrace);
+      return false;
+    }
+  }
+
+  Future<void> _storeLocally(DateTime? date) async {
+    try {
+      if (date == null) {
+        await _storage.delete(_key);
+      } else {
+        await _storage.set<String>(_key, formatApiDate(date));
+      }
+    } catch (e, stackTrace) {
+      _logger.error('Failed to store the birthday', e, stackTrace);
+    }
+  }
+}
+
+/// `yyyy-MM-dd` → a date, else null.
+DateTime? parseBirthday(Object? value) {
+  if (value is! String || value.isEmpty) return null;
+  final parsed = DateTime.tryParse(value);
+  return parsed == null
+      ? null
+      : DateTime(parsed.year, parsed.month, parsed.day);
+}
+
+final birthdayProvider = StateNotifierProvider<BirthdayNotifier, BirthdayState>(
+  (ref) {
+    return BirthdayNotifier(
+      ref.watch(storageServiceProvider),
+      userId: ref.watch(calendarViewerProvider.select((v) => v.id)),
+      remote: ref.watch(calendarPreferencesRemoteProvider),
     );
+  },
+);
+
+/// Reads the viewer's calendars and birthday from their account once per
+/// screen visit and applies them. Does nothing for guests.
+Future<void> syncCalendarPreferences(WidgetRef ref) async {
+  final remote = ref.read(calendarPreferencesRemoteProvider);
+  if (remote == null) return;
+  try {
+    final preferences = await remote.read();
+    ref
+        .read(calendarSelectionProvider.notifier)
+        .adoptRemote(preferences[CalendarPreferencesRemote.calendarsKey]);
+    ref
+        .read(birthdayProvider.notifier)
+        .adoptRemote(preferences[CalendarPreferencesRemote.birthDateKey]);
+  } catch (e, stackTrace) {
+    _logger.error('Failed to read calendar preferences', e, stackTrace);
+  }
+}
 
 // ============ What can be picked ============
 
@@ -84,7 +462,7 @@ final calendarTraditionsProvider = FutureProvider<List<CalendarTradition>>((
   }
 });
 
-/// The traditions and calendars the "Choose calendar" sheet lists: the
+/// The traditions and calendars the "Choose calendars" sheet lists: the
 /// supported calendars of a signed-in viewer's own traditions (see
 /// [calendarChoices]); every supported calendar for guests, or while their
 /// traditions load.
@@ -111,3 +489,22 @@ final calendarTypeChoicesProvider =
             ),
           );
     });
+
+/// Joined spaces that publish a calendar, for "From your groups". Empty for
+/// guests or when it can't be loaded.
+final calendarSpacesProvider = FutureProvider.autoDispose<List<CalendarSpace>>((
+  ref,
+) async {
+  final userId = ref.watch(calendarViewerProvider.select((v) => v.id));
+  if (userId == null) return const [];
+  try {
+    final spaces = await ref
+        .watch(calendarRemoteDatasourceProvider)
+        .fetchCalendarSpaces(language: ref.watch(contentLanguageProvider));
+    ref.read(calendarSelectionProvider.notifier).syncSpaces(spaces);
+    return spaces;
+  } catch (e, stackTrace) {
+    _logger.error('Failed to load calendar spaces', e, stackTrace);
+    return const [];
+  }
+});
