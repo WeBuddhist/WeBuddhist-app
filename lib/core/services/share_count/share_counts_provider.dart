@@ -22,6 +22,9 @@ class ShareCountsNotifier extends StateNotifier<Map<ShareCountKey, int>> {
   /// Shares not yet answered, sent or waiting their turn.
   final _pending = <ShareCountKey, int>{};
 
+  /// Highest count fetched while a share was pending; confirmed once none is.
+  final _held = <ShareCountKey, int>{};
+
   /// Bumped on every share so a read that started earlier is ignored.
   final _shareSeq = <ShareCountKey, int>{};
 
@@ -111,10 +114,31 @@ class ShareCountsNotifier extends StateNotifier<Map<ShareCountKey, int>> {
     final left = _pending[key]! - 1;
     left == 0 ? _pending.remove(key) : _pending[key] = left;
     if (count != null) _confirm(key, count);
+    final held = left == 0 ? _held.remove(key) : null;
+    if (held != null) _confirm(key, held);
     _publish(key);
     // Unknown, or a timeout the server may still have counted.
     // Not awaited, so a slow read does not hold up the next share.
     if (count == null) unawaited(load(surface, contentId));
+  }
+
+  /// Takes in counts that came with fetched items. One with a share pending
+  /// is held until it settles: its count may already include that share.
+  void observe(ShareSurface surface, Iterable<(String, int)> counts) {
+    if (!mounted) return;
+    final changed = <ShareCountKey, int>{};
+    for (final (contentId, count) in counts) {
+      final key = (surface, contentId);
+      if (contentId.isEmpty || count <= 0) continue;
+      if (_pending.containsKey(key)) {
+        _held[key] = math.max(_held[key] ?? 0, count);
+        continue;
+      }
+      _confirm(key, count);
+      final confirmed = _confirmed[key]!;
+      if (state[key] != confirmed) changed[key] = confirmed;
+    }
+    if (changed.isNotEmpty) state = {...state, ...changed};
   }
 
   void _confirm(ShareCountKey key, int count) {
@@ -133,6 +157,24 @@ final shareCountsProvider =
     StateNotifierProvider<ShareCountsNotifier, Map<ShareCountKey, int>>(
       (ref) => ShareCountsNotifier(() => ref.read(shareCountServiceProvider)),
     );
+
+/// Feeds the counts in a list's items to [shareCountsProvider], so other
+/// copies of an item show the newest one too.
+void shareListCounts<S>(
+  Ref ref,
+  StateNotifier<S> list,
+  ShareSurface surface,
+  Iterable<(String, int)> Function(S state) countsOf,
+) {
+  final counts = ref.read(shareCountsProvider.notifier);
+  ref.onDispose(
+    list.addListener(
+      // Deferred: a provider must not change another while it builds.
+      (state) =>
+          scheduleMicrotask(() => counts.observe(surface, countsOf(state))),
+    ),
+  );
+}
 
 /// The count to draw for an item, or null when it is 0 or unknown.
 /// [base] is the count the item itself came with.
