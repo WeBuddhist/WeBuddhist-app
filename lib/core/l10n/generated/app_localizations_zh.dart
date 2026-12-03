@@ -4806,6 +4806,165 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get app_icon_change_failed => '無法更改應用程式圖示，請再試一次。';
+
+  @override
+  String get connect_create_a_space => '建立社群';
+
+  @override
+  String get space_create_title => '建立修持社群';
+
+  @override
+  String get space_create_logo => '標誌';
+
+  @override
+  String get space_create_banner => '橫幅';
+
+  @override
+  String get space_create_optional => '（選填）';
+
+  @override
+  String get space_create_change_logo => '更換標誌';
+
+  @override
+  String get space_create_change_banner => '更換橫幅';
+
+  @override
+  String get space_create_upload_photo => '從你的相片上傳';
+
+  @override
+  String get space_create_choose_preset => '從預設圖片中選擇';
+
+  @override
+  String get space_create_use => '使用';
+
+  @override
+  String get space_create_title_and_about => '標題與簡介';
+
+  @override
+  String get space_create_add_language => '新增語言';
+
+  @override
+  String space_create_title_label(String language) {
+    return '$language標題';
+  }
+
+  @override
+  String space_create_description_label(String language) {
+    return '$language簡介';
+  }
+
+  @override
+  String get space_create_description_hint => '簡單介紹這個社群';
+
+  @override
+  String get space_create_title_required => '請輸入標題';
+
+  @override
+  String get space_create_visibility => '將此社群設為';
+
+  @override
+  String get space_create_private => '私人';
+
+  @override
+  String get space_create_public => '公開';
+
+  @override
+  String get space_create_tradition => '傳承';
+
+  @override
+  String get space_create_tradition_all => '全部';
+
+  @override
+  String space_create_terms_agree(String terms) {
+    return '我已閱讀並同意$terms';
+  }
+
+  @override
+  String get space_create_terms_link => '條款與細則';
+
+  @override
+  String get space_create_success => '你的修持社群已建立';
+
+  @override
+  String get space_create_failed => '無法建立社群，請再試一次。';
+
+  @override
+  String get space_create_publish_failed => '社群已儲存，但無法發布，請再試一次。';
+
+  @override
+  String get space_create_name_rejected => '社群名稱含有不當用語，請修改後再試一次。';
+
+  @override
+  String get space_edit_title => '編輯社群';
+
+  @override
+  String get space_edit_load_failed => '無法載入此社群，請再試一次。';
+
+  @override
+  String get space_edit_save => '儲存變更';
+
+  @override
+  String get space_edit_saved => '已儲存變更';
+
+  @override
+  String get space_edit_save_failed => '無法儲存變更，請再試一次。';
+
+  @override
+  String get space_edit_markdown_hint => '支援 Markdown。點選眼睛圖示即可預覽。';
+
+  @override
+  String get space_edit_links => '連結';
+
+  @override
+  String get space_edit_links_subtitle => '網站與社群媒體';
+
+  @override
+  String get space_edit_add_link => '+ 新增連結';
+
+  @override
+  String get space_edit_link_type => '類型';
+
+  @override
+  String get space_edit_link_url => '網址';
+
+  @override
+  String get space_edit_link_invalid => '請輸入此類型的有效連結';
+
+  @override
+  String get space_edit_remove_link => '移除連結';
+
+  @override
+  String get about_social_email => '電子郵件';
+
+  @override
+  String get space_settings_title => '社群設定';
+
+  @override
+  String get space_settings_profile => '簡介';
+
+  @override
+  String get space_settings_edit_details => '編輯詳細資料';
+
+  @override
+  String get space_settings_edit_details_subtitle => '名稱、說明、封面、傳承';
+
+  @override
+  String get space_settings_notifications => '通知';
+
+  @override
+  String get space_settings_delete => '刪除社群';
+
+  @override
+  String get space_settings_delete_confirm_title => '要刪除此社群嗎？';
+
+  @override
+  String get space_settings_delete_confirm_message => '社群及其所有內容將對所有成員移除，且無法復原。';
+
+  @override
+  String get space_settings_delete_failed => '無法刪除社群，請再試一次。';
+
+  @override
+  String get space_settings_deleted => '社群已刪除';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hans`).
@@ -9160,4 +9319,163 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get app_icon_change_failed => '无法更改应用程序图标，请再试一次。';
+
+  @override
+  String get connect_create_a_space => '创建社群';
+
+  @override
+  String get space_create_title => '创建修持社群';
+
+  @override
+  String get space_create_logo => '标志';
+
+  @override
+  String get space_create_banner => '横幅';
+
+  @override
+  String get space_create_optional => '（选填）';
+
+  @override
+  String get space_create_change_logo => '更换标志';
+
+  @override
+  String get space_create_change_banner => '更换横幅';
+
+  @override
+  String get space_create_upload_photo => '从你的照片上传';
+
+  @override
+  String get space_create_choose_preset => '从预设图片中选择';
+
+  @override
+  String get space_create_use => '使用';
+
+  @override
+  String get space_create_title_and_about => '标题与简介';
+
+  @override
+  String get space_create_add_language => '添加语言';
+
+  @override
+  String space_create_title_label(String language) {
+    return '$language标题';
+  }
+
+  @override
+  String space_create_description_label(String language) {
+    return '$language简介';
+  }
+
+  @override
+  String get space_create_description_hint => '简单介绍这个社群';
+
+  @override
+  String get space_create_title_required => '请输入标题';
+
+  @override
+  String get space_create_visibility => '将此社群设为';
+
+  @override
+  String get space_create_private => '私人';
+
+  @override
+  String get space_create_public => '公开';
+
+  @override
+  String get space_create_tradition => '传承';
+
+  @override
+  String get space_create_tradition_all => '全部';
+
+  @override
+  String space_create_terms_agree(String terms) {
+    return '我已阅读并同意$terms';
+  }
+
+  @override
+  String get space_create_terms_link => '条款与条件';
+
+  @override
+  String get space_create_success => '你的修持社群已创建';
+
+  @override
+  String get space_create_failed => '无法创建社群，请再试一次。';
+
+  @override
+  String get space_create_publish_failed => '社群已保存，但无法发布，请再试一次。';
+
+  @override
+  String get space_create_name_rejected => '社群名称含有不当用语，请修改后再试一次。';
+
+  @override
+  String get space_edit_title => '编辑社群';
+
+  @override
+  String get space_edit_load_failed => '无法加载此社群，请再试一次。';
+
+  @override
+  String get space_edit_save => '保存更改';
+
+  @override
+  String get space_edit_saved => '已保存更改';
+
+  @override
+  String get space_edit_save_failed => '无法保存更改，请再试一次。';
+
+  @override
+  String get space_edit_markdown_hint => '支持 Markdown。点击眼睛图标即可预览。';
+
+  @override
+  String get space_edit_links => '链接';
+
+  @override
+  String get space_edit_links_subtitle => '网站与社交媒体';
+
+  @override
+  String get space_edit_add_link => '+ 添加链接';
+
+  @override
+  String get space_edit_link_type => '类型';
+
+  @override
+  String get space_edit_link_url => '网址';
+
+  @override
+  String get space_edit_link_invalid => '请输入此类型的有效链接';
+
+  @override
+  String get space_edit_remove_link => '移除链接';
+
+  @override
+  String get about_social_email => '电子邮件';
+
+  @override
+  String get space_settings_title => '社群设置';
+
+  @override
+  String get space_settings_profile => '简介';
+
+  @override
+  String get space_settings_edit_details => '编辑详细信息';
+
+  @override
+  String get space_settings_edit_details_subtitle => '名称、描述、封面、传承';
+
+  @override
+  String get space_settings_notifications => '通知';
+
+  @override
+  String get space_settings_delete => '删除社群';
+
+  @override
+  String get space_settings_delete_confirm_title => '要删除此社群吗？';
+
+  @override
+  String get space_settings_delete_confirm_message => '社群及其所有内容将对所有成员移除，且无法恢复。';
+
+  @override
+  String get space_settings_delete_failed => '无法删除社群，请再试一次。';
+
+  @override
+  String get space_settings_deleted => '社群已删除';
 }

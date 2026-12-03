@@ -2330,5 +2330,77 @@
   "practice_start_routine_hint": "किंवा एखाद्या साधनेवर टॅप करा आणि \"माझ्या साधनांमध्ये जोडा\" निवडा.",
   "@practice_start_routine_hint": {
     "description": "Helper line under the Start a routine pill on the Practice tab."
-  }
+  },
+  "connect_create_a_space": "स्पेस तयार करा",
+  "space_create_title": "साधनेची स्पेस तयार करा",
+  "space_create_logo": "लोगो",
+  "space_create_banner": "बॅनर",
+  "space_create_optional": "(ऐच्छिक)",
+  "space_create_change_logo": "लोगो बदला",
+  "space_create_change_banner": "बॅनर बदला",
+  "space_create_upload_photo": "तुमच्या फोटोंमधून अपलोड करा",
+  "space_create_choose_preset": "तयार चित्रांमधून निवडा",
+  "space_create_use": "वापरा",
+  "space_create_title_and_about": "शीर्षक आणि परिचय",
+  "space_create_add_language": "भाषा जोडा",
+  "space_create_title_label": "{language} शीर्षक",
+  "@space_create_title_label": {
+    "placeholders": {
+      "language": {
+        "type": "String"
+      }
+    }
+  },
+  "space_create_description_label": "{language} वर्णन",
+  "@space_create_description_label": {
+    "placeholders": {
+      "language": {
+        "type": "String"
+      }
+    }
+  },
+  "space_create_description_hint": "स्पेसबद्दल थोडक्यात वर्णन",
+  "space_create_title_required": "शीर्षक लिहा",
+  "space_create_visibility": "ही स्पेस ठेवा",
+  "space_create_private": "खासगी",
+  "space_create_public": "सार्वजनिक",
+  "space_create_tradition": "परंपरा",
+  "space_create_tradition_all": "सर्व",
+  "space_create_terms_agree": "मी {terms} वाचल्या आहेत आणि त्यांना मान्यता देतो",
+  "@space_create_terms_agree": {
+    "placeholders": {
+      "terms": {
+        "type": "String"
+      }
+    }
+  },
+  "space_create_terms_link": "नियम आणि अटी",
+  "space_create_success": "तुमची साधनेची स्पेस तयार आहे",
+  "space_create_failed": "स्पेस तयार करता आली नाही. कृपया पुन्हा प्रयत्न करा.",
+  "space_create_publish_failed": "तुमची स्पेस जतन झाली, पण प्रकाशित होऊ शकली नाही. कृपया पुन्हा प्रयत्न करा.",
+  "space_create_name_rejected": "स्पेसच्या नावात अयोग्य भाषा आहे. कृपया ते बदलून पुन्हा प्रयत्न करा.",
+  "space_edit_title": "स्पेस संपादित करा",
+  "space_edit_load_failed": "हा स्पेस लोड करता आला नाही. कृपया पुन्हा प्रयत्न करा.",
+  "space_edit_save": "बदल जतन करा",
+  "space_edit_saved": "बदल जतन झाले",
+  "space_edit_save_failed": "तुमचे बदल जतन करता आले नाहीत. कृपया पुन्हा प्रयत्न करा.",
+  "space_edit_markdown_hint": "मार्कडाउन समर्थित आहे. पूर्वावलोकनासाठी डोळ्यावर टॅप करा.",
+  "space_edit_links": "लिंक",
+  "space_edit_links_subtitle": "वेबसाइट आणि सोशल",
+  "space_edit_add_link": "+ लिंक जोडा",
+  "space_edit_link_type": "प्रकार",
+  "space_edit_link_url": "URL",
+  "space_edit_link_invalid": "या प्रकारासाठी वैध लिंक टाका",
+  "space_edit_remove_link": "लिंक काढा",
+  "about_social_email": "ईमेल",
+  "space_settings_title": "ग्रुप सेटिंग्ज",
+  "space_settings_profile": "प्रोफाइल",
+  "space_settings_edit_details": "तपशील संपादित करा",
+  "space_settings_edit_details_subtitle": "नाव, वर्णन, कव्हर, परंपरा",
+  "space_settings_notifications": "सूचना",
+  "space_settings_delete": "ग्रुप हटवा",
+  "space_settings_delete_confirm_title": "हा ग्रुप हटवायचा?",
+  "space_settings_delete_confirm_message": "ग्रुप आणि त्यातील सर्व काही सर्व सदस्यांसाठी काढले जाईल. हे पूर्ववत करता येणार नाही.",
+  "space_settings_delete_failed": "ग्रुप हटवता आला नाही. कृपया पुन्हा प्रयत्न करा.",
+  "space_settings_deleted": "ग्रुप हटवला"
 }

@@ -74,6 +74,15 @@ class ApiConfig {
   /// catalogue, and with the token each row carries the user's `last_used_at`.
   static const String accumulationsV2Path = '$v2Prefix/accumulations';
 
+  /// v2 media upload (`POST /media/uploads`, v1's `/cms/media/upload`):
+  /// returns the uploaded image's `key`.
+  static const String mediaUploadsV2Path = '$v2Prefix/media/uploads';
+
+  /// v2 per-space push settings (`/{space_id}`), v1's
+  /// `/users/me/notification-preferences/groups/{group_id}`.
+  static const String spaceNotificationPreferencesV2Path =
+      '$v2Prefix/users/me/notification-preferences/spaces';
+
   /// Full URL for a given path
   String urlFor(String path) => '$baseUrl$path';
 }

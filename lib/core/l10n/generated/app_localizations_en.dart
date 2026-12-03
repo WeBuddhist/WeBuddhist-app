@@ -4959,4 +4959,173 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get app_icon_change_failed =>
       'Couldn\'t change the app icon. Please try again.';
+
+  @override
+  String get connect_create_a_space => 'Create a space';
+
+  @override
+  String get space_create_title => 'Create practice space';
+
+  @override
+  String get space_create_logo => 'Logo';
+
+  @override
+  String get space_create_banner => 'Banner';
+
+  @override
+  String get space_create_optional => '(Optional)';
+
+  @override
+  String get space_create_change_logo => 'Change logo';
+
+  @override
+  String get space_create_change_banner => 'Change banner';
+
+  @override
+  String get space_create_upload_photo => 'Upload from your photos';
+
+  @override
+  String get space_create_choose_preset => 'Choose from preset images';
+
+  @override
+  String get space_create_use => 'Use';
+
+  @override
+  String get space_create_title_and_about => 'Title & About';
+
+  @override
+  String get space_create_add_language => 'Add language';
+
+  @override
+  String space_create_title_label(String language) {
+    return '$language title';
+  }
+
+  @override
+  String space_create_description_label(String language) {
+    return '$language description';
+  }
+
+  @override
+  String get space_create_description_hint =>
+      'A brief description about the space';
+
+  @override
+  String get space_create_title_required => 'Enter a title';
+
+  @override
+  String get space_create_visibility => 'Make this space';
+
+  @override
+  String get space_create_private => 'Private';
+
+  @override
+  String get space_create_public => 'Public';
+
+  @override
+  String get space_create_tradition => 'Tradition';
+
+  @override
+  String get space_create_tradition_all => 'All';
+
+  @override
+  String space_create_terms_agree(String terms) {
+    return 'I have read and agree to the $terms';
+  }
+
+  @override
+  String get space_create_terms_link => 'Terms and Conditions';
+
+  @override
+  String get space_create_success => 'Your practice space is ready';
+
+  @override
+  String get space_create_failed =>
+      'Couldn\'t create the space. Please try again.';
+
+  @override
+  String get space_create_publish_failed =>
+      'Your space was saved but couldn\'t go live. Please try again.';
+
+  @override
+  String get space_create_name_rejected =>
+      'The space name contains inappropriate language. Please change it and try again.';
+
+  @override
+  String get space_edit_title => 'Edit space';
+
+  @override
+  String get space_edit_load_failed =>
+      'Couldn\'t load this space. Please try again.';
+
+  @override
+  String get space_edit_save => 'Save changes';
+
+  @override
+  String get space_edit_saved => 'Changes saved';
+
+  @override
+  String get space_edit_save_failed =>
+      'Couldn\'t save your changes. Please try again.';
+
+  @override
+  String get space_edit_markdown_hint =>
+      'Markdown supported. Tap the eye to preview.';
+
+  @override
+  String get space_edit_links => 'Links';
+
+  @override
+  String get space_edit_links_subtitle => 'Website & socials';
+
+  @override
+  String get space_edit_add_link => '+ Add link';
+
+  @override
+  String get space_edit_link_type => 'Type';
+
+  @override
+  String get space_edit_link_url => 'URL';
+
+  @override
+  String get space_edit_link_invalid => 'Enter a valid link for this type';
+
+  @override
+  String get space_edit_remove_link => 'Remove link';
+
+  @override
+  String get about_social_email => 'Email';
+
+  @override
+  String get space_settings_title => 'Group settings';
+
+  @override
+  String get space_settings_profile => 'Profile';
+
+  @override
+  String get space_settings_edit_details => 'Edit details';
+
+  @override
+  String get space_settings_edit_details_subtitle =>
+      'Name, description, cover, tradition';
+
+  @override
+  String get space_settings_notifications => 'Notifications';
+
+  @override
+  String get space_settings_delete => 'Delete group';
+
+  @override
+  String get space_settings_delete_confirm_title => 'Delete this group?';
+
+  @override
+  String get space_settings_delete_confirm_message =>
+      'The group and everything in it will be removed for all members. This can\'t be undone.';
+
+  @override
+  String get space_settings_delete_failed =>
+      'Couldn\'t delete the group. Please try again.';
+
+  @override
+  String get space_settings_deleted => 'Group deleted';
 }

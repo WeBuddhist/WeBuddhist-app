@@ -2831,5 +2831,80 @@
   "app_icon_change_failed": "Couldn't change the app icon. Please try again.",
   "@app_icon_change_failed": {
     "description": "Shown when the device refuses to change the home-screen icon."
-  }
+  },
+  "connect_create_a_space": "Create a space",
+  "space_create_title": "Create practice space",
+  "space_create_logo": "Logo",
+  "space_create_banner": "Banner",
+  "space_create_optional": "(Optional)",
+  "space_create_change_logo": "Change logo",
+  "space_create_change_banner": "Change banner",
+  "space_create_upload_photo": "Upload from your photos",
+  "space_create_choose_preset": "Choose from preset images",
+  "space_create_use": "Use",
+  "space_create_title_and_about": "Title & About",
+  "space_create_add_language": "Add language",
+  "space_create_title_label": "{language} title",
+  "@space_create_title_label": {
+    "description": "Label above a language's title field, e.g. 'English title'",
+    "placeholders": {
+      "language": {
+        "type": "String"
+      }
+    }
+  },
+  "space_create_description_label": "{language} description",
+  "@space_create_description_label": {
+    "description": "Label above a language's description field, e.g. 'English description'",
+    "placeholders": {
+      "language": {
+        "type": "String"
+      }
+    }
+  },
+  "space_create_description_hint": "A brief description about the space",
+  "space_create_title_required": "Enter a title",
+  "space_create_visibility": "Make this space",
+  "space_create_private": "Private",
+  "space_create_public": "Public",
+  "space_create_tradition": "Tradition",
+  "space_create_tradition_all": "All",
+  "space_create_terms_agree": "I have read and agree to the {terms}",
+  "@space_create_terms_agree": {
+    "description": "Checkbox sentence on the create-space form; {terms} is the tappable space_create_terms_link",
+    "placeholders": {
+      "terms": {
+        "type": "String"
+      }
+    }
+  },
+  "space_create_terms_link": "Terms and Conditions",
+  "space_create_success": "Your practice space is ready",
+  "space_create_failed": "Couldn't create the space. Please try again.",
+  "space_create_publish_failed": "Your space was saved but couldn't go live. Please try again.",
+  "space_create_name_rejected": "The space name contains inappropriate language. Please change it and try again.",
+  "space_edit_title": "Edit space",
+  "space_edit_load_failed": "Couldn't load this space. Please try again.",
+  "space_edit_save": "Save changes",
+  "space_edit_saved": "Changes saved",
+  "space_edit_save_failed": "Couldn't save your changes. Please try again.",
+  "space_edit_markdown_hint": "Markdown supported. Tap the eye to preview.",
+  "space_edit_links": "Links",
+  "space_edit_links_subtitle": "Website & socials",
+  "space_edit_add_link": "+ Add link",
+  "space_edit_link_type": "Type",
+  "space_edit_link_url": "URL",
+  "space_edit_link_invalid": "Enter a valid link for this type",
+  "space_edit_remove_link": "Remove link",
+  "about_social_email": "Email",
+  "space_settings_title": "Group settings",
+  "space_settings_profile": "Profile",
+  "space_settings_edit_details": "Edit details",
+  "space_settings_edit_details_subtitle": "Name, description, cover, tradition",
+  "space_settings_notifications": "Notifications",
+  "space_settings_delete": "Delete group",
+  "space_settings_delete_confirm_title": "Delete this group?",
+  "space_settings_delete_confirm_message": "The group and everything in it will be removed for all members. This can't be undone.",
+  "space_settings_delete_failed": "Couldn't delete the group. Please try again.",
+  "space_settings_deleted": "Group deleted"
 }

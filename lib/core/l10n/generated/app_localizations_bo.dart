@@ -4996,4 +4996,172 @@ class AppLocalizationsBo extends AppLocalizations {
   @override
   String get app_icon_change_failed =>
       'མཉེན་ཆས་ཀྱི་རྟགས་རིས་བསྒྱུར་མ་ཐུབ། བསྐྱར་དུ་ཚོད་ལྟ་བྱོས།';
+
+  @override
+  String get connect_create_a_space => 'ཚོགས་པ་གསར་བཟོ།';
+
+  @override
+  String get space_create_title => 'ཉམས་ལེན་ཚོགས་པ་གསར་བཟོ།';
+
+  @override
+  String get space_create_logo => 'མཚོན་རྟགས།';
+
+  @override
+  String get space_create_banner => 'ཁ་བྱང་པར་རིས།';
+
+  @override
+  String get space_create_optional => '(གདམ་ཀ)';
+
+  @override
+  String get space_create_change_logo => 'མཚོན་རྟགས་བརྗེ།';
+
+  @override
+  String get space_create_change_banner => 'ཁ་བྱང་པར་རིས་བརྗེ།';
+
+  @override
+  String get space_create_upload_photo => 'ཁྱེད་ཀྱི་པར་ནས་ཡར་འཇུག';
+
+  @override
+  String get space_create_choose_preset => 'སྔོན་སྒྲིག་པར་རིས་ནས་འདེམས།';
+
+  @override
+  String get space_create_use => 'བེད་སྤྱོད།';
+
+  @override
+  String get space_create_title_and_about => 'ཁ་བྱང་དང་ངོ་སྤྲོད།';
+
+  @override
+  String get space_create_add_language => 'སྐད་ཡིག་སྣོན།';
+
+  @override
+  String space_create_title_label(String language) {
+    return '$language ཁ་བྱང་།';
+  }
+
+  @override
+  String space_create_description_label(String language) {
+    return '$language ངོ་སྤྲོད།';
+  }
+
+  @override
+  String get space_create_description_hint => 'ཚོགས་པའི་ངོ་སྤྲོད་མདོར་བསྡུས།';
+
+  @override
+  String get space_create_title_required => 'ཁ་བྱང་འབྲི་རོགས།';
+
+  @override
+  String get space_create_visibility => 'ཚོགས་པ་འདི་';
+
+  @override
+  String get space_create_private => 'སྒེར་གྱི།';
+
+  @override
+  String get space_create_public => 'སྤྱི་ཡོངས།';
+
+  @override
+  String get space_create_tradition => 'ལུགས་སྲོལ།';
+
+  @override
+  String get space_create_tradition_all => 'ཡོངས་རྫོགས།';
+
+  @override
+  String space_create_terms_agree(String terms) {
+    return 'ངས་$termsབཀླགས་ནས་ཁས་ལེན་བྱས།';
+  }
+
+  @override
+  String get space_create_terms_link => 'ཆ་རྐྱེན་དང་སྒྲིག་གཞི།';
+
+  @override
+  String get space_create_success => 'ཁྱེད་ཀྱི་ཉམས་ལེན་ཚོགས་པ་གྲ་སྒྲིག་ཡོད།';
+
+  @override
+  String get space_create_failed =>
+      'ཚོགས་པ་གསར་བཟོ་མ་ཐུབ། བསྐྱར་དུ་ཚོད་ལྟ་བྱོས།';
+
+  @override
+  String get space_create_publish_failed =>
+      'ཚོགས་པ་ཉར་ཚགས་བྱས་ཡོད་ཀྱང་འགྲེམས་སྟོན་བྱེད་མ་ཐུབ། བསྐྱར་དུ་ཚོད་ལྟ་བྱོས།';
+
+  @override
+  String get space_create_name_rejected =>
+      'ཚོགས་པའི་མིང་ནང་མི་འོས་པའི་ཚིག་ཡོད། བསྒྱུར་ནས་བསྐྱར་དུ་ཚོད་ལྟ་བྱོས།';
+
+  @override
+  String get space_edit_title => 'ཚོགས་པ་བཟོ་བཅོས།';
+
+  @override
+  String get space_edit_load_failed =>
+      'ཚོགས་པ་འདི་ཕབ་ལེན་མ་ཐུབ། བསྐྱར་དུ་ཚོད་ལྟ་བྱོས།';
+
+  @override
+  String get space_edit_save => 'བཟོ་བཅོས་ཉར་ཚགས།';
+
+  @override
+  String get space_edit_saved => 'བཟོ་བཅོས་ཉར་ཚགས་བྱས་ཟིན།';
+
+  @override
+  String get space_edit_save_failed =>
+      'བཟོ་བཅོས་ཉར་ཚགས་མ་ཐུབ། བསྐྱར་དུ་ཚོད་ལྟ་བྱོས།';
+
+  @override
+  String get space_edit_markdown_hint =>
+      'Markdown བེད་སྤྱོད་ཆོག མིག་ལ་མནན་ནས་སྔོན་ལྟ་བྱོས།';
+
+  @override
+  String get space_edit_links => 'སྦྲེལ་ཐག';
+
+  @override
+  String get space_edit_links_subtitle => 'དྲ་ཚིགས་དང་སྤྱི་ཚོགས་དྲ་བ།';
+
+  @override
+  String get space_edit_add_link => '+ སྦྲེལ་ཐག་སྣོན།';
+
+  @override
+  String get space_edit_link_type => 'རིགས།';
+
+  @override
+  String get space_edit_link_url => 'URL';
+
+  @override
+  String get space_edit_link_invalid => 'རིགས་འདིའི་སྦྲེལ་ཐག་ཏག་ཏག་འཇུག་རོགས།';
+
+  @override
+  String get space_edit_remove_link => 'སྦྲེལ་ཐག་སུབ།';
+
+  @override
+  String get about_social_email => 'གློག་འཕྲིན།';
+
+  @override
+  String get space_settings_title => 'ཚོགས་པའི་སྒྲིག་འགོད།';
+
+  @override
+  String get space_settings_profile => 'ངོ་སྤྲོད།';
+
+  @override
+  String get space_settings_edit_details => 'ཞིབ་ཕྲ་བཟོ་བཅོས།';
+
+  @override
+  String get space_settings_edit_details_subtitle =>
+      'མིང་། འགྲེལ་བཤད། ཁེབས་རི་མོ། ཆོས་ལུགས།';
+
+  @override
+  String get space_settings_notifications => 'གསར་བརྡ།';
+
+  @override
+  String get space_settings_delete => 'ཚོགས་པ་སུབ།';
+
+  @override
+  String get space_settings_delete_confirm_title => 'ཚོགས་པ་འདི་སུབ་དགོས་སམ།';
+
+  @override
+  String get space_settings_delete_confirm_message =>
+      'ཚོགས་པ་དང་དེའི་ནང་གི་ཡོད་ཚད་ཚོགས་མི་ཡོངས་ལས་སུབ་འགྲོ། འདི་ཕྱིར་ལྡོག་བྱེད་མི་ཐུབ།';
+
+  @override
+  String get space_settings_delete_failed =>
+      'ཚོགས་པ་སུབ་མ་ཐུབ། བསྐྱར་དུ་ཚོད་ལྟ་བྱོས།';
+
+  @override
+  String get space_settings_deleted => 'ཚོགས་པ་སུབ་ཟིན།';
 }

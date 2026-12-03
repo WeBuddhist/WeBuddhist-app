@@ -87,7 +87,7 @@ class GroupProfileLinksDrawer extends StatelessWidget {
                       ),
                       subtitle: link.url,
                       isDark: isDark,
-                      onTap: () => _launchUrl(link.url),
+                      onTap: () => _launchUrl(GroupProfileLinkUtils.launchUrl(link)),
                     );
                   },
                 ),

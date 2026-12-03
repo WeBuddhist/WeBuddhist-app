@@ -108,6 +108,14 @@ class ProtectedRoutes {
     // v2 home feed: personalised per member, 403 without the token.
     ApiConfig.feedV2Path,
 
+    // v2 space creation from the app: image uploads and publishing. The
+    // create itself (`POST /spaces`) is on `spacesV2Path`, which sends the
+    // token as an optional path.
+    ApiConfig.mediaUploadsV2Path,
+    '${ApiConfig.spacesV2Path}/{spaceId}/status',
+    // v2 per-space push settings (member sheet, Group settings).
+    '${ApiConfig.spaceNotificationPreferencesV2Path}/{spaceId}',
+
     // "Request text" from Chants search: needs a signed-in user (the server
     // rate-limits per user).
     '/text-requests',
@@ -140,6 +148,11 @@ class ProtectedRoutes {
     // v2 spaces list: with a token the caller's own fields (`is_joined`,
     // `my_role`) come back and `include_joined` takes effect.
     ApiConfig.spacesV2Path,
+    // v2 single space: the manage read, edit (PATCH), delete and links
+    // (`/social-links`) need the token. Optional rather than protected
+    // because `/{spaceId}` also matches `/spaces/feed`, which guests read.
+    '${ApiConfig.spacesV2Path}/{spaceId}',
+    '${ApiConfig.spacesV2Path}/{spaceId}/social-links',
     // Group detail + members: sends auth when logged in so fields like
     // `is_group_enrolled` reflect the current user (anonymous GET → false).
     '/author/groups/',

@@ -1402,5 +1402,77 @@
   "app_icon_lbdfi_prompt_use": "LBDFI дүрс тэмдэг ашиглах",
   "app_icon_lbdfi_prompt_not_now": "Одоо биш",
   "app_icon_applies_on_leave": "Аппаас гарсны дараа шинэ дүрс тэмдэг үндсэн дэлгэцэн дээр харагдана.",
-  "app_icon_change_failed": "Аппын дүрс тэмдгийг өөрчилж чадсангүй. Дахин оролдоно уу."
+  "app_icon_change_failed": "Аппын дүрс тэмдгийг өөрчилж чадсангүй. Дахин оролдоно уу.",
+  "connect_create_a_space": "Орон зай үүсгэх",
+  "space_create_title": "Дадлагын орон зай үүсгэх",
+  "space_create_logo": "Лого",
+  "space_create_banner": "Баннер",
+  "space_create_optional": "(Заавал биш)",
+  "space_create_change_logo": "Лого солих",
+  "space_create_change_banner": "Баннер солих",
+  "space_create_upload_photo": "Зургаасаа оруулах",
+  "space_create_choose_preset": "Бэлэн зургаас сонгох",
+  "space_create_use": "Ашиглах",
+  "space_create_title_and_about": "Гарчиг ба танилцуулга",
+  "space_create_add_language": "Хэл нэмэх",
+  "space_create_title_label": "{language} гарчиг",
+  "@space_create_title_label": {
+    "placeholders": {
+      "language": {
+        "type": "String"
+      }
+    }
+  },
+  "space_create_description_label": "{language} тайлбар",
+  "@space_create_description_label": {
+    "placeholders": {
+      "language": {
+        "type": "String"
+      }
+    }
+  },
+  "space_create_description_hint": "Орон зайн товч тайлбар",
+  "space_create_title_required": "Гарчиг оруулна уу",
+  "space_create_visibility": "Энэ орон зайг",
+  "space_create_private": "Хувийн",
+  "space_create_public": "Нийтийн",
+  "space_create_tradition": "Уламжлал",
+  "space_create_tradition_all": "Бүгд",
+  "space_create_terms_agree": "Би {terms}-ийг уншиж, зөвшөөрч байна",
+  "@space_create_terms_agree": {
+    "placeholders": {
+      "terms": {
+        "type": "String"
+      }
+    }
+  },
+  "space_create_terms_link": "Үйлчилгээний нөхцөл",
+  "space_create_success": "Таны дадлагын орон зай бэлэн боллоо",
+  "space_create_failed": "Орон зай үүсгэж чадсангүй. Дахин оролдоно уу.",
+  "space_create_publish_failed": "Орон зай хадгалагдсан ч нийтлэгдэж чадсангүй. Дахин оролдоно уу.",
+  "space_create_name_rejected": "Орон зайн нэрэнд зохисгүй үг байна. Өөрчлөөд дахин оролдоно уу.",
+  "space_edit_title": "Орон зайг засах",
+  "space_edit_load_failed": "Энэ орон зайг ачаалж чадсангүй. Дахин оролдоно уу.",
+  "space_edit_save": "Өөрчлөлтийг хадгалах",
+  "space_edit_saved": "Өөрчлөлт хадгалагдлаа",
+  "space_edit_save_failed": "Өөрчлөлтийг хадгалж чадсангүй. Дахин оролдоно уу.",
+  "space_edit_markdown_hint": "Markdown дэмжинэ. Урьдчилан харахын тулд нүд дээр дарна уу.",
+  "space_edit_links": "Холбоосууд",
+  "space_edit_links_subtitle": "Вэбсайт ба сошиал",
+  "space_edit_add_link": "+ Холбоос нэмэх",
+  "space_edit_link_type": "Төрөл",
+  "space_edit_link_url": "URL",
+  "space_edit_link_invalid": "Энэ төрөлд тохирох холбоос оруулна уу",
+  "space_edit_remove_link": "Холбоос устгах",
+  "about_social_email": "Имэйл",
+  "space_settings_title": "Бүлгийн тохиргоо",
+  "space_settings_profile": "Профайл",
+  "space_settings_edit_details": "Мэдээлэл засах",
+  "space_settings_edit_details_subtitle": "Нэр, тайлбар, нүүр зураг, уламжлал",
+  "space_settings_notifications": "Мэдэгдэл",
+  "space_settings_delete": "Бүлгийг устгах",
+  "space_settings_delete_confirm_title": "Энэ бүлгийг устгах уу?",
+  "space_settings_delete_confirm_message": "Бүлэг болон доторх бүх зүйл бүх гишүүдэд устгагдана. Үүнийг буцаах боломжгүй.",
+  "space_settings_delete_failed": "Бүлгийг устгаж чадсангүй. Дахин оролдоно уу.",
+  "space_settings_deleted": "Бүлэг устгагдлаа"
 }

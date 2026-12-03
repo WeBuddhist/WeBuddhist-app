@@ -57,6 +57,7 @@ import 'package:intl/intl.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:flutter_pecha/core/utils/network_image_utils.dart';
 import 'package:flutter_pecha/core/config/router/app_routes.dart';
+import 'package:flutter_pecha/features/space_create/presentation/screens/space_settings_screen.dart';
 
 class GroupProfileBody extends ConsumerStatefulWidget {
   final GroupProfile profile;
@@ -1280,7 +1281,7 @@ class _GroupProfileBodyState extends ConsumerState<GroupProfileBody>
         if (moreCount > 0) {
           GroupProfileLinksDrawer.show(context, links);
         } else {
-          _launchUrl(primaryLink.url);
+          _launchUrl(GroupProfileLinkUtils.launchUrl(primaryLink));
         }
       },
       behavior: HitTestBehavior.opaque,
@@ -1808,6 +1809,12 @@ class _GroupFollowButton extends ConsumerWidget {
       followState: followState,
       signedIn: authState.isLoggedIn && !authState.isGuest,
     );
+    final isAdmin =
+        ref
+            .watch(groupMyPermissionProvider(profile.id))
+            .valueOrNull
+            ?.isGroupAdmin ??
+        false;
 
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16.0),
@@ -1838,20 +1845,37 @@ class _GroupFollowButton extends ConsumerWidget {
           ),
           if (showMenu) ...[
             const SizedBox(width: 12),
-            _RoundActionButton(
-              icon: AppAssets.dotsThreeVerticalBold,
-              tooltip: MaterialLocalizations.of(context).showMenuTooltip,
-              size: buttonHeight,
-              isDark: isDark,
-              // Not while a join or leave is still in flight.
-              onTap: followState is GroupFollowLoading
-                  ? null
-                  : () => openGroupMemberMenu(
-                      context,
-                      profile,
-                      followKey: followKey,
-                    ),
-            ),
+            // Owners and admins get the gear to Group settings, which holds
+            // the member menu's toggles and way out as well.
+            if (isAdmin)
+              _RoundActionButton(
+                icon: AppAssets.settings,
+                tooltip: context.l10n.space_settings_title,
+                size: buttonHeight,
+                isDark: isDark,
+                onTap: followState is GroupFollowLoading
+                    ? null
+                    : () => SpaceSettingsScreen.open(
+                        context,
+                        profile: profile,
+                        followKey: followKey,
+                      ),
+              )
+            else
+              _RoundActionButton(
+                icon: AppAssets.dotsThreeVerticalBold,
+                tooltip: MaterialLocalizations.of(context).showMenuTooltip,
+                size: buttonHeight,
+                isDark: isDark,
+                // Not while a join or leave is still in flight.
+                onTap: followState is GroupFollowLoading
+                    ? null
+                    : () => openGroupMemberMenu(
+                        context,
+                        profile,
+                        followKey: followKey,
+                      ),
+              ),
           ],
         ],
       ),
