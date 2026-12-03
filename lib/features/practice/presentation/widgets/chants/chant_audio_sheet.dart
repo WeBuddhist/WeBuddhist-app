@@ -428,11 +428,17 @@ class RecordingPreviewPlayer extends ChangeNotifier {
   String? playingId;
   bool _disposed = false;
 
+  /// Moves on with every [stop], so a [toggle] still letting the last player
+  /// go knows a newer tap (or a stop) has replaced it.
+  int _generation = 0;
+
   Future<void> toggle(String id, String source, {bool isFile = false}) async {
     if (_disposed) return;
     if (playingId == id) return stop();
-    await stop();
-    if (_disposed) return;
+    final stopping = stop();
+    final generation = _generation;
+    await stopping;
+    if (_disposed || generation != _generation) return;
     final player = _createPlayer();
     _player = player;
     playingId = id;
@@ -461,6 +467,7 @@ class RecordingPreviewPlayer extends ChangeNotifier {
   /// Stops what is playing. Who is playing is cleared at once, before any
   /// wait, so nothing is announced once this is disposed.
   Future<void> stop() async {
+    _generation++;
     final player = _player;
     final state = _state;
     _player = null;
