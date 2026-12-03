@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
@@ -136,6 +137,32 @@ void main() {
       },
     );
   }
+
+  test('a connection lost after sending is not resent', () async {
+    // A real socket: pins how Dio reports it, which the resend relies on.
+    final overrides = HttpOverrides.current;
+    HttpOverrides.global = null;
+    addTearDown(() => HttpOverrides.global = overrides);
+    final server = await ServerSocket.bind(InternetAddress.loopbackIPv4, 0);
+    addTearDown(server.close);
+    var requests = 0;
+    server.listen((socket) {
+      socket.listen((_) {
+        requests++;
+        socket.destroy();
+      }, onError: (_) {});
+    });
+    final remote = ShareCountRemoteDatasource(
+      dio: Dio(BaseOptions(baseUrl: 'http://127.0.0.1:${server.port}')),
+      retryDelays: const [Duration.zero],
+    );
+
+    await expectLater(
+      remote.trackShare(ShareSurface.post, 'p'),
+      throwsA(isA<DioException>()),
+    );
+    expect(requests, 1);
+  });
 
   test('drops a blank channel and cuts a long one', () async {
     final adapter = _FakeAdapter(201, {'share_count': 1});
