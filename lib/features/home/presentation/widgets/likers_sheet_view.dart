@@ -23,7 +23,8 @@ class LikersSheetView extends StatefulWidget {
   final bool isLoading;
   final String? error;
 
-  /// Also retries after an error.
+  /// Also retries after an error. Called whenever the end of the list is near,
+  /// so it must do nothing once every page is loaded.
   final VoidCallback onLoadMore;
 
   static const double _initialSize = 0.6;
@@ -53,18 +54,27 @@ class _LikersSheetViewState extends State<LikersSheetView> {
   ScrollController? _scrollController;
 
   @override
+  void didUpdateWidget(LikersSheetView oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    // A page that does not fill the sheet leaves nothing to scroll.
+    WidgetsBinding.instance.addPostFrameCallback((_) => _loadIfNearEnd());
+  }
+
+  @override
   void dispose() {
-    _scrollController?.removeListener(_onScroll);
+    _scrollController?.removeListener(_loadIfNearEnd);
     super.dispose();
   }
 
   void _attachScrollController(ScrollController controller) {
     if (identical(_scrollController, controller)) return;
-    _scrollController?.removeListener(_onScroll);
-    _scrollController = controller..addListener(_onScroll);
+    _scrollController?.removeListener(_loadIfNearEnd);
+    _scrollController = controller..addListener(_loadIfNearEnd);
   }
 
-  void _onScroll() {
+  void _loadIfNearEnd() {
+    // After an error only "Try again" loads, not every scroll.
+    if (!mounted || widget.isLoading || widget.error != null) return;
     final controller = _scrollController;
     if (controller == null || !controller.hasClients) return;
     if (controller.position.pixels >=
@@ -120,6 +130,21 @@ class _LikersSheetViewState extends State<LikersSheetView> {
       return ErrorStateWidget(error: widget.error!, onRetry: widget.onLoadMore);
     }
 
+    // Dragging the sheet taller can also leave nothing to scroll.
+    return NotificationListener<ScrollMetricsNotification>(
+      onNotification: (_) {
+        _loadIfNearEnd();
+        return false;
+      },
+      child: _buildList(context, scrollController, isDark),
+    );
+  }
+
+  Widget _buildList(
+    BuildContext context,
+    ScrollController scrollController,
+    bool isDark,
+  ) {
     return ListView(
       controller: scrollController,
       padding: EdgeInsets.fromLTRB(
