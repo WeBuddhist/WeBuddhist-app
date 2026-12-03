@@ -1,9 +1,11 @@
+import 'package:flutter_pecha/core/analytics/share_analytics.dart';
 import 'package:flutter_pecha/core/extensions/context_ext.dart';
 import 'package:flutter_pecha/features/home/presentation/screens/main_navigation_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_pecha/features/home/presentation/providers/use_case_providers.dart';
 import 'package:flutter_pecha/core/config/locale/locale_notifier.dart';
 import 'package:flutter_pecha/core/services/service_providers.dart';
+import 'package:flutter_pecha/core/services/share_count/share_counts_provider.dart';
 import 'package:flutter_pecha/core/l10n/generated/app_localizations.dart';
 import 'package:flutter_pecha/features/auth/presentation/providers/state_providers.dart';
 import 'package:flutter_pecha/features/auth/presentation/widgets/login_drawer.dart';
@@ -334,6 +336,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       if (verseId.isEmpty) continue;
       if (ref.exists(verseOfDayLikesProvider(verseId))) {
         ref.read(verseOfDayLikesProvider(verseId).notifier).load();
+        ref
+            .read(shareCountsProvider.notifier)
+            .load(ShareSurface.verse, verseId);
       }
       if (ref.exists(verseOfDayCommentsProvider(verseId))) {
         ref.read(verseOfDayCommentsProvider(verseId).notifier).loadInitial();

@@ -78,8 +78,9 @@ class ProtectedRoutes {
     '/events/{eventId}/participants',
     '/events/{eventId}/participants/me',
 
-    // Post likes (like / unlike require auth)
+    // Post likes (like / unlike require auth) and likers list.
     '/groups/author/posts/{postId}/likes',
+    '/groups/author/posts/{postId}/likes/users',
 
     // Comment delete / like require auth
     '/groups/author/comments/{commentId}',
@@ -121,6 +122,9 @@ class ProtectedRoutes {
   ///
   /// The token is sent when the user is authenticated; silently skipped for guests.
   static const List<String> optionalPaths = [
+    // Recording a share: guests count too; with a token a quick repeat by the
+    // same user isn't counted twice.
+    '/share/track',
     '/plans/{planId}/days',
     // Poems feed: public for guests (All traditions poems only); with a token
     // the backend adds poems for the caller's saved traditions.

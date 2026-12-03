@@ -1,8 +1,10 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:flutter_pecha/core/analytics/share_analytics.dart';
 import 'package:flutter_pecha/core/constants/app_assets.dart';
 import 'package:flutter_pecha/core/extensions/context_ext.dart';
+import 'package:flutter_pecha/core/services/share_count/share_counts_provider.dart';
 import 'package:flutter_pecha/core/theme/app_colors.dart';
 import 'package:flutter_pecha/core/widgets/cached_network_image_widget.dart';
 import 'package:flutter_pecha/features/auth/presentation/providers/state_providers.dart';
@@ -11,6 +13,7 @@ import 'package:flutter_pecha/features/connect/domain/entities/connect_post.dart
 import 'package:flutter_pecha/features/connect/presentation/providers/connect_post_like_actions.dart';
 import 'package:flutter_pecha/features/connect/presentation/utils/connect_like_utils.dart';
 import 'package:flutter_pecha/features/connect/presentation/utils/connect_post_share.dart';
+import 'package:flutter_pecha/features/connect/presentation/widgets/connect_post_likers_sheet.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// Full-screen photo viewer for a post: swipe between photos, pinch or
@@ -432,7 +435,12 @@ class _ConnectPostMediaViewerActionsState
 
     final authState = ref.read(authProvider);
     if (authState.isGuest || !authState.isLoggedIn) {
-      LoginDrawer.show(context, ref, useRootNavigator: true, feature: 'post_like');
+      LoginDrawer.show(
+        context,
+        ref,
+        useRootNavigator: true,
+        feature: 'post_like',
+      );
       return;
     }
 
@@ -495,24 +503,35 @@ class _ConnectPostMediaViewerActionsState
           iconColor: isLiked ? AppColors.error : Colors.white,
           count: likeCount,
           onTap: _likeState.isSubmitting ? null : _toggleLike,
+          onCountTap:
+              () => ConnectPostLikersSheet.show(
+                context,
+                ref,
+                postId: _post.id,
+                likeCount: _likeCount,
+                useRootNavigator: true,
+              ),
         ),
         if (widget.onComment != null) ...[
-          const SizedBox(width: 12),
+          const SizedBox(width: 4),
           _FooterCountButton(
             icon: AppAssets.chatCircle,
             count: _post.commentCount,
             onTap: _openComments,
           ),
         ],
-        const SizedBox(width: 12),
-        IconButton(
-          onPressed: () => shareConnectPost(context, ref, _post),
-          icon: const Icon(
-            AppAssets.readerShare,
-            size: 20,
-            color: Colors.white,
-          ),
-          visualDensity: VisualDensity.compact,
+        const SizedBox(width: 4),
+        _FooterCountButton(
+          icon: AppAssets.readerShare,
+          count:
+              watchShareCount(
+                ref,
+                ShareSurface.post,
+                _post.id,
+                base: _post.shareCount,
+              ) ??
+              0,
+          onTap: () => shareConnectPost(context, ref, _post),
         ),
       ],
     );
@@ -526,6 +545,7 @@ class _FooterCountButton extends StatelessWidget {
     required this.count,
     required this.onTap,
     this.iconColor = Colors.white,
+    this.onCountTap,
   });
 
   final IconData icon;
@@ -533,34 +553,61 @@ class _FooterCountButton extends StatelessWidget {
   final int count;
   final VoidCallback? onTap;
 
+  /// Gives a non-zero count its own tap target beside the icon.
+  final VoidCallback? onCountTap;
+
   @override
   Widget build(BuildContext context) {
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(20),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 4),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(icon, size: 20, color: iconColor),
-            if (count > 0) ...[
-              const SizedBox(width: 4),
-              Transform.translate(
-                offset: const Offset(0, 1),
-                child: Text(
-                  '$count',
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontSize: 13,
-                    fontWeight: FontWeight.w500,
-                    height: 1,
-                    leadingDistribution: TextLeadingDistribution.even,
-                  ),
+    final iconWidget = Icon(icon, size: 20, color: iconColor);
+    final label =
+        count > 0
+            ? Transform.translate(
+              offset: const Offset(0, 1),
+              child: Text(
+                '$count',
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontSize: 13,
+                  fontWeight: FontWeight.w500,
+                  height: 1,
+                  leadingDistribution: TextLeadingDistribution.even,
                 ),
               ),
-            ],
-          ],
+            )
+            : null;
+
+    if (label != null && onCountTap != null) {
+      return Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          // Together these leave the usual 4px between icon and count.
+          _target(onTap, [iconWidget], minWidth: 0),
+          _target(onCountTap, [label], left: 0),
+        ],
+      );
+    }
+    return _target(onTap, [
+      iconWidget,
+      if (label != null) ...[const SizedBox(width: 4), label],
+    ]);
+  }
+
+  Widget _target(
+    VoidCallback? onTap,
+    List<Widget> children, {
+    double minWidth = 40,
+    double left = 4,
+  }) {
+    return Semantics(
+      button: true,
+      enabled: onTap != null,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(20),
+        child: Container(
+          constraints: BoxConstraints(minWidth: minWidth, minHeight: 40),
+          padding: EdgeInsets.fromLTRB(left, 6, 4, 6),
+          child: Row(mainAxisSize: MainAxisSize.min, children: children),
         ),
       ),
     );
