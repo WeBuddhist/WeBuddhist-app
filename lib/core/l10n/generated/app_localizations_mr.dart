@@ -2310,6 +2310,12 @@ class AppLocalizationsMr extends AppLocalizations {
   }
 
   @override
+  String get likes_title => 'Likes';
+
+  @override
+  String get likes_empty => 'No likes yet';
+
+  @override
   String get verse_like_failed =>
       'लाइक अपडेट करता आला नाही. कृपया पुन्हा प्रयत्न करा';
 

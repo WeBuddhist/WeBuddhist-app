@@ -194,6 +194,21 @@ class _LikersSheetViewState extends State<LikersSheetView> {
               onPressed: widget.onLoadMore,
               child: Text(context.l10n.tryAgain),
             ),
+          )
+        else if (widget.likers.isEmpty)
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 24),
+            child: Text(
+              context.l10n.likes_empty,
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                fontSize: 14,
+                color:
+                    isDark
+                        ? AppColors.textSecondaryDark
+                        : AppColors.textSecondary,
+              ),
+            ),
           ),
       ],
     );

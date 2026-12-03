@@ -590,10 +590,12 @@ class _PostActionButton extends StatelessWidget {
   final IconData icon;
   final VoidCallback onTap;
   final Color? iconColor;
+
+  /// Not drawn when null or 0.
   final int? count;
   final bool isLoading;
 
-  /// Gives a non-zero count its own tap target beside the icon.
+  /// Gives the count its own tap target beside the icon.
   final VoidCallback? onCountTap;
 
   @override
@@ -616,7 +618,7 @@ class _PostActionButton extends StatelessWidget {
             )
             : Icon(icon, size: 20, color: iconColor ?? defaultColor);
     final label =
-        count == null
+        (count ?? 0) <= 0
             ? null
             : Transform.translate(
               offset: const Offset(0, 1),
@@ -632,7 +634,7 @@ class _PostActionButton extends StatelessWidget {
               ),
             );
 
-    if (label != null && count! > 0 && onCountTap != null) {
+    if (label != null && onCountTap != null) {
       return Row(
         mainAxisSize: MainAxisSize.min,
         children: [

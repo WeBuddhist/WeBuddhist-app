@@ -2309,6 +2309,12 @@ class AppLocalizationsHi extends AppLocalizations {
   }
 
   @override
+  String get likes_title => 'Likes';
+
+  @override
+  String get likes_empty => 'No likes yet';
+
+  @override
   String get verse_like_failed => 'Unable to update like. Please try again';
 
   @override

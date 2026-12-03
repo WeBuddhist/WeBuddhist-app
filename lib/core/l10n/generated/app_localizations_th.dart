@@ -2279,6 +2279,12 @@ class AppLocalizationsTh extends AppLocalizations {
   }
 
   @override
+  String get likes_title => 'Likes';
+
+  @override
+  String get likes_empty => 'No likes yet';
+
+  @override
   String get verse_like_failed => 'ไม่สามารถอัปเดตการถูกใจได้ โปรดลองอีกครั้ง';
 
   @override

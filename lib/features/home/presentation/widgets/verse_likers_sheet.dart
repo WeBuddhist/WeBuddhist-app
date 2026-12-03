@@ -25,7 +25,10 @@ class VerseLikersSheet extends ConsumerWidget {
     );
 
     return LikersSheetView(
-      title: context.l10n.verse_likes_title(likeCount),
+      title:
+          likeCount > 0
+              ? context.l10n.verse_likes_title(likeCount)
+              : context.l10n.likes_title,
       likers: [
         for (final liker in state.likers)
           (name: liker.user.displayName, avatarUrl: liker.user.avatarUrl),

@@ -48,9 +48,13 @@ class ConnectPostLikersSheet extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final state = ref.watch(connectPostLikersProvider(postId));
+    final total = state.total ?? likeCount;
 
     return LikersSheetView(
-      title: context.l10n.verse_likes_title(state.total ?? likeCount),
+      title:
+          total > 0
+              ? context.l10n.verse_likes_title(total)
+              : context.l10n.likes_title,
       likers: [
         for (final liker in state.likers)
           (name: liker.user.displayName, avatarUrl: liker.user.avatarUrl),

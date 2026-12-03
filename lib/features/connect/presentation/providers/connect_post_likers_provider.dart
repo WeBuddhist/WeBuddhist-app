@@ -1,4 +1,5 @@
 import 'package:flutter_pecha/features/connect/domain/entities/connect_post_liker.dart';
+import 'package:flutter_pecha/features/connect/presentation/providers/connect_post_like_actions.dart';
 import 'package:flutter_pecha/features/connect/presentation/providers/connect_providers.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -40,6 +41,16 @@ class ConnectPostLikersNotifier extends StateNotifier<ConnectPostLikersState> {
       total: state.total,
       isLoading: true,
     );
+
+    // The shown count may already include a like still being sent; a list
+    // fetched before it lands would lack that person.
+    final pending = ref
+        .read(connectPostLikeActionsProvider)
+        .pendingLike(postId);
+    if (pending != null) {
+      await pending.result.then((_) {}, onError: (Object _) {});
+      if (!mounted) return;
+    }
 
     final result = await ref
         .read(connectRepositoryProvider)

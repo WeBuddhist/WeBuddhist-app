@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_pecha/core/theme/app_colors.dart';
 
-/// [onCountTap] gives a non-zero count its own tap target beside the icon.
+/// A null or 0 [count] is not drawn. [onCountTap] gives the count its own tap
+/// target beside the icon.
 typedef ConnectFeedAction =
     ({
       IconData icon,
@@ -56,7 +57,7 @@ class _ActionChip extends StatelessWidget {
       color: action.iconColor ?? defaultColor,
     );
     final label =
-        count == null
+        (count ?? 0) <= 0
             ? null
             : Transform.translate(
               offset: const Offset(0, 1),
@@ -72,7 +73,7 @@ class _ActionChip extends StatelessWidget {
               ),
             );
 
-    if (label != null && count! > 0 && action.onCountTap != null) {
+    if (label != null && action.onCountTap != null) {
       return Material(
         color: Colors.transparent,
         child: Row(

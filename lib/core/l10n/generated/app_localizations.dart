@@ -4073,6 +4073,18 @@ abstract class AppLocalizations {
   /// **'Likes · {count}'**
   String verse_likes_title(int count);
 
+  /// No description provided for @likes_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Likes'**
+  String get likes_title;
+
+  /// No description provided for @likes_empty.
+  ///
+  /// In en, this message translates to:
+  /// **'No likes yet'**
+  String get likes_empty;
+
   /// No description provided for @verse_like_failed.
   ///
   /// In en, this message translates to:

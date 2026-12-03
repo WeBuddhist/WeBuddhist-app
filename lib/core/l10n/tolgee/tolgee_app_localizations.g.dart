@@ -4495,6 +4495,14 @@ class TolgeeAppLocalizations extends AppLocalizations {
   );
 
   @override
+  String get likes_title =>
+      TolgeeBridge.get(localeName, 'likes_title', () => _fallback.likes_title);
+
+  @override
+  String get likes_empty =>
+      TolgeeBridge.get(localeName, 'likes_empty', () => _fallback.likes_empty);
+
+  @override
   String get verse_like_failed => TolgeeBridge.get(
     localeName,
     'verse_like_failed',

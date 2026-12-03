@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_pecha/core/analytics/analytics_providers.dart';
 import 'package:flutter_pecha/core/analytics/no_op_analytics_service.dart';
@@ -42,9 +44,14 @@ class _Comments extends StateNotifier<ConnectPostCommentsState>
 class _Repo extends Fake implements ConnectRepository {
   final calls = <String>[];
 
+  /// Holds the like's reply until completed.
+  Completer<void>? heldLike;
+  bool empty = false;
+
   @override
   Future<Either<Failure, void>> likePost(String postId) async {
     calls.add('like');
+    await heldLike?.future;
     return const Right(null);
   }
 
@@ -55,6 +62,16 @@ class _Repo extends Fake implements ConnectRepository {
     int limit = 20,
   }) async {
     calls.add('likers:$postId');
+    if (empty) {
+      return Right(
+        ConnectPostLikersPage(
+          likers: const [],
+          skip: skip,
+          limit: limit,
+          total: 0,
+        ),
+      );
+    }
     return Right(
       ConnectPostLikersPage(
         likers: const [
@@ -167,6 +184,43 @@ void main() {
     });
   }
 
+  for (final entry in surfaces.entries) {
+    testWidgets('${entry.key}: counts of 0 are not drawn', (tester) async {
+      await pump(tester, entry.value(post(0)));
+
+      expect(find.byIcon(AppAssets.heart), findsOneWidget);
+      expect(find.text('0'), findsNothing);
+    });
+
+    testWidgets('${entry.key}: the list waits for a like being sent', (
+      tester,
+    ) async {
+      final like = repo.heldLike = Completer<void>();
+      await pump(tester, entry.value(post(0)));
+      await tester.tap(find.byIcon(AppAssets.heart));
+      await tester.pump();
+      await tester.tap(find.text('1'));
+      await settle(tester);
+      expect(find.byType(ConnectPostLikersSheet), findsOneWidget);
+      expect(repo.calls, ['like']);
+
+      like.complete();
+      await settle(tester);
+      expect(repo.calls, ['like', 'likers:a']);
+      expect(find.text('Pema Lhamo'), findsOneWidget);
+    });
+  }
+
+  testWidgets('a list with no one in it says so', (tester) async {
+    repo.empty = true;
+    await pump(tester, ConnectPostCard(post: post(2)));
+    await tester.tap(find.text('2'));
+    await settle(tester);
+
+    expect(find.text('No likes yet'), findsOneWidget);
+    expect(find.text('Likes'), findsOneWidget);
+  });
+
   testWidgets('the viewer keeps the count 4px from the heart', (tester) async {
     await pump(tester, surfaces['viewer']!(post(7)));
     final heart = tester.getRect(find.byIcon(AppAssets.heart));
@@ -177,7 +231,7 @@ void main() {
     tester,
   ) async {
     await pump(tester, ConnectPostCard(post: post(0)));
-    await tester.tap(find.text('0').first);
+    await tester.tap(find.byIcon(AppAssets.heart));
     await settle(tester);
 
     expect(repo.calls, ['like']);

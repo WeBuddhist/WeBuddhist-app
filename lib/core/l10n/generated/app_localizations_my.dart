@@ -2317,6 +2317,12 @@ class AppLocalizationsMy extends AppLocalizations {
   }
 
   @override
+  String get likes_title => 'Likes';
+
+  @override
+  String get likes_empty => 'No likes yet';
+
+  @override
   String get verse_like_failed => 'နှစ်သက်မှုကို ပြင်ဆင်၍ မရပါ။ ထပ်ကြိုးစားပါ';
 
   @override
