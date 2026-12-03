@@ -136,13 +136,12 @@ String eventDetailLine(BuildContext context, CalendarEvent event) {
   if (start != null && end != null && !DateUtils.isSameDay(start, end)) {
     return formatGroupEventDayRange(start, end, locale, separator: ' – ');
   }
-  // A one-day space event shows its date as well, e.g. "8 November 2026 · 7:00 pm".
+  // The card shows the date in its tile, so a timed space event shows only
+  // its time, e.g. "7:00 PM".
   if (event.kind == CalendarEventKind.group &&
       !event.allDay &&
       startsAt != null) {
-    final day = DateFormat('d MMMM y', locale).format(startsAt);
-    final time = clockTimeFormat(locale).format(startsAt).toLowerCase();
-    return '$day · $time';
+    return DateFormat.jm(locale).format(startsAt);
   }
   return when;
 }
