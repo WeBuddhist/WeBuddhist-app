@@ -1831,7 +1831,7 @@ class _GroupFollowButton extends ConsumerWidget {
                 style: TextStyle(
                   fontSize: fontSize,
                   fontWeight: FontWeight.w600,
-                  fontFamily: getSystemFontFamily(locale.languageCode),
+                  fontFamily: getSystemFontFamily(locale.toLanguageTag()),
                 ),
               ),
             ),
@@ -1924,7 +1924,7 @@ class _GroupFollowButton extends ConsumerWidget {
             style: TextStyle(
               fontSize: fontSize,
               fontWeight: FontWeight.w600,
-              fontFamily: getSystemFontFamily(locale.languageCode),
+              fontFamily: getSystemFontFamily(locale.toLanguageTag()),
             ),
           ),
         ),
@@ -1987,7 +1987,7 @@ class _GroupFollowButton extends ConsumerWidget {
                   style: TextStyle(
                     fontSize: fontSize,
                     fontWeight: FontWeight.w600,
-                    fontFamily: getSystemFontFamily(locale.languageCode),
+                    fontFamily: getSystemFontFamily(locale.toLanguageTag()),
                   ),
                 ),
         ),
@@ -2050,7 +2050,7 @@ class _GroupFollowButton extends ConsumerWidget {
                   style: TextStyle(
                     fontSize: fontSize,
                     fontWeight: FontWeight.w600,
-                    fontFamily: getSystemFontFamily(locale.languageCode),
+                    fontFamily: getSystemFontFamily(locale.toLanguageTag()),
                   ),
                 ),
         ),

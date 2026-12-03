@@ -50,7 +50,7 @@ Widget _buildPlanImage(Plan plan) {
 }
 
 Widget _buildPlanInfo(BuildContext context, Plan plan, WidgetRef ref) {
-  final languageCode = ref.watch(localeProvider).languageCode;
+  final languageCode = ref.watch(localeProvider).toLanguageTag();
   final fontSize = getLocalizedFontSize(AppTextSize.label);
 
   return Column(

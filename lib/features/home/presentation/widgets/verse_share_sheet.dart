@@ -189,7 +189,7 @@ Future<Uint8List?> _captureVerseShareImage(
   VerseOfDay verseOfDay,
 ) async {
   final screenshotController = ScreenshotController();
-  final languageCode = Localizations.localeOf(context).languageCode;
+  final languageCode = Localizations.localeOf(context).toLanguageTag();
   final locale = Localizations.localeOf(context);
   final previewWidth = MediaQuery.sizeOf(context).width - 24;
 
@@ -263,7 +263,7 @@ class _VerseShareSheetState extends State<VerseShareSheet> {
     final localizations = AppLocalizations.of(context)!;
     final colorScheme = Theme.of(context).colorScheme;
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final languageCode = Localizations.localeOf(context).languageCode;
+    final languageCode = Localizations.localeOf(context).toLanguageTag();
     final shareLabelFontSize = getLocalizedFontSize(AppTextSize.body);
 
     return Container(
