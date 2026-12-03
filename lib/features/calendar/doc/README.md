@@ -46,7 +46,7 @@ calendar/
 ## State management
 
 - `StateProvider`: `selectedCalendarDayProvider`, `focusedCalendarMonthProvider`
-- `calendarSelectionProvider` (`CalendarSelectionNotifier`): the viewer's calendars (tradition codes + `CalendarSpace`s), kept on device under `StorageKeys.calendarSelection` (an old `StorageKeys.calendarType` pick carries over) and in the account as `preferences.calendars` (`/users/me/settings`, merged by key). `syncCalendarPreferences` reads the account once per screen visit
+- `calendarSelectionProvider` (`CalendarSelectionNotifier`): the viewer's calendars (tradition codes + `CalendarSpace`s), kept on device per account under `StorageKeys.calendarSelection_<userId>` (guests: the bare key; an old `StorageKeys.calendarType` pick carries over). The provider watches the viewer's id, so signing in, out or switching account makes a fresh notifier: nothing carries between accounts and in the account as `preferences.calendars` (`/users/me/settings`, merged by key). `syncCalendarPreferences` reads the account once per screen visit
 - `selectedCalendarTypeProvider` (`Provider<String>`): the main calendar = the first tradition calendar. The grid, today, the feed and personal events use it
 - `showsAstrologyProvider`: true when a Vajrayana calendar (`vajrayanaCalendarTypes`) is added. Astrology exists only for Tibetan calendars, always read from Nyingma (`astrologyCalendarType`)
 - `birthdayProvider` (`BirthdayNotifier`): per account on device (`StorageKeys.calendarBirthday_<userId>`) and in `preferences.birth_date`

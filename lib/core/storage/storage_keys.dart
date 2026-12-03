@@ -69,8 +69,9 @@ class StorageKeys {
   /// Calendar type the calendar is shown in (`phugpa`, `tsurphu`, …)
   static const String calendarType = 'calendar_type';
 
-  /// The viewer's calendars (JSON: tradition calendar codes and spaces).
-  /// Replaces [calendarType], which is read once to carry an old pick over.
+  /// The viewer's calendars (JSON: tradition calendar codes and spaces),
+  /// suffixed with the user id when signed in; guests use it bare. Replaces
+  /// [calendarType], which is read once to carry an old pick over.
   static const String calendarSelection = 'calendar_selection';
 
   /// Set once the viewer closed the first-visit "Change calendar" card or
