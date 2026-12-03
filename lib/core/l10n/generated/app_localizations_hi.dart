@@ -5134,4 +5134,128 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get space_settings_deleted => 'ग्रुप हटा दिया गया';
+
+  @override
+  String get space_accumulator_create_title => 'संचय बनाएँ';
+
+  @override
+  String get space_accumulator_edit_title => 'संचय संपादित करें';
+
+  @override
+  String get space_accumulator_cover => 'कवर छवि';
+
+  @override
+  String get space_accumulator_change_image => 'छवि बदलें';
+
+  @override
+  String get space_accumulator_cover_required => 'एक कवर छवि जोड़ें';
+
+  @override
+  String get space_accumulator_description_required => 'विवरण दर्ज करें';
+
+  @override
+  String get space_accumulator_target => 'लक्ष्य संख्या';
+
+  @override
+  String get space_accumulator_target_hint => 'जैसे 10000';
+
+  @override
+  String get space_accumulator_target_invalid =>
+      '1 या उससे अधिक की पूर्ण संख्या दर्ज करें';
+
+  @override
+  String get space_accumulator_start_date => 'आरंभ तिथि';
+
+  @override
+  String get space_accumulator_end_date => 'समाप्ति तिथि';
+
+  @override
+  String get space_accumulator_choose_date => 'तिथि चुनें';
+
+  @override
+  String get space_accumulator_end_before_start =>
+      'समाप्ति तिथि आरंभ तिथि से पहले नहीं हो सकती';
+
+  @override
+  String get space_accumulator_preset => 'जुड़ा हुआ प्रीसेट';
+
+  @override
+  String get space_accumulator_preset_none => 'कोई नहीं (वैकल्पिक)';
+
+  @override
+  String get space_accumulator_preset_help =>
+      'किसी सार्वजनिक प्रीसेट (मंत्र और/या पाठ) से वैकल्पिक लिंक, जिसके साथ उपयोगकर्ता गिनती करते हैं।';
+
+  @override
+  String get space_accumulator_mantra => 'मंत्र';
+
+  @override
+  String get space_accumulator_mantra_search => 'मंत्र खोजें';
+
+  @override
+  String get space_accumulator_mantra_help =>
+      'वैकल्पिक। प्रीसेट के मंत्र के बजाय उपयोग होता है। साझा लाइब्रेरी और इस समूह के अपने मंत्र दिखाता है।';
+
+  @override
+  String get space_accumulator_mantra_preset_conflict =>
+      'इस समूह के अपने मंत्र जुड़े हुए प्रीसेट के साथ उपयोग नहीं किए जा सकते। लाइब्रेरी का मंत्र चुनें या प्रीसेट हटाएँ।';
+
+  @override
+  String get space_accumulator_mantra_empty => 'कोई मंत्र नहीं मिला';
+
+  @override
+  String get space_accumulator_mantras_load_failed => 'मंत्र लोड नहीं हो सके।';
+
+  @override
+  String get space_accumulator_bead => 'माला का मनका';
+
+  @override
+  String get space_accumulator_links_subtitle => 'वीडियो और अन्य लिंक';
+
+  @override
+  String get space_accumulator_link_invalid =>
+      'https:// से शुरू होने वाला वेब पता दर्ज करें';
+
+  @override
+  String get space_accumulator_created => 'संचय बनाया गया';
+
+  @override
+  String get space_accumulator_save_failed =>
+      'संचय सहेजा नहीं जा सका। कृपया फिर से प्रयास करें।';
+
+  @override
+  String get space_accumulator_load_failed => 'संचय लोड नहीं हो सका।';
+
+  @override
+  String get space_accumulator_delete_message =>
+      'यह सभी सदस्यों के लिए हटा दिया जाएगा। इसे पूर्ववत नहीं किया जा सकता।';
+
+  @override
+  String get space_practices_title => 'अभ्यास';
+
+  @override
+  String get space_practices_add_accumulator => 'संचय जोड़ें';
+
+  @override
+  String get space_practices_new_chant_book => 'नई जप पुस्तक';
+
+  @override
+  String get space_practices_empty_title => 'अभी तक कोई अभ्यास नहीं';
+
+  @override
+  String get space_practices_empty_message =>
+      'सदस्यों के साथ मिलकर अभ्यास करने के लिए एक संचय या जप पुस्तक जोड़ें।';
+
+  @override
+  String get space_practices_add => 'अभ्यास जोड़ें';
+
+  @override
+  String get space_practices_drafts => 'ड्राफ़्ट';
+
+  @override
+  String get space_practice_deleted => 'अभ्यास हटाया गया';
+
+  @override
+  String get space_practice_delete_failed =>
+      'हटाया नहीं जा सका। कृपया फिर से प्रयास करें।';
 }

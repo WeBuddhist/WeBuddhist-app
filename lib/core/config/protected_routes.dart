@@ -70,6 +70,11 @@ class ProtectedRoutes {
     // v2 preset catalogue: without the token every `last_used_at` is null and
     // the server can't filter by the user's saved traditions.
     ApiConfig.accumulationsV2Path,
+    // v2 single accumulation: a space admin's read (`view=manage`), edit
+    // and delete.
+    '${ApiConfig.accumulationsV2Path}/',
+    // v2 mantra list: a space's own mantras need the token.
+    ApiConfig.mantrasV2Path,
     // Group join / follow
     '/author/groups/{groupId}/join',
     '/author/groups/{groupId}/follow',
@@ -153,6 +158,9 @@ class ProtectedRoutes {
     // because `/{spaceId}` also matches `/spaces/feed`, which guests read.
     '${ApiConfig.spacesV2Path}/{spaceId}',
     '${ApiConfig.spacesV2Path}/{spaceId}/social-links',
+    // v2 practices feed: with a token, joined spaces and `is_joined` /
+    // `is_space_enrolled` reflect the caller; guests read public spaces.
+    ApiConfig.spacePracticesV2Path,
     // Group detail + members: sends auth when logged in so fields like
     // `is_group_enrolled` reflect the current user (anonymous GET → false).
     '/author/groups/',

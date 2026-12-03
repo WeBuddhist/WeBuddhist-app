@@ -5082,4 +5082,126 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get space_settings_deleted => 'ลบกลุ่มแล้ว';
+
+  @override
+  String get space_accumulator_create_title => 'สร้างยอดสะสม';
+
+  @override
+  String get space_accumulator_edit_title => 'แก้ไขยอดสะสม';
+
+  @override
+  String get space_accumulator_cover => 'ภาพปก';
+
+  @override
+  String get space_accumulator_change_image => 'เปลี่ยนภาพ';
+
+  @override
+  String get space_accumulator_cover_required => 'เพิ่มภาพปก';
+
+  @override
+  String get space_accumulator_description_required => 'ใส่คำอธิบาย';
+
+  @override
+  String get space_accumulator_target => 'จำนวนเป้าหมาย';
+
+  @override
+  String get space_accumulator_target_hint => 'เช่น 10000';
+
+  @override
+  String get space_accumulator_target_invalid => 'ใส่จำนวนเต็มตั้งแต่ 1 ขึ้นไป';
+
+  @override
+  String get space_accumulator_start_date => 'วันที่เริ่ม';
+
+  @override
+  String get space_accumulator_end_date => 'วันที่สิ้นสุด';
+
+  @override
+  String get space_accumulator_choose_date => 'เลือกวันที่';
+
+  @override
+  String get space_accumulator_end_before_start =>
+      'วันที่สิ้นสุดต้องไม่อยู่ก่อนวันที่เริ่ม';
+
+  @override
+  String get space_accumulator_preset => 'ค่าที่ตั้งไว้ที่เชื่อมโยง';
+
+  @override
+  String get space_accumulator_preset_none => 'ไม่มี (ไม่บังคับ)';
+
+  @override
+  String get space_accumulator_preset_help =>
+      'ลิงก์ไปยังค่าที่ตั้งไว้สาธารณะ (บทมนต์และ/หรือข้อความ) ที่ผู้ใช้นับด้วย ไม่บังคับ';
+
+  @override
+  String get space_accumulator_mantra => 'บทมนต์';
+
+  @override
+  String get space_accumulator_mantra_search => 'ค้นหาบทมนต์';
+
+  @override
+  String get space_accumulator_mantra_help =>
+      'ไม่บังคับ ใช้แทนบทมนต์ของค่าที่ตั้งไว้ แสดงคลังที่ใช้ร่วมกันและบทมนต์ของกลุ่มนี้เอง';
+
+  @override
+  String get space_accumulator_mantra_preset_conflict =>
+      'ใช้บทมนต์ของกลุ่มนี้เองกับค่าที่ตั้งไว้ที่เชื่อมโยงไม่ได้ เลือกบทมนต์จากคลังหรือนำค่าที่ตั้งไว้ออก';
+
+  @override
+  String get space_accumulator_mantra_empty => 'ไม่พบบทมนต์';
+
+  @override
+  String get space_accumulator_mantras_load_failed => 'โหลดบทมนต์ไม่ได้';
+
+  @override
+  String get space_accumulator_bead => 'เม็ดลูกประคำ';
+
+  @override
+  String get space_accumulator_links_subtitle => 'วิดีโอและลิงก์อื่นๆ';
+
+  @override
+  String get space_accumulator_link_invalid =>
+      'ใส่ที่อยู่เว็บที่ขึ้นต้นด้วย https://';
+
+  @override
+  String get space_accumulator_created => 'สร้างยอดสะสมแล้ว';
+
+  @override
+  String get space_accumulator_save_failed =>
+      'บันทึกยอดสะสมไม่ได้ โปรดลองอีกครั้ง';
+
+  @override
+  String get space_accumulator_load_failed => 'โหลดยอดสะสมไม่ได้';
+
+  @override
+  String get space_accumulator_delete_message =>
+      'รายการนี้จะถูกลบสำหรับสมาชิกทุกคน และไม่สามารถย้อนกลับได้';
+
+  @override
+  String get space_practices_title => 'การปฏิบัติ';
+
+  @override
+  String get space_practices_add_accumulator => 'เพิ่มยอดสะสม';
+
+  @override
+  String get space_practices_new_chant_book => 'ชุดบทสวดใหม่';
+
+  @override
+  String get space_practices_empty_title => 'ยังไม่มีการปฏิบัติ';
+
+  @override
+  String get space_practices_empty_message =>
+      'เพิ่มยอดสะสมหรือชุดบทสวดเพื่อให้สมาชิกปฏิบัติร่วมกัน';
+
+  @override
+  String get space_practices_add => 'เพิ่มการปฏิบัติ';
+
+  @override
+  String get space_practices_drafts => 'ฉบับร่าง';
+
+  @override
+  String get space_practice_deleted => 'ลบการปฏิบัติแล้ว';
+
+  @override
+  String get space_practice_delete_failed => 'ลบไม่ได้ โปรดลองอีกครั้ง';
 }

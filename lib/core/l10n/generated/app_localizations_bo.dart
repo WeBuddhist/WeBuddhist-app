@@ -5144,4 +5144,128 @@ class AppLocalizationsBo extends AppLocalizations {
 
   @override
   String get space_settings_deleted => 'ཚོགས་པ་སུབ་ཟིན།';
+
+  @override
+  String get space_accumulator_create_title => 'བསགས་གྲངས་གསར་བཟོ།';
+
+  @override
+  String get space_accumulator_edit_title => 'བསགས་གྲངས་བཟོ་བཅོས།';
+
+  @override
+  String get space_accumulator_cover => 'ཁ་ཤོག་གི་པར།';
+
+  @override
+  String get space_accumulator_change_image => 'པར་བརྗེ།';
+
+  @override
+  String get space_accumulator_cover_required => 'ཁ་ཤོག་གི་པར་ཞིག་ཁ་སྣོན་གནང་།';
+
+  @override
+  String get space_accumulator_description_required => 'འགྲེལ་བཤད་འབྲི་རོགས།';
+
+  @override
+  String get space_accumulator_target => 'དམིགས་ཚད་གྲངས་ཀ';
+
+  @override
+  String get space_accumulator_target_hint => 'དཔེར་ན། ༡༠༠༠༠';
+
+  @override
+  String get space_accumulator_target_invalid =>
+      '༡ ཡན་གྱི་གྲངས་ཆ་ཚང་ཞིག་འབྲི་རོགས།';
+
+  @override
+  String get space_accumulator_start_date => 'འགོ་འཛུགས་ཚེས་གྲངས།';
+
+  @override
+  String get space_accumulator_end_date => 'མཇུག་སྒྲིལ་ཚེས་གྲངས།';
+
+  @override
+  String get space_accumulator_choose_date => 'ཚེས་གྲངས་འདེམས།';
+
+  @override
+  String get space_accumulator_end_before_start =>
+      'མཇུག་སྒྲིལ་ཚེས་གྲངས་དེ་འགོ་འཛུགས་ཚེས་གྲངས་ཀྱི་སྔོན་ལ་ཡོང་མི་ཆོག';
+
+  @override
+  String get space_accumulator_preset => 'སྦྲེལ་ཡོད་སྔོན་སྒྲིག';
+
+  @override
+  String get space_accumulator_preset_none => 'མེད། (གདམ་ཀ)';
+
+  @override
+  String get space_accumulator_preset_help =>
+      'བེད་སྤྱོད་པས་གྲངས་འདྲེན་བྱེད་པའི་སྤྱི་སྤྱོད་སྔོན་སྒྲིག་ (སྔགས་དང་/ཡང་ན་ཡིག་ཆ།) ཞིག་ལ་སྦྲེལ་ཆོག';
+
+  @override
+  String get space_accumulator_mantra => 'སྔགས།';
+
+  @override
+  String get space_accumulator_mantra_search => 'སྔགས་འཚོལ།';
+
+  @override
+  String get space_accumulator_mantra_help =>
+      'གདམ་ཀ སྔོན་སྒྲིག་གི་སྔགས་ཀྱི་ཚབ་ཏུ་སྤྱོད། མཉམ་སྤྱོད་དཔེ་མཛོད་དང་ཚོགས་པ་འདིའི་རང་གི་སྔགས་རྣམས་སྟོན།';
+
+  @override
+  String get space_accumulator_mantra_preset_conflict =>
+      'ཚོགས་པ་འདིའི་རང་གི་སྔགས་དེ་སྦྲེལ་ཡོད་སྔོན་སྒྲིག་དང་མཉམ་དུ་སྤྱོད་མི་ཐུབ། དཔེ་མཛོད་ཀྱི་སྔགས་ཤིག་འདེམས་པའམ་སྔོན་སྒྲིག་དེ་མེད་པ་བཟོ་རོགས།';
+
+  @override
+  String get space_accumulator_mantra_empty => 'སྔགས་མ་རྙེད།';
+
+  @override
+  String get space_accumulator_mantras_load_failed => 'སྔགས་ཕབ་ལེན་བྱེད་མ་ཐུབ།';
+
+  @override
+  String get space_accumulator_bead => 'ཕྲེང་རྡོག';
+
+  @override
+  String get space_accumulator_links_subtitle => 'བརྙན་ཟློས་དང་སྦྲེལ་ཐག་གཞན།';
+
+  @override
+  String get space_accumulator_link_invalid =>
+      'https:// ནས་འགོ་འཛུགས་པའི་དྲ་ཚིགས་ཁ་བྱང་ཞིག་འབྲི་རོགས།';
+
+  @override
+  String get space_accumulator_created => 'བསགས་གྲངས་གསར་བཟོ་བྱས་ཟིན།';
+
+  @override
+  String get space_accumulator_save_failed =>
+      'བསགས་གྲངས་ཉར་ཚགས་བྱེད་མ་ཐུབ། ཡང་བསྐྱར་ཚོད་ལྟ་གནང་རོགས།';
+
+  @override
+  String get space_accumulator_load_failed => 'བསགས་གྲངས་ཕབ་ལེན་བྱེད་མ་ཐུབ།';
+
+  @override
+  String get space_accumulator_delete_message =>
+      'ཚོགས་མི་ཡོངས་ལས་མེད་པ་བཟོ་ངེས། འདི་ཕྱིར་ལྡོག་མི་ཐུབ།';
+
+  @override
+  String get space_practices_title => 'ཉམས་ལེན།';
+
+  @override
+  String get space_practices_add_accumulator => 'བསགས་གྲངས་ཁ་སྣོན།';
+
+  @override
+  String get space_practices_new_chant_book => 'ཞལ་འདོན་དེབ་གསར་པ།';
+
+  @override
+  String get space_practices_empty_title => 'ད་དུང་ཉམས་ལེན་མེད།';
+
+  @override
+  String get space_practices_empty_message =>
+      'ཚོགས་མི་རྣམས་ཀྱིས་མཉམ་དུ་ཉམས་ལེན་བྱེད་པར་བསགས་གྲངས་སམ་ཞལ་འདོན་དེབ་ཅིག་ཁ་སྣོན་གནང་།';
+
+  @override
+  String get space_practices_add => 'ཉམས་ལེན་ཁ་སྣོན།';
+
+  @override
+  String get space_practices_drafts => 'ཟིན་བྲིས།';
+
+  @override
+  String get space_practice_deleted => 'ཉམས་ལེན་བསུབས་ཟིན།';
+
+  @override
+  String get space_practice_delete_failed =>
+      'བསུབ་མ་ཐུབ། ཡང་བསྐྱར་ཚོད་ལྟ་གནང་རོགས།';
 }

@@ -5131,4 +5131,128 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get space_settings_deleted => 'Đã xóa nhóm';
+
+  @override
+  String get space_accumulator_create_title => 'Tạo tích lũy';
+
+  @override
+  String get space_accumulator_edit_title => 'Chỉnh sửa tích lũy';
+
+  @override
+  String get space_accumulator_cover => 'Ảnh bìa';
+
+  @override
+  String get space_accumulator_change_image => 'Đổi ảnh';
+
+  @override
+  String get space_accumulator_cover_required => 'Thêm ảnh bìa';
+
+  @override
+  String get space_accumulator_description_required => 'Nhập mô tả';
+
+  @override
+  String get space_accumulator_target => 'Số mục tiêu';
+
+  @override
+  String get space_accumulator_target_hint => 'VD: 10000';
+
+  @override
+  String get space_accumulator_target_invalid => 'Nhập số nguyên từ 1 trở lên';
+
+  @override
+  String get space_accumulator_start_date => 'Ngày bắt đầu';
+
+  @override
+  String get space_accumulator_end_date => 'Ngày kết thúc';
+
+  @override
+  String get space_accumulator_choose_date => 'Chọn ngày';
+
+  @override
+  String get space_accumulator_end_before_start =>
+      'Ngày kết thúc không thể trước ngày bắt đầu';
+
+  @override
+  String get space_accumulator_preset => 'Mẫu được liên kết';
+
+  @override
+  String get space_accumulator_preset_none => 'Không có (tùy chọn)';
+
+  @override
+  String get space_accumulator_preset_help =>
+      'Liên kết tùy chọn tới một mẫu công khai (thần chú và/hoặc văn bản) mà người dùng đếm theo.';
+
+  @override
+  String get space_accumulator_mantra => 'Thần chú';
+
+  @override
+  String get space_accumulator_mantra_search => 'Tìm thần chú';
+
+  @override
+  String get space_accumulator_mantra_help =>
+      'Tùy chọn. Dùng thay cho thần chú của mẫu. Hiển thị thư viện chung và thần chú riêng của nhóm này.';
+
+  @override
+  String get space_accumulator_mantra_preset_conflict =>
+      'Không thể dùng thần chú riêng của nhóm này với mẫu được liên kết. Hãy chọn thần chú trong thư viện hoặc bỏ mẫu.';
+
+  @override
+  String get space_accumulator_mantra_empty => 'Không tìm thấy thần chú';
+
+  @override
+  String get space_accumulator_mantras_load_failed =>
+      'Không tải được thần chú.';
+
+  @override
+  String get space_accumulator_bead => 'Hạt chuỗi';
+
+  @override
+  String get space_accumulator_links_subtitle => 'Video và liên kết khác';
+
+  @override
+  String get space_accumulator_link_invalid =>
+      'Nhập địa chỉ web bắt đầu bằng https://';
+
+  @override
+  String get space_accumulator_created => 'Đã tạo tích lũy';
+
+  @override
+  String get space_accumulator_save_failed =>
+      'Không lưu được tích lũy. Vui lòng thử lại.';
+
+  @override
+  String get space_accumulator_load_failed => 'Không tải được tích lũy.';
+
+  @override
+  String get space_accumulator_delete_message =>
+      'Mục này sẽ bị xóa với tất cả thành viên. Không thể hoàn tác.';
+
+  @override
+  String get space_practices_title => 'Pháp tu';
+
+  @override
+  String get space_practices_add_accumulator => 'Thêm tích lũy';
+
+  @override
+  String get space_practices_new_chant_book => 'Tuyển tập mới';
+
+  @override
+  String get space_practices_empty_title => 'Chưa có pháp tu nào';
+
+  @override
+  String get space_practices_empty_message =>
+      'Thêm một tích lũy hoặc tuyển tập tụng niệm để các thành viên cùng thực hành.';
+
+  @override
+  String get space_practices_add => 'Thêm pháp tu';
+
+  @override
+  String get space_practices_drafts => 'Bản nháp';
+
+  @override
+  String get space_practice_deleted => 'Đã xóa pháp tu';
+
+  @override
+  String get space_practice_delete_failed =>
+      'Không xóa được. Vui lòng thử lại.';
 }

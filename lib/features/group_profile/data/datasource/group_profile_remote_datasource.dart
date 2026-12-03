@@ -1,5 +1,6 @@
 import 'package:dio/dio.dart';
 import 'package:flutter_pecha/core/config/api_config.dart';
+import 'package:flutter_pecha/core/network/v2_keys.dart';
 import 'package:flutter_pecha/core/error/exceptions.dart';
 import 'package:flutter_pecha/core/utils/app_logger.dart';
 import 'package:flutter_pecha/features/group_profile/data/models/group_event_model.dart';
@@ -196,7 +197,9 @@ class GroupProfileRemoteDatasource {
     );
   }
 
-  /// Raw page as served, so the screen cache stores exactly what the API sent.
+  /// Raw page from v2 `/spaces/practices`, in v1 key names
+  /// ([v1KeysFromV2]) so the models and the screen cache, which may hold
+  /// pages read before the move, see one shape.
   Future<Map<String, dynamic>> fetchPracticesJson({
     String? groupId,
     required bool includeUnfollowed,
@@ -211,20 +214,20 @@ class GroupProfileRemoteDatasource {
         'limit': limit,
       };
       if (groupId != null) {
-        queryParameters['group_id'] = groupId;
+        queryParameters['space_id'] = groupId;
       }
       if (includeUnfollowed) {
         queryParameters['include_unfollowed'] = true;
       }
 
       final response = await dio.get(
-        '/author/groups/practices',
+        ApiConfig.spacePracticesV2Path,
         queryParameters: queryParameters,
         options: Options(extra: {'no_cache': true}),
       );
 
       if (response.statusCode == 200) {
-        return response.data as Map<String, dynamic>;
+        return v1KeysFromV2(response.data) as Map<String, dynamic>;
       }
 
       _logger.error(

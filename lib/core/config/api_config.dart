@@ -46,6 +46,10 @@ class ApiConfig {
   static const String v2Prefix = '/../v2';
   static const String spacesV2Path = '$v2Prefix/spaces';
 
+  /// v2 practices feed of spaces (v1's `/author/groups/practices`), one
+  /// space's with `space_id`. Keys say `space` where v1's said `group`.
+  static const String spacePracticesV2Path = '$v2Prefix/spaces/practices';
+
   /// v2 public posts-and-events feed of spaces; Home's feed for guests.
   static const String spacesFeedV2Path = '$v2Prefix/spaces/feed';
 

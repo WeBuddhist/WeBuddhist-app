@@ -10179,4 +10179,270 @@ class TolgeeAppLocalizations extends AppLocalizations {
     'space_settings_deleted',
     () => _fallback.space_settings_deleted,
   );
+
+  @override
+  String get space_accumulator_create_title => TolgeeBridge.get(
+    localeName,
+    'space_accumulator_create_title',
+    () => _fallback.space_accumulator_create_title,
+  );
+
+  @override
+  String get space_accumulator_edit_title => TolgeeBridge.get(
+    localeName,
+    'space_accumulator_edit_title',
+    () => _fallback.space_accumulator_edit_title,
+  );
+
+  @override
+  String get space_accumulator_cover => TolgeeBridge.get(
+    localeName,
+    'space_accumulator_cover',
+    () => _fallback.space_accumulator_cover,
+  );
+
+  @override
+  String get space_accumulator_change_image => TolgeeBridge.get(
+    localeName,
+    'space_accumulator_change_image',
+    () => _fallback.space_accumulator_change_image,
+  );
+
+  @override
+  String get space_accumulator_cover_required => TolgeeBridge.get(
+    localeName,
+    'space_accumulator_cover_required',
+    () => _fallback.space_accumulator_cover_required,
+  );
+
+  @override
+  String get space_accumulator_description_required => TolgeeBridge.get(
+    localeName,
+    'space_accumulator_description_required',
+    () => _fallback.space_accumulator_description_required,
+  );
+
+  @override
+  String get space_accumulator_target => TolgeeBridge.get(
+    localeName,
+    'space_accumulator_target',
+    () => _fallback.space_accumulator_target,
+  );
+
+  @override
+  String get space_accumulator_target_hint => TolgeeBridge.get(
+    localeName,
+    'space_accumulator_target_hint',
+    () => _fallback.space_accumulator_target_hint,
+  );
+
+  @override
+  String get space_accumulator_target_invalid => TolgeeBridge.get(
+    localeName,
+    'space_accumulator_target_invalid',
+    () => _fallback.space_accumulator_target_invalid,
+  );
+
+  @override
+  String get space_accumulator_start_date => TolgeeBridge.get(
+    localeName,
+    'space_accumulator_start_date',
+    () => _fallback.space_accumulator_start_date,
+  );
+
+  @override
+  String get space_accumulator_end_date => TolgeeBridge.get(
+    localeName,
+    'space_accumulator_end_date',
+    () => _fallback.space_accumulator_end_date,
+  );
+
+  @override
+  String get space_accumulator_choose_date => TolgeeBridge.get(
+    localeName,
+    'space_accumulator_choose_date',
+    () => _fallback.space_accumulator_choose_date,
+  );
+
+  @override
+  String get space_accumulator_end_before_start => TolgeeBridge.get(
+    localeName,
+    'space_accumulator_end_before_start',
+    () => _fallback.space_accumulator_end_before_start,
+  );
+
+  @override
+  String get space_accumulator_preset => TolgeeBridge.get(
+    localeName,
+    'space_accumulator_preset',
+    () => _fallback.space_accumulator_preset,
+  );
+
+  @override
+  String get space_accumulator_preset_none => TolgeeBridge.get(
+    localeName,
+    'space_accumulator_preset_none',
+    () => _fallback.space_accumulator_preset_none,
+  );
+
+  @override
+  String get space_accumulator_preset_help => TolgeeBridge.get(
+    localeName,
+    'space_accumulator_preset_help',
+    () => _fallback.space_accumulator_preset_help,
+  );
+
+  @override
+  String get space_accumulator_mantra => TolgeeBridge.get(
+    localeName,
+    'space_accumulator_mantra',
+    () => _fallback.space_accumulator_mantra,
+  );
+
+  @override
+  String get space_accumulator_mantra_search => TolgeeBridge.get(
+    localeName,
+    'space_accumulator_mantra_search',
+    () => _fallback.space_accumulator_mantra_search,
+  );
+
+  @override
+  String get space_accumulator_mantra_help => TolgeeBridge.get(
+    localeName,
+    'space_accumulator_mantra_help',
+    () => _fallback.space_accumulator_mantra_help,
+  );
+
+  @override
+  String get space_accumulator_mantra_preset_conflict => TolgeeBridge.get(
+    localeName,
+    'space_accumulator_mantra_preset_conflict',
+    () => _fallback.space_accumulator_mantra_preset_conflict,
+  );
+
+  @override
+  String get space_accumulator_mantra_empty => TolgeeBridge.get(
+    localeName,
+    'space_accumulator_mantra_empty',
+    () => _fallback.space_accumulator_mantra_empty,
+  );
+
+  @override
+  String get space_accumulator_mantras_load_failed => TolgeeBridge.get(
+    localeName,
+    'space_accumulator_mantras_load_failed',
+    () => _fallback.space_accumulator_mantras_load_failed,
+  );
+
+  @override
+  String get space_accumulator_bead => TolgeeBridge.get(
+    localeName,
+    'space_accumulator_bead',
+    () => _fallback.space_accumulator_bead,
+  );
+
+  @override
+  String get space_accumulator_links_subtitle => TolgeeBridge.get(
+    localeName,
+    'space_accumulator_links_subtitle',
+    () => _fallback.space_accumulator_links_subtitle,
+  );
+
+  @override
+  String get space_accumulator_link_invalid => TolgeeBridge.get(
+    localeName,
+    'space_accumulator_link_invalid',
+    () => _fallback.space_accumulator_link_invalid,
+  );
+
+  @override
+  String get space_accumulator_created => TolgeeBridge.get(
+    localeName,
+    'space_accumulator_created',
+    () => _fallback.space_accumulator_created,
+  );
+
+  @override
+  String get space_accumulator_save_failed => TolgeeBridge.get(
+    localeName,
+    'space_accumulator_save_failed',
+    () => _fallback.space_accumulator_save_failed,
+  );
+
+  @override
+  String get space_accumulator_load_failed => TolgeeBridge.get(
+    localeName,
+    'space_accumulator_load_failed',
+    () => _fallback.space_accumulator_load_failed,
+  );
+
+  @override
+  String get space_accumulator_delete_message => TolgeeBridge.get(
+    localeName,
+    'space_accumulator_delete_message',
+    () => _fallback.space_accumulator_delete_message,
+  );
+
+  @override
+  String get space_practices_title => TolgeeBridge.get(
+    localeName,
+    'space_practices_title',
+    () => _fallback.space_practices_title,
+  );
+
+  @override
+  String get space_practices_add_accumulator => TolgeeBridge.get(
+    localeName,
+    'space_practices_add_accumulator',
+    () => _fallback.space_practices_add_accumulator,
+  );
+
+  @override
+  String get space_practices_new_chant_book => TolgeeBridge.get(
+    localeName,
+    'space_practices_new_chant_book',
+    () => _fallback.space_practices_new_chant_book,
+  );
+
+  @override
+  String get space_practices_empty_title => TolgeeBridge.get(
+    localeName,
+    'space_practices_empty_title',
+    () => _fallback.space_practices_empty_title,
+  );
+
+  @override
+  String get space_practices_empty_message => TolgeeBridge.get(
+    localeName,
+    'space_practices_empty_message',
+    () => _fallback.space_practices_empty_message,
+  );
+
+  @override
+  String get space_practices_add => TolgeeBridge.get(
+    localeName,
+    'space_practices_add',
+    () => _fallback.space_practices_add,
+  );
+
+  @override
+  String get space_practices_drafts => TolgeeBridge.get(
+    localeName,
+    'space_practices_drafts',
+    () => _fallback.space_practices_drafts,
+  );
+
+  @override
+  String get space_practice_deleted => TolgeeBridge.get(
+    localeName,
+    'space_practice_deleted',
+    () => _fallback.space_practice_deleted,
+  );
+
+  @override
+  String get space_practice_delete_failed => TolgeeBridge.get(
+    localeName,
+    'space_practice_delete_failed',
+    () => _fallback.space_practice_delete_failed,
+  );
 }

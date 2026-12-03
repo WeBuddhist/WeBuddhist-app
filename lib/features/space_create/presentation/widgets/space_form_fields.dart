@@ -115,15 +115,28 @@ class SpaceLogoField extends StatelessWidget {
 
 /// "Banner (Optional)": the wide image and "Change banner". Null [image]
 /// is a space without one, shown as an empty frame.
+///
+/// [label] and [changeLabel] rename it for another wide image, such as an
+/// accumulator's required "Cover image" ([optional] false).
 class SpaceBannerField extends StatelessWidget {
   const SpaceBannerField({
     super.key,
     required this.image,
     required this.onChange,
+    this.label,
+    this.changeLabel,
+    this.optional = true,
+    this.errorText,
   });
 
   final SpaceImage? image;
   final VoidCallback? onChange;
+  final String? label;
+  final String? changeLabel;
+  final bool optional;
+
+  /// Shown under the button, such as a missing required image.
+  final String? errorText;
 
   @override
   Widget build(BuildContext context) {
@@ -134,8 +147,9 @@ class SpaceBannerField extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         SpaceFieldLabel(
-          l10n.space_create_banner,
-          optionalSuffix: l10n.space_create_optional,
+          label ?? l10n.space_create_banner,
+          optionalSuffix: optional ? l10n.space_create_optional : null,
+          required: !optional,
         ),
         const SizedBox(height: 12),
         GestureDetector(
@@ -160,9 +174,19 @@ class SpaceBannerField extends StatelessWidget {
         ),
         const SizedBox(height: 12),
         SpacePillButton(
-          label: l10n.space_create_change_banner,
+          label: changeLabel ?? l10n.space_create_change_banner,
           onPressed: onChange,
         ),
+        if (errorText != null) ...[
+          const SizedBox(height: 6),
+          Text(
+            errorText!,
+            style: TextStyle(
+              fontSize: 12,
+              color: Theme.of(context).colorScheme.error,
+            ),
+          ),
+        ],
       ],
     );
   }
@@ -288,6 +312,7 @@ class SpaceLanguageCard extends StatelessWidget {
     required this.titleError,
     required this.onTitleChanged,
     required this.description,
+    this.descriptionRequired = false,
   });
 
   final String languageName;
@@ -296,6 +321,10 @@ class SpaceLanguageCard extends StatelessWidget {
   final String? titleError;
   final VoidCallback onTitleChanged;
   final Widget description;
+
+  /// Marks the title and the description with "*", as an accumulator's
+  /// both are; otherwise the description reads "(Optional)".
+  final bool descriptionRequired;
 
   @override
   Widget build(BuildContext context) {
@@ -310,7 +339,10 @@ class SpaceLanguageCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          SpaceFieldLabel(l10n.space_create_title_label(languageName)),
+          SpaceFieldLabel(
+            l10n.space_create_title_label(languageName),
+            required: descriptionRequired,
+          ),
           const SizedBox(height: 6),
           TextField(
             controller: title,
@@ -332,7 +364,9 @@ class SpaceLanguageCard extends StatelessWidget {
           const SizedBox(height: 16),
           SpaceFieldLabel(
             l10n.space_create_description_label(languageName),
-            optionalSuffix: l10n.space_create_optional,
+            optionalSuffix:
+                descriptionRequired ? null : l10n.space_create_optional,
+            required: descriptionRequired,
           ),
           const SizedBox(height: 6),
           description,

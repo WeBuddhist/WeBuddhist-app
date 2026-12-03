@@ -5174,4 +5174,128 @@ class AppLocalizationsMy extends AppLocalizations {
 
   @override
   String get space_settings_deleted => 'အဖွဲ့ကို ဖျက်ပြီးပါပြီ';
+
+  @override
+  String get space_accumulator_create_title => 'စုဆောင်းမှု ဖန်တီးရန်';
+
+  @override
+  String get space_accumulator_edit_title => 'စုဆောင်းမှု ပြင်ဆင်ရန်';
+
+  @override
+  String get space_accumulator_cover => 'မျက်နှာဖုံး ပုံ';
+
+  @override
+  String get space_accumulator_change_image => 'ပုံ ပြောင်းရန်';
+
+  @override
+  String get space_accumulator_cover_required => 'မျက်နှာဖုံး ပုံတစ်ပုံ ထည့်ပါ';
+
+  @override
+  String get space_accumulator_description_required => 'ဖော်ပြချက် ထည့်ပါ';
+
+  @override
+  String get space_accumulator_target => 'ပစ်မှတ် အရေအတွက်';
+
+  @override
+  String get space_accumulator_target_hint => 'ဥပမာ 10000';
+
+  @override
+  String get space_accumulator_target_invalid =>
+      '1 သို့မဟုတ် အထက် ကိန်းပြည့်တစ်ခု ထည့်ပါ';
+
+  @override
+  String get space_accumulator_start_date => 'စတင်သည့်ရက်';
+
+  @override
+  String get space_accumulator_end_date => 'ပြီးဆုံးသည့်ရက်';
+
+  @override
+  String get space_accumulator_choose_date => 'ရက်စွဲ ရွေးပါ';
+
+  @override
+  String get space_accumulator_end_before_start =>
+      'ပြီးဆုံးသည့်ရက်သည် စတင်သည့်ရက်မတိုင်မီ မဖြစ်ရပါ';
+
+  @override
+  String get space_accumulator_preset => 'ချိတ်ဆက်ထားသော ကြိုတင်သတ်မှတ်ချက်';
+
+  @override
+  String get space_accumulator_preset_none => 'မရှိ (ရွေးချယ်နိုင်)';
+
+  @override
+  String get space_accumulator_preset_help =>
+      'အသုံးပြုသူများ ရေတွက်သည့် အများသုံး ကြိုတင်သတ်မှတ်ချက် (မန္တန်နှင့်/သို့မဟုတ် စာသား) သို့ ရွေးချယ်နိုင်သော လင့်ခ်။';
+
+  @override
+  String get space_accumulator_mantra => 'မန္တန်';
+
+  @override
+  String get space_accumulator_mantra_search => 'မန္တန် ရှာရန်';
+
+  @override
+  String get space_accumulator_mantra_help =>
+      'ရွေးချယ်နိုင်သည်။ ကြိုတင်သတ်မှတ်ချက်၏ မန္တန်အစား အသုံးပြုသည်။ မျှဝေစာကြည့်တိုက်နှင့် ဤအဖွဲ့၏ ကိုယ်ပိုင်မန္တန်များကို ပြသည်။';
+
+  @override
+  String get space_accumulator_mantra_preset_conflict =>
+      'ဤအဖွဲ့၏ ကိုယ်ပိုင်မန္တန်များကို ချိတ်ဆက်ထားသော ကြိုတင်သတ်မှတ်ချက်နှင့် အသုံးမပြုနိုင်ပါ။ စာကြည့်တိုက်မန္တန်ကို ရွေးပါ သို့မဟုတ် ကြိုတင်သတ်မှတ်ချက်ကို ဖယ်ရှားပါ။';
+
+  @override
+  String get space_accumulator_mantra_empty => 'မန္တန် မတွေ့ပါ';
+
+  @override
+  String get space_accumulator_mantras_load_failed =>
+      'မန္တန်များ မဖွင့်နိုင်ပါ။';
+
+  @override
+  String get space_accumulator_bead => 'ပုတီးစေ့';
+
+  @override
+  String get space_accumulator_links_subtitle => 'ဗီဒီယိုနှင့် အခြားလင့်ခ်များ';
+
+  @override
+  String get space_accumulator_link_invalid =>
+      'https:// ဖြင့် စတင်သော ဝက်ဘ်လိပ်စာ ထည့်ပါ';
+
+  @override
+  String get space_accumulator_created => 'စုဆောင်းမှု ဖန်တီးပြီးပါပြီ';
+
+  @override
+  String get space_accumulator_save_failed =>
+      'စုဆောင်းမှုကို မသိမ်းနိုင်ပါ။ ထပ်စမ်းကြည့်ပါ။';
+
+  @override
+  String get space_accumulator_load_failed => 'စုဆောင်းမှုကို မဖွင့်နိုင်ပါ။';
+
+  @override
+  String get space_accumulator_delete_message =>
+      'အဖွဲ့ဝင်အားလုံးအတွက် ဖယ်ရှားပါမည်။ ပြန်ပြင်၍ မရပါ။';
+
+  @override
+  String get space_practices_title => 'ကျင့်စဉ်များ';
+
+  @override
+  String get space_practices_add_accumulator => 'စုဆောင်းမှု ထည့်ရန်';
+
+  @override
+  String get space_practices_new_chant_book => 'စုစည်းမှုအသစ်';
+
+  @override
+  String get space_practices_empty_title => 'ကျင့်စဉ် မရှိသေးပါ';
+
+  @override
+  String get space_practices_empty_message =>
+      'အဖွဲ့ဝင်များ အတူတကွ ကျင့်ကြံရန် စုဆောင်းမှု သို့မဟုတ် ရွတ်ဖတ်စာအုပ် ထည့်ပါ။';
+
+  @override
+  String get space_practices_add => 'ကျင့်စဉ် ထည့်ရန်';
+
+  @override
+  String get space_practices_drafts => 'မူကြမ်းများ';
+
+  @override
+  String get space_practice_deleted => 'ကျင့်စဉ် ဖျက်ပြီးပါပြီ';
+
+  @override
+  String get space_practice_delete_failed => 'မဖျက်နိုင်ပါ။ ထပ်စမ်းကြည့်ပါ။';
 }

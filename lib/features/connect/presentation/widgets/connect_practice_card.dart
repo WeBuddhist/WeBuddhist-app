@@ -35,9 +35,14 @@ class ConnectPracticeCard extends ConsumerStatefulWidget {
     this.isJoiningAccumulator,
     this.onAccumulatorTap,
     this.onAccumulatorJoinTap,
+    this.headerMenu,
   });
 
   final GroupPractice practice;
+
+  /// Shown after the share button, such as the ⋮ a space's admins get on
+  /// their Practices tab.
+  final Widget? headerMenu;
 
   /// False when the card is already shown inside the group's own profile.
   final bool showGroupLink;
@@ -534,7 +539,7 @@ class _ConnectPracticeCardState extends ConsumerState<ConnectPracticeCard> {
     required String targetId,
     String? groupId,
   }) {
-    return IconButton(
+    final share = IconButton(
       onPressed:
           () => _sharePractice(
             title,
@@ -552,6 +557,9 @@ class _ConnectPracticeCardState extends ConsumerState<ConnectPracticeCard> {
       padding: EdgeInsets.zero,
       constraints: const BoxConstraints(minWidth: 36, minHeight: 36),
     );
+    final menu = widget.headerMenu;
+    if (menu == null) return share;
+    return Row(mainAxisSize: MainAxisSize.min, children: [share, menu]);
   }
 
   Future<void> _sharePractice(
