@@ -229,7 +229,7 @@ Widget _textTitle(
       script: script,
     ).copyWith(
       height: latin ? 1.25 : style.type.listLineHeight(language ?? ''),
-      fontFamily: latin ? null : style.type.family(language ?? ''),
+      fontFamily: latin ? null : style.type.family(language ?? '', text: label),
     ),
   );
 }
@@ -257,7 +257,7 @@ class _GroupHeading extends ConsumerWidget {
           color: style.palette.sheetMuted,
           script: script,
         ).copyWith(
-          fontFamily: latin ? null : style.type.family(language ?? ''),
+          fontFamily: latin ? null : style.type.family(language ?? '', text: label),
         ),
       ),
     );
@@ -374,7 +374,10 @@ class _SectionRow extends ConsumerWidget {
                     ).copyWith(
                       height: latin ? 1.25 : style.type.listLineHeight(section.language),
                       fontFamily:
-                          latin ? null : style.type.family(section.language),
+                          latin ? null : style.type.family(
+                                section.language,
+                                text: section.title,
+                              ),
                     ),
                   ),
                 ),

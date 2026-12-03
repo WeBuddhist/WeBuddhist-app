@@ -160,7 +160,10 @@ class _SwipeNavigationWrapperState
                       child: PlanNavigationBottomBar(
                         navigationContext: navigationContext,
                         fallbackTitle: title,
-                        fallbackTitleFontFamily: getFontFamily(titleLanguage),
+                        fallbackTitleFontFamily: getFontFamily(
+                          titleLanguage,
+                          text: title,
+                        ),
                         showTopBorder: above == null,
                         onPreviousTap:
                             canSwipe

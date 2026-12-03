@@ -88,6 +88,7 @@ class SegmentItem extends ConsumerWidget {
               primary.fontLanguage,
               script: script,
               weight: weight ?? FontWeight.w400,
+              text: primary.html,
             ),
             // Myanmar takes a fixed line box here too, as under a
             // translation (`ReaderTypography.lineStrut`).

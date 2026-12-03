@@ -251,8 +251,7 @@ class _SearchResultsCard extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final language = ref.watch(localeProvider).languageCode;
-    final fontFamily = getFontFamily(language);
+    final language = ref.watch(localeProvider).toLanguageTag();
     final lineHeight = getLineHeight(language);
     final fontSize = getLocalizedFontSize(AppTextSize.content);
 
@@ -279,7 +278,7 @@ class _SearchResultsCard extends ConsumerWidget {
                   segmentId,
                   cleanContent,
                   language,
-                  fontFamily,
+                  getFontFamily(language, text: cleanContent),
                   lineHeight,
                   fontSize,
                 ),

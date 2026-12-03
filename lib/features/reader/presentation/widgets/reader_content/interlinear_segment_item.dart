@@ -166,6 +166,7 @@ class InterlinearSegmentItem extends ConsumerWidget {
       role: translationRole,
       script: translationScript,
       weight: translationWeight ?? FontWeight.w400,
+      text: secondary.text,
     );
 
     // Gaps follow the larger of the lines shown; the number, the line it
@@ -220,6 +221,7 @@ class InterlinearSegmentItem extends ConsumerWidget {
         role: originalRole,
         script: originalScript,
         weight: originalWeight ?? FontWeight.w400,
+        text: primary.html,
       ),
       textHeightBehavior: trimUnder,
       strutStyle: originalStrut,

@@ -118,7 +118,11 @@ class SectionHeader extends ConsumerWidget {
                 style: TextStyle(
                   fontSize: style.type.instruction(script).fontSize,
                   fontStyle: FontStyle.italic,
-                  fontFamily: style.type.family(language, script: script),
+                  fontFamily: style.type.family(
+                    language,
+                    script: script,
+                    text: subtitle,
+                  ),
                   color: style.palette.translation,
                 ),
               ),
@@ -157,7 +161,7 @@ class ReaderHeadingTitle extends ConsumerWidget {
     final headingStyle = TextStyle(
       fontSize: metrics.fontSize,
       fontWeight: metrics.fontWeight,
-      fontFamily: style.type.headingFamily(language, script),
+      fontFamily: style.type.headingFamily(language, script, text: title),
       color: style.palette.heading,
       height: metrics.height,
     );
@@ -205,6 +209,7 @@ class ReaderHeadingTitle extends ConsumerWidget {
                   translationLanguage,
                   role: ReaderTextRole.translationUnder,
                   script: translationScript,
+                  text: translation,
                 ),
                 color: style.palette.translation,
                 height: line.height,
