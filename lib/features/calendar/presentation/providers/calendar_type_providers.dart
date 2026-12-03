@@ -120,28 +120,47 @@ bool _listEquals<T>(List<T> a, List<T> b) {
 /// Saves the viewer's calendars to their account; null for guests.
 typedef CalendarSelectionSaver = Future<void> Function(Map<String, dynamic>);
 
-/// The viewer's calendars, kept on this device and, when signed in, in their
-/// account (`preferences.calendars`). Read synchronously when preferences are
-/// already loaded, so the first frame asks the backend for the right calendar.
+/// The viewer's calendars, kept on this device per account and, when signed
+/// in, in their account (`preferences.calendars`). One notifier serves one
+/// account: the provider makes a new one when the viewer signs in, out or
+/// switches account, so nothing (selection, groups, the change guard) carries
+/// over. Read synchronously when preferences are already loaded, so the first
+/// frame asks the backend for the right calendar.
 class CalendarSelectionNotifier extends StateNotifier<CalendarSelection> {
-  CalendarSelectionNotifier(this._storage, {CalendarSelectionSaver? saveRemote})
-    : _saveRemote = saveRemote,
-      super(_readSync(_storage) ?? CalendarSelection.initial) {
-    if (_readSync(_storage) == null) _load();
+  CalendarSelectionNotifier(
+    this._storage, {
+    this.userId,
+    CalendarSelectionSaver? saveRemote,
+  }) : _saveRemote = saveRemote,
+       super(
+         _readSync(_storage, storageKeyFor(userId)) ??
+             CalendarSelection.initial,
+       ) {
+    if (_readSync(_storage, _key) == null) _load();
   }
 
   final StorageService _storage;
   final CalendarSelectionSaver? _saveRemote;
 
+  /// The signed-in account; null for a guest.
+  final String? userId;
+
   /// Set once the viewer changes their calendars, so a slow first read can't
   /// undo it.
   bool _changed = false;
 
-  static CalendarSelection? _readSync(StorageService storage) {
+  /// Where an account's calendars are kept on this device; guests share the
+  /// plain key.
+  static String storageKeyFor(String? userId) =>
+      userId == null
+          ? StorageKeys.calendarSelection
+          : '${StorageKeys.calendarSelection}_$userId';
+
+  String get _key => storageKeyFor(userId);
+
+  static CalendarSelection? _readSync(StorageService storage, String key) {
     if (storage is! SharedPreferencesService) return null;
-    return CalendarSelection.fromJson(
-          storage.getSync<String>(StorageKeys.calendarSelection),
-        ) ??
+    return CalendarSelection.fromJson(storage.getSync<String>(key)) ??
         _legacy(storage.getSync<String>(StorageKeys.calendarType));
   }
 
@@ -154,9 +173,7 @@ class CalendarSelectionNotifier extends StateNotifier<CalendarSelection> {
   Future<void> _load() async {
     try {
       final stored =
-          CalendarSelection.fromJson(
-            await _storage.get<String>(StorageKeys.calendarSelection),
-          ) ??
+          CalendarSelection.fromJson(await _storage.get<String>(_key)) ??
           _legacy(await _storage.get<String>(StorageKeys.calendarType));
       if (mounted && !_changed && stored != null) state = stored;
     } catch (e, stackTrace) {
@@ -233,10 +250,7 @@ class CalendarSelectionNotifier extends StateNotifier<CalendarSelection> {
 
   Future<void> _storeLocally(CalendarSelection selection) async {
     try {
-      await _storage.set<String>(
-        StorageKeys.calendarSelection,
-        jsonEncode(selection.toJson()),
-      );
+      await _storage.set<String>(_key, jsonEncode(selection.toJson()));
       // Changing calendars answers the first-visit card for good.
       await _storage.set<bool>(StorageKeys.calendarIntroDismissed, true);
     } catch (e, stackTrace) {
@@ -257,17 +271,27 @@ final calendarPreferencesRemoteProvider = Provider<CalendarPreferencesRemote?>((
   );
 });
 
+/// Rebuilt when the account changes, so each account (and guests) gets its
+/// own calendars.
 final calendarSelectionProvider =
     StateNotifierProvider<CalendarSelectionNotifier, CalendarSelection>((ref) {
+      final userId = ref.watch(calendarViewerProvider.select((v) => v.id));
       return CalendarSelectionNotifier(
         ref.watch(storageServiceProvider),
-        // Read at save time, so the calendars don't depend on who is signed
-        // in until they change.
-        saveRemote: (json) async {
-          final remote = ref.read(calendarPreferencesRemoteProvider);
-          if (remote == null) return;
-          await remote.write(CalendarPreferencesRemote.calendarsKey, json);
-        },
+        userId: userId,
+        // The account client is read at save time: showing calendars doesn't
+        // need it.
+        saveRemote:
+            userId == null
+                ? null
+                : (json) async {
+                  final remote = ref.read(calendarPreferencesRemoteProvider);
+                  if (remote == null) return;
+                  await remote.write(
+                    CalendarPreferencesRemote.calendarsKey,
+                    json,
+                  );
+                },
       );
     });
 
