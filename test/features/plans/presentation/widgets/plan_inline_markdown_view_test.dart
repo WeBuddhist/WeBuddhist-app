@@ -1,9 +1,17 @@
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_pecha/core/l10n/generated/app_localizations.dart';
+import 'package:flutter_pecha/core/utils/local_storage_service.dart';
 import 'package:flutter_pecha/features/plans/presentation/widgets/plan_inline_markdown_view.dart';
 import 'package:flutter_pecha/features/plans/presentation/widgets/plan_small_text_syntax.dart';
+import 'package:flutter_pecha/features/texts/data/models/segment_detail_with_text.dart';
+import 'package:flutter_pecha/features/texts/presentation/providers/use_case_providers.dart';
+import 'package:flutter_pecha/features/texts/presentation/widgets/segment_drawer.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:markdown/markdown.dart' as md;
+
+import '../../../reader/fakes/fake_local_storage.dart';
 
 const double _fontSize = 20;
 
@@ -18,14 +26,29 @@ Future<void> _pump(
   Locale locale = const Locale('en'),
 }) {
   return tester.pumpWidget(
-    MaterialApp(
-      theme: ThemeData(brightness: brightness),
-      locale: locale,
-      localizationsDelegates: AppLocalizations.localizationsDelegates,
-      supportedLocales: AppLocalizations.supportedLocales,
-      home: Scaffold(
-        body: SingleChildScrollView(
-          child: PlanInlineMarkdownView(content: content, fontSize: _fontSize),
+    ProviderScope(
+      overrides: [
+        localStorageServiceProvider.overrideWithValue(FakeLocalStorage()),
+        segmentDetailProvider('seg-1').overrideWith(
+          (ref) async => const SegmentDetailWithText(
+            id: 'seg-1',
+            content: 'Passage',
+            textTitle: 'A text',
+          ),
+        ),
+      ],
+      child: MaterialApp(
+        theme: ThemeData(brightness: brightness),
+        locale: locale,
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: Scaffold(
+          body: SingleChildScrollView(
+            child: PlanInlineMarkdownView(
+              content: content,
+              fontSize: _fontSize,
+            ),
+          ),
         ),
       ),
     ),
@@ -57,6 +80,39 @@ List<(String, TextStyle)> _leafSpans(WidgetTester tester) {
 
 TextStyle _styleOf(WidgetTester tester, String text) =>
     _leafSpans(tester).firstWhere((leaf) => leaf.$1 == text).$2;
+
+/// The tap recognizer on the span drawing exactly [text].
+TapGestureRecognizer? _recognizerOf(WidgetTester tester, String text) {
+  TapGestureRecognizer? found;
+  for (final widget in tester.widgetList<SelectableText>(
+    find.byType(SelectableText),
+  )) {
+    widget.textSpan?.visitChildren((span) {
+      if (span is TextSpan && span.text == text) {
+        found = span.recognizer as TapGestureRecognizer?;
+      }
+      return true;
+    });
+  }
+  return found;
+}
+
+/// Taps the middle of [text] where it is drawn.
+Future<void> _tapText(WidgetTester tester, String text) async {
+  final editable =
+      tester
+          .stateList<EditableTextState>(find.byType(EditableText))
+          .firstWhere((state) => state.textEditingValue.text.contains(text))
+          .renderEditable;
+  final start = editable.plainText.indexOf(text);
+  final box =
+      editable
+          .getBoxesForSelection(
+            TextSelection(baseOffset: start, extentOffset: start + text.length),
+          )
+          .first;
+  await tester.tapAt(editable.localToGlobal(box.toRect().center));
+}
 
 String _allText(WidgetTester tester) =>
     _leafSpans(tester).map((leaf) => leaf.$1).join();
@@ -257,6 +313,64 @@ void main() {
 
       expect(tester.takeException(), isNull);
       expect(_allText(tester), contains('no closing tag'));
+    });
+
+    const link = 'drawer://segment/seg-1';
+    for (final (name, content) in [
+      ('a link inside <small>', '<small>See [guide](<$link>)</small>'),
+      ('a <small> link label', '[<small>guide</small>](<$link>)'),
+      ('a part <small> label', '[See <small>guide</small>](<$link>)'),
+      ('a bold <small> label', '[**<small>guide</small>**](<$link>)'),
+      (
+        'a <small> reference label',
+        '[<small>guide</small>][ref]\n\n[ref]: <$link>',
+      ),
+      (
+        'a link in a table',
+        '| h |\n|---|\n| <small>[guide](<$link>)</small> |',
+      ),
+    ]) {
+      testWidgets('taps $name', (tester) async {
+        await _pump(tester, content);
+
+        expect(_styleOf(tester, 'guide').decoration, TextDecoration.underline);
+        final scheme =
+            Theme.of(
+              tester.element(find.byType(PlanInlineMarkdownView)),
+            ).colorScheme;
+        expect(_styleOf(tester, 'guide').color, scheme.primary);
+        await _tapText(tester, 'guide');
+        await tester.pumpAndSettle();
+        expect(find.byType(SegmentDrawer), findsOneWidget);
+      });
+    }
+
+    testWidgets('small text next to a link is not tappable', (tester) async {
+      await _pump(
+        tester,
+        '<small>See [guide](https://example.com) now</small>',
+      );
+
+      expect(_recognizerOf(tester, 'guide'), isNotNull);
+      expect(_recognizerOf(tester, 'See '), isNull);
+      expect(_recognizerOf(tester, ' now'), isNull);
+    });
+
+    testWidgets('table text follows the reader font size', (tester) async {
+      await _pump(tester, '| h |\n|---|\n| cell **bold** |');
+
+      expect(_styleOf(tester, 'h').fontSize, _fontSize);
+      expect(_styleOf(tester, 'cell ').fontSize, _fontSize);
+      expect(_styleOf(tester, 'bold').fontSize, _fontSize);
+    });
+
+    testWidgets('keeps links tappable after a rebuild', (tester) async {
+      const content = '<small>See [guide](https://example.com)</small>';
+      await _pump(tester, content);
+      await _pump(tester, content, brightness: Brightness.dark);
+      await tester.pumpAndSettle();
+
+      expect(_recognizerOf(tester, 'guide'), isNotNull);
     });
 
     testWidgets('text stays selectable', (tester) async {

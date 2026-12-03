@@ -1,3 +1,4 @@
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_markdown_plus/flutter_markdown_plus.dart';
 import 'package:flutter_pecha/core/extensions/context_ext.dart';
@@ -29,7 +30,7 @@ final RegExp _latinLetter = RegExp(r'\p{Script=Latin}', unicode: true);
 ///   and selectable, styled per the Figma text reader design.
 /// - Images are intentionally disabled — plan markdown is not expected to
 ///   include them and disabling avoids accidental network fetches.
-class PlanInlineMarkdownView extends StatelessWidget {
+class PlanInlineMarkdownView extends StatefulWidget {
   final String content;
   final double fontSize;
 
@@ -40,19 +41,48 @@ class PlanInlineMarkdownView extends StatelessWidget {
   });
 
   @override
+  State<PlanInlineMarkdownView> createState() => _PlanInlineMarkdownViewState();
+}
+
+class _PlanInlineMarkdownViewState extends State<PlanInlineMarkdownView> {
+  /// One tap recognizer per link in or around small text. Kept until dispose:
+  /// [MarkdownBody] goes on showing spans it built earlier when neither its
+  /// data nor its style changes, so a rebuild can't safely dispose them.
+  final Map<String, TapGestureRecognizer> _smallLinkRecognizers = {};
+
+  double get fontSize => widget.fontSize;
+
+  @override
+  void dispose() {
+    for (final recognizer in _smallLinkRecognizers.values) {
+      recognizer.dispose();
+    }
+    super.dispose();
+  }
+
+  TapGestureRecognizer _smallLinkRecognizer(String href) =>
+      _smallLinkRecognizers.putIfAbsent(
+        href,
+        () =>
+            TapGestureRecognizer()
+              ..onTap = () => _openExternalLink(context, href),
+      );
+
+  @override
   Widget build(BuildContext context) {
     final language = Localizations.localeOf(context).languageCode;
     final theme = Theme.of(context);
     return MarkdownBody(
-      data: content,
+      data: widget.content,
       selectable: true,
       shrinkWrap: true,
       softLineBreak: true,
-      inlineSyntaxes: [SmallTextSyntax()],
+      inlineSyntaxes: [SmallTextSyntax(), SmallTextLinkSyntax()],
       builders: {
         planSmallTag: SmallTextBuilder(
           styleFor: (text) => _yigchungStyle(theme, text),
           linkStyle: _linkStyle(theme),
+          linkRecognizer: _smallLinkRecognizer,
           codeStyle: TextStyle(
             fontFamily: 'monospace',
             backgroundColor: theme.colorScheme.surfaceContainerHighest,
@@ -114,6 +144,8 @@ class PlanInlineMarkdownView extends StatelessWidget {
         backgroundColor: theme.colorScheme.surfaceContainerHighest,
       ),
       a: _linkStyle(theme),
+      tableHead: text(fontSize, weight: FontWeight.w600),
+      tableBody: text(fontSize),
       blockSpacing: fontSize * 0.75,
     );
   }

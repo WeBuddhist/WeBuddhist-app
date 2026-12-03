@@ -1,3 +1,4 @@
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_markdown_plus/flutter_markdown_plus.dart';
 import 'package:markdown/markdown.dart' as md;
@@ -10,6 +11,9 @@ const String planSmallTag = 'small';
 /// drawn twice. The parsed inner markdown rides along in [inner].
 class _SmallElement extends md.Element {
   final List<md.Node> inner;
+
+  /// The link this run is inside, set by [SmallTextLinkSyntax].
+  String? href;
 
   _SmallElement(String raw, this.inner) : super(planSmallTag, [md.Text(raw)]);
 }
@@ -37,6 +41,31 @@ class SmallTextSyntax extends md.InlineSyntax {
   }
 }
 
+/// Tells the small runs in a link's label which link they are in:
+/// `flutter_markdown_plus` doesn't give builders the enclosing link.
+class SmallTextLinkSyntax extends md.LinkSyntax {
+  @override
+  md.Node createNode(
+    String destination,
+    String? title, {
+    required List<md.Node> Function() getChildren,
+  }) {
+    final node = super.createNode(destination, title, getChildren: getChildren);
+    if (node is md.Element) _setHref(node, node.attributes['href']);
+    return node;
+  }
+
+  void _setHref(md.Element element, String? href) {
+    for (final child in element.children ?? const <md.Node>[]) {
+      if (child is _SmallElement) {
+        child.href = href;
+      } else if (child is md.Element) {
+        _setHref(child, href);
+      }
+    }
+  }
+}
+
 /// Draws a [planSmallTag] element as one inline text run, styled by
 /// [styleFor] its text over its parent's style. `flutter_markdown_plus` drops
 /// stylesheet entries for custom tags, so the style is applied here.
@@ -44,13 +73,21 @@ class SmallTextSyntax extends md.InlineSyntax {
 /// text.
 ///
 /// Bold, italic, strikethrough, code and links inside the tag keep their look.
-/// Links are styled but not tappable.
+/// Links inside the tag, or around it, are tapped through [linkRecognizer].
 class SmallTextBuilder extends MarkdownElementBuilder {
   final TextStyle Function(String text) styleFor;
   final TextStyle? linkStyle;
   final TextStyle? codeStyle;
 
-  SmallTextBuilder({required this.styleFor, this.linkStyle, this.codeStyle});
+  /// The recognizer for a link to an href. The caller owns and disposes it.
+  final GestureRecognizer Function(String href)? linkRecognizer;
+
+  SmallTextBuilder({
+    required this.styleFor,
+    this.linkStyle,
+    this.codeStyle,
+    this.linkRecognizer,
+  });
 
   @override
   Widget? visitElementAfterWithContext(
@@ -66,22 +103,40 @@ class SmallTextBuilder extends MarkdownElementBuilder {
     // The displayed text: link destinations and reference names in the raw
     // markdown are never shown, so they must not pick the style.
     final visible = nodes.map((node) => node.textContent).join();
-    final base = (parentStyle ?? const TextStyle()).merge(styleFor(visible));
-    return Text.rich(TextSpan(children: _leaves(nodes, base)));
+    final href = element is _SmallElement ? element.href : null;
+    final base = (parentStyle ?? const TextStyle())
+        .merge(styleFor(visible))
+        .merge(href == null ? null : linkStyle);
+    return Text.rich(
+      TextSpan(children: _leaves(nodes, base, _recognizer(href))),
+    );
   }
 
   /// Flat text runs, each with its full style: when merging inline widgets,
   /// `flutter_markdown_plus` keeps only the root span's direct children and
   /// drops the root's style.
-  List<TextSpan> _leaves(List<md.Node> nodes, TextStyle style) => [
+  List<TextSpan> _leaves(
+    List<md.Node> nodes,
+    TextStyle style,
+    GestureRecognizer? recognizer,
+  ) => [
     for (final node in nodes)
       if (node is md.Text)
-        TextSpan(text: node.text, style: style)
+        TextSpan(text: node.text, style: style, recognizer: recognizer)
       else if (node is md.Element && node.tag == 'br')
         TextSpan(text: '\n', style: style)
       else if (node is md.Element)
-        ..._leaves(node.children ?? const [], style.merge(_tagStyle(node.tag))),
+        ..._leaves(
+          node.children ?? const [],
+          style.merge(_tagStyle(node.tag)),
+          node.tag == 'a'
+              ? _recognizer(node.attributes['href']) ?? recognizer
+              : recognizer,
+        ),
   ];
+
+  GestureRecognizer? _recognizer(String? href) =>
+      href == null ? null : linkRecognizer?.call(href);
 
   TextStyle? _tagStyle(String tag) => switch (tag) {
     'strong' => const TextStyle(fontWeight: FontWeight.bold),
