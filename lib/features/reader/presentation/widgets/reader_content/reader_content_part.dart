@@ -4,6 +4,8 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_pecha/core/extensions/context_ext.dart';
+import 'package:flutter_pecha/core/theme/font_config.dart';
+import 'package:flutter_pecha/core/theme/simplified_chinese.dart';
 import 'package:flutter_pecha/core/utils/app_logger.dart';
 import 'package:flutter_pecha/core/widgets/slide_away_header.dart';
 import 'package:flutter_pecha/features/reader/constants/reader_constants.dart';
@@ -2844,6 +2846,13 @@ class _ReaderContentPartState extends ConsumerState<ReaderContentPart> {
     return ReaderScript.of(primary.html, language: primary.fontLanguage);
   }
 
+  /// Whether any of [texts], lines in [language], is Simplified Chinese, as
+  /// `ReaderTypography.family` decides it.
+  bool _anySimplified(String language, Iterable<String?> texts) =>
+      ReaderScript.ofLanguage(language) == ReaderScript.chinese &&
+      (AppFontConfig.isSimplifiedChinese(language) ||
+          texts.any(hasSimplifiedChinese));
+
   /// Whether a downloaded font picked for these texts' lines is still
   /// loading, for a short while at most. Defaults are not waited for.
   bool _waitingForPickedFonts(List<_SourceView> views) {
@@ -2858,6 +2867,16 @@ class _ReaderContentPartState extends ConsumerState<ReaderContentPart> {
                     view.dualSettings.secondary.languageCode,
                   )
                   : null,
+          originalSimplified: _anySimplified(
+            view.language,
+            view.items.map((item) => item.segment?.content),
+          ),
+          translationSimplified:
+              view.secondaryActive &&
+              _anySimplified(
+                view.dualSettings.secondary.languageCode,
+                view.secondaryState?.contentBySegmentNumber.values ?? const [],
+              ),
         ),
     };
     if (picked.isEmpty) return false;

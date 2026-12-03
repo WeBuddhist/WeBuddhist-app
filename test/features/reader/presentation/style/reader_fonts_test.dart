@@ -340,6 +340,27 @@ void main() {
       );
     });
 
+    test('a Simplified line loads its pick\'s SC font too', () {
+      List<ReaderFont> downloads(ReaderFont font, {bool simplified = true}) =>
+          const ReaderFontChoices()
+              .pick(_translation, ReaderScript.chinese, font)
+              .pickedDownloads(
+                original: ReaderScript.tibetan,
+                translation: ReaderScript.chinese,
+                translationSimplified: simplified,
+              );
+      expect(downloads(ReaderFonts.notoSansTc), [
+        ReaderFonts.notoSansTc,
+        ReaderFonts.notoSansSc,
+      ]);
+      expect(downloads(ReaderFonts.notoSansTc, simplified: false), [
+        ReaderFonts.notoSansTc,
+      ]);
+      expect(downloads(ReaderFonts.lxgwWenKaiTc), [ReaderFonts.lxgwWenKaiTc]);
+      // The default is not waited for, in either script.
+      expect(downloads(ReaderFonts.notoSerifTc), isEmpty);
+    });
+
     test('the load key names each font once, sorted', () {
       expect(
         readerFontPreloadKey([
