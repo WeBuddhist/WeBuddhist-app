@@ -243,13 +243,6 @@ class StorageKeys {
   /// opens on its info the first time and on its feed after that.
   static const String connectOpenedSpaceIds = 'connect_opened_space_ids';
 
-  // ========== APP ICON ==========
-  /// The home-screen icon the member chose (`AppIcon.storageValue`).
-  static const String appIconSelected = 'app_icon_selected';
-
-  /// Whether the one-time "Use the LBDFI icon?" prompt has been shown.
-  static const String appIconLbdfiPromptAsked = 'app_icon_lbdfi_prompt_asked';
-
   // ========== BUSINESS LOGIC ==========
   /// Last profile update timestamp
   static const String lastProfileUpdate = 'last_profile_update';

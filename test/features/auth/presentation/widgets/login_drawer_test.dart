@@ -6,17 +6,23 @@ import 'package:flutter_pecha/features/auth/presentation/providers/state_provide
 import 'package:flutter_pecha/features/auth/presentation/state/auth_state.dart';
 import 'package:flutter_pecha/features/auth/presentation/utils/auth_analytics.dart';
 import 'package:flutter_pecha/features/auth/presentation/widgets/login_drawer.dart';
+import 'package:flutter_pecha/features/auth/presentation/widgets/social_login_button.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../../../core/analytics/recording_analytics_service.dart';
 
-/// A guest whose login can start without reaching Auth0.
+/// A guest whose sign-in never reaches the provider: it ends at once, as when
+/// the person cancels, and leaves them a guest with the prompt still open.
 class _Auth extends StateNotifier<AuthState> implements AuthNotifier {
   _Auth() : super(const AuthState(isLoggedIn: false, isGuest: true));
 
-  /// What `login()` does first; the route guard then shows the splash screen.
-  void startLogin() => state = state.copyWith(isLoading: true);
+  int loginCalls = 0;
+
+  @override
+  Future<void> login({String? connection, AuthSource? source}) async {
+    loginCalls++;
+  }
 
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
@@ -78,11 +84,17 @@ void main() {
     expect(dismissal(), {'feature': 'mala', 'login_attempted': false});
   });
 
-  testWidgets('a login started from the prompt marks its dismissal', (
+  testWidgets('a sign-in tried from the prompt marks its dismissal', (
     tester,
   ) async {
     await openPrompt(tester);
-    auth.startLogin();
+    final signInButton = find.byType(SocialLoginButton).first;
+    await tester.ensureVisible(signInButton);
+    await tester.pumpAndSettle();
+    await tester.tap(signInButton);
+    await tester.pumpAndSettle();
+    expect(auth.loginCalls, 1);
+
     await closePrompt(tester);
 
     expect(dismissal(), {'feature': 'mala', 'login_attempted': true});

@@ -1,6 +1,7 @@
 import 'package:flutter_pecha/core/utils/audio_url.dart';
 import 'package:flutter_pecha/features/plans/data/models/plan_tasks_model.dart';
 import 'package:flutter_pecha/features/plans/data/models/plan_video_model.dart';
+import 'package:flutter_pecha/features/plans/domain/day_lock.dart';
 
 class PlanDaysModel {
   final String id;
@@ -13,6 +14,12 @@ class PlanDaysModel {
   final String? shareableImageUrl;
   final List<PlanVideoModel> videos;
 
+  /// The author's lock (`lock_mode`); null keeps the calendar rule.
+  final DayLockMode? lockMode;
+
+  /// When a [DayLockMode.lockedUntil] day opens (`unlocks_at`).
+  final DateTime? unlocksAt;
+
   PlanDaysModel({
     required this.id,
     required this.dayNumber,
@@ -23,7 +30,26 @@ class PlanDaysModel {
     this.thumbnailUrl,
     this.shareableImageUrl,
     this.videos = const [],
+    this.lockMode,
+    this.unlocksAt,
   });
+
+  DayLock get lock => DayLock(mode: lockMode, unlocksAt: unlocksAt);
+
+  /// This day with exactly [lock]; unlike [copyWith] it can clear the lock.
+  PlanDaysModel withLock(DayLock lock) => PlanDaysModel(
+    id: id,
+    dayNumber: dayNumber,
+    title: title,
+    tasks: tasks,
+    audioUrl: audioUrl,
+    audioDurationMs: audioDurationMs,
+    thumbnailUrl: thumbnailUrl,
+    shareableImageUrl: shareableImageUrl,
+    videos: videos,
+    lockMode: lock.mode,
+    unlocksAt: lock.unlocksAt,
+  );
 
   bool get hasAudio => hasPlayableAudio(audioUrl);
 
@@ -52,6 +78,8 @@ class PlanDaysModel {
                   )
                   .toList()
               : const [],
+      lockMode: dayLockModeFromJson(json['lock_mode']),
+      unlocksAt: unlocksAtFromJson(json['unlocks_at']),
     );
   }
 
@@ -66,6 +94,8 @@ class PlanDaysModel {
       'thumbnail_url': thumbnailUrl,
       'shareable_image_url': shareableImageUrl,
       'videos': videos.map((e) => e.toJson()).toList(),
+      'lock_mode': dayLockModeToJson(lockMode),
+      'unlocks_at': unlocksAt?.toIso8601String(),
     };
   }
 
@@ -79,6 +109,8 @@ class PlanDaysModel {
     String? thumbnailUrl,
     String? shareableImageUrl,
     List<PlanVideoModel>? videos,
+    DayLockMode? lockMode,
+    DateTime? unlocksAt,
   }) {
     return PlanDaysModel(
       id: id ?? this.id,
@@ -90,6 +122,8 @@ class PlanDaysModel {
       thumbnailUrl: thumbnailUrl ?? this.thumbnailUrl,
       shareableImageUrl: shareableImageUrl ?? this.shareableImageUrl,
       videos: videos ?? this.videos,
+      lockMode: lockMode ?? this.lockMode,
+      unlocksAt: unlocksAt ?? this.unlocksAt,
     );
   }
 

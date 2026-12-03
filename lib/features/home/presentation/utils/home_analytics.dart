@@ -2,6 +2,7 @@ import 'package:flutter_pecha/core/analytics/analytics_events.dart';
 import 'package:flutter_pecha/core/analytics/analytics_providers.dart';
 import 'package:flutter_pecha/core/analytics/analytics_service.dart';
 import 'package:flutter_pecha/core/analytics/analytics_tracking.dart';
+import 'package:flutter_pecha/core/analytics/clarity_screen_tracker.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// The Home section a tap came from, carried on `home_card_tapped`.
@@ -44,9 +45,14 @@ class HomeAnalytics {
 
   /// The selected bottom tab changed; [tab] is `home`, `practice`, `connect`
   /// or `me`. The tab shown at launch is not a change, so it is not tracked.
+  ///
+  /// Names the screen itself: the tab is selected before a screen open over
+  /// the tabs closes (bottom bar), or just before one opens there (plan
+  /// notifications), so the screen on top is not the tab's.
   void tabViewed({required String tab}) {
     _analytics.trackInBackground(AnalyticsEvents.tabViewed, {
       AnalyticsProperties.tab: tab,
+      AnalyticsProperties.screenName: '$tabScreenPrefix$tab',
     });
   }
 

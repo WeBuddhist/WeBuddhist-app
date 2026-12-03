@@ -61,6 +61,9 @@ void main() {
     HomeAnalytics(service).tabViewed(tab: 'connect');
 
     expect(service.eventNames, [AnalyticsEvents.tabViewed]);
-    expect(service.events.single.properties, {'tab': 'connect'});
+    expect(service.events.single.properties, {
+      'tab': 'connect',
+      r'$screen_name': 'tab-connect',
+    });
   });
 }

@@ -18,6 +18,9 @@ class UserSubtasksDto {
   final String? referenceId;
   final PlanGroupAccumulationRef? reference;
 
+  /// Length of a TIMER subtask (`duration_ms`); null on every other type.
+  final int? durationMs;
+
   UserSubtasksDto({
     required this.id,
     required this.isCompleted,
@@ -33,6 +36,7 @@ class UserSubtasksDto {
     this.endMs,
     this.referenceId,
     this.reference,
+    this.durationMs,
   });
 
   /// True when this subtask carries its own audio file. A subtask-level
@@ -58,6 +62,10 @@ class UserSubtasksDto {
     return (id == null || id.isEmpty) ? null : id;
   }
 
+  /// [durationMs] when this is a TIMER with a usable length, else null.
+  int? get timerDurationMs =>
+      PlanContentTypes.validTimerDurationMs(contentType, durationMs);
+
   factory UserSubtasksDto.fromJson(Map<String, dynamic> json) {
     return UserSubtasksDto(
       id: json['id'] as String,
@@ -81,6 +89,7 @@ class UserSubtasksDto {
                 json['reference'] as Map<String, dynamic>,
               )
               : null,
+      durationMs: (json['duration_ms'] as num?)?.toInt(),
     );
   }
 
@@ -100,6 +109,7 @@ class UserSubtasksDto {
       'end_ms': endMs,
       'reference_id': referenceId,
       'reference': reference?.toJson(),
+      'duration_ms': durationMs,
     };
   }
 }

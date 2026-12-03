@@ -24,6 +24,7 @@ import 'package:flutter_pecha/features/group_profile/domain/usecases/get_group_p
 import 'package:flutter_pecha/features/group_profile/presentation/providers/group_event_composer_providers.dart';
 import 'package:flutter_pecha/features/group_profile/presentation/providers/group_post_providers.dart';
 import 'package:flutter_pecha/features/group_profile/presentation/utils/group_analytics.dart';
+import 'package:flutter_pecha/features/group_profile/presentation/utils/group_event_live_utils.dart';
 import 'package:flutter_pecha/features/home/presentation/providers/series_enrollment_provider.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fpdart/fpdart.dart';
@@ -1684,7 +1685,7 @@ typedef GroupEventInLanguageNotifier =
       GroupEventLanguageKey
     >;
 
-/// Event detail in an explicit language, for the live stream language toggle.
+/// Event detail in an explicit language, for the live stream.
 final groupEventInLanguageProvider = AsyncNotifierProvider.autoDispose
     .family<
       GroupEventInLanguageNotifier,
@@ -1701,6 +1702,34 @@ final groupEventInLanguageProvider = AsyncNotifierProvider.autoDispose
           ),
         );
       });
+    });
+
+/// The event in every language at once, so its YouTube links all come back
+/// with their languages. Feeds [groupEventStreamLanguagesProvider].
+final groupEventAllLanguagesProvider = AsyncNotifierProvider.autoDispose
+    .family<GroupEventDetailNotifier, Either<Failure, GroupEvent>, String>(() {
+      return GroupEventDetailNotifier((ref, eventId, bind) {
+        ref.watch(authProvider);
+        final repository = ref.watch(groupProfileRepositoryProvider);
+        return bind.source(
+          repository.groupEventDetailSource(eventId, language: ''),
+        );
+      });
+    });
+
+/// Languages the event's live stream can be watched in. An event with no
+/// stream answers with an empty list; a failed request is an error, so the
+/// two can be told apart.
+final groupEventStreamLanguagesProvider = Provider.autoDispose
+    .family<AsyncValue<List<String>>, String>((ref, eventId) {
+      final event = ref.watch(groupEventAllLanguagesProvider(eventId));
+      return event.whenData(
+        (either) => either.fold(
+          (failure) =>
+              failure is NotFoundFailure ? const <String>[] : throw failure,
+          GroupEventLiveUtils.streamLanguages,
+        ),
+      );
     });
 
 class GroupEventParticipantsState {

@@ -1,7 +1,6 @@
 import 'dart:async';
 import 'dart:io';
 
-import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_cache_manager/flutter_cache_manager.dart';
 import 'package:flutter_pecha/core/cache/app_image_cache_manager.dart';
@@ -113,7 +112,12 @@ class ChatLocalMediaCache {
       // Every URL is seeded, so the viewer's full image is cached as well as
       // the bubble's thumbnail; the first one cached is the file kept.
       for (final url in imageUrls) {
-        final cached = await _put(appImageCacheManager, url, imageBytes, 'jpg');
+        final cached = await _put(
+          appImageCacheManager,
+          url,
+          () => Stream.value(imageBytes),
+          'jpg',
+        );
         cachedImage ??= cached;
       }
       final video = local.video;
@@ -121,7 +125,8 @@ class ChatLocalMediaCache {
         cachedVideo = await _put(
           chatVideoCacheManager,
           item.url,
-          await video.readAsBytes(),
+          // Streamed: a clip can be 40 MB, too much to hold in memory.
+          video.openRead,
           'mp4',
         );
       }
@@ -144,18 +149,23 @@ class ChatLocalMediaCache {
     unawaited(Future<void>.delayed(tempFileGrace, () => _delete(temp)));
   }
 
-  /// The cached file for [url], putting [bytes] there first if needed.
+  /// The cached file for [url], putting [source] there first if needed.
   Future<File?> _put(
     CacheManager manager,
     String? url,
-    Uint8List bytes,
+    Stream<List<int>> Function() source,
     String extension,
   ) async {
     if (url == null || url.isEmpty) return null;
     final key = stableNetworkImageCacheKey(url);
     final existing = await manager.getFileFromCache(key);
     if (existing != null) return existing.file;
-    return manager.putFile(url, bytes, key: key, fileExtension: extension);
+    return manager.putFileStream(
+      url,
+      source(),
+      key: key,
+      fileExtension: extension,
+    );
   }
 
   Future<void> _delete(ChatLocalMediaFiles files) async {

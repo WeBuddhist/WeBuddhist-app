@@ -9806,59 +9806,18 @@ class TolgeeAppLocalizations extends AppLocalizations {
   );
 
   @override
-  String get settings_app_icon_row => TolgeeBridge.get(
+  String get plan_day_locked => TolgeeBridge.get(
     localeName,
-    'settings_app_icon_row',
-    () => _fallback.settings_app_icon_row,
+    'plan_day_locked',
+    () => _fallback.plan_day_locked,
   );
 
   @override
-  String get app_icon_choose_title => TolgeeBridge.get(
+  String plan_day_opens_at(String date) => TolgeeBridge.format(
     localeName,
-    'app_icon_choose_title',
-    () => _fallback.app_icon_choose_title,
-  );
-
-  @override
-  String get app_icon_lbdfi_prompt_title => TolgeeBridge.get(
-    localeName,
-    'app_icon_lbdfi_prompt_title',
-    () => _fallback.app_icon_lbdfi_prompt_title,
-  );
-
-  @override
-  String get app_icon_lbdfi_prompt_body => TolgeeBridge.get(
-    localeName,
-    'app_icon_lbdfi_prompt_body',
-    () => _fallback.app_icon_lbdfi_prompt_body,
-  );
-
-  @override
-  String get app_icon_lbdfi_prompt_use => TolgeeBridge.get(
-    localeName,
-    'app_icon_lbdfi_prompt_use',
-    () => _fallback.app_icon_lbdfi_prompt_use,
-  );
-
-  @override
-  String get app_icon_lbdfi_prompt_not_now => TolgeeBridge.get(
-    localeName,
-    'app_icon_lbdfi_prompt_not_now',
-    () => _fallback.app_icon_lbdfi_prompt_not_now,
-  );
-
-  @override
-  String get app_icon_applies_on_leave => TolgeeBridge.get(
-    localeName,
-    'app_icon_applies_on_leave',
-    () => _fallback.app_icon_applies_on_leave,
-  );
-
-  @override
-  String get app_icon_change_failed => TolgeeBridge.get(
-    localeName,
-    'app_icon_change_failed',
-    () => _fallback.app_icon_change_failed,
+    'plan_day_opens_at',
+    <String, Object>{'date': date},
+    () => _fallback.plan_day_opens_at(date),
   );
 
   @override

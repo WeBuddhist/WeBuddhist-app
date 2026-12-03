@@ -4783,29 +4783,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get practice_start_routine_hint => '或點選一項修持，選擇「加入我的修持」。';
 
   @override
-  String get settings_app_icon_row => '應用程式圖示';
+  String get plan_day_locked => '此日已鎖定';
 
   @override
-  String get app_icon_choose_title => '選擇應用程式圖示';
-
-  @override
-  String get app_icon_lbdfi_prompt_title => '要使用 LBDFI 圖示嗎？';
-
-  @override
-  String get app_icon_lbdfi_prompt_body =>
-      '身為 ITCC 成員，您可以將 Light of Buddhadharma Foundation International（LBDFI） 的標誌設為主畫面上的 WeBuddhist 圖示，應用程式開啟時也會顯示 LBDFI 標誌。您隨時可以在「設定」中更改。';
-
-  @override
-  String get app_icon_lbdfi_prompt_use => '使用 LBDFI 圖示';
-
-  @override
-  String get app_icon_lbdfi_prompt_not_now => '暫時不要';
-
-  @override
-  String get app_icon_applies_on_leave => '離開應用程式後，新圖示就會顯示在主畫面上。';
-
-  @override
-  String get app_icon_change_failed => '無法更改應用程式圖示，請再試一次。';
+  String plan_day_opens_at(String date) {
+    return '$date 開放';
+  }
 
   @override
   String get connect_create_a_space => '建立社群';
@@ -9296,29 +9279,12 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get practice_start_routine_hint => '或点选一项修持，选择“加入我的修持”。';
 
   @override
-  String get settings_app_icon_row => '应用程序图标';
+  String get plan_day_locked => '此日已锁定';
 
   @override
-  String get app_icon_choose_title => '选择应用程序图标';
-
-  @override
-  String get app_icon_lbdfi_prompt_title => '要使用 LBDFI 图标吗？';
-
-  @override
-  String get app_icon_lbdfi_prompt_body =>
-      '作为 ITCC 成员，您可以将 Light of Buddhadharma Foundation International（LBDFI） 的标志设为主屏幕上的 WeBuddhist 图标，应用程序打开时也会显示 LBDFI 标志。您随时可以在“设置”中更改。';
-
-  @override
-  String get app_icon_lbdfi_prompt_use => '使用 LBDFI 图标';
-
-  @override
-  String get app_icon_lbdfi_prompt_not_now => '暂时不用';
-
-  @override
-  String get app_icon_applies_on_leave => '离开应用程序后，新图标就会显示在主屏幕上。';
-
-  @override
-  String get app_icon_change_failed => '无法更改应用程序图标，请再试一次。';
+  String plan_day_opens_at(String date) {
+    return '$date 开放';
+  }
 
   @override
   String get connect_create_a_space => '创建社群';

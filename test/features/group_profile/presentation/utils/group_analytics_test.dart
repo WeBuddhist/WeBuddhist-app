@@ -68,6 +68,29 @@ void main() {
     expect(service.events.single.properties['source'], 'connect_tab');
   });
 
+  test('group view sources are sent in snake_case', () {
+    expect(GroupViewSource.values, [
+      'connect_tab',
+      'search',
+      'discover',
+      'my_groups',
+      'feed',
+      'event_page',
+      'series_info',
+      'group_chat',
+      'my_prayer_requests',
+      'push',
+      'deep_link',
+      'deep_link_parent',
+    ]);
+  });
+
+  test('only known group view sources are kept', () {
+    expect(GroupViewSource.parse('search'), 'search');
+    expect(GroupViewSource.parse('anything'), isNull);
+    expect(GroupViewSource.parse(null), isNull);
+  });
+
   test('groupTabViewed names the group and the tab', () {
     analytics.groupTabViewed(groupId: 'g1', tab: 'events');
 
@@ -131,6 +154,29 @@ void main() {
     expect(service.events.last.properties, {
       'collection_id': 'c1',
       'group_id': 'g1',
+    });
+  });
+
+  test('completions from an event page name the event', () {
+    analytics.recitationCollectionItemCompleted(
+      collectionId: 'c1',
+      groupId: 'g1',
+      textId: 't9',
+      completedCount: 1,
+      itemCount: 4,
+      eventId: 'e1',
+    );
+    analytics.recitationCollectionCompleted(
+      collectionId: 'c1',
+      groupId: 'g1',
+      eventId: 'e1',
+    );
+
+    expect(service.events.first.properties['event_id'], 'e1');
+    expect(service.events.last.properties, {
+      'collection_id': 'c1',
+      'group_id': 'g1',
+      'event_id': 'e1',
     });
   });
 }

@@ -2331,6 +2331,15 @@
   "@practice_start_routine_hint": {
     "description": "Helper line under the Start a routine pill on the Practice tab."
   },
+  "plan_day_locked": "हा दिवस लॉक आहे",
+  "plan_day_opens_at": "{date} रोजी उघडेल",
+  "@plan_day_opens_at": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
   "connect_create_a_space": "स्पेस तयार करा",
   "space_create_title": "साधनेची स्पेस तयार करा",
   "space_create_logo": "लोगो",

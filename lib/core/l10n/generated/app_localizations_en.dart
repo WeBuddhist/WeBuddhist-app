@@ -4934,31 +4934,12 @@ class AppLocalizationsEn extends AppLocalizations {
       'Or tap a practice and choose Add to my practices.';
 
   @override
-  String get settings_app_icon_row => 'App icon';
+  String get plan_day_locked => 'This day is locked';
 
   @override
-  String get app_icon_choose_title => 'Choose app icon';
-
-  @override
-  String get app_icon_lbdfi_prompt_title => 'Use the LBDFI icon?';
-
-  @override
-  String get app_icon_lbdfi_prompt_body =>
-      'As a member of ITCC, you can use the logo of Light of Buddhadharma Foundation International (LBDFI) as the WeBuddhist icon on your home screen. The app will also open with the LBDFI logo. You can change this anytime in Settings.';
-
-  @override
-  String get app_icon_lbdfi_prompt_use => 'Use LBDFI icon';
-
-  @override
-  String get app_icon_lbdfi_prompt_not_now => 'Not now';
-
-  @override
-  String get app_icon_applies_on_leave =>
-      'Your new icon shows on the home screen after you leave the app.';
-
-  @override
-  String get app_icon_change_failed =>
-      'Couldn\'t change the app icon. Please try again.';
+  String plan_day_opens_at(String date) {
+    return 'Opens $date';
+  }
 
   @override
   String get connect_create_a_space => 'Create a space';

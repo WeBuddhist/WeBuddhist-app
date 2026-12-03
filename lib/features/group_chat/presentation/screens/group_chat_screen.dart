@@ -41,6 +41,7 @@ import 'package:flutter_pecha/features/group_chat/presentation/widgets/group_cha
 import 'package:flutter_pecha/features/group_chat/presentation/widgets/group_chat_skeleton.dart';
 import 'package:flutter_pecha/features/group_profile/domain/entities/group_profile.dart';
 import 'package:flutter_pecha/features/group_profile/presentation/providers/group_profile_providers.dart';
+import 'package:flutter_pecha/features/group_profile/presentation/utils/group_analytics.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -211,7 +212,10 @@ class _GroupChatScreenState extends ConsumerState<GroupChatScreen>
     unawaited(_markRoomRead());
   }
 
-  String get _profilePath => '/home/group/${widget.groupId}';
+  String get _profilePath => AppRoutes.groupProfilePath(
+    widget.groupId,
+    source: GroupViewSource.groupChat,
+  );
 
   void _goBack() {
     if (context.canPop()) {

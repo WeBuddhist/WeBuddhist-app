@@ -1,5 +1,6 @@
 import 'package:flutter_pecha/features/group_profile/data/models/group_event_model.dart';
 import 'package:flutter_pecha/features/group_profile/domain/entities/group_event.dart';
+import 'package:flutter_pecha/features/group_profile/presentation/utils/group_event_live_utils.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -77,8 +78,8 @@ void main() {
 
       expect(event.youtube.map((link) => link.id), ['y2', 'y1']);
       expect(event.youtube.first.language, 'BO');
-      expect(event.liveYoutubeLink?.id, 'y1');
-      expect(event.liveYoutubeLink?.url, 'https://youtu.be/BNDTusn8TO8');
+      expect(GroupEventLiveUtils.streamLinkOf(event)?.id, 'y1');
+      expect(GroupEventLiveUtils.streamLinkOf(event)?.url, 'https://youtu.be/BNDTusn8TO8');
     });
 
     test('skips youtube entries without a url', () {
@@ -92,7 +93,7 @@ void main() {
             ],
           }).toEntity();
 
-      expect(event.liveYoutubeLink?.id, 'y2');
+      expect(GroupEventLiveUtils.streamLinkOf(event)?.id, 'y2');
     });
 
     test('defaults to no youtube links', () {
@@ -100,7 +101,7 @@ void main() {
           GroupEventModel.fromJson({'id': 'e1', 'group_id': 'g1'}).toEntity();
 
       expect(event.youtube, isEmpty);
-      expect(event.liveYoutubeLink, isNull);
+      expect(GroupEventLiveUtils.streamLinkOf(event), isNull);
     });
 
     test('keeps the language on regular links', () {
