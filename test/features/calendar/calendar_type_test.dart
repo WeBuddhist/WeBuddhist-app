@@ -243,6 +243,58 @@ void main() {
       expect(notifier.state.calendarTypes, ['phugpa', 'nyingmapa']);
     });
 
+    test('each account keeps its own calendars', () async {
+      final storage = _MemoryStorage();
+      final viewer = StateProvider<String?>((ref) => 'a');
+      final container = ProviderContainer(
+        overrides: [
+          storageServiceProvider.overrideWithValue(storage),
+          calendarPreferencesRemoteProvider.overrideWithValue(null),
+          calendarViewerProvider.overrideWith(
+            (ref) => (id: ref.watch(viewer), name: null, avatarUrl: null),
+          ),
+        ],
+      );
+      addTearDown(container.dispose);
+      container.listen(calendarSelectionProvider, (_, __) {});
+
+      // A adds a group and changes calendars.
+      final a = container.read(calendarSelectionProvider.notifier);
+      await a.addSpace(const CalendarSpace(id: 's1', name: 'A\'s group'));
+      await a.addType('nyingmapa');
+      await a.removeType('phugpa');
+
+      // B signs in on the same phone: none of A's calendars.
+      container.read(viewer.notifier).state = 'b';
+      await _settle();
+      expect(
+        container.read(calendarSelectionProvider),
+        CalendarSelection.initial,
+      );
+      // B's account still applies, since B changed nothing here.
+      container.read(calendarSelectionProvider.notifier).adoptRemote({
+        'types': ['tsurphu'],
+      });
+      expect(container.read(calendarSelectionProvider).calendarTypes, [
+        'tsurphu',
+      ]);
+
+      // Signed out: the guest doesn't see either account's.
+      container.read(viewer.notifier).state = null;
+      await _settle();
+      expect(
+        container.read(calendarSelectionProvider),
+        CalendarSelection.initial,
+      );
+
+      // A again: A's calendars are back.
+      container.read(viewer.notifier).state = 'a';
+      await _settle();
+      final back = container.read(calendarSelectionProvider);
+      expect(back.calendarTypes, ['nyingmapa']);
+      expect(back.spaces.single.name, 'A\'s group');
+    });
+
     test('astrology only with a Vajrayana calendar', () {
       expect(CalendarSelection.initial.hasVajrayana, isTrue);
       const spacesOnly = CalendarSelection(
