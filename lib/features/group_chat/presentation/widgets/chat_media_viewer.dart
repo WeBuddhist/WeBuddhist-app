@@ -42,6 +42,7 @@ class ChatMediaViewer extends StatefulWidget {
     this.messageId,
     this.saver,
     this.videoControllerFactory,
+    this.videoCacher,
   });
 
   final List<ChatMessageMedia> media;
@@ -58,6 +59,7 @@ class ChatMediaViewer extends StatefulWidget {
   /// Tests swap these; the app downloads to Photos and streams the video.
   final ChatMediaSaver? saver;
   final VideoPlayerController Function(Uri url)? videoControllerFactory;
+  final void Function(String url)? videoCacher;
 
   static Future<void> show(
     BuildContext context, {
@@ -244,6 +246,7 @@ class _ChatMediaViewerState extends State<ChatMediaViewer>
             chromeVisible: _chromeVisible,
             onChromeChanged: _setChrome,
             controllerFactory: widget.videoControllerFactory,
+            cacher: widget.videoCacher,
           );
         }
         return _PhotoPage(
@@ -759,6 +762,7 @@ class _VideoPage extends StatefulWidget {
     required this.chromeVisible,
     required this.onChromeChanged,
     this.controllerFactory,
+    this.cacher,
   });
 
   final ChatMessageMedia media;
@@ -767,6 +771,7 @@ class _VideoPage extends StatefulWidget {
   final bool chromeVisible;
   final ValueChanged<bool> onChromeChanged;
   final VideoPlayerController Function(Uri url)? controllerFactory;
+  final void Function(String url)? cacher;
 
   @override
   State<_VideoPage> createState() => _VideoPageState();
@@ -786,6 +791,9 @@ class _VideoPageState extends State<_VideoPage> with WidgetsBindingObserver {
   bool _failed = false;
   bool _playing = false;
   bool _muted = false;
+
+  /// The copy for next time is asked for once, however often it is replayed.
+  bool _cacheAsked = false;
 
   @override
   void initState() {
@@ -836,10 +844,17 @@ class _VideoPageState extends State<_VideoPage> with WidgetsBindingObserver {
     return VideoPlayerController.networkUrl(uri);
   }
 
-  /// After a streamed start, keeps a copy so the next play is instant.
-  void _cacheForNextTime(String url) {
-    if (widget.controllerFactory != null) return;
+  /// Once a streamed clip has played to its end, keeps a copy so the next
+  /// play is instant. The copy is a second download, so it waits for the end:
+  /// a clip closed early costs only what was streamed.
+  void _cacheForNextTime(VideoPlayerController controller) {
+    final url = widget.media.url;
+    if (_cacheAsked || url == null) return;
+    if (controller.dataSourceType != DataSourceType.network) return;
+    _cacheAsked = true;
     if (widget.media.fileSizeBytes > kChatMaxVideoBytes) return;
+    final cacher = widget.cacher;
+    if (cacher != null) return cacher(url);
     unawaited(
       chatVideoCacheManager
           .downloadFile(url, key: stableNetworkImageCacheKey(url))
@@ -874,9 +889,6 @@ class _VideoPageState extends State<_VideoPage> with WidgetsBindingObserver {
       await controller.initialize();
       if (!mounted) return;
       await controller.setVolume(_muted ? 0 : 1);
-      if (controller.dataSourceType == DataSourceType.network) {
-        _cacheForNextTime(url);
-      }
       if (widget.isActive) await controller.play();
     } catch (_) {
       if (mounted) _fail();
@@ -911,6 +923,7 @@ class _VideoPageState extends State<_VideoPage> with WidgetsBindingObserver {
       _fail();
       return;
     }
+    if (v.isCompleted) _cacheForNextTime(c);
     final ready = v.isInitialized;
     final firstFrame = _firstFrame || (ready && v.position > Duration.zero);
     final playing = v.isPlaying;
