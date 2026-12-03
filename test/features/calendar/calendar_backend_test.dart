@@ -78,7 +78,9 @@ void main() {
     test('backend value overlays the engine for covered dates', () async {
       final container = ProviderContainer(
         overrides: [
-          calendarRepositoryProvider.overrideWithValue(_RealisticFakeRepo()),
+          calendarRepositoryForTypeProvider.overrideWith(
+            (ref, type) => _RealisticFakeRepo(),
+          ),
         ],
       );
       addTearDown(container.dispose);
@@ -98,7 +100,9 @@ void main() {
     test('offline (repo fails) falls back entirely to the engine', () async {
       final container = ProviderContainer(
         overrides: [
-          calendarRepositoryProvider.overrideWithValue(_OfflineRepo()),
+          calendarRepositoryForTypeProvider.overrideWith(
+            (ref, type) => _OfflineRepo(),
+          ),
         ],
       );
       addTearDown(container.dispose);
