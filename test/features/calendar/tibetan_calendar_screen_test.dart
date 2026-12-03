@@ -3,6 +3,7 @@ import 'package:flutter_pecha/core/error/failures.dart';
 import 'package:flutter_pecha/core/l10n/generated/app_localizations.dart';
 import 'package:flutter_pecha/features/calendar/data/kharag_tibetan_calendar_service.dart';
 import 'package:flutter_pecha/features/calendar/domain/entities/tibetan_calendar_day.dart';
+import 'package:flutter_pecha/features/calendar/domain/models/calendar_event.dart';
 import 'package:flutter_pecha/features/calendar/domain/repositories/calendar_repository.dart';
 import 'package:flutter_pecha/features/calendar/presentation/providers/calendar_event_sources_providers.dart';
 import 'package:flutter_pecha/features/calendar/presentation/providers/tibetan_calendar_providers.dart';
@@ -63,8 +64,8 @@ void main() {
   Future<ProviderContainer> pumpScreen(WidgetTester tester) async {
     final container = ProviderContainer(
       overrides: [
-        calendarRepositoryProvider.overrideWithValue(
-          _OfflineCalendarRepository(),
+        calendarRepositoryForTypeProvider.overrideWith(
+          (ref, type) => _OfflineCalendarRepository(),
         ),
         calendarViewerProvider.overrideWithValue((
           id: null,
@@ -106,15 +107,29 @@ void main() {
       DateTime(today.year, today.month, today.day),
     );
 
-    expect(find.text('Day ${tib.day}'), findsOneWidget);
+    // The astrology card: "Day 10 · 10th lunar month · 2153".
+    expect(find.text("Today’s astrology"), findsOneWidget);
+    expect(find.textContaining('Day ${tib.day}'), findsWidgets);
     expect(find.text(DateFormat.yMMMM('en').format(today)), findsWidgets);
+    // No "Today" to go back to while today is showing.
+    final todayButton = tester.widget<FilledButton>(
+      find.widgetWithText(FilledButton, 'Today'),
+    );
+    expect(todayButton.onPressed, isNull);
   });
 
-  testWidgets('current month exposes moon-phase events', (tester) async {
+  testWidgets('current month lists practice days, offline too', (tester) async {
     final container = await pumpScreen(tester);
     final month = DateTime(DateTime.now().year, DateTime.now().month, 1);
     final events = container.read(monthEventsProvider(month));
-    expect(events, isNotEmpty); // every month has at least one phase day
+    // Every month has a full or new moon practice day.
+    expect(
+      events.map((e) => e.observance),
+      anyOf(
+        contains(TibetanObservance.fullMoon),
+        contains(TibetanObservance.newMoon),
+      ),
+    );
   });
 
   testWidgets('tap-to-select still updates the header (no re-sync)', (
@@ -128,7 +143,8 @@ void main() {
     container.read(selectedCalendarDayProvider.notifier).state = picked;
     await tester.pump();
 
-    expect(find.text('Day ${expected.day}'), findsOneWidget);
+    expect(find.text('Astrology'), findsOneWidget);
+    expect(find.textContaining('Day ${expected.day}'), findsWidgets);
   });
 
   testWidgets('changing the focused month updates the grid header', (

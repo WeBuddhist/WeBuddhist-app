@@ -4,6 +4,7 @@ import 'package:flutter_pecha/core/di/core_providers.dart';
 import 'package:flutter_pecha/core/storage/storage_keys.dart';
 import 'package:flutter_pecha/core/storage/storage_service.dart';
 import 'package:flutter_pecha/features/calendar/data/datasource/calendar_remote_datasource.dart';
+import 'package:flutter_pecha/features/calendar/domain/models/calendar_space.dart';
 import 'package:flutter_pecha/features/calendar/domain/models/calendar_type.dart';
 import 'package:flutter_pecha/features/calendar/presentation/providers/calendar_event_sources_providers.dart';
 import 'package:flutter_pecha/features/calendar/presentation/providers/calendar_type_providers.dart';
@@ -163,38 +164,92 @@ void main() {
     });
   });
 
-  group('selected calendar', () {
-    test('defaults to Phugpa', () async {
-      final notifier = SelectedCalendarTypeNotifier(_MemoryStorage());
+  group('the viewer\'s calendars', () {
+    test('default to Phugpa', () async {
+      final notifier = CalendarSelectionNotifier(_MemoryStorage());
       await _settle();
-      expect(notifier.state, defaultCalendarType);
+      expect(notifier.state.calendarTypes, [defaultCalendarType]);
+      expect(notifier.state.primaryType, defaultCalendarType);
     });
 
-    test('restores the stored calendar', () async {
-      final notifier = SelectedCalendarTypeNotifier(
+    test('carry over the single calendar stored before', () async {
+      final notifier = CalendarSelectionNotifier(
         _MemoryStorage({StorageKeys.calendarType: 'nyingmapa'}),
       );
       await _settle();
-      expect(notifier.state, 'nyingmapa');
+      expect(notifier.state.calendarTypes, ['nyingmapa']);
     });
 
     test('a stored calendar the app no longer supports falls back', () async {
-      final notifier = SelectedCalendarTypeNotifier(
+      final notifier = CalendarSelectionNotifier(
         _MemoryStorage({StorageKeys.calendarType: 'martian'}),
       );
       await _settle();
-      expect(notifier.state, defaultCalendarType);
+      expect(notifier.state.calendarTypes, [defaultCalendarType]);
     });
 
-    test('a pick is kept, and an unsupported one ignored', () async {
+    test('add and remove calendars, saved here and to the account', () async {
       final storage = _MemoryStorage();
-      final notifier = SelectedCalendarTypeNotifier(storage);
-      await notifier.select('tsurphu');
-      expect(notifier.state, 'tsurphu');
-      expect(storage.values[StorageKeys.calendarType], 'tsurphu');
+      final saved = <Map<String, dynamic>>[];
+      final notifier = CalendarSelectionNotifier(
+        storage,
+        saveRemote: (json) async => saved.add(json),
+      );
+      await notifier.addType('nyingmapa');
+      await notifier.addType('tsurphu');
+      // Kept in the app's order, the first is the grid's calendar.
+      expect(notifier.state.calendarTypes, ['phugpa', 'tsurphu', 'nyingmapa']);
+      await notifier.removeType('phugpa');
+      expect(notifier.state.primaryType, 'tsurphu');
+      await notifier.addType('thai');
+      expect(notifier.state.calendarTypes, ['tsurphu', 'nyingmapa']);
 
-      await notifier.select('thai');
-      expect(notifier.state, 'tsurphu');
+      expect(saved.last['types'], ['tsurphu', 'nyingmapa']);
+      final restored = CalendarSelectionNotifier(storage);
+      await _settle();
+      expect(restored.state, notifier.state);
+      expect(storage.values[StorageKeys.calendarIntroDismissed], isTrue);
+    });
+
+    test('the last calendar stays', () async {
+      final notifier = CalendarSelectionNotifier(_MemoryStorage());
+      await notifier.removeType('phugpa');
+      expect(notifier.state.calendarTypes, ['phugpa']);
+
+      const space = CalendarSpace(id: 's1', name: 'Dzongsar Shedra');
+      await notifier.addSpace(space);
+      await notifier.removeType('phugpa');
+      expect(notifier.state.calendarTypes, isEmpty);
+      expect(notifier.state.spaces, [space]);
+      await notifier.removeSpace('s1');
+      expect(notifier.state.spaces, [space]);
+    });
+
+    test('takes the account\'s calendars unless changed here first', () async {
+      final notifier = CalendarSelectionNotifier(_MemoryStorage());
+      notifier.adoptRemote({
+        'types': ['nyingmapa'],
+        'spaces': [
+          {'id': 's1', 'name': 'Dzongsar Shedra'},
+        ],
+      });
+      expect(notifier.state.calendarTypes, ['nyingmapa']);
+      expect(notifier.state.spaces.single.name, 'Dzongsar Shedra');
+
+      await notifier.addType('phugpa');
+      notifier.adoptRemote({
+        'types': ['tsurphu'],
+      });
+      expect(notifier.state.calendarTypes, ['phugpa', 'nyingmapa']);
+    });
+
+    test('astrology only with a Vajrayana calendar', () {
+      expect(CalendarSelection.initial.hasVajrayana, isTrue);
+      const spacesOnly = CalendarSelection(
+        calendarTypes: [],
+        spaces: [CalendarSpace(id: 's1', name: 'Space')],
+      );
+      expect(spacesOnly.hasVajrayana, isFalse);
     });
   });
 
@@ -215,6 +270,7 @@ void main() {
           storageServiceProvider.overrideWithValue(_MemoryStorage()),
           dioProvider.overrideWithValue(Dio()..interceptors.add(server)),
           screenCacheStoreProvider.overrideWithValue(FakeScreenCacheStore()),
+          calendarPreferencesRemoteProvider.overrideWithValue(null),
           calendarViewerProvider.overrideWithValue((
             id: 'me',
             name: 'Tenzin',
@@ -230,6 +286,17 @@ void main() {
       return (container: container, server: server);
     }
 
+    /// Adds [code] and removes the others, so it becomes the main calendar.
+    Future<void> switchTo(ProviderContainer c, String code) async {
+      final notifier = c.read(calendarSelectionProvider.notifier);
+      await notifier.addType(code);
+      for (final other in [
+        ...c.read(calendarSelectionProvider).calendarTypes,
+      ]) {
+        if (other != code) await notifier.removeType(other);
+      }
+    }
+
     int shownLunarDay(ProviderContainer c) =>
         c.read(resolvedDayProvider(day)).lunarDay;
 
@@ -243,56 +310,59 @@ void main() {
     int? repeatDay(ProviderContainer c) =>
         c.read(personalRepeatOptionsProvider(day)).valueOrNull?.single.day;
 
-    test('refetches months, the feed and repeat choices in the new calendar',
-        () async {
-      final (:container, :server) = build();
-      await pumpEventQueue();
-      expect(shownLunarDay(container), 20);
-      expect(feedLunarDay(container), 20);
-      expect(repeatDay(container), 20);
-      expect(server.typesAsked, {'phugpa'});
+    test(
+      'refetches months, the feed and repeat choices in the new calendar',
+      () async {
+        final (:container, :server) = build();
+        await pumpEventQueue();
+        expect(shownLunarDay(container), 20);
+        expect(feedLunarDay(container), 20);
+        expect(repeatDay(container), 20);
+        expect(server.typesAsked, {'phugpa'});
 
-      server.requests.clear();
-      await container
-          .read(selectedCalendarTypeProvider.notifier)
-          .select('tsurphu');
-      await pumpEventQueue();
+        server.requests.clear();
+        await switchTo(container, 'tsurphu');
+        await pumpEventQueue();
 
-      expect(server.pathsAsked('tsurphu'), containsAll(<String>[
-        '/calendar/2026/11',
-        '/users/me/calendar',
-        '/users/me/calendar-events/repeat-options',
-      ]));
-      expect(server.typesAsked, {'tsurphu'});
-      expect(shownLunarDay(container), 21);
-      expect(feedLunarDay(container), 21);
-      expect(repeatDay(container), 21);
-    });
+        expect(
+          server.pathsAsked('tsurphu'),
+          containsAll(<String>[
+            '/calendar/2026/11',
+            '/users/me/calendar',
+            '/users/me/calendar-events/repeat-options',
+          ]),
+        );
+        expect(server.typesAsked, {'tsurphu'});
+        expect(shownLunarDay(container), 21);
+        expect(feedLunarDay(container), 21);
+        expect(repeatDay(container), 21);
+      },
+    );
 
-    test('a late answer in the old calendar does not replace the new one',
-        () async {
-      final (:container, :server) = build(hold: true);
-      await pumpEventQueue();
-      expect(server.pathsAsked('phugpa'), isNotEmpty);
+    test(
+      'a late answer in the old calendar does not replace the new one',
+      () async {
+        final (:container, :server) = build(hold: true);
+        await pumpEventQueue();
+        expect(server.pathsAsked('phugpa'), isNotEmpty);
 
-      await container
-          .read(selectedCalendarTypeProvider.notifier)
-          .select('tsurphu');
-      await pumpEventQueue();
+        await switchTo(container, 'tsurphu');
+        await pumpEventQueue();
 
-      server.answer('tsurphu');
-      await pumpEventQueue();
-      expect(shownLunarDay(container), 21);
-      expect(feedLunarDay(container), 21);
-      expect(repeatDay(container), 21);
+        server.answer('tsurphu');
+        await pumpEventQueue();
+        expect(shownLunarDay(container), 21);
+        expect(feedLunarDay(container), 21);
+        expect(repeatDay(container), 21);
 
-      // The Phugpa requests sent before the switch finish last.
-      server.answer('phugpa');
-      await pumpEventQueue();
-      expect(shownLunarDay(container), 21);
-      expect(feedLunarDay(container), 21);
-      expect(repeatDay(container), 21);
-    });
+        // The Phugpa requests sent before the switch finish last.
+        server.answer('phugpa');
+        await pumpEventQueue();
+        expect(shownLunarDay(container), 21);
+        expect(feedLunarDay(container), 21);
+        expect(repeatDay(container), 21);
+      },
+    );
   });
 }
 
