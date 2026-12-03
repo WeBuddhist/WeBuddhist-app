@@ -580,8 +580,9 @@ class _FooterCountButton extends StatelessWidget {
       return Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          _target(onTap, [iconWidget]),
-          _target(onCountTap, [label]),
+          // Together these leave the usual 4px between icon and count.
+          _target(onTap, [iconWidget], minWidth: 0),
+          _target(onCountTap, [label], left: 0),
         ],
       );
     }
@@ -591,7 +592,12 @@ class _FooterCountButton extends StatelessWidget {
     ]);
   }
 
-  Widget _target(VoidCallback? onTap, List<Widget> children) {
+  Widget _target(
+    VoidCallback? onTap,
+    List<Widget> children, {
+    double minWidth = 40,
+    double left = 4,
+  }) {
     return Semantics(
       button: true,
       enabled: onTap != null,
@@ -599,8 +605,8 @@ class _FooterCountButton extends StatelessWidget {
         onTap: onTap,
         borderRadius: BorderRadius.circular(20),
         child: Container(
-          constraints: const BoxConstraints(minWidth: 40, minHeight: 40),
-          padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 4),
+          constraints: BoxConstraints(minWidth: minWidth, minHeight: 40),
+          padding: EdgeInsets.fromLTRB(left, 6, 4, 6),
           child: Row(mainAxisSize: MainAxisSize.min, children: children),
         ),
       ),

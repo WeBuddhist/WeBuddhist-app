@@ -167,6 +167,12 @@ void main() {
     });
   }
 
+  testWidgets('the viewer keeps the count 4px from the heart', (tester) async {
+    await pump(tester, surfaces['viewer']!(post(7)));
+    final heart = tester.getRect(find.byIcon(AppAssets.heart));
+    expect(tester.getRect(find.text('7')).left - heart.right, 4);
+  });
+
   testWidgets('a zero count likes instead of opening an empty list', (
     tester,
   ) async {
