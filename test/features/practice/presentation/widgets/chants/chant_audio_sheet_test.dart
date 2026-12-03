@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_pecha/core/error/failures.dart';
 import 'package:flutter_pecha/core/l10n/generated/app_localizations.dart';
@@ -24,6 +26,17 @@ MyRecitationCollectionItemAudioModel _offered(String id, String title) =>
       title: title,
       url: 'https://cdn/$id.mp3',
     );
+
+/// A player whose stop waits until [stopped] is completed.
+class _SlowStopPlayer extends FakeAudioPlayer {
+  final stopped = Completer<void>();
+
+  @override
+  Future<void> stop() async {
+    await stopped.future;
+    await super.stop();
+  }
+}
 
 /// Opens the sheet over [library] with [offered], records each save and
 /// answers it with [failWith] (null saves).
@@ -284,6 +297,57 @@ void main() {
 
       await preview.toggle('a1', 'https://s3/a1.mp3');
       expect(preview.playingId, isNull);
+    });
+
+    test('taps while the last recording stops leave only the newest playing',
+        () async {
+      final players = <_SlowStopPlayer>[];
+      final preview = RecordingPreviewPlayer(
+        createPlayer: () {
+          final player = _SlowStopPlayer();
+          players.add(player);
+          return player;
+        },
+      );
+      addTearDown(preview.dispose);
+
+      await preview.toggle('a1', 'https://s3/a1.mp3');
+      final second = preview.toggle('a2', 'https://s3/a2.mp3');
+      final third = preview.toggle('a3', 'https://s3/a3.mp3');
+      await pumpEventQueue();
+      // Nothing starts over the recording still stopping.
+      expect(players, hasLength(1));
+
+      players.first.stopped.complete();
+      await Future.wait([second, third]);
+
+      expect(preview.playingId, 'a3');
+      expect(players.map((p) => p.urls.single), [
+        'https://s3/a1.mp3',
+        'https://s3/a3.mp3',
+      ]);
+      players.last.stopped.complete();
+    });
+
+    test('a stop while the last recording stops cancels the next', () async {
+      final players = <_SlowStopPlayer>[];
+      final preview = RecordingPreviewPlayer(
+        createPlayer: () {
+          final player = _SlowStopPlayer();
+          players.add(player);
+          return player;
+        },
+      );
+      addTearDown(preview.dispose);
+
+      await preview.toggle('a1', 'https://s3/a1.mp3');
+      final second = preview.toggle('a2', 'https://s3/a2.mp3');
+      final stopped = preview.stop();
+      players.first.stopped.complete();
+      await Future.wait([second, stopped]);
+
+      expect(preview.playingId, isNull);
+      expect(players, hasLength(1));
     });
 
     test('closing it mid-preview announces nothing after', () async {
