@@ -19,15 +19,22 @@ class CalendarMonthNav extends ConsumerWidget {
     final monthTitle = DateFormat.yMMMM(
       dateFormatLocale(context),
     ).format(focusedMonth);
-    final today = dateOnly(DateTime.now());
-    final isCurrentMonth =
-        today.year == focusedMonth.year && today.month == focusedMonth.month;
-    final sampleDate =
-        isCurrentMonth
-            ? today
-            : DateTime(focusedMonth.year, focusedMonth.month + 1, 0);
-    final lunarMonth = ref.watch(resolvedDayProvider(sampleDate)).lunarMonth;
-    final lunarSubtitle = lunarMonthLabel(context, l10n, lunarMonth);
+    // The lunar months the Gregorian month spans, e.g. "9th–10th lunar month".
+    final firstLunar = ref.watch(resolvedDayProvider(focusedMonth)).lunarMonth;
+    final lastLunar =
+        ref
+            .watch(
+              resolvedDayProvider(
+                DateTime(focusedMonth.year, focusedMonth.month + 1, 0),
+              ),
+            )
+            .lunarMonth;
+    final lunarSubtitle = lunarMonthRangeLabel(
+      context,
+      l10n,
+      firstLunar,
+      lastLunar,
+    );
 
     void shift(int months) {
       ref.read(focusedCalendarMonthProvider.notifier).state = DateTime(
@@ -58,7 +65,8 @@ class CalendarMonthNav extends ConsumerWidget {
                   theme.textTheme.bodySmall?.fontSize ?? 12,
                 ),
                 style: theme.textTheme.bodySmall?.copyWith(
-                  color: theme.colorScheme.onSurface.withValues(alpha: 0.6),
+                  fontWeight: FontWeight.w600,
+                  color: theme.colorScheme.onSurface.withValues(alpha: 0.7),
                 ),
               ),
             ],
