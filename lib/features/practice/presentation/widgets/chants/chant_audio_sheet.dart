@@ -432,6 +432,10 @@ class RecordingPreviewPlayer extends ChangeNotifier {
   /// go knows a newer tap (or a stop) has replaced it.
   int _generation = 0;
 
+  /// Done once every player let go so far is silent. Each [stop] waits for
+  /// it, so a tap never starts over a recording an earlier tap is stopping.
+  Future<void> _released = Future.value();
+
   Future<void> toggle(String id, String source, {bool isFile = false}) async {
     if (_disposed) return;
     if (playingId == id) return stop();
@@ -466,7 +470,7 @@ class RecordingPreviewPlayer extends ChangeNotifier {
 
   /// Stops what is playing. Who is playing is cleared at once, before any
   /// wait, so nothing is announced once this is disposed.
-  Future<void> stop() async {
+  Future<void> stop() {
     _generation++;
     final player = _player;
     final state = _state;
@@ -476,9 +480,16 @@ class RecordingPreviewPlayer extends ChangeNotifier {
       playingId = null;
       if (!_disposed) notifyListeners();
     }
-    await state?.cancel();
-    if (player == null) return;
+    if (player == null) return _released;
+    return _released = Future.wait([_released, _release(player, state)]);
+  }
+
+  static Future<void> _release(
+    AudioPlayer player,
+    StreamSubscription<PlayerState>? state,
+  ) async {
     try {
+      await state?.cancel();
       await player.stop();
       await player.dispose();
     } catch (_) {}

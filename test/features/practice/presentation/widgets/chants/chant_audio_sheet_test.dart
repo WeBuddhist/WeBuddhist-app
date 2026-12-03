@@ -313,9 +313,13 @@ void main() {
 
       await preview.toggle('a1', 'https://s3/a1.mp3');
       final second = preview.toggle('a2', 'https://s3/a2.mp3');
-      await preview.toggle('a3', 'https://s3/a3.mp3');
+      final third = preview.toggle('a3', 'https://s3/a3.mp3');
+      await pumpEventQueue();
+      // Nothing starts over the recording still stopping.
+      expect(players, hasLength(1));
+
       players.first.stopped.complete();
-      await second;
+      await Future.wait([second, third]);
 
       expect(preview.playingId, 'a3');
       expect(players.map((p) => p.urls.single), [
@@ -338,9 +342,9 @@ void main() {
 
       await preview.toggle('a1', 'https://s3/a1.mp3');
       final second = preview.toggle('a2', 'https://s3/a2.mp3');
-      await preview.stop();
+      final stopped = preview.stop();
       players.first.stopped.complete();
-      await second;
+      await Future.wait([second, stopped]);
 
       expect(preview.playingId, isNull);
       expect(players, hasLength(1));
