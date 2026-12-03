@@ -1484,12 +1484,17 @@ class _GroupProfileBodyState extends ConsumerState<GroupProfileBody>
   }
 
   /// Edit and Delete for a space's accumulators and chant books; plans and
-  /// series are managed in Studio.
+  /// series are managed in Studio. Accumulators are only for the space's
+  /// owners and admins, as the backend allows; authors keep the menu on
+  /// chant books.
   Widget? _practiceMenu(GroupProfile profile, GroupPractice practice) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final accumulator = practice.accumulator;
     final collection = practice.collection;
     if (practice.type == GroupPracticeType.accumulator && accumulator != null) {
+      if (!ref.watch(canEditSpaceAccumulatorsProvider(profile.id))) {
+        return null;
+      }
       return SpacePracticeCardMenu(
         isDark: isDark,
         onEdit: () => editSpaceAccumulator(

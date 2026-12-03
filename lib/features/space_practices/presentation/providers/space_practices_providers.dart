@@ -24,6 +24,17 @@ final canManageSpacePracticesProvider = Provider.autoDispose
           false;
     });
 
+/// Whether the user may edit and delete the space's accumulators: its OWNER
+/// or ADMIN, or a super admin. The backend refuses an AUTHOR here, though
+/// an AUTHOR may create one (and edit or delete chant books).
+final canEditSpaceAccumulatorsProvider = Provider.autoDispose
+    .family<bool, String>((ref, spaceId) {
+      final permission =
+          ref.watch(groupMyPermissionProvider(spaceId)).valueOrNull;
+      if (permission == null) return false;
+      return permission.isGroupAdmin || permission.isSuperAdmin;
+    });
+
 /// The accumulator as its admins edit it, read fresh each time the form
 /// opens.
 final spaceAccumulatorForEditProvider = FutureProvider.autoDispose
