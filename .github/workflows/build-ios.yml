@@ -104,6 +104,9 @@ jobs:
       - name: 📦 flutter pub get
         run: flutter pub get
 
+      - name: 🩹 Raise photo_manager's minimum iOS
+        run: bash ci/scripts/patch_photo_manager_min_ios.sh
+
       - name: 🍫 CocoaPods install
         run: |
           cd ios
