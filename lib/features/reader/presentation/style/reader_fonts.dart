@@ -110,6 +110,27 @@ class ReaderFonts {
     label: 'Noto Sans TC',
   );
 
+  // What a Simplified line is set in when its pick is a TC font, which lacks
+  // its characters. Not offered as pills: the text chooses. LXGW WenKai TC
+  // carries the Simplified characters itself.
+  static const notoSerifSc = ReaderFont.google(
+    'noto-serif-sc',
+    'Noto Serif SC',
+    label: 'Noto Serif SC',
+  );
+  static const notoSansSc = ReaderFont.google(
+    'noto-sans-sc',
+    'Noto Sans SC',
+    label: 'Noto Sans SC',
+  );
+
+  /// The font a Simplified Chinese line takes for [font].
+  static ReaderFont simplifiedFor(ReaderFont font) => switch (font.id) {
+    'noto-serif-tc' => notoSerifSc,
+    'noto-sans-tc' => notoSansSc,
+    _ => font,
+  };
+
   /// The brand's Hindi reading font: sturdier strokes than Noto Serif
   /// Devanagari, so a Hindi translation reads as strongly as English.
   static const mukta = ReaderFont.google('mukta', 'Mukta', label: 'Mukta');

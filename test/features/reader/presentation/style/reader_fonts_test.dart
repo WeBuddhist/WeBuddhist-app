@@ -268,6 +268,49 @@ void main() {
     });
   });
 
+  group('Simplified Chinese', () {
+    const simplified = '魔军箭雨与美女诱惑';
+    const traditional = '魔軍箭雨與美女誘惑';
+
+    _familyTest('a Simplified line takes the SC font, Traditional stays', () {
+      const type = ReaderTypography();
+      expect(
+        type.family('zh', text: simplified),
+        ReaderFonts.notoSerifSc.family(),
+      );
+      expect(
+        type.family('zh', text: traditional),
+        ReaderFonts.notoSerifTc.family(),
+      );
+      expect(type.family('zh-hans'), ReaderFonts.notoSerifSc.family());
+      expect(
+        type.headingFamily('zh', ReaderScript.chinese, text: simplified),
+        ReaderFonts.notoSerifSc.family(),
+      );
+    });
+
+    _familyTest('the pick decides which SC font; WenKai covers both', () {
+      ReaderTypography picked(ReaderFont font) => _with(
+        const ReaderFontChoices().pick(_original, ReaderScript.chinese, font),
+      );
+      expect(
+        picked(ReaderFonts.notoSansTc).family('zh', text: simplified),
+        ReaderFonts.notoSansSc.family(),
+      );
+      expect(
+        picked(ReaderFonts.lxgwWenKaiTc).family('zh', text: simplified),
+        ReaderFonts.lxgwWenKaiTc.family(),
+      );
+    });
+
+    _familyTest('other scripts ignore the text', () {
+      expect(
+        const ReaderTypography().family('bo', text: simplified),
+        'WBTibetanContent',
+      );
+    });
+  });
+
   group('fonts to load before the page shows', () {
     test('only downloaded fonts someone picked', () {
       const none = ReaderFontChoices();
