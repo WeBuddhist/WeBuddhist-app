@@ -8,12 +8,16 @@ import 'package:flutter_pecha/features/group_profile/presentation/providers/grou
 import 'package:flutter_pecha/features/library/presentation/providers/library_providers.dart';
 import 'package:flutter_pecha/features/practice/data/datasource/space_chant_books_remote_datasource.dart';
 import 'package:flutter_pecha/features/practice/data/datasource/text_requests_remote_datasource.dart';
+import 'package:flutter_pecha/features/practice/data/models/chant_book_owner.dart';
+import 'package:flutter_pecha/features/practice/data/models/my_recitation_collection_models.dart';
+import 'package:flutter_pecha/features/practice/data/models/space_chant_book_admin_models.dart';
 import 'package:flutter_pecha/features/practice/data/repositories/chants_page_repository_impl.dart';
 import 'package:flutter_pecha/features/practice/domain/entities/chant_book.dart';
 import 'package:flutter_pecha/features/practice/domain/entities/space_chant.dart';
 import 'package:flutter_pecha/features/practice/domain/repositories/chants_page_repository.dart';
 import 'package:flutter_pecha/features/practice/presentation/providers/my_recitation_collections_providers.dart';
 import 'package:flutter_pecha/features/practice/presentation/providers/practice_recitations_paginated_provider.dart';
+import 'package:flutter_pecha/features/practice/presentation/providers/space_chant_book_admin_providers.dart';
 import 'package:flutter_pecha/features/practice/presentation/utils/chants_page_sections.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fpdart/fpdart.dart';
@@ -84,22 +88,92 @@ extension CacheSuccessFor on Ref<Object?> {
   }
 }
 
-/// Space chant books, split into the user's spaces and the rest. Re-read
-/// when sign-in changes or the user joins or leaves a space, since both
-/// change which spaces count as joined. A list cut short by a failed feed
-/// page ([SpaceChantBooks.isPartial]) is shown but not kept.
+/// The draft chant books in the spaces the user can edit, newest first:
+/// only they see them, at the front of their spaces' books. None for
+/// anyone else, and none when they can't be read.
+final spaceDraftChantBooksProvider =
+    FutureProvider.autoDispose<List<ChantBook>>((ref) async {
+      final spaces = (await ref.watch(
+        editableSpacesProvider.future,
+      )).getOrElse((_) => const <ManagedSpaceModel>[]);
+      // Each space's list at once, not one after another.
+      final lists = await Future.wait([
+        for (final space in spaces)
+          ref.watch(spaceChantBooksForEditorsProvider(space.id).future),
+      ]);
+      final drafts = <(MyRecitationCollectionModel, ManagedSpaceModel)>[];
+      for (var i = 0; i < spaces.length; i++) {
+        final books = lists[i].getOrElse(
+          (_) => const <MyRecitationCollectionModel>[],
+        );
+        for (final book in books) {
+          if (book.status == ChantBookStatus.draft) {
+            drafts.add((book, spaces[i]));
+          }
+        }
+      }
+      final never = DateTime.fromMillisecondsSinceEpoch(0);
+      drafts.sort(
+        (a, b) => (b.$1.createdAt ?? never).compareTo(a.$1.createdAt ?? never),
+      );
+      return [
+        for (final (book, space) in drafts)
+          ChantBook(
+            id: book.id,
+            name: book.name,
+            source: ChantBookSource.space,
+            imageUrl: book.imgUrl,
+            chantCount: book.itemCount,
+            audioItemCount: book.audioItemCount,
+            subtitle: space.name.isEmpty ? null : space.name,
+            groupId: space.id,
+            groupAvatarUrl: space.avatarUrl,
+            isJoinedSpace: true,
+            isDraft: true,
+          ),
+      ];
+    });
+
+/// Space chant books, split into the user's spaces and the rest, with the
+/// drafts of spaces the user edits first. Re-read when sign-in changes or
+/// the user joins or leaves a space, since both change which spaces count
+/// as joined. A list cut short by a failed feed page
+/// ([SpaceChantBooks.isPartial]) is shown but not kept.
+///
+/// The drafts load alongside the feed, which does not wait for them: the
+/// books come with the drafts already read, and drafts that arrive later
+/// (or change) read the books again. Without drafts nothing is re-read.
 final spaceChantBooksProvider =
-    FutureProvider.autoDispose<Either<Failure, SpaceChantBooks>>((ref) {
+    FutureProvider.autoDispose<Either<Failure, SpaceChantBooks>>((ref) async {
       ref.watch(authProvider.select((auth) => auth.isLoggedIn));
       ref.watch(mySpaceMembershipEpochProvider);
       final language = ref.watch(contentLanguageProvider);
-      return ref.cacheSuccessFor(
+      final feed = ref.cacheSuccessFor(
         ref
             .watch(chantsPageRepositoryProvider)
             .getSpaceChantBooks(language: language),
         spaceChantsCacheTime,
         cacheIf: (books) => !books.isPartial,
       );
+
+      var drafts = const <ChantBook>[];
+      var returned = false;
+      ref.listen<AsyncValue<List<ChantBook>>>(spaceDraftChantBooksProvider, (
+        _,
+        next,
+      ) {
+        final loaded = next.valueOrNull;
+        if (loaded == null) return;
+        if (!returned) {
+          drafts = loaded;
+        } else if (loaded.isNotEmpty || drafts.isNotEmpty) {
+          ref.invalidateSelf();
+        }
+      }, fireImmediately: true);
+
+      final books = await feed;
+      returned = true;
+      return books.map((books) => books.withDraftsFirst(drafts));
     });
 
 /// Every chant inside the space chant books, split by joined space and by

@@ -12,7 +12,6 @@ import 'package:flutter_pecha/core/localization/languages_providers.dart';
 import 'package:flutter_pecha/core/theme/app_colors.dart';
 import 'package:flutter_pecha/core/theme/theme_notifier.dart';
 import 'package:flutter_pecha/shared/widgets/app_toggle_switch.dart';
-import 'package:flutter_pecha/features/app_icon/presentation/widgets/app_icon_settings_row.dart';
 import 'package:flutter_pecha/features/auth/presentation/providers/state_providers.dart';
 import 'package:flutter_pecha/features/auth/presentation/widgets/login_drawer.dart';
 import 'package:flutter_pecha/features/calendar/presentation/widgets/calendar_type_settings_row.dart';
@@ -78,8 +77,6 @@ class MoreScreen extends ConsumerWidget {
             const CalendarTypeSettingsRow(),
             _buildNotificationRow(context, localizations),
             _buildThemeToggleRow(context, ref, isDarkMode, localizations),
-            // Only for ITCC members, or while the LBDFI icon is on.
-            const AppIconSettingsRow(),
             const SizedBox(height: 24),
 
             // More Section

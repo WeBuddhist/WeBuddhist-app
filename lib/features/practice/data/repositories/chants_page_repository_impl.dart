@@ -107,10 +107,11 @@ class ChantsPageRepositoryImpl implements ChantsPageRepository {
   Future<Either<Failure, SpaceChants>> getSpaceChants(
     SpaceChantBooks books,
   ) async {
+    // A draft's public detail is a 404, and its chants are not shown yet.
     final wanted = [
       ...books.yours,
       ...books.others,
-    ].where((book) => book.chantCount > 0).toList();
+    ].where((book) => book.chantCount > 0 && !book.isDraft).toList();
     if (wanted.isEmpty) return const Right(SpaceChants.empty);
 
     final details = List<GroupRecitationCollection?>.filled(

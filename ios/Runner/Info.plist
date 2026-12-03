@@ -64,13 +64,15 @@
 	<key>FlutterDeepLinkingEnabled</key>
 	<false/>
 	<key>NSMicrophoneUsageDescription</key>
-	<string>WeBuddhist does not use the microphone. This permission is required by audio playback libraries for App Store compliance.</string>
+	<string>WeBuddhist uses the microphone to record sound with videos you take to share in chat.</string>
 	<key>NSPhotoLibraryAddUsageDescription</key>
-	<string>WeBuddhist needs access to photo library to save the image</string>
+	<string>WeBuddhist saves images, and photos and videos from chat, to your photo library.</string>
+	<key>PHPhotoLibraryPreventAutomaticLimitedAccessAlert</key>
+	<true/>
 	<key>NSPhotoLibraryUsageDescription</key>
-	<string>WeBuddhist needs access to your photo library to let you choose a profile picture.</string>
+	<string>WeBuddhist uses your photo library so you can choose a profile picture and share photos and videos in chat.</string>
 	<key>NSCameraUsageDescription</key>
-	<string>WeBuddhist needs camera access to let you take a profile picture.</string>
+	<string>WeBuddhist uses the camera so you can take a profile picture and take photos and videos to share in chat.</string>
 	<key>UIApplicationSupportsIndirectInputEvents</key>
 	<true/>
 	<key>NSSupportsLiveActivities</key>

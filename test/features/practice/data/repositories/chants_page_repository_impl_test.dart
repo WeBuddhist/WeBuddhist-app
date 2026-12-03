@@ -4,6 +4,7 @@ import 'package:flutter_pecha/features/group_profile/domain/entities/group_pract
 import 'package:flutter_pecha/features/practice/data/datasource/my_recitation_collections_remote_datasource.dart';
 import 'package:flutter_pecha/features/practice/data/datasource/space_chant_books_remote_datasource.dart';
 import 'package:flutter_pecha/features/practice/data/datasource/text_requests_remote_datasource.dart';
+import 'package:flutter_pecha/features/practice/data/models/chant_book_owner.dart';
 import 'package:flutter_pecha/features/practice/data/models/my_recitation_collection_models.dart';
 import 'package:flutter_pecha/features/practice/data/repositories/chants_page_repository_impl.dart';
 import 'package:flutter_pecha/features/practice/domain/entities/chant_book.dart';
@@ -23,6 +24,7 @@ class _FakeCollections extends Fake
     int limit = 20,
     RecitationCollectionScope? scope,
     String? search,
+    ChantBookOwner owner = ChantBookOwner.me,
   }) async {
     calls.add({'skip': skip, 'limit': limit, 'scope': scope, 'search': search});
     final r = response;

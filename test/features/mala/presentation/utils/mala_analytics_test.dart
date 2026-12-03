@@ -288,6 +288,162 @@ void main() {
     });
   });
 
+  group('MalaSwitchTracker', () {
+    const settleAfter = Duration(milliseconds: 30);
+    const longer = Duration(milliseconds: 90);
+    late MalaSwitchTracker switches;
+
+    setUp(() {
+      switches = MalaSwitchTracker(analytics, settleAfter: settleAfter);
+    });
+
+    tearDown(() => switches.dispose());
+
+    test('mantras swiped past on the way are not switches', () {
+      switches.moved(fromPresetId: 'a', toPresetId: 'b');
+      switches.moved(fromPresetId: 'b', toPresetId: 'c');
+      switches.moved(fromPresetId: 'c', toPresetId: 'd');
+      expect(service.events, isEmpty);
+
+      // The first bead on the new mantra settles it.
+      switches.settle();
+
+      expect(service.eventNames, [AnalyticsEvents.malaMantraSwitched]);
+      expect(service.events.single.properties, {
+        'from_preset_id': 'a',
+        'to_preset_id': 'd',
+        'via': 'carousel',
+      });
+    });
+
+    test('staying on a mantra settles it without a bead', () async {
+      switches.moved(fromPresetId: 'a', toPresetId: 'b');
+      await Future<void>.delayed(longer);
+
+      expect(service.events.single.properties, {
+        'from_preset_id': 'a',
+        'to_preset_id': 'b',
+        'via': 'carousel',
+      });
+    });
+
+    test('each settled mantra is reported once', () async {
+      switches.moved(fromPresetId: 'a', toPresetId: 'b');
+      switches.settle();
+      switches.settle();
+      await Future<void>.delayed(longer);
+
+      expect(service.eventNames, [AnalyticsEvents.malaMantraSwitched]);
+    });
+
+    test('the next switch starts from the mantra settled on', () {
+      switches.moved(fromPresetId: 'a', toPresetId: 'b');
+      switches.settle();
+      switches.moved(fromPresetId: 'b', toPresetId: 'c');
+      switches.settle();
+
+      expect(service.events.last.properties, {
+        'from_preset_id': 'b',
+        'to_preset_id': 'c',
+        'via': 'carousel',
+      });
+    });
+
+    test('swiping away and back is not a switch', () async {
+      switches.moved(fromPresetId: 'a', toPresetId: 'b');
+      switches.moved(fromPresetId: 'b', toPresetId: 'a');
+      await Future<void>.delayed(longer);
+
+      expect(service.events, isEmpty);
+    });
+
+    test('leaving before settling is not a switch', () async {
+      switches.moved(fromPresetId: 'a', toPresetId: 'b');
+      switches.dispose();
+      await Future<void>.delayed(longer);
+
+      expect(service.events, isEmpty);
+    });
+
+    test('a bead without a swipe is not a switch', () {
+      switches.settle();
+
+      expect(service.events, isEmpty);
+    });
+
+    test('a space mantra swiped past does not break the switch', () {
+      switches.moved(fromPresetId: 'a', toPresetId: null);
+      switches.moved(fromPresetId: null, toPresetId: 'b');
+      switches.settle();
+
+      expect(service.events.single.properties, {
+        'from_preset_id': 'a',
+        'to_preset_id': 'b',
+        'via': 'carousel',
+      });
+    });
+
+    test('time in the background does not settle a mantra', () async {
+      switches.start();
+      switches.moved(fromPresetId: 'a', toPresetId: 'b');
+      binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
+      await Future<void>.delayed(longer);
+
+      expect(service.events, isEmpty);
+
+      // Back on screen, the wait starts again.
+      binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      await Future<void>.delayed(longer);
+
+      expect(service.events.single.properties, {
+        'from_preset_id': 'a',
+        'to_preset_id': 'b',
+        'via': 'carousel',
+      });
+    });
+
+    test('time under another page does not settle a mantra', () async {
+      switches.moved(fromPresetId: 'a', toPresetId: 'b');
+      switches.setCovered(true);
+      await Future<void>.delayed(longer);
+
+      expect(service.events, isEmpty);
+
+      switches.setCovered(false);
+      await Future<void>.delayed(longer);
+
+      expect(service.eventNames, [AnalyticsEvents.malaMantraSwitched]);
+    });
+
+    test('a bead after coming back still settles the mantra', () {
+      switches.moved(fromPresetId: 'a', toPresetId: 'b');
+      switches.setCovered(true);
+      switches.setCovered(false);
+      switches.settle();
+
+      expect(service.eventNames, [AnalyticsEvents.malaMantraSwitched]);
+    });
+
+    test('nothing is sent after dispose, even when uncovered', () async {
+      switches.moved(fromPresetId: 'a', toPresetId: 'b');
+      switches.setCovered(true);
+      switches.dispose();
+      switches.setCovered(false);
+      await Future<void>.delayed(longer);
+
+      expect(service.events, isEmpty);
+    });
+
+    test('settling on a space mantra is not a preset switch', () {
+      switches.moved(fromPresetId: 'a', toPresetId: null);
+      switches.settle();
+      switches.moved(fromPresetId: null, toPresetId: 'b');
+      switches.settle();
+
+      expect(service.events, isEmpty);
+    });
+  });
+
   test('malaGroupIdFor maps the accumulation to its group', () {
     const groups = [
       AccumulatorGroup(

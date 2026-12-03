@@ -31,4 +31,40 @@ void main() {
       );
     });
   });
+
+  group('AppRoutes.groupProfilePath', () {
+    test('is the bare space path without options', () {
+      expect(AppRoutes.groupProfilePath('g1'), '/home/group/g1');
+    });
+
+    test('names where the space was opened from', () {
+      expect(
+        AppRoutes.groupProfilePath('g1', source: 'search'),
+        '/home/group/g1?from=search',
+      );
+    });
+
+    test('keeps the prayer list flag next to the source', () {
+      expect(
+        AppRoutes.groupProfilePath('g1', openPrayerRequests: true),
+        '/home/group/g1?prayers=1',
+      );
+      expect(
+        AppRoutes.groupProfilePath(
+          'g1',
+          openPrayerRequests: true,
+          source: 'push',
+        ),
+        '/home/group/g1?prayers=1&from=push',
+      );
+    });
+
+    test('the source is read back from the route query', () {
+      final uri = Uri.parse(
+        AppRoutes.groupProfilePath('g1', source: 'deep_link'),
+      );
+      expect(uri.path, '/home/group/g1');
+      expect(uri.queryParameters[AppRoutes.groupSourceQuery], 'deep_link');
+    });
+  });
 }

@@ -782,6 +782,458 @@ class TolgeeAppLocalizations extends AppLocalizations {
   );
 
   @override
+  String get chant_book_your_books => TolgeeBridge.get(
+    localeName,
+    'chant_book_your_books',
+    () => _fallback.chant_book_your_books,
+  );
+
+  @override
+  String get chant_book_name_hint => TolgeeBridge.get(
+    localeName,
+    'chant_book_name_hint',
+    () => _fallback.chant_book_name_hint,
+  );
+
+  @override
+  String chant_book_added_to(String book) => TolgeeBridge.format(
+    localeName,
+    'chant_book_added_to',
+    <String, Object>{'book': book},
+    () => _fallback.chant_book_added_to(book),
+  );
+
+  @override
+  String get chant_book_view => TolgeeBridge.get(
+    localeName,
+    'chant_book_view',
+    () => _fallback.chant_book_view,
+  );
+
+  @override
+  String get chant_book_only_you => TolgeeBridge.get(
+    localeName,
+    'chant_book_only_you',
+    () => _fallback.chant_book_only_you,
+  );
+
+  @override
+  String get chant_book_private_note => TolgeeBridge.get(
+    localeName,
+    'chant_book_private_note',
+    () => _fallback.chant_book_private_note,
+  );
+
+  @override
+  String get chant_book_status_draft => TolgeeBridge.get(
+    localeName,
+    'chant_book_status_draft',
+    () => _fallback.chant_book_status_draft,
+  );
+
+  @override
+  String get chant_book_status_draft_note => TolgeeBridge.get(
+    localeName,
+    'chant_book_status_draft_note',
+    () => _fallback.chant_book_status_draft_note,
+  );
+
+  @override
+  String get chant_book_status_members => TolgeeBridge.get(
+    localeName,
+    'chant_book_status_members',
+    () => _fallback.chant_book_status_members,
+  );
+
+  @override
+  String chant_book_status_members_note(String spaceName) =>
+      TolgeeBridge.format(
+        localeName,
+        'chant_book_status_members_note',
+        <String, Object>{'spaceName': spaceName},
+        () => _fallback.chant_book_status_members_note(spaceName),
+      );
+
+  @override
+  String get chant_book_status_members_note_no_space => TolgeeBridge.get(
+    localeName,
+    'chant_book_status_members_note_no_space',
+    () => _fallback.chant_book_status_members_note_no_space,
+  );
+
+  @override
+  String get chant_book_status_everyone => TolgeeBridge.get(
+    localeName,
+    'chant_book_status_everyone',
+    () => _fallback.chant_book_status_everyone,
+  );
+
+  @override
+  String get chant_book_status_everyone_note => TolgeeBridge.get(
+    localeName,
+    'chant_book_status_everyone_note',
+    () => _fallback.chant_book_status_everyone_note,
+  );
+
+  @override
+  String chant_book_add_chants_count(int count) => TolgeeBridge.format(
+    localeName,
+    'chant_book_add_chants_count',
+    <String, Object>{'count': count},
+    () => _fallback.chant_book_add_chants_count(count),
+  );
+
+  @override
+  String get chant_book_add_to_label => TolgeeBridge.get(
+    localeName,
+    'chant_book_add_to_label',
+    () => _fallback.chant_book_add_to_label,
+  );
+
+  @override
+  String get chant_book_just_me => TolgeeBridge.get(
+    localeName,
+    'chant_book_just_me',
+    () => _fallback.chant_book_just_me,
+  );
+
+  @override
+  String chant_book_suggested_name(String chant) => TolgeeBridge.format(
+    localeName,
+    'chant_book_suggested_name',
+    <String, Object>{'chant': chant},
+    () => _fallback.chant_book_suggested_name(chant),
+  );
+
+  @override
+  String get chant_book_remove_chant_short => TolgeeBridge.get(
+    localeName,
+    'chant_book_remove_chant_short',
+    () => _fallback.chant_book_remove_chant_short,
+  );
+
+  @override
+  String chant_book_removed_chant(String chant) => TolgeeBridge.format(
+    localeName,
+    'chant_book_removed_chant',
+    <String, Object>{'chant': chant},
+    () => _fallback.chant_book_removed_chant(chant),
+  );
+
+  @override
+  String chant_book_empty_title(String name) => TolgeeBridge.format(
+    localeName,
+    'chant_book_empty_title',
+    <String, Object>{'name': name},
+    () => _fallback.chant_book_empty_title(name),
+  );
+
+  @override
+  String get chant_book_empty_message => TolgeeBridge.get(
+    localeName,
+    'chant_book_empty_message',
+    () => _fallback.chant_book_empty_message,
+  );
+
+  @override
+  String get chant_book_keep_it => TolgeeBridge.get(
+    localeName,
+    'chant_book_keep_it',
+    () => _fallback.chant_book_keep_it,
+  );
+
+  @override
+  String get chant_book_save_failed => TolgeeBridge.get(
+    localeName,
+    'chant_book_save_failed',
+    () => _fallback.chant_book_save_failed,
+  );
+
+  @override
+  String get chant_book_no_chants_yet => TolgeeBridge.get(
+    localeName,
+    'chant_book_no_chants_yet',
+    () => _fallback.chant_book_no_chants_yet,
+  );
+
+  @override
+  String get chant_book_change => TolgeeBridge.get(
+    localeName,
+    'chant_book_change',
+    () => _fallback.chant_book_change,
+  );
+
+  @override
+  String get chant_book_who_can_see => TolgeeBridge.get(
+    localeName,
+    'chant_book_who_can_see',
+    () => _fallback.chant_book_who_can_see,
+  );
+
+  @override
+  String chant_book_visible_members_toast(String spaceName) =>
+      TolgeeBridge.format(
+        localeName,
+        'chant_book_visible_members_toast',
+        <String, Object>{'spaceName': spaceName},
+        () => _fallback.chant_book_visible_members_toast(spaceName),
+      );
+
+  @override
+  String get chant_book_visible_members_toast_no_space => TolgeeBridge.get(
+    localeName,
+    'chant_book_visible_members_toast_no_space',
+    () => _fallback.chant_book_visible_members_toast_no_space,
+  );
+
+  @override
+  String get chant_book_visible_everyone_toast => TolgeeBridge.get(
+    localeName,
+    'chant_book_visible_everyone_toast',
+    () => _fallback.chant_book_visible_everyone_toast,
+  );
+
+  @override
+  String get chant_book_visible_draft_toast => TolgeeBridge.get(
+    localeName,
+    'chant_book_visible_draft_toast',
+    () => _fallback.chant_book_visible_draft_toast,
+  );
+
+  @override
+  String chant_book_delete_named_title(String name) => TolgeeBridge.format(
+    localeName,
+    'chant_book_delete_named_title',
+    <String, Object>{'name': name},
+    () => _fallback.chant_book_delete_named_title(name),
+  );
+
+  @override
+  String get chant_book_delete_space_message => TolgeeBridge.get(
+    localeName,
+    'chant_book_delete_space_message',
+    () => _fallback.chant_book_delete_space_message,
+  );
+
+  @override
+  String get chant_book_audio => TolgeeBridge.get(
+    localeName,
+    'chant_book_audio',
+    () => _fallback.chant_book_audio,
+  );
+
+  @override
+  String get chant_book_add_audio => TolgeeBridge.get(
+    localeName,
+    'chant_book_add_audio',
+    () => _fallback.chant_book_add_audio,
+  );
+
+  @override
+  String get chant_book_update_audio => TolgeeBridge.get(
+    localeName,
+    'chant_book_update_audio',
+    () => _fallback.chant_book_update_audio,
+  );
+
+  @override
+  String get chant_book_default_voice => TolgeeBridge.get(
+    localeName,
+    'chant_book_default_voice',
+    () => _fallback.chant_book_default_voice,
+  );
+
+  @override
+  String get chant_book_choose_default => TolgeeBridge.get(
+    localeName,
+    'chant_book_choose_default',
+    () => _fallback.chant_book_choose_default,
+  );
+
+  @override
+  String get chant_book_default_badge => TolgeeBridge.get(
+    localeName,
+    'chant_book_default_badge',
+    () => _fallback.chant_book_default_badge,
+  );
+
+  @override
+  String chant_book_now_default(String name) => TolgeeBridge.format(
+    localeName,
+    'chant_book_now_default',
+    <String, Object>{'name': name},
+    () => _fallback.chant_book_now_default(name),
+  );
+
+  @override
+  String chant_book_audio_limit(int count) => TolgeeBridge.format(
+    localeName,
+    'chant_book_audio_limit',
+    <String, Object>{'count': count},
+    () => _fallback.chant_book_audio_limit(count),
+  );
+
+  @override
+  String get chant_book_no_recordings => TolgeeBridge.get(
+    localeName,
+    'chant_book_no_recordings',
+    () => _fallback.chant_book_no_recordings,
+  );
+
+  @override
+  String get chant_book_upload_audio => TolgeeBridge.get(
+    localeName,
+    'chant_book_upload_audio',
+    () => _fallback.chant_book_upload_audio,
+  );
+
+  @override
+  String chant_book_uploading(int percent) => TolgeeBridge.format(
+    localeName,
+    'chant_book_uploading',
+    <String, Object>{'percent': percent},
+    () => _fallback.chant_book_uploading(percent),
+  );
+
+  @override
+  String get chant_book_upload_failed => TolgeeBridge.get(
+    localeName,
+    'chant_book_upload_failed',
+    () => _fallback.chant_book_upload_failed,
+  );
+
+  @override
+  String chant_book_upload_too_large(int max) => TolgeeBridge.format(
+    localeName,
+    'chant_book_upload_too_large',
+    <String, Object>{'max': max},
+    () => _fallback.chant_book_upload_too_large(max),
+  );
+
+  @override
+  String get chant_book_upload_wrong_type => TolgeeBridge.get(
+    localeName,
+    'chant_book_upload_wrong_type',
+    () => _fallback.chant_book_upload_wrong_type,
+  );
+
+  @override
+  String chant_book_audio_added_to_space(String spaceName) =>
+      TolgeeBridge.format(
+        localeName,
+        'chant_book_audio_added_to_space',
+        <String, Object>{'spaceName': spaceName},
+        () => _fallback.chant_book_audio_added_to_space(spaceName),
+      );
+
+  @override
+  String get chant_book_recording_name_hint => TolgeeBridge.get(
+    localeName,
+    'chant_book_recording_name_hint',
+    () => _fallback.chant_book_recording_name_hint,
+  );
+
+  @override
+  String get chant_book_remove_file => TolgeeBridge.get(
+    localeName,
+    'chant_book_remove_file',
+    () => _fallback.chant_book_remove_file,
+  );
+
+  @override
+  String get chant_book_yours => TolgeeBridge.get(
+    localeName,
+    'chant_book_yours',
+    () => _fallback.chant_book_yours,
+  );
+
+  @override
+  String get chant_book_start => TolgeeBridge.get(
+    localeName,
+    'chant_book_start',
+    () => _fallback.chant_book_start,
+  );
+
+  @override
+  String get chant_book_read_along => TolgeeBridge.get(
+    localeName,
+    'chant_book_read_along',
+    () => _fallback.chant_book_read_along,
+  );
+
+  @override
+  String get chant_book_remove_chant => TolgeeBridge.get(
+    localeName,
+    'chant_book_remove_chant',
+    () => _fallback.chant_book_remove_chant,
+  );
+
+  @override
+  String get chant_book_remove_chant_title => TolgeeBridge.get(
+    localeName,
+    'chant_book_remove_chant_title',
+    () => _fallback.chant_book_remove_chant_title,
+  );
+
+  @override
+  String chant_book_remove_chant_message(String chant) => TolgeeBridge.format(
+    localeName,
+    'chant_book_remove_chant_message',
+    <String, Object>{'chant': chant},
+    () => _fallback.chant_book_remove_chant_message(chant),
+  );
+
+  @override
+  String get chant_book_remove => TolgeeBridge.get(
+    localeName,
+    'chant_book_remove',
+    () => _fallback.chant_book_remove,
+  );
+
+  @override
+  String get chant_book_change_cover => TolgeeBridge.get(
+    localeName,
+    'chant_book_change_cover',
+    () => _fallback.chant_book_change_cover,
+  );
+
+  @override
+  String get chant_book_cover_image => TolgeeBridge.get(
+    localeName,
+    'chant_book_cover_image',
+    () => _fallback.chant_book_cover_image,
+  );
+
+  @override
+  String get chant_book_rename => TolgeeBridge.get(
+    localeName,
+    'chant_book_rename',
+    () => _fallback.chant_book_rename,
+  );
+
+  @override
+  String get chant_book_reorder_chant => TolgeeBridge.get(
+    localeName,
+    'chant_book_reorder_chant',
+    () => _fallback.chant_book_reorder_chant,
+  );
+
+  @override
+  String get chant_book_chant_options => TolgeeBridge.get(
+    localeName,
+    'chant_book_chant_options',
+    () => _fallback.chant_book_chant_options,
+  );
+
+  @override
+  String chant_book_share_message(String name) => TolgeeBridge.format(
+    localeName,
+    'chant_book_share_message',
+    <String, Object>{'name': name},
+    () => _fallback.chant_book_share_message(name),
+  );
+
+  @override
   String get my_recitation_collection_unavailable => TolgeeBridge.get(
     localeName,
     'my_recitation_collection_unavailable',
@@ -5423,6 +5875,379 @@ class TolgeeAppLocalizations extends AppLocalizations {
   );
 
   @override
+  String get group_chat_preview_photo => TolgeeBridge.get(
+    localeName,
+    'group_chat_preview_photo',
+    () => _fallback.group_chat_preview_photo,
+  );
+
+  @override
+  String group_chat_preview_photos(int count) => TolgeeBridge.format(
+    localeName,
+    'group_chat_preview_photos',
+    <String, Object>{'count': count},
+    () => _fallback.group_chat_preview_photos(count),
+  );
+
+  @override
+  String get group_chat_preview_video => TolgeeBridge.get(
+    localeName,
+    'group_chat_preview_video',
+    () => _fallback.group_chat_preview_video,
+  );
+
+  @override
+  String group_chat_preview_videos(int count) => TolgeeBridge.format(
+    localeName,
+    'group_chat_preview_videos',
+    <String, Object>{'count': count},
+    () => _fallback.group_chat_preview_videos(count),
+  );
+
+  @override
+  String get group_chat_preview_media => TolgeeBridge.get(
+    localeName,
+    'group_chat_preview_media',
+    () => _fallback.group_chat_preview_media,
+  );
+
+  @override
+  String get group_chat_media_upload_failed => TolgeeBridge.get(
+    localeName,
+    'group_chat_media_upload_failed',
+    () => _fallback.group_chat_media_upload_failed,
+  );
+
+  @override
+  String group_chat_media_sending(int current, int total) =>
+      TolgeeBridge.format(
+        localeName,
+        'group_chat_media_sending',
+        <String, Object>{'current': current, 'total': total},
+        () => _fallback.group_chat_media_sending(current, total),
+      );
+
+  @override
+  String get group_chat_media_failed => TolgeeBridge.get(
+    localeName,
+    'group_chat_media_failed',
+    () => _fallback.group_chat_media_failed,
+  );
+
+  @override
+  String get group_chat_media_share_title => TolgeeBridge.get(
+    localeName,
+    'group_chat_media_share_title',
+    () => _fallback.group_chat_media_share_title,
+  );
+
+  @override
+  String get group_chat_media_gallery => TolgeeBridge.get(
+    localeName,
+    'group_chat_media_gallery',
+    () => _fallback.group_chat_media_gallery,
+  );
+
+  @override
+  String get group_chat_media_camera => TolgeeBridge.get(
+    localeName,
+    'group_chat_media_camera',
+    () => _fallback.group_chat_media_camera,
+  );
+
+  @override
+  String get group_chat_media_photo => TolgeeBridge.get(
+    localeName,
+    'group_chat_media_photo',
+    () => _fallback.group_chat_media_photo,
+  );
+
+  @override
+  String get group_chat_media_video => TolgeeBridge.get(
+    localeName,
+    'group_chat_media_video',
+    () => _fallback.group_chat_media_video,
+  );
+
+  @override
+  String get group_chat_media_caption_hint => TolgeeBridge.get(
+    localeName,
+    'group_chat_media_caption_hint',
+    () => _fallback.group_chat_media_caption_hint,
+  );
+
+  @override
+  String get group_chat_media_camera_caption_hint => TolgeeBridge.get(
+    localeName,
+    'group_chat_media_camera_caption_hint',
+    () => _fallback.group_chat_media_camera_caption_hint,
+  );
+
+  @override
+  String get group_chat_media_send => TolgeeBridge.get(
+    localeName,
+    'group_chat_media_send',
+    () => _fallback.group_chat_media_send,
+  );
+
+  @override
+  String get group_chat_media_limited_access => TolgeeBridge.get(
+    localeName,
+    'group_chat_media_limited_access',
+    () => _fallback.group_chat_media_limited_access,
+  );
+
+  @override
+  String get group_chat_media_select_more => TolgeeBridge.get(
+    localeName,
+    'group_chat_media_select_more',
+    () => _fallback.group_chat_media_select_more,
+  );
+
+  @override
+  String get group_chat_media_permission_title => TolgeeBridge.get(
+    localeName,
+    'group_chat_media_permission_title',
+    () => _fallback.group_chat_media_permission_title,
+  );
+
+  @override
+  String get group_chat_media_permission_body => TolgeeBridge.get(
+    localeName,
+    'group_chat_media_permission_body',
+    () => _fallback.group_chat_media_permission_body,
+  );
+
+  @override
+  String get group_chat_media_open_settings => TolgeeBridge.get(
+    localeName,
+    'group_chat_media_open_settings',
+    () => _fallback.group_chat_media_open_settings,
+  );
+
+  @override
+  String get group_chat_media_empty => TolgeeBridge.get(
+    localeName,
+    'group_chat_media_empty',
+    () => _fallback.group_chat_media_empty,
+  );
+
+  @override
+  String get group_chat_media_empty_limited => TolgeeBridge.get(
+    localeName,
+    'group_chat_media_empty_limited',
+    () => _fallback.group_chat_media_empty_limited,
+  );
+
+  @override
+  String get group_chat_media_unreadable => TolgeeBridge.get(
+    localeName,
+    'group_chat_media_unreadable',
+    () => _fallback.group_chat_media_unreadable,
+  );
+
+  @override
+  String group_chat_media_photo_limit(int count) => TolgeeBridge.format(
+    localeName,
+    'group_chat_media_photo_limit',
+    <String, Object>{'count': count},
+    () => _fallback.group_chat_media_photo_limit(count),
+  );
+
+  @override
+  String group_chat_media_mixed_selection(int count) => TolgeeBridge.format(
+    localeName,
+    'group_chat_media_mixed_selection',
+    <String, Object>{'count': count},
+    () => _fallback.group_chat_media_mixed_selection(count),
+  );
+
+  @override
+  String get group_chat_media_video_unreadable => TolgeeBridge.get(
+    localeName,
+    'group_chat_media_video_unreadable',
+    () => _fallback.group_chat_media_video_unreadable,
+  );
+
+  @override
+  String get group_chat_media_error_photo_too_large => TolgeeBridge.get(
+    localeName,
+    'group_chat_media_error_photo_too_large',
+    () => _fallback.group_chat_media_error_photo_too_large,
+  );
+
+  @override
+  String get group_chat_media_error_too_large => TolgeeBridge.get(
+    localeName,
+    'group_chat_media_error_too_large',
+    () => _fallback.group_chat_media_error_too_large,
+  );
+
+  @override
+  String group_chat_media_error_too_long(String max) => TolgeeBridge.format(
+    localeName,
+    'group_chat_media_error_too_long',
+    <String, Object>{'max': max},
+    () => _fallback.group_chat_media_error_too_long(max),
+  );
+
+  @override
+  String get group_chat_media_error_unsupported => TolgeeBridge.get(
+    localeName,
+    'group_chat_media_error_unsupported',
+    () => _fallback.group_chat_media_error_unsupported,
+  );
+
+  @override
+  String get group_chat_media_error_rate_limited => TolgeeBridge.get(
+    localeName,
+    'group_chat_media_error_rate_limited',
+    () => _fallback.group_chat_media_error_rate_limited,
+  );
+
+  @override
+  String get group_chat_media_error_disabled => TolgeeBridge.get(
+    localeName,
+    'group_chat_media_error_disabled',
+    () => _fallback.group_chat_media_error_disabled,
+  );
+
+  @override
+  String get group_chat_media_video_busy => TolgeeBridge.get(
+    localeName,
+    'group_chat_media_video_busy',
+    () => _fallback.group_chat_media_video_busy,
+  );
+
+  @override
+  String group_chat_media_video_too_large(String size, int max) =>
+      TolgeeBridge.format(
+        localeName,
+        'group_chat_media_video_too_large',
+        <String, Object>{'size': size, 'max': max},
+        () => _fallback.group_chat_media_video_too_large(size, max),
+      );
+
+  @override
+  String group_chat_media_video_too_long(String duration, String max) =>
+      TolgeeBridge.format(
+        localeName,
+        'group_chat_media_video_too_long',
+        <String, Object>{'duration': duration, 'max': max},
+        () => _fallback.group_chat_media_video_too_long(duration, max),
+      );
+
+  @override
+  String group_chat_media_camera_too_large(String size, int max) =>
+      TolgeeBridge.format(
+        localeName,
+        'group_chat_media_camera_too_large',
+        <String, Object>{'size': size, 'max': max},
+        () => _fallback.group_chat_media_camera_too_large(size, max),
+      );
+
+  @override
+  String group_chat_media_camera_too_long(String duration, String max) =>
+      TolgeeBridge.format(
+        localeName,
+        'group_chat_media_camera_too_long',
+        <String, Object>{'duration': duration, 'max': max},
+        () => _fallback.group_chat_media_camera_too_long(duration, max),
+      );
+
+  @override
+  String group_chat_media_position(int index, int total) => TolgeeBridge.format(
+    localeName,
+    'group_chat_media_position',
+    <String, Object>{'index': index, 'total': total},
+    () => _fallback.group_chat_media_position(index, total),
+  );
+
+  @override
+  String get group_chat_media_download => TolgeeBridge.get(
+    localeName,
+    'group_chat_media_download',
+    () => _fallback.group_chat_media_download,
+  );
+
+  @override
+  String get group_chat_media_saved => TolgeeBridge.get(
+    localeName,
+    'group_chat_media_saved',
+    () => _fallback.group_chat_media_saved,
+  );
+
+  @override
+  String get group_chat_media_save_failed => TolgeeBridge.get(
+    localeName,
+    'group_chat_media_save_failed',
+    () => _fallback.group_chat_media_save_failed,
+  );
+
+  @override
+  String get group_chat_media_save_denied => TolgeeBridge.get(
+    localeName,
+    'group_chat_media_save_denied',
+    () => _fallback.group_chat_media_save_denied,
+  );
+
+  @override
+  String get group_chat_media_mute => TolgeeBridge.get(
+    localeName,
+    'group_chat_media_mute',
+    () => _fallback.group_chat_media_mute,
+  );
+
+  @override
+  String get group_chat_media_unmute => TolgeeBridge.get(
+    localeName,
+    'group_chat_media_unmute',
+    () => _fallback.group_chat_media_unmute,
+  );
+
+  @override
+  String get group_chat_browser_open_external => TolgeeBridge.get(
+    localeName,
+    'group_chat_browser_open_external',
+    () => _fallback.group_chat_browser_open_external,
+  );
+
+  @override
+  String get group_chat_browser_copy_link => TolgeeBridge.get(
+    localeName,
+    'group_chat_browser_copy_link',
+    () => _fallback.group_chat_browser_copy_link,
+  );
+
+  @override
+  String get group_chat_browser_link_copied => TolgeeBridge.get(
+    localeName,
+    'group_chat_browser_link_copied',
+    () => _fallback.group_chat_browser_link_copied,
+  );
+
+  @override
+  String get group_chat_browser_back => TolgeeBridge.get(
+    localeName,
+    'group_chat_browser_back',
+    () => _fallback.group_chat_browser_back,
+  );
+
+  @override
+  String get group_chat_browser_forward => TolgeeBridge.get(
+    localeName,
+    'group_chat_browser_forward',
+    () => _fallback.group_chat_browser_forward,
+  );
+
+  @override
+  String get group_chat_browser_load_failed => TolgeeBridge.get(
+    localeName,
+    'group_chat_browser_load_failed',
+    () => _fallback.group_chat_browser_load_failed,
+  );
+
+  @override
   String get group_tab_posts => TolgeeBridge.get(
     localeName,
     'group_tab_posts',
@@ -8989,58 +9814,17 @@ class TolgeeAppLocalizations extends AppLocalizations {
   );
 
   @override
-  String get settings_app_icon_row => TolgeeBridge.get(
+  String get plan_day_locked => TolgeeBridge.get(
     localeName,
-    'settings_app_icon_row',
-    () => _fallback.settings_app_icon_row,
+    'plan_day_locked',
+    () => _fallback.plan_day_locked,
   );
 
   @override
-  String get app_icon_choose_title => TolgeeBridge.get(
+  String plan_day_opens_at(String date) => TolgeeBridge.format(
     localeName,
-    'app_icon_choose_title',
-    () => _fallback.app_icon_choose_title,
-  );
-
-  @override
-  String get app_icon_lbdfi_prompt_title => TolgeeBridge.get(
-    localeName,
-    'app_icon_lbdfi_prompt_title',
-    () => _fallback.app_icon_lbdfi_prompt_title,
-  );
-
-  @override
-  String get app_icon_lbdfi_prompt_body => TolgeeBridge.get(
-    localeName,
-    'app_icon_lbdfi_prompt_body',
-    () => _fallback.app_icon_lbdfi_prompt_body,
-  );
-
-  @override
-  String get app_icon_lbdfi_prompt_use => TolgeeBridge.get(
-    localeName,
-    'app_icon_lbdfi_prompt_use',
-    () => _fallback.app_icon_lbdfi_prompt_use,
-  );
-
-  @override
-  String get app_icon_lbdfi_prompt_not_now => TolgeeBridge.get(
-    localeName,
-    'app_icon_lbdfi_prompt_not_now',
-    () => _fallback.app_icon_lbdfi_prompt_not_now,
-  );
-
-  @override
-  String get app_icon_applies_on_leave => TolgeeBridge.get(
-    localeName,
-    'app_icon_applies_on_leave',
-    () => _fallback.app_icon_applies_on_leave,
-  );
-
-  @override
-  String get app_icon_change_failed => TolgeeBridge.get(
-    localeName,
-    'app_icon_change_failed',
-    () => _fallback.app_icon_change_failed,
+    'plan_day_opens_at',
+    <String, Object>{'date': date},
+    () => _fallback.plan_day_opens_at(date),
   );
 }

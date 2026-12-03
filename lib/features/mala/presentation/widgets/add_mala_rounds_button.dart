@@ -27,10 +27,14 @@ class AddMalaRoundsButton extends ConsumerWidget {
     super.key,
     required this.mantra,
     this.size = defaultSize,
+    this.onAdded,
   });
 
   final Mantra mantra;
   final double size;
+
+  /// Called once rounds are added, before they are tracked.
+  final VoidCallback? onAdded;
 
   static const defaultSize = 40.0;
 
@@ -110,6 +114,7 @@ class AddMalaRoundsButton extends ConsumerWidget {
   }
 
   void _trackAdded(WidgetRef ref, int rounds) {
+    onAdded?.call();
     recordMalaPresetUsed(ref, mantra.presetId);
     ref
         .read(malaAnalyticsProvider)

@@ -5,6 +5,8 @@ import 'package:flutter_pecha/features/group_chat/data/models/chat_message_react
 import 'package:flutter_pecha/features/group_chat/data/models/chat_prayer_intention_dto.dart';
 import 'package:flutter_pecha/features/group_chat/data/models/chat_prayer_summary_dto.dart';
 import 'package:flutter_pecha/features/group_chat/data/models/chat_room_dto.dart';
+import 'package:flutter_pecha/features/group_chat/data/models/chat_message_media.dart';
+import 'package:flutter_pecha/features/group_chat/domain/chat_upload_cancellation.dart';
 import 'package:fpdart/fpdart.dart';
 
 abstract class GroupChatRepository {
@@ -41,6 +43,7 @@ abstract class GroupChatRepository {
     String? parentMessageId,
     String? messageType,
     String? intention,
+    List<String>? mediaIds,
   });
 
   Future<Either<Failure, ChatMessageDTO>> sendEventMessage(
@@ -49,6 +52,7 @@ abstract class GroupChatRepository {
     String? parentMessageId,
     String? messageType,
     String? intention,
+    List<String>? mediaIds,
   });
 
   /// Sends [body] to the direct room the viewer shares with [userId].
@@ -56,7 +60,23 @@ abstract class GroupChatRepository {
     String userId, {
     required String body,
     String? parentMessageId,
+    List<String>? mediaIds,
   });
+
+  Future<Either<Failure, ChatMessageMedia>> uploadChatMedia({
+    required String filePath,
+    required String filename,
+    required String mediaType, // IMAGE or VIDEO
+    String quality = 'STANDARD',
+    String? posterPath,
+    String? posterFilename,
+    int? width,
+    int? height,
+    void Function(int sent, int total)? onSendProgress,
+    ChatUploadCancellation? cancellation,
+  });
+
+  Future<Either<Failure, Unit>> deleteChatMedia(String mediaId);
 
   Future<Either<Failure, List<ChatPrayerIntentionDTO>>> listIntentions();
 

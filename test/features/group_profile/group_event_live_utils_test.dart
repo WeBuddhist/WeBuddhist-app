@@ -10,9 +10,111 @@ void main() {
       expect(GroupEventLiveUtils.initialLanguage(' EN '), 'en');
     });
 
-    test('falls back to English for unsupported languages', () {
-      expect(GroupEventLiveUtils.initialLanguage('hi'), 'en');
+    test('keeps any content language, English when there is none', () {
+      expect(GroupEventLiveUtils.initialLanguage('hi'), 'hi');
+      expect(GroupEventLiveUtils.initialLanguage('zh-Hans'), 'zh-hans');
       expect(GroupEventLiveUtils.initialLanguage(''), 'en');
+    });
+  });
+
+  group('GroupEventLiveUtils.streamLanguages', () {
+    GroupEventLink link(String id, String? language, int order) =>
+        GroupEventLink(
+          id: id,
+          type: 'youtube',
+          url: 'https://youtu.be/${id.padRight(11, 'x')}',
+          language: language,
+          displayOrder: order,
+        );
+
+    test('lists each link language once, app languages first', () {
+      final event = GroupEvent(
+        id: 'e1',
+        groupId: 'g1',
+        youtube: [
+          link('a', 'HI', 0),
+          link('b', 'zh', 1),
+          link('c', 'EN', 2),
+          link('d', 'en', 3),
+          link('e', null, 4),
+        ],
+      );
+      expect(GroupEventLiveUtils.streamLanguages(event), ['en', 'zh', 'hi']);
+    });
+
+    test('skips links the player cannot open', () {
+      const event = GroupEvent(
+        id: 'e1',
+        groupId: 'g1',
+        youtube: [
+          GroupEventLink(
+            id: 'a',
+            type: 'youtube',
+            url: 'https://www.youtube.com/@channel/live',
+            language: 'en',
+          ),
+          GroupEventLink(
+            id: 'b',
+            type: 'youtube',
+            url: 'https://www.youtube.com/live/dQw4w9WgXcQ?si=abc',
+            language: 'bo',
+            displayOrder: 1,
+          ),
+        ],
+      );
+      expect(GroupEventLiveUtils.streamLanguages(event), ['bo']);
+    });
+
+    test('skips links without a url', () {
+      const event = GroupEvent(
+        id: 'e1',
+        groupId: 'g1',
+        youtube: [
+          GroupEventLink(id: 'a', type: 'youtube', url: ' ', language: 'bo'),
+        ],
+      );
+      expect(GroupEventLiveUtils.streamLanguages(event), isEmpty);
+    });
+  });
+
+  group('GroupEventLiveUtils.pickLanguage', () {
+    test('keeps the current language when the event has it', () {
+      expect(GroupEventLiveUtils.pickLanguage(['en', 'bo'], 'bo'), 'bo');
+    });
+
+    test('keeps the current language while the list is unknown', () {
+      expect(GroupEventLiveUtils.pickLanguage(const [], 'bo'), 'bo');
+    });
+
+    test('moves to English, else the first language', () {
+      expect(GroupEventLiveUtils.pickLanguage(['zh', 'en'], 'bo'), 'en');
+      expect(GroupEventLiveUtils.pickLanguage(['zh', 'hi'], 'bo'), 'zh');
+    });
+
+    test('picks a language outside the app\'s own when the event has it', () {
+      expect(GroupEventLiveUtils.pickLanguage(['en', 'hi'], 'hi'), 'hi');
+    });
+
+    test('another script of the same language comes before English', () {
+      expect(GroupEventLiveUtils.pickLanguage(['en', 'zh'], 'zh-hans'), 'zh');
+      expect(
+        GroupEventLiveUtils.pickLanguage(['en', 'zh-hans'], 'zh'),
+        'zh-hans',
+      );
+    });
+  });
+
+  group('GroupEventLiveUtils labels', () {
+    test('pill uses the short form, else the capitalized code', () {
+      expect(GroupEventLiveUtils.shortLabel('en'), 'En');
+      expect(GroupEventLiveUtils.shortLabel('hi'), 'Hi');
+      expect(GroupEventLiveUtils.shortLabel('zh-hans'), '简体');
+    });
+
+    test('menu uses the native name, else the code', () {
+      expect(GroupEventLiveUtils.menuLabel('en'), 'English');
+      expect(GroupEventLiveUtils.menuLabel('bo'), 'བོད་ཡིག');
+      expect(GroupEventLiveUtils.menuLabel('xx'), 'XX');
     });
   });
 
@@ -42,6 +144,28 @@ void main() {
         ],
       );
       expect(GroupEventLiveUtils.videoIdOf(event), 'dQw4w9WgXcQ');
+    });
+
+    test('reads a live link and passes over one it cannot open', () {
+      const event = GroupEvent(
+        id: 'e1',
+        groupId: 'g1',
+        youtube: [
+          GroupEventLink(
+            id: 'l1',
+            type: 'youtube',
+            url: 'https://www.youtube.com/@channel/live',
+          ),
+          GroupEventLink(
+            id: 'l2',
+            type: 'youtube',
+            url: 'https://www.youtube.com/live/dQw4w9WgXcQ',
+            displayOrder: 1,
+          ),
+        ],
+      );
+      expect(GroupEventLiveUtils.videoIdOf(event), 'dQw4w9WgXcQ');
+      expect(GroupEventLiveUtils.streamLinkOf(event)?.id, 'l2');
     });
 
     test('is null without a usable link', () {

@@ -35,9 +35,6 @@ class AppAssets {
 
   // ========== LOGOS ==========
   static const String weBuddhistLogo = 'assets/images/webuddhist_logo.png';
-
-  /// The LBDFI emblem, for the splash members on the LBDFI app icon see.
-  static const String lbdfiLogo = 'assets/images/lbdfi_logo.png';
   static const String googleIcon = 'assets/images/google-icon.png';
   static const String googleMeetIcon = 'assets/images/google_meet_icon.png';
   static const String zoomIcon = 'assets/images/zoom_icon.png';
@@ -114,6 +111,7 @@ class AppAssets {
       PhosphorIconsRegular.dotsThreeVertical;
   static const IconData dotsThreeVerticalBold =
       PhosphorIconsBold.dotsThreeVertical;
+  static const IconData dotsSixVertical = PhosphorIconsRegular.dotsSixVertical;
   static const IconData paperPlaneRight = PhosphorIconsRegular.paperPlaneRight;
   static const IconData arrowCircleUp = PhosphorIconsFill.arrowCircleUp;
   static const IconData handsPraying = PhosphorIconsRegular.handsPraying;
@@ -141,6 +139,7 @@ class AppAssets {
   static const IconData deviceMobile = PhosphorIconsRegular.deviceMobile;
   static const IconData prohibit = PhosphorIconsRegular.prohibit;
   static const IconData fileText = PhosphorIconsRegular.fileText;
+  static const IconData fileAudio = PhosphorIconsRegular.fileAudio;
   static const IconData bookmarkSimple = PhosphorIconsRegular.bookmarkSimple;
   static const IconData bookmarkSimpleFill = PhosphorIconsFill.bookmarkSimple;
   static const IconData image = PhosphorIconsRegular.image;
@@ -162,6 +161,8 @@ class AppAssets {
   static const IconData timerAmbientSound = PhosphorIconsRegular.waveform;
   static const IconData speakerSimpleHigh =
       PhosphorIconsRegular.speakerSimpleHigh;
+  static const IconData speakerSimpleX = PhosphorIconsRegular.speakerSimpleX;
+  static const IconData download = PhosphorIconsRegular.downloadSimple;
   static const IconData headphones = PhosphorIconsRegular.headphones;
   static const IconData monitorPlay = PhosphorIconsRegular.monitorPlay;
   static const IconData vibrate = PhosphorIconsRegular.vibrate;

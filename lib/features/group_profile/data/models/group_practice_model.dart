@@ -1,3 +1,4 @@
+import 'package:flutter_pecha/core/utils/audio_url.dart';
 import 'package:flutter_pecha/features/group_profile/data/models/group_accumulator_model.dart';
 import 'package:flutter_pecha/features/group_profile/data/models/group_profile_model.dart';
 import 'package:flutter_pecha/features/group_profile/domain/entities/group_practice.dart';
@@ -11,6 +12,7 @@ class GroupRecitationCollectionItemModel {
   final String language;
   final String type;
   final int displayOrder;
+  final List<GroupRecitationCollectionItemAudio> audio;
 
   GroupRecitationCollectionItemModel({
     required this.id,
@@ -19,6 +21,7 @@ class GroupRecitationCollectionItemModel {
     required this.language,
     required this.type,
     required this.displayOrder,
+    this.audio = const [],
   });
 
   factory GroupRecitationCollectionItemModel.fromJson(
@@ -31,7 +34,30 @@ class GroupRecitationCollectionItemModel {
       language: json['language'] as String? ?? 'en',
       type: json['type'] as String? ?? '',
       displayOrder: (json['display_order'] as num?)?.toInt() ?? 0,
+      audio: _parseAudio(json['audio']),
     );
+  }
+
+  /// The space's recordings for the chant, in the order sent (the first is
+  /// its default voice), keeping only those with a playable link.
+  static List<GroupRecitationCollectionItemAudio> _parseAudio(Object? raw) {
+    if (raw is! List) return const [];
+    final audio = <GroupRecitationCollectionItemAudio>[];
+    for (final row in raw.whereType<Map<String, dynamic>>()) {
+      final id = row['id'];
+      final url = (row['asset_url'] ?? row['url']) as String?;
+      if (id is! String || url == null || !hasPlayableAudio(url)) continue;
+      final reciter = (row['reciter_name'] as String?)?.trim() ?? '';
+      final title = (row['title'] as String?)?.trim() ?? '';
+      audio.add(
+        GroupRecitationCollectionItemAudio(
+          id: id,
+          title: reciter.isNotEmpty ? reciter : title,
+          url: url.trim(),
+        ),
+      );
+    }
+    return audio;
   }
 
   GroupRecitationCollectionItem toEntity() {
@@ -42,6 +68,7 @@ class GroupRecitationCollectionItemModel {
       language: language,
       type: type,
       displayOrder: displayOrder,
+      audio: audio,
     );
   }
 }

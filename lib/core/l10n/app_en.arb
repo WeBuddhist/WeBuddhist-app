@@ -199,6 +199,329 @@
   "chant_book_delete_title": "Delete chant book?",
   "chant_book_delete_message": "This chant book will be permanently removed",
   "chant_book_fallback_title": "Chant book",
+  "chant_book_your_books": "Your chant books",
+  "@chant_book_your_books": {
+    "description": "Heading over the user's own chant books in the Add to chant book sheet."
+  },
+  "chant_book_name_hint": "Chant book name",
+  "@chant_book_name_hint": {
+    "description": "Placeholder in the empty name field of the New chant book sheet."
+  },
+  "chant_book_added_to": "Added to {book}",
+  "@chant_book_added_to": {
+    "description": "Toast after a chant is added to an existing chant book; book is its name.",
+    "placeholders": {
+      "book": {
+        "type": "String"
+      }
+    }
+  },
+  "chant_book_view": "View",
+  "@chant_book_view": {
+    "description": "Toast action that opens the chant book the chant was just added to."
+  },
+  "chant_book_only_you": "Only you",
+  "@chant_book_only_you": {
+    "description": "Who can see a personal chant book."
+  },
+  "chant_book_private_note": "Your chant books are private",
+  "@chant_book_private_note": {
+    "description": "Line under Only you on a personal chant book."
+  },
+  "chant_book_status_draft": "Draft",
+  "@chant_book_status_draft": {
+    "description": "Who can see a space chant book: only its admins (status DRAFT)."
+  },
+  "chant_book_status_draft_note": "Only admins can see it",
+  "@chant_book_status_draft_note": {
+    "description": "Line under Draft on a space chant book."
+  },
+  "chant_book_status_members": "Only members",
+  "@chant_book_status_members": {
+    "description": "Who can see a space chant book: the space's members (status PRIVATE)."
+  },
+  "chant_book_status_members_note": "Members of {spaceName}",
+  "@chant_book_status_members_note": {
+    "description": "Line under Only members, naming the space.",
+    "placeholders": {
+      "spaceName": {
+        "type": "String"
+      }
+    }
+  },
+  "chant_book_status_members_note_no_space": "Members of this space",
+  "@chant_book_status_members_note_no_space": {
+    "description": "Line under Only members when the space's name is not loaded."
+  },
+  "chant_book_status_everyone": "Everyone",
+  "@chant_book_status_everyone": {
+    "description": "Who can see a space chant book: everyone (status PUBLIC)."
+  },
+  "chant_book_status_everyone_note": "Anyone on WeBuddhist can find it",
+  "@chant_book_status_everyone_note": {
+    "description": "Line under Everyone on a space chant book."
+  },
+  "chant_book_add_chants_count": "{count, plural, =0 {Add chants} =1 {Add 1 chant} other {Add {count} chants}}",
+  "@chant_book_add_chants_count": {
+    "description": "Button on Add chants for a space chant book: how many new chants it adds.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "chant_book_add_to_label": "Add to",
+  "@chant_book_add_to_label": {
+    "description": "Label over the places a new chant book can go, in New chant book."
+  },
+  "chant_book_just_me": "Just me",
+  "@chant_book_just_me": {
+    "description": "New chant book's place for the user's own book, under the spaces they edit."
+  },
+  "chant_book_suggested_name": "{chant} chant book",
+  "@chant_book_suggested_name": {
+    "description": "Name suggested for a new chant book made from a chant.",
+    "placeholders": {
+      "chant": {
+        "type": "String"
+      }
+    }
+  },
+  "chant_book_remove_chant_short": "Remove chant",
+  "@chant_book_remove_chant_short": {
+    "description": "In a space chant book's chant menu: remove the chant from the book."
+  },
+  "chant_book_removed_chant": "Removed {chant}",
+  "@chant_book_removed_chant": {
+    "description": "Toast after a chant is removed from a chant book; Undo follows.",
+    "placeholders": {
+      "chant": {
+        "type": "String"
+      }
+    }
+  },
+  "chant_book_empty_title": "{name} will be empty",
+  "@chant_book_empty_title": {
+    "description": "Dialog title when removing a chant book's last chant.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "chant_book_empty_message": "Delete the chant book, or keep it to add chants later. Deleting can't be undone.",
+  "@chant_book_empty_message": {
+    "description": "Dialog text when removing a chant book's last chant."
+  },
+  "chant_book_keep_it": "Keep it",
+  "@chant_book_keep_it": {
+    "description": "Keep the chant book empty instead of deleting it."
+  },
+  "chant_book_save_failed": "Couldn't save. Check your connection.",
+  "@chant_book_save_failed": {
+    "description": "Toast when a chant book change could not be saved; Retry follows."
+  },
+  "chant_book_no_chants_yet": "No chants yet",
+  "@chant_book_no_chants_yet": {
+    "description": "Shown in a chant book with no chants."
+  },
+  "chant_book_change": "Change",
+  "@chant_book_change": {
+    "description": "Next to who can see a space chant book: opens Who can see it."
+  },
+  "chant_book_who_can_see": "Who can see it",
+  "@chant_book_who_can_see": {
+    "description": "Title of the sheet choosing who can see a space chant book, and its row in the book's menu."
+  },
+  "chant_book_visible_members_toast": "{spaceName} members can now see it",
+  "@chant_book_visible_members_toast": {
+    "description": "Toast after a space chant book is set to Only members; Undo follows.",
+    "placeholders": {
+      "spaceName": {
+        "type": "String"
+      }
+    }
+  },
+  "chant_book_visible_members_toast_no_space": "Members can now see it",
+  "@chant_book_visible_members_toast_no_space": {
+    "description": "As chant_book_visible_members_toast when the space's name is not loaded."
+  },
+  "chant_book_visible_everyone_toast": "Anyone on WeBuddhist can now find it",
+  "@chant_book_visible_everyone_toast": {
+    "description": "Toast after a space chant book is set to Everyone; Undo follows."
+  },
+  "chant_book_visible_draft_toast": "Only admins can see it now",
+  "@chant_book_visible_draft_toast": {
+    "description": "Toast after a space chant book is set back to Draft; Undo follows."
+  },
+  "chant_book_delete_named_title": "Delete {name}?",
+  "@chant_book_delete_named_title": {
+    "description": "Title of the confirmation before deleting a chant book.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "chant_book_delete_space_message": "Its chants and audio stay in the library. This can't be undone.",
+  "@chant_book_delete_space_message": {
+    "description": "Text of the confirmation before deleting a space chant book."
+  },
+  "chant_book_audio": "Audio",
+  "@chant_book_audio": {
+    "description": "Title of the sheet where a space chant book editor picks a chant's recordings."
+  },
+  "chant_book_add_audio": "Add audio",
+  "@chant_book_add_audio": {
+    "description": "In a space chant's menu, when it has no recordings: opens Audio."
+  },
+  "chant_book_update_audio": "Update audio",
+  "@chant_book_update_audio": {
+    "description": "In a space chant's menu, when it has recordings: opens Audio."
+  },
+  "chant_book_default_voice": "Default voice",
+  "@chant_book_default_voice": {
+    "description": "Row in Audio naming the recording members hear first; opens Choose default."
+  },
+  "chant_book_choose_default": "Choose default",
+  "@chant_book_choose_default": {
+    "description": "Title of the page picking a chant's default recording."
+  },
+  "chant_book_default_badge": "Default",
+  "@chant_book_default_badge": {
+    "description": "Badge on the recording a chant plays first."
+  },
+  "chant_book_now_default": "{name} is now the default",
+  "@chant_book_now_default": {
+    "description": "Toast when unticking the default recording makes the next one the default; Undo follows.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "chant_book_audio_limit": "A chant can offer up to {count} recordings",
+  "@chant_book_audio_limit": {
+    "description": "Toast when ticking more recordings than a chant can offer.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "chant_book_no_recordings": "No recordings in this space yet",
+  "@chant_book_no_recordings": {
+    "description": "Shown in Audio when the space has no recordings."
+  },
+  "chant_book_upload_audio": "Upload audio",
+  "@chant_book_upload_audio": {
+    "description": "Uploads a recording to a space's audio; also the title of that sheet."
+  },
+  "chant_book_uploading": "Uploading… {percent}%",
+  "@chant_book_uploading": {
+    "description": "Status of a recording being uploaded.",
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "chant_book_upload_failed": "Couldn't upload · Tap to try again",
+  "@chant_book_upload_failed": {
+    "description": "Status of a recording that failed to upload; tapping it retries."
+  },
+  "chant_book_upload_too_large": "Choose a file under {max} MB",
+  "@chant_book_upload_too_large": {
+    "description": "Shown when a picked recording is too big to upload.",
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "chant_book_upload_wrong_type": "Choose an MP3, M4A, WAV, AAC or OGG file",
+  "@chant_book_upload_wrong_type": {
+    "description": "Shown when a picked file is not a supported audio type."
+  },
+  "chant_book_audio_added_to_space": "Added to {spaceName}'s audio",
+  "@chant_book_audio_added_to_space": {
+    "description": "Toast after a recording is uploaded to a space from Chants.",
+    "placeholders": {
+      "spaceName": {
+        "type": "String"
+      }
+    }
+  },
+  "chant_book_recording_name_hint": "Recording name",
+  "@chant_book_recording_name_hint": {
+    "description": "Placeholder of a recording's name field."
+  },
+  "chant_book_remove_file": "Remove file",
+  "@chant_book_remove_file": {
+    "description": "Drops the picked recording before it is uploaded."
+  },
+  "chant_book_yours": "Your chant book",
+  "@chant_book_yours": {
+    "description": "Follows the chant count on the user's own chant book page, e.g. 1 chant · Your chant book."
+  },
+  "chant_book_start": "Start",
+  "@chant_book_start": {
+    "description": "Button on a chant book page that opens its first chant."
+  },
+  "chant_book_read_along": "read along",
+  "@chant_book_read_along": {
+    "description": "Follows the language on a text-only chant row in a chant book, e.g. Tibetan · read along."
+  },
+  "chant_book_remove_chant": "Remove from chant book",
+  "@chant_book_remove_chant": {
+    "description": "Option in a chant row's menu on the user's chant book page."
+  },
+  "chant_book_remove_chant_title": "Remove chant?",
+  "@chant_book_remove_chant_title": {
+    "description": "Title of the dialog confirming a chant's removal from a chant book."
+  },
+  "chant_book_remove_chant_message": "\"{chant}\" will be removed from this chant book",
+  "@chant_book_remove_chant_message": {
+    "description": "Body of the dialog confirming a chant's removal; chant is its title.",
+    "placeholders": {
+      "chant": {
+        "type": "String"
+      }
+    }
+  },
+  "chant_book_remove": "Remove",
+  "@chant_book_remove": {
+    "description": "Confirm button that removes a chant from a chant book."
+  },
+  "chant_book_change_cover": "Change cover",
+  "@chant_book_change_cover": {
+    "description": "Spoken label for the camera button on a chant book's cover."
+  },
+  "chant_book_cover_image": "Cover image",
+  "@chant_book_cover_image": {
+    "description": "Title of the sheet that changes a chant book's cover: choose a photo or take one."
+  },
+  "chant_book_rename": "Rename chant book",
+  "@chant_book_rename": {
+    "description": "Spoken label for the tappable chant book name that edits it in place."
+  },
+  "chant_book_reorder_chant": "Drag to reorder",
+  "@chant_book_reorder_chant": {
+    "description": "Spoken label for a chant row's drag handle."
+  },
+  "chant_book_chant_options": "Chant options",
+  "@chant_book_chant_options": {
+    "description": "Spoken label for a chant row's three-dot menu on a chant book page."
+  },
+  "chant_book_share_message": "My chant book \"{name}\" on WeBuddhist:",
+  "@chant_book_share_message": {
+    "description": "First line of the text shared for a personal chant book; its chants follow, one per line.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "my_recitation_collection_unavailable": "No longer available",
   "my_recitation_collection_chant_count": "{count, plural,\n=0 {0 chants}\n=1 {1 chant}\nother {{count} chants}\n}",
   "@my_recitation_collection_chant_count": {
@@ -1458,6 +1781,152 @@
   "group_chat_you": "You",
   "group_chat_tap_to_remove": "Tap to remove",
   "group_chat_reply_parent_gone": "That message is no longer available, so the quote was removed. Send again to post your message",
+  "group_chat_preview_photo": "Photo",
+  "group_chat_preview_photos": "{count, plural, =1 {1 photo} other {{count} photos}}",
+  "@group_chat_preview_photos": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "group_chat_preview_video": "Video",
+  "group_chat_preview_videos": "{count, plural, =1 {1 video} other {{count} videos}}",
+  "@group_chat_preview_videos": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "group_chat_preview_media": "Media",
+  "group_chat_media_upload_failed": "Couldn't upload media. Try again",
+  "group_chat_media_sending": "Sending {current} of {total}",
+  "@group_chat_media_sending": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "group_chat_media_failed": "Failed",
+  "group_chat_media_share_title": "Share in chat",
+  "group_chat_media_gallery": "Gallery",
+  "group_chat_media_camera": "Camera",
+  "group_chat_media_photo": "Photo",
+  "group_chat_media_video": "Video",
+  "group_chat_media_caption_hint": "Message…",
+  "group_chat_media_camera_caption_hint": "Add a caption…",
+  "group_chat_media_send": "Send",
+  "group_chat_media_limited_access": "Only the photos you allowed are shown.",
+  "group_chat_media_select_more": "Select more",
+  "group_chat_media_permission_title": "Allow photo access",
+  "group_chat_media_permission_body": "Allow access to your photos in Settings to share photos and videos.",
+  "group_chat_media_open_settings": "Open Settings",
+  "group_chat_media_empty": "No photos or videos found on this device.",
+  "group_chat_media_empty_limited": "None of the photos you allowed are here yet.",
+  "group_chat_media_unreadable": "Some items couldn’t be loaded and were deselected. Select them again or send the rest.",
+  "group_chat_media_photo_limit": "You can select up to {count} photos.",
+  "@group_chat_media_photo_limit": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "group_chat_media_mixed_selection": "Send up to {count} photos, or one video on its own.",
+  "@group_chat_media_mixed_selection": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "group_chat_media_video_unreadable": "This video can’t be opened. Pick another one.",
+  "group_chat_media_error_photo_too_large": "This photo is too large to send, even after compressing it.",
+  "group_chat_media_error_too_large": "This file is too large to send.",
+  "group_chat_media_error_too_long": "Videos can be up to {max}.",
+  "@group_chat_media_error_too_long": {
+    "placeholders": {
+      "max": {
+        "type": "String"
+      }
+    }
+  },
+  "group_chat_media_error_unsupported": "This file type can’t be sent.",
+  "group_chat_media_error_rate_limited": "You’ve shared a lot of photos and videos. Try again later.",
+  "group_chat_media_error_disabled": "Photos and videos are turned off in this chat.",
+  "group_chat_media_video_busy": "Another video is still being prepared. Try again in a moment.",
+  "group_chat_media_video_too_large": "This video is {size} MB. Videos can be up to {max} MB, so it can’t be added.",
+  "@group_chat_media_video_too_large": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "group_chat_media_video_too_long": "This video is {duration}. Videos can be up to {max}, so it can’t be added.",
+  "@group_chat_media_video_too_long": {
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      },
+      "max": {
+        "type": "String"
+      }
+    }
+  },
+  "group_chat_media_camera_too_large": "This video is {size} MB. Videos can be up to {max} MB. Record a shorter clip.",
+  "@group_chat_media_camera_too_large": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "group_chat_media_camera_too_long": "This video is {duration}. Videos can be up to {max}. Record a shorter clip.",
+  "@group_chat_media_camera_too_long": {
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      },
+      "max": {
+        "type": "String"
+      }
+    }
+  },
+  "group_chat_media_position": "{index} of {total}",
+  "@group_chat_media_position": {
+    "placeholders": {
+      "index": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "group_chat_media_download": "Download",
+  "group_chat_media_saved": "Saved to your photos",
+  "group_chat_media_save_failed": "Couldn't save. Try again",
+  "group_chat_media_save_denied": "Allow photo access in Settings to save",
+  "group_chat_media_mute": "Mute",
+  "group_chat_media_unmute": "Unmute",
+  "group_chat_browser_open_external": "Open in browser",
+  "group_chat_browser_copy_link": "Copy link",
+  "group_chat_browser_link_copied": "Link copied",
+  "group_chat_browser_back": "Back",
+  "group_chat_browser_forward": "Forward",
+  "group_chat_browser_load_failed": "This page couldn't be loaded",
   "group_tab_posts": "Posts",
   "group_tab_events": "Events",
   "group_posts_empty_title": "No posts yet",
@@ -2331,36 +2800,17 @@
   "@practice_start_routine_hint": {
     "description": "Helper line under the Start a routine pill on the Practice tab."
   },
-  "settings_app_icon_row": "App icon",
-  "@settings_app_icon_row": {
-    "description": "Settings row that opens the app icon picker. Shown only to ITCC members (or while the LBDFI icon is on)."
+  "plan_day_locked": "This day is locked",
+  "@plan_day_locked": {
+    "description": "Shown in place of a plan day's tasks when the author has locked that day."
   },
-  "app_icon_choose_title": "Choose app icon",
-  "@app_icon_choose_title": {
-    "description": "Title of the bottom sheet listing the home-screen icons (WeBuddhist, LBDFI)."
-  },
-  "app_icon_lbdfi_prompt_title": "Use the LBDFI icon?",
-  "@app_icon_lbdfi_prompt_title": {
-    "description": "One-time prompt shown to members of the ITCC space. LBDFI is the organisation that runs ITCC; keep the name as is."
-  },
-  "app_icon_lbdfi_prompt_body": "As a member of ITCC, you can use the logo of Light of Buddhadharma Foundation International (LBDFI) as the WeBuddhist icon on your home screen. The app will also open with the LBDFI logo. You can change this anytime in Settings.",
-  "@app_icon_lbdfi_prompt_body": {
-    "description": "Body of the one-time LBDFI app icon prompt. ITCC and LBDFI are names; keep them as is."
-  },
-  "app_icon_lbdfi_prompt_use": "Use LBDFI icon",
-  "@app_icon_lbdfi_prompt_use": {
-    "description": "Button in the LBDFI app icon prompt that switches the home-screen icon."
-  },
-  "app_icon_lbdfi_prompt_not_now": "Not now",
-  "@app_icon_lbdfi_prompt_not_now": {
-    "description": "Button in the LBDFI app icon prompt that keeps the WeBuddhist icon."
-  },
-  "app_icon_applies_on_leave": "Your new icon shows on the home screen after you leave the app.",
-  "@app_icon_applies_on_leave": {
-    "description": "Android only: shown after picking an app icon, which the system applies once the app is in the background."
-  },
-  "app_icon_change_failed": "Couldn't change the app icon. Please try again.",
-  "@app_icon_change_failed": {
-    "description": "Shown when the device refuses to change the home-screen icon."
+  "plan_day_opens_at": "Opens {date}",
+  "@plan_day_opens_at": {
+    "description": "Shown on a locked plan day that opens at a set time. {date} is the local date and time, e.g. 8 Dec, 10:30.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
   }
 }

@@ -62,8 +62,10 @@ class LibraryRepository {
   final Map<String, Future<double>> _coverages = {};
   Future<Map<String, String>>? _languageNames;
 
+  /// [tagGroups]: AND between groups, OR within one (see
+  /// [LibraryRemoteDatasource.fetchTexts]).
   Future<LibraryTextPage> fetchChants({
-    required String tagId,
+    required List<String> tagGroups,
     String? language,
     String? title,
     required int limit,
@@ -71,7 +73,7 @@ class LibraryRepository {
     bool noCache = false,
   }) {
     return _datasource.fetchTexts(
-      tagId: tagId,
+      tagGroups: tagGroups,
       language: language,
       title: title,
       limit: limit,

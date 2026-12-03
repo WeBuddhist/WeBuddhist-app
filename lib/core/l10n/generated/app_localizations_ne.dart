@@ -424,6 +424,238 @@ class AppLocalizationsNe extends AppLocalizations {
   String get chant_book_fallback_title => 'जप पुस्तक';
 
   @override
+  String get chant_book_your_books => 'तपाईंका जप पुस्तकहरू';
+
+  @override
+  String get chant_book_name_hint => 'जप पुस्तकको नाम';
+
+  @override
+  String chant_book_added_to(String book) {
+    return '$book मा थपियो';
+  }
+
+  @override
+  String get chant_book_view => 'हेर्नुहोस्';
+
+  @override
+  String get chant_book_only_you => 'तपाईं मात्र';
+
+  @override
+  String get chant_book_private_note => 'तपाईंका जप पुस्तकहरू निजी छन्';
+
+  @override
+  String get chant_book_status_draft => 'मस्यौदा';
+
+  @override
+  String get chant_book_status_draft_note => 'एडमिनहरूले मात्र हेर्न सक्छन्';
+
+  @override
+  String get chant_book_status_members => 'सदस्यहरू मात्र';
+
+  @override
+  String chant_book_status_members_note(String spaceName) {
+    return '$spaceName का सदस्यहरू';
+  }
+
+  @override
+  String get chant_book_status_members_note_no_space => 'यो स्पेसका सदस्यहरू';
+
+  @override
+  String get chant_book_status_everyone => 'सबैजना';
+
+  @override
+  String get chant_book_status_everyone_note =>
+      'WeBuddhist मा जो कोहीले यसलाई भेट्टाउन सक्छन्';
+
+  @override
+  String chant_book_add_chants_count(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count पाठ थप्नुहोस्',
+      zero: 'पाठ थप्नुहोस्',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get chant_book_add_to_label => 'यसमा थप्नुहोस्';
+
+  @override
+  String get chant_book_just_me => 'म मात्र';
+
+  @override
+  String chant_book_suggested_name(String chant) {
+    return '$chant जप पुस्तक';
+  }
+
+  @override
+  String get chant_book_remove_chant_short => 'पाठ हटाउनुहोस्';
+
+  @override
+  String chant_book_removed_chant(String chant) {
+    return '$chant हटाइयो';
+  }
+
+  @override
+  String chant_book_empty_title(String name) {
+    return '$name खाली हुनेछ';
+  }
+
+  @override
+  String get chant_book_empty_message =>
+      'जप पुस्तक मेटाउनुहोस्, वा पछि पाठ थप्न यसलाई राख्नुहोस्। मेटाएपछि फिर्ता गर्न सकिँदैन।';
+
+  @override
+  String get chant_book_keep_it => 'राख्नुहोस्';
+
+  @override
+  String get chant_book_save_failed =>
+      'सुरक्षित गर्न सकिएन। आफ्नो जडान जाँच गर्नुहोस्।';
+
+  @override
+  String get chant_book_no_chants_yet => 'अहिलेसम्म कुनै पाठ छैन';
+
+  @override
+  String get chant_book_change => 'परिवर्तन गर्नुहोस्';
+
+  @override
+  String get chant_book_who_can_see => 'यसलाई कसले हेर्न सक्छ';
+
+  @override
+  String chant_book_visible_members_toast(String spaceName) {
+    return 'अब $spaceName का सदस्यहरूले यो हेर्न सक्छन्';
+  }
+
+  @override
+  String get chant_book_visible_members_toast_no_space =>
+      'अब सदस्यहरूले यो हेर्न सक्छन्';
+
+  @override
+  String get chant_book_visible_everyone_toast =>
+      'अब WeBuddhist मा जो कोहीले यसलाई भेट्टाउन सक्छन्';
+
+  @override
+  String get chant_book_visible_draft_toast =>
+      'अब एडमिनहरूले मात्र हेर्न सक्छन्';
+
+  @override
+  String chant_book_delete_named_title(String name) {
+    return '$name मेटाउने?';
+  }
+
+  @override
+  String get chant_book_delete_space_message =>
+      'यसका पाठ र अडियो पुस्तकालयमा रहनेछन्। यो फिर्ता गर्न सकिँदैन।';
+
+  @override
+  String get chant_book_audio => 'अडियो';
+
+  @override
+  String get chant_book_add_audio => 'अडियो थप्नुहोस्';
+
+  @override
+  String get chant_book_update_audio => 'अडियो अद्यावधिक गर्नुहोस्';
+
+  @override
+  String get chant_book_default_voice => 'पूर्वनिर्धारित आवाज';
+
+  @override
+  String get chant_book_choose_default => 'पूर्वनिर्धारित छान्नुहोस्';
+
+  @override
+  String get chant_book_default_badge => 'पूर्वनिर्धारित';
+
+  @override
+  String chant_book_now_default(String name) {
+    return 'अब $name पूर्वनिर्धारित हो';
+  }
+
+  @override
+  String chant_book_audio_limit(int count) {
+    return 'एउटा पाठमा बढीमा $count रेकर्डिङ हुन सक्छन्';
+  }
+
+  @override
+  String get chant_book_no_recordings =>
+      'यो स्पेसमा अहिलेसम्म कुनै रेकर्डिङ छैन';
+
+  @override
+  String get chant_book_upload_audio => 'अडियो अपलोड गर्नुहोस्';
+
+  @override
+  String chant_book_uploading(int percent) {
+    return 'अपलोड हुँदैछ… $percent%';
+  }
+
+  @override
+  String get chant_book_upload_failed =>
+      'अपलोड गर्न सकिएन · फेरि प्रयास गर्न ट्याप गर्नुहोस्';
+
+  @override
+  String chant_book_upload_too_large(int max) {
+    return '$max MB भन्दा सानो फाइल छान्नुहोस्';
+  }
+
+  @override
+  String get chant_book_upload_wrong_type =>
+      'MP3, M4A, WAV, AAC वा OGG फाइल छान्नुहोस्';
+
+  @override
+  String chant_book_audio_added_to_space(String spaceName) {
+    return '$spaceName को अडियोमा थपियो';
+  }
+
+  @override
+  String get chant_book_recording_name_hint => 'रेकर्डिङको नाम';
+
+  @override
+  String get chant_book_remove_file => 'फाइल हटाउनुहोस्';
+
+  @override
+  String get chant_book_yours => 'तपाईंको जप पुस्तक';
+
+  @override
+  String get chant_book_start => 'सुरु गर्नुहोस्';
+
+  @override
+  String get chant_book_read_along => 'सँगै पढ्नुहोस्';
+
+  @override
+  String get chant_book_remove_chant => 'जप पुस्तकबाट हटाउनुहोस्';
+
+  @override
+  String get chant_book_remove_chant_title => 'जप हटाउने?';
+
+  @override
+  String chant_book_remove_chant_message(String chant) {
+    return '\"$chant\" यस जप पुस्तकबाट हटाइनेछ';
+  }
+
+  @override
+  String get chant_book_remove => 'हटाउनुहोस्';
+
+  @override
+  String get chant_book_change_cover => 'आवरण बदल्नुहोस्';
+
+  @override
+  String get chant_book_cover_image => 'आवरण तस्बिर';
+
+  @override
+  String get chant_book_rename => 'जप पुस्तकको नाम बदल्नुहोस्';
+
+  @override
+  String get chant_book_reorder_chant => 'क्रम बदल्न तान्नुहोस्';
+
+  @override
+  String get chant_book_chant_options => 'जप विकल्पहरू';
+
+  @override
+  String chant_book_share_message(String name) {
+    return 'WeBuddhist मा मेरो जप पुस्तक \"$name\":';
+  }
+
+  @override
   String get my_recitation_collection_unavailable => 'अब उपलब्ध छैन';
 
   @override
@@ -2803,6 +3035,207 @@ class AppLocalizationsNe extends AppLocalizations {
       'त्यो सन्देश अब उपलब्ध छैन, त्यसैले उद्धरण हटाइयो। आफ्नो सन्देश पोस्ट गर्न फेरि पठाउनुहोस्';
 
   @override
+  String get group_chat_preview_photo => 'Photo';
+
+  @override
+  String group_chat_preview_photos(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count photos',
+      one: '1 photo',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get group_chat_preview_video => 'Video';
+
+  @override
+  String group_chat_preview_videos(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count videos',
+      one: '1 video',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get group_chat_preview_media => 'Media';
+
+  @override
+  String get group_chat_media_upload_failed =>
+      'Couldn\'t upload media. Try again';
+
+  @override
+  String group_chat_media_sending(int current, int total) {
+    return 'Sending $current of $total';
+  }
+
+  @override
+  String get group_chat_media_failed => 'Failed';
+
+  @override
+  String get group_chat_media_share_title => 'Share in chat';
+
+  @override
+  String get group_chat_media_gallery => 'Gallery';
+
+  @override
+  String get group_chat_media_camera => 'Camera';
+
+  @override
+  String get group_chat_media_photo => 'Photo';
+
+  @override
+  String get group_chat_media_video => 'Video';
+
+  @override
+  String get group_chat_media_caption_hint => 'Message…';
+
+  @override
+  String get group_chat_media_camera_caption_hint => 'Add a caption…';
+
+  @override
+  String get group_chat_media_send => 'Send';
+
+  @override
+  String get group_chat_media_limited_access =>
+      'Only the photos you allowed are shown.';
+
+  @override
+  String get group_chat_media_select_more => 'Select more';
+
+  @override
+  String get group_chat_media_permission_title => 'Allow photo access';
+
+  @override
+  String get group_chat_media_permission_body =>
+      'Allow access to your photos in Settings to share photos and videos.';
+
+  @override
+  String get group_chat_media_open_settings => 'Open Settings';
+
+  @override
+  String get group_chat_media_empty =>
+      'No photos or videos found on this device.';
+
+  @override
+  String get group_chat_media_empty_limited =>
+      'None of the photos you allowed are here yet.';
+
+  @override
+  String get group_chat_media_unreadable =>
+      'Some items couldn’t be loaded and were deselected. Select them again or send the rest.';
+
+  @override
+  String group_chat_media_photo_limit(int count) {
+    return 'You can select up to $count photos.';
+  }
+
+  @override
+  String group_chat_media_mixed_selection(int count) {
+    return 'Send up to $count photos, or one video on its own.';
+  }
+
+  @override
+  String get group_chat_media_video_unreadable =>
+      'This video can’t be opened. Pick another one.';
+
+  @override
+  String get group_chat_media_error_photo_too_large =>
+      'This photo is too large to send, even after compressing it.';
+
+  @override
+  String get group_chat_media_error_too_large =>
+      'This file is too large to send.';
+
+  @override
+  String group_chat_media_error_too_long(String max) {
+    return 'Videos can be up to $max.';
+  }
+
+  @override
+  String get group_chat_media_error_unsupported =>
+      'This file type can’t be sent.';
+
+  @override
+  String get group_chat_media_error_rate_limited =>
+      'You’ve shared a lot of photos and videos. Try again later.';
+
+  @override
+  String get group_chat_media_error_disabled =>
+      'Photos and videos are turned off in this chat.';
+
+  @override
+  String get group_chat_media_video_busy =>
+      'Another video is still being prepared. Try again in a moment.';
+
+  @override
+  String group_chat_media_video_too_large(String size, int max) {
+    return 'This video is $size MB. Videos can be up to $max MB, so it can’t be added.';
+  }
+
+  @override
+  String group_chat_media_video_too_long(String duration, String max) {
+    return 'This video is $duration. Videos can be up to $max, so it can’t be added.';
+  }
+
+  @override
+  String group_chat_media_camera_too_large(String size, int max) {
+    return 'This video is $size MB. Videos can be up to $max MB. Record a shorter clip.';
+  }
+
+  @override
+  String group_chat_media_camera_too_long(String duration, String max) {
+    return 'This video is $duration. Videos can be up to $max. Record a shorter clip.';
+  }
+
+  @override
+  String group_chat_media_position(int index, int total) {
+    return '$index of $total';
+  }
+
+  @override
+  String get group_chat_media_download => 'Download';
+
+  @override
+  String get group_chat_media_saved => 'Saved to your photos';
+
+  @override
+  String get group_chat_media_save_failed => 'Couldn\'t save. Try again';
+
+  @override
+  String get group_chat_media_save_denied =>
+      'Allow photo access in Settings to save';
+
+  @override
+  String get group_chat_media_mute => 'Mute';
+
+  @override
+  String get group_chat_media_unmute => 'Unmute';
+
+  @override
+  String get group_chat_browser_open_external => 'Open in browser';
+
+  @override
+  String get group_chat_browser_copy_link => 'Copy link';
+
+  @override
+  String get group_chat_browser_link_copied => 'Link copied';
+
+  @override
+  String get group_chat_browser_back => 'Back';
+
+  @override
+  String get group_chat_browser_forward => 'Forward';
+
+  @override
+  String get group_chat_browser_load_failed => 'This page couldn\'t be loaded';
+
+  @override
   String get group_tab_posts => 'पोस्टहरू';
 
   @override
@@ -4546,29 +4979,10 @@ class AppLocalizationsNe extends AppLocalizations {
       'वा कुनै अभ्यासमा ट्याप गरी \"मेरा अभ्यासहरूमा थप्नुहोस्\" छान्नुहोस्।';
 
   @override
-  String get settings_app_icon_row => 'एप आइकन';
+  String get plan_day_locked => 'यो दिन लक गरिएको छ';
 
   @override
-  String get app_icon_choose_title => 'एप आइकन छान्नुहोस्';
-
-  @override
-  String get app_icon_lbdfi_prompt_title => 'LBDFI आइकन प्रयोग गर्ने?';
-
-  @override
-  String get app_icon_lbdfi_prompt_body =>
-      'ITCC को सदस्यको रूपमा, तपाईं Light of Buddhadharma Foundation International (LBDFI) को लोगोलाई आफ्नो होम स्क्रिनमा WeBuddhist आइकनको रूपमा प्रयोग गर्न सक्नुहुन्छ। एप पनि LBDFI लोगोसँग खुल्नेछ। तपाईं यसलाई जुनसुकै बेला सेटिङमा परिवर्तन गर्न सक्नुहुन्छ।';
-
-  @override
-  String get app_icon_lbdfi_prompt_use => 'LBDFI आइकन प्रयोग गर्नुहोस्';
-
-  @override
-  String get app_icon_lbdfi_prompt_not_now => 'अहिले होइन';
-
-  @override
-  String get app_icon_applies_on_leave =>
-      'एपबाट बाहिर निस्केपछि तपाईंको नयाँ आइकन होम स्क्रिनमा देखिनेछ।';
-
-  @override
-  String get app_icon_change_failed =>
-      'एप आइकन परिवर्तन गर्न सकिएन। कृपया फेरि प्रयास गर्नुहोस्।';
+  String plan_day_opens_at(String date) {
+    return '$date मा खुल्नेछ';
+  }
 }

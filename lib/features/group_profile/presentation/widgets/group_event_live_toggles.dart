@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_pecha/core/constants/app_assets.dart';
+import 'package:flutter_pecha/core/constants/app_config.dart';
 import 'package:flutter_pecha/core/extensions/context_ext.dart';
 import 'package:flutter_pecha/core/theme/app_colors.dart';
+import 'package:flutter_pecha/core/theme/font_config.dart';
 import 'package:flutter_pecha/features/group_profile/presentation/utils/group_event_live_utils.dart';
+import 'package:flutter_pecha/features/reader/presentation/style/reader_fonts.dart';
 
 /// Video / audio-only switch for the event live stream.
 class GroupEventMediaToggle extends StatelessWidget {
@@ -34,40 +37,332 @@ class GroupEventMediaToggle extends StatelessWidget {
   }
 }
 
-/// Stream language switch (en / bo / zh).
-class GroupEventLanguageToggle extends StatelessWidget {
+/// Stream language pill for the live top bar: the current language and a
+/// caret. Tapping it opens a menu of [languages] 4px below, right-aligned,
+/// over a scrim that leaves the bar itself clear. The screens hide it when
+/// the event streams in one language only.
+class GroupEventLanguageDropdown extends StatefulWidget {
   final String language;
+  final List<String> languages;
   final ValueChanged<String> onChanged;
 
-  const GroupEventLanguageToggle({
+  const GroupEventLanguageDropdown({
     super.key,
     required this.language,
+    required this.languages,
     required this.onChanged,
   });
 
   @override
+  State<GroupEventLanguageDropdown> createState() =>
+      _GroupEventLanguageDropdownState();
+}
+
+class _GroupEventLanguageDropdownState
+    extends State<GroupEventLanguageDropdown> {
+  /// The menu while it is open.
+  _LanguageMenuRoute? _menu;
+  Size? _windowSize;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final size = MediaQuery.sizeOf(context);
+    // The menu is placed once, against the pill. When the window changes size
+    // the pill moves away from under it.
+    if (_windowSize != null && _windowSize != size) _closeMenu();
+    _windowSize = size;
+  }
+
+  @override
+  void dispose() {
+    // The pill goes when the stream is down to one language; a menu left
+    // behind would have nobody to report to.
+    _closeMenu();
+    super.dispose();
+  }
+
+  /// After the frame: routes cannot change while the tree is being built.
+  void _closeMenu() {
+    final menu = _menu;
+    if (menu == null) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (menu.isActive) menu.navigator?.removeRoute(menu);
+    });
+  }
+
+  Future<void> _openMenu() async {
+    final navigator = Navigator.of(context);
+    final trigger = context.findRenderObject() as RenderBox?;
+    final overlay = navigator.overlay?.context.findRenderObject() as RenderBox?;
+    if (trigger == null || overlay == null) return;
+    final anchor =
+        trigger.localToGlobal(Offset.zero, ancestor: overlay) & trigger.size;
+    // The scrim starts under the app bar, so the bar stays readable.
+    final appBarState = context.findAncestorStateOfType<State<AppBar>>();
+    final bar = appBarState?.context.findRenderObject() as RenderBox?;
+    final scrimTop = bar == null
+        ? anchor.bottom
+        : bar.localToGlobal(Offset.zero, ancestor: overlay).dy +
+              bar.size.height;
+
+    final menu = _LanguageMenuRoute(
+      anchor: anchor,
+      scrimTop: scrimTop,
+      overlaySize: overlay.size,
+      languages: widget.languages,
+      selected: widget.language,
+      barrierLabel: MaterialLocalizations.of(context).modalBarrierDismissLabel,
+    );
+    setState(() => _menu = menu);
+    final picked = await navigator.push<String>(menu);
+    if (!mounted) return;
+    setState(() => _menu = null);
+    if (picked != null && picked != widget.language) widget.onChanged(picked);
+  }
+
+  @override
   Widget build(BuildContext context) {
-    const languages = GroupEventLiveUtils.languages;
-    return _PillSegments(
-      selectedIndex: languages.indexOf(language).clamp(0, languages.length - 1),
-      onSelected: (index) => onChanged(languages[index]),
-      segments: [
-        for (final code in languages)
-          _Segment(
-            label: GroupEventLiveUtils.languageLabels[code] ?? code,
-            tooltip: code,
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final textColor = isDark
+        ? AppColors.textPrimaryDark
+        : AppColors.textPrimary;
+    return Semantics(
+      button: true,
+      label: context.l10n.select_language,
+      value: GroupEventLiveUtils.menuLabel(widget.language),
+      child: Tooltip(
+        message: context.l10n.select_language,
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: _openMenu,
+          // The pill is drawn 32px tall inside a 44px hit area.
+          child: SizedBox(
+            height: 44,
+            child: Center(
+              child: Container(
+                height: 32,
+                padding: const EdgeInsetsDirectional.only(start: 12, end: 10),
+                decoration: BoxDecoration(
+                  color: isDark
+                      ? AppColors.surfaceVariantDark
+                      : AppColors.grey100,
+                  borderRadius: BorderRadius.circular(999),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    _LanguageLabel(
+                      code: widget.language,
+                      text: GroupEventLiveUtils.shortLabel(widget.language),
+                      color: textColor,
+                    ),
+                    const SizedBox(width: 4),
+                    Icon(
+                      _menu != null ? AppAssets.caretUp : AppAssets.caretDown,
+                      size: 16,
+                      color: textColor,
+                    ),
+                  ],
+                ),
+              ),
+            ),
           ),
-      ],
+        ),
+      ),
+    );
+  }
+}
+
+/// A language name in the menu's type: Source Serif 16/20 for Latin and
+/// other scripts, Jomolhari 18/28 for Tibetan, which has no bold.
+class _LanguageLabel extends StatelessWidget {
+  final String code;
+  final String text;
+  final Color color;
+  final bool selected;
+
+  const _LanguageLabel({
+    required this.code,
+    required this.text,
+    required this.color,
+    this.selected = false,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final style = AppFontConfig.isTibetanLanguage(code)
+        ? TextStyle(
+            fontFamily: ReaderFonts.jomolhari.name,
+            fontSize: 18,
+            height: 28 / 18,
+            color: color,
+          )
+        : TextStyle(
+            fontFamily: AppFontConfig.getFontFamily(
+              AppConfig.englishLanguageCode,
+              FontType.content,
+            ),
+            fontSize: 16,
+            height: 20 / 16,
+            fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
+            color: color,
+          );
+    return Text(
+      text,
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
+      style: style,
+    );
+  }
+}
+
+class _LanguageMenuRoute extends PopupRoute<String> {
+  final Rect anchor;
+  final double scrimTop;
+  final Size overlaySize;
+  final List<String> languages;
+  final String selected;
+  @override
+  final String barrierLabel;
+
+  _LanguageMenuRoute({
+    required this.anchor,
+    required this.scrimTop,
+    required this.overlaySize,
+    required this.languages,
+    required this.selected,
+    required this.barrierLabel,
+  });
+
+  @override
+  Color? get barrierColor => null;
+
+  @override
+  bool get barrierDismissible => true;
+
+  @override
+  Duration get transitionDuration => const Duration(milliseconds: 150);
+
+  @override
+  Widget buildPage(
+    BuildContext context,
+    Animation<double> animation,
+    Animation<double> secondaryAnimation,
+  ) {
+    final top = anchor.bottom + 4;
+    // Room down to the bottom inset, so every row stays reachable.
+    final maxHeight =
+        overlaySize.height - top - MediaQuery.paddingOf(context).bottom - 16;
+    return FadeTransition(
+      opacity: CurvedAnimation(parent: animation, curve: Curves.easeOut),
+      child: Stack(
+        children: [
+          Positioned.fill(
+            top: scrimTop,
+            child: IgnorePointer(
+              child: ColoredBox(color: Colors.black.withValues(alpha: 0.2)),
+            ),
+          ),
+          Positioned(
+            top: top,
+            right: overlaySize.width - anchor.right,
+            child: _LanguageMenu(
+              languages: languages,
+              selected: selected,
+              maxHeight: maxHeight,
+              onSelected: (code) => Navigator.of(context).pop(code),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Surface fill, strong stroke, 12px radius and no shadow; 48px rows with a
+/// check on the current language. Scrolls past [maxHeight].
+class _LanguageMenu extends StatelessWidget {
+  final List<String> languages;
+  final String selected;
+  final double maxHeight;
+  final ValueChanged<String> onSelected;
+
+  const _LanguageMenu({
+    required this.languages,
+    required this.selected,
+    required this.maxHeight,
+    required this.onSelected,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final textColor = isDark
+        ? AppColors.textPrimaryDark
+        : AppColors.textPrimary;
+    return Material(
+      color: isDark ? AppColors.surfaceDark : AppColors.surfaceLight,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(12),
+        side: BorderSide(color: isDark ? AppColors.grey600 : AppColors.grey800),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: ConstrainedBox(
+        constraints: BoxConstraints(
+          minWidth: 200,
+          maxWidth: 200,
+          // At least one row, even on a very short screen.
+          maxHeight: maxHeight < 56 ? 56 : maxHeight,
+        ),
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(4),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              for (final code in languages)
+                Semantics(
+                  selected: code == selected,
+                  child: InkWell(
+                    borderRadius: BorderRadius.circular(8),
+                    onTap: () => onSelected(code),
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(minHeight: 48),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 12),
+                        child: Row(
+                          children: [
+                            Expanded(
+                              child: _LanguageLabel(
+                                code: code,
+                                text: GroupEventLiveUtils.menuLabel(code),
+                                color: textColor,
+                                selected: code == selected,
+                              ),
+                            ),
+                            if (code == selected) ...[
+                              const SizedBox(width: 8),
+                              Icon(AppAssets.check, size: 20, color: textColor),
+                            ],
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }
 
 class _Segment {
-  final IconData? icon;
-  final String? label;
+  final IconData icon;
   final String tooltip;
 
-  const _Segment({this.icon, this.label, required this.tooltip});
+  const _Segment({required this.icon, required this.tooltip});
 }
 
 class _PillSegments extends StatelessWidget {
@@ -119,27 +414,11 @@ class _PillSegments extends StatelessWidget {
                     color: i == selectedIndex ? thumbColor : Colors.transparent,
                     borderRadius: BorderRadius.circular(999),
                   ),
-                  child: segments[i].icon != null
-                      ? Icon(
-                          segments[i].icon,
-                          size: 18,
-                          color: i == selectedIndex
-                              ? activeColor
-                              : inactiveColor,
-                        )
-                      : Text(
-                          segments[i].label ?? '',
-                          style: TextStyle(
-                            fontSize: 13,
-                            height: 1.2,
-                            fontWeight: i == selectedIndex
-                                ? FontWeight.w700
-                                : FontWeight.w500,
-                            color: i == selectedIndex
-                                ? activeColor
-                                : inactiveColor,
-                          ),
-                        ),
+                  child: Icon(
+                    segments[i].icon,
+                    size: 18,
+                    color: i == selectedIndex ? activeColor : inactiveColor,
+                  ),
                 ),
               ),
             ),

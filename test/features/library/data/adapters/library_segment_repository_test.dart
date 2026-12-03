@@ -119,6 +119,7 @@ void main() {
 
     expect(info.segmentId, 's1');
     expect(info.translations, 1);
+    expect(info.translationEditionIds, hasLength(1));
     expect(info.relatedText.commentaries, 1);
     expect(info.relatedText.rootText, 0);
     expect(info.relatedText.hasRootText, isFalse);

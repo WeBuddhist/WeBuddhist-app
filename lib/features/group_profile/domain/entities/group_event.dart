@@ -251,11 +251,11 @@ class GroupEvent {
     this.locationId,
     this.location,
     this.eventFormat,
-    this.myParticipationType,
-    this.chatEnabled = false,
-    this.chatRoomId,
-    this.prayerRequestCount = 0,
-  });
+      this.myParticipationType,
+      this.chatEnabled = false,
+      this.chatRoomId,
+      this.prayerRequestCount = 0,
+    });
 
   /// A plan, a series or a recitation collection marks the event as a puja
   /// to enter.
@@ -288,13 +288,6 @@ class GroupEvent {
 
   /// See [GroupEventAccumulations.primary].
   GroupEventAccumulation? get primaryAccumulation => allAccumulations.primary;
-
-  /// First YouTube stream by display order, or null when the event has none.
-  GroupEventLink? get liveYoutubeLink {
-    final playable = youtube.where((link) => link.url.trim().isNotEmpty);
-    if (playable.isEmpty) return null;
-    return playable.reduce((a, b) => b.displayOrder < a.displayOrder ? b : a);
-  }
 }
 
 class GroupEventParticipantsPage {

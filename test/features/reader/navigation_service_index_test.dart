@@ -94,4 +94,33 @@ void main() {
     // The next chant loads its own library recordings.
     expect(next.playsChantRecordings, isTrue);
   });
+
+  test('moving between chants keeps the book\'s recordings', () {
+    const monks = ChantAudioTrack(
+      id: 'x1',
+      title: 'Monks',
+      url: 'https://s3/x1',
+    );
+    const nuns = ChantAudioTrack(id: 'x2', title: 'Nuns', url: 'https://s3/x2');
+    final context = NavigationContext(
+      source: NavigationSource.groupRecitationCollection,
+      planTextItems: _items(),
+      currentTextIndex: 0,
+      groupId: 'g',
+      collectionId: 'c',
+      bookAudio: const {
+        'a': [monks],
+        'b': [nuns, monks],
+      },
+    );
+
+    final next = service.createNavigationContextForIndex(context, 1)!;
+    expect(next.currentBookAudio, [nuns, monks]);
+
+    final back = service.createNavigationContextForIndex(next, 0)!;
+    expect(back.currentBookAudio, [monks]);
+
+    final third = service.createNavigationContextForIndex(back, 2)!;
+    expect(third.currentBookAudio, isEmpty);
+  });
 }

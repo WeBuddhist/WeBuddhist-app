@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_pecha/core/config/router/app_routes.dart';
 import 'package:flutter_pecha/core/constants/app_assets.dart';
 import 'package:flutter_pecha/core/constants/app_config.dart';
 import 'package:flutter_pecha/core/extensions/context_ext.dart';
@@ -7,6 +8,7 @@ import 'package:flutter_pecha/core/theme/font_config.dart';
 import 'package:flutter_pecha/core/widgets/cached_network_image_widget.dart';
 import 'package:flutter_pecha/features/connect/presentation/screens/discover_groups_screen.dart';
 import 'package:flutter_pecha/features/group_profile/domain/entities/group_profile.dart';
+import 'package:flutter_pecha/features/group_profile/presentation/utils/group_analytics.dart';
 import 'package:flutter_pecha/shared/utils/helper_functions.dart';
 import 'package:go_router/go_router.dart';
 
@@ -125,7 +127,13 @@ class _DiscoverGroupTile extends StatelessWidget {
     return SizedBox(
       width: 80,
       child: GestureDetector(
-        onTap: () => context.push('/home/group/${group.id}'),
+        onTap:
+            () => context.push(
+              AppRoutes.groupProfilePath(
+                group.id,
+                source: GroupViewSource.discover,
+              ),
+            ),
         child: Column(
           children: [
             Container(

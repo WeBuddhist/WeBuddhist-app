@@ -422,6 +422,237 @@ class AppLocalizationsBo extends AppLocalizations {
   String get chant_book_fallback_title => 'ཞལ་འདོན་དེབ།';
 
   @override
+  String get chant_book_your_books => 'ཁྱེད་ཀྱི་ཞལ་འདོན་དེབ།';
+
+  @override
+  String get chant_book_name_hint => 'ཞལ་འདོན་དེབ་ཀྱི་མིང་།';
+
+  @override
+  String chant_book_added_to(String book) {
+    return '$book ནང་བསྣན་ཟིན།';
+  }
+
+  @override
+  String get chant_book_view => 'ལྟ་བ།';
+
+  @override
+  String get chant_book_only_you => 'ཁྱེད་རང་ཁོ་ན།';
+
+  @override
+  String get chant_book_private_note =>
+      'ཁྱེད་ཀྱི་ཞལ་འདོན་དེབ་རྣམས་སྒེར་གྱི་ཡིན།';
+
+  @override
+  String get chant_book_status_draft => 'ཟིན་བྲིས།';
+
+  @override
+  String get chant_book_status_draft_note => 'དོ་དམ་པ་ཁོ་ནས་མཐོང་ཐུབ།';
+
+  @override
+  String get chant_book_status_members => 'ཚོགས་མི་ཁོ་ན།';
+
+  @override
+  String chant_book_status_members_note(String spaceName) {
+    return '$spaceName གི་ཚོགས་མི།';
+  }
+
+  @override
+  String get chant_book_status_members_note_no_space => 'ཚོགས་པ་འདིའི་ཚོགས་མི།';
+
+  @override
+  String get chant_book_status_everyone => 'ཚང་མ།';
+
+  @override
+  String get chant_book_status_everyone_note =>
+      'WeBuddhist ཐོག་གི་སུས་ཀྱང་རྙེད་ཐུབ།';
+
+  @override
+  String chant_book_add_chants_count(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'ཞལ་འདོན་ $count ཁ་སྣོན།',
+      zero: 'ཞལ་འདོན་ཁ་སྣོན།',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get chant_book_add_to_label => 'ཁ་སྣོན་ས།';
+
+  @override
+  String get chant_book_just_me => 'ང་རང་ཁོ་ན།';
+
+  @override
+  String chant_book_suggested_name(String chant) {
+    return '$chant ཞལ་འདོན་དེབ།';
+  }
+
+  @override
+  String get chant_book_remove_chant_short => 'ཞལ་འདོན་ཕྱིར་འབུད།';
+
+  @override
+  String chant_book_removed_chant(String chant) {
+    return '$chant ཕྱིར་བུད་ཟིན།';
+  }
+
+  @override
+  String chant_book_empty_title(String name) {
+    return '$name སྟོང་པ་ཆགས་འགྲོ།';
+  }
+
+  @override
+  String get chant_book_empty_message =>
+      'ཞལ་འདོན་དེབ་བསུབ་པའམ། རྗེས་སུ་ཞལ་འདོན་ཁ་སྣོན་ཆེད་ཉར་ཚགས་བྱོས། བསུབ་ཚར་ན་ཕྱིར་ལྡོག་མི་ཐུབ།';
+
+  @override
+  String get chant_book_keep_it => 'ཉར་ཚགས།';
+
+  @override
+  String get chant_book_save_failed =>
+      'ཉར་ཚགས་མ་ཐུབ། དྲ་རྒྱའི་འབྲེལ་མཐུད་ལ་ལྟ་རོགས།';
+
+  @override
+  String get chant_book_no_chants_yet => 'ད་དུང་ཞལ་འདོན་མེད།';
+
+  @override
+  String get chant_book_change => 'བསྒྱུར།';
+
+  @override
+  String get chant_book_who_can_see => 'སུས་མཐོང་ཐུབ།';
+
+  @override
+  String chant_book_visible_members_toast(String spaceName) {
+    return 'ད་ནི་ $spaceName གི་ཚོགས་མིས་མཐོང་ཐུབ།';
+  }
+
+  @override
+  String get chant_book_visible_members_toast_no_space =>
+      'ད་ནི་ཚོགས་མིས་མཐོང་ཐུབ།';
+
+  @override
+  String get chant_book_visible_everyone_toast =>
+      'ད་ནི་ WeBuddhist ཐོག་གི་སུས་ཀྱང་རྙེད་ཐུབ།';
+
+  @override
+  String get chant_book_visible_draft_toast => 'ད་ནི་དོ་དམ་པ་ཁོ་ནས་མཐོང་ཐུབ།';
+
+  @override
+  String chant_book_delete_named_title(String name) {
+    return '$name བསུབ་བམ།';
+  }
+
+  @override
+  String get chant_book_delete_space_message =>
+      'དེའི་ཞལ་འདོན་དང་སྒྲ་ཟིན་དཔེ་མཛོད་ནང་ལུས་ཡོད། འདི་ཕྱིར་ལྡོག་མི་ཐུབ།';
+
+  @override
+  String get chant_book_audio => 'སྒྲ།';
+
+  @override
+  String get chant_book_add_audio => 'སྒྲ་ཁ་སྣོན།';
+
+  @override
+  String get chant_book_update_audio => 'སྒྲ་གསར་བསྒྱུར།';
+
+  @override
+  String get chant_book_default_voice => 'སྔོན་སྒྲིག་སྐད།';
+
+  @override
+  String get chant_book_choose_default => 'སྔོན་སྒྲིག་འདེམས།';
+
+  @override
+  String get chant_book_default_badge => 'སྔོན་སྒྲིག';
+
+  @override
+  String chant_book_now_default(String name) {
+    return 'ད་ནི་ $name སྔོན་སྒྲིག་ཡིན།';
+  }
+
+  @override
+  String chant_book_audio_limit(int count) {
+    return 'ཞལ་འདོན་རེར་སྒྲ་ཟིན་ $count ལས་མང་བ་སྤྲོད་མི་ཐུབ།';
+  }
+
+  @override
+  String get chant_book_no_recordings => 'ཚོགས་པ་འདིར་ད་དུང་སྒྲ་ཟིན་མེད།';
+
+  @override
+  String get chant_book_upload_audio => 'སྒྲ་ཡར་འཇུག';
+
+  @override
+  String chant_book_uploading(int percent) {
+    return 'ཡར་འཇུག་བྱེད་བཞིན་པ… $percent%';
+  }
+
+  @override
+  String get chant_book_upload_failed =>
+      'ཡར་འཇུག་མ་ཐུབ། · ཡང་བསྐྱར་ཚོད་ལྟ་བྱེད་པར་མནན།';
+
+  @override
+  String chant_book_upload_too_large(int max) {
+    return 'MB $max ལས་ཆུང་བའི་ཡིག་ཆ་འདེམས།';
+  }
+
+  @override
+  String get chant_book_upload_wrong_type =>
+      'MP3, M4A, WAV, AAC ཡང་ན་ OGG ཡིག་ཆ་འདེམས།';
+
+  @override
+  String chant_book_audio_added_to_space(String spaceName) {
+    return '$spaceName གི་སྒྲ་ནང་བསྣན་ཟིན།';
+  }
+
+  @override
+  String get chant_book_recording_name_hint => 'སྒྲ་ཟིན་གྱི་མིང་།';
+
+  @override
+  String get chant_book_remove_file => 'ཡིག་ཆ་ཕྱིར་འབུད།';
+
+  @override
+  String get chant_book_yours => 'ཁྱེད་ཀྱི་ཞལ་འདོན་དེབ།';
+
+  @override
+  String get chant_book_start => 'འགོ་འཛུགས།';
+
+  @override
+  String get chant_book_read_along => 'མཉམ་དུ་ཀློག';
+
+  @override
+  String get chant_book_remove_chant => 'ཞལ་འདོན་དེབ་ནས་ཕྱིར་འདོན།';
+
+  @override
+  String get chant_book_remove_chant_title => 'ཞལ་འདོན་ཕྱིར་འདོན་བྱེད་དམ།';
+
+  @override
+  String chant_book_remove_chant_message(String chant) {
+    return '\"$chant\" ཞལ་འདོན་དེབ་འདི་ནས་ཕྱིར་འདོན་བྱེད་ངེས།';
+  }
+
+  @override
+  String get chant_book_remove => 'ཕྱིར་འདོན།';
+
+  @override
+  String get chant_book_change_cover => 'ཁ་ཤོག་བསྒྱུར།';
+
+  @override
+  String get chant_book_cover_image => 'ཁ་ཤོག་གི་འདྲ་པར།';
+
+  @override
+  String get chant_book_rename => 'ཞལ་འདོན་དེབ་ཀྱི་མིང་བསྒྱུར།';
+
+  @override
+  String get chant_book_reorder_chant => 'འཐེན་ནས་གོ་རིམ་བསྒྱུར།';
+
+  @override
+  String get chant_book_chant_options => 'ཞལ་འདོན་གདམ་ག';
+
+  @override
+  String chant_book_share_message(String name) {
+    return 'WeBuddhist ཐོག་གི་ངའི་ཞལ་འདོན་དེབ། \"$name\"';
+  }
+
+  @override
   String get my_recitation_collection_unavailable => 'ད་ལྟ་མི་འདུག';
 
   @override
@@ -2797,6 +3028,207 @@ class AppLocalizationsBo extends AppLocalizations {
       'འཕྲིན་ཡིག་དེ་ད་ལྟ་མི་འདུག་པས་ལུང་འདྲེན་བསུབ་ཟིན། ཁྱེད་ཀྱི་འཕྲིན་ཡིག་སྤེལ་བར་ཡང་བསྐྱར་གཏོང་རོགས།';
 
   @override
+  String get group_chat_preview_photo => 'Photo';
+
+  @override
+  String group_chat_preview_photos(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count photos',
+      one: '1 photo',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get group_chat_preview_video => 'Video';
+
+  @override
+  String group_chat_preview_videos(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count videos',
+      one: '1 video',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get group_chat_preview_media => 'Media';
+
+  @override
+  String get group_chat_media_upload_failed =>
+      'Couldn\'t upload media. Try again';
+
+  @override
+  String group_chat_media_sending(int current, int total) {
+    return 'Sending $current of $total';
+  }
+
+  @override
+  String get group_chat_media_failed => 'Failed';
+
+  @override
+  String get group_chat_media_share_title => 'Share in chat';
+
+  @override
+  String get group_chat_media_gallery => 'Gallery';
+
+  @override
+  String get group_chat_media_camera => 'Camera';
+
+  @override
+  String get group_chat_media_photo => 'Photo';
+
+  @override
+  String get group_chat_media_video => 'Video';
+
+  @override
+  String get group_chat_media_caption_hint => 'Message…';
+
+  @override
+  String get group_chat_media_camera_caption_hint => 'Add a caption…';
+
+  @override
+  String get group_chat_media_send => 'Send';
+
+  @override
+  String get group_chat_media_limited_access =>
+      'Only the photos you allowed are shown.';
+
+  @override
+  String get group_chat_media_select_more => 'Select more';
+
+  @override
+  String get group_chat_media_permission_title => 'Allow photo access';
+
+  @override
+  String get group_chat_media_permission_body =>
+      'Allow access to your photos in Settings to share photos and videos.';
+
+  @override
+  String get group_chat_media_open_settings => 'Open Settings';
+
+  @override
+  String get group_chat_media_empty =>
+      'No photos or videos found on this device.';
+
+  @override
+  String get group_chat_media_empty_limited =>
+      'None of the photos you allowed are here yet.';
+
+  @override
+  String get group_chat_media_unreadable =>
+      'Some items couldn’t be loaded and were deselected. Select them again or send the rest.';
+
+  @override
+  String group_chat_media_photo_limit(int count) {
+    return 'You can select up to $count photos.';
+  }
+
+  @override
+  String group_chat_media_mixed_selection(int count) {
+    return 'Send up to $count photos, or one video on its own.';
+  }
+
+  @override
+  String get group_chat_media_video_unreadable =>
+      'This video can’t be opened. Pick another one.';
+
+  @override
+  String get group_chat_media_error_photo_too_large =>
+      'This photo is too large to send, even after compressing it.';
+
+  @override
+  String get group_chat_media_error_too_large =>
+      'This file is too large to send.';
+
+  @override
+  String group_chat_media_error_too_long(String max) {
+    return 'Videos can be up to $max.';
+  }
+
+  @override
+  String get group_chat_media_error_unsupported =>
+      'This file type can’t be sent.';
+
+  @override
+  String get group_chat_media_error_rate_limited =>
+      'You’ve shared a lot of photos and videos. Try again later.';
+
+  @override
+  String get group_chat_media_error_disabled =>
+      'Photos and videos are turned off in this chat.';
+
+  @override
+  String get group_chat_media_video_busy =>
+      'Another video is still being prepared. Try again in a moment.';
+
+  @override
+  String group_chat_media_video_too_large(String size, int max) {
+    return 'This video is $size MB. Videos can be up to $max MB, so it can’t be added.';
+  }
+
+  @override
+  String group_chat_media_video_too_long(String duration, String max) {
+    return 'This video is $duration. Videos can be up to $max, so it can’t be added.';
+  }
+
+  @override
+  String group_chat_media_camera_too_large(String size, int max) {
+    return 'This video is $size MB. Videos can be up to $max MB. Record a shorter clip.';
+  }
+
+  @override
+  String group_chat_media_camera_too_long(String duration, String max) {
+    return 'This video is $duration. Videos can be up to $max. Record a shorter clip.';
+  }
+
+  @override
+  String group_chat_media_position(int index, int total) {
+    return '$index of $total';
+  }
+
+  @override
+  String get group_chat_media_download => 'Download';
+
+  @override
+  String get group_chat_media_saved => 'Saved to your photos';
+
+  @override
+  String get group_chat_media_save_failed => 'Couldn\'t save. Try again';
+
+  @override
+  String get group_chat_media_save_denied =>
+      'Allow photo access in Settings to save';
+
+  @override
+  String get group_chat_media_mute => 'Mute';
+
+  @override
+  String get group_chat_media_unmute => 'Unmute';
+
+  @override
+  String get group_chat_browser_open_external => 'Open in browser';
+
+  @override
+  String get group_chat_browser_copy_link => 'Copy link';
+
+  @override
+  String get group_chat_browser_link_copied => 'Link copied';
+
+  @override
+  String get group_chat_browser_back => 'Back';
+
+  @override
+  String get group_chat_browser_forward => 'Forward';
+
+  @override
+  String get group_chat_browser_load_failed => 'This page couldn\'t be loaded';
+
+  @override
   String get group_tab_posts => 'སྤེལ་བ།';
 
   @override
@@ -4538,30 +4970,10 @@ class AppLocalizationsBo extends AppLocalizations {
       'ཡང་ན་ཉམས་ལེན་ཞིག་མནན་ནས་ངའི་ཉམས་ལེན་ནང་སྣོན་ཞེས་པ་འདེམས།';
 
   @override
-  String get settings_app_icon_row => 'མཉེན་ཆས་ཀྱི་རྟགས་རིས།';
+  String get plan_day_locked => 'ཉིན་མོ་འདི་སྒོ་བརྒྱབ་ཡོད།';
 
   @override
-  String get app_icon_choose_title => 'མཉེན་ཆས་ཀྱི་རྟགས་རིས་འདེམས།';
-
-  @override
-  String get app_icon_lbdfi_prompt_title =>
-      'LBDFI ཡི་རྟགས་རིས་བེད་སྤྱོད་བྱེད་དམ།';
-
-  @override
-  String get app_icon_lbdfi_prompt_body =>
-      'ཁྱེད་ནི་ ITCC ཡི་ཚོགས་མི་ཡིན་པས། Light of Buddhadharma Foundation International (LBDFI) ཡི་མཚོན་རྟགས་དེ་ཁྱེད་ཀྱི་ཁ་པར་གཙོ་ངོས་ཀྱི་ WeBuddhist རྟགས་རིས་སུ་བེད་སྤྱོད་བྱེད་ཐུབ། མཉེན་ཆས་ཁ་ཕྱེ་སྐབས་ཀྱང་ LBDFI ཡི་མཚོན་རྟགས་མངོན་གྱི་རེད། སྒྲིག་འགོད་ནང་དུ་དུས་ནམ་ཡིན་ཡང་བསྒྱུར་ཆོག';
-
-  @override
-  String get app_icon_lbdfi_prompt_use => 'LBDFI ཡི་རྟགས་རིས་བེད་སྤྱོད།';
-
-  @override
-  String get app_icon_lbdfi_prompt_not_now => 'ད་ལྟ་མིན།';
-
-  @override
-  String get app_icon_applies_on_leave =>
-      'མཉེན་ཆས་ནས་ཕྱིར་ཐོན་རྗེས་རྟགས་རིས་གསར་པ་གཙོ་ངོས་སུ་མངོན་གྱི་རེད།';
-
-  @override
-  String get app_icon_change_failed =>
-      'མཉེན་ཆས་ཀྱི་རྟགས་རིས་བསྒྱུར་མ་ཐུབ། བསྐྱར་དུ་ཚོད་ལྟ་བྱོས།';
+  String plan_day_opens_at(String date) {
+    return '$date ལ་སྒོ་འབྱེད།';
+  }
 }

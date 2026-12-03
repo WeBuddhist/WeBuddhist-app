@@ -413,6 +413,228 @@ class AppLocalizationsZh extends AppLocalizations {
   String get chant_book_fallback_title => '持誦集';
 
   @override
+  String get chant_book_your_books => '你的持誦集';
+
+  @override
+  String get chant_book_name_hint => '持誦集名稱';
+
+  @override
+  String chant_book_added_to(String book) {
+    return '已加入$book';
+  }
+
+  @override
+  String get chant_book_view => '查看';
+
+  @override
+  String get chant_book_only_you => '僅限你';
+
+  @override
+  String get chant_book_private_note => '你的持誦集為私人';
+
+  @override
+  String get chant_book_status_draft => '草稿';
+
+  @override
+  String get chant_book_status_draft_note => '僅管理員可見';
+
+  @override
+  String get chant_book_status_members => '僅限成員';
+
+  @override
+  String chant_book_status_members_note(String spaceName) {
+    return '$spaceName 的成員';
+  }
+
+  @override
+  String get chant_book_status_members_note_no_space => '此社群的成員';
+
+  @override
+  String get chant_book_status_everyone => '所有人';
+
+  @override
+  String get chant_book_status_everyone_note => 'WeBuddhist 上的任何人都能找到';
+
+  @override
+  String chant_book_add_chants_count(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '加入 $count 段持誦',
+      zero: '加入持誦',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get chant_book_add_to_label => '加入到';
+
+  @override
+  String get chant_book_just_me => '只有我';
+
+  @override
+  String chant_book_suggested_name(String chant) {
+    return '$chant持誦集';
+  }
+
+  @override
+  String get chant_book_remove_chant_short => '移除持誦';
+
+  @override
+  String chant_book_removed_chant(String chant) {
+    return '已移除 $chant';
+  }
+
+  @override
+  String chant_book_empty_title(String name) {
+    return '$name 將變為空的';
+  }
+
+  @override
+  String get chant_book_empty_message => '刪除此持誦集，或保留以便日後加入持誦。刪除後無法復原。';
+
+  @override
+  String get chant_book_keep_it => '保留';
+
+  @override
+  String get chant_book_save_failed => '無法儲存，請檢查網路連線。';
+
+  @override
+  String get chant_book_no_chants_yet => '尚無持誦';
+
+  @override
+  String get chant_book_change => '更改';
+
+  @override
+  String get chant_book_who_can_see => '誰可以看到';
+
+  @override
+  String chant_book_visible_members_toast(String spaceName) {
+    return '$spaceName 的成員現在可以看到';
+  }
+
+  @override
+  String get chant_book_visible_members_toast_no_space => '成員現在可以看到';
+
+  @override
+  String get chant_book_visible_everyone_toast => 'WeBuddhist 上的任何人現在都能找到';
+
+  @override
+  String get chant_book_visible_draft_toast => '現在僅管理員可見';
+
+  @override
+  String chant_book_delete_named_title(String name) {
+    return '要刪除 $name 嗎？';
+  }
+
+  @override
+  String get chant_book_delete_space_message => '其中的持誦與音訊仍保留在資料庫中。此操作無法復原。';
+
+  @override
+  String get chant_book_audio => '音訊';
+
+  @override
+  String get chant_book_add_audio => '加入音訊';
+
+  @override
+  String get chant_book_update_audio => '更新音訊';
+
+  @override
+  String get chant_book_default_voice => '預設聲音';
+
+  @override
+  String get chant_book_choose_default => '選擇預設';
+
+  @override
+  String get chant_book_default_badge => '預設';
+
+  @override
+  String chant_book_now_default(String name) {
+    return '$name 現在是預設';
+  }
+
+  @override
+  String chant_book_audio_limit(int count) {
+    return '每段持誦最多可提供 $count 個錄音';
+  }
+
+  @override
+  String get chant_book_no_recordings => '此社群尚無錄音';
+
+  @override
+  String get chant_book_upload_audio => '上傳音訊';
+
+  @override
+  String chant_book_uploading(int percent) {
+    return '正在上傳… $percent%';
+  }
+
+  @override
+  String get chant_book_upload_failed => '無法上傳 · 點一下重試';
+
+  @override
+  String chant_book_upload_too_large(int max) {
+    return '請選擇小於 $max MB 的檔案';
+  }
+
+  @override
+  String get chant_book_upload_wrong_type => '請選擇 MP3、M4A、WAV、AAC 或 OGG 檔案';
+
+  @override
+  String chant_book_audio_added_to_space(String spaceName) {
+    return '已加入 $spaceName 的音訊';
+  }
+
+  @override
+  String get chant_book_recording_name_hint => '錄音名稱';
+
+  @override
+  String get chant_book_remove_file => '移除檔案';
+
+  @override
+  String get chant_book_yours => '你的持誦集';
+
+  @override
+  String get chant_book_start => '開始';
+
+  @override
+  String get chant_book_read_along => '跟讀';
+
+  @override
+  String get chant_book_remove_chant => '從持誦集移除';
+
+  @override
+  String get chant_book_remove_chant_title => '移除持誦？';
+
+  @override
+  String chant_book_remove_chant_message(String chant) {
+    return '「$chant」將從此持誦集移除';
+  }
+
+  @override
+  String get chant_book_remove => '移除';
+
+  @override
+  String get chant_book_change_cover => '更換封面';
+
+  @override
+  String get chant_book_cover_image => '封面圖片';
+
+  @override
+  String get chant_book_rename => '重新命名持誦集';
+
+  @override
+  String get chant_book_reorder_chant => '拖曳以重新排序';
+
+  @override
+  String get chant_book_chant_options => '持誦選項';
+
+  @override
+  String chant_book_share_message(String name) {
+    return '我在 WeBuddhist 上的持誦集「$name」：';
+  }
+
+  @override
   String get my_recitation_collection_unavailable => '已無法使用';
 
   @override
@@ -2655,6 +2877,207 @@ class AppLocalizationsZh extends AppLocalizations {
   String get group_chat_reply_parent_gone => '該訊息已無法使用，因此已移除引用。請重新傳送以發布您的訊息';
 
   @override
+  String get group_chat_preview_photo => 'Photo';
+
+  @override
+  String group_chat_preview_photos(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count photos',
+      one: '1 photo',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get group_chat_preview_video => 'Video';
+
+  @override
+  String group_chat_preview_videos(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count videos',
+      one: '1 video',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get group_chat_preview_media => 'Media';
+
+  @override
+  String get group_chat_media_upload_failed =>
+      'Couldn\'t upload media. Try again';
+
+  @override
+  String group_chat_media_sending(int current, int total) {
+    return 'Sending $current of $total';
+  }
+
+  @override
+  String get group_chat_media_failed => 'Failed';
+
+  @override
+  String get group_chat_media_share_title => 'Share in chat';
+
+  @override
+  String get group_chat_media_gallery => 'Gallery';
+
+  @override
+  String get group_chat_media_camera => 'Camera';
+
+  @override
+  String get group_chat_media_photo => 'Photo';
+
+  @override
+  String get group_chat_media_video => 'Video';
+
+  @override
+  String get group_chat_media_caption_hint => 'Message…';
+
+  @override
+  String get group_chat_media_camera_caption_hint => 'Add a caption…';
+
+  @override
+  String get group_chat_media_send => 'Send';
+
+  @override
+  String get group_chat_media_limited_access =>
+      'Only the photos you allowed are shown.';
+
+  @override
+  String get group_chat_media_select_more => 'Select more';
+
+  @override
+  String get group_chat_media_permission_title => 'Allow photo access';
+
+  @override
+  String get group_chat_media_permission_body =>
+      'Allow access to your photos in Settings to share photos and videos.';
+
+  @override
+  String get group_chat_media_open_settings => 'Open Settings';
+
+  @override
+  String get group_chat_media_empty =>
+      'No photos or videos found on this device.';
+
+  @override
+  String get group_chat_media_empty_limited =>
+      'None of the photos you allowed are here yet.';
+
+  @override
+  String get group_chat_media_unreadable =>
+      'Some items couldn’t be loaded and were deselected. Select them again or send the rest.';
+
+  @override
+  String group_chat_media_photo_limit(int count) {
+    return 'You can select up to $count photos.';
+  }
+
+  @override
+  String group_chat_media_mixed_selection(int count) {
+    return 'Send up to $count photos, or one video on its own.';
+  }
+
+  @override
+  String get group_chat_media_video_unreadable =>
+      'This video can’t be opened. Pick another one.';
+
+  @override
+  String get group_chat_media_error_photo_too_large =>
+      'This photo is too large to send, even after compressing it.';
+
+  @override
+  String get group_chat_media_error_too_large =>
+      'This file is too large to send.';
+
+  @override
+  String group_chat_media_error_too_long(String max) {
+    return 'Videos can be up to $max.';
+  }
+
+  @override
+  String get group_chat_media_error_unsupported =>
+      'This file type can’t be sent.';
+
+  @override
+  String get group_chat_media_error_rate_limited =>
+      'You’ve shared a lot of photos and videos. Try again later.';
+
+  @override
+  String get group_chat_media_error_disabled =>
+      'Photos and videos are turned off in this chat.';
+
+  @override
+  String get group_chat_media_video_busy =>
+      'Another video is still being prepared. Try again in a moment.';
+
+  @override
+  String group_chat_media_video_too_large(String size, int max) {
+    return 'This video is $size MB. Videos can be up to $max MB, so it can’t be added.';
+  }
+
+  @override
+  String group_chat_media_video_too_long(String duration, String max) {
+    return 'This video is $duration. Videos can be up to $max, so it can’t be added.';
+  }
+
+  @override
+  String group_chat_media_camera_too_large(String size, int max) {
+    return 'This video is $size MB. Videos can be up to $max MB. Record a shorter clip.';
+  }
+
+  @override
+  String group_chat_media_camera_too_long(String duration, String max) {
+    return 'This video is $duration. Videos can be up to $max. Record a shorter clip.';
+  }
+
+  @override
+  String group_chat_media_position(int index, int total) {
+    return '$index of $total';
+  }
+
+  @override
+  String get group_chat_media_download => 'Download';
+
+  @override
+  String get group_chat_media_saved => 'Saved to your photos';
+
+  @override
+  String get group_chat_media_save_failed => 'Couldn\'t save. Try again';
+
+  @override
+  String get group_chat_media_save_denied =>
+      'Allow photo access in Settings to save';
+
+  @override
+  String get group_chat_media_mute => 'Mute';
+
+  @override
+  String get group_chat_media_unmute => 'Unmute';
+
+  @override
+  String get group_chat_browser_open_external => 'Open in browser';
+
+  @override
+  String get group_chat_browser_copy_link => 'Copy link';
+
+  @override
+  String get group_chat_browser_link_copied => 'Link copied';
+
+  @override
+  String get group_chat_browser_back => 'Back';
+
+  @override
+  String get group_chat_browser_forward => 'Forward';
+
+  @override
+  String get group_chat_browser_load_failed => 'This page couldn\'t be loaded';
+
+  @override
   String get group_tab_posts => '貼文';
 
   @override
@@ -4360,29 +4783,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get practice_start_routine_hint => '或點選一項修持，選擇「加入我的修持」。';
 
   @override
-  String get settings_app_icon_row => '應用程式圖示';
+  String get plan_day_locked => '此日已鎖定';
 
   @override
-  String get app_icon_choose_title => '選擇應用程式圖示';
-
-  @override
-  String get app_icon_lbdfi_prompt_title => '要使用 LBDFI 圖示嗎？';
-
-  @override
-  String get app_icon_lbdfi_prompt_body =>
-      '身為 ITCC 成員，您可以將 Light of Buddhadharma Foundation International（LBDFI） 的標誌設為主畫面上的 WeBuddhist 圖示，應用程式開啟時也會顯示 LBDFI 標誌。您隨時可以在「設定」中更改。';
-
-  @override
-  String get app_icon_lbdfi_prompt_use => '使用 LBDFI 圖示';
-
-  @override
-  String get app_icon_lbdfi_prompt_not_now => '暫時不要';
-
-  @override
-  String get app_icon_applies_on_leave => '離開應用程式後，新圖示就會顯示在主畫面上。';
-
-  @override
-  String get app_icon_change_failed => '無法更改應用程式圖示，請再試一次。';
+  String plan_day_opens_at(String date) {
+    return '$date 開放';
+  }
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hans`).
@@ -4792,6 +5198,228 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get chant_book_fallback_title => '持诵集';
+
+  @override
+  String get chant_book_your_books => '你的持诵集';
+
+  @override
+  String get chant_book_name_hint => '持诵集名称';
+
+  @override
+  String chant_book_added_to(String book) {
+    return '已加入$book';
+  }
+
+  @override
+  String get chant_book_view => '查看';
+
+  @override
+  String get chant_book_only_you => '仅限你';
+
+  @override
+  String get chant_book_private_note => '你的持诵集为私人';
+
+  @override
+  String get chant_book_status_draft => '草稿';
+
+  @override
+  String get chant_book_status_draft_note => '仅管理员可见';
+
+  @override
+  String get chant_book_status_members => '仅限成员';
+
+  @override
+  String chant_book_status_members_note(String spaceName) {
+    return '$spaceName 的成员';
+  }
+
+  @override
+  String get chant_book_status_members_note_no_space => '此社群的成员';
+
+  @override
+  String get chant_book_status_everyone => '所有人';
+
+  @override
+  String get chant_book_status_everyone_note => 'WeBuddhist 上的任何人都能找到';
+
+  @override
+  String chant_book_add_chants_count(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '加入 $count 段持诵',
+      zero: '加入持诵',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get chant_book_add_to_label => '加入到';
+
+  @override
+  String get chant_book_just_me => '只有我';
+
+  @override
+  String chant_book_suggested_name(String chant) {
+    return '$chant持诵集';
+  }
+
+  @override
+  String get chant_book_remove_chant_short => '移除持诵';
+
+  @override
+  String chant_book_removed_chant(String chant) {
+    return '已移除 $chant';
+  }
+
+  @override
+  String chant_book_empty_title(String name) {
+    return '$name 将变为空的';
+  }
+
+  @override
+  String get chant_book_empty_message => '删除此持诵集，或保留以便日后加入持诵。删除后无法恢复。';
+
+  @override
+  String get chant_book_keep_it => '保留';
+
+  @override
+  String get chant_book_save_failed => '无法保存，请检查网络连接。';
+
+  @override
+  String get chant_book_no_chants_yet => '尚无持诵';
+
+  @override
+  String get chant_book_change => '更改';
+
+  @override
+  String get chant_book_who_can_see => '谁可以看到';
+
+  @override
+  String chant_book_visible_members_toast(String spaceName) {
+    return '$spaceName 的成员现在可以看到';
+  }
+
+  @override
+  String get chant_book_visible_members_toast_no_space => '成员现在可以看到';
+
+  @override
+  String get chant_book_visible_everyone_toast => 'WeBuddhist 上的任何人现在都能找到';
+
+  @override
+  String get chant_book_visible_draft_toast => '现在仅管理员可见';
+
+  @override
+  String chant_book_delete_named_title(String name) {
+    return '要删除 $name 吗？';
+  }
+
+  @override
+  String get chant_book_delete_space_message => '其中的持诵与音频仍保留在资料库中。此操作无法恢复。';
+
+  @override
+  String get chant_book_audio => '音频';
+
+  @override
+  String get chant_book_add_audio => '加入音频';
+
+  @override
+  String get chant_book_update_audio => '更新音频';
+
+  @override
+  String get chant_book_default_voice => '默认声音';
+
+  @override
+  String get chant_book_choose_default => '选择默认';
+
+  @override
+  String get chant_book_default_badge => '默认';
+
+  @override
+  String chant_book_now_default(String name) {
+    return '$name 现在是默认';
+  }
+
+  @override
+  String chant_book_audio_limit(int count) {
+    return '每段持诵最多可提供 $count 个录音';
+  }
+
+  @override
+  String get chant_book_no_recordings => '此社群尚无录音';
+
+  @override
+  String get chant_book_upload_audio => '上传音频';
+
+  @override
+  String chant_book_uploading(int percent) {
+    return '正在上传… $percent%';
+  }
+
+  @override
+  String get chant_book_upload_failed => '无法上传 · 点一下重试';
+
+  @override
+  String chant_book_upload_too_large(int max) {
+    return '请选择小于 $max MB 的文件';
+  }
+
+  @override
+  String get chant_book_upload_wrong_type => '请选择 MP3、M4A、WAV、AAC 或 OGG 文件';
+
+  @override
+  String chant_book_audio_added_to_space(String spaceName) {
+    return '已加入 $spaceName 的音频';
+  }
+
+  @override
+  String get chant_book_recording_name_hint => '录音名称';
+
+  @override
+  String get chant_book_remove_file => '移除文件';
+
+  @override
+  String get chant_book_yours => '你的持诵集';
+
+  @override
+  String get chant_book_start => '开始';
+
+  @override
+  String get chant_book_read_along => '跟读';
+
+  @override
+  String get chant_book_remove_chant => '从持诵集移除';
+
+  @override
+  String get chant_book_remove_chant_title => '移除持诵？';
+
+  @override
+  String chant_book_remove_chant_message(String chant) {
+    return '“$chant”将从此持诵集移除';
+  }
+
+  @override
+  String get chant_book_remove => '移除';
+
+  @override
+  String get chant_book_change_cover => '更换封面';
+
+  @override
+  String get chant_book_cover_image => '封面图片';
+
+  @override
+  String get chant_book_rename => '重命名持诵集';
+
+  @override
+  String get chant_book_reorder_chant => '拖动以重新排序';
+
+  @override
+  String get chant_book_chant_options => '持诵选项';
+
+  @override
+  String chant_book_share_message(String name) {
+    return '我在 WeBuddhist 上的持诵集“$name”：';
+  }
 
   @override
   String get my_recitation_collection_unavailable => '已无法使用';
@@ -8492,27 +9120,10 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get practice_start_routine_hint => '或点选一项修持，选择“加入我的修持”。';
 
   @override
-  String get settings_app_icon_row => '应用程序图标';
+  String get plan_day_locked => '此日已锁定';
 
   @override
-  String get app_icon_choose_title => '选择应用程序图标';
-
-  @override
-  String get app_icon_lbdfi_prompt_title => '要使用 LBDFI 图标吗？';
-
-  @override
-  String get app_icon_lbdfi_prompt_body =>
-      '作为 ITCC 成员，您可以将 Light of Buddhadharma Foundation International（LBDFI） 的标志设为主屏幕上的 WeBuddhist 图标，应用程序打开时也会显示 LBDFI 标志。您随时可以在“设置”中更改。';
-
-  @override
-  String get app_icon_lbdfi_prompt_use => '使用 LBDFI 图标';
-
-  @override
-  String get app_icon_lbdfi_prompt_not_now => '暂时不用';
-
-  @override
-  String get app_icon_applies_on_leave => '离开应用程序后，新图标就会显示在主屏幕上。';
-
-  @override
-  String get app_icon_change_failed => '无法更改应用程序图标，请再试一次。';
+  String plan_day_opens_at(String date) {
+    return '$date 开放';
+  }
 }

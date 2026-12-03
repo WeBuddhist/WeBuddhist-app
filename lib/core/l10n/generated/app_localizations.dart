@@ -847,6 +847,378 @@ abstract class AppLocalizations {
   /// **'Chant book'**
   String get chant_book_fallback_title;
 
+  /// Heading over the user's own chant books in the Add to chant book sheet.
+  ///
+  /// In en, this message translates to:
+  /// **'Your chant books'**
+  String get chant_book_your_books;
+
+  /// Placeholder in the empty name field of the New chant book sheet.
+  ///
+  /// In en, this message translates to:
+  /// **'Chant book name'**
+  String get chant_book_name_hint;
+
+  /// Toast after a chant is added to an existing chant book; book is its name.
+  ///
+  /// In en, this message translates to:
+  /// **'Added to {book}'**
+  String chant_book_added_to(String book);
+
+  /// Toast action that opens the chant book the chant was just added to.
+  ///
+  /// In en, this message translates to:
+  /// **'View'**
+  String get chant_book_view;
+
+  /// Who can see a personal chant book.
+  ///
+  /// In en, this message translates to:
+  /// **'Only you'**
+  String get chant_book_only_you;
+
+  /// Line under Only you on a personal chant book.
+  ///
+  /// In en, this message translates to:
+  /// **'Your chant books are private'**
+  String get chant_book_private_note;
+
+  /// Who can see a space chant book: only its admins (status DRAFT).
+  ///
+  /// In en, this message translates to:
+  /// **'Draft'**
+  String get chant_book_status_draft;
+
+  /// Line under Draft on a space chant book.
+  ///
+  /// In en, this message translates to:
+  /// **'Only admins can see it'**
+  String get chant_book_status_draft_note;
+
+  /// Who can see a space chant book: the space's members (status PRIVATE).
+  ///
+  /// In en, this message translates to:
+  /// **'Only members'**
+  String get chant_book_status_members;
+
+  /// Line under Only members, naming the space.
+  ///
+  /// In en, this message translates to:
+  /// **'Members of {spaceName}'**
+  String chant_book_status_members_note(String spaceName);
+
+  /// Line under Only members when the space's name is not loaded.
+  ///
+  /// In en, this message translates to:
+  /// **'Members of this space'**
+  String get chant_book_status_members_note_no_space;
+
+  /// Who can see a space chant book: everyone (status PUBLIC).
+  ///
+  /// In en, this message translates to:
+  /// **'Everyone'**
+  String get chant_book_status_everyone;
+
+  /// Line under Everyone on a space chant book.
+  ///
+  /// In en, this message translates to:
+  /// **'Anyone on WeBuddhist can find it'**
+  String get chant_book_status_everyone_note;
+
+  /// Button on Add chants for a space chant book: how many new chants it adds.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0 {Add chants} =1 {Add 1 chant} other {Add {count} chants}}'**
+  String chant_book_add_chants_count(int count);
+
+  /// Label over the places a new chant book can go, in New chant book.
+  ///
+  /// In en, this message translates to:
+  /// **'Add to'**
+  String get chant_book_add_to_label;
+
+  /// New chant book's place for the user's own book, under the spaces they edit.
+  ///
+  /// In en, this message translates to:
+  /// **'Just me'**
+  String get chant_book_just_me;
+
+  /// Name suggested for a new chant book made from a chant.
+  ///
+  /// In en, this message translates to:
+  /// **'{chant} chant book'**
+  String chant_book_suggested_name(String chant);
+
+  /// In a space chant book's chant menu: remove the chant from the book.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove chant'**
+  String get chant_book_remove_chant_short;
+
+  /// Toast after a chant is removed from a chant book; Undo follows.
+  ///
+  /// In en, this message translates to:
+  /// **'Removed {chant}'**
+  String chant_book_removed_chant(String chant);
+
+  /// Dialog title when removing a chant book's last chant.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} will be empty'**
+  String chant_book_empty_title(String name);
+
+  /// Dialog text when removing a chant book's last chant.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete the chant book, or keep it to add chants later. Deleting can\'t be undone.'**
+  String get chant_book_empty_message;
+
+  /// Keep the chant book empty instead of deleting it.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep it'**
+  String get chant_book_keep_it;
+
+  /// Toast when a chant book change could not be saved; Retry follows.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t save. Check your connection.'**
+  String get chant_book_save_failed;
+
+  /// Shown in a chant book with no chants.
+  ///
+  /// In en, this message translates to:
+  /// **'No chants yet'**
+  String get chant_book_no_chants_yet;
+
+  /// Next to who can see a space chant book: opens Who can see it.
+  ///
+  /// In en, this message translates to:
+  /// **'Change'**
+  String get chant_book_change;
+
+  /// Title of the sheet choosing who can see a space chant book, and its row in the book's menu.
+  ///
+  /// In en, this message translates to:
+  /// **'Who can see it'**
+  String get chant_book_who_can_see;
+
+  /// Toast after a space chant book is set to Only members; Undo follows.
+  ///
+  /// In en, this message translates to:
+  /// **'{spaceName} members can now see it'**
+  String chant_book_visible_members_toast(String spaceName);
+
+  /// As chant_book_visible_members_toast when the space's name is not loaded.
+  ///
+  /// In en, this message translates to:
+  /// **'Members can now see it'**
+  String get chant_book_visible_members_toast_no_space;
+
+  /// Toast after a space chant book is set to Everyone; Undo follows.
+  ///
+  /// In en, this message translates to:
+  /// **'Anyone on WeBuddhist can now find it'**
+  String get chant_book_visible_everyone_toast;
+
+  /// Toast after a space chant book is set back to Draft; Undo follows.
+  ///
+  /// In en, this message translates to:
+  /// **'Only admins can see it now'**
+  String get chant_book_visible_draft_toast;
+
+  /// Title of the confirmation before deleting a chant book.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete {name}?'**
+  String chant_book_delete_named_title(String name);
+
+  /// Text of the confirmation before deleting a space chant book.
+  ///
+  /// In en, this message translates to:
+  /// **'Its chants and audio stay in the library. This can\'t be undone.'**
+  String get chant_book_delete_space_message;
+
+  /// Title of the sheet where a space chant book editor picks a chant's recordings.
+  ///
+  /// In en, this message translates to:
+  /// **'Audio'**
+  String get chant_book_audio;
+
+  /// In a space chant's menu, when it has no recordings: opens Audio.
+  ///
+  /// In en, this message translates to:
+  /// **'Add audio'**
+  String get chant_book_add_audio;
+
+  /// In a space chant's menu, when it has recordings: opens Audio.
+  ///
+  /// In en, this message translates to:
+  /// **'Update audio'**
+  String get chant_book_update_audio;
+
+  /// Row in Audio naming the recording members hear first; opens Choose default.
+  ///
+  /// In en, this message translates to:
+  /// **'Default voice'**
+  String get chant_book_default_voice;
+
+  /// Title of the page picking a chant's default recording.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose default'**
+  String get chant_book_choose_default;
+
+  /// Badge on the recording a chant plays first.
+  ///
+  /// In en, this message translates to:
+  /// **'Default'**
+  String get chant_book_default_badge;
+
+  /// Toast when unticking the default recording makes the next one the default; Undo follows.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} is now the default'**
+  String chant_book_now_default(String name);
+
+  /// Toast when ticking more recordings than a chant can offer.
+  ///
+  /// In en, this message translates to:
+  /// **'A chant can offer up to {count} recordings'**
+  String chant_book_audio_limit(int count);
+
+  /// Shown in Audio when the space has no recordings.
+  ///
+  /// In en, this message translates to:
+  /// **'No recordings in this space yet'**
+  String get chant_book_no_recordings;
+
+  /// Uploads a recording to a space's audio; also the title of that sheet.
+  ///
+  /// In en, this message translates to:
+  /// **'Upload audio'**
+  String get chant_book_upload_audio;
+
+  /// Status of a recording being uploaded.
+  ///
+  /// In en, this message translates to:
+  /// **'Uploading… {percent}%'**
+  String chant_book_uploading(int percent);
+
+  /// Status of a recording that failed to upload; tapping it retries.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t upload · Tap to try again'**
+  String get chant_book_upload_failed;
+
+  /// Shown when a picked recording is too big to upload.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a file under {max} MB'**
+  String chant_book_upload_too_large(int max);
+
+  /// Shown when a picked file is not a supported audio type.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose an MP3, M4A, WAV, AAC or OGG file'**
+  String get chant_book_upload_wrong_type;
+
+  /// Toast after a recording is uploaded to a space from Chants.
+  ///
+  /// In en, this message translates to:
+  /// **'Added to {spaceName}\'s audio'**
+  String chant_book_audio_added_to_space(String spaceName);
+
+  /// Placeholder of a recording's name field.
+  ///
+  /// In en, this message translates to:
+  /// **'Recording name'**
+  String get chant_book_recording_name_hint;
+
+  /// Drops the picked recording before it is uploaded.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove file'**
+  String get chant_book_remove_file;
+
+  /// Follows the chant count on the user's own chant book page, e.g. 1 chant · Your chant book.
+  ///
+  /// In en, this message translates to:
+  /// **'Your chant book'**
+  String get chant_book_yours;
+
+  /// Button on a chant book page that opens its first chant.
+  ///
+  /// In en, this message translates to:
+  /// **'Start'**
+  String get chant_book_start;
+
+  /// Follows the language on a text-only chant row in a chant book, e.g. Tibetan · read along.
+  ///
+  /// In en, this message translates to:
+  /// **'read along'**
+  String get chant_book_read_along;
+
+  /// Option in a chant row's menu on the user's chant book page.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove from chant book'**
+  String get chant_book_remove_chant;
+
+  /// Title of the dialog confirming a chant's removal from a chant book.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove chant?'**
+  String get chant_book_remove_chant_title;
+
+  /// Body of the dialog confirming a chant's removal; chant is its title.
+  ///
+  /// In en, this message translates to:
+  /// **'\"{chant}\" will be removed from this chant book'**
+  String chant_book_remove_chant_message(String chant);
+
+  /// Confirm button that removes a chant from a chant book.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get chant_book_remove;
+
+  /// Spoken label for the camera button on a chant book's cover.
+  ///
+  /// In en, this message translates to:
+  /// **'Change cover'**
+  String get chant_book_change_cover;
+
+  /// Title of the sheet that changes a chant book's cover: choose a photo or take one.
+  ///
+  /// In en, this message translates to:
+  /// **'Cover image'**
+  String get chant_book_cover_image;
+
+  /// Spoken label for the tappable chant book name that edits it in place.
+  ///
+  /// In en, this message translates to:
+  /// **'Rename chant book'**
+  String get chant_book_rename;
+
+  /// Spoken label for a chant row's drag handle.
+  ///
+  /// In en, this message translates to:
+  /// **'Drag to reorder'**
+  String get chant_book_reorder_chant;
+
+  /// Spoken label for a chant row's three-dot menu on a chant book page.
+  ///
+  /// In en, this message translates to:
+  /// **'Chant options'**
+  String get chant_book_chant_options;
+
+  /// First line of the text shared for a personal chant book; its chants follow, one per line.
+  ///
+  /// In en, this message translates to:
+  /// **'My chant book \"{name}\" on WeBuddhist:'**
+  String chant_book_share_message(String name);
+
   /// No description provided for @my_recitation_collection_unavailable.
   ///
   /// In en, this message translates to:
@@ -4859,6 +5231,312 @@ abstract class AppLocalizations {
   /// **'That message is no longer available, so the quote was removed. Send again to post your message'**
   String get group_chat_reply_parent_gone;
 
+  /// No description provided for @group_chat_preview_photo.
+  ///
+  /// In en, this message translates to:
+  /// **'Photo'**
+  String get group_chat_preview_photo;
+
+  /// No description provided for @group_chat_preview_photos.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1 {1 photo} other {{count} photos}}'**
+  String group_chat_preview_photos(int count);
+
+  /// No description provided for @group_chat_preview_video.
+  ///
+  /// In en, this message translates to:
+  /// **'Video'**
+  String get group_chat_preview_video;
+
+  /// No description provided for @group_chat_preview_videos.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1 {1 video} other {{count} videos}}'**
+  String group_chat_preview_videos(int count);
+
+  /// No description provided for @group_chat_preview_media.
+  ///
+  /// In en, this message translates to:
+  /// **'Media'**
+  String get group_chat_preview_media;
+
+  /// No description provided for @group_chat_media_upload_failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t upload media. Try again'**
+  String get group_chat_media_upload_failed;
+
+  /// No description provided for @group_chat_media_sending.
+  ///
+  /// In en, this message translates to:
+  /// **'Sending {current} of {total}'**
+  String group_chat_media_sending(int current, int total);
+
+  /// No description provided for @group_chat_media_failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed'**
+  String get group_chat_media_failed;
+
+  /// No description provided for @group_chat_media_share_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Share in chat'**
+  String get group_chat_media_share_title;
+
+  /// No description provided for @group_chat_media_gallery.
+  ///
+  /// In en, this message translates to:
+  /// **'Gallery'**
+  String get group_chat_media_gallery;
+
+  /// No description provided for @group_chat_media_camera.
+  ///
+  /// In en, this message translates to:
+  /// **'Camera'**
+  String get group_chat_media_camera;
+
+  /// No description provided for @group_chat_media_photo.
+  ///
+  /// In en, this message translates to:
+  /// **'Photo'**
+  String get group_chat_media_photo;
+
+  /// No description provided for @group_chat_media_video.
+  ///
+  /// In en, this message translates to:
+  /// **'Video'**
+  String get group_chat_media_video;
+
+  /// No description provided for @group_chat_media_caption_hint.
+  ///
+  /// In en, this message translates to:
+  /// **'Message…'**
+  String get group_chat_media_caption_hint;
+
+  /// No description provided for @group_chat_media_camera_caption_hint.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a caption…'**
+  String get group_chat_media_camera_caption_hint;
+
+  /// No description provided for @group_chat_media_send.
+  ///
+  /// In en, this message translates to:
+  /// **'Send'**
+  String get group_chat_media_send;
+
+  /// No description provided for @group_chat_media_limited_access.
+  ///
+  /// In en, this message translates to:
+  /// **'Only the photos you allowed are shown.'**
+  String get group_chat_media_limited_access;
+
+  /// No description provided for @group_chat_media_select_more.
+  ///
+  /// In en, this message translates to:
+  /// **'Select more'**
+  String get group_chat_media_select_more;
+
+  /// No description provided for @group_chat_media_permission_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow photo access'**
+  String get group_chat_media_permission_title;
+
+  /// No description provided for @group_chat_media_permission_body.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow access to your photos in Settings to share photos and videos.'**
+  String get group_chat_media_permission_body;
+
+  /// No description provided for @group_chat_media_open_settings.
+  ///
+  /// In en, this message translates to:
+  /// **'Open Settings'**
+  String get group_chat_media_open_settings;
+
+  /// No description provided for @group_chat_media_empty.
+  ///
+  /// In en, this message translates to:
+  /// **'No photos or videos found on this device.'**
+  String get group_chat_media_empty;
+
+  /// No description provided for @group_chat_media_empty_limited.
+  ///
+  /// In en, this message translates to:
+  /// **'None of the photos you allowed are here yet.'**
+  String get group_chat_media_empty_limited;
+
+  /// No description provided for @group_chat_media_unreadable.
+  ///
+  /// In en, this message translates to:
+  /// **'Some items couldn’t be loaded and were deselected. Select them again or send the rest.'**
+  String get group_chat_media_unreadable;
+
+  /// No description provided for @group_chat_media_photo_limit.
+  ///
+  /// In en, this message translates to:
+  /// **'You can select up to {count} photos.'**
+  String group_chat_media_photo_limit(int count);
+
+  /// No description provided for @group_chat_media_mixed_selection.
+  ///
+  /// In en, this message translates to:
+  /// **'Send up to {count} photos, or one video on its own.'**
+  String group_chat_media_mixed_selection(int count);
+
+  /// No description provided for @group_chat_media_video_unreadable.
+  ///
+  /// In en, this message translates to:
+  /// **'This video can’t be opened. Pick another one.'**
+  String get group_chat_media_video_unreadable;
+
+  /// No description provided for @group_chat_media_error_photo_too_large.
+  ///
+  /// In en, this message translates to:
+  /// **'This photo is too large to send, even after compressing it.'**
+  String get group_chat_media_error_photo_too_large;
+
+  /// No description provided for @group_chat_media_error_too_large.
+  ///
+  /// In en, this message translates to:
+  /// **'This file is too large to send.'**
+  String get group_chat_media_error_too_large;
+
+  /// No description provided for @group_chat_media_error_too_long.
+  ///
+  /// In en, this message translates to:
+  /// **'Videos can be up to {max}.'**
+  String group_chat_media_error_too_long(String max);
+
+  /// No description provided for @group_chat_media_error_unsupported.
+  ///
+  /// In en, this message translates to:
+  /// **'This file type can’t be sent.'**
+  String get group_chat_media_error_unsupported;
+
+  /// No description provided for @group_chat_media_error_rate_limited.
+  ///
+  /// In en, this message translates to:
+  /// **'You’ve shared a lot of photos and videos. Try again later.'**
+  String get group_chat_media_error_rate_limited;
+
+  /// No description provided for @group_chat_media_error_disabled.
+  ///
+  /// In en, this message translates to:
+  /// **'Photos and videos are turned off in this chat.'**
+  String get group_chat_media_error_disabled;
+
+  /// No description provided for @group_chat_media_video_busy.
+  ///
+  /// In en, this message translates to:
+  /// **'Another video is still being prepared. Try again in a moment.'**
+  String get group_chat_media_video_busy;
+
+  /// No description provided for @group_chat_media_video_too_large.
+  ///
+  /// In en, this message translates to:
+  /// **'This video is {size} MB. Videos can be up to {max} MB, so it can’t be added.'**
+  String group_chat_media_video_too_large(String size, int max);
+
+  /// No description provided for @group_chat_media_video_too_long.
+  ///
+  /// In en, this message translates to:
+  /// **'This video is {duration}. Videos can be up to {max}, so it can’t be added.'**
+  String group_chat_media_video_too_long(String duration, String max);
+
+  /// No description provided for @group_chat_media_camera_too_large.
+  ///
+  /// In en, this message translates to:
+  /// **'This video is {size} MB. Videos can be up to {max} MB. Record a shorter clip.'**
+  String group_chat_media_camera_too_large(String size, int max);
+
+  /// No description provided for @group_chat_media_camera_too_long.
+  ///
+  /// In en, this message translates to:
+  /// **'This video is {duration}. Videos can be up to {max}. Record a shorter clip.'**
+  String group_chat_media_camera_too_long(String duration, String max);
+
+  /// No description provided for @group_chat_media_position.
+  ///
+  /// In en, this message translates to:
+  /// **'{index} of {total}'**
+  String group_chat_media_position(int index, int total);
+
+  /// No description provided for @group_chat_media_download.
+  ///
+  /// In en, this message translates to:
+  /// **'Download'**
+  String get group_chat_media_download;
+
+  /// No description provided for @group_chat_media_saved.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved to your photos'**
+  String get group_chat_media_saved;
+
+  /// No description provided for @group_chat_media_save_failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t save. Try again'**
+  String get group_chat_media_save_failed;
+
+  /// No description provided for @group_chat_media_save_denied.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow photo access in Settings to save'**
+  String get group_chat_media_save_denied;
+
+  /// No description provided for @group_chat_media_mute.
+  ///
+  /// In en, this message translates to:
+  /// **'Mute'**
+  String get group_chat_media_mute;
+
+  /// No description provided for @group_chat_media_unmute.
+  ///
+  /// In en, this message translates to:
+  /// **'Unmute'**
+  String get group_chat_media_unmute;
+
+  /// No description provided for @group_chat_browser_open_external.
+  ///
+  /// In en, this message translates to:
+  /// **'Open in browser'**
+  String get group_chat_browser_open_external;
+
+  /// No description provided for @group_chat_browser_copy_link.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy link'**
+  String get group_chat_browser_copy_link;
+
+  /// No description provided for @group_chat_browser_link_copied.
+  ///
+  /// In en, this message translates to:
+  /// **'Link copied'**
+  String get group_chat_browser_link_copied;
+
+  /// No description provided for @group_chat_browser_back.
+  ///
+  /// In en, this message translates to:
+  /// **'Back'**
+  String get group_chat_browser_back;
+
+  /// No description provided for @group_chat_browser_forward.
+  ///
+  /// In en, this message translates to:
+  /// **'Forward'**
+  String get group_chat_browser_forward;
+
+  /// No description provided for @group_chat_browser_load_failed.
+  ///
+  /// In en, this message translates to:
+  /// **'This page couldn\'t be loaded'**
+  String get group_chat_browser_load_failed;
+
   /// No description provided for @group_tab_posts.
   ///
   /// In en, this message translates to:
@@ -7881,53 +8559,17 @@ abstract class AppLocalizations {
   /// **'Or tap a practice and choose Add to my practices.'**
   String get practice_start_routine_hint;
 
-  /// Settings row that opens the app icon picker. Shown only to ITCC members (or while the LBDFI icon is on).
+  /// Shown in place of a plan day's tasks when the author has locked that day.
   ///
   /// In en, this message translates to:
-  /// **'App icon'**
-  String get settings_app_icon_row;
+  /// **'This day is locked'**
+  String get plan_day_locked;
 
-  /// Title of the bottom sheet listing the home-screen icons (WeBuddhist, LBDFI).
+  /// Shown on a locked plan day that opens at a set time. {date} is the local date and time, e.g. 8 Dec, 10:30.
   ///
   /// In en, this message translates to:
-  /// **'Choose app icon'**
-  String get app_icon_choose_title;
-
-  /// One-time prompt shown to members of the ITCC space. LBDFI is the organisation that runs ITCC; keep the name as is.
-  ///
-  /// In en, this message translates to:
-  /// **'Use the LBDFI icon?'**
-  String get app_icon_lbdfi_prompt_title;
-
-  /// Body of the one-time LBDFI app icon prompt. ITCC and LBDFI are names; keep them as is.
-  ///
-  /// In en, this message translates to:
-  /// **'As a member of ITCC, you can use the logo of Light of Buddhadharma Foundation International (LBDFI) as the WeBuddhist icon on your home screen. The app will also open with the LBDFI logo. You can change this anytime in Settings.'**
-  String get app_icon_lbdfi_prompt_body;
-
-  /// Button in the LBDFI app icon prompt that switches the home-screen icon.
-  ///
-  /// In en, this message translates to:
-  /// **'Use LBDFI icon'**
-  String get app_icon_lbdfi_prompt_use;
-
-  /// Button in the LBDFI app icon prompt that keeps the WeBuddhist icon.
-  ///
-  /// In en, this message translates to:
-  /// **'Not now'**
-  String get app_icon_lbdfi_prompt_not_now;
-
-  /// Android only: shown after picking an app icon, which the system applies once the app is in the background.
-  ///
-  /// In en, this message translates to:
-  /// **'Your new icon shows on the home screen after you leave the app.'**
-  String get app_icon_applies_on_leave;
-
-  /// Shown when the device refuses to change the home-screen icon.
-  ///
-  /// In en, this message translates to:
-  /// **'Couldn\'t change the app icon. Please try again.'**
-  String get app_icon_change_failed;
+  /// **'Opens {date}'**
+  String plan_day_opens_at(String date);
 }
 
 class _AppLocalizationsDelegate

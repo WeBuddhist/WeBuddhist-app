@@ -315,6 +315,9 @@ Future<void> _pumpEventPage(
                     : Future.value(const Left(NetworkFailure('test'))),
           ),
         ),
+        groupEventStreamLanguagesProvider.overrideWith(
+          (ref, eventId) => const AsyncData(<String>[]),
+        ),
         userPlanDayContentFutureProvider.overrideWith(
           () => AutoDisposeScreenCacheFamilyNotifier.fixed(Right(_day)),
         ),
@@ -324,7 +327,7 @@ Future<void> _pumpEventPage(
           ),
         ),
         planDaysByPlanIdFutureProvider.overrideWith(
-          () => ScreenCacheFamilyNotifier.fixed(const Right(<PlanDaysModel>[])),
+          () => AutoDisposeScreenCacheFamilyNotifier.fixed(const Right(<PlanDaysModel>[])),
         ),
       ],
       child: MaterialApp.router(

@@ -134,4 +134,15 @@ void main() {
     expect(CacheInterceptor.isUserSpecificPath('/../v2/mala-skins'), isFalse);
     expect(CacheInterceptor.isUserSpecificPath('/../v2/users/info'), isTrue);
   });
+
+  test('v2 chant books are never cached', () {
+    expect(
+      CacheInterceptor.isUserSpecificPath('/../v2/chant-collections'),
+      isTrue,
+    );
+    expect(
+      CacheInterceptor.isUserSpecificPath('/../v2/chant-collections/c1/items'),
+      isTrue,
+    );
+  });
 }

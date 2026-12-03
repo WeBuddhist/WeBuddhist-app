@@ -1,5 +1,6 @@
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_pecha/core/analytics/analytics_events.dart';
 import 'package:flutter_pecha/core/analytics/analytics_providers.dart';
 import 'package:flutter_pecha/core/analytics/analytics_service.dart';
 import 'package:flutter_pecha/core/config/locale/locale_notifier.dart';
@@ -27,6 +28,7 @@ import 'package:flutter_pecha/features/group_profile/presentation/widgets/group_
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../../../core/analytics/recording_analytics_service.dart';
 import '../../../../helpers/fake_screen_cache_store.dart';
 
 class _SignedInAuth extends StateNotifier<AuthState> implements AuthNotifier {
@@ -137,13 +139,16 @@ void main() {
     Map<String, SpaceUnread> unread = const {},
     String? role,
     _StubReports? reports,
+    AnalyticsService? analytics,
   }) async {
     final container = ProviderContainer(
       overrides: [
         authProvider.overrideWith((ref) => _SignedInAuth()),
         userProvider.overrideWith((ref) => _NoUser()),
         contentLanguageProvider.overrideWith((ref) => _FixedContentLanguage()),
-        analyticsServiceProvider.overrideWithValue(_NoopAnalytics()),
+        analyticsServiceProvider.overrideWithValue(
+          analytics ?? _NoopAnalytics(),
+        ),
         groupProfileRepositoryProvider.overrideWithValue(
           GroupProfileRepositoryImpl(
             remote: remote,
@@ -291,6 +296,23 @@ void main() {
       expect(appBarButton('Chat'), findsNothing);
       await unmount(tester);
     });
+  });
+
+  testWidgets('group_viewed carries where the page was opened from', (
+    tester,
+  ) async {
+    final analytics = RecordingAnalyticsService();
+    await pump(
+      tester,
+      analytics: analytics,
+      home: const GroupProfileScreen(groupId: 'g1', analyticsSource: 'search'),
+    );
+
+    final viewed = analytics.events.singleWhere(
+      (event) => event.name == AnalyticsEvents.groupViewed,
+    );
+    expect(viewed.properties['source'], 'search');
+    await unmount(tester);
   });
 
   group('member row', () {

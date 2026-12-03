@@ -39,6 +39,12 @@ class RetryInterceptor extends Interceptor {
   /// replays, since a 401 means nothing was stored.
   static const noRetryKey = 'no_retry';
 
+  /// Set `extra[noAuthRefreshKey] = true` on a request whose 401 answers a
+  /// question rather than reporting an expired session (a user who is not a
+  /// Studio author asking for the spaces they manage). The 401 then goes
+  /// straight to the caller: no token refresh, no replay.
+  static const noAuthRefreshKey = 'no_auth_refresh';
+
   /// Currently refreshing token flag
   bool _isRefreshing = false;
 
@@ -175,6 +181,7 @@ class RetryInterceptor extends Interceptor {
   /// refresh cannot fix. A 403 on a request that DID carry a bearer likewise
   /// stays a genuine authorization error — refreshing would loop pointlessly.
   bool _isAuthFailure(DioException err) {
+    if (err.requestOptions.extra[noAuthRefreshKey] == true) return false;
     final status = err.response?.statusCode;
     if (status == 401) return true;
     if (status != 403) return false;

@@ -77,13 +77,21 @@ class AppRoutes {
   /// prayer-request sheet after it is showing.
   static const String groupPrayersQuery = 'prayers';
 
+  /// Query on `/home/group/:groupId` naming where the space was opened from,
+  /// for `group_viewed`. Not used for navigation.
+  static const String groupSourceQuery = 'from';
+
   static String groupProfilePath(
     String groupId, {
     bool openPrayerRequests = false,
+    String? source,
   }) {
+    final query = [
+      if (openPrayerRequests) '$groupPrayersQuery=1',
+      if (source != null) '$groupSourceQuery=${Uri.encodeQueryComponent(source)}',
+    ];
     final path = '/home/group/$groupId';
-    if (!openPrayerRequests) return path;
-    return '$path?$groupPrayersQuery=1';
+    return query.isEmpty ? path : '$path?${query.join('&')}';
   }
 
   /// Every group chat the viewer belongs to. Top-level for the same reason as

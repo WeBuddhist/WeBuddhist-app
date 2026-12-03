@@ -54,21 +54,18 @@ class _LoginDrawerState extends ConsumerState<LoginDrawer>
   late final AuthAnalytics _analytics;
   bool _loggedIn = false;
 
-  /// A login started here shows the splash screen while it runs, and that
-  /// closes this drawer before the login can finish.
+  /// A sign-in button in this drawer was tapped. Google and Apple then run in
+  /// place and phone sign-in opens its own screen, so the auth state cannot
+  /// say this for all three; the buttons do.
   bool _loginAttempted = false;
+
+  void _markLoginAttempted() => _loginAttempted = true;
 
   @override
   void initState() {
     super.initState();
     _analytics = ref.read(authAnalyticsProvider);
     _analytics.loginPromptShown(feature: widget.feature);
-    ref.listenManual<bool>(
-      authProvider.select((state) => state.isLoading),
-      (_, isLoading) {
-        if (isLoading) _loginAttempted = true;
-      },
-    );
     _animationController = AnimationController(
       duration: const Duration(milliseconds: 300),
       vsync: this,
@@ -83,8 +80,8 @@ class _LoginDrawerState extends ConsumerState<LoginDrawer>
 
   @override
   void dispose() {
-    // Closed by drag, barrier or back, or by the splash screen of a login
-    // started here; login_attempted tells the two apart.
+    // Closed by drag, barrier or back. login_attempted says whether the person
+    // tried to sign in first (and cancelled or failed) or left without trying.
     if (!_loggedIn) {
       _analytics.loginPromptDismissed(
         feature: widget.feature,
@@ -204,6 +201,7 @@ class _LoginDrawerState extends ConsumerState<LoginDrawer>
                               ),
                               isBorder: true,
                               source: AuthSource.loginDrawer,
+                              onStarted: _markLoginAttempted,
                             ),
                           ),
                           if (isIOS) ...[
@@ -223,6 +221,7 @@ class _LoginDrawerState extends ConsumerState<LoginDrawer>
                                   size: 24,
                                 ),
                                 source: AuthSource.loginDrawer,
+                                onStarted: _markLoginAttempted,
                               ),
                             ),
                           ],
@@ -243,6 +242,7 @@ class _LoginDrawerState extends ConsumerState<LoginDrawer>
                               ),
                               isBorder: true,
                               source: AuthSource.loginDrawer,
+                              onStarted: _markLoginAttempted,
                             ),
                           ),
                         ],

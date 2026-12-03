@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_pecha/core/extensions/context_ext.dart';
 import 'package:flutter_pecha/features/reader/presentation/providers/reader_notifier.dart';
+import 'package:flutter_pecha/features/reader/presentation/utils/reader_shown_translation.dart';
 import 'package:flutter_pecha/features/reader/presentation/widgets/reader_commentary/commentary_skeleton.dart';
 import 'package:flutter_pecha/features/reader/presentation/widgets/reader_panels/reader_panel_constants.dart';
 import 'package:flutter_pecha/features/reader/presentation/widgets/reader_panels/reader_resource_list.dart';
@@ -13,6 +14,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 /// The verse sheet's Versions tab, or with [rootText] its Root text tab.
 class ReaderTranslationPanel extends ConsumerWidget {
   final String segmentId;
+
+  /// The verse's number, which the translation layer's lines are keyed by.
+  final int segmentNumber;
   final String textLanguage;
   final ReaderParams params;
 
@@ -22,6 +26,7 @@ class ReaderTranslationPanel extends ConsumerWidget {
   const ReaderTranslationPanel({
     super.key,
     required this.segmentId,
+    required this.segmentNumber,
     required this.textLanguage,
     required this.params,
     this.rootText = false,
@@ -34,6 +39,12 @@ class ReaderTranslationPanel extends ConsumerWidget {
             ? segmentRootTextsFutureProvider(segmentId)
             : segmentTranslationsFutureProvider(segmentId);
     final segmentTranslations = ref.watch(provider);
+    final hiddenEditionId = readerShownTranslationId(
+      ref,
+      params: params,
+      segmentNumber: segmentNumber,
+      watch: true,
+    );
 
     return segmentTranslations.when(
       data:
@@ -41,6 +52,7 @@ class ReaderTranslationPanel extends ConsumerWidget {
             translations: data.translations,
             textLanguage: textLanguage,
             rootText: rootText,
+            hiddenEditionId: hiddenEditionId,
             translationTextId:
                 rootText
                     ? null
@@ -62,23 +74,26 @@ class _TranslationList extends StatelessWidget {
     required this.textLanguage,
     required this.rootText,
     required this.translationTextId,
+    required this.hiddenEditionId,
   });
 
   final List<SegmentTranslation> translations;
   final String textLanguage;
   final bool rootText;
   final String? translationTextId;
+  final String? hiddenEditionId;
 
   @override
   Widget build(BuildContext context) {
-    if (translations.isEmpty) {
-      return const _EmptyState();
-    }
     final order = orderTranslations(
       translations: translations,
       textLanguage: textLanguage,
       translationTextId: translationTextId,
+      hiddenEditionId: hiddenEditionId,
     );
+    if (order.isEmpty) {
+      return const _EmptyState();
+    }
     final pinned = order.pinned;
     return ReaderResourceList(
       textLanguage: textLanguage,
@@ -94,6 +109,7 @@ class _TranslationList extends StatelessWidget {
 
   static ReaderResourceEntry _entry(SegmentTranslation translation) =>
       ReaderResourceEntry(
+        id: translation.editionId,
         content: translation.segments
             .map((s) => normalizeSegmentHtml(s.content))
             .where((s) => s.isNotEmpty)

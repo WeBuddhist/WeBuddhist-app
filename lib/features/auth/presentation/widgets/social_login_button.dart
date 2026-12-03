@@ -18,6 +18,7 @@ class SocialLoginButton extends ConsumerWidget {
     required this.iconWidget,
     required this.source,
     this.isBorder = false,
+    this.onStarted,
   });
   final String connection;
   final IconData icon;
@@ -28,6 +29,9 @@ class SocialLoginButton extends ConsumerWidget {
   final Widget iconWidget;
   final bool isBorder;
   final AuthSource source;
+
+  /// Called when the button is tapped, before the sign-in starts.
+  final VoidCallback? onStarted;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -48,13 +52,10 @@ class SocialLoginButton extends ConsumerWidget {
           ),
           elevation: 0,
         ),
-        onPressed:
-            () => startSignIn(
-              context,
-              ref,
-              connection: connection,
-              source: source,
-            ),
+        onPressed: () {
+          onStarted?.call();
+          startSignIn(context, ref, connection: connection, source: source);
+        },
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [

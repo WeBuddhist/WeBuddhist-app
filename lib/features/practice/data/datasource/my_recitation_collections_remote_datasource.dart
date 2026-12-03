@@ -1,10 +1,22 @@
 import 'dart:io';
 
 import 'package:dio/dio.dart';
+import 'package:flutter_pecha/core/config/api_config.dart';
 import 'package:flutter_pecha/core/utils/app_logger.dart';
+import 'package:flutter_pecha/features/practice/data/models/chant_book_owner.dart';
 import 'package:flutter_pecha/features/practice/data/models/my_recitation_collection_models.dart';
 
-/// Remote datasource for `/users/me/recitation-collections`.
+/// Remote datasource for chant books on v2 (`/api/v2/chant-collections`):
+/// the user's own and, for its admins, a space's.
+///
+/// v2 forwards each call to the v1 handler of the book's owner
+/// (`/users/me/recitation-collections` or
+/// `/cms/author/groups/{id}/recitation-collections`), so bodies, responses
+/// and ids are v1's. Only create and list take the owner; every other call
+/// finds it from the book's id. A space book's admin reads pass
+/// `view=manage`, without which drafts are hidden. The bearer
+/// comes from `ProtectedRoutes` and `X-Timezone` (which decides "today" for
+/// completions) from the timezone interceptor.
 ///
 /// Error handling is centralised in ErrorInterceptor, which converts
 /// DioExceptions to typed AppExceptions that propagate to the repository.
@@ -14,10 +26,17 @@ class MyRecitationCollectionsRemoteDatasource {
   final Dio dio;
   final _logger = AppLogger('MyRecitationCollectionsRemoteDatasource');
 
-  /// POST /users/me/recitation-collections/upload-image
+  static const String _base = ApiConfig.chantCollectionsV2Path;
+
+  /// The most books the list returns at once.
+  static const int maxPageSize = 50;
+
+  /// POST /chant-collections/images
   ///
   /// Uploads a cover image and returns its storage [MyRecitationCollectionImageUploadResponse.key].
-  Future<MyRecitationCollectionImageUploadResponse> uploadImage(File file) async {
+  Future<MyRecitationCollectionImageUploadResponse> uploadImage(
+    File file,
+  ) async {
     final formData = FormData.fromMap({
       'file': await MultipartFile.fromFile(
         file.path,
@@ -25,130 +44,147 @@ class MyRecitationCollectionsRemoteDatasource {
       ),
     });
 
-    final response = await dio.post(
-      '/users/me/recitation-collections/upload-image',
-      data: formData,
-    );
+    final response = await dio.post('$_base/images', data: formData);
     final data = response.data;
     if (data is! Map<String, dynamic>) {
       throw const FormatException(
-        'Unexpected /users/me/recitation-collections/upload-image payload type',
+        'Unexpected /chant-collections/images payload type',
       );
     }
     return MyRecitationCollectionImageUploadResponse.fromJson(data);
   }
 
-  /// POST /users/me/recitation-collections
+  /// POST /chant-collections
   ///
-  /// Creates a new collection for the authenticated user.
-  /// Pass [CreateMyRecitationCollectionRequest.imgUrl] from a prior upload `key`.
+  /// Creates a new book for [owner]: the signed-in user by default, or a
+  /// space they may create content in (a space book starts as a DRAFT).
+  /// Pass [CreateMyRecitationCollectionRequest.imgUrl] from a prior upload
+  /// `key`, or `''` for the default cover.
   Future<MyRecitationCollectionModel> createCollection(
-    CreateMyRecitationCollectionRequest request,
-  ) async {
+    CreateMyRecitationCollectionRequest request, {
+    ChantBookOwner owner = ChantBookOwner.me,
+  }) async {
     final response = await dio.post(
-      '/users/me/recitation-collections',
-      data: request.toJson(),
+      _base,
+      data: {
+        'owner_type': owner.ownerType,
+        if (owner is SpaceChantBookOwner) 'owner_id': owner.spaceId,
+        ...request.toJson(),
+      },
     );
     final data = response.data;
     if (data is! Map<String, dynamic>) {
       throw const FormatException(
-        'Unexpected /users/me/recitation-collections create payload type',
+        'Unexpected /chant-collections create payload type',
       );
     }
     return MyRecitationCollectionModel.fromJson(data);
   }
 
-  /// GET /users/me/recitation-collections
+  /// GET /chant-collections?owner_type=..&owner_id=..
   ///
-  /// [scope] defaults to the server's `own`; [search] matches the collection
-  /// name (and the owner name with [RecitationCollectionScope.public]).
+  /// [owner] defaults to the signed-in user. A space's list is its admins'
+  /// (`view=manage`), with drafts, newest first. [scope] defaults to the
+  /// owner's own books; [search] matches the book name. [limit] is capped
+  /// at [maxPageSize], the most the API returns.
   Future<MyRecitationCollectionsPageResponse> fetchCollections({
     int skip = 0,
     int limit = 20,
     RecitationCollectionScope? scope,
     String? search,
+    ChantBookOwner owner = ChantBookOwner.me,
   }) async {
     final query = search?.trim() ?? '';
     final response = await dio.get(
-      '/users/me/recitation-collections',
+      _base,
       queryParameters: {
+        'owner_type': owner.ownerType,
+        'owner_id': owner.ownerId,
+        if (owner is SpaceChantBookOwner) 'view': 'manage',
         'skip': skip,
-        'limit': limit,
-        if (scope != null) 'scope': scope.apiValue,
+        'limit': limit.clamp(1, maxPageSize),
+        if (scope == RecitationCollectionScope.withImports)
+          'include': 'imports',
         if (query.isNotEmpty) 'search': query,
       },
     );
     final data = response.data;
     if (data is! Map<String, dynamic>) {
       throw const FormatException(
-        'Unexpected /users/me/recitation-collections list payload type',
+        'Unexpected /chant-collections list payload type',
       );
     }
     return MyRecitationCollectionsPageResponse.fromJson(data);
   }
 
-  /// GET /users/me/recitation-collections/{collectionId}
+  /// GET /chant-collections/{collectionId}
+  ///
+  /// [manage] asks for a space admin's view (`view=manage`): drafts and the
+  /// book's status. Without it everyone gets the public view, where a draft
+  /// is a 404. It does not apply to personal books.
   Future<MyRecitationCollectionDetailModel> getCollectionDetail(
-    String collectionId,
-  ) async {
+    String collectionId, {
+    bool manage = false,
+  }) async {
     return MyRecitationCollectionDetailModel.fromJson(
-      await getCollectionDetailJson(collectionId),
+      await getCollectionDetailJson(collectionId, manage: manage),
     );
   }
 
   /// Raw detail as served, so the screen cache stores exactly what the API sent.
   Future<Map<String, dynamic>> getCollectionDetailJson(
-    String collectionId,
-  ) async {
+    String collectionId, {
+    bool manage = false,
+  }) async {
     final response = await dio.get(
-      '/users/me/recitation-collections/$collectionId',
+      '$_base/$collectionId',
+      queryParameters: manage ? const {'view': 'manage'} : null,
     );
     final data = response.data;
     if (data is! Map<String, dynamic>) {
       throw const FormatException(
-        'Unexpected /users/me/recitation-collections detail payload type',
+        'Unexpected /chant-collections detail payload type',
       );
     }
     return data;
   }
 
-  /// DELETE /users/me/recitation-collections/{collectionId}
+  /// DELETE /chant-collections/{collectionId}
   ///
   /// Successful response is `204 No Content`.
   Future<void> deleteCollection(String collectionId) async {
-    final response = await dio.delete(
-      '/users/me/recitation-collections/$collectionId',
-    );
+    final response = await dio.delete('$_base/$collectionId');
     final status = response.statusCode;
     if (status != null && status != 204 && status != 200) {
       throw FormatException(
-        'Unexpected /users/me/recitation-collections delete status: $status',
+        'Unexpected /chant-collections delete status: $status',
       );
     }
   }
 
-  /// PUT /users/me/recitation-collections/{collectionId}
+  /// PATCH /chant-collections/{collectionId}
   ///
-  /// Updates name and optionally cover image. Pass [UpdateMyRecitationCollectionRequest.imgUrl]
-  /// from a prior upload `key` when replacing the image.
+  /// Updates what the request sends: the name, the cover (a prior upload
+  /// `key`) and who can see it. A space book's response has `items: []`, so
+  /// it is not a detail to show.
   Future<MyRecitationCollectionModel> updateCollection({
     required String collectionId,
     required UpdateMyRecitationCollectionRequest request,
   }) async {
-    final response = await dio.put(
-      '/users/me/recitation-collections/$collectionId',
+    final response = await dio.patch(
+      '$_base/$collectionId',
       data: request.toJson(),
     );
     final data = response.data;
     if (data is! Map<String, dynamic>) {
       throw const FormatException(
-        'Unexpected /users/me/recitation-collections update payload type',
+        'Unexpected /chant-collections update payload type',
       );
     }
     return MyRecitationCollectionModel.fromJson(data);
   }
 
-  /// DELETE /users/me/recitation-collections/{collectionId}/items/{itemId}
+  /// DELETE /chant-collections/{collectionId}/items/{itemId}
   ///
   /// Removes one chant from a collection. [itemId] is the collection-item id
   /// (not `text_id`). Successful response is `204 No Content`.
@@ -156,20 +192,20 @@ class MyRecitationCollectionsRemoteDatasource {
     required String collectionId,
     required String itemId,
   }) async {
-    final response = await dio.delete(
-      '/users/me/recitation-collections/$collectionId/items/$itemId',
-    );
+    final response = await dio.delete('$_base/$collectionId/items/$itemId');
     final status = response.statusCode;
     if (status != null && status != 204 && status != 200) {
       throw FormatException(
-        'Unexpected /users/me/recitation-collections/items delete status: $status',
+        'Unexpected /chant-collections/items delete status: $status',
       );
     }
   }
 
-  /// PATCH /users/me/recitation-collections/{collectionId}/items/{itemId}
+  /// PATCH /chant-collections/{collectionId}/items/{itemId}
   ///
-  /// Updates one collection item's fractional `display_order`.
+  /// Updates one collection item's fractional `display_order`, which must be
+  /// unique within the book. Personal books only: a space book answers 501
+  /// and is reordered with [reorderCollectionItems].
   Future<MyRecitationCollectionItemModel> updateCollectionItemDisplayOrder({
     required String collectionId,
     required String itemId,
@@ -179,19 +215,67 @@ class MyRecitationCollectionsRemoteDatasource {
       displayOrder: displayOrder,
     );
     final response = await dio.patch(
-      '/users/me/recitation-collections/$collectionId/items/$itemId',
+      '$_base/$collectionId/items/$itemId',
       data: request.toJson(),
     );
     final data = response.data;
     if (data is! Map<String, dynamic>) {
       throw const FormatException(
-        'Unexpected /users/me/recitation-collections/items display-order payload type',
+        'Unexpected /chant-collections/items display-order payload type',
       );
     }
     return MyRecitationCollectionItemModel.fromJson(data);
   }
 
-  /// POST /users/me/recitation-collections/{collectionId}/items
+  /// PUT /chant-collections/{collectionId}/items/order
+  ///
+  /// Space books only: sets the order of all chants at once (a personal book
+  /// answers 501 and moves one item with
+  /// [updateCollectionItemDisplayOrder]). Ids not in the book are ignored.
+  /// Returns the book's admin detail.
+  Future<MyRecitationCollectionDetailModel> reorderCollectionItems({
+    required String collectionId,
+    required List<String> itemIds,
+  }) async {
+    final response = await dio.put(
+      '$_base/$collectionId/items/order',
+      data: ReorderChantBookItemsRequest(itemIds: itemIds).toJson(),
+    );
+    final data = response.data;
+    if (data is! Map<String, dynamic>) {
+      throw const FormatException(
+        'Unexpected /chant-collections/items/order payload type',
+      );
+    }
+    return MyRecitationCollectionDetailModel.fromJson(data);
+  }
+
+  /// PUT /chant-collections/{collectionId}/items/{itemId}/audio
+  ///
+  /// Replaces the chant's recordings with [assetIds], in order; the first is
+  /// its default voice and `[]` clears them. A space book accepts only its
+  /// own space's library, at most
+  /// [SetChantBookItemAudioRequest.maxRecordingsPerChant]. Returns the
+  /// book's detail.
+  Future<MyRecitationCollectionDetailModel> setCollectionItemAudio({
+    required String collectionId,
+    required String itemId,
+    required List<String> assetIds,
+  }) async {
+    final response = await dio.put(
+      '$_base/$collectionId/items/$itemId/audio',
+      data: SetChantBookItemAudioRequest(assetIds: assetIds).toJson(),
+    );
+    final data = response.data;
+    if (data is! Map<String, dynamic>) {
+      throw const FormatException(
+        'Unexpected /chant-collections/items/audio payload type',
+      );
+    }
+    return MyRecitationCollectionDetailModel.fromJson(data);
+  }
+
+  /// POST /chant-collections/{collectionId}/items
   ///
   /// Adds chants in a single request (preserving [textIds] order) so a failed
   /// write cannot leave a partially-added chant list from client-side looping.
@@ -217,13 +301,13 @@ class MyRecitationCollectionsRemoteDatasource {
 
     try {
       final response = await dio.post(
-        '/users/me/recitation-collections/$collectionId/items',
+        '$_base/$collectionId/items',
         data: payload,
       );
       final data = response.data;
       if (data is! Map<String, dynamic>) {
         throw const FormatException(
-          'Unexpected /users/me/recitation-collections/items payload type',
+          'Unexpected /chant-collections/items payload type',
         );
       }
       return AddMyRecitationCollectionItemsResponse.fromJson(data);
@@ -236,24 +320,27 @@ class MyRecitationCollectionsRemoteDatasource {
     }
   }
 
-  /// GET /users/me/recitation-collections/{collectionId}/complete/today
+  /// GET /chant-collections/{collectionId}/completions
+  ///
+  /// Today's completions for the signed-in user (the API's defaults,
+  /// `user_id=me` and `date=today`).
   Future<MyRecitationCollectionTodayCompletionsResponse> getTodayCompletions({
     required String collectionId,
   }) async {
     final response = await dio.get(
-      '/users/me/recitation-collections/$collectionId/complete/today',
+      '$_base/$collectionId/completions',
       options: Options(extra: {'no_cache': true}),
     );
     final data = response.data;
     if (data is! Map<String, dynamic>) {
       throw const FormatException(
-        'Unexpected /users/me/recitation-collections/complete/today payload type',
+        'Unexpected /chant-collections/completions payload type',
       );
     }
     return MyRecitationCollectionTodayCompletionsResponse.fromJson(data);
   }
 
-  /// POST /users/me/recitation-collections/{collectionId}/complete
+  /// POST /chant-collections/{collectionId}/completions
   Future<void> completeChant({
     required String collectionId,
     required String chantId,
@@ -266,13 +353,13 @@ class MyRecitationCollectionsRemoteDatasource {
         'Completing recitation $chantId in collection $collectionId',
       );
       final response = await dio.post(
-        '/users/me/recitation-collections/$collectionId/complete',
+        '$_base/$collectionId/completions',
         data: payload,
       );
       final status = response.statusCode;
       if (status == null || status < 200 || status >= 300) {
         throw FormatException(
-          'Unexpected /users/me/recitation-collections/complete status: $status',
+          'Unexpected /chant-collections/completions status: $status',
         );
       }
     } on DioException catch (e) {
@@ -286,7 +373,7 @@ class MyRecitationCollectionsRemoteDatasource {
     }
   }
 
-  /// GET /users/me/recitation-collections/{collectionId}/complete/days-count
+  /// GET /chant-collections/{collectionId}/completions/days
   Future<MyRecitationCollectionCompletionDaysCountResponse>
   getCompletionDaysCount({required String collectionId}) async {
     return MyRecitationCollectionCompletionDaysCountResponse.fromJson(
@@ -298,13 +385,13 @@ class MyRecitationCollectionsRemoteDatasource {
     required String collectionId,
   }) async {
     final response = await dio.get(
-      '/users/me/recitation-collections/$collectionId/complete/days-count',
+      '$_base/$collectionId/completions/days',
       options: Options(extra: {'no_cache': true}),
     );
     final data = response.data;
     if (data is! Map<String, dynamic>) {
       throw const FormatException(
-        'Unexpected /users/me/recitation-collections/complete/days-count payload type',
+        'Unexpected /chant-collections/completions/days payload type',
       );
     }
     return data;

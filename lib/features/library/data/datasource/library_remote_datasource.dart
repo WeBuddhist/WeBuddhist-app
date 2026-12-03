@@ -15,9 +15,14 @@ class LibraryRemoteDatasource {
 
   final Dio dio;
 
+  /// [tagGroups] are sent as repeated `tag_id` keys: a text must match every
+  /// group (AND) and at least one of the comma-separated ids inside a group
+  /// (OR), so `['A,B', 'C']` is `(A OR B) AND C`. Ids must be non-empty, or
+  /// the library answers 422.
+  ///
   /// [title] filters by title and must be at least two characters.
   Future<LibraryTextPage> fetchTexts({
-    required String tagId,
+    required List<String> tagGroups,
     String? language,
     String? title,
     int limit = 20,
@@ -29,11 +34,15 @@ class LibraryRemoteDatasource {
       queryParameters: {
         if (language != null && language.isNotEmpty) 'language': language,
         if (title != null && title.isNotEmpty) 'title': title,
-        'tag_id': tagId,
+        'tag_id': tagGroups,
         'limit': limit,
         'offset': offset,
       },
-      options: noCache ? Options(extra: {'no_cache': true}) : null,
+      // Repeated `tag_id=` keys, not one comma-joined value.
+      options: Options(
+        listFormat: ListFormat.multi,
+        extra: {if (noCache) 'no_cache': true},
+      ),
     );
     return LibraryTextPage.fromJson(_asMap(response.data, '/v2/texts'));
   }

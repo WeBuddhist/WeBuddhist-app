@@ -5,6 +5,7 @@ import 'package:flutter_pecha/features/plans/data/models/plan_progress_model.dar
 import 'package:flutter_pecha/features/plans/data/models/response/user_plan_day_detail_response.dart';
 import 'package:flutter_pecha/features/plans/data/models/response/user_plan_day_completion_status_response.dart';
 import 'package:flutter_pecha/features/plans/data/models/response/user_plan_list_response_model.dart';
+import 'package:flutter_pecha/features/plans/domain/day_lock.dart';
 
 /// User plans remote datasource.
 ///
@@ -60,8 +61,16 @@ class UserPlansRemoteDatasource {
     String planId,
     int dayNumber,
   ) async {
-    final response = await dio.get('/users/me/plan/$planId/days/$dayNumber');
-    return UserPlanDayDetailResponse.fromJson(response.data);
+    try {
+      final response = await dio.get('/users/me/plan/$planId/days/$dayNumber');
+      return UserPlanDayDetailResponse.fromJson(response.data);
+    } on DioException catch (e) {
+      // A locked day is refused with 403 DAY_LOCKED; the interceptor maps
+      // every 403 to "Forbidden", so read the lock off the response here.
+      final dayLock = dayLockFromDioException(e);
+      if (dayLock != null) throw DayLockedException(dayLock);
+      rethrow;
+    }
   }
 
   Future<Map<int, bool>> fetchPlanDaysCompletionStatus(String planId) async {

@@ -3,6 +3,7 @@ class SegmentInfo {
     required this.segmentId,
     required this.textId,
     required this.translations,
+    this.translationEditionIds = const [],
     required this.relatedText,
     required this.resources,
     required this.videos,
@@ -11,6 +12,16 @@ class SegmentInfo {
   final String segmentId;
   final String textId;
   final int translations;
+
+  /// The editions counted in [translations], when the source names them.
+  final List<String> translationEditionIds;
+
+  /// How many versions there are besides [editionId], the one being read.
+  int versionsBesides(String? editionId) =>
+      translationEditionIds.contains(editionId)
+          ? translations - 1
+          : translations;
+
   final SegmentRelatedTextInfo relatedText;
   final SegmentResourcesInfo resources;
   final List<SegmentVideo> videos;
