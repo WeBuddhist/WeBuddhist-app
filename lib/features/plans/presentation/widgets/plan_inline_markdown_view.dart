@@ -27,7 +27,7 @@ class PlanInlineMarkdownView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final language = Localizations.localeOf(context).languageCode;
+    final language = Localizations.localeOf(context).toLanguageTag();
     return MarkdownBody(
       data: content,
       selectable: true,
@@ -42,7 +42,7 @@ class PlanInlineMarkdownView extends StatelessWidget {
   MarkdownStyleSheet _buildStyleSheet(BuildContext context, String language) {
     final theme = Theme.of(context);
     final onSurface = theme.colorScheme.onSurface;
-    final fontFamily = getSystemFontFamily(language);
+    final fontFamily = getSystemFontFamily(language, text: content);
     final lineHeight = getLineHeight(language) ?? 1.6;
 
     TextStyle text(double size, {FontWeight? weight}) {

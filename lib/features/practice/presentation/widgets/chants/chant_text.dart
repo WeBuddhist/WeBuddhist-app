@@ -43,7 +43,7 @@ class ChantContentText extends StatelessWidget {
               ),
             )
             : isVerse
-            ? getContentTextStyle(language, style)
+            ? getContentTextStyle(language, style, text: text)
             : style;
     return Text(
       text,

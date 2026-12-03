@@ -97,7 +97,8 @@ class _SegmentHtmlWidgetState extends ConsumerState<SegmentHtmlWidget> {
             fontSize: widget.fontSize,
             height: widget.lineHeight,
             color: widget.textColor,
-            fontFamily: widget.fontFamily ?? getFontFamily(widget.language),
+            fontFamily: widget.fontFamily ??
+                getFontFamily(widget.language, text: widget.htmlContent),
             fontStyle: widget.fontStyle,
             fontWeight: widget.fontWeight,
             decoration: widget.isSelected ? TextDecoration.underline : null,
@@ -171,7 +172,8 @@ class _SegmentHtmlWidgetState extends ConsumerState<SegmentHtmlWidget> {
           lineHeight: lineHeight == null ? null : LineHeight(lineHeight),
           margin: Margins.zero,
           color: widget.textColor,
-          fontFamily: widget.fontFamily ?? getFontFamily(widget.language),
+          fontFamily: widget.fontFamily ??
+                getFontFamily(widget.language, text: widget.htmlContent),
           fontStyle: widget.fontStyle,
           fontWeight: widget.fontWeight,
           padding: HtmlPaddings.zero,
