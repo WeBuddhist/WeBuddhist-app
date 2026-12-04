@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:dio/dio.dart';
 import 'package:flutter_pecha/core/cache/screen_cache/screen_cache_providers.dart';
@@ -57,6 +58,22 @@ class _MemoryStorage implements StorageService {
 
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+/// Storage whose reads wait for [open], like a cold start on a fresh phone.
+class _SlowStorage extends _MemoryStorage {
+  _SlowStorage([super.values]);
+
+  final _gate = Completer<void>();
+
+  void open() => _gate.complete();
+
+  @override
+  Future<T?> get<T>(String key) async {
+    final value = values[key] as T?;
+    await _gate.future;
+    return value;
+  }
 }
 
 /// `GET /calendar/types` as production serves it.
@@ -344,6 +361,48 @@ void main() {
       final back = container.read(calendarSelectionProvider);
       expect(back.calendarTypes, ['nyingmapa']);
       expect(back.spaces.single.name, 'A\'s group');
+    });
+
+    test('a slow local read does not undo the account\'s calendars', () async {
+      final storage = _SlowStorage({
+        CalendarSelectionNotifier.storageKeyFor('me'): jsonEncode({
+          'types': ['phugpa'],
+        }),
+      });
+      final notifier = CalendarSelectionNotifier(storage, userId: 'me');
+      notifier.adoptRemote({
+        'types': ['nyingmapa'],
+      });
+      storage.open();
+      await _settle();
+      await _settle();
+      expect(notifier.state.calendarTypes, ['nyingmapa']);
+    });
+
+    test('the account\'s birthday survives a slow local read', () async {
+      final storage = _SlowStorage();
+      final notifier = BirthdayNotifier(storage, userId: 'me');
+      expect(notifier.state.loaded, isFalse);
+      notifier.adoptRemote('1998-03-14');
+      storage.open();
+      await _settle();
+      await _settle();
+      expect(notifier.state, (date: DateTime(1998, 3, 14), loaded: true));
+      expect(
+        storage.values['${StorageKeys.calendarBirthday}_me'],
+        '1998-03-14',
+      );
+    });
+
+    test('without account data the stored birthday loads', () async {
+      final storage = _SlowStorage({
+        '${StorageKeys.calendarBirthday}_me': '2000-01-01',
+      });
+      final notifier = BirthdayNotifier(storage, userId: 'me');
+      storage.open();
+      await _settle();
+      await _settle();
+      expect(notifier.state, (date: DateTime(2000, 1, 1), loaded: true));
     });
 
     test('astrology only with a Vajrayana calendar', () {

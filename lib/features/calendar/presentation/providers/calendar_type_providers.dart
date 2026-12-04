@@ -149,6 +149,9 @@ class CalendarSelectionNotifier extends StateNotifier<CalendarSelection> {
   /// undo it.
   bool _changed = false;
 
+  /// Set once the account's calendars are applied, for the same reason.
+  bool _fromAccount = false;
+
   /// Where an account's calendars are kept on this device; guests share the
   /// plain key.
   static String storageKeyFor(String? userId) =>
@@ -175,7 +178,9 @@ class CalendarSelectionNotifier extends StateNotifier<CalendarSelection> {
       final stored =
           CalendarSelection.fromJson(await _storage.get<String>(_key)) ??
           _legacy(await _storage.get<String>(StorageKeys.calendarType));
-      if (mounted && !_changed && stored != null) state = stored;
+      if (mounted && !_changed && !_fromAccount && stored != null) {
+        state = stored;
+      }
     } catch (e, stackTrace) {
       _logger.error('Failed to read the calendars', e, stackTrace);
     }
@@ -186,7 +191,11 @@ class CalendarSelectionNotifier extends StateNotifier<CalendarSelection> {
   void adoptRemote(Object? json) {
     if (_changed) return;
     final remote = CalendarSelection.fromJson(json);
-    if (remote == null || remote == state) return;
+    if (remote == null) return;
+    // The account is newer than this device's copy: a local read still in
+    // flight must not replace it.
+    _fromAccount = true;
+    if (remote == state) return;
     state = remote;
     _storeLocally(remote);
   }
@@ -401,23 +410,32 @@ class BirthdayNotifier extends StateNotifier<BirthdayState> {
   final String? userId;
   final CalendarPreferencesRemote? remote;
 
+  /// Set once the viewer saves or removes a birthday here.
   bool _changed = false;
+
+  /// Set once the account's birthday is applied.
+  bool _fromAccount = false;
+
+  /// A local read finishing after either of these is older: it must not
+  /// replace what the viewer or their account set.
+  bool get _localIsStale => _changed || _fromAccount;
 
   String get _key => '${StorageKeys.calendarBirthday}_$userId';
 
   Future<void> _load() async {
     try {
       final stored = parseBirthday(await _storage.get<String>(_key));
-      if (mounted && !_changed) state = (date: stored, loaded: true);
+      if (mounted && !_localIsStale) state = (date: stored, loaded: true);
     } catch (e, stackTrace) {
       _logger.error('Failed to read the birthday', e, stackTrace);
-      if (mounted && !_changed) state = (date: null, loaded: true);
+      if (mounted && !_localIsStale) state = (date: null, loaded: true);
     }
   }
 
   /// Takes the birthday saved in the account, unless it changed here first.
   void adoptRemote(Object? value) {
     if (_changed || userId == null) return;
+    _fromAccount = true;
     final date = parseBirthday(value);
     if (date == state.date && state.loaded) return;
     state = (date: date, loaded: true);
