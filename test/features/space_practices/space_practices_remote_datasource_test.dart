@@ -5,6 +5,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter_pecha/core/config/api_config.dart';
 import 'package:flutter_pecha/core/config/protected_routes.dart';
 import 'package:flutter_pecha/core/error/exceptions.dart';
+import 'package:flutter_pecha/core/network/interceptors/retry_interceptor.dart';
 import 'package:flutter_pecha/core/network/v2_keys.dart';
 import 'package:flutter_pecha/features/space_practices/data/space_practices_remote_datasource.dart';
 import 'package:flutter_pecha/features/space_practices/domain/space_accumulator_models.dart';
@@ -195,6 +196,8 @@ void main() {
         expect(sent.method, 'POST');
         expect(sent.path, ApiConfig.accumulationsV2Path);
         expect((sent.data as Map)['owner_id'], 's1');
+        // A network retry could create it twice.
+        expect(sent.extra[RetryInterceptor.noRetryKey], isTrue);
       },
     );
 

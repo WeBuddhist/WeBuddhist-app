@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_pecha/core/config/locale/locale_notifier.dart';
 import 'package:flutter_pecha/core/l10n/generated/app_localizations.dart';
 import 'package:flutter_pecha/core/localization/app_language.dart';
+import 'package:flutter_pecha/core/localization/cupertino_localizations_bo.dart';
+import 'package:flutter_pecha/core/localization/material_localizations_bo.dart';
 import 'package:flutter_pecha/core/localization/languages_providers.dart';
 import 'package:flutter_pecha/features/mala/presentation/providers/mala_appearance_provider.dart';
 import 'package:flutter_pecha/features/space_create/data/space_create_remote_datasource.dart';
@@ -97,6 +99,7 @@ Future<void> _pump(
   _FakeUploads? uploads,
   String? accumulatorId,
   ValueChanged<bool?>? onResult,
+  Locale locale = const Locale('en'),
 }) async {
   tester.view.physicalSize = const Size(1170, 2532);
   tester.view.devicePixelRatio = 3;
@@ -117,8 +120,12 @@ Future<void> _pump(
         malaSkinsProvider.overrideWith((ref) async => const []),
       ],
       child: MaterialApp(
-        locale: const Locale('en'),
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        locale: locale,
+        localizationsDelegates: const [
+          MaterialLocalizationsBo.delegate,
+          CupertinoLocalizationsBo.delegate,
+          ...AppLocalizations.localizationsDelegates,
+        ],
         supportedLocales: AppLocalizations.supportedLocales,
         home: Builder(
           builder:
@@ -139,6 +146,8 @@ Future<void> _pump(
       ),
     ),
   );
+  // Some locales' delegates load asynchronously.
+  await tester.pumpAndSettle();
   await tester.tap(find.text('open'));
   await tester.pumpAndSettle();
 }
@@ -262,5 +271,20 @@ void main() {
     expect(request.startDate, DateTime(2026, 12, 8));
     expect(request.links.single.url, 'https://youtu.be/x');
     expect(result, isTrue);
+  });
+
+  testWidgets('in Tibetan a saved date still shows, in a format intl has', (
+    tester,
+  ) async {
+    // intl has no Tibetan date data; formatting with `bo` would throw.
+    await _pump(
+      tester,
+      _FakePractices(),
+      accumulatorId: 'a1',
+      locale: const Locale('bo'),
+    );
+
+    expect(tester.takeException(), isNull);
+    expect(find.text('Dec 8, 2026'), findsOneWidget);
   });
 }

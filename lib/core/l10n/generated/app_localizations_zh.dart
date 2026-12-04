@@ -5063,6 +5063,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get space_practice_delete_failed => '無法刪除，請再試一次。';
+
+  @override
+  String get space_practices_drafts_load_failed => '無法載入持誦集草稿。';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hans`).
@@ -9674,4 +9677,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get space_practice_delete_failed => '无法删除，请重试。';
+
+  @override
+  String get space_practices_drafts_load_failed => '无法加载持诵集草稿。';
 }

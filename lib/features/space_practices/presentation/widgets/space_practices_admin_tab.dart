@@ -51,7 +51,12 @@ class SpacePracticesAdminTab extends ConsumerWidget {
           ],
         ) ??
         const <MyRecitationCollectionModel>[];
+    // A failed read is not "no drafts": say so, with Retry.
+    final draftsFailed =
+        !books.isLoading &&
+        (books.hasError || (books.valueOrNull?.isLeft() ?? false));
     void add() => showAddSpacePracticeSheet(context, ref, spaceId: spaceId);
+    void retry() => ref.invalidate(spaceChantBooksForEditorsProvider(spaceId));
 
     if (!hasPractices && drafts.isEmpty) {
       // Wait for the drafts before saying there are no practices.
@@ -59,6 +64,23 @@ class SpacePracticesAdminTab extends ConsumerWidget {
         return GroupProfileNestedTabScrollView.centered(
           pageStorageKey: pageStorageKey,
           child: const Center(child: CircularProgressIndicator()),
+        );
+      }
+      if (draftsFailed) {
+        return Stack(
+          children: [
+            GroupProfileNestedTabScrollView.centered(
+              pageStorageKey: pageStorageKey,
+              child: Center(
+                child: _DraftsLoadError(isDark: isDark, onRetry: retry),
+              ),
+            ),
+            Positioned(
+              right: 16,
+              bottom: 24,
+              child: SpacePracticeAddFab(isDark: isDark, onTap: add),
+            ),
+          ],
         );
       }
       return GroupProfileNestedTabScrollView.centered(
@@ -78,7 +100,14 @@ class SpacePracticesAdminTab extends ConsumerWidget {
         GroupProfileNestedTabScrollView(
           pageStorageKey: pageStorageKey,
           slivers: [
-            if (drafts.isNotEmpty)
+            if (draftsFailed)
+              SliverPadding(
+                padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
+                sliver: SliverToBoxAdapter(
+                  child: _DraftsLoadError(isDark: isDark, onRetry: retry),
+                ),
+              )
+            else if (drafts.isNotEmpty)
               SliverPadding(
                 padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
                 sliver: SliverList.list(
@@ -131,6 +160,35 @@ class SpacePracticesAdminTab extends ConsumerWidget {
           child: SpacePracticeAddFab(isDark: isDark, onTap: add),
         ),
       ],
+    );
+  }
+}
+
+/// The drafts could not be read: a line saying so, and Retry.
+class _DraftsLoadError extends StatelessWidget {
+  const _DraftsLoadError({required this.isDark, required this.onRetry});
+
+  final bool isDark;
+  final VoidCallback onRetry;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final secondary =
+        isDark ? AppColors.textTertiaryDark : AppColors.textSecondary;
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(
+            l10n.space_practices_drafts_load_failed,
+            textAlign: TextAlign.center,
+            style: TextStyle(fontSize: 14, color: secondary),
+          ),
+          TextButton(onPressed: onRetry, child: Text(l10n.retry)),
+        ],
+      ),
     );
   }
 }

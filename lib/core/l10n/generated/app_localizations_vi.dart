@@ -5255,4 +5255,8 @@ class AppLocalizationsVi extends AppLocalizations {
   @override
   String get space_practice_delete_failed =>
       'Không xóa được. Vui lòng thử lại.';
+
+  @override
+  String get space_practices_drafts_load_failed =>
+      'Không tải được các tuyển tập nháp.';
 }

@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:flutter_pecha/core/config/api_config.dart';
 import 'package:flutter_pecha/core/error/exceptions.dart';
+import 'package:flutter_pecha/core/network/interceptors/retry_interceptor.dart';
 import 'package:flutter_pecha/core/utils/app_logger.dart';
 import 'package:flutter_pecha/features/space_practices/domain/space_accumulator_models.dart';
 
@@ -30,6 +31,8 @@ class SpacePracticesRemoteDatasource {
       final response = await dio.post(
         ApiConfig.accumulationsV2Path,
         data: request.toCreateJson(spaceId),
+        // A replay after the server saved it would create a second one.
+        options: Options(extra: {RetryInterceptor.noRetryKey: true}),
       );
       final data = response.data;
       final id = data is Map<String, dynamic> ? data['id'] : null;

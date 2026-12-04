@@ -1506,5 +1506,6 @@
   "space_practices_add": "अभ्यास जोड़ें",
   "space_practices_drafts": "ड्राफ़्ट",
   "space_practice_deleted": "अभ्यास हटाया गया",
-  "space_practice_delete_failed": "हटाया नहीं जा सका। कृपया फिर से प्रयास करें।"
+  "space_practice_delete_failed": "हटाया नहीं जा सका। कृपया फिर से प्रयास करें।",
+  "space_practices_drafts_load_failed": "ड्राफ़्ट जप पुस्तकें लोड नहीं हो सकीं।"
 }

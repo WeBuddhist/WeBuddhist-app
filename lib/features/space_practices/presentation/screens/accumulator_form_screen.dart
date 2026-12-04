@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_pecha/core/config/locale/locale_notifier.dart';
 import 'package:flutter_pecha/core/constants/app_assets.dart';
 import 'package:flutter_pecha/core/extensions/context_ext.dart';
+import 'package:flutter_pecha/core/l10n/intl_format_locale.dart';
 import 'package:flutter_pecha/core/localization/app_language.dart';
 import 'package:flutter_pecha/core/localization/languages_providers.dart';
 import 'package:flutter_pecha/core/utils/app_logger.dart';
@@ -805,7 +806,8 @@ class _DateField extends StatelessWidget {
     final l10n = context.l10n;
     final colors = SpaceFormColors.of(context);
     final value = this.value;
-    final locale = Localizations.localeOf(context).toLanguageTag();
+    // intl has no date data for some app languages (Tibetan): fall back.
+    final locale = intlFormatLocaleOf(context);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [

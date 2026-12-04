@@ -57,12 +57,16 @@ final spaceMantrasProvider = FutureProvider.autoDispose
     });
 
 /// The public presets an accumulator can link to (`GET /accumulations`
-/// with `owner_type=platform`).
+/// with `owner_type=platform`), text-linked ones included: a preset may
+/// carry a mantra, a text, or both.
 final spaceAccumulatorPresetsProvider =
     FutureProvider.autoDispose<List<PresetAccumulatorModel>>((ref) {
       return ref
           .watch(malaRemoteDataSourceProvider)
-          .fetchPresets(language: ref.watch(contentLanguageProvider));
+          .fetchPresets(
+            language: ref.watch(contentLanguageProvider),
+            includeRecitations: true,
+          );
     });
 
 /// A preset's name in [language], else English, else any, else its

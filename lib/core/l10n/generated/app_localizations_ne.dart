@@ -5278,4 +5278,8 @@ class AppLocalizationsNe extends AppLocalizations {
   @override
   String get space_practice_delete_failed =>
       'मेटाउन सकिएन। कृपया फेरि प्रयास गर्नुहोस्।';
+
+  @override
+  String get space_practices_drafts_load_failed =>
+      'मस्यौदा जप पुस्तकहरू लोड गर्न सकिएन।';
 }

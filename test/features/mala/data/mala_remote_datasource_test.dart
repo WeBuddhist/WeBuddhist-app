@@ -75,4 +75,26 @@ void main() {
     expect(presets.first.lastUsedAt, isNull);
     expect(presets.last.lastUsedAt, DateTime.utc(2026, 11, 18, 7, 42, 10));
   });
+
+  test('includeRecitations asks for the text-linked presets too', () async {
+    final adapter = _Adapter([
+      {
+        'accumulators': [_row('a')],
+        'total': 1,
+        'skip': 0,
+        'limit': 100,
+      },
+    ]);
+    final source = MalaRemoteDataSource(
+      dio: Dio(BaseOptions(baseUrl: 'https://api.test/api/v1'))
+        ..httpClientAdapter = adapter,
+    );
+
+    await source.fetchPresets(includeRecitations: true);
+
+    expect(
+      adapter.requests.single.uri.queryParameters['show_recitations'],
+      'true',
+    );
+  });
 }

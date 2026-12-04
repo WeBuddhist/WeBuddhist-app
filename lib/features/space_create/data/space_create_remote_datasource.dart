@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:dio/dio.dart';
 import 'package:flutter_pecha/core/config/api_config.dart';
 import 'package:flutter_pecha/core/error/exceptions.dart';
+import 'package:flutter_pecha/core/network/interceptors/retry_interceptor.dart';
 import 'package:flutter_pecha/core/utils/app_logger.dart';
 import 'package:flutter_pecha/features/onboarding/data/models/tradition_models.dart';
 import 'package:flutter_pecha/features/space_create/domain/space_create_draft.dart';
@@ -78,6 +79,8 @@ class SpaceCreateRemoteDatasource {
       final response = await dio.post(
         ApiConfig.spacesV2Path,
         data: request.toJson(),
+        // A replay after the server saved it would create a second space.
+        options: Options(extra: {RetryInterceptor.noRetryKey: true}),
       );
       final data = response.data;
       final id = data is Map<String, dynamic> ? data['id'] as String? : null;

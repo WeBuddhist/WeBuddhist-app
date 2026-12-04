@@ -5298,4 +5298,8 @@ class AppLocalizationsMy extends AppLocalizations {
 
   @override
   String get space_practice_delete_failed => 'မဖျက်နိုင်ပါ။ ထပ်စမ်းကြည့်ပါ။';
+
+  @override
+  String get space_practices_drafts_load_failed =>
+      'မူကြမ်း ရွတ်ဖတ်စာအုပ်များကို မဖွင့်နိုင်ပါ။';
 }

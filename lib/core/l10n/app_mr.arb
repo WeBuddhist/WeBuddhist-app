@@ -2449,5 +2449,6 @@
   "space_practices_add": "साधना जोडा",
   "space_practices_drafts": "मसुदे",
   "space_practice_deleted": "साधना हटवली",
-  "space_practice_delete_failed": "हटवता आले नाही. कृपया पुन्हा प्रयत्न करा."
+  "space_practice_delete_failed": "हटवता आले नाही. कृपया पुन्हा प्रयत्न करा.",
+  "space_practices_drafts_load_failed": "मसुदा पठण पुस्तके लोड करता आली नाहीत."
 }

@@ -5275,4 +5275,8 @@ class AppLocalizationsMn extends AppLocalizations {
   @override
   String get space_practice_delete_failed =>
       'Устгаж чадсангүй. Дахин оролдоно уу.';
+
+  @override
+  String get space_practices_drafts_load_failed =>
+      'Ноорог магтаалын номуудыг ачаалж чадсангүй.';
 }

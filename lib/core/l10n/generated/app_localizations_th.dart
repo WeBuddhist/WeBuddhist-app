@@ -5204,4 +5204,7 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get space_practice_delete_failed => 'ลบไม่ได้ โปรดลองอีกครั้ง';
+
+  @override
+  String get space_practices_drafts_load_failed => 'โหลดชุดบทสวดฉบับร่างไม่ได้';
 }

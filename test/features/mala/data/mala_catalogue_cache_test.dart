@@ -20,6 +20,7 @@ class _FakeRemote implements MalaRemoteDataSource {
   Future<List<PresetAccumulatorModel>> fetchPresets({
     String? language,
     String? search,
+    bool includeRecitations = false,
   }) async {
     fetches++;
     final result = presets;

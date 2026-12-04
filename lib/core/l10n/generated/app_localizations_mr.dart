@@ -5276,4 +5276,8 @@ class AppLocalizationsMr extends AppLocalizations {
   @override
   String get space_practice_delete_failed =>
       'हटवता आले नाही. कृपया पुन्हा प्रयत्न करा.';
+
+  @override
+  String get space_practices_drafts_load_failed =>
+      'मसुदा पठण पुस्तके लोड करता आली नाहीत.';
 }

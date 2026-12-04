@@ -5233,4 +5233,8 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get space_practice_delete_failed =>
       'Couldn\'t delete. Please try again.';
+
+  @override
+  String get space_practices_drafts_load_failed =>
+      'Couldn\'t load draft chant books.';
 }

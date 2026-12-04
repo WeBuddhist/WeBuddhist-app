@@ -1367,5 +1367,6 @@
   "space_practices_add": "Thêm pháp tu",
   "space_practices_drafts": "Bản nháp",
   "space_practice_deleted": "Đã xóa pháp tu",
-  "space_practice_delete_failed": "Không xóa được. Vui lòng thử lại."
+  "space_practice_delete_failed": "Không xóa được. Vui lòng thử lại.",
+  "space_practices_drafts_load_failed": "Không tải được các tuyển tập nháp."
 }

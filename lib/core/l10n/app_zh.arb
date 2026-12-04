@@ -1496,5 +1496,6 @@
   "space_practices_add": "新增修持",
   "space_practices_drafts": "草稿",
   "space_practice_deleted": "已刪除修持",
-  "space_practice_delete_failed": "無法刪除，請再試一次。"
+  "space_practice_delete_failed": "無法刪除，請再試一次。",
+  "space_practices_drafts_load_failed": "無法載入持誦集草稿。"
 }

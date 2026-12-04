@@ -9104,6 +9104,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Couldn\'t delete. Please try again.'**
   String get space_practice_delete_failed;
+
+  /// No description provided for @space_practices_drafts_load_failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load draft chant books.'**
+  String get space_practices_drafts_load_failed;
 }
 
 class _AppLocalizationsDelegate

@@ -1367,5 +1367,6 @@
   "space_practices_add": "เพิ่มการปฏิบัติ",
   "space_practices_drafts": "ฉบับร่าง",
   "space_practice_deleted": "ลบการปฏิบัติแล้ว",
-  "space_practice_delete_failed": "ลบไม่ได้ โปรดลองอีกครั้ง"
+  "space_practice_delete_failed": "ลบไม่ได้ โปรดลองอีกครั้ง",
+  "space_practices_drafts_load_failed": "โหลดชุดบทสวดฉบับร่างไม่ได้"
 }

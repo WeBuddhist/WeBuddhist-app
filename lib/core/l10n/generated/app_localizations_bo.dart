@@ -5268,4 +5268,8 @@ class AppLocalizationsBo extends AppLocalizations {
   @override
   String get space_practice_delete_failed =>
       'བསུབ་མ་ཐུབ། ཡང་བསྐྱར་ཚོད་ལྟ་གནང་རོགས།';
+
+  @override
+  String get space_practices_drafts_load_failed =>
+      'ཟིན་བྲིས་ཀྱི་ཞལ་འདོན་དེབ་ཕབ་ལེན་བྱེད་མ་ཐུབ།';
 }

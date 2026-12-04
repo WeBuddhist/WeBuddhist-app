@@ -10445,4 +10445,11 @@ class TolgeeAppLocalizations extends AppLocalizations {
     'space_practice_delete_failed',
     () => _fallback.space_practice_delete_failed,
   );
+
+  @override
+  String get space_practices_drafts_load_failed => TolgeeBridge.get(
+    localeName,
+    'space_practices_drafts_load_failed',
+    () => _fallback.space_practices_drafts_load_failed,
+  );
 }

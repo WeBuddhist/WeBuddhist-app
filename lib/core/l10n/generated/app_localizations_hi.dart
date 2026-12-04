@@ -5258,4 +5258,8 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get space_practice_delete_failed =>
       'हटाया नहीं जा सका। कृपया फिर से प्रयास करें।';
+
+  @override
+  String get space_practices_drafts_load_failed =>
+      'ड्राफ़्ट जप पुस्तकें लोड नहीं हो सकीं।';
 }

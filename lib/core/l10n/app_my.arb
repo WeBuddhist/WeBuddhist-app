@@ -1367,5 +1367,6 @@
   "space_practices_add": "ကျင့်စဉ် ထည့်ရန်",
   "space_practices_drafts": "မူကြမ်းများ",
   "space_practice_deleted": "ကျင့်စဉ် ဖျက်ပြီးပါပြီ",
-  "space_practice_delete_failed": "မဖျက်နိုင်ပါ။ ထပ်စမ်းကြည့်ပါ။"
+  "space_practice_delete_failed": "မဖျက်နိုင်ပါ။ ထပ်စမ်းကြည့်ပါ။",
+  "space_practices_drafts_load_failed": "မူကြမ်း ရွတ်ဖတ်စာအုပ်များကို မဖွင့်နိုင်ပါ။"
 }
