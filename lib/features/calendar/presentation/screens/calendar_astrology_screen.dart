@@ -723,11 +723,13 @@ class _GeneralAstrology extends ConsumerWidget {
     final language = ref.watch(contentLanguageProvider);
     final astrologyDay = ref.watch(astrologyDayProvider(date));
     final mainDay = ref.watch(resolvedDayProvider(date));
-    final failed = ref.watch(astrologyFailedProvider(date));
+    final loading = ref.watch(astrologyLoadingProvider(date));
     final astrology = astrologyDay?.astrology;
 
     if (astrology == null) {
-      if (astrologyDay == null && !failed) return const _Loading();
+      // Loaded or failed without astrology for this day: say so rather than
+      // spin for good.
+      if (loading) return const _Loading();
       return _Card(
         child: Text(
           l10n.calendar_astrology_unavailable,

@@ -3,8 +3,8 @@ import 'package:flutter_pecha/core/theme/app_colors.dart';
 
 /// One day of the grid: the Gregorian date top left, the lunar day bottom
 /// right ("10", "M10 1" where a lunar month starts, "3ʹ" on a doubled day) and
-/// a blue dot when the day has items. Today has an outline; the selected day
-/// is a black cell.
+/// a blue dot when the day has items. Today has an outline, also while it is
+/// selected; any other selected day is a black cell.
 class CalendarDayCell extends StatelessWidget {
   const CalendarDayCell({
     super.key,
@@ -32,7 +32,8 @@ class CalendarDayCell extends StatelessWidget {
     final Color fill;
     final Color dateColor;
     final Color lunarColor;
-    if (isSelected) {
+    // Today keeps its outline when selected; only another day turns black.
+    if (isSelected && !isToday) {
       fill = dark ? AppColors.surfaceWhite : AppColors.textPrimary;
       dateColor = dark ? AppColors.textPrimary : AppColors.surfaceWhite;
       lunarColor = dateColor.withValues(alpha: 0.8);
@@ -51,10 +52,7 @@ class CalendarDayCell extends StatelessWidget {
       decoration: BoxDecoration(
         color: fill,
         borderRadius: BorderRadius.circular(8),
-        border:
-            isToday && !isSelected
-                ? Border.all(color: onSurface, width: 1.2)
-                : null,
+        border: isToday ? Border.all(color: onSurface, width: 1.2) : null,
       ),
       child: Stack(
         children: [

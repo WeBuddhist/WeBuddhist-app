@@ -29,6 +29,8 @@ class CalendarMonthNav extends ConsumerWidget {
               ),
             )
             .lunarMonth;
+    // Shown once the month's data is in, like the grid's lunar days.
+    final ready = ref.watch(mainMonthReadyProvider(focusedMonth));
     final lunarSubtitle = lunarMonthRangeLabel(
       context,
       l10n,
@@ -57,18 +59,20 @@ class CalendarMonthNav extends ConsumerWidget {
                   fontWeight: FontWeight.w700,
                 ),
               ),
-              const SizedBox(height: 2),
-              Text(
-                lunarSubtitle,
-                textAlign: TextAlign.center,
-                strutStyle: context.tibetanStrutStyle(
-                  theme.textTheme.bodySmall?.fontSize ?? 12,
+              if (ready) ...[
+                const SizedBox(height: 2),
+                Text(
+                  lunarSubtitle,
+                  textAlign: TextAlign.center,
+                  strutStyle: context.tibetanStrutStyle(
+                    theme.textTheme.bodySmall?.fontSize ?? 12,
+                  ),
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    fontWeight: FontWeight.w600,
+                    color: theme.colorScheme.onSurface.withValues(alpha: 0.7),
+                  ),
                 ),
-                style: theme.textTheme.bodySmall?.copyWith(
-                  fontWeight: FontWeight.w600,
-                  color: theme.colorScheme.onSurface.withValues(alpha: 0.7),
-                ),
-              ),
+              ],
             ],
           ),
         ),

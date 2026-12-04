@@ -12,12 +12,12 @@ Tibetan lunar calendar: Gregorian grid with lunar day info and moon phases (scre
 - Below the header: the selected day with a Today pill (disabled on today), the first-visit calendar card, the top card, the selected day's items, month navigation and the grid
 - **Top card:** with a Vajrayana calendar, the astrology card ("Today's astrology" / "Astrology", "Day 10 · 10th lunar month · 2153", "(repeated)" on a doubled day) opening `/home/calendar/astrology?date=`; otherwise the lunar card (`CalendarHeaderCard`)
 - **Items** of the selected day: the first, then "Show N more". Tradition calendar items (practice days 8/10/15/25/30, Losar, observances and anniversaries from the data), space calendar items, space events, personal events. Calendar items open a detail sheet only when they have a description
-- **Grid:** Gregorian date, lunar day bottom right, "M10 1" at the 1st and where a lunar month starts, "3ʹ" on a doubled lunar day, one blue dot per day with items, today outlined, selected day black. Long-press adds a personal event on that day
+- **Grid:** Gregorian date, lunar day bottom right, "M10 1" at the 1st and where a lunar month starts, "3ʹ" on a doubled lunar day, one blue dot per day with items, today outlined (also when selected), another selected day black. Long-press adds a personal event on that day
 - **⋮ menu** (`CalendarSettingsSheet`): Add event, Calendars, Birthday (Vajrayana only)
-- **Choose calendars** (`ChooseCalendarSheet`): several calendars; the tradition's default marked "(default)"; "From your groups" lists joined spaces with a calendar; the last calendar can't be removed; guests sign in to save
+- **Choose calendars** (`ChooseCalendarSheet`): several calendars; the tradition's default marked "(default)"; "From your groups" lists joined spaces with a calendar; the last calendar can't be removed; adding a calendar never changes the main one (the first added); guests sign in to save
 - **Astrology page** (`CalendarAstrologyScreen`): "Your astrology" (birthday → `GET /calendar/about-me`) and "General astrology" (the Nyingma day's `details`, plus lunar mansion and solar term from the main calendar)
 - **Birthday** (`BirthdaySheet`): wheels, Done, Remove with an Undo toast
-- Offline / failed month: toasts; loading: skeleton blocks where the cards go (the grid always renders from the engine)
+- **Loading** (main month, nothing saved): skeleton blocks where the cards go; the grid shows dates only (no lunar days, dots or lunar-month line). **Failed** with nothing saved (offline or not): dates only, no cards, "Couldn't load the calendar" with Try again. **Offline with saved data**: the saved month shows with "You're offline. Showing saved dates." (on open and when the connection drops)
 
 ## Architecture
 
@@ -47,13 +47,13 @@ calendar/
 
 - `StateProvider`: `selectedCalendarDayProvider`, `focusedCalendarMonthProvider`
 - `calendarSelectionProvider` (`CalendarSelectionNotifier`): the viewer's calendars (tradition codes + `CalendarSpace`s), kept on device per account under `StorageKeys.calendarSelection_<userId>` (guests: the bare key; an old `StorageKeys.calendarType` pick carries over). The provider watches the viewer's id, so signing in, out or switching account makes a fresh notifier: nothing carries between accounts and in the account as `preferences.calendars` (`/users/me/settings`, merged by key). `syncCalendarPreferences` reads the account once per screen visit
-- `selectedCalendarTypeProvider` (`Provider<String>`): the main calendar = the first tradition calendar. The grid, today, the feed and personal events use it
-- `showsAstrologyProvider`: true when a Vajrayana calendar (`vajrayanaCalendarTypes`) is added. Astrology exists only for Tibetan calendars, always read from Nyingma (`astrologyCalendarType`)
+- `selectedCalendarTypeProvider` (`Provider<String>`): the main calendar = the first tradition calendar the viewer added (the selection keeps the order added). The grid, today, the feed and personal events use it
+- `showsAstrologyProvider`: true when a Vajrayana calendar (`vajrayanaCalendarTypes`) is added and the viewer follows the Tibetan tradition (`userTraditionCodesProvider`); guests, and signed-in viewers while their traditions first load, need only the calendar. Others get the lunar card (`CalendarHeaderCard`). Astrology exists only for Tibetan calendars, always read from Nyingma (`astrologyCalendarType`)
 - `birthdayProvider` (`BirthdayNotifier`): per account on device (`StorageKeys.calendarBirthday_<userId>`) and in `preferences.birth_date`
 - `calendarIntroVisibleProvider`: first-visit card until closed or calendars change
 - Months: `calendarMonthProvider` keyed by `(year, month, calendarType)` → `CalendarMonthData` (days + failure); `spaceCalendarMonthProvider` keyed by `(year, month, spaceId)`; `calendarTypeDaysProvider`, `backendMonthOverlayProvider`, `resolvedMonthDaysProvider`, `resolvedDayProvider`, `isRepeatedLunarDayProvider`, `mainMonthStatusProvider`
 - Items: `monthItemsProvider(month)` (by date) → `monthEventsProvider`, `dayEventsProvider`; `calendarItemsFor` builds a tradition calendar's items for one day
-- Astrology: `astrologyDayProvider`, `astrologyFailedProvider`, `personalAstrologyProvider`
+- Astrology: `astrologyDayProvider`, `astrologyLoadingProvider`, `personalAstrologyProvider`
 - None of the month providers are `autoDispose`
 
 ## Data sources

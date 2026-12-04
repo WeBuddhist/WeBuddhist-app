@@ -13,6 +13,7 @@ import 'package:flutter_pecha/features/calendar/domain/models/calendar_type.dart
 import 'package:flutter_pecha/features/calendar/presentation/providers/calendar_event_sources_providers.dart';
 import 'package:flutter_pecha/features/calendar/presentation/providers/calendar_type_providers.dart';
 import 'package:flutter_pecha/features/calendar/presentation/providers/tibetan_calendar_providers.dart';
+import 'package:flutter_pecha/features/onboarding/presentation/providers/user_tradition_codes_provider.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -32,6 +33,16 @@ class _Recorder extends Interceptor {
       Response(requestOptions: options, statusCode: 200, data: reply),
     );
   }
+}
+
+/// Tradition codes fixed for a test; null stays loading.
+class _FixedTraditionCodes extends UserTraditionCodesNotifier {
+  _FixedTraditionCodes(this._codes);
+
+  final List<String>? _codes;
+
+  @override
+  FutureOr<List<String>> build() => _codes ?? Completer<List<String>>().future;
 }
 
 class _MemoryStorage implements StorageService {
@@ -247,14 +258,14 @@ void main() {
       );
       await notifier.addType('nyingmapa');
       await notifier.addType('tsurphu');
-      // Kept in the app's order, the first is the grid's calendar.
-      expect(notifier.state.calendarTypes, ['phugpa', 'tsurphu', 'nyingmapa']);
+      // Kept in the order added, the first is the grid's calendar.
+      expect(notifier.state.calendarTypes, ['phugpa', 'nyingmapa', 'tsurphu']);
       await notifier.removeType('phugpa');
-      expect(notifier.state.primaryType, 'tsurphu');
+      expect(notifier.state.primaryType, 'nyingmapa');
       await notifier.addType('thai');
-      expect(notifier.state.calendarTypes, ['tsurphu', 'nyingmapa']);
+      expect(notifier.state.calendarTypes, ['nyingmapa', 'tsurphu']);
 
-      expect(saved.last['types'], ['tsurphu', 'nyingmapa']);
+      expect(saved.last['types'], ['nyingmapa', 'tsurphu']);
       final restored = CalendarSelectionNotifier(storage);
       await _settle();
       expect(restored.state, notifier.state);
@@ -289,7 +300,7 @@ void main() {
       // The two later taps go as one save of the newest selection.
       expect(sent, [
         ['phugpa', 'nyingmapa'],
-        ['tsurphu', 'nyingmapa'],
+        ['nyingmapa', 'tsurphu'],
       ]);
       replies.last.complete();
       await Future.wait([first, second, third]);
@@ -307,7 +318,7 @@ void main() {
       );
       await notifier.addType('nyingmapa');
       await notifier.addType('tsurphu');
-      expect(sent.last, ['phugpa', 'tsurphu', 'nyingmapa']);
+      expect(sent.last, ['phugpa', 'nyingmapa', 'tsurphu']);
     });
 
     test('the last calendar stays', () async {
@@ -339,7 +350,24 @@ void main() {
       notifier.adoptRemote({
         'types': ['tsurphu'],
       });
-      expect(notifier.state.calendarTypes, ['phugpa', 'nyingmapa']);
+      expect(notifier.state.calendarTypes, ['nyingmapa', 'phugpa']);
+    });
+
+    test('adding a calendar never changes the main one', () async {
+      final notifier = CalendarSelectionNotifier(
+        _MemoryStorage({StorageKeys.calendarType: 'tsurphu'}),
+      );
+      await _settle();
+      await notifier.addType('phugpa');
+      expect(notifier.state.calendarTypes, ['tsurphu', 'phugpa']);
+      expect(notifier.state.primaryType, 'tsurphu');
+      // The stored order comes back as it was.
+      expect(
+        CalendarSelection.fromJson({
+          'types': ['nyingmapa', 'phugpa', 'nyingmapa'],
+        })!.calendarTypes,
+        ['nyingmapa', 'phugpa'],
+      );
     });
 
     test('each account keeps its own calendars', () async {
@@ -595,6 +623,47 @@ void main() {
         spaces: [CalendarSpace(id: 's1', name: 'Space')],
       );
       expect(spacesOnly.hasVajrayana, isFalse);
+    });
+
+    group('astrology follows the viewer\'s tradition', () {
+      bool showsAstrology({String? userId, List<String>? traditions}) {
+        final container = ProviderContainer(
+          overrides: [
+            storageServiceProvider.overrideWithValue(_MemoryStorage()),
+            calendarPreferencesRemoteProvider.overrideWithValue(null),
+            calendarViewerProvider.overrideWithValue((
+              id: userId,
+              name: null,
+              avatarUrl: null,
+            )),
+            userTraditionCodesProvider.overrideWith(
+              () => _FixedTraditionCodes(traditions),
+            ),
+          ],
+        );
+        addTearDown(container.dispose);
+        return container.read(showsAstrologyProvider);
+      }
+
+      test('a Tibetan-tradition viewer gets it', () {
+        expect(
+          showsAstrology(userId: 'me', traditions: ['pali', 'tibetan']),
+          isTrue,
+        );
+      });
+
+      test('a viewer of another tradition, or none, gets the lunar card', () {
+        expect(showsAstrology(userId: 'me', traditions: ['pali']), isFalse);
+        expect(showsAstrology(userId: 'me', traditions: []), isFalse);
+      });
+
+      test('a guest gets it with a Tibetan calendar', () {
+        expect(showsAstrology(), isTrue);
+      });
+
+      test('while the traditions first load, the calendar decides', () {
+        expect(showsAstrology(userId: 'me'), isTrue);
+      });
     });
   });
 

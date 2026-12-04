@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_pecha/core/core.dart';
 import 'package:flutter_pecha/core/extensions/context_ext.dart';
@@ -43,6 +45,9 @@ class _TibetanCalendarScreenState extends ConsumerState<TibetanCalendarScreen>
   /// The calendar day "today" was last snapped to, to detect a date rollover.
   DateTime? _lastSyncedDay;
 
+  /// Going offline while the screen is open shows the offline toast.
+  StreamSubscription<bool>? _connectivity;
+
   @override
   void initState() {
     super.initState();
@@ -58,13 +63,38 @@ class _TibetanCalendarScreenState extends ConsumerState<TibetanCalendarScreen>
       ref.invalidate(calendarFeedProvider);
       // Calendars and birthday saved on another device.
       syncCalendarPreferences(ref);
+      _showOfflineToastIfSaved();
+      _connectivity = ref
+          .read(networkInfoProvider)
+          .onConnectivityChanged
+          .listen((online) {
+            if (!online) _showOfflineToastIfSaved();
+          });
     });
   }
 
   @override
   void dispose() {
+    _connectivity?.cancel();
     WidgetsBinding.instance.removeObserver(this);
     super.dispose();
+  }
+
+  /// "You're offline. Showing saved dates." when the device is offline and
+  /// the month on screen comes from what this device saved. With nothing
+  /// saved the month fails instead, and [_onMonthStatus] says it couldn't
+  /// load.
+  void _showOfflineToastIfSaved() {
+    if (!mounted || ref.read(networkInfoProvider).isOnline) return;
+    final month = ref.read(focusedCalendarMonthProvider);
+    // The status itself, not mainMonthReadyProvider: called from the status
+    // listener, the derived value hasn't caught up yet.
+    final status = ref.read(mainMonthStatusProvider(month));
+    if (status.loading || status.failure != null) return;
+    showCalendarToast(
+      ScaffoldMessenger.of(context),
+      context.l10n.calendar_offline_toast,
+    );
   }
 
   @override
@@ -118,19 +148,24 @@ class _TibetanCalendarScreenState extends ConsumerState<TibetanCalendarScreen>
     }
   }
 
-  /// "You're offline" or "Couldn't load" when the grid's month fails.
+  /// "Couldn't load the calendar" with Try again when the grid's month
+  /// fails with nothing saved, offline or not: there are no saved dates to
+  /// show then. A month that arrives while offline gets the offline toast.
   void _onMonthStatus(
     ({bool loading, Failure? failure})? previous,
     ({bool loading, Failure? failure}) next,
   ) {
     final failure = next.failure;
-    if (failure == null || previous?.failure == failure) return;
-    final l10n = context.l10n;
-    final messenger = ScaffoldMessenger.of(context);
-    if (failure is NetworkFailure) {
-      showCalendarToast(messenger, l10n.calendar_offline_toast);
+    if (failure == null) {
+      // A month that just arrived while offline came from this device.
+      if (previous != null && previous.loading && !next.loading) {
+        _showOfflineToastIfSaved();
+      }
       return;
     }
+    if (previous?.failure == failure) return;
+    final l10n = context.l10n;
+    final messenger = ScaffoldMessenger.of(context);
     final month = ref.read(focusedCalendarMonthProvider);
     showCalendarToast(
       messenger,
@@ -157,6 +192,8 @@ class _TibetanCalendarScreenState extends ConsumerState<TibetanCalendarScreen>
     final loading = ref.watch(
       mainMonthStatusProvider(focusedMonth).select((s) => s.loading),
     );
+    // Failed with nothing saved: no cards, only the dates (and the toast).
+    final ready = ref.watch(mainMonthReadyProvider(focusedMonth));
     final showsAstrology = ref.watch(showsAstrologyProvider);
 
     return Scaffold(
@@ -215,7 +252,7 @@ class _TibetanCalendarScreenState extends ConsumerState<TibetanCalendarScreen>
                 const _SkeletonBlock(height: 68),
                 const SizedBox(height: 12),
                 const _SkeletonBlock(height: 84),
-              ] else ...[
+              ] else if (ready) ...[
                 showsAstrology
                     ? const CalendarAstrologyCard()
                     : const CalendarHeaderCard(),

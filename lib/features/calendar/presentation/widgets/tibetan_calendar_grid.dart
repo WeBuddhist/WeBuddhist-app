@@ -24,17 +24,24 @@ class TibetanCalendarGrid extends ConsumerWidget {
     final focusedMonth = ref.watch(focusedCalendarMonthProvider);
     final selectedDay = ref.watch(selectedCalendarDayProvider);
     final lunarDays = ref.watch(resolvedMonthDaysProvider(focusedMonth));
+    // Until the month's data is in (loading, or failed with nothing stored)
+    // the grid shows the dates only: no lunar days and no dots.
+    final ready = ref.watch(mainMonthReadyProvider(focusedMonth));
 
     // Dates within the focused month that have at least one item.
-    final eventDays = ref.watch(monthItemsProvider(focusedMonth)).keys.toSet();
+    final eventDays =
+        ready
+            ? ref.watch(monthItemsProvider(focusedMonth)).keys.toSet()
+            : const <DateTime>{};
 
     /// "10"; "M10 1" on the 1st and where a lunar month starts; "3ʹ" when the
     /// lunar day repeats the day before's.
     String? lunarFor(DateTime date) {
+      if (!ready) return null;
       final key = dateOnly(date);
       final day = lunarDays[key];
       if (day == null) return null;
-      final previous = lunarDays[key.subtract(const Duration(days: 1))];
+      final previous = lunarDays[previousDay(key)];
       if (isRepeatedLunarDay(previous, day)) return '${day.lunarDay}ʹ';
       final startsMonth =
           (key.day == 1 && key.month == focusedMonth.month) ||

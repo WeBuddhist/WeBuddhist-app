@@ -137,11 +137,12 @@ String eventDetailLine(BuildContext context, CalendarEvent event) {
     return formatGroupEventDayRange(start, end, locale, separator: ' – ');
   }
   // The card shows the date in its tile, so a timed space event shows only
-  // its time, e.g. "7:00 PM".
+  // its time, e.g. "7:00 PM". [clockTimeFormat], not `jm`: Marathi would
+  // otherwise read "६:०० p".
   if (event.kind == CalendarEventKind.group &&
       !event.allDay &&
       startsAt != null) {
-    return DateFormat.jm(locale).format(startsAt);
+    return clockTimeFormat(locale).format(startsAt);
   }
   return when;
 }

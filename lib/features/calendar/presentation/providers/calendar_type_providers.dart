@@ -16,6 +16,7 @@ import 'package:flutter_pecha/features/calendar/domain/models/calendar_type.dart
 import 'package:flutter_pecha/features/calendar/presentation/providers/calendar_event_sources_providers.dart';
 import 'package:flutter_pecha/features/calendar/presentation/providers/tibetan_calendar_providers.dart';
 import 'package:flutter_pecha/features/more/presentation/providers/user_traditions_provider.dart';
+import 'package:flutter_pecha/features/onboarding/presentation/providers/user_tradition_codes_provider.dart';
 import 'package:flutter_pecha/features/reader/data/datasource/user_settings_remote_datasource.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -35,13 +36,15 @@ class CalendarSelection {
     calendarTypes: [defaultCalendarType],
   );
 
-  /// Supported tradition calendar codes, in [supportedCalendarTypes] order.
+  /// Supported tradition calendar codes, in the order the viewer added them.
   final List<String> calendarTypes;
   final List<CalendarSpace> spaces;
 
   int get count => calendarTypes.length + spaces.length;
 
-  /// The calendar the grid's lunar days are in: the first tradition calendar.
+  /// The calendar the grid's lunar days are in: the first tradition calendar
+  /// added. Adding another calendar never changes it; removing it hands the
+  /// grid to the next one.
   String get primaryType =>
       calendarTypes.isNotEmpty ? calendarTypes.first : defaultCalendarType;
 
@@ -89,12 +92,13 @@ class CalendarSelection {
     spaces: spaces ?? this.spaces,
   );
 
-  /// Supported codes only, once each, in the order the app lists them.
+  /// Supported codes only, once each, in the order given: the first stays
+  /// the main calendar.
   static List<String> _ordered(Iterable<String> codes) {
-    final wanted = codes.toSet();
+    final seen = <String>{};
     return [
-      for (final code in supportedCalendarTypes)
-        if (wanted.contains(code)) code,
+      for (final code in codes)
+        if (supportedCalendarTypes.contains(code) && seen.add(code)) code,
     ];
   }
 
@@ -346,11 +350,24 @@ final selectedCalendarTypeProvider = Provider<String>(
   (ref) => ref.watch(calendarSelectionProvider.select((s) => s.primaryType)),
 );
 
-/// Whether the viewer gets astrology: only the Tibetan (Vajrayana) calendars
-/// have it.
-final showsAstrologyProvider = Provider<bool>(
-  (ref) => ref.watch(calendarSelectionProvider.select((s) => s.hasVajrayana)),
-);
+/// Whether the viewer gets astrology. Only the Tibetan (Vajrayana) calendars
+/// have it, and only for viewers who follow the Tibetan tradition: a viewer
+/// of another tradition (or none) keeps the plain lunar card. Guests have no
+/// saved tradition and get it with a Tibetan calendar; so does a signed-in
+/// viewer while their traditions are first looked up.
+final showsAstrologyProvider = Provider<bool>((ref) {
+  if (!ref.watch(calendarSelectionProvider.select((s) => s.hasVajrayana))) {
+    return false;
+  }
+  final signedIn =
+      ref.watch(calendarViewerProvider.select((v) => v.id)) != null;
+  if (!signedIn) return true;
+  final codes = ref.watch(userTraditionCodesProvider).valueOrNull;
+  if (codes == null) return true;
+  return codes.any(
+    (code) => calendarTraditionByUserTradition[code] == vajrayanaTradition,
+  );
+});
 
 // ============ First visit ============
 

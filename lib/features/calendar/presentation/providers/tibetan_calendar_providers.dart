@@ -164,15 +164,27 @@ final spaceCalendarMonthProvider = AsyncNotifierProvider.family<
 /// The padded Gregorian range the grid renders for [month] — the month plus a
 /// week on each side to cover table_calendar's leading/trailing days.
 ({DateTime start, DateTime end}) _visibleRange(DateTime month) => (
-  start: DateTime(month.year, month.month, 1).subtract(const Duration(days: 7)),
-  end: DateTime(month.year, month.month + 1, 0).add(const Duration(days: 7)),
+  start: DateTime(month.year, month.month, 1 - 7),
+  end: DateTime(month.year, month.month + 1, 7),
 );
 
+/// Steps by calendar day, not by 24 hours: across a daylight-saving change a
+/// day is 23 or 25 hours long, and adding a `Duration` would drift off
+/// midnight (skipping or repeating a day).
 Iterable<DateTime> _daysIn(DateTime start, DateTime end) sync* {
-  for (var d = start; !d.isAfter(end); d = d.add(const Duration(days: 1))) {
-    yield dateOnly(d);
+  for (
+    var d = dateOnly(start);
+    !d.isAfter(end);
+    d = DateTime(d.year, d.month, d.day + 1)
+  ) {
+    yield d;
   }
 }
+
+/// The calendar day before [date], at midnight. Not `subtract(1 day)`, which
+/// lands on 23:00 or 01:00 on the day after a daylight-saving change.
+DateTime previousDay(DateTime date) =>
+    DateTime(date.year, date.month, date.day - 1);
 
 /// Synchronous engine-computed days for the visible range of [month]. Always
 /// available (offline-safe) and rendered instantly; the backend overlay refines
@@ -253,9 +265,7 @@ final resolvedDayProvider = Provider.family<TibetanCalendarDay, DateTime>((
 /// shown as "3ʹ").
 final isRepeatedLunarDayProvider = Provider.family<bool, DateTime>((ref, date) {
   final day = ref.watch(resolvedDayProvider(date));
-  final previous = ref.watch(
-    resolvedDayProvider(dateOnly(date).subtract(const Duration(days: 1))),
-  );
+  final previous = ref.watch(resolvedDayProvider(previousDay(date)));
   return isRepeatedLunarDay(previous, day);
 });
 
@@ -275,11 +285,23 @@ final mainMonthStatusProvider =
           calendarType: ref.watch(selectedCalendarTypeProvider),
         )),
       );
+      final failed = value.hasError && !value.hasValue;
       return (
-        loading: value.isLoading && !value.hasValue,
-        failure: value.valueOrNull?.failure,
+        loading: value.isLoading && !value.hasValue && !failed,
+        failure:
+            value.valueOrNull?.failure ??
+            (failed ? const ServerFailure('Calendar') : null),
       );
     });
+
+/// Whether the main calendar's month [month] has its data: false while it
+/// loads with nothing stored, and when it failed with nothing stored. Until
+/// then the grid shows dates only (no lunar days or dots), and the cards
+/// wait: skeletons while loading, nothing once it failed.
+final mainMonthReadyProvider = Provider.family<bool, DateTime>((ref, month) {
+  final status = ref.watch(mainMonthStatusProvider(month));
+  return !status.loading && status.failure == null;
+});
 
 /// Today's Tibetan calendar day from `GET /calendar/today`, with a silent
 /// engine fallback on failure.
@@ -329,8 +351,10 @@ final astrologyDayProvider = Provider.family<TibetanCalendarDay?, DateTime>((
   return null;
 });
 
-/// Whether the astrology month for [date] failed to load.
-final astrologyFailedProvider = Provider.family<bool, DateTime>((ref, date) {
+/// Whether the astrology month for [date] is still loading with nothing
+/// stored yet. Once it has loaded, a day [astrologyDayProvider] can't find has
+/// no astrology rather than being on its way.
+final astrologyLoadingProvider = Provider.family<bool, DateTime>((ref, date) {
   final value = ref.watch(
     calendarMonthProvider((
       year: date.year,
@@ -338,7 +362,7 @@ final astrologyFailedProvider = Provider.family<bool, DateTime>((ref, date) {
       calendarType: astrologyCalendarType,
     )),
   );
-  return value.hasError || value.valueOrNull?.failure != null;
+  return value.isLoading && !value.hasValue && !value.hasError;
 });
 
 /// Personal astrology for the saved birthday on [date]. Null without a

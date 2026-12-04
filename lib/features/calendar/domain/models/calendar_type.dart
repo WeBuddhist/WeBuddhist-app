@@ -48,8 +48,13 @@ bool isVajrayanaCalendar(String code) => vajrayanaCalendarTypes.contains(code);
 /// Nyingma calendar, whichever calendars they added.
 const astrologyCalendarType = 'nyingmapa';
 
+/// The calendar tradition of the Tibetan calendars (`GET /calendar/types`).
+const vajrayanaTradition = 'vajrayana';
+
 /// Each tradition's default calendar.
-const defaultCalendarByTradition = <String, String>{'vajrayana': 'phugpa'};
+const defaultCalendarByTradition = <String, String>{
+  vajrayanaTradition: 'phugpa',
+};
 
 /// The default calendar of [tradition]: its listed default, else its first
 /// supported calendar.
