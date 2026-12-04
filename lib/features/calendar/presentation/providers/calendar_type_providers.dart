@@ -238,13 +238,41 @@ class CalendarSelectionNotifier extends StateNotifier<CalendarSelection> {
     _changed = true;
     if (next == state) return;
     state = next;
-    await _storeLocally(next);
-    final save = _saveRemote;
-    if (save == null) return;
+    // Started before any await, so local writes keep the order of taps.
+    final stored = _storeLocally(next);
+    final saved = _saveToAccount(next);
+    await stored;
+    await saved;
+  }
+
+  /// The account save in flight, and the newest selection waiting behind it.
+  Future<void>? _accountSave;
+  CalendarSelection? _pendingAccountSave;
+
+  /// Saves to the account one request at a time, always sending the newest
+  /// selection last: quick taps can't let an older request land after a newer
+  /// one. Selections replaced while a save is in flight are never sent.
+  /// Completes once [selection], or a newer one, is saved.
+  Future<void> _saveToAccount(CalendarSelection selection) {
+    if (_saveRemote == null) return Future.value();
+    _pendingAccountSave = selection;
+    return _accountSave ??= _drainAccountSaves();
+  }
+
+  Future<void> _drainAccountSaves() async {
+    final save = _saveRemote!;
     try {
-      await save(next.toJson());
-    } catch (e, stackTrace) {
-      _logger.error('Failed to save the calendars', e, stackTrace);
+      while (_pendingAccountSave != null) {
+        final next = _pendingAccountSave!;
+        _pendingAccountSave = null;
+        try {
+          await save(next.toJson());
+        } catch (e, stackTrace) {
+          _logger.error('Failed to save the calendars', e, stackTrace);
+        }
+      }
+    } finally {
+      _accountSave = null;
     }
   }
 

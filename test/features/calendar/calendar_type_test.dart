@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:dio/dio.dart';
 import 'package:flutter_pecha/core/cache/screen_cache/screen_cache_providers.dart';
 import 'package:flutter_pecha/core/di/core_providers.dart';
@@ -209,6 +211,55 @@ void main() {
       await _settle();
       expect(restored.state, notifier.state);
       expect(storage.values[StorageKeys.calendarIntroDismissed], isTrue);
+    });
+
+    test('quick changes reach the account in order, newest last', () async {
+      final sent = <List<Object?>>[];
+      final replies = <Completer<void>>[];
+      final notifier = CalendarSelectionNotifier(
+        _MemoryStorage(),
+        saveRemote: (json) {
+          sent.add(json['types'] as List<Object?>);
+          final reply = Completer<void>();
+          replies.add(reply);
+          return reply.future;
+        },
+      );
+
+      // Three taps, none waiting for the server.
+      final first = notifier.addType('nyingmapa');
+      final second = notifier.addType('tsurphu');
+      final third = notifier.removeType('phugpa');
+      await _settle();
+      // One request at a time.
+      expect(sent, [
+        ['phugpa', 'nyingmapa'],
+      ]);
+
+      replies.single.complete();
+      await _settle();
+      // The two later taps go as one save of the newest selection.
+      expect(sent, [
+        ['phugpa', 'nyingmapa'],
+        ['tsurphu', 'nyingmapa'],
+      ]);
+      replies.last.complete();
+      await Future.wait([first, second, third]);
+      expect(sent.last, notifier.state.calendarTypes);
+    });
+
+    test('a failed save does not stop the next one', () async {
+      final sent = <List<Object?>>[];
+      final notifier = CalendarSelectionNotifier(
+        _MemoryStorage(),
+        saveRemote: (json) async {
+          sent.add(json['types'] as List<Object?>);
+          if (sent.length == 1) throw Exception('offline');
+        },
+      );
+      await notifier.addType('nyingmapa');
+      await notifier.addType('tsurphu');
+      expect(sent.last, ['phugpa', 'tsurphu', 'nyingmapa']);
     });
 
     test('the last calendar stays', () async {
