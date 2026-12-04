@@ -1923,10 +1923,10 @@ class AppLocalizationsMn extends AppLocalizations {
   String get calendar_type_burmese => 'Бирм';
 
   @override
-  String get calendar_type_mahanikaya => 'Maha Nikaya';
+  String get calendar_type_mahanikaya => 'Маха Никая';
 
   @override
-  String get calendar_type_myanmar => 'Myanmar';
+  String get calendar_type_myanmar => 'Мьянмар';
 
   @override
   String get calendar_type_lao => 'Лаос';
@@ -5098,7 +5098,7 @@ class AppLocalizationsMn extends AppLocalizations {
   String get calendar_observance_losar => 'Losar · Tibetan New Year';
 
   @override
-  String get calendar_observance_uposatha_eve => 'Uposatha eve';
+  String get calendar_observance_uposatha_eve => 'Упосатын өмнөх өдөр';
 
   @override
   String get calendar_astrology_yours => 'Your astrology';

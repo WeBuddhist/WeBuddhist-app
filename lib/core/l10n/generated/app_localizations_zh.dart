@@ -1829,10 +1829,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get calendar_type_burmese => '緬甸曆';
 
   @override
-  String get calendar_type_mahanikaya => 'Maha Nikaya';
+  String get calendar_type_mahanikaya => '大宗派';
 
   @override
-  String get calendar_type_myanmar => 'Myanmar';
+  String get calendar_type_myanmar => '緬甸曆';
 
   @override
   String get calendar_type_lao => '寮國曆';
@@ -4902,7 +4902,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get calendar_observance_losar => 'Losar · Tibetan New Year';
 
   @override
-  String get calendar_observance_uposatha_eve => 'Uposatha eve';
+  String get calendar_observance_uposatha_eve => '布薩前日';
 
   @override
   String get calendar_astrology_yours => 'Your astrology';
@@ -6871,6 +6871,12 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get calendar_type_burmese => '缅甸历';
+
+  @override
+  String get calendar_type_mahanikaya => '大宗派';
+
+  @override
+  String get calendar_type_myanmar => '缅甸历';
 
   @override
   String get calendar_type_lao => '老挝历';
@@ -9438,4 +9444,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String plan_day_opens_at(String date) {
     return '$date 开放';
   }
+
+  @override
+  String get calendar_observance_uposatha_eve => '布萨前日';
 }
