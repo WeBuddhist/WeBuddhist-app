@@ -110,6 +110,27 @@ class ReaderFonts {
     label: 'Noto Sans TC',
   );
 
+  // What a Simplified line is set in when its pick is a TC font, which lacks
+  // its characters. Not offered as pills: the text chooses. LXGW WenKai TC
+  // carries the Simplified characters itself.
+  static const notoSerifSc = ReaderFont.google(
+    'noto-serif-sc',
+    'Noto Serif SC',
+    label: 'Noto Serif SC',
+  );
+  static const notoSansSc = ReaderFont.google(
+    'noto-sans-sc',
+    'Noto Sans SC',
+    label: 'Noto Sans SC',
+  );
+
+  /// The font a Simplified Chinese line takes for [font].
+  static ReaderFont simplifiedFor(ReaderFont font) => switch (font.id) {
+    'noto-serif-tc' => notoSerifSc,
+    'noto-sans-tc' => notoSansSc,
+    _ => font,
+  };
+
   /// The brand's Hindi reading font: sturdier strokes than Noto Serif
   /// Devanagari, so a Hindi translation reads as strongly as English.
   static const mukta = ReaderFont.google('mukta', 'Mukta', label: 'Mukta');
@@ -298,22 +319,43 @@ class ReaderFontChoices extends Equatable {
 
   /// The downloaded fonts picked for a page whose originals are in
   /// [original] and translations in [translation]: what to load before the
-  /// page shows. Defaults are left to load as they always have.
+  /// page shows. Defaults are left to load as they always have. A line with
+  /// Simplified Chinese text also takes its pick's SC font; the pick itself
+  /// stays, for its verse numbers and lines without Simplified characters.
   List<ReaderFont> pickedDownloads({
     ReaderScript? original,
     ReaderScript? translation,
+    bool originalSimplified = false,
+    bool translationSimplified = false,
   }) =>
       {
         if (original != null)
-          _pickedDownload(ReaderFontLine.original, original),
+          ..._pickedDownload(
+            ReaderFontLine.original,
+            original,
+            simplified: originalSimplified,
+          ),
         if (translation != null)
-          _pickedDownload(ReaderFontLine.translation, translation),
-      }.nonNulls.toList();
+          ..._pickedDownload(
+            ReaderFontLine.translation,
+            translation,
+            simplified: translationSimplified,
+          ),
+      }.toList();
 
-  ReaderFont? _pickedDownload(ReaderFontLine line, ReaderScript script) {
+  List<ReaderFont> _pickedDownload(
+    ReaderFontLine line,
+    ReaderScript script, {
+    required bool simplified,
+  }) {
     final font = fontFor(line, script);
     final isDefault = font.id == ReaderFonts.defaultFor(script).id;
-    return font.isDownloaded && !isDefault ? font : null;
+    if (!font.isDownloaded || isDefault) return const [];
+    return [
+      font,
+      if (simplified && script == ReaderScript.chinese)
+        ReaderFonts.simplifiedFor(font),
+    ];
   }
 
   String toJson() => jsonEncode({

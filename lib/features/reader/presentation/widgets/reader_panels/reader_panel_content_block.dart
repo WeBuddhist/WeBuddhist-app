@@ -43,7 +43,7 @@ class ReaderPanelContentBlock extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final localizations = context.l10n;
-    final fontFamily = getFontFamily(language);
+    final fontFamily = getFontFamily(language, text: content);
     final lineHeight = getLineHeight(language);
     final fontSize = getLocalizedFontSize(AppTextSize.body);
 

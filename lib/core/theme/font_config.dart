@@ -7,10 +7,13 @@
 //   fitted to Tibetan ink so `height:` boxes enclose vowel signs and stacks
 //   (see assets/fonts/README.md and FONT_SYSTEM_GUIDE.md).
 // - English (en): Inter for system UI and Source Serif 4 for content/source
+// - Simplified Chinese (zh-Hans, or Chinese text with Simplified characters):
+//   Noto Sans SC for system UI and Noto Serif SC for content/source
 // - Chinese (zh): Noto Sans Traditional Chinese for system UI and Noto Serif Traditional Chinese for content
 import 'package:google_fonts/google_fonts.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_pecha/core/constants/app_config.dart';
+import 'package:flutter_pecha/core/theme/simplified_chinese.dart';
 
 /// Defines the type of font usage in the application
 enum FontType {
@@ -197,6 +200,23 @@ class AppFontConfig {
     ),
   };
 
+  /// Simplified Chinese. Kept out of [_languageFonts]: [isSimplifiedChinese]
+  /// picks it, from any spelling of the code or from the text itself.
+  static const LanguageFontConfig _simplifiedChineseConfig = LanguageFontConfig(
+    systemFont: AppConfig.simplifiedChineseSystemFont,
+    contentFont: AppConfig.simplifiedChineseContentFont,
+  );
+
+  /// Whether [text] in [languageCode] is set in the Simplified Chinese fonts:
+  /// the code says Simplified, or it says Chinese and [text] holds Simplified
+  /// characters (content APIs label both scripts `zh`).
+  static bool isSimplifiedChinese(String? languageCode, {String? text}) {
+    final code = (languageCode ?? '').trim().toLowerCase().replaceAll('_', '-');
+    if (code == 'zh-hans' || code.startsWith('zh-hans-')) return true;
+    if (code != 'zh' && !code.startsWith('zh-') && code != 'lzh') return false;
+    return hasSimplifiedChinese(text);
+  }
+
   /// Default font configuration (used when language is not found)
   static const LanguageFontConfig _defaultConfig = LanguageFontConfig(
     systemFont: AppConfig.englishSystemFont,
@@ -206,15 +226,25 @@ class AppFontConfig {
   );
 
   /// Get font configuration for a specific language
-  static LanguageFontConfig getConfig(String? languageCode) {
+  ///
+  /// Pass a locale's whole tag (`zh-Hans`), not just its `languageCode`, and
+  /// content's [text] when known, so Simplified Chinese gets its own fonts.
+  static LanguageFontConfig getConfig(String? languageCode, {String? text}) {
     if (languageCode == null) return _defaultConfig;
+    if (isSimplifiedChinese(languageCode, text: text)) {
+      return _simplifiedChineseConfig;
+    }
     return _languageFonts[languageCode.toLowerCase()] ?? _defaultConfig;
   }
 
   /// Get font family name for a specific language and font type
   /// Returns the actual font family string that can be used with TextStyle
-  static String getFontFamily(String? languageCode, FontType fontType) {
-    final config = getConfig(languageCode);
+  static String getFontFamily(
+    String? languageCode,
+    FontType fontType, {
+    String? text,
+  }) {
+    final config = getConfig(languageCode, text: text);
     final fontName =
         fontType == FontType.system ? config.systemFont : config.contentFont;
     final isGoogle =
@@ -245,6 +275,12 @@ class AppFontConfig {
       case AppConfig.chineseContentFont:
         return GoogleFonts.notoSerifTc().fontFamily ??
             AppConfig.chineseContentFont;
+      case AppConfig.simplifiedChineseSystemFont:
+        return GoogleFonts.notoSansSc().fontFamily ??
+            AppConfig.simplifiedChineseSystemFont;
+      case AppConfig.simplifiedChineseContentFont:
+        return GoogleFonts.notoSerifSc().fontFamily ??
+            AppConfig.simplifiedChineseContentFont;
       default:
         return GoogleFonts.inter().fontFamily ?? AppConfig.englishSystemFont;
     }
@@ -293,6 +329,10 @@ class AppFontConfig {
         return GoogleFonts.notoSansTcTextTheme(baseTextTheme);
       case AppConfig.chineseContentFont:
         return GoogleFonts.notoSerifTcTextTheme(baseTextTheme);
+      case AppConfig.simplifiedChineseSystemFont:
+        return GoogleFonts.notoSansScTextTheme(baseTextTheme);
+      case AppConfig.simplifiedChineseContentFont:
+        return GoogleFonts.notoSerifScTextTheme(baseTextTheme);
       default:
         return GoogleFonts.interTextTheme(baseTextTheme);
     }
@@ -301,9 +341,10 @@ class AppFontConfig {
   /// Get text style for content with appropriate font
   static TextStyle? getContentTextStyle(
     String? languageCode,
-    TextStyle? baseStyle,
-  ) {
-    final config = getConfig(languageCode);
+    TextStyle? baseStyle, {
+    String? text,
+  }) {
+    final config = getConfig(languageCode, text: text);
 
     if (!config.contentFontIsGoogle) {
       // For local fonts
@@ -328,6 +369,10 @@ class AppFontConfig {
         return GoogleFonts.notoSansTc(textStyle: baseStyle);
       case AppConfig.chineseContentFont:
         return GoogleFonts.notoSerifTc(textStyle: baseStyle);
+      case AppConfig.simplifiedChineseSystemFont:
+        return GoogleFonts.notoSansSc(textStyle: baseStyle);
+      case AppConfig.simplifiedChineseContentFont:
+        return GoogleFonts.notoSerifSc(textStyle: baseStyle);
       default:
         return GoogleFonts.inter(textStyle: baseStyle);
     }

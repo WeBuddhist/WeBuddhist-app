@@ -268,6 +268,124 @@ void main() {
     });
   });
 
+  group('Simplified Chinese', () {
+    const simplified = '魔军箭雨与美女诱惑';
+    const traditional = '魔軍箭雨與美女誘惑';
+
+    _familyTest('a Simplified line takes the SC font, Traditional stays', () {
+      const type = ReaderTypography();
+      expect(
+        type.family('zh', text: simplified),
+        ReaderFonts.notoSerifSc.family(),
+      );
+      expect(
+        type.family('zh', text: traditional),
+        ReaderFonts.notoSerifTc.family(),
+      );
+      expect(type.family('zh-hans'), ReaderFonts.notoSerifSc.family());
+      expect(
+        type.headingFamily('zh', ReaderScript.chinese, text: simplified),
+        ReaderFonts.notoSerifSc.family(),
+      );
+    });
+
+    _familyTest('the pick decides which SC font; WenKai covers both', () {
+      ReaderTypography picked(ReaderFont font) => _with(
+        const ReaderFontChoices().pick(_original, ReaderScript.chinese, font),
+      );
+      expect(
+        picked(ReaderFonts.notoSansTc).family('zh', text: simplified),
+        ReaderFonts.notoSansSc.family(),
+      );
+      expect(
+        picked(ReaderFonts.lxgwWenKaiTc).family('zh', text: simplified),
+        ReaderFonts.lxgwWenKaiTc.family(),
+      );
+    });
+
+    _familyTest('other scripts ignore the text', () {
+      expect(
+        const ReaderTypography().family('bo', text: simplified),
+        'WBTibetanContent',
+      );
+    });
+
+    // 色不异空 has only characters both scripts share: alone, it reads as
+    // Traditional.
+    const shared = '色不异空';
+
+    test('a text is Simplified when any of its lines is', () {
+      expect(readerTextIsSimplified('zh', [shared, '观自在菩萨']), isTrue);
+      expect(readerTextIsSimplified('zh', [shared, null]), isFalse);
+      expect(readerTextIsSimplified('zh', ['色不異空', '觀自在菩薩']), isFalse);
+      expect(readerTextIsSimplified('zh-Hans', const []), isTrue);
+      expect(readerTextIsSimplified('lzh', ['观自在菩萨']), isTrue);
+      expect(readerTextIsSimplified('bo', ['观自在菩萨']), isFalse);
+      expect(readerTextIsSimplified(null, ['观自在菩萨']), isFalse);
+    });
+
+    _familyTest('every line of a Simplified text takes the SC font', () {
+      const simplifiedText = ReaderTypography(
+        chinese: ReaderChineseScripts(original: true),
+      );
+      expect(
+        simplifiedText.family('zh', text: shared),
+        ReaderFonts.notoSerifSc.family(),
+      );
+      expect(
+        simplifiedText.headingFamily('zh', ReaderScript.chinese, text: shared),
+        ReaderFonts.notoSerifSc.family(),
+      );
+      // Its verse numbers, drawn with no text, follow it too.
+      expect(
+        simplifiedText.family('zh', script: ReaderScript.chinese),
+        ReaderFonts.notoSerifSc.family(),
+      );
+      // A Traditional text, and a line with no text known, stay in TC.
+      expect(
+        const ReaderTypography().family('zh', text: shared),
+        ReaderFonts.notoSerifTc.family(),
+      );
+    });
+
+    _familyTest('the original and the translation each follow their own '
+        'text', () {
+      const simplifiedTranslation = ReaderTypography(
+        chinese: ReaderChineseScripts(translation: true),
+      );
+      expect(
+        simplifiedTranslation.family(
+          'zh',
+          role: ReaderTextRole.translationUnder,
+          text: shared,
+        ),
+        ReaderFonts.notoSerifSc.family(),
+      );
+      expect(
+        simplifiedTranslation.family(
+          'zh',
+          role: ReaderTextRole.originalWithTranslation,
+          text: shared,
+        ),
+        ReaderFonts.notoSerifTc.family(),
+      );
+
+      // Under a Tibetan original, the translation's own headings are drawn
+      // in an original's role: they still follow the translation.
+      const underTibetan = ReaderTypography(
+        chinese: ReaderChineseScripts(
+          translation: true,
+          originalIsChinese: false,
+        ),
+      );
+      expect(
+        underTibetan.headingFamily('zh', ReaderScript.chinese, text: shared),
+        ReaderFonts.notoSerifSc.family(),
+      );
+      expect(underTibetan.family('bo'), 'WBTibetanContent');
+    });
+  });
+
   group('fonts to load before the page shows', () {
     test('only downloaded fonts someone picked', () {
       const none = ReaderFontChoices();
@@ -295,6 +413,27 @@ void main() {
         picked.pickedDownloads(translation: ReaderScript.tibetan),
         isEmpty,
       );
+    });
+
+    test('a Simplified line loads its pick\'s SC font too', () {
+      List<ReaderFont> downloads(ReaderFont font, {bool simplified = true}) =>
+          const ReaderFontChoices()
+              .pick(_translation, ReaderScript.chinese, font)
+              .pickedDownloads(
+                original: ReaderScript.tibetan,
+                translation: ReaderScript.chinese,
+                translationSimplified: simplified,
+              );
+      expect(downloads(ReaderFonts.notoSansTc), [
+        ReaderFonts.notoSansTc,
+        ReaderFonts.notoSansSc,
+      ]);
+      expect(downloads(ReaderFonts.notoSansTc, simplified: false), [
+        ReaderFonts.notoSansTc,
+      ]);
+      expect(downloads(ReaderFonts.lxgwWenKaiTc), [ReaderFonts.lxgwWenKaiTc]);
+      // The default is not waited for, in either script.
+      expect(downloads(ReaderFonts.notoSerifTc), isEmpty);
     });
 
     test('the load key names each font once, sorted', () {
