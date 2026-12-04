@@ -209,4 +209,24 @@ void main() {
     await tester.pump();
     expect(_sendEnabled(tester), isTrue);
   });
+
+  testWidgets('counts toward 280 and won\'t send an older longer request', (
+    tester,
+  ) async {
+    await _pump(
+      tester,
+      catalog: Future.value([_calm, _overcome]),
+      editing: _editing(_calm).copyWith(body: 'a' * 300),
+    );
+    await tester.pumpAndSettle();
+
+    // Saved before the limit: shown in red and Save stays off.
+    expect(find.text('300/280'), findsOneWidget);
+    expect(_sendEnabled(tester), isFalse);
+
+    await tester.enterText(find.byType(TextField), 'a' * 280);
+    await tester.pump();
+    expect(find.text('280/280'), findsOneWidget);
+    expect(_sendEnabled(tester), isTrue);
+  });
 }

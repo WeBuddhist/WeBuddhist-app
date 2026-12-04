@@ -13,6 +13,7 @@ import 'package:flutter_pecha/features/group_chat/presentation/chat_send_error.d
 import 'package:flutter_pecha/features/group_chat/presentation/providers/prayer_requests_providers.dart';
 import 'package:flutter_pecha/features/group_chat/presentation/utils/prayer_intention_l10n.dart';
 import 'package:flutter_pecha/features/group_chat/presentation/utils/prayer_intention_tint.dart';
+import 'package:flutter_pecha/features/group_chat/presentation/utils/prayer_request_length.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fpdart/fpdart.dart' show Either;
 
@@ -130,6 +131,7 @@ class _NewPrayerRequestSheetState extends ConsumerState<NewPrayerRequestSheet> {
       _intention != null &&
       _intentionOffered &&
       _bodyController.text.trim().isNotEmpty &&
+      prayerRequestFits(_bodyController.text) &&
       _hasChanges;
 
   /// Whether the picked intention is one the event allows. One picked before
@@ -299,6 +301,7 @@ class _NewPrayerRequestSheetState extends ConsumerState<NewPrayerRequestSheet> {
         isDark ? AppColors.textPrimaryDark : AppColors.textPrimary;
     final hintColor =
         isDark ? AppColors.textTertiaryDark : AppColors.textSecondary;
+    final length = prayerRequestLength(_bodyController.text);
     return Container(
       decoration: BoxDecoration(
         color: prayerIntentionCardColor(_intention, isDark),
@@ -317,9 +320,18 @@ class _NewPrayerRequestSheetState extends ConsumerState<NewPrayerRequestSheet> {
         keyboardType: TextInputType.multiline,
         textInputAction: TextInputAction.newline,
         textCapitalization: TextCapitalization.sentences,
+        inputFormatters: const [PrayerRequestLengthFormatter()],
         style: TextStyle(fontSize: 15, height: 1.4, color: textColor),
         decoration: InputDecoration(
           hintText: _bodyHint(context),
+          // Counted as the backend counts, which can run ahead of the
+          // characters on screen in Tibetan.
+          counterText: '$length/$prayerRequestMaxLength',
+          counterStyle: TextStyle(
+            fontSize: 12,
+            color:
+                length > prayerRequestMaxLength ? AppColors.error : hintColor,
+          ),
           hintStyle: TextStyle(fontSize: 15, height: 1.4, color: hintColor),
           isDense: true,
           filled: false,
