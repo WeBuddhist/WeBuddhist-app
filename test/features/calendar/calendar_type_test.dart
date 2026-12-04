@@ -92,6 +92,21 @@ class _FakeAccount implements CalendarPreferencesRemote {
   }
 }
 
+/// An account whose writes each wait for the test to accept or reject them.
+class _HeldAccount implements CalendarPreferencesRemote {
+  final writes = <(Object?, Completer<void>)>[];
+
+  @override
+  Future<Map<String, dynamic>> read() async => {};
+
+  @override
+  Future<void> write(String key, Object? value) {
+    final reply = Completer<void>();
+    writes.add((value, reply));
+    return reply.future;
+  }
+}
+
 /// `GET /calendar/types` as production serves it.
 const _apiTypes = [
   {
@@ -509,6 +524,68 @@ void main() {
       notifier.syncSpaces(const []);
       expect(notifier.state, CalendarSelection.initial);
       expect(saved, isEmpty);
+    });
+
+    group('overlapping birthday saves', () {
+      final original = DateTime(1990, 1, 1);
+      final a = DateTime(1998, 3, 14);
+      final b = DateTime(2001, 5, 6);
+      const key = '${StorageKeys.calendarBirthday}_me';
+
+      Future<
+        ({
+          BirthdayNotifier notifier,
+          _HeldAccount account,
+          _MemoryStorage storage,
+        })
+      >
+      build() async {
+        final storage = _MemoryStorage({key: '1990-01-01'});
+        final account = _HeldAccount();
+        final notifier = BirthdayNotifier(
+          storage,
+          userId: 'me',
+          remote: account,
+        );
+        await _settle();
+        return (notifier: notifier, account: account, storage: storage);
+      }
+
+      test('both rejected: back to the account\'s birthday', () async {
+        final (:notifier, :account, :storage) = await build();
+        final savedA = notifier.save(a);
+        final savedB = notifier.save(b);
+        await _settle();
+        // One write at a time: B waits for A.
+        expect(account.writes.map((w) => w.$1), ['1998-03-14']);
+
+        account.writes.single.$2.completeError(Exception('offline'));
+        expect(await savedA, isFalse);
+        // B is showing, so A's failure leaves it.
+        expect(notifier.state.date, b);
+        await _settle();
+        expect(account.writes.last.$1, '2001-05-06');
+
+        account.writes.last.$2.completeError(Exception('offline'));
+        expect(await savedB, isFalse);
+        // Neither was accepted: not A, but the one the account holds.
+        expect(notifier.state.date, original);
+        expect(storage.values[key], '1990-01-01');
+      });
+
+      test('A accepted, B rejected: back to A', () async {
+        final (:notifier, :account, :storage) = await build();
+        final savedA = notifier.save(a);
+        final savedB = notifier.save(b);
+        await _settle();
+        account.writes.single.$2.complete();
+        expect(await savedA, isTrue);
+        await _settle();
+        account.writes.last.$2.completeError(Exception('offline'));
+        expect(await savedB, isFalse);
+        expect(notifier.state.date, a);
+        expect(storage.values[key], '1998-03-14');
+      });
     });
 
     test('astrology only with a Vajrayana calendar', () {

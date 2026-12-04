@@ -428,11 +428,24 @@ class BirthdayNotifier extends StateNotifier<BirthdayState> {
   /// replace what the viewer or their account set.
   bool get _localIsStale => _changed || _fromAccount;
 
+  /// The birthday the account holds, as far as this device knows: read from
+  /// the account, or the last one it accepted. A rejected save goes back to
+  /// it, never to another unconfirmed date.
+  DateTime? _confirmed;
+
+  /// Set once [_confirmed] came from the account rather than this device.
+  bool _confirmedByAccount = false;
+
+  /// Account writes run one at a time, so they reach it in the order made.
+  Future<void> _writes = Future.value();
+
   String get _key => '${StorageKeys.calendarBirthday}_$userId';
 
   Future<void> _load() async {
     try {
       final stored = parseBirthday(await _storage.get<String>(_key));
+      // This device's copy is the best guess until the account answers.
+      if (!_confirmedByAccount) _confirmed = stored;
       if (mounted && !_localIsStale) state = (date: stored, loaded: true);
     } catch (e, stackTrace) {
       _logger.error('Failed to read the birthday', e, stackTrace);
@@ -445,35 +458,49 @@ class BirthdayNotifier extends StateNotifier<BirthdayState> {
     if (_changed || userId == null) return;
     _fromAccount = true;
     final date = parseBirthday(value);
+    _confirmed = date;
+    _confirmedByAccount = true;
     if (date == state.date && state.loaded) return;
     state = (date: date, loaded: true);
     _storeLocally(date);
   }
 
   /// Saves [date]; null removes the birthday. Shown at once; when the
-  /// account can't be updated the birthday goes back to what it was (what the
-  /// account still holds) and this returns false.
+  /// account rejects it, and nothing newer was set meanwhile, the birthday
+  /// goes back to the one the account still holds, and this returns false.
   Future<bool> save(DateTime? date) async {
     if (userId == null) return false;
     _changed = true;
-    final previous = state.date;
     final day = date == null ? null : DateTime(date.year, date.month, date.day);
     state = (date: day, loaded: true);
-    await _storeLocally(day);
+    final stored = _storeLocally(day);
     final remote = this.remote;
-    if (remote == null) return true;
-    try {
-      await remote.write(
+    if (remote == null) {
+      _confirmed = day;
+      await stored;
+      return true;
+    }
+    final write = _writes.then(
+      (_) => remote.write(
         CalendarPreferencesRemote.birthDateKey,
         day == null ? null : formatApiDate(day),
-      );
+      ),
+    );
+    // The next write waits for this one, whatever its outcome.
+    _writes = write.then((_) {}, onError: (Object _) {});
+    try {
+      await write;
+      _confirmed = day;
+      _confirmedByAccount = true;
+      await stored;
       return true;
     } catch (e, stackTrace) {
       _logger.error('Failed to save the birthday', e, stackTrace);
-      // Undo only if nothing newer was set meanwhile.
+      await stored;
       if (mounted && state.date == day) {
-        state = (date: previous, loaded: true);
-        await _storeLocally(previous);
+        final confirmed = _confirmed;
+        state = (date: confirmed, loaded: true);
+        await _storeLocally(confirmed);
       }
       return false;
     }
