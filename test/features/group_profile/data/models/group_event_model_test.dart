@@ -78,8 +78,12 @@ void main() {
 
       expect(event.youtube.map((link) => link.id), ['y2', 'y1']);
       expect(event.youtube.first.language, 'BO');
-      expect(GroupEventLiveUtils.streamLinkOf(event)?.id, 'y1');
-      expect(GroupEventLiveUtils.streamLinkOf(event)?.url, 'https://youtu.be/BNDTusn8TO8');
+      // The newest link, by display order, is the stream.
+      expect(GroupEventLiveUtils.streamLinkOf(event)?.id, 'y2');
+      expect(
+        GroupEventLiveUtils.streamLinkOf(event)?.url,
+        'https://youtu.be/gs18skkubuI',
+      );
     });
 
     test('skips youtube entries without a url', () {
@@ -188,6 +192,33 @@ void main() {
       final event =
           GroupEventModel.fromJson({'id': 'e1', 'group_id': 'g1'}).toEntity();
       expect(event.prayerRequestCount, 0);
+    });
+
+    test('reads the intentions the event allows, lowercased', () {
+      final event =
+          GroupEventModel.fromJson({
+            'id': 'e1',
+            'group_id': 'g1',
+            'intentions': [
+              {'slug': 'metta', 'label': 'metta', 'display_order': 0},
+              {'slug': ' Heal ', 'label': 'health', 'display_order': 1},
+              {'label': 'no slug'},
+              {'slug': 'metta', 'label': 'again'},
+            ],
+          }).toEntity();
+      expect(event.prayerIntentionSlugs, ['metta', 'heal']);
+    });
+
+    test('allows every intention when the event lists none', () {
+      for (final intentions in [null, <Object>[], 'nope']) {
+        final event =
+            GroupEventModel.fromJson({
+              'id': 'e1',
+              'group_id': 'g1',
+              'intentions': intentions,
+            }).toEntity();
+        expect(event.prayerIntentionSlugs, isNull, reason: '$intentions');
+      }
     });
   });
 

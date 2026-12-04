@@ -83,7 +83,8 @@ class _GroupEventLiveHeaderState extends ConsumerState<GroupEventLiveHeader> {
   // while the event is on.
   static const _retryInterval = Duration(seconds: 30);
 
-  // A language can be added, or its link replaced, while a stream plays.
+  // A language can be added, or a new session's link take over, while a
+  // stream plays.
   static const _languagesInterval = Duration(minutes: 2);
 
   GroupEventLiveStream? _stream;
@@ -96,7 +97,7 @@ class _GroupEventLiveHeaderState extends ConsumerState<GroupEventLiveHeader> {
   DateTime? _endsAt;
   Timer? _retry;
 
-  /// Refreshes the language list while a stream plays.
+  /// Refreshes the stream link and the language list while a stream plays.
   Timer? _languagesRefresh;
   Duration? _languagesRefreshIn;
 
@@ -150,9 +151,11 @@ class _GroupEventLiveHeaderState extends ConsumerState<GroupEventLiveHeader> {
     });
   }
 
-  /// Keeps the language list current while a stream plays, when [_syncRetry]
-  /// is not polling. Sooner while the list is not known: without it there is
-  /// no language menu.
+  /// Keeps the stream link and the language list current while a stream
+  /// plays, when [_syncRetry] is not polling: a multi-day event adds a link
+  /// for each session, and the newest one takes over (the player swaps to
+  /// it). Sooner while the list is not known: without it there is no
+  /// language menu.
   void _syncLanguagesRefresh({required bool playing, required bool known}) {
     if (!playing) {
       _languagesRefresh?.cancel();
@@ -166,7 +169,7 @@ class _GroupEventLiveHeaderState extends ConsumerState<GroupEventLiveHeader> {
     _languagesRefreshIn = interval;
     _languagesRefresh = Timer.periodic(interval, (_) {
       if (_inLiveWindow(DateTime.now())) {
-        ref.invalidate(groupEventAllLanguagesProvider(widget.eventId));
+        _refresh();
       } else {
         _syncLanguagesRefresh(playing: false, known: known);
       }

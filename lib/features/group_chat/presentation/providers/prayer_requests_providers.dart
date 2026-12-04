@@ -27,6 +27,7 @@ import 'package:flutter_pecha/features/group_chat/presentation/providers/chat_ro
 import 'package:flutter_pecha/features/group_chat/presentation/providers/group_chat_providers.dart';
 import 'package:flutter_pecha/features/group_chat/presentation/providers/pending_prayer_sends.dart';
 import 'package:flutter_pecha/features/group_chat/presentation/utils/chat_analytics.dart';
+import 'package:flutter_pecha/features/group_profile/presentation/providers/group_profile_providers.dart';
 import 'package:flutter_pecha/features/group_chat/presentation/utils/chat_sender.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fpdart/fpdart.dart';
@@ -1069,11 +1070,14 @@ class PrayerRequestsNotifier extends StateNotifier<PrayerRequestsState> {
     if (roomId == null || current == null) {
       return const Left(NotFoundFailure('Prayer request not found'));
     }
+    // Sent only when it changed: the backend then checks it against the
+    // event's intentions, which may since have dropped the stored one.
     final result = await _repository.updateMessage(
       roomId,
       messageId: messageId,
       body: body,
-      intention: intention.slug,
+      intention:
+          intention.slug == current.intention?.slug ? null : intention.slug,
     );
     return result.map((updated) {
       final newBody = updated?.body ?? body;
@@ -1598,7 +1602,9 @@ final prayerRequestsProvider = StateNotifierProvider.autoDispose
       (ref, scope) => PrayerRequestsNotifier(ref: ref, scope: scope),
     );
 
-/// The intention picker's choices, in display order; stored list first.
+/// Every configured intention, in display order; stored list first. The
+/// picker offers [prayerComposerIntentionsProvider], which narrows it to what
+/// an event allows.
 final prayerIntentionsProvider = AsyncNotifierProvider.autoDispose<
   AutoDisposeScreenCacheNotifier<
     List<ChatPrayerIntentionDTO>,
@@ -1615,6 +1621,42 @@ final prayerIntentionsProvider = AsyncNotifierProvider.autoDispose<
     );
   });
 });
+
+/// The intentions a new request in [scope] may use: an event's own list
+/// when it limits them (the backend refuses others), else every one. A null
+/// [scope], or an event still loading or failed, offers every intention.
+final prayerComposerIntentionsProvider = Provider.autoDispose
+    .family<AsyncValue<List<ChatPrayerIntentionDTO>>, PrayerRoomScope?>((
+      ref,
+      scope,
+    ) {
+      final all = ref.watch(prayerIntentionsProvider);
+      final eventId = scope?.eventId;
+      if (eventId == null) return all;
+      final allowed =
+          ref
+              .watch(groupEventDetailProvider(eventId))
+              .valueOrNull
+              ?.toNullable()
+              ?.prayerIntentionSlugs;
+      return all.whenData(
+        (items) => intentionsAllowed(items, allowedSlugs: allowed),
+      );
+    });
+
+/// [items] narrowed to [allowedSlugs] (an event's), in their own order. Null
+/// allows every one. Slugs are compared as the backend does, lowercased.
+List<ChatPrayerIntentionDTO> intentionsAllowed(
+  List<ChatPrayerIntentionDTO> items, {
+  required List<String>? allowedSlugs,
+}) {
+  if (allowedSlugs == null) return items;
+  final allowed = {for (final slug in allowedSlugs) slug.trim().toLowerCase()};
+  return [
+    for (final item in items)
+      if (allowed.contains(item.slug.trim().toLowerCase())) item,
+  ];
+}
 
 class PrayerSupportersState extends Equatable {
   /// Newest first.

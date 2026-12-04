@@ -215,6 +215,11 @@ class GroupEvent {
   /// Live prayer requests in the event's room; 0 until the room exists.
   final int prayerRequestCount;
 
+  /// Slugs of the prayer intentions the event's requests may use; null when
+  /// it allows every intention. The backend refuses any other
+  /// (INTENTION_NOT_ALLOWED_FOR_EVENT).
+  final List<String>? prayerIntentionSlugs;
+
   const GroupEvent({
     required this.id,
     required this.groupId,
@@ -255,6 +260,7 @@ class GroupEvent {
       this.chatEnabled = false,
       this.chatRoomId,
       this.prayerRequestCount = 0,
+      this.prayerIntentionSlugs,
     });
 
   /// A plan, a series or a recitation collection marks the event as a puja
