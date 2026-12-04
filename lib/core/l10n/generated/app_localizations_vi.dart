@@ -4970,4 +4970,171 @@ class AppLocalizationsVi extends AppLocalizations {
   String plan_day_opens_at(String date) {
     return 'Mở vào $date';
   }
+
+  @override
+  String get connect_create_a_space => 'Tạo nhóm';
+
+  @override
+  String get space_create_title => 'Tạo nhóm tu tập';
+
+  @override
+  String get space_create_logo => 'Logo';
+
+  @override
+  String get space_create_banner => 'Ảnh bìa';
+
+  @override
+  String get space_create_optional => '(Không bắt buộc)';
+
+  @override
+  String get space_create_change_logo => 'Đổi logo';
+
+  @override
+  String get space_create_change_banner => 'Đổi ảnh bìa';
+
+  @override
+  String get space_create_upload_photo => 'Tải lên từ ảnh của bạn';
+
+  @override
+  String get space_create_choose_preset => 'Chọn từ ảnh có sẵn';
+
+  @override
+  String get space_create_use => 'Dùng';
+
+  @override
+  String get space_create_title_and_about => 'Tiêu đề & Giới thiệu';
+
+  @override
+  String get space_create_add_language => 'Thêm ngôn ngữ';
+
+  @override
+  String space_create_title_label(String language) {
+    return 'Tiêu đề ($language)';
+  }
+
+  @override
+  String space_create_description_label(String language) {
+    return 'Mô tả ($language)';
+  }
+
+  @override
+  String get space_create_description_hint => 'Mô tả ngắn về nhóm';
+
+  @override
+  String get space_create_title_required => 'Nhập tiêu đề';
+
+  @override
+  String get space_create_visibility => 'Đặt nhóm này là';
+
+  @override
+  String get space_create_private => 'Riêng tư';
+
+  @override
+  String get space_create_public => 'Công khai';
+
+  @override
+  String get space_create_tradition => 'Truyền thống';
+
+  @override
+  String get space_create_tradition_all => 'Tất cả';
+
+  @override
+  String space_create_terms_agree(String terms) {
+    return 'Tôi đã đọc và đồng ý với $terms';
+  }
+
+  @override
+  String get space_create_terms_link => 'Điều khoản và Điều kiện';
+
+  @override
+  String get space_create_success => 'Nhóm tu tập của bạn đã sẵn sàng';
+
+  @override
+  String get space_create_failed => 'Không tạo được nhóm. Vui lòng thử lại.';
+
+  @override
+  String get space_create_publish_failed =>
+      'Nhóm đã được lưu nhưng chưa thể đăng. Vui lòng thử lại.';
+
+  @override
+  String get space_create_name_rejected =>
+      'Tên nhóm có từ ngữ không phù hợp. Vui lòng sửa rồi thử lại.';
+
+  @override
+  String get space_edit_title => 'Chỉnh sửa nhóm';
+
+  @override
+  String get space_edit_load_failed =>
+      'Không tải được nhóm này. Vui lòng thử lại.';
+
+  @override
+  String get space_edit_save => 'Lưu thay đổi';
+
+  @override
+  String get space_edit_saved => 'Đã lưu thay đổi';
+
+  @override
+  String get space_edit_save_failed =>
+      'Không lưu được thay đổi. Vui lòng thử lại.';
+
+  @override
+  String get space_edit_markdown_hint =>
+      'Hỗ trợ Markdown. Chạm vào biểu tượng con mắt để xem trước.';
+
+  @override
+  String get space_edit_links => 'Liên kết';
+
+  @override
+  String get space_edit_links_subtitle => 'Trang web & mạng xã hội';
+
+  @override
+  String get space_edit_add_link => '+ Thêm liên kết';
+
+  @override
+  String get space_edit_link_type => 'Loại';
+
+  @override
+  String get space_edit_link_url => 'URL';
+
+  @override
+  String get space_edit_link_invalid => 'Nhập liên kết hợp lệ cho loại này';
+
+  @override
+  String get space_edit_remove_link => 'Xóa liên kết';
+
+  @override
+  String get about_social_email => 'Email';
+
+  @override
+  String get space_settings_title => 'Cài đặt nhóm';
+
+  @override
+  String get space_settings_profile => 'Hồ sơ';
+
+  @override
+  String get space_settings_edit_details => 'Chỉnh sửa chi tiết';
+
+  @override
+  String get space_settings_edit_details_subtitle =>
+      'Tên, mô tả, ảnh bìa, truyền thống';
+
+  @override
+  String get space_settings_notifications => 'Thông báo';
+
+  @override
+  String get space_settings_delete => 'Xóa nhóm';
+
+  @override
+  String get space_settings_delete_confirm_title => 'Xóa nhóm này?';
+
+  @override
+  String get space_settings_delete_confirm_message =>
+      'Nhóm và mọi nội dung trong đó sẽ bị xóa với tất cả thành viên. Không thể hoàn tác.';
+
+  @override
+  String get space_settings_delete_failed =>
+      'Không xóa được nhóm. Vui lòng thử lại.';
+
+  @override
+  String get space_settings_deleted => 'Đã xóa nhóm';
 }

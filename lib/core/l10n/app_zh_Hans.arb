@@ -1669,5 +1669,77 @@
   "practice_start_routine": "开始日常修持",
   "practice_start_routine_hint": "或点选一项修持，选择“加入我的修持”。",
   "plan_day_locked": "此日已锁定",
-  "plan_day_opens_at": "{date} 开放"
+  "plan_day_opens_at": "{date} 开放",
+  "connect_create_a_space": "创建社群",
+  "space_create_title": "创建修持社群",
+  "space_create_logo": "标志",
+  "space_create_banner": "横幅",
+  "space_create_optional": "（选填）",
+  "space_create_change_logo": "更换标志",
+  "space_create_change_banner": "更换横幅",
+  "space_create_upload_photo": "从你的照片上传",
+  "space_create_choose_preset": "从预设图片中选择",
+  "space_create_use": "使用",
+  "space_create_title_and_about": "标题与简介",
+  "space_create_add_language": "添加语言",
+  "space_create_title_label": "{language}标题",
+  "@space_create_title_label": {
+    "placeholders": {
+      "language": {
+        "type": "String"
+      }
+    }
+  },
+  "space_create_description_label": "{language}简介",
+  "@space_create_description_label": {
+    "placeholders": {
+      "language": {
+        "type": "String"
+      }
+    }
+  },
+  "space_create_description_hint": "简单介绍这个社群",
+  "space_create_title_required": "请输入标题",
+  "space_create_visibility": "将此社群设为",
+  "space_create_private": "私人",
+  "space_create_public": "公开",
+  "space_create_tradition": "传承",
+  "space_create_tradition_all": "全部",
+  "space_create_terms_agree": "我已阅读并同意{terms}",
+  "@space_create_terms_agree": {
+    "placeholders": {
+      "terms": {
+        "type": "String"
+      }
+    }
+  },
+  "space_create_terms_link": "条款与条件",
+  "space_create_success": "你的修持社群已创建",
+  "space_create_failed": "无法创建社群，请再试一次。",
+  "space_create_publish_failed": "社群已保存，但无法发布，请再试一次。",
+  "space_create_name_rejected": "社群名称含有不当用语，请修改后再试一次。",
+  "space_edit_title": "编辑社群",
+  "space_edit_load_failed": "无法加载此社群，请再试一次。",
+  "space_edit_save": "保存更改",
+  "space_edit_saved": "已保存更改",
+  "space_edit_save_failed": "无法保存更改，请再试一次。",
+  "space_edit_markdown_hint": "支持 Markdown。点击眼睛图标即可预览。",
+  "space_edit_links": "链接",
+  "space_edit_links_subtitle": "网站与社交媒体",
+  "space_edit_add_link": "+ 添加链接",
+  "space_edit_link_type": "类型",
+  "space_edit_link_url": "网址",
+  "space_edit_link_invalid": "请输入此类型的有效链接",
+  "space_edit_remove_link": "移除链接",
+  "about_social_email": "电子邮件",
+  "space_settings_title": "社群设置",
+  "space_settings_profile": "简介",
+  "space_settings_edit_details": "编辑详细信息",
+  "space_settings_edit_details_subtitle": "名称、描述、封面、传承",
+  "space_settings_notifications": "通知",
+  "space_settings_delete": "删除社群",
+  "space_settings_delete_confirm_title": "要删除此社群吗？",
+  "space_settings_delete_confirm_message": "社群及其所有内容将对所有成员移除，且无法恢复。",
+  "space_settings_delete_failed": "无法删除社群，请再试一次。",
+  "space_settings_deleted": "社群已删除"
 }

@@ -1,4 +1,5 @@
 import 'package:dio/dio.dart';
+import 'package:flutter_pecha/core/config/api_config.dart';
 import 'package:flutter_pecha/core/error/exceptions.dart';
 import 'package:flutter_pecha/core/utils/app_logger.dart';
 import 'package:flutter_pecha/features/group_profile/data/models/group_event_model.dart';
@@ -81,10 +82,13 @@ class GroupProfileRemoteDatasource {
     }
   }
 
+  /// v2: `/users/me/notification-preferences/spaces/{space_id}`, the same
+  /// handler as v1's `.../groups/{group_id}`; the body and the fields read
+  /// here carry no "group" names, so nothing else changes.
   static String _notificationPreferencesPath(String groupId) =>
-      '/users/me/notification-preferences/groups/$groupId';
+      '${ApiConfig.spaceNotificationPreferencesV2Path}/$groupId';
 
-  /// `GET /users/me/notification-preferences/groups/{groupId}`.
+  /// `GET /users/me/notification-preferences/spaces/{spaceId}` (v2).
   ///
   /// 404 means the caller is not a member; the repository maps it to
   /// [NotFoundFailure] so the UI can fall back to defaults. The `PUSH`
@@ -112,7 +116,7 @@ class GroupProfileRemoteDatasource {
     }
   }
 
-  /// `PATCH /users/me/notification-preferences/groups/{groupId}`.
+  /// `PATCH /users/me/notification-preferences/spaces/{spaceId}` (v2).
   ///
   /// The body is a merge: only the types behind the toggles that were passed
   /// are sent, so flipping one toggle never overwrites the other. Returns
