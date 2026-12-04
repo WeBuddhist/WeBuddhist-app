@@ -3421,6 +3421,18 @@ abstract class AppLocalizations {
   /// **'Burmese'**
   String get calendar_type_burmese;
 
+  /// No description provided for @calendar_type_mahanikaya.
+  ///
+  /// In en, this message translates to:
+  /// **'Maha Nikaya'**
+  String get calendar_type_mahanikaya;
+
+  /// No description provided for @calendar_type_myanmar.
+  ///
+  /// In en, this message translates to:
+  /// **'Myanmar'**
+  String get calendar_type_myanmar;
+
   /// No description provided for @calendar_type_lao.
   ///
   /// In en, this message translates to:

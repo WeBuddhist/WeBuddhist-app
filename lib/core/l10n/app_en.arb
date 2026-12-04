@@ -1119,6 +1119,8 @@
   "calendar_type_sinhalese": "Sinhalese",
   "calendar_type_thai": "Thai",
   "calendar_type_burmese": "Burmese",
+  "calendar_type_mahanikaya": "Maha Nikaya",
+  "calendar_type_myanmar": "Myanmar",
   "calendar_type_lao": "Lao",
   "calendar_type_chinese": "Chinese",
   "calendar_type_vietnamese": "Vietnamese",

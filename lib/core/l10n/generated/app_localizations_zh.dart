@@ -1829,6 +1829,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get calendar_type_burmese => '緬甸曆';
 
   @override
+  String get calendar_type_mahanikaya => 'Maha Nikaya';
+
+  @override
+  String get calendar_type_myanmar => 'Myanmar';
+
+  @override
   String get calendar_type_lao => '寮國曆';
 
   @override

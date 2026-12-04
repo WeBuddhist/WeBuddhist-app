@@ -8,9 +8,10 @@ String calendarTypeLabel(AppLocalizations l10n, String code) {
     'tsurphu' => l10n.calendar_type_tsurphu,
     'nyingmapa' => l10n.calendar_type_nyingmapa,
     'sinhalese' => l10n.calendar_type_sinhalese,
-    // The backend's Theravada calendars: Thai Maha Nikaya and Myanmar.
-    'mahanikaya' || 'thai' => l10n.calendar_type_thai,
-    'myanmar' || 'burmese' => l10n.calendar_type_burmese,
+    'mahanikaya' => l10n.calendar_type_mahanikaya,
+    'myanmar' => l10n.calendar_type_myanmar,
+    'thai' => l10n.calendar_type_thai,
+    'burmese' => l10n.calendar_type_burmese,
     'lao' => l10n.calendar_type_lao,
     'chinese' => l10n.calendar_type_chinese,
     'vietnamese' => l10n.calendar_type_vietnamese,

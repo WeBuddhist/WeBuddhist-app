@@ -1922,6 +1922,12 @@ class AppLocalizationsMy extends AppLocalizations {
   String get calendar_type_burmese => 'မြန်မာ';
 
   @override
+  String get calendar_type_mahanikaya => 'Maha Nikaya';
+
+  @override
+  String get calendar_type_myanmar => 'Myanmar';
+
+  @override
   String get calendar_type_lao => 'လာအို';
 
   @override

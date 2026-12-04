@@ -3712,6 +3712,20 @@ class TolgeeAppLocalizations extends AppLocalizations {
   );
 
   @override
+  String get calendar_type_mahanikaya => TolgeeBridge.get(
+    localeName,
+    'calendar_type_mahanikaya',
+    () => _fallback.calendar_type_mahanikaya,
+  );
+
+  @override
+  String get calendar_type_myanmar => TolgeeBridge.get(
+    localeName,
+    'calendar_type_myanmar',
+    () => _fallback.calendar_type_myanmar,
+  );
+
+  @override
   String get calendar_type_lao => TolgeeBridge.get(
     localeName,
     'calendar_type_lao',
