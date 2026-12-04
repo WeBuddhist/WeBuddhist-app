@@ -4,7 +4,6 @@ import 'package:flutter_pecha/features/calendar/data/datasource/personal_calenda
 import 'package:flutter_pecha/features/calendar/data/models/personal_calendar_models.dart';
 import 'package:flutter_pecha/features/calendar/domain/models/calendar_event.dart';
 import 'package:flutter_pecha/features/calendar/domain/models/personal_calendar_event.dart';
-import 'package:flutter_pecha/features/calendar/presentation/providers/tibetan_calendar_providers.dart';
 import 'package:flutter_pecha/features/calendar/presentation/widgets/calendar_event_card.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -122,21 +121,6 @@ void main() {
     });
   });
 
-  test('upcoming shows a space event once, on its next date', () {
-    CalendarEvent at(int day) => CalendarEvent(
-      date: DateTime(2026, 2, day),
-      title: 'E',
-      kind: CalendarEventKind.group,
-      eventId: 'g',
-    );
-    final upcoming = upcomingEventsFrom([
-      at(1),
-      at(5),
-      at(6),
-    ], DateTime(2026, 2, 5));
-    expect(upcoming.map((e) => e.date.day), [5]);
-  });
-
   Future<void> pumpCard(
     WidgetTester tester,
     CalendarEvent event,
@@ -187,27 +171,59 @@ void main() {
     );
 
     expect(find.text('Tara club'), findsOneWidget);
-    expect(find.text('20 February 2026 · 7:00 am'), findsOneWidget);
+    expect(find.text('7:00 AM'), findsOneWidget);
     await tester.tap(find.text('Morning puja'));
     await tester.pumpAndSettle();
     expect(pushed, '/home/events/evt-1?from=calendar');
   });
 
-  testWidgets('a lunar card does not open anything', (tester) async {
+  testWidgets('a calendar item without a description does not open', (
+    tester,
+  ) async {
     await pumpCard(
       tester,
       CalendarEvent(
-        date: DateTime(2026, 2, 18),
-        lunarDay: 1,
+        date: DateTime(2026, 11, 19),
+        lunarDay: 10,
         title: '',
-        kind: CalendarEventKind.lunarPhase,
+        kind: CalendarEventKind.calendar,
+        calendarType: 'phugpa',
+        observance: TibetanObservance.guruRinpocheDay,
       ),
-      (_) => fail('a lunar card must not open a page'),
+      (_) => fail('a calendar item must not open a page'),
     );
 
-    expect(find.text('Lunar calendar'), findsOneWidget);
-    await tester.tap(find.text('Lunar calendar'));
+    expect(find.text('Tibetan (Phugpa)'), findsOneWidget);
+    expect(find.text('Guru Rinpoche Day'), findsOneWidget);
+    expect(find.text('All day'), findsOneWidget);
+    await tester.tap(find.text('Guru Rinpoche Day'));
     await tester.pumpAndSettle();
     expect(find.text('event page'), findsNothing);
+    expect(find.byType(BottomSheet), findsNothing);
+  });
+
+  testWidgets('a calendar item with a description opens it in a sheet', (
+    tester,
+  ) async {
+    await pumpCard(
+      tester,
+      CalendarEvent(
+        date: DateTime(2026, 11, 19),
+        lunarDay: 10,
+        title: 'Guru Rinpoche Day',
+        kind: CalendarEventKind.calendar,
+        sourceName: 'Dzongsar Shedra',
+        description: 'A sacred day to honor Guru Padmasambhava.',
+      ),
+      (_) => fail('a calendar item must not open a page'),
+    );
+
+    await tester.tap(find.text('Guru Rinpoche Day'));
+    await tester.pumpAndSettle();
+    expect(find.text('Thu 19 Nov · Day 10 · Dzongsar Shedra'), findsOneWidget);
+    expect(
+      find.text('A sacred day to honor Guru Padmasambhava.'),
+      findsOneWidget,
+    );
   });
 }

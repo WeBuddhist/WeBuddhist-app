@@ -1,13 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_pecha/core/extensions/context_ext.dart';
 import 'package:flutter_pecha/features/calendar/domain/models/moon_phase.dart';
+import 'package:flutter_pecha/features/calendar/presentation/calendar_colors.dart';
 import 'package:flutter_pecha/features/calendar/presentation/calendar_l10n_utils.dart';
 import 'package:flutter_pecha/features/calendar/presentation/providers/tibetan_calendar_providers.dart';
 import 'package:flutter_pecha/features/calendar/presentation/widgets/moon_phase_icon.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-/// The "current lunar date" card: large "Day {n}", the lunar-month subtitle,
-/// and the moon-phase icon for the selected day.
+/// The lunar card, for viewers without a Vajrayana calendar: large "Day 1",
+/// the lunar month (with "· New moon" or "· Full moon" on those days) and the
+/// moon-phase icon. It doesn't open anything.
 class CalendarHeaderCard extends ConsumerWidget {
   const CalendarHeaderCard({super.key});
 
@@ -18,13 +20,18 @@ class CalendarHeaderCard extends ConsumerWidget {
     final selectedDay = ref.watch(selectedCalendarDayProvider);
     final day = ref.watch(resolvedDayProvider(selectedDay));
     final phase = moonPhaseForLunarDay(day.lunarDay);
+    final showsPhase =
+        phase == MoonPhase.newMoon || phase == MoonPhase.fullMoon;
+    final subtitle = [
+      lunarMonthLabel(context, l10n, day.lunarMonth),
+      if (showsPhase) moonPhaseLabel(l10n, phase),
+    ].join(' · ');
 
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.symmetric(horizontal: 30, vertical: 20),
+      padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 20),
       decoration: BoxDecoration(
-        color: theme.cardTheme.color,
-        border: Border.all(color: theme.colorScheme.outline),
+        color: CalendarColors.of(context).card(context),
         borderRadius: BorderRadius.circular(16),
       ),
       child: Row(
@@ -44,10 +51,8 @@ class CalendarHeaderCard extends ConsumerWidget {
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  lunarMonthLabel(context, l10n, day.lunarMonth),
-                  strutStyle: context.tibetanStrutStyle(
-                    theme.textTheme.bodyMedium?.fontSize ?? 16,
-                  ),
+                  subtitle,
+                  strutStyle: context.tibetanStrutStyle(14),
                   style: theme.textTheme.bodyMedium?.copyWith(
                     color: theme.colorScheme.onSurface.withValues(alpha: 0.6),
                   ),

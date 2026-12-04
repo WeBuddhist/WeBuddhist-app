@@ -5,6 +5,7 @@ import 'package:flutter_pecha/features/auth/presentation/providers/state_provide
 import 'package:flutter_pecha/features/calendar/data/datasource/personal_calendar_remote_datasource.dart';
 import 'package:flutter_pecha/features/calendar/data/repositories/personal_calendar_repository_impl.dart';
 import 'package:flutter_pecha/features/calendar/domain/models/calendar_event.dart';
+import 'package:flutter_pecha/features/calendar/domain/models/calendar_type.dart';
 import 'package:flutter_pecha/features/calendar/domain/models/personal_calendar_event.dart';
 import 'package:flutter_pecha/features/calendar/domain/repositories/personal_calendar_repository.dart';
 import 'package:flutter_pecha/features/calendar/presentation/providers/calendar_type_providers.dart';
@@ -27,10 +28,27 @@ final calendarViewerProvider = Provider<CalendarViewer>((ref) {
 
 // ============ The feed: personal and joined-space events ============
 
+/// Personal events repeat by the Tibetan lunar calendar only (the backend
+/// rejects others): the main calendar when it is Tibetan, else the viewer's
+/// first Tibetan calendar, else Phugpa.
+final personalCalendarTypeProvider = Provider<String>(
+  (ref) => ref.watch(
+    calendarSelectionProvider.select(
+      (s) =>
+          isVajrayanaCalendar(s.primaryType)
+              ? s.primaryType
+              : s.calendarTypes.firstWhere(
+                isVajrayanaCalendar,
+                orElse: () => defaultCalendarType,
+              ),
+    ),
+  ),
+);
+
 final personalCalendarRepositoryProvider = Provider<PersonalCalendarRepository>(
   (ref) => PersonalCalendarRepositoryImpl(
     PersonalCalendarRemoteDatasource(dio: ref.watch(dioProvider)),
-    calendarType: ref.watch(selectedCalendarTypeProvider),
+    calendarType: ref.watch(personalCalendarTypeProvider),
   ),
 );
 

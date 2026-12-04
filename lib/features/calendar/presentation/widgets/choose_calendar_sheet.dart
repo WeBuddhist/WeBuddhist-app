@@ -1,161 +1,142 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_pecha/core/constants/app_assets.dart';
 import 'package:flutter_pecha/core/extensions/context_ext.dart';
-import 'package:flutter_pecha/core/theme/app_colors.dart';
+import 'package:flutter_pecha/features/auth/presentation/providers/state_providers.dart';
+import 'package:flutter_pecha/features/auth/presentation/widgets/login_drawer.dart';
+import 'package:flutter_pecha/features/calendar/domain/models/calendar_space.dart';
 import 'package:flutter_pecha/features/calendar/domain/models/calendar_type.dart';
 import 'package:flutter_pecha/features/calendar/presentation/calendar_type_l10n.dart';
 import 'package:flutter_pecha/features/calendar/presentation/providers/calendar_type_providers.dart';
 import 'package:flutter_pecha/features/calendar/presentation/utils/calendar_analytics.dart';
+import 'package:flutter_pecha/features/group_profile/presentation/widgets/group_event_sheet.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-/// "Choose calendar": the calendars on offer grouped under their tradition,
-/// the current one checked. Picking one switches the calendar and closes.
+/// "Choose calendars": a section per tradition of the viewer's, one row per
+/// calendar (the tradition's default marked "(default)"), then "From your
+/// groups". ⊕ adds a
+/// calendar, the filled check removes it; changes apply on tap. The last
+/// calendar can't be removed. Guests see every calendar but sign in to save.
 class ChooseCalendarSheet extends ConsumerWidget {
   const ChooseCalendarSheet({super.key});
 
-  static Future<void> show(BuildContext context) {
-    return showModalBottomSheet<void>(
-      context: context,
-      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-      ),
-      isScrollControlled: true,
-      useRootNavigator: true,
-      builder: (_) => const ChooseCalendarSheet(),
-    );
-  }
+  static Future<void> show(BuildContext context) => GroupEventSheet.show<void>(
+    context,
+    builder: (_) => const ChooseCalendarSheet(),
+  );
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final theme = Theme.of(context);
     final l10n = context.l10n;
-    final selected = ref.watch(selectedCalendarTypeProvider);
+    final selection = ref.watch(calendarSelectionProvider);
     final choices = ref.watch(calendarTypeChoicesProvider);
+    final spaces = ref.watch(calendarSpacesProvider).valueOrNull ?? const [];
+    final notifier = ref.read(calendarSelectionProvider.notifier);
+    final canRemove = selection.count > 1;
 
-    return SafeArea(
-      top: false,
-      child: ConstrainedBox(
-        constraints: BoxConstraints(
-          maxHeight: MediaQuery.sizeOf(context).height * 0.7,
-        ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
+    bool signedIn() {
+      final auth = ref.read(authProvider);
+      if (auth.isLoggedIn && !auth.isGuest) return true;
+      LoginDrawer.show(context, ref, feature: 'calendar_choose_calendars');
+      return false;
+    }
+
+    void toggleType(String code) {
+      if (!signedIn()) return;
+      final from = selection.primaryType;
+      if (selection.hasType(code)) {
+        notifier.removeType(code);
+      } else {
+        notifier.addType(code);
+      }
+      final to = ref.read(selectedCalendarTypeProvider);
+      if (from != to) {
+        ref
+            .read(calendarAnalyticsProvider)
+            .calendarTypeChanged(from: from, to: to);
+      }
+    }
+
+    void toggleSpace(CalendarSpace space) {
+      if (!signedIn()) return;
+      if (selection.hasSpace(space.id)) {
+        notifier.removeSpace(space.id);
+      } else {
+        notifier.addSpace(space);
+      }
+    }
+
+    // Added spaces stay listed while the joined list loads.
+    final listedSpaces = [
+      ...spaces,
+      for (final space in selection.spaces)
+        if (!spaces.any((s) => s.id == space.id)) space,
+    ];
+
+    return GroupEventSheet(
+      title: l10n.calendar_choose_calendars,
+      maxHeightFactor: 0.75,
+      child: switch (choices) {
+        AsyncData(:final value) => ListView(
+          shrinkWrap: true,
+          padding: const EdgeInsets.only(bottom: 16),
           children: [
-            const SizedBox(height: 8),
-            Center(
-              child: Container(
-                width: 40,
-                height: 4,
-                decoration: BoxDecoration(
-                  color: theme.colorScheme.onSurface.withValues(alpha: 0.2),
-                  borderRadius: BorderRadius.circular(2),
+            for (final tradition in value) ...[
+              _SectionHeader(calendarTraditionLabel(l10n, tradition.code)),
+              for (final type in tradition.types)
+                _CalendarOption(
+                  label:
+                      type == defaultCalendarOf(tradition)
+                          ? l10n.calendar_default_label(
+                            calendarTypeLabel(l10n, type),
+                          )
+                          : calendarTypeLabel(l10n, type),
+                  isAdded: selection.hasType(type),
+                  canRemove: canRemove,
+                  onTap: () => toggleType(type),
                 ),
-              ),
-            ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(20, 4, 8, 4),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      l10n.calendar_choose_calendar,
-                      style: theme.textTheme.titleMedium?.copyWith(
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                  ),
-                  IconButton(
-                    icon: const Icon(AppAssets.x, size: 24),
-                    tooltip:
-                        MaterialLocalizations.of(context).closeButtonTooltip,
-                    onPressed: () => Navigator.of(context).pop(),
-                  ),
-                ],
-              ),
-            ),
-            Divider(
-              height: 1,
-              color: theme.dividerColor.withValues(alpha: 0.4),
-            ),
-            Flexible(
-              child: switch (choices) {
-                AsyncData(:final value) => _ChoiceList(
-                  traditions: value,
-                  selected: selected,
-                  onPick: (code) {
-                    final from = ref.read(selectedCalendarTypeProvider);
-                    if (from != code) {
-                      ref
-                          .read(calendarAnalyticsProvider)
-                          .calendarTypeChanged(from: from, to: code);
-                    }
-                    ref
-                        .read(selectedCalendarTypeProvider.notifier)
-                        .select(code);
-                    Navigator.of(context).pop();
-                  },
+            ],
+            if (listedSpaces.isNotEmpty) ...[
+              _SectionHeader(l10n.calendar_from_your_groups),
+              for (final space in listedSpaces)
+                _CalendarOption(
+                  label: space.name,
+                  isAdded: selection.hasSpace(space.id),
+                  canRemove: canRemove,
+                  onTap: () => toggleSpace(space),
                 ),
-                _ => const Padding(
-                  padding: EdgeInsets.all(32),
-                  child: Center(child: CircularProgressIndicator()),
-                ),
-              },
-            ),
-            const SizedBox(height: 8),
+            ],
           ],
         ),
-      ),
+        _ => const Padding(
+          padding: EdgeInsets.all(32),
+          child: Center(child: CircularProgressIndicator()),
+        ),
+      },
     );
   }
 }
 
-class _ChoiceList extends StatelessWidget {
-  const _ChoiceList({
-    required this.traditions,
-    required this.selected,
-    required this.onPick,
-  });
+/// A section title: a tradition, or "From your groups".
+class _SectionHeader extends StatelessWidget {
+  const _SectionHeader(this.label);
 
-  final List<CalendarTradition> traditions;
-  final String selected;
-  final ValueChanged<String> onPick;
+  final String label;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final l10n = context.l10n;
-    final divider = Divider(
-      height: 1,
-      color: theme.dividerColor.withValues(alpha: 0.4),
-    );
-
-    return ListView(
-      shrinkWrap: true,
-      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
-      children: [
-        for (final tradition in traditions) ...[
-          Padding(
-            padding: const EdgeInsets.only(top: 12, bottom: 4),
-            child: Text(
-              calendarTraditionLabel(l10n, tradition.code),
-              style: theme.textTheme.bodySmall?.copyWith(
-                color: AppColors.grey600,
-                fontWeight: FontWeight.w500,
-              ),
-            ),
+    return Semantics(
+      header: true,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(24, 16, 24, 4),
+        child: Text(
+          label,
+          style: theme.textTheme.bodySmall?.copyWith(
+            fontWeight: FontWeight.w600,
+            color: theme.colorScheme.onSurface.withValues(alpha: 0.6),
           ),
-          for (final type in tradition.types) ...[
-            _CalendarOption(
-              label: calendarTypeLabel(l10n, type),
-              isSelected: type == selected,
-              onTap: () => onPick(type),
-            ),
-            divider,
-          ],
-        ],
-      ],
+        ),
+      ),
     );
   }
 }
@@ -163,40 +144,50 @@ class _ChoiceList extends StatelessWidget {
 class _CalendarOption extends StatelessWidget {
   const _CalendarOption({
     required this.label,
-    required this.isSelected,
+    required this.isAdded,
+    required this.canRemove,
     required this.onTap,
   });
 
   final String label;
-  final bool isSelected;
+  final bool isAdded;
+  final bool canRemove;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final locked = isAdded && !canRemove;
     return Semantics(
-      selected: isSelected,
+      selected: isAdded,
       button: true,
+      enabled: !locked,
       child: InkWell(
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 14),
+        onTap: locked ? null : onTap,
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
+          decoration: BoxDecoration(
+            border: Border(
+              bottom: BorderSide(
+                color: theme.dividerColor.withValues(alpha: 0.4),
+              ),
+            ),
+          ),
           child: Row(
             children: [
               Expanded(
                 child: Text(
                   label,
-                  style: theme.textTheme.bodyLarge?.copyWith(
-                    fontWeight: isSelected ? FontWeight.w600 : FontWeight.w400,
-                  ),
+                  style: theme.textTheme.bodyLarge?.copyWith(fontSize: 16),
                 ),
               ),
-              if (isSelected)
-                Icon(
-                  AppAssets.check,
-                  size: 18,
-                  color: theme.colorScheme.onSurface,
+              Icon(
+                isAdded ? AppAssets.checkCircleFill : AppAssets.plusCircle,
+                size: 24,
+                color: theme.colorScheme.onSurface.withValues(
+                  alpha: locked ? 0.4 : 1,
                 ),
+              ),
             ],
           ),
         ),

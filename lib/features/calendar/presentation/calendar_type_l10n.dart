@@ -8,6 +8,8 @@ String calendarTypeLabel(AppLocalizations l10n, String code) {
     'tsurphu' => l10n.calendar_type_tsurphu,
     'nyingmapa' => l10n.calendar_type_nyingmapa,
     'sinhalese' => l10n.calendar_type_sinhalese,
+    'mahanikaya' => l10n.calendar_type_mahanikaya,
+    'myanmar' => l10n.calendar_type_myanmar,
     'thai' => l10n.calendar_type_thai,
     'burmese' => l10n.calendar_type_burmese,
     'lao' => l10n.calendar_type_lao,

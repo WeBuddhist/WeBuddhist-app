@@ -8,14 +8,16 @@ Tibetan lunar calendar: Gregorian grid with lunar day info and moon phases (scre
 
 ## User-facing functionality
 
-- Full calendar screen with month grid (`TibetanCalendarScreen`, route `AppRoutes.calendar` = `/home/calendar`)
-- Header card for the selected day: "Day {lunarDay}", lunar-month label, moon-phase icon
-- Month navigation (chevrons + horizontal swipe) with a lunar-month subtitle; padded leading/trailing days
-- "Upcoming events" list: moon-phase, personal and joined-space events in the focused month from today on, collapsed to 2 with Show more/less. A space or repeating personal event appears once, on its next date
-- Tapping a day replaces that list with the day's events; Today goes back
-- **+** adds a personal event on the selected day. Tapping a personal card edits it; tapping a space card opens its event page; lunar cards don't open
-- "Today" sync on open and when the app resumes on a new calendar day
-- **Multiple calendars:** Settings → Calendar opens "Choose calendar" (`ChooseCalendarSheet`), calendars grouped by tradition with the current one checked; the calendar screen shows the chosen calendar under its title. Signed-in viewers see only their own traditions (plus the one holding the current pick); guests see all
+- Calendar screen (`TibetanCalendarScreen`, route `AppRoutes.calendar` = `/home/calendar`): back, "Calendar", ⋮ menu
+- Below the header: the selected day with a Today pill (disabled on today), the first-visit calendar card, the top card, the selected day's items, month navigation and the grid
+- **Top card:** with a Vajrayana calendar, the astrology card ("Today's astrology" / "Astrology", "Day 10 · 10th lunar month · 2153", "(repeated)" on a doubled day) opening `/home/calendar/astrology?date=`; otherwise the lunar card (`CalendarHeaderCard`)
+- **Items** of the selected day: the first, then "Show N more". Tradition calendar items (practice days 8/10/15/25/30, Losar, observances and anniversaries from the data), space calendar items, space events, personal events. Calendar items open a detail sheet only when they have a description
+- **Grid:** Gregorian date, lunar day bottom right, "M10 1" at the 1st and where a lunar month starts, "3ʹ" on a doubled lunar day, one blue dot per day with items, today outlined (also when selected), another selected day black. Long-press adds a personal event on that day
+- **⋮ menu** (`CalendarSettingsSheet`): Add event, Calendars, Birthday (Vajrayana only)
+- **Choose calendars** (`ChooseCalendarSheet`): several calendars, one section per tradition (the viewer's own, plus any they have a calendar of; every tradition for guests); the tradition's default marked "(default)"; "From your groups" lists joined spaces with a calendar; the last calendar can't be removed; adding a calendar never changes the main one (the first added); guests sign in to save
+- **Astrology page** (`CalendarAstrologyScreen`): "Your astrology" (birthday → `GET /calendar/about-me`) and "General astrology" (the Nyingma day's `details`, plus lunar mansion and solar term from the main calendar)
+- **Birthday** (`BirthdaySheet`): wheels, Done, Remove with an Undo toast
+- **Loading** (main month, nothing saved): skeleton blocks where the cards go; the grid shows dates only (no lunar days, dots or lunar-month line). **Failed** with nothing saved (offline or not): dates only, no cards, "Couldn't load the calendar" with Try again. **Offline with saved data**: the saved month shows with "You're offline. Showing saved dates." (on open and when the connection drops)
 
 ## Architecture
 
@@ -37,23 +39,31 @@ calendar/
 | Offline engine | `data/kharag_tibetan_calendar_service.dart` |
 | Engine interface | `domain/tibetan_calendar_service.dart` |
 | Remote API | `data/datasource/calendar_remote_datasource.dart` |
-| Events list | `presentation/widgets/upcoming_events_list.dart` |
-| `GET /calendar/today` | `todayCalendarDayProvider` — defined but **not consumed anywhere** today |
+| Day items | `presentation/widgets/calendar_events_section.dart`, `calendar_event_card.dart`, `calendar_item_detail_sheet.dart` |
+| Astrology | `presentation/screens/calendar_astrology_screen.dart`, `widgets/calendar_astrology_card.dart`, `widgets/birthday_sheet.dart` |
 | Calendar types | `domain/models/calendar_type.dart`, `presentation/providers/calendar_type_providers.dart`, `presentation/calendar_type_l10n.dart`, `widgets/choose_calendar_sheet.dart`, `widgets/calendar_type_settings_row.dart` |
 
 ## State management
 
 - `StateProvider`: `selectedCalendarDayProvider`, `focusedCalendarMonthProvider`
-- `selectedCalendarTypeProvider` (`StateNotifier<String>`, default `phugpa`, kept on device under `StorageKeys.calendarType`). `calendarRepositoryProvider` and `personalCalendarRepositoryProvider` watch it, so a pick refetches months, today and the feed in that calendar. `calendarTraditionsProvider` reads `GET /calendar/types` (falls back to the Tibetan calendars); `calendarTypeChoicesProvider` (autoDispose) is what the sheet lists
-- `Provider`: `tibetanCalendarServiceProvider` (engine), `engineMonthDaysProvider` (family), `resolvedMonthDaysProvider` (family — merges engine + backend overlay), `resolvedDayProvider` (family), `monthEventsProvider` (family)
-- `FutureProvider.family`: `calendarMonthProvider` (keyed by Gregorian `(year, month)`; returns `[]` on failure), `backendMonthOverlayProvider`
-- `FutureProvider`: `todayCalendarDayProvider` (unused)
-- None of these are `autoDispose`: a month that failed (offline) stays cached as empty for the process lifetime
+- `calendarSelectionProvider` (`CalendarSelectionNotifier`): the viewer's calendars (tradition codes + `CalendarSpace`s), kept on device per account under `StorageKeys.calendarSelection_<userId>` (guests: the bare key; an old `StorageKeys.calendarType` pick carries over). The provider watches the viewer's id, so signing in, out or switching account makes a fresh notifier: nothing carries between accounts and in the account as `preferences.calendars` (`/users/me/settings`, merged by key). `syncCalendarPreferences` reads the account once per screen visit
+- `selectedCalendarTypeProvider` (`Provider<String>`): the main calendar = the first tradition calendar the viewer added (the selection keeps the order added). The grid, today and the space feed use it. Personal events use `personalCalendarTypeProvider`: the main calendar when Tibetan, else the first Tibetan one added, else Phugpa (the backend repeats personal events by the Tibetan calendar only)
+- **Calendars follow the viewer's traditions** (`CalendarSelection.matchTraditions`, driven by `userTraditionCodesProvider` in `calendarSelectionProvider`): user codes map to calendar traditions (`tibetan`→`vajrayana`, `pali`→`theravada`, `chinese`→`mahayana`). The selection stores the traditions it was last matched to (`traditions` in `preferences.calendars`). A tradition taken up adds its default calendar (Phugpa / Maha Nikaya / Chinese) unless one of its calendars is already there; one given up removes all its calendars; a selection never matched (older saves, the Phugpa everyone starts with) is matched in full. Space calendars stay. Matching neither answers the first-visit card nor is sent to the account before this device's list was checked against it. Guests aren't matched
+- The app asks for a calendar by `calendar_type` only: the backend finds its tradition (sending `tradition` too adds nothing and errors on a mismatch)
+- `showsAstrologyProvider`: true when a Vajrayana calendar (`vajrayanaCalendarTypes`) is added and the viewer follows the Tibetan tradition (`userTraditionCodesProvider`); guests, and signed-in viewers while their traditions first load, need only the calendar. Others get the lunar card (`CalendarHeaderCard`). Astrology exists only for Tibetan calendars, always read from Nyingma (`astrologyCalendarType`)
+- `birthdayProvider` (`BirthdayNotifier`): per account on device (`StorageKeys.calendarBirthday_<userId>`) and in `preferences.birth_date`
+- `calendarIntroVisibleProvider`: first-visit card until closed or calendars change
+- Months: `calendarMonthProvider` keyed by `(year, month, calendarType)` → `CalendarMonthData` (days + failure); `spaceCalendarMonthProvider` keyed by `(year, month, spaceId)`; `calendarTypeDaysProvider`, `backendMonthOverlayProvider`, `resolvedMonthDaysProvider`, `resolvedDayProvider`, `isRepeatedLunarDayProvider`, `mainMonthStatusProvider`
+- Items: `monthItemsProvider(month)` (by date) → `monthEventsProvider`, `dayEventsProvider`; `calendarItemsFor` builds a tradition calendar's items for one day
+- Astrology: `astrologyDayProvider`, `astrologyLoadingProvider`, `personalAstrologyProvider`
+- None of the month providers are `autoDispose`
 
 ## Data sources
 
-- **Remote:** `GET /calendar/{year}/{month}`, `GET /calendar/today`, `GET /calendar/types`. Month, today, `/users/me/calendar` and `/repeat-options` all send `calendar_type`, and the month/today cache keys include it
-- **Supported calendars:** only `supportedCalendarTypes` (`phugpa`, `tsurphu`, `nyingmapa`, the backend `CalendarType` enum) are offered. `/calendar/types` also lists Theravada and Mahayana calendars, but the month API rejects them; add their codes (and l10n labels in `calendar_type_l10n.dart`) when the backend serves them
+- **Remote:** `GET /calendar/{year}/{month}` (`calendar_type`, or `space_id` for a space's calendar), `GET /calendar/today`, `GET /calendar/types`, `GET /calendar/about-me`, `GET /users/me/calendar/spaces`, `/users/me/settings` preferences. Cache keys include the calendar type or space id
+- Only Nyingma serves `events` and `details` (practice day, observances, general astrology) today; Phugpa serves the lunar mansion (in `day_summary`) and `solar`. The app names practice days and Losar itself for Tibetan calendars whose data doesn't list them
+- **Supported calendars:** `supportedCalendarTypes` = the backend `CalendarType` enum: Vajrayana `phugpa`, `tsurphu`, `nyingmapa`; Theravada `mahanikaya` (labelled Maha Nikaya), `myanmar` (labelled Myanmar); Mahayana `chinese`. Other codes `/calendar/types` may list stay hidden until added here (with a label in `calendar_type_l10n.dart`). `fallbackCalendarTraditions` also tells a calendar's tradition offline
+- **Non-Tibetan calendars:** the offline engine computes Phugpa only, so a non-Tibetan main calendar shows lunar days only from its data (no engine fallback). They get no practice days, Losar or astrology; their items are the data's `events` (Theravada Uposatha days, Chinese fasting days and birthdays, with `name_zh` shown in Chinese), plus "Uposatha eve" where Myanmar's `uposatha.type` is `eve`. Lunar days stay 1–30 (not waxing/waning numbers)
 - **Offline engine:** `KharagTibetanCalendarService` — always available fallback. It computes Phugpa only, so for another calendar the grid shows Phugpa values until (or, offline, unless) that calendar's month arrives
 - No persistent cache; engine computes synchronously
 
@@ -96,7 +106,7 @@ calendar/
 
 | Task | Where to start |
 |------|----------------|
-| New lunar event type | `calendar_event.dart`, `monthEventsProvider`, widgets |
+| New practice day / observance | `calendarItemsFor`, `TibetanObservance`, `observanceLabel` |
 | Cell UI change | `calendar_day_cell.dart`, `tibetan_calendar_grid.dart` |
 | API shape change | models → repository → `resolvedMonthDaysProvider` merge logic |
 | Home entry point | `home/.../home_header.dart` (calendar button) |

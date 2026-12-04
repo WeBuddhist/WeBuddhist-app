@@ -122,3 +122,29 @@ class CalendarRepositoryImpl implements CalendarRepository {
     }
   }
 }
+
+/// One Gregorian month of a space's calendar
+/// (`GET /calendar/{year}/{month}?space_id=`), stored like tradition months.
+ScreenCacheSource<List<TibetanCalendarDay>> spaceCalendarMonthSource({
+  required CalendarRemoteDatasource datasource,
+  required ScreenCacheStore store,
+  required int year,
+  required int month,
+  required String spaceId,
+}) {
+  return ScreenCacheSource(
+    store: store,
+    key: ScreenCacheKey.public(
+      'calendar_space_month',
+      language: 'all',
+      params: ['$year', '$month', spaceId],
+    ),
+    fetchJson: () => datasource.fetchMonthJson(year, month, spaceId: spaceId),
+    fromJson:
+        (json) =>
+            CalendarMonthModel.fromJson(
+              json as Map<String, dynamic>,
+            ).toEntities(),
+    failureMessage: 'Calendar',
+  );
+}
