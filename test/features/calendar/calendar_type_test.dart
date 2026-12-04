@@ -460,6 +460,57 @@ void main() {
       );
     });
 
+    test('leaving the only selected group falls back to the default', () async {
+      final saved = <Map<String, dynamic>>[];
+      final notifier = CalendarSelectionNotifier(
+        _MemoryStorage(),
+        saveRemote: (json) async => saved.add(json),
+      );
+      const group = CalendarSpace(id: 's1', name: 'Dzongsar Shedra');
+      await notifier.addSpace(group);
+      await notifier.removeType('phugpa');
+      expect(notifier.state.spaces, [group]);
+      expect(notifier.state.calendarTypes, isEmpty);
+
+      // The viewer left the group.
+      notifier.syncSpaces(const []);
+      await _settle();
+      expect(notifier.state, CalendarSelection.initial);
+      // The account is told, so the group doesn't come back from it.
+      expect(saved.last, CalendarSelection.initial.toJson());
+    });
+
+    test('leaving one of several groups keeps the others', () async {
+      final notifier = CalendarSelectionNotifier(_MemoryStorage());
+      const a = CalendarSpace(id: 'a', name: 'A');
+      const b = CalendarSpace(id: 'b', name: 'B');
+      await notifier.addSpace(a);
+      await notifier.addSpace(b);
+      await notifier.removeType('phugpa');
+      notifier.syncSpaces(const [CalendarSpace(id: 'b', name: 'B renamed')]);
+      expect(notifier.state.calendarTypes, isEmpty);
+      expect(notifier.state.spaces.single.name, 'B renamed');
+    });
+
+    test('an unchecked list is cleaned on this device only', () async {
+      final saved = <Map<String, dynamic>>[];
+      final notifier = CalendarSelectionNotifier(
+        _MemoryStorage({
+          CalendarSelectionNotifier.storageKeyFor(null): jsonEncode({
+            'types': ['phugpa'],
+            'spaces': [
+              {'id': 's1', 'name': 'Old group'},
+            ],
+          }),
+        }),
+        saveRemote: (json) async => saved.add(json),
+      );
+      await _settle();
+      notifier.syncSpaces(const []);
+      expect(notifier.state, CalendarSelection.initial);
+      expect(saved, isEmpty);
+    });
+
     test('astrology only with a Vajrayana calendar', () {
       expect(CalendarSelection.initial.hasVajrayana, isTrue);
       const spacesOnly = CalendarSelection(

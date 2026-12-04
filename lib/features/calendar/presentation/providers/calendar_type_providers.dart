@@ -228,19 +228,27 @@ class CalendarSelectionNotifier extends StateNotifier<CalendarSelection> {
   }
 
   /// Refreshes the names and logos of added spaces from the viewer's joined
-  /// spaces, and drops spaces they no longer belong to (keeping at least one
-  /// calendar).
+  /// spaces, and drops spaces they no longer belong to. When that leaves no
+  /// calendar, the default calendar takes their place.
+  ///
+  /// The cleaned list also goes to the account once this device's list is
+  /// current (taken from the account or changed here), so a departed group
+  /// doesn't come back from it; a list not yet checked against the account
+  /// stays on this device only.
   void syncSpaces(List<CalendarSpace> joined) {
     final byId = {for (final space in joined) space.id: space};
     final kept = [
       for (final space in state.spaces)
         if (byId[space.id] case final fresh?) fresh,
     ];
-    if (kept.isEmpty && state.calendarTypes.isEmpty) return;
-    final next = state.copyWith(spaces: kept);
+    final next =
+        kept.isEmpty && state.calendarTypes.isEmpty
+            ? CalendarSelection.initial
+            : state.copyWith(spaces: kept);
     if (next == state) return;
     state = next;
     _storeLocally(next);
+    if (_changed || _fromAccount) _saveToAccount(next);
   }
 
   Future<void> _set(CalendarSelection next) async {
