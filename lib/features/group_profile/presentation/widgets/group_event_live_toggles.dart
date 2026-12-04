@@ -11,10 +11,10 @@ import 'package:flutter_pecha/features/reader/presentation/style/reader_fonts.da
 
 /// The live top bar, used as an AppBar title with no leading or actions:
 /// [start] (back, Replays) at the start, [toggle] centered on the screen and
-/// [end] (the language pill) at the end. The toggle stays put when the
-/// language name changes width. It moves aside only when the pill would
-/// otherwise run into it, and the pill's name is cut short only when even
-/// that leaves too little room.
+/// [end] (the language pill) at the end. Without [end] the toggle takes the
+/// end itself. The toggle stays put when the language name changes width.
+/// It moves aside only when the pill would otherwise run into it, and the
+/// pill's name is cut short only when even that leaves too little room.
 class GroupEventLiveBar extends StatelessWidget {
   final List<Widget> start;
   final Widget toggle;
@@ -44,7 +44,9 @@ class GroupEventLiveBar extends StatelessWidget {
             LayoutId(
               id: _LiveBarSlot.end,
               child: Padding(
-                padding: const EdgeInsetsDirectional.only(end: 12),
+                padding: const EdgeInsetsDirectional.only(
+                  end: _LiveBarLayout.endInset,
+                ),
                 child: end,
               ),
             ),
@@ -62,6 +64,9 @@ class _LiveBarLayout extends MultiChildLayoutDelegate {
   _LiveBarLayout(this.textDirection);
 
   static const double _gap = 8;
+
+  /// Space after whatever sits at the end: the pill, or the toggle alone.
+  static const double endInset = 12;
 
   @override
   void performLayout(Size size) {
@@ -96,10 +101,11 @@ class _LiveBarLayout extends MultiChildLayoutDelegate {
       lowest,
       size.width - endRoom - toggleSize.width,
     );
-    final toggleX = ((size.width - toggleSize.width) / 2).clamp(
-      lowest,
-      highest,
-    );
+    // Centered beside the language pill; at the end when there is none.
+    final toggleX = (endSize == null
+            ? size.width - endInset - toggleSize.width
+            : (size.width - toggleSize.width) / 2)
+        .clamp(lowest, highest);
 
     void place(_LiveBarSlot slot, double x, Size child) {
       final left = textDirection == TextDirection.rtl

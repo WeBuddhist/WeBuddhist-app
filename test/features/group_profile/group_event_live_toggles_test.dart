@@ -246,4 +246,43 @@ void main() {
     expect(await toggleCenterWith('en'), 300);
     expect(await toggleCenterWith('my'), 300);
   });
+
+  testWidgets('without a language menu the switch sits at the end', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(600, 800);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+
+    Future<Rect> toggleIn(TextDirection direction) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          locale: const Locale('en'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Directionality(
+            textDirection: direction,
+            child: Scaffold(
+              appBar: AppBar(
+                automaticallyImplyLeading: false,
+                titleSpacing: 0,
+                title: GroupEventLiveBar(
+                  start: const [SizedBox(width: kToolbarHeight)],
+                  toggle: GroupEventMediaToggle(
+                    audioOnly: false,
+                    onChanged: (_) {},
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      return tester.getRect(find.byType(GroupEventMediaToggle));
+    }
+
+    // 12 from the end, like the language pill.
+    expect((await toggleIn(TextDirection.ltr)).right, 600 - 12);
+    expect((await toggleIn(TextDirection.rtl)).left, 12);
+  });
 }
