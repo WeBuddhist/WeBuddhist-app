@@ -78,8 +78,12 @@ void main() {
 
       expect(event.youtube.map((link) => link.id), ['y2', 'y1']);
       expect(event.youtube.first.language, 'BO');
-      expect(GroupEventLiveUtils.streamLinkOf(event)?.id, 'y1');
-      expect(GroupEventLiveUtils.streamLinkOf(event)?.url, 'https://youtu.be/BNDTusn8TO8');
+      // The newest link, by display order, is the stream.
+      expect(GroupEventLiveUtils.streamLinkOf(event)?.id, 'y2');
+      expect(
+        GroupEventLiveUtils.streamLinkOf(event)?.url,
+        'https://youtu.be/gs18skkubuI',
+      );
     });
 
     test('skips youtube entries without a url', () {

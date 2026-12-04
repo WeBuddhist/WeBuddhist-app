@@ -608,6 +608,47 @@ void main() {
       await _settle(tester);
       expect(find.text('中文'), findsOneWidget);
     });
+
+    testWidgets('a new session\'s link takes over while the page is open', (
+      tester,
+    ) async {
+      // A multi-day event adds a link per session; the newest is live.
+      var sessions = 1;
+      GroupEventLink link(String id, String videoId, int order) =>
+          GroupEventLink(
+            id: id,
+            type: 'youtube',
+            url: 'https://youtu.be/$videoId',
+            language: 'EN',
+            displayOrder: order,
+          );
+      GroupEvent event() => GroupEvent(
+        id: 'event-1',
+        groupId: 'group-1',
+        startDate: DateTime.now().subtract(const Duration(hours: 1)),
+        endDate: DateTime.now().add(const Duration(days: 5)),
+        youtube: [
+          link('morning', _session1Id, 1),
+          if (sessions > 1) link('evening', _liveVideoId, 2),
+        ],
+      );
+      await _pumpLiveEventDetails(
+        tester,
+        fetchIn: (_) async => Right(event()),
+        fetchAllLanguages: () async => Right(event()),
+      );
+      await _settle(tester);
+      expect(player(tester).videoId, _session1Id);
+      expect(player(tester).isReplay, isFalse);
+
+      sessions = 2;
+      await tester.pump(const Duration(minutes: 2, seconds: 1));
+      await _settle(tester);
+      expect(player(tester).videoId, _liveVideoId);
+      expect(player(tester).isReplay, isFalse);
+      // No "Back to live": the newest link is the one playing.
+      expect(find.byType(GroupEventBackToLivePill), findsNothing);
+    });
   });
 
   testWidgets('an in-person attendee gets the plain layout despite a stream', (

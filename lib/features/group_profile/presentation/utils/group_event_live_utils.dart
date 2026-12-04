@@ -91,12 +91,18 @@ abstract final class GroupEventLiveUtils {
     return !now.isBefore(liveEndOf(event) ?? start.add(liveGrace));
   }
 
-  /// The event's stream link: the first one, in display order, that the
+  /// The event's stream link: the last one, in display order, that the
   /// player can open. A channel page or a malformed link is passed over.
+  ///
+  /// A language streams one session at a time, and a multi-day event gets
+  /// a new link for each session, added after the earlier ones: the newest
+  /// is the one streaming, the older ones are its recordings. (Fetched in
+  /// one language, the event carries that language's links only.)
   static GroupEventLink? streamLinkOf(GroupEvent event) {
     final playable = event.youtube.where((link) => _videoIdOfLink(link) != null);
     if (playable.isEmpty) return null;
-    return playable.reduce((a, b) => b.displayOrder < a.displayOrder ? b : a);
+    // Ties keep the later one in the list, also the newer one.
+    return playable.reduce((a, b) => b.displayOrder >= a.displayOrder ? b : a);
   }
 
   /// YouTube id of the event's stream, or null when it has none.
