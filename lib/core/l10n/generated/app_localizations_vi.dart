@@ -2529,6 +2529,12 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
+  String get likes_title => 'Likes';
+
+  @override
+  String get likes_empty => 'No likes yet';
+
+  @override
   String get verse_like_failed =>
       'Không thể cập nhật lượt thích. Vui lòng thử lại';
 

@@ -1533,6 +1533,8 @@
       }
     }
   },
+  "likes_title": "Likes",
+  "likes_empty": "No likes yet",
   "verse_like_failed": "Unable to update like. Please try again",
   "verse_comment_failed": "Unable to post comment. Please try again",
   "verse_comment_replying_to": "Replying to {name}",
