@@ -240,8 +240,13 @@ final backendMonthOverlayProvider =
 /// overlay changes. This is what the grid reads.
 final resolvedMonthDaysProvider =
     Provider.family<Map<DateTime, TibetanCalendarDay>, DateTime>((ref, month) {
-      final engine = ref.watch(engineMonthDaysProvider(month));
       final overlay = ref.watch(backendMonthOverlayProvider(month));
+      // The engine computes the Tibetan (Phugpa) calendar only: another main
+      // calendar shows its lunar days once its data is in.
+      if (!isVajrayanaCalendar(ref.watch(selectedCalendarTypeProvider))) {
+        return overlay;
+      }
+      final engine = ref.watch(engineMonthDaysProvider(month));
       if (overlay.isEmpty) return engine;
       return {...engine, ...overlay};
     });
@@ -389,7 +394,7 @@ const _practiceDays = <int, TibetanObservance>{
 
 /// What a tradition calendar marks on [day]: the observances its data lists,
 /// plus, for the Tibetan calendars, the practice day and Losar when the data
-/// doesn't list them.
+/// doesn't list them, and the Uposatha eve the Myanmar calendar marks.
 List<CalendarEvent> calendarItemsFor(
   TibetanCalendarDay day, {
   required DateTime date,
@@ -430,6 +435,9 @@ List<CalendarEvent> calendarItemsFor(
     if (practice != null && !listsPracticeDay) {
       items.add(item(observance: practice));
     }
+  }
+  if (day.isUposathaEve) {
+    items.add(item(observance: TibetanObservance.uposathaEve));
   }
   for (final observance in day.observances) {
     items.add(
@@ -566,6 +574,7 @@ List<CalendarEvent> dedupeCalendarItems(List<CalendarEvent> items) {
       TibetanObservance.dakiniDay => 'dakini day',
       TibetanObservance.newMoon => 'new moon',
       TibetanObservance.losar => 'losar',
+      TibetanObservance.uposathaEve => 'uposatha eve',
       null => observanceMatchKey(e.englishName ?? e.title),
     };
   }

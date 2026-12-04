@@ -13,7 +13,10 @@ import 'package:flutter_pecha/features/calendar/presentation/providers/tibetan_c
 import 'package:flutter_pecha/core/network/network_info.dart';
 import 'package:flutter_pecha/features/calendar/presentation/screens/calendar_astrology_screen.dart';
 import 'package:flutter_pecha/features/calendar/presentation/screens/tibetan_calendar_screen.dart';
+import 'package:flutter_pecha/features/calendar/domain/models/calendar_type.dart';
+import 'package:flutter_pecha/features/calendar/presentation/providers/calendar_type_providers.dart';
 import 'package:flutter_pecha/features/calendar/presentation/widgets/calendar_day_cell.dart';
+import 'package:flutter_pecha/features/calendar/presentation/widgets/choose_calendar_sheet.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fpdart/fpdart.dart';
@@ -305,6 +308,54 @@ void main() {
       findsOneWidget,
     );
     expect(find.byType(CircularProgressIndicator), findsNothing);
+  });
+
+  testWidgets('choose calendars lists a section per tradition', (tester) async {
+    // Tall enough for every row.
+    tester.view.physicalSize = const Size(800, 2400);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final container = ProviderContainer(
+      overrides: [
+        calendarViewerProvider.overrideWithValue((
+          id: null,
+          name: null,
+          avatarUrl: null,
+        )),
+        calendarTypeChoicesProvider.overrideWithValue(
+          const AsyncData(fallbackCalendarTraditions),
+        ),
+      ],
+    );
+    addTearDown(container.dispose);
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: const MaterialApp(
+          locale: Locale('en'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Scaffold(body: ChooseCalendarSheet()),
+        ),
+      ),
+    );
+    await tester.pump();
+
+    final texts = [
+      for (final t in tester.widgetList<Text>(find.byType(Text))) t.data,
+    ];
+    expect(
+      texts,
+      containsAllInOrder([
+        'Vajrayana',
+        'Tibetan (Phugpa) (default)',
+        'Theravada',
+        'Thai (default)',
+        'Burmese',
+        'Mahayana',
+        'Chinese (default)',
+      ]),
+    );
   });
 
   test('the day before steps by calendar day across clock changes', () {

@@ -1,31 +1,43 @@
-/// Text the calendar API serves in English, often with a Tibetan version.
+/// Text the calendar API serves in English, often with a Tibetan version, and
+/// a Chinese one from the Chinese calendar.
 class LocalizedText {
-  const LocalizedText(this.en, [this.bo]);
+  const LocalizedText(this.en, [this.bo, this.zh]);
 
   final String en;
   final String? bo;
+  final String? zh;
 
-  /// Tibetan when the app shows Tibetan and the API sent it, else English.
+  /// Tibetan or Chinese when the app shows it and the API sent it, else
+  /// English.
   String resolve(String languageCode) {
-    final tibetan = bo;
-    if (languageCode == 'bo' && tibetan != null && tibetan.isNotEmpty) {
-      return tibetan;
-    }
+    final local = switch (languageCode) {
+      'bo' => bo,
+      'zh' => zh,
+      _ => null,
+    };
+    if (local != null && local.isNotEmpty) return local;
     return en;
   }
 
   /// Null when there's no English text.
-  static LocalizedText? fromJson(Object? en, Object? bo) {
+  static LocalizedText? fromJson(Object? en, Object? bo, [Object? zh]) {
     if (en is! String || en.trim().isEmpty) return null;
-    return LocalizedText(en.trim(), bo is String ? bo.trim() : null);
+    return LocalizedText(
+      en.trim(),
+      bo is String ? bo.trim() : null,
+      zh is String ? zh.trim() : null,
+    );
   }
 
   @override
   bool operator ==(Object other) =>
-      other is LocalizedText && other.en == en && other.bo == bo;
+      other is LocalizedText &&
+      other.en == en &&
+      other.bo == bo &&
+      other.zh == zh;
 
   @override
-  int get hashCode => Object.hash(en, bo);
+  int get hashCode => Object.hash(en, bo, zh);
 }
 
 /// Something a calendar marks on a day: a practice day ("Guru Rinpoche Day"),

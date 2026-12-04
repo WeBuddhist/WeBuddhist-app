@@ -47,6 +47,10 @@ class TibetanCalendarDay {
   /// Solar term, e.g. "Fire-Bird · Dou".
   final String? solarTerm;
 
+  /// The eve of an Uposatha (observance) day, which the Myanmar calendar
+  /// marks.
+  final bool isUposathaEve;
+
   const TibetanCalendarDay({
     required this.gregorianDate,
     required this.lunarDay,
@@ -60,6 +64,7 @@ class TibetanCalendarDay {
     this.lunarMansion,
     this.elementCombo,
     this.solarTerm,
+    this.isUposathaEve = false,
   });
 
   /// Builds a day from the local engine for [date]. Used as the offline

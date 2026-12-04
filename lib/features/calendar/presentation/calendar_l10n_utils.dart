@@ -51,6 +51,7 @@ String observanceLabel(AppLocalizations l10n, TibetanObservance observance) {
     TibetanObservance.dakiniDay => l10n.calendar_observance_dakini,
     TibetanObservance.newMoon => l10n.moon_phase_new_moon,
     TibetanObservance.losar => l10n.calendar_observance_losar,
+    TibetanObservance.uposathaEve => l10n.calendar_observance_uposatha_eve,
   };
 }
 

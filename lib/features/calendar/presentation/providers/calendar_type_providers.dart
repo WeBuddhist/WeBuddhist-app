@@ -15,7 +15,6 @@ import 'package:flutter_pecha/features/calendar/domain/models/calendar_space.dar
 import 'package:flutter_pecha/features/calendar/domain/models/calendar_type.dart';
 import 'package:flutter_pecha/features/calendar/presentation/providers/calendar_event_sources_providers.dart';
 import 'package:flutter_pecha/features/calendar/presentation/providers/tibetan_calendar_providers.dart';
-import 'package:flutter_pecha/features/more/presentation/providers/user_traditions_provider.dart';
 import 'package:flutter_pecha/features/onboarding/presentation/providers/user_tradition_codes_provider.dart';
 import 'package:flutter_pecha/features/reader/data/datasource/user_settings_remote_datasource.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -30,6 +29,7 @@ class CalendarSelection {
   const CalendarSelection({
     required this.calendarTypes,
     this.spaces = const [],
+    this.traditions,
   });
 
   static const initial = CalendarSelection(
@@ -39,6 +39,11 @@ class CalendarSelection {
   /// Supported tradition calendar codes, in the order the viewer added them.
   final List<String> calendarTypes;
   final List<CalendarSpace> spaces;
+
+  /// The calendar traditions (`vajrayana`, `theravada`, …) these calendars
+  /// were last matched to, from the viewer's own traditions. Null until they
+  /// first were. See [matchTraditions].
+  final List<String>? traditions;
 
   int get count => calendarTypes.length + spaces.length;
 
@@ -57,6 +62,7 @@ class CalendarSelection {
   Map<String, dynamic> toJson() => {
     'types': calendarTypes,
     'spaces': [for (final space in spaces) space.toJson()],
+    if (traditions != null) 'traditions': traditions,
   };
 
   /// Null when [json] holds no calendar the app supports.
@@ -71,6 +77,7 @@ class CalendarSelection {
     if (json is! Map) return null;
     final types = json['types'];
     final spaces = json['spaces'];
+    final traditions = json['traditions'];
     final selection = CalendarSelection(
       calendarTypes: _ordered([
         if (types is List) ...types.whereType<String>(),
@@ -80,6 +87,10 @@ class CalendarSelection {
           for (final row in spaces)
             if (CalendarSpace.fromJson(row) case final space?) space,
       ],
+      traditions:
+          traditions is List
+              ? traditions.whereType<String>().toList(growable: false)
+              : null,
     );
     return selection.count == 0 ? null : selection;
   }
@@ -87,10 +98,59 @@ class CalendarSelection {
   CalendarSelection copyWith({
     List<String>? calendarTypes,
     List<CalendarSpace>? spaces,
+    List<String>? traditions,
   }) => CalendarSelection(
     calendarTypes: _ordered(calendarTypes ?? this.calendarTypes),
     spaces: spaces ?? this.spaces,
+    traditions: traditions ?? this.traditions,
   );
+
+  /// These calendars matched to the calendar traditions the viewer follows
+  /// ([wanted], e.g. `['vajrayana', 'theravada']`), against the ones they
+  /// were last matched to ([traditions]):
+  ///
+  /// * a tradition the viewer took up gets its default calendar, unless they
+  ///   already have one of its calendars;
+  /// * a tradition they gave up loses all its calendars.
+  ///
+  /// Calendars never matched before ([traditions] null, e.g. the Phugpa every
+  /// viewer started with) are matched in full: calendars of traditions the
+  /// viewer doesn't follow go, and each of theirs gets its default. Space
+  /// calendars stay. Something always remains: with nothing left, each
+  /// followed tradition's default. Unchanged when [wanted] is empty.
+  CalendarSelection matchTraditions(List<String> wanted) {
+    if (wanted.isEmpty) return this;
+    final before = traditions;
+    final takenUp = [
+      for (final t in wanted)
+        if (before == null || !before.contains(t)) t,
+    ];
+    bool givenUp(String? tradition) =>
+        tradition != null &&
+        !wanted.contains(tradition) &&
+        (before == null || before.contains(tradition));
+
+    final types = [
+      for (final type in calendarTypes)
+        if (!givenUp(calendarTraditionOfType(type))) type,
+    ];
+    for (final tradition in takenUp) {
+      if (types.any((t) => calendarTraditionOfType(t) == tradition)) continue;
+      if (defaultCalendarByTradition[tradition] case final type?) {
+        types.add(type);
+      }
+    }
+    if (types.isEmpty && spaces.isEmpty) {
+      for (final tradition in wanted) {
+        if (defaultCalendarByTradition[tradition] case final type?) {
+          types.add(type);
+        }
+      }
+    }
+    final matched = copyWith(calendarTypes: types, traditions: wanted);
+    // Wanted traditions without a supported calendar leave nothing to show.
+    return matched.count == 0 ? this : matched;
+  }
 
   /// Supported codes only, once each, in the order given: the first stays
   /// the main calendar.
@@ -106,11 +166,16 @@ class CalendarSelection {
   bool operator ==(Object other) =>
       other is CalendarSelection &&
       _listEquals(other.calendarTypes, calendarTypes) &&
-      _listEquals(other.spaces, spaces);
+      _listEquals(other.spaces, spaces) &&
+      _listEquals(other.traditions ?? const [], traditions ?? const []) &&
+      (other.traditions == null) == (traditions == null);
 
   @override
-  int get hashCode =>
-      Object.hash(Object.hashAll(calendarTypes), Object.hashAll(spaces));
+  int get hashCode => Object.hash(
+    Object.hashAll(calendarTypes),
+    Object.hashAll(spaces),
+    traditions == null ? null : Object.hashAll(traditions!),
+  );
 }
 
 bool _listEquals<T>(List<T> a, List<T> b) {
@@ -184,6 +249,7 @@ class CalendarSelectionNotifier extends StateNotifier<CalendarSelection> {
           _legacy(await _storage.get<String>(StorageKeys.calendarType));
       if (mounted && !_changed && !_fromAccount && stored != null) {
         state = stored;
+        _matchTraditions();
       }
     } catch (e, stackTrace) {
       _logger.error('Failed to read the calendars', e, stackTrace);
@@ -199,9 +265,49 @@ class CalendarSelectionNotifier extends StateNotifier<CalendarSelection> {
     // The account is newer than this device's copy: a local read still in
     // flight must not replace it.
     _fromAccount = true;
-    if (remote == state) return;
-    state = remote;
-    _storeLocally(remote);
+    if (remote != state) {
+      state = remote;
+      _storeLocally(remote);
+    }
+    // Saved before the viewer's traditions changed, or by an older app.
+    _matchTraditions();
+  }
+
+  /// The calendar traditions the viewer follows; null until known.
+  List<String>? _followed;
+
+  /// True while the calendars change to follow the viewer's traditions, not
+  /// by their hand: that doesn't answer the first-visit card.
+  bool get isMatchingTraditions => _matching;
+  bool _matching = false;
+
+  /// Follows the viewer's traditions (codes from `GET /traditions`): a
+  /// tradition they take up adds its default calendar, one they give up
+  /// removes its calendars (see [CalendarSelection.matchTraditions]). Codes
+  /// without a calendar tradition, or none at all (a failed lookup), change
+  /// nothing.
+  void applyUserTraditions(List<String> codes) {
+    final wanted = calendarTraditionsOf(codes);
+    if (wanted.isEmpty) return;
+    _followed = wanted;
+    _matchTraditions();
+  }
+
+  void _matchTraditions() {
+    final wanted = _followed;
+    if (wanted == null || !mounted) return;
+    final next = state.matchTraditions(wanted);
+    if (next == state) return;
+    _matching = true;
+    try {
+      state = next;
+    } finally {
+      _matching = false;
+    }
+    _storeLocally(next, answersIntro: false);
+    // Like syncSpaces: a list not yet checked against the account stays on
+    // this device, so it can't replace the account's newer one.
+    if (_changed || _fromAccount) _saveToAccount(next);
   }
 
   Future<void> addType(String code) async {
@@ -233,7 +339,8 @@ class CalendarSelectionNotifier extends StateNotifier<CalendarSelection> {
 
   /// Refreshes the names and logos of added spaces from the viewer's joined
   /// spaces, and drops spaces they no longer belong to. When that leaves no
-  /// calendar, the default calendar takes their place.
+  /// calendar, the default calendar of the viewer's traditions takes their
+  /// place.
   ///
   /// The cleaned list also goes to the account once this device's list is
   /// current (taken from the account or changed here), so a departed group
@@ -253,6 +360,8 @@ class CalendarSelectionNotifier extends StateNotifier<CalendarSelection> {
     state = next;
     _storeLocally(next);
     if (_changed || _fromAccount) _saveToAccount(next);
+    // The default that took their place is Phugpa until matched.
+    _matchTraditions();
   }
 
   Future<void> _set(CalendarSelection next) async {
@@ -297,10 +406,14 @@ class CalendarSelectionNotifier extends StateNotifier<CalendarSelection> {
     }
   }
 
-  Future<void> _storeLocally(CalendarSelection selection) async {
+  Future<void> _storeLocally(
+    CalendarSelection selection, {
+    bool answersIntro = true,
+  }) async {
     try {
       await _storage.set<String>(_key, jsonEncode(selection.toJson()));
       // Changing calendars answers the first-visit card for good.
+      if (!answersIntro) return;
       await _storage.set<bool>(StorageKeys.calendarIntroDismissed, true);
     } catch (e, stackTrace) {
       _logger.error('Failed to store the calendars', e, stackTrace);
@@ -325,7 +438,7 @@ final calendarPreferencesRemoteProvider = Provider<CalendarPreferencesRemote?>((
 final calendarSelectionProvider =
     StateNotifierProvider<CalendarSelectionNotifier, CalendarSelection>((ref) {
       final userId = ref.watch(calendarViewerProvider.select((v) => v.id));
-      return CalendarSelectionNotifier(
+      final notifier = CalendarSelectionNotifier(
         ref.watch(storageServiceProvider),
         userId: userId,
         // The account client is read at save time: showing calendars doesn't
@@ -342,6 +455,15 @@ final calendarSelectionProvider =
                   );
                 },
       );
+      // A signed-in viewer's calendars follow their traditions, also when
+      // they change them later (the codes provider refetches then).
+      if (userId != null) {
+        ref.listen(userTraditionCodesProvider, (_, next) {
+          final codes = next.valueOrNull;
+          if (codes != null) notifier.applyUserTraditions(codes);
+        }, fireImmediately: true);
+      }
+      return notifier;
     });
 
 /// The calendar the grid, today and the event feed are in: the viewer's first
@@ -412,7 +534,12 @@ final calendarIntroVisibleProvider =
       final notifier = CalendarIntroNotifier(ref.watch(storageServiceProvider));
       // Changing calendars closes the card too.
       ref.listen(calendarSelectionProvider, (previous, next) {
-        if (previous != null && previous != next) notifier.dismiss();
+        if (previous == null || previous == next) return;
+        // Calendars set to follow the viewer's traditions don't answer it.
+        if (ref.read(calendarSelectionProvider.notifier).isMatchingTraditions) {
+          return;
+        }
+        notifier.dismiss();
       });
       return notifier;
     });
@@ -591,29 +718,25 @@ final calendarTraditionsProvider = FutureProvider<List<CalendarTradition>>((
   }
 });
 
-/// The traditions and calendars the "Choose calendars" sheet lists: the
-/// supported calendars of a signed-in viewer's own traditions (see
-/// [calendarChoices]); every supported calendar for guests, or while their
-/// traditions load.
+/// The traditions and calendars the "Choose calendars" sheet lists, by
+/// tradition: the supported calendars of a signed-in viewer's own traditions,
+/// and of any tradition they have a calendar of (see [calendarChoices]);
+/// every supported calendar for guests, or while their traditions load.
 final calendarTypeChoicesProvider =
     Provider.autoDispose<AsyncValue<List<CalendarTradition>>>((ref) {
-      final selected = ref.watch(selectedCalendarTypeProvider);
+      final added = ref.watch(
+        calendarSelectionProvider.select((s) => s.calendarTypes.toSet()),
+      );
       final auth = ref.watch(authProvider);
       final signedIn = auth.isLoggedIn && !auth.isGuest;
       final userTraditions =
-          signedIn
-              ? ref
-                  .watch(userTraditionsProvider)
-                  .valueOrNull
-                  ?.map((t) => t.traditionCode)
-                  .toSet()
-              : null;
+          signedIn ? ref.watch(userTraditionCodesProvider).valueOrNull : null;
       return ref
           .watch(calendarTraditionsProvider)
           .whenData(
             (all) => calendarChoices(
               all,
-              selected: selected,
+              added: added,
               userTraditions: userTraditions,
             ),
           );

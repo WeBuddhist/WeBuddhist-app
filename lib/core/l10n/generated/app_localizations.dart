@@ -8739,6 +8739,12 @@ abstract class AppLocalizations {
   /// **'Losar · Tibetan New Year'**
   String get calendar_observance_losar;
 
+  /// No description provided for @calendar_observance_uposatha_eve.
+  ///
+  /// In en, this message translates to:
+  /// **'Uposatha eve'**
+  String get calendar_observance_uposatha_eve;
+
   /// No description provided for @calendar_astrology_yours.
   ///
   /// In en, this message translates to:

@@ -23,6 +23,9 @@ enum TibetanObservance {
   dakiniDay,
   newMoon,
   losar,
+
+  /// The eve of an Uposatha day (Myanmar calendar).
+  uposathaEve,
 }
 
 /// A single dated entry shown in the calendar's events list and as a grid

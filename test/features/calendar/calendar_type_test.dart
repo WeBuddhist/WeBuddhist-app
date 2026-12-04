@@ -43,6 +43,9 @@ class _FixedTraditionCodes extends UserTraditionCodesNotifier {
 
   @override
   FutureOr<List<String>> build() => _codes ?? Completer<List<String>>().future;
+
+  /// The viewer changed their traditions.
+  void setCodes(List<String> codes) => state = AsyncData(codes);
 }
 
 class _MemoryStorage implements StorageService {
@@ -126,11 +129,11 @@ const _apiTypes = [
   },
   {
     'tradition': 'theravada',
-    'types': ['sinhalese', 'thai', 'burmese', 'lao'],
+    'types': ['mahanikaya', 'myanmar', 'sinhalese'],
   },
   {
     'tradition': 'mahayana',
-    'types': ['chinese', 'vietnamese', 'korean', 'japanese'],
+    'types': ['chinese', 'korean'],
   },
 ];
 
@@ -184,44 +187,229 @@ void main() {
     final all = CalendarTradition.listFromJson(_apiTypes);
 
     test('only calendars the backend computes are offered', () {
-      expect(_asMap(calendarChoices(all, selected: 'phugpa')), {
+      expect(_asMap(calendarChoices(all, added: const {'phugpa'})), {
         'vajrayana': ['phugpa', 'tsurphu', 'nyingmapa'],
+        'theravada': ['mahanikaya', 'myanmar'],
+        'mahayana': ['chinese'],
       });
     });
 
     test('a guest or a viewer without traditions sees every one', () {
-      final guest = calendarChoices(all, selected: 'phugpa');
+      final guest = calendarChoices(all, added: const {'phugpa'});
       final none = calendarChoices(
         all,
-        selected: 'phugpa',
-        userTraditions: const {},
+        added: const {'phugpa'},
+        userTraditions: const [],
       );
       expect(_asMap(none), _asMap(guest));
     });
 
-    test('a viewer sees only their own traditions', () {
-      final everything = [
-        for (final t in all)
-          CalendarTradition(code: t.code, types: [...t.types, 'phugpa']),
-      ];
-      // Pretend every tradition had a supported calendar.
-      final choices = calendarChoices(
-        everything,
-        selected: 'tsurphu',
-        userTraditions: const {'tibetan'},
-      );
-      expect(choices.map((t) => t.code), ['vajrayana']);
-    });
-
-    test('the current calendar stays listed outside the viewer traditions', () {
+    test('a viewer sees a section per tradition of theirs', () {
       final choices = calendarChoices(
         all,
-        selected: 'nyingmapa',
-        userTraditions: const {'pali'},
+        added: const {'mahanikaya'},
+        userTraditions: const ['pali', 'tibetan'],
       );
-      expect(_asMap(choices), {
-        'vajrayana': ['phugpa', 'tsurphu', 'nyingmapa'],
-      });
+      expect(choices.map((t) => t.code), ['vajrayana', 'theravada']);
+    });
+
+    test('a calendar they have stays listed outside their traditions', () {
+      final choices = calendarChoices(
+        all,
+        added: const {'mahanikaya', 'nyingmapa'},
+        userTraditions: const ['pali'],
+      );
+      expect(choices.map((t) => t.code), ['vajrayana', 'theravada']);
+    });
+
+    test('each tradition has a default calendar', () {
+      expect(
+        {for (final t in all) t.code: defaultCalendarOf(t)},
+        {
+          'vajrayana': 'phugpa',
+          'theravada': 'mahanikaya',
+          'mahayana': 'chinese',
+        },
+      );
+    });
+  });
+
+  group('calendars follow the viewer\'s traditions', () {
+    const phugpaOnly = CalendarSelection(calendarTypes: ['phugpa']);
+
+    test('first match: their traditions\' defaults replace Phugpa', () {
+      final matched = phugpaOnly.matchTraditions(['theravada']);
+      expect(matched.calendarTypes, ['mahanikaya']);
+      expect(matched.traditions, ['theravada']);
+    });
+
+    test('first match keeps their Tibetan calendars first', () {
+      const mine = CalendarSelection(calendarTypes: ['nyingmapa']);
+      final matched = mine.matchTraditions(['mahayana', 'vajrayana']);
+      expect(matched.calendarTypes, ['nyingmapa', 'chinese']);
+      expect(matched.primaryType, 'nyingmapa');
+    });
+
+    test('taking up a tradition adds its default', () {
+      final before = phugpaOnly.matchTraditions(['vajrayana']);
+      final after = before.matchTraditions(['vajrayana', 'theravada']);
+      expect(after.calendarTypes, ['phugpa', 'mahanikaya']);
+    });
+
+    test('taking up a tradition they have a calendar of adds nothing', () {
+      const mine = CalendarSelection(
+        calendarTypes: ['phugpa', 'myanmar'],
+        traditions: ['vajrayana'],
+      );
+      expect(mine.matchTraditions(['vajrayana', 'theravada']).calendarTypes, [
+        'phugpa',
+        'myanmar',
+      ]);
+    });
+
+    test('giving one up removes all its calendars', () {
+      const mine = CalendarSelection(
+        calendarTypes: ['phugpa', 'tsurphu', 'mahanikaya'],
+        traditions: ['vajrayana', 'theravada'],
+      );
+      final matched = mine.matchTraditions(['theravada']);
+      expect(matched.calendarTypes, ['mahanikaya']);
+      expect(matched.primaryType, 'mahanikaya');
+    });
+
+    test('a calendar they removed by hand is not added back', () {
+      const mine = CalendarSelection(
+        calendarTypes: ['phugpa'],
+        traditions: ['vajrayana', 'theravada'],
+      );
+      expect(mine.matchTraditions(['vajrayana', 'theravada']), mine);
+    });
+
+    test('space calendars stay, and something always remains', () {
+      const mine = CalendarSelection(
+        calendarTypes: ['chinese'],
+        spaces: [CalendarSpace(id: 's1', name: 'Space')],
+        traditions: ['mahayana'],
+      );
+      final matched = mine.matchTraditions(['theravada']);
+      expect(matched.calendarTypes, ['mahanikaya']);
+      expect(matched.spaces, mine.spaces);
+    });
+
+    test('no known tradition changes nothing', () {
+      expect(phugpaOnly.matchTraditions(const []), phugpaOnly);
+    });
+
+    test('the match is kept with the calendars', () {
+      final matched = phugpaOnly.matchTraditions(['vajrayana', 'mahayana']);
+      final json = jsonDecode(jsonEncode(matched.toJson()));
+      expect(json['traditions'], ['vajrayana', 'mahayana']);
+      expect(CalendarSelection.fromJson(json), matched);
+    });
+
+    test('personal events stay on a Tibetan calendar', () async {
+      final notifier = CalendarSelectionNotifier(_MemoryStorage());
+      final container = ProviderContainer(
+        overrides: [calendarSelectionProvider.overrideWith((ref) => notifier)],
+      );
+      addTearDown(container.dispose);
+      await _settle();
+      await notifier.addType('mahanikaya');
+      await notifier.addType('tsurphu');
+      await notifier.removeType('phugpa');
+      expect(container.read(selectedCalendarTypeProvider), 'mahanikaya');
+      expect(container.read(personalCalendarTypeProvider), 'tsurphu');
+      await notifier.removeType('tsurphu');
+      expect(container.read(personalCalendarTypeProvider), 'phugpa');
+    });
+
+    test('leaving the only group gives their tradition\'s default', () async {
+      final notifier = CalendarSelectionNotifier(
+        _MemoryStorage(),
+        userId: 'me',
+      );
+      await _settle();
+      notifier.applyUserTraditions(['chinese']);
+      const space = CalendarSpace(id: 's1', name: 'Space');
+      await notifier.addSpace(space);
+      await notifier.removeType('chinese');
+      expect(notifier.state.calendarTypes, isEmpty);
+      notifier.syncSpaces(const []);
+      expect(notifier.state.calendarTypes, ['chinese']);
+      expect(notifier.state.spaces, isEmpty);
+    });
+
+    test('user tradition codes map to calendar traditions', () {
+      expect(calendarTraditionsOf(['chinese', 'pali', 'tibetan', 'other']), [
+        'mahayana',
+        'theravada',
+        'vajrayana',
+      ]);
+    });
+
+    test('a Theravada viewer opens on the Thai calendar', () async {
+      // Their traditions arrive after the calendar opened.
+      final codes = _FixedTraditionCodes(null);
+      final container = ProviderContainer(
+        overrides: [
+          storageServiceProvider.overrideWithValue(_MemoryStorage()),
+          calendarPreferencesRemoteProvider.overrideWithValue(null),
+          calendarViewerProvider.overrideWithValue((
+            id: 'me',
+            name: null,
+            avatarUrl: null,
+          )),
+          userTraditionCodesProvider.overrideWith(() => codes),
+        ],
+      );
+      addTearDown(container.dispose);
+      container.read(calendarIntroVisibleProvider);
+      await _settle();
+      expect(container.read(selectedCalendarTypeProvider), 'phugpa');
+      expect(container.read(calendarIntroVisibleProvider), isTrue);
+
+      codes.setCodes(['pali']);
+      await _settle();
+      expect(container.read(selectedCalendarTypeProvider), 'mahanikaya');
+      expect(container.read(showsAstrologyProvider), isFalse);
+      // Matching isn't the viewer answering the first-visit card.
+      expect(container.read(calendarIntroVisibleProvider), isTrue);
+    });
+
+    test('changing traditions later updates the calendars', () async {
+      final codes = _FixedTraditionCodes(['tibetan']);
+      final container = ProviderContainer(
+        overrides: [
+          storageServiceProvider.overrideWithValue(_MemoryStorage()),
+          calendarPreferencesRemoteProvider.overrideWithValue(null),
+          calendarViewerProvider.overrideWithValue((
+            id: 'me',
+            name: null,
+            avatarUrl: null,
+          )),
+          userTraditionCodesProvider.overrideWith(() => codes),
+        ],
+      );
+      addTearDown(container.dispose);
+      container.read(calendarSelectionProvider);
+      await container.read(userTraditionCodesProvider.future);
+      await _settle();
+      expect(container.read(calendarSelectionProvider).calendarTypes, [
+        'phugpa',
+      ]);
+
+      codes.setCodes(['chinese', 'tibetan']);
+      await _settle();
+      expect(container.read(calendarSelectionProvider).calendarTypes, [
+        'phugpa',
+        'chinese',
+      ]);
+
+      codes.setCodes(['chinese']);
+      await _settle();
+      expect(container.read(calendarSelectionProvider).calendarTypes, [
+        'chinese',
+      ]);
     });
   });
 

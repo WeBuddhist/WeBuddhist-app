@@ -10033,6 +10033,13 @@ class TolgeeAppLocalizations extends AppLocalizations {
   );
 
   @override
+  String get calendar_observance_uposatha_eve => TolgeeBridge.get(
+    localeName,
+    'calendar_observance_uposatha_eve',
+    () => _fallback.calendar_observance_uposatha_eve,
+  );
+
+  @override
   String get calendar_astrology_yours => TolgeeBridge.get(
     localeName,
     'calendar_astrology_yours',

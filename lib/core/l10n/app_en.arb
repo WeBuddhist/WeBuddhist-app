@@ -2920,6 +2920,7 @@
   "calendar_observance_guru_rinpoche": "Guru Rinpoche Day",
   "calendar_observance_dakini": "Dakini Day",
   "calendar_observance_losar": "Losar · Tibetan New Year",
+  "calendar_observance_uposatha_eve": "Uposatha eve",
   "calendar_astrology_yours": "Your astrology",
   "calendar_astrology_general": "General astrology",
   "calendar_astrology_month": "Month: {designation}",

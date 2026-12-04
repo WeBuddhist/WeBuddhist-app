@@ -4,6 +4,7 @@ import 'package:flutter_pecha/features/calendar/data/models/calendar_month_model
 import 'package:flutter_pecha/features/calendar/domain/entities/tibetan_calendar_day.dart';
 import 'package:flutter_pecha/features/calendar/domain/repositories/calendar_repository.dart';
 import 'package:flutter_pecha/features/calendar/presentation/providers/calendar_event_sources_providers.dart';
+import 'package:flutter_pecha/features/calendar/presentation/providers/calendar_type_providers.dart';
 import 'package:flutter_pecha/features/calendar/presentation/providers/tibetan_calendar_providers.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -124,6 +125,26 @@ void main() {
       expect(day.lunarDay, 1);
       expect(day.lunarMonth, 1);
     });
+
+    test(
+      'a non-Tibetan main calendar never shows Tibetan engine days',
+      () async {
+        final container = ProviderContainer(
+          overrides: [
+            calendarViewerProvider.overrideWithValue(_guest),
+            selectedCalendarTypeProvider.overrideWithValue('mahanikaya'),
+            calendarRepositoryForTypeProvider.overrideWith(
+              (ref, type) => _OfflineRepo(),
+            ),
+          ],
+        );
+        addTearDown(container.dispose);
+
+        container.listen(resolvedMonthDaysProvider(month), (_, __) {});
+        await pumpEventQueue();
+        expect(container.read(resolvedMonthDaysProvider(month)), isEmpty);
+      },
+    );
   });
 }
 

@@ -15,6 +15,9 @@ class CalendarDayModel {
   final List<Map<String, dynamic>> events;
   final Map<String, dynamic>? details;
 
+  /// `uposatha.type`: `full`, `new`, `waxing`, `waning`, or `eve` (Myanmar).
+  final String? uposathaType;
+
   const CalendarDayModel({
     required this.gregorianDate,
     required this.lunarDay,
@@ -26,6 +29,7 @@ class CalendarDayModel {
     this.solar,
     this.events = const [],
     this.details,
+    this.uposathaType,
   });
 
   factory CalendarDayModel.fromJson(Map<String, dynamic> json) {
@@ -34,6 +38,7 @@ class CalendarDayModel {
     final rawEvents = json['events'];
     final details = json['details'];
     final solar = json['solar'];
+    final uposatha = json['uposatha'];
     return CalendarDayModel(
       gregorianDate: json['gregorian_date'] as String?,
       lunarDay: (json['lunar_day'] as num).toInt(),
@@ -49,6 +54,7 @@ class CalendarDayModel {
             if (event is Map) Map<String, dynamic>.from(event),
       ],
       details: details is Map ? Map<String, dynamic>.from(details) : null,
+      uposathaType: uposatha is Map ? uposatha['type'] as String? : null,
     );
   }
 
@@ -70,6 +76,8 @@ class CalendarDayModel {
       lunarMansion: summary.mansion,
       elementCombo: summary.combo,
       solarTerm: _solarTerm(),
+      // The Uposatha days themselves come as events.
+      isUposathaEve: uposathaType == 'eve',
     );
   }
 
@@ -95,7 +103,11 @@ class CalendarDayModel {
       }
     }
     for (final event in events) {
-      final name = LocalizedText.fromJson(event['name_en'], event['name_bo']);
+      final name = LocalizedText.fromJson(
+        event['name_en'],
+        event['name_bo'],
+        event['name_zh'],
+      );
       if (name == null) continue;
       observances.add(
         CalendarObservance(

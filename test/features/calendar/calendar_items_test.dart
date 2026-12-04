@@ -147,7 +147,65 @@ void main() {
     });
 
     test('other calendars only list what their data lists', () {
-      expect(items(_day(5, 15), 'thai'), isEmpty);
+      expect(items(_day(5, 15), 'mahanikaya'), isEmpty);
+    });
+
+    test('Myanmar marks the Uposatha eve; the day itself is data', () {
+      // 8 and 9 Dec 2026, trimmed from `GET /calendar/2026/12?calendar_type=myanmar`.
+      final eve =
+          CalendarDayModel.fromJson({
+            'gregorian_date': '2026-12-08',
+            'lunar_day': 29,
+            'lunar_month': {'month': 8, 'designation': 'Tazaungmon'},
+            'new_year': null,
+            'uposatha': {'type': 'eve'},
+            'events': null,
+            'details': null,
+          }).toEntity();
+      final uposatha =
+          CalendarDayModel.fromJson({
+            'gregorian_date': '2026-12-09',
+            'lunar_day': 30,
+            'lunar_month': {'month': 8, 'designation': 'Tazaungmon'},
+            'uposatha': {'type': 'new'},
+            'events': [
+              {'name_en': 'New Moon Uposatha', 'name_bo': null},
+            ],
+          }).toEntity();
+      expect(items(eve, 'myanmar').map((e) => e.observance), [
+        TibetanObservance.uposathaEve,
+      ]);
+      expect(items(uposatha, 'myanmar').map((e) => e.title), [
+        'New Moon Uposatha',
+      ]);
+    });
+
+    test('Chinese calendar names show in Chinese', () {
+      final day =
+          CalendarDayModel.fromJson({
+            'gregorian_date': '2026-12-01',
+            'lunar_day': 23,
+            'lunar_month': {'month': 10, 'designation': '十月'},
+            'events': [
+              {
+                'name_en': 'Ten Fasting Days',
+                'name_bo': null,
+                'name_zh': '十斋日',
+              },
+            ],
+          }).toEntity();
+      List<String> titles(String language) => [
+        for (final e in calendarItemsFor(
+          day,
+          date: date,
+          calendarType: 'chinese',
+          language: language,
+        ))
+          e.title,
+      ];
+      expect(titles('zh'), ['十斋日']);
+      expect(titles('en'), ['Ten Fasting Days']);
+      expect(titles('bo'), ['Ten Fasting Days']);
     });
 
     test('in Tibetan, a day several calendars mark is still listed once', () {

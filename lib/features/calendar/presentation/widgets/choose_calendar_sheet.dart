@@ -11,8 +11,9 @@ import 'package:flutter_pecha/features/calendar/presentation/utils/calendar_anal
 import 'package:flutter_pecha/features/group_profile/presentation/widgets/group_event_sheet.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-/// "Choose calendars": one row per calendar of the viewer's traditions (the
-/// tradition's default marked "(default)"), then "From your groups". ⊕ adds a
+/// "Choose calendars": a section per tradition of the viewer's, one row per
+/// calendar (the tradition's default marked "(default)"), then "From your
+/// groups". ⊕ adds a
 /// calendar, the filled check removes it; changes apply on tap. The last
 /// calendar can't be removed. Guests see every calendar but sign in to save.
 class ChooseCalendarSheet extends ConsumerWidget {
@@ -26,7 +27,6 @@ class ChooseCalendarSheet extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
-    final theme = Theme.of(context);
     final selection = ref.watch(calendarSelectionProvider);
     final choices = ref.watch(calendarTypeChoicesProvider);
     final spaces = ref.watch(calendarSpacesProvider).valueOrNull ?? const [];
@@ -80,7 +80,8 @@ class ChooseCalendarSheet extends ConsumerWidget {
           shrinkWrap: true,
           padding: const EdgeInsets.only(bottom: 16),
           children: [
-            for (final tradition in value)
+            for (final tradition in value) ...[
+              _SectionHeader(calendarTraditionLabel(l10n, tradition.code)),
               for (final type in tradition.types)
                 _CalendarOption(
                   label:
@@ -93,17 +94,9 @@ class ChooseCalendarSheet extends ConsumerWidget {
                   canRemove: canRemove,
                   onTap: () => toggleType(type),
                 ),
+            ],
             if (listedSpaces.isNotEmpty) ...[
-              Padding(
-                padding: const EdgeInsets.fromLTRB(24, 16, 24, 4),
-                child: Text(
-                  l10n.calendar_from_your_groups,
-                  style: theme.textTheme.bodySmall?.copyWith(
-                    fontWeight: FontWeight.w600,
-                    color: theme.colorScheme.onSurface.withValues(alpha: 0.6),
-                  ),
-                ),
-              ),
+              _SectionHeader(l10n.calendar_from_your_groups),
               for (final space in listedSpaces)
                 _CalendarOption(
                   label: space.name,
@@ -119,6 +112,31 @@ class ChooseCalendarSheet extends ConsumerWidget {
           child: Center(child: CircularProgressIndicator()),
         ),
       },
+    );
+  }
+}
+
+/// A section title: a tradition, or "From your groups".
+class _SectionHeader extends StatelessWidget {
+  const _SectionHeader(this.label);
+
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Semantics(
+      header: true,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(24, 16, 24, 4),
+        child: Text(
+          label,
+          style: theme.textTheme.bodySmall?.copyWith(
+            fontWeight: FontWeight.w600,
+            color: theme.colorScheme.onSurface.withValues(alpha: 0.6),
+          ),
+        ),
+      ),
     );
   }
 }

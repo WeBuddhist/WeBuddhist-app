@@ -4896,6 +4896,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get calendar_observance_losar => 'Losar · Tibetan New Year';
 
   @override
+  String get calendar_observance_uposatha_eve => 'Uposatha eve';
+
+  @override
   String get calendar_astrology_yours => 'Your astrology';
 
   @override
