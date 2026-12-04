@@ -145,10 +145,16 @@ class _ConnectHero extends ConsumerWidget {
                   const SizedBox(height: 4),
                   TextButton.icon(
                     onPressed: () async {
+                      // Read before the form: creating the space refreshes
+                      // the joined spaces, which can replace this page (and
+                      // dispose its ref) before the form returns.
+                      final lastSpace = ref.read(
+                        connectLastSpaceProvider.notifier,
+                      );
                       final spaceId = await CreateSpaceScreen.open(context);
                       if (spaceId == null) return;
                       // Open the new space, as picking one from the list does.
-                      ref.read(connectLastSpaceProvider.notifier).select(spaceId);
+                      lastSpace.select(spaceId);
                     },
                     style: TextButton.styleFrom(foregroundColor: Colors.white),
                     icon: Icon(AppAssets.plus, size: 18),

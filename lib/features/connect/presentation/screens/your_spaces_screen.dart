@@ -107,11 +107,14 @@ class YourSpacesScreen extends ConsumerWidget {
                 icon: AppAssets.plus,
                 label: context.l10n.connect_create_a_space,
                 onTap: () async {
+                  // Read before the form, so the new space is remembered
+                  // even if this list is gone when the form returns.
+                  final lastSpace = ref.read(connectLastSpaceProvider.notifier);
                   final spaceId = await CreateSpaceScreen.open(context);
-                  if (spaceId == null || !context.mounted) return;
+                  if (spaceId == null) return;
                   // Open the new space, as tapping one in the list does.
-                  ref.read(connectLastSpaceProvider.notifier).select(spaceId);
-                  Navigator.of(context).pop();
+                  lastSpace.select(spaceId);
+                  if (context.mounted) Navigator.of(context).pop();
                 },
               ),
             ),
