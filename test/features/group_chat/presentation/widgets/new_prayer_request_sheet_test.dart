@@ -7,6 +7,9 @@ import 'package:flutter_pecha/features/group_chat/data/models/chat_prayer_intent
 import 'package:flutter_pecha/features/group_chat/domain/prayer_room_scope.dart';
 import 'package:flutter_pecha/features/group_chat/presentation/providers/prayer_requests_providers.dart';
 import 'package:flutter_pecha/features/group_chat/presentation/widgets/new_prayer_request_sheet.dart';
+import 'package:flutter_pecha/features/group_profile/domain/entities/group_event.dart';
+import 'package:flutter_pecha/features/group_profile/presentation/providers/group_profile_providers.dart';
+import 'package:fpdart/fpdart.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_pecha/core/cache/screen_cache/screen_cache_providers.dart';
@@ -53,16 +56,26 @@ ChatMessageDTO _editing(ChatPrayerIntentionDTO intention) {
   );
 }
 
+/// [event] is event-1 as the server sends it; by default it allows every
+/// intention.
 Future<void> _pump(
   WidgetTester tester, {
   required Future<List<ChatPrayerIntentionDTO>> catalog,
   ChatMessageDTO? editing,
+  Future<GroupEvent>? event,
 }) {
+  final eventDetail =
+      event ?? Future.value(const GroupEvent(id: 'event-1', groupId: 'g1'));
   return tester.pumpWidget(
     ProviderScope(
       overrides: [
         prayerIntentionsProvider.overrideWith(
           () => AutoDisposeScreenCacheNotifier((ref, bind) => catalog),
+        ),
+        groupEventDetailProvider.overrideWith(
+          () => GroupEventDetailNotifier(
+            (ref, eventId, bind) async => Right(await eventDetail),
+          ),
         ),
         screenCacheStoreProvider.overrideWithValue(FakeScreenCacheStore()),
       ],
@@ -80,6 +93,12 @@ Future<void> _pump(
     ),
   );
 }
+
+GroupEvent _allowing(List<String> slugs) =>
+    GroupEvent(id: 'event-1', groupId: 'g1', prayerIntentionSlugs: slugs);
+
+bool _sendEnabled(WidgetTester tester) =>
+    tester.widget<ElevatedButton>(find.byType(ElevatedButton)).enabled;
 
 String? _hint(WidgetTester tester) =>
     tester.widget<TextField>(find.byType(TextField)).decoration?.hintText;
@@ -133,5 +152,61 @@ void main() {
     await tester.tap(find.text('Blank'));
     await tester.pump();
     expect(_hint(tester), _defaultHint);
+  });
+
+  testWidgets('offers only the intentions the event allows', (tester) async {
+    await _pump(
+      tester,
+      catalog: Future.value([_calm, _overcome, _blank]),
+      event: Future.value(_allowing(['overcome'])),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Overcome'), findsOneWidget);
+    expect(find.text('Calm'), findsNothing);
+    expect(find.text('Blank'), findsNothing);
+  });
+
+  testWidgets('an intention the event turns out not to allow can\'t be sent', (
+    tester,
+  ) async {
+    final event = Completer<GroupEvent>();
+    await _pump(
+      tester,
+      catalog: Future.value([_calm, _overcome]),
+      event: event.future,
+    );
+    await tester.pumpAndSettle();
+
+    // Picked while the event was still loading, when every one was offered.
+    await tester.tap(find.text('Calm'));
+    await tester.enterText(find.byType(TextField), 'May all be well');
+    await tester.pump();
+    expect(_sendEnabled(tester), isTrue);
+
+    event.complete(_allowing(['overcome']));
+    await tester.pumpAndSettle();
+    expect(find.text('Calm'), findsNothing);
+    expect(_sendEnabled(tester), isFalse);
+
+    await tester.tap(find.text('Overcome'));
+    await tester.pump();
+    expect(_sendEnabled(tester), isTrue);
+  });
+
+  testWidgets('an edit keeps its intention after the event drops it', (
+    tester,
+  ) async {
+    await _pump(
+      tester,
+      catalog: Future.value([_calm, _overcome]),
+      event: Future.value(_allowing(['overcome'])),
+      editing: _editing(_calm),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.enterText(find.byType(TextField), 'May all be well, always');
+    await tester.pump();
+    expect(_sendEnabled(tester), isTrue);
   });
 }

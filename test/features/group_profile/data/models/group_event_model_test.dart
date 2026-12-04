@@ -193,6 +193,33 @@ void main() {
           GroupEventModel.fromJson({'id': 'e1', 'group_id': 'g1'}).toEntity();
       expect(event.prayerRequestCount, 0);
     });
+
+    test('reads the intentions the event allows, lowercased', () {
+      final event =
+          GroupEventModel.fromJson({
+            'id': 'e1',
+            'group_id': 'g1',
+            'intentions': [
+              {'slug': 'metta', 'label': 'metta', 'display_order': 0},
+              {'slug': ' Heal ', 'label': 'health', 'display_order': 1},
+              {'label': 'no slug'},
+              {'slug': 'metta', 'label': 'again'},
+            ],
+          }).toEntity();
+      expect(event.prayerIntentionSlugs, ['metta', 'heal']);
+    });
+
+    test('allows every intention when the event lists none', () {
+      for (final intentions in [null, <Object>[], 'nope']) {
+        final event =
+            GroupEventModel.fromJson({
+              'id': 'e1',
+              'group_id': 'g1',
+              'intentions': intentions,
+            }).toEntity();
+        expect(event.prayerIntentionSlugs, isNull, reason: '$intentions');
+      }
+    });
   });
 
   group('GroupEventModel accumulations', () {

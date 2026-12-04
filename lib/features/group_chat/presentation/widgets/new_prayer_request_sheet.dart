@@ -109,7 +109,9 @@ class _NewPrayerRequestSheetState extends ConsumerState<NewPrayerRequestSheet> {
   /// description, so prefer the catalog's copy of the same slug.
   ChatPrayerIntentionDTO? get _selectedIntention {
     final slug = _intention?.slug;
-    final items = ref.watch(prayerIntentionsProvider).valueOrNull ?? const [];
+    final items =
+        ref.watch(prayerComposerIntentionsProvider(widget.scope)).valueOrNull ??
+        const [];
     return items.where((item) => item.slug == slug).firstOrNull ?? _intention;
   }
 
@@ -126,8 +128,21 @@ class _NewPrayerRequestSheetState extends ConsumerState<NewPrayerRequestSheet> {
   bool get _canSend =>
       !_sending &&
       _intention != null &&
+      _intentionOffered &&
       _bodyController.text.trim().isNotEmpty &&
       _hasChanges;
+
+  /// Whether the picked intention is one the event allows. One picked before
+  /// the event's list arrived may not be. An edit keeps its own intention,
+  /// which the backend doesn't re-check unless it changes.
+  bool get _intentionOffered {
+    final slug = _intention?.slug;
+    if (slug != null && slug == widget.editing?.intention?.slug) return true;
+    final offered =
+        ref.watch(prayerComposerIntentionsProvider(widget.scope)).valueOrNull;
+    if (offered == null) return true;
+    return offered.any((item) => item.slug == slug);
+  }
 
   /// An untouched edit would still come back marked edited, so Save waits
   /// for a change.
@@ -322,7 +337,10 @@ class _NewPrayerRequestSheetState extends ConsumerState<NewPrayerRequestSheet> {
     final titleColor =
         isDark ? AppColors.textPrimaryDark : AppColors.textPrimary;
     final muted = isDark ? AppColors.textTertiaryDark : AppColors.textSecondary;
-    final intentions = ref.watch(prayerIntentionsProvider);
+    // Only what the event allows: the backend refuses any other.
+    final intentions = ref.watch(
+      prayerComposerIntentionsProvider(widget.scope),
+    );
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
