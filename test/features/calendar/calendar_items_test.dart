@@ -150,6 +150,40 @@ void main() {
       expect(items(_day(5, 15), 'thai'), isEmpty);
     });
 
+    test('in Tibetan, a day several calendars mark is still listed once', () {
+      List<CalendarEvent> tibetan(TibetanCalendarDay day, String type) =>
+          calendarItemsFor(day, date: date, calendarType: type, language: 'bo');
+      final nyingmaJson = {
+        ..._nyingmaDay,
+        'details': {
+          ...(_nyingmaDay['details']! as Map<String, Object?>),
+          'auspicious_day': {
+            'name_en': 'Guru Rinpoche Day',
+            'name_bo': 'གུ་རུ་རིན་པོ་ཆེའི་ཉིན་མོ།',
+            'short_description_en': 'A sacred day.',
+          },
+        },
+        'events': [
+          {'name_en': 'Losar - Tibetan New Year', 'name_bo': 'ལོ་གསར།'},
+        ],
+      };
+      final nyingma = tibetan(
+        CalendarDayModel.fromJson(nyingmaJson).toEntity(),
+        'nyingmapa',
+      );
+      // Phugpa's own Guru Rinpoche Day, and Losar on the same date.
+      final phugpa = [
+        ...tibetan(_day(10, 10), 'phugpa'),
+        ...tibetan(_day(1, 1), 'phugpa'),
+      ];
+      final list = dedupeCalendarItems([...phugpa, ...nyingma]);
+      expect(list.map((e) => e.title), ['གུ་རུ་རིན་པོ་ཆེའི་ཉིན་མོ།', '']);
+      // The copy with a description is kept, shown in Tibetan.
+      expect(list.first.calendarType, 'nyingmapa');
+      expect(list.first.isTappable, isTrue);
+      expect(list.last.observance, TibetanObservance.losar);
+    });
+
     test('a day several calendars mark is listed once', () {
       final phugpa = items(_day(10, 10)).single;
       final nyingma = items(

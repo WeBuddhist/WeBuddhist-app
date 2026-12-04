@@ -376,6 +376,7 @@ List<CalendarEvent> calendarItemsFor(
   final listsPracticeDay = day.observances.any((o) => o.isPracticeDay);
   CalendarEvent item({
     String title = '',
+    String? englishName,
     String? description,
     TibetanObservance? observance,
   }) => CalendarEvent(
@@ -391,6 +392,7 @@ List<CalendarEvent> calendarItemsFor(
       _ => null,
     },
     description: description,
+    englishName: englishName,
   );
 
   if (isVajrayanaCalendar(calendarType)) {
@@ -409,6 +411,7 @@ List<CalendarEvent> calendarItemsFor(
     items.add(
       item(
         title: observance.name.resolve(language),
+        englishName: observance.name.en,
         description: observance.description?.resolve(language),
       ),
     );
@@ -480,6 +483,7 @@ final monthItemsProvider = Provider.family<
             date: dateOnly(g),
             lunarDay: day.lunarDay,
             title: observance.name.resolve(language),
+            englishName: observance.name.en,
             kind: CalendarEventKind.calendar,
             sourceName: space.name,
             sourceAvatarUrl: space.avatarUrl,
@@ -527,6 +531,7 @@ final monthItemsProvider = Provider.family<
 /// Nyingma and a group's calendar): it is listed once. The copy with a
 /// description wins, else the first calendar's.
 List<CalendarEvent> dedupeCalendarItems(List<CalendarEvent> items) {
+  // Matched on English names, never the displayed (maybe Tibetan) title.
   // The app's own names match the data's ("Full moon" / "Full Moon").
   String? keyOf(CalendarEvent e) {
     if (e.kind != CalendarEventKind.calendar) return null;
@@ -537,7 +542,7 @@ List<CalendarEvent> dedupeCalendarItems(List<CalendarEvent> items) {
       TibetanObservance.dakiniDay => 'dakini day',
       TibetanObservance.newMoon => 'new moon',
       TibetanObservance.losar => 'losar',
-      null => e.title.trim().toLowerCase(),
+      null => observanceMatchKey(e.englishName ?? e.title),
     };
   }
 
@@ -554,6 +559,13 @@ List<CalendarEvent> dedupeCalendarItems(List<CalendarEvent> items) {
     }
   }
   return result;
+}
+
+/// How an observance's English name is matched across calendars: case and
+/// spacing ignored, and any Losar name ("Losar - Tibetan New Year") is Losar.
+String observanceMatchKey(String englishName) {
+  final key = englishName.trim().toLowerCase().replaceAll(RegExp(r'\s+'), ' ');
+  return key.contains('losar') ? 'losar' : key;
 }
 
 /// Every item in the Gregorian [month], ordered by date then kind.

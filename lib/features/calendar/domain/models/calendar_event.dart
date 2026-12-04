@@ -54,6 +54,10 @@ class CalendarEvent {
   /// open.
   final String? description;
 
+  /// A calendar item's name in English, whatever language [title] is in, so
+  /// the same day listed by several calendars can be matched.
+  final String? englishName;
+
   /// The personal or space event this entry opens. Null for lunar events.
   final String? eventId;
 
@@ -82,6 +86,7 @@ class CalendarEvent {
     this.observance,
     this.calendarType,
     this.description,
+    this.englishName,
     this.eventId,
     this.sourceName,
     this.sourceAvatarUrl,
