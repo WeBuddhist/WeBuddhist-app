@@ -442,11 +442,13 @@ class BirthdayNotifier extends StateNotifier<BirthdayState> {
     _storeLocally(date);
   }
 
-  /// Saves [date]; null removes the birthday. Returns false when the account
-  /// could not be updated (the change stays on this device).
+  /// Saves [date]; null removes the birthday. Shown at once; when the
+  /// account can't be updated the birthday goes back to what it was (what the
+  /// account still holds) and this returns false.
   Future<bool> save(DateTime? date) async {
     if (userId == null) return false;
     _changed = true;
+    final previous = state.date;
     final day = date == null ? null : DateTime(date.year, date.month, date.day);
     state = (date: day, loaded: true);
     await _storeLocally(day);
@@ -460,6 +462,11 @@ class BirthdayNotifier extends StateNotifier<BirthdayState> {
       return true;
     } catch (e, stackTrace) {
       _logger.error('Failed to save the birthday', e, stackTrace);
+      // Undo only if nothing newer was set meanwhile.
+      if (mounted && state.date == day) {
+        state = (date: previous, loaded: true);
+        await _storeLocally(previous);
+      }
       return false;
     }
   }

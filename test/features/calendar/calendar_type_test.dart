@@ -6,6 +6,7 @@ import 'package:flutter_pecha/core/cache/screen_cache/screen_cache_providers.dar
 import 'package:flutter_pecha/core/di/core_providers.dart';
 import 'package:flutter_pecha/core/storage/storage_keys.dart';
 import 'package:flutter_pecha/core/storage/storage_service.dart';
+import 'package:flutter_pecha/features/calendar/data/datasource/calendar_preferences_remote.dart';
 import 'package:flutter_pecha/features/calendar/data/datasource/calendar_remote_datasource.dart';
 import 'package:flutter_pecha/features/calendar/domain/models/calendar_space.dart';
 import 'package:flutter_pecha/features/calendar/domain/models/calendar_type.dart';
@@ -73,6 +74,21 @@ class _SlowStorage extends _MemoryStorage {
     final value = values[key] as T?;
     await _gate.future;
     return value;
+  }
+}
+
+/// The account's settings; [fail] makes every write fail.
+class _FakeAccount implements CalendarPreferencesRemote {
+  bool fail = false;
+  final writes = <String, Object?>{};
+
+  @override
+  Future<Map<String, dynamic>> read() async => {};
+
+  @override
+  Future<void> write(String key, Object? value) async {
+    if (fail) throw Exception('offline');
+    writes[key] = value;
   }
 }
 
@@ -403,6 +419,45 @@ void main() {
       await _settle();
       await _settle();
       expect(notifier.state, (date: DateTime(2000, 1, 1), loaded: true));
+    });
+
+    test('a birthday the account rejects goes back to what it was', () async {
+      final storage = _MemoryStorage({
+        '${StorageKeys.calendarBirthday}_me': '1998-03-14',
+      });
+      final account = _FakeAccount();
+      final notifier = BirthdayNotifier(storage, userId: 'me', remote: account);
+      await _settle();
+      expect(notifier.state.date, DateTime(1998, 3, 14));
+
+      account.fail = true;
+      // Removing fails: the birthday stays, here and on the phone.
+      expect(await notifier.save(null), isFalse);
+      expect(notifier.state.date, DateTime(1998, 3, 14));
+      expect(
+        storage.values['${StorageKeys.calendarBirthday}_me'],
+        '1998-03-14',
+      );
+      // Changing it fails the same way.
+      expect(await notifier.save(DateTime(2001, 5, 6)), isFalse);
+      expect(notifier.state.date, DateTime(1998, 3, 14));
+
+      account.fail = false;
+      expect(await notifier.save(null), isTrue);
+      expect(notifier.state.date, isNull);
+      expect(account.writes[CalendarPreferencesRemote.birthDateKey], isNull);
+      expect(
+        account.writes.containsKey(CalendarPreferencesRemote.birthDateKey),
+        isTrue,
+      );
+      // Undo, rejected: still removed.
+      account.fail = true;
+      expect(await notifier.save(DateTime(1998, 3, 14)), isFalse);
+      expect(notifier.state.date, isNull);
+      expect(
+        storage.values.containsKey('${StorageKeys.calendarBirthday}_me'),
+        isFalse,
+      );
     });
 
     test('astrology only with a Vajrayana calendar', () {

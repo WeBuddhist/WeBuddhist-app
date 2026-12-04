@@ -31,7 +31,8 @@ class BirthdaySheet extends StatefulWidget {
   final DateTime? saved;
 
   /// Opens the sheet (guests sign in first), saves the pick, and after a
-  /// removal shows "Birthday removed" with Undo.
+  /// removal shows "Birthday removed" with Undo. A save, removal or Undo the
+  /// account rejects shows an error and leaves the birthday as it was.
   static Future<void> open(BuildContext context, WidgetRef ref) async {
     final auth = ref.read(authProvider);
     if (!auth.isLoggedIn || auth.isGuest) {
@@ -51,12 +52,19 @@ class BirthdaySheet extends StatefulWidget {
         final saved = await notifier.save(date);
         if (!saved) showCalendarToast(messenger, l10n.something_went_wrong);
       case BirthdayRemoved():
-        await notifier.save(null);
+        if (!await notifier.save(null)) {
+          showCalendarToast(messenger, l10n.something_went_wrong);
+          return;
+        }
         showCalendarToast(
           messenger,
           l10n.calendar_birthday_removed,
           actionLabel: l10n.undo,
-          onAction: () => notifier.save(previous),
+          onAction: () async {
+            if (!await notifier.save(previous)) {
+              showCalendarToast(messenger, l10n.something_went_wrong);
+            }
+          },
         );
       case null:
         break;
