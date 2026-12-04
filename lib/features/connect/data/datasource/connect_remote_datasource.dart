@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:flutter_pecha/core/config/api_config.dart';
 import 'package:flutter_pecha/core/error/exceptions.dart';
+import 'package:flutter_pecha/core/network/v2_keys.dart';
 import 'package:flutter_pecha/core/utils/app_logger.dart';
 import 'package:flutter_pecha/features/connect/data/models/connect_feed_model.dart';
 import 'package:flutter_pecha/features/connect/data/models/connect_post_comment_model.dart';
@@ -210,8 +211,9 @@ class ConnectRemoteDatasource {
     }
   }
 
-  /// Raw `/author/groups/practices` page for the Connect tab; the typed read
-  /// lives in `GroupProfileRemoteDatasource.fetchPractices`.
+  /// Raw v2 `/spaces/practices` page for the Connect tab, in v1 key names
+  /// ([v1KeysFromV2]); the typed read lives in
+  /// `GroupProfileRemoteDatasource.fetchPractices`.
   Future<Map<String, dynamic>> fetchConnectPracticesJson({
     required bool includeUnfollowed,
     required String language,
@@ -220,7 +222,7 @@ class ConnectRemoteDatasource {
   }) async {
     try {
       final response = await dio.get(
-        '/author/groups/practices',
+        ApiConfig.spacePracticesV2Path,
         queryParameters: {
           'language': language,
           'skip': skip,
@@ -240,7 +242,7 @@ class ConnectRemoteDatasource {
         );
       }
 
-      return response.data as Map<String, dynamic>;
+      return v1KeysFromV2(response.data) as Map<String, dynamic>;
     } on DioException catch (e) {
       _logger.error('Dio error in fetchConnectPracticesJson', e);
       throw _dioToException(e, 'Failed to load group practices');

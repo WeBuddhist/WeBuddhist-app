@@ -18,9 +18,12 @@ class MalaRemoteDataSource {
   /// each row's `last_used_at` for the signed-in user.
   /// [language] localizes the embedded mantra title/text/pronunciation.
   /// [search] filters presets server-side by name when non-empty.
+  /// [includeRecitations] adds the text-linked presets the Mala catalogue
+  /// leaves out (`show_recitations`), as Studio's preset picker lists them.
   Future<List<PresetAccumulatorModel>> fetchPresets({
     String? language,
     String? search,
+    bool includeRecitations = false,
   }) async {
     final query = search?.trim();
     try {
@@ -35,6 +38,7 @@ class MalaRemoteDataSource {
             'limit': _pageSize,
             if (language != null) 'language': language,
             if (query != null && query.isNotEmpty) 'search': query,
+            if (includeRecitations) 'show_recitations': true,
           },
           options: Options(extra: {'no_cache': true}),
         );
