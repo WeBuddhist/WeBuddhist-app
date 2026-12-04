@@ -105,15 +105,13 @@ void main() {
   });
 
   group('GroupEventLiveUtils labels', () {
-    test('pill uses the short form, else the capitalized code', () {
-      expect(GroupEventLiveUtils.shortLabel('en'), 'En');
-      expect(GroupEventLiveUtils.shortLabel('hi'), 'Hi');
-      expect(GroupEventLiveUtils.shortLabel('zh-hans'), '简体');
-    });
-
-    test('menu uses the native name, else the code', () {
+    test('uses the native name, else the code', () {
       expect(GroupEventLiveUtils.menuLabel('en'), 'English');
       expect(GroupEventLiveUtils.menuLabel('bo'), 'བོད་ཡིག');
+      expect(GroupEventLiveUtils.menuLabel('hi'), 'हिन्दी');
+      expect(GroupEventLiveUtils.menuLabel('mr'), 'मराठी');
+      expect(GroupEventLiveUtils.menuLabel('th'), 'ไทย');
+      expect(GroupEventLiveUtils.menuLabel('my'), 'မြန်မာ');
       expect(GroupEventLiveUtils.menuLabel('xx'), 'XX');
     });
   });

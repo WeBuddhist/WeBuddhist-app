@@ -470,10 +470,10 @@ void main() {
         fetchIn: (_) async => Right(_liveEvent()),
       );
       await _settle(tester);
-      expect(find.text('བོད'), findsOneWidget);
+      expect(find.text('བོད་ཡིག'), findsOneWidget);
 
       await setLanguages(tester, list, const AsyncData(['en', 'bo', 'zh']));
-      expect(find.text('En'), findsOneWidget);
+      expect(find.text('English'), findsOneWidget);
     });
 
     testWidgets('a picked language outlives a change of the list', (
@@ -486,7 +486,7 @@ void main() {
         fetchIn: (_) async => Right(_liveEvent()),
       );
       await _settle(tester);
-      await tester.tap(find.text('བོད'));
+      await tester.tap(find.text('བོད་ཡིག'));
       await _settle(tester);
       await tester.tap(find.text('中文'));
       await _settle(tester);
@@ -494,7 +494,7 @@ void main() {
 
       await setLanguages(tester, list, const AsyncData(['en', 'bo', 'zh']));
       expect(find.text('中文'), findsOneWidget);
-      expect(find.text('En'), findsNothing);
+      expect(find.text('English'), findsNothing);
     });
 
     testWidgets('a failed refresh keeps the languages last known', (
@@ -513,7 +513,7 @@ void main() {
         list,
         const AsyncError(NetworkFailure('test'), StackTrace.empty),
       );
-      expect(find.text('བོད'), findsOneWidget);
+      expect(find.text('བོད་ཡིག'), findsOneWidget);
     });
 
     testWidgets('the English fallback does not keep an ended stream live', (
@@ -541,7 +541,7 @@ void main() {
       expect(player(tester).isReplay, isFalse);
 
       over = true;
-      await tester.tap(find.text('བོད'));
+      await tester.tap(find.text('བོད་ཡིག'));
       await _settle(tester);
       await tester.tap(find.text('中文'));
       await _settle(tester);
@@ -604,7 +604,7 @@ void main() {
       await tester.pump(const Duration(seconds: 61));
       await _settle(tester);
       expect(asked, 3);
-      await tester.tap(find.text('En'));
+      await tester.tap(find.text('English'));
       await _settle(tester);
       expect(find.text('中文'), findsOneWidget);
     });
@@ -1288,7 +1288,7 @@ void main() {
       // reachable, and the English stream is still kept out of the list.
       // A language switch fetches on the next frame and renders the answer
       // on the one after, so settle twice.
-      await pickLanguage(tester, from: 'En', to: 'བོད་ཡིག');
+      await pickLanguage(tester, from: 'English', to: 'བོད་ཡིག');
       expect(fetches, 2);
       expect(find.byType(GroupEventLanguageDropdown), findsOneWidget);
       await openReplays(tester);
@@ -1300,7 +1300,7 @@ void main() {
 
       // Back in English the link is gone for good: the day's first
       // recording plays, and the stream that ended joins the list.
-      await pickLanguage(tester, from: 'བོད', to: 'English');
+      await pickLanguage(tester, from: 'བོད་ཡིག', to: 'English');
       expect(fetches, 3);
       expect(player(tester).videoId, _session1Id);
       expect(player(tester).isReplay, isTrue);

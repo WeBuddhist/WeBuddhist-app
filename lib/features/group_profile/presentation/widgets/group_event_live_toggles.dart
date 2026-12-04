@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_pecha/core/constants/app_assets.dart';
 import 'package:flutter_pecha/core/constants/app_config.dart';
@@ -6,6 +8,117 @@ import 'package:flutter_pecha/core/theme/app_colors.dart';
 import 'package:flutter_pecha/core/theme/font_config.dart';
 import 'package:flutter_pecha/features/group_profile/presentation/utils/group_event_live_utils.dart';
 import 'package:flutter_pecha/features/reader/presentation/style/reader_fonts.dart';
+
+/// The live top bar, used as an AppBar title with no leading or actions:
+/// [start] (back, Replays) at the start, [toggle] centered on the screen and
+/// [end] (the language pill) at the end. The toggle stays put when the
+/// language name changes width. It moves aside only when the pill would
+/// otherwise run into it, and the pill's name is cut short only when even
+/// that leaves too little room.
+class GroupEventLiveBar extends StatelessWidget {
+  final List<Widget> start;
+  final Widget toggle;
+  final Widget? end;
+
+  const GroupEventLiveBar({
+    super.key,
+    required this.start,
+    required this.toggle,
+    this.end,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    // An AppBar title is laid out with unbounded height.
+    return SizedBox(
+      height: kToolbarHeight,
+      child: CustomMultiChildLayout(
+        delegate: _LiveBarLayout(Directionality.of(context)),
+        children: [
+          LayoutId(
+            id: _LiveBarSlot.start,
+            child: Row(mainAxisSize: MainAxisSize.min, children: start),
+          ),
+          LayoutId(id: _LiveBarSlot.toggle, child: toggle),
+          if (end != null)
+            LayoutId(
+              id: _LiveBarSlot.end,
+              child: Padding(
+                padding: const EdgeInsetsDirectional.only(end: 12),
+                child: end,
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+enum _LiveBarSlot { start, toggle, end }
+
+class _LiveBarLayout extends MultiChildLayoutDelegate {
+  final TextDirection textDirection;
+
+  _LiveBarLayout(this.textDirection);
+
+  static const double _gap = 8;
+
+  @override
+  void performLayout(Size size) {
+    final startSize = layoutChild(
+      _LiveBarSlot.start,
+      BoxConstraints(
+        maxWidth: size.width,
+        minHeight: size.height,
+        maxHeight: size.height,
+      ),
+    );
+    final toggleSize = layoutChild(
+      _LiveBarSlot.toggle,
+      BoxConstraints.loose(size),
+    );
+    // The end gets what is left with the toggle pushed against the start;
+    // the toggle keeps its own width.
+    Size? endSize;
+    if (hasChild(_LiveBarSlot.end)) {
+      final room = math.max(
+        size.width - startSize.width - toggleSize.width - _gap * 2,
+        0.0,
+      );
+      endSize = layoutChild(
+        _LiveBarSlot.end,
+        BoxConstraints(maxWidth: room, maxHeight: size.height),
+      );
+    }
+    final endRoom = endSize == null ? 0.0 : endSize.width + _gap;
+    final lowest = startSize.width + _gap;
+    final highest = math.max(
+      lowest,
+      size.width - endRoom - toggleSize.width,
+    );
+    final toggleX = ((size.width - toggleSize.width) / 2).clamp(
+      lowest,
+      highest,
+    );
+
+    void place(_LiveBarSlot slot, double x, Size child) {
+      final left = textDirection == TextDirection.rtl
+          ? size.width - x - child.width
+          : x;
+      positionChild(slot, Offset(left, (size.height - child.height) / 2));
+    }
+
+    place(_LiveBarSlot.start, 0, startSize);
+    place(_LiveBarSlot.toggle, toggleX, toggleSize);
+    if (endSize != null) {
+      place(_LiveBarSlot.end, size.width - endSize.width, endSize);
+    }
+  }
+
+  @override
+  bool shouldRelayout(_LiveBarLayout oldDelegate) =>
+      textDirection != oldDelegate.textDirection;
+}
 
 /// Video / audio-only switch for the event live stream.
 class GroupEventMediaToggle extends StatelessWidget {
@@ -136,13 +249,15 @@ class _GroupEventLanguageDropdownState
         child: GestureDetector(
           behavior: HitTestBehavior.opaque,
           onTap: _openMenu,
-          // The pill is drawn 32px tall inside a 44px hit area.
+          // The pill is drawn 32px tall inside a 44px hit area, as wide as
+          // its content.
           child: SizedBox(
             height: 44,
             child: Center(
+              widthFactor: 1,
               child: Container(
                 height: 32,
-                padding: const EdgeInsetsDirectional.only(start: 12, end: 10),
+                padding: const EdgeInsetsDirectional.only(start: 10, end: 10),
                 decoration: BoxDecoration(
                   color: isDark
                       ? AppColors.surfaceVariantDark
@@ -152,10 +267,16 @@ class _GroupEventLanguageDropdownState
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    _LanguageLabel(
-                      code: widget.language,
-                      text: GroupEventLiveUtils.shortLabel(widget.language),
-                      color: textColor,
+                    // Marks the pill as the language picker.
+                    Icon(AppAssets.globe, size: 18, color: textColor),
+                    const SizedBox(width: 6),
+                    // Cut short with an ellipsis on a bar too narrow for it.
+                    Flexible(
+                      child: _LanguageLabel(
+                        code: widget.language,
+                        text: GroupEventLiveUtils.menuLabel(widget.language),
+                        color: textColor,
+                      ),
                     ),
                     const SizedBox(width: 4),
                     Icon(

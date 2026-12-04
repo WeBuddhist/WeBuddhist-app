@@ -12,14 +12,6 @@ abstract final class GroupEventLiveUtils {
     AppConfig.chineseLanguageCode,
   ];
 
-  /// Short labels for the language pill.
-  static const Map<String, String> languageLabels = {
-    AppConfig.englishLanguageCode: 'En',
-    AppConfig.tibetanLanguageCode: 'བོད',
-    AppConfig.chineseLanguageCode: '中文',
-    'zh-hans': '简体',
-  };
-
   /// The language the viewer wants the stream in until they pick another:
   /// the content language. [pickLanguage] settles on one the event has.
   static String initialLanguage(String contentLanguage) {
@@ -63,15 +55,8 @@ abstract final class GroupEventLiveUtils {
 
   static String _baseOf(String code) => code.split('-').first;
 
-  /// Pill label: the short form for the app's languages, else the code.
-  static String shortLabel(String code) {
-    final label = languageLabels[code];
-    if (label != null) return label;
-    if (code.isEmpty) return code;
-    return code[0].toUpperCase() + code.substring(1);
-  }
-
-  /// Menu label: the language's name in its own script, else the code.
+  /// The language's name in its own script, else the code: the same in the
+  /// pill and the menu, so Hindi reads हिन्दी in both.
   static String menuLabel(String code) =>
       getNativeLanguageName(code) ?? code.toUpperCase();
 
