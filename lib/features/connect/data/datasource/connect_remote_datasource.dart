@@ -98,6 +98,51 @@ class ConnectRemoteDatasource {
     return parseGroupsPage(data, skip: skip, limit: limit);
   }
 
+  /// The largest page `GET /users/me/joined/author/groups` serves.
+  static const int myGroupsMaxPageSize = 100;
+
+  /// Stops a server that keeps reporting more after this many pages.
+  static const int _myGroupsMaxPages = 50;
+
+  /// Every joined group, read page by page and served as one page in the
+  /// API's shape (`groups`, `skip`, `limit`, `total`). The joined list is
+  /// what decides membership across the app, so a member in more spaces than
+  /// one page holds must not lose the rest.
+  Future<Map<String, dynamic>> fetchAllMyGroupsJson({
+    required String language,
+  }) async {
+    final groups = <dynamic>[];
+    final seenIds = <Object?>{};
+    var skip = 0;
+    for (var page = 0; page < _myGroupsMaxPages; page++) {
+      final data = await fetchMyGroupsJson(
+        language: language,
+        skip: skip,
+        limit: myGroupsMaxPageSize,
+      );
+      final pageGroups = data['groups'] as List<dynamic>? ?? const [];
+      skip += pageGroups.length;
+      // A join or leave between pages shifts the rest by one: keep the
+      // first copy of a group seen twice.
+      groups.addAll(
+        pageGroups.where(
+          (g) => g is! Map<String, dynamic> || seenIds.add(g['id']),
+        ),
+      );
+      final total = (data['total'] as num?)?.toInt() ?? skip;
+      final done = pageGroups.isEmpty || skip >= total;
+      // One page held everything: cache exactly what the API sent.
+      if (done && page == 0) return data;
+      if (done) break;
+    }
+    return {
+      'groups': groups,
+      'skip': 0,
+      'limit': groups.length,
+      'total': groups.length,
+    };
+  }
+
   /// Raw page as served, so the screen cache stores exactly what the API sent.
   Future<Map<String, dynamic>> fetchMyGroupsJson({
     required String language,
