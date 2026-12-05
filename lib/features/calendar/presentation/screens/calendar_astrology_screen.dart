@@ -126,8 +126,8 @@ class _DateBlock extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
     final l10n = context.l10n;
-    final day = ref.watch(resolvedDayProvider(date));
-    final repeated = ref.watch(isRepeatedLunarDayProvider(date));
+    final day = ref.watch(astrologyLunarDayProvider(date));
+    final repeated = ref.watch(isRepeatedAstrologyLunarDayProvider(date));
     final muted = theme.colorScheme.onSurface.withValues(alpha: 0.7);
     final year = day.tibetanYear;
 
@@ -722,7 +722,7 @@ class _GeneralAstrology extends ConsumerWidget {
     final l10n = context.l10n;
     final language = ref.watch(contentLanguageProvider);
     final astrologyDay = ref.watch(astrologyDayProvider(date));
-    final mainDay = ref.watch(resolvedDayProvider(date));
+    final tibetanDay = ref.watch(astrologyLunarDayProvider(date));
     final loading = ref.watch(astrologyLoadingProvider(date));
     final astrology = astrologyDay?.astrology;
 
@@ -740,7 +740,7 @@ class _GeneralAstrology extends ConsumerWidget {
 
     String? text(LocalizedText? value) => value?.resolve(language);
     // The lunar mansion and solar term come from whichever calendar serves
-    // them: the main calendar first, then the astrology calendar.
+    // them: the viewer's Tibetan calendar first, then the astrology calendar.
     String? mansionLine(TibetanCalendarDay? day) {
       final mansion = day?.lunarMansion;
       if (mansion == null) return null;
@@ -752,11 +752,11 @@ class _GeneralAstrology extends ConsumerWidget {
         [
           (
             l10n.calendar_lunar_mansion,
-            mansionLine(mainDay) ?? mansionLine(astrologyDay),
+            mansionLine(tibetanDay) ?? mansionLine(astrologyDay),
           ),
           (
             l10n.calendar_solar_term,
-            mainDay.solarTerm ?? astrologyDay?.solarTerm,
+            tibetanDay.solarTerm ?? astrologyDay?.solarTerm,
           ),
           (l10n.calendar_auspicious_times, text(astrology.auspiciousTimes)),
           (

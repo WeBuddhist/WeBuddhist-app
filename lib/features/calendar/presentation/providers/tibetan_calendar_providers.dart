@@ -335,6 +335,42 @@ final todayCalendarDayProvider = AsyncNotifierProvider<
 
 // ============ Astrology ============
 
+/// The lunar day for [date] in the viewer's Tibetan calendar, which the
+/// astrology card and page show: the main calendar's day when it is Tibetan,
+/// else the first Tibetan calendar added (see [personalCalendarTypeProvider]),
+/// so a Chinese or Theravada main calendar never dates Tibetan astrology.
+final astrologyLunarDayProvider = Provider.family<TibetanCalendarDay, DateTime>(
+  (ref, date) {
+    final type = ref.watch(personalCalendarTypeProvider);
+    if (type == ref.watch(selectedCalendarTypeProvider)) {
+      return ref.watch(resolvedDayProvider(date));
+    }
+    final day = dateOnly(date);
+    final days = ref.watch(
+      calendarTypeDaysProvider((
+        month: DateTime(day.year, day.month, 1),
+        calendarType: type,
+      )),
+    );
+    // Like a Tibetan main calendar: the engine until its data is in.
+    return days[day] ??
+        TibetanCalendarDay.fromEngine(
+          day,
+          ref.watch(tibetanCalendarServiceProvider),
+        );
+  },
+);
+
+/// [isRepeatedLunarDayProvider] for [astrologyLunarDayProvider].
+final isRepeatedAstrologyLunarDayProvider = Provider.family<bool, DateTime>((
+  ref,
+  date,
+) {
+  final day = ref.watch(astrologyLunarDayProvider(date));
+  final previous = ref.watch(astrologyLunarDayProvider(previousDay(date)));
+  return isRepeatedLunarDay(previous, day);
+});
+
 /// The astrology day for [date]: the Nyingma calendar's day (astrology is one
 /// per tradition), with general astrology. Null until it loads.
 final astrologyDayProvider = Provider.family<TibetanCalendarDay?, DateTime>((

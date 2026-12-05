@@ -11,7 +11,8 @@ import 'package:go_router/go_router.dart';
 
 /// The astrology card, for viewers with a Vajrayana calendar: moon phase,
 /// "Today's astrology" (or "Astrology" on other days) and
-/// "Day 10 · 10th lunar month · 2153". Opens the Astrology page.
+/// "Day 10 · 10th lunar month · 2153" in the viewer's Tibetan calendar
+/// (see [astrologyLunarDayProvider]). Opens the Astrology page.
 class CalendarAstrologyCard extends ConsumerWidget {
   const CalendarAstrologyCard({super.key});
 
@@ -20,8 +21,8 @@ class CalendarAstrologyCard extends ConsumerWidget {
     final theme = Theme.of(context);
     final l10n = context.l10n;
     final selected = ref.watch(selectedCalendarDayProvider);
-    final day = ref.watch(resolvedDayProvider(selected));
-    final repeated = ref.watch(isRepeatedLunarDayProvider(selected));
+    final day = ref.watch(astrologyLunarDayProvider(selected));
+    final repeated = ref.watch(isRepeatedAstrologyLunarDayProvider(selected));
     final isToday = selected == dateOnly(DateTime.now());
     final radius = BorderRadius.circular(16);
 
