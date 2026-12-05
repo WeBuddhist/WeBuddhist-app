@@ -132,7 +132,7 @@ class DeepLinkRouter {
     }
 
     if (uri.scheme.toLowerCase() == 'webuddhist') {
-      return _resolveWebuddhistSchemeLink(uri.host.toLowerCase());
+      return _resolveWebuddhistSchemeLink(uri);
     }
 
     if (isAirbridgeLink(uri)) {
@@ -264,16 +264,7 @@ class DeepLinkRouter {
     if (segments.length >= 3 &&
         segments[0] == 'open' &&
         segments[1] == 'events') {
-      final eventId = segments[2];
-      return _DeepLinkDestination(
-        AppRoutes.groupEventPath(
-          Uri.encodeComponent(eventId),
-          source: 'deep_link',
-        ),
-        routeKind: 'event',
-        targetId: eventId,
-        opensOnTop: true,
-      );
+      return _eventDestination(segments[2]);
     }
 
     if (segments.length >= 3 &&
@@ -335,7 +326,29 @@ class DeepLinkRouter {
     return const _DeepLinkDestination(AppRoutes.home);
   }
 
-  static _DeepLinkDestination _resolveWebuddhistSchemeLink(String host) {
+  /// The event screen, pushed on top. Shared by the website's
+  /// `/open/events/{id}` link and Airbridge's `webuddhist://events/{id}`.
+  static _DeepLinkDestination _eventDestination(String eventId) {
+    return _DeepLinkDestination(
+      AppRoutes.groupEventPath(
+        Uri.encodeComponent(eventId),
+        source: 'deep_link',
+      ),
+      routeKind: 'event',
+      targetId: eventId,
+      opensOnTop: true,
+    );
+  }
+
+  static _DeepLinkDestination _resolveWebuddhistSchemeLink(Uri uri) {
+    final host = uri.host.toLowerCase();
+    // webuddhist://events/{eventId}: the deep link an Airbridge tracking link
+    // carries, e.g. the website's button for a live event.
+    final segments = uri.pathSegments.where((s) => s.isNotEmpty).toList();
+    if (host == 'events' && segments.isNotEmpty) {
+      return _eventDestination(segments.first);
+    }
+
     switch (host) {
       case 'open':
       case 'home':
