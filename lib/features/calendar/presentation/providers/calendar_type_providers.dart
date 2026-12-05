@@ -256,9 +256,21 @@ class CalendarSelectionNotifier extends StateNotifier<CalendarSelection> {
     }
   }
 
+  /// Set once the account was read, whatever it held.
+  bool _accountRead = false;
+
+  /// Whether a change made here can go to the account without replacing
+  /// calendars this device hasn't seen: the account was read, or the viewer
+  /// already changed calendars here (and so already sent them). The
+  /// "Choose calendars" sheet reads the account first until this is true.
+  bool get accountChecked => _accountRead || _changed;
+
   /// Takes the calendars saved in the viewer's account, unless they changed
   /// them on this device first.
   void adoptRemote(Object? json) {
+    // A read that outlived this account's notifier.
+    if (!mounted) return;
+    _accountRead = true;
     if (_changed) return;
     final remote = CalendarSelection.fromJson(json);
     if (remote == null) return;
@@ -599,7 +611,7 @@ class BirthdayNotifier extends StateNotifier<BirthdayState> {
 
   /// Takes the birthday saved in the account, unless it changed here first.
   void adoptRemote(Object? value) {
-    if (_changed || userId == null) return;
+    if (!mounted || _changed || userId == null) return;
     _fromAccount = true;
     final date = parseBirthday(value);
     _confirmed = date;
@@ -683,18 +695,20 @@ final birthdayProvider = StateNotifierProvider<BirthdayNotifier, BirthdayState>(
 );
 
 /// Reads the viewer's calendars and birthday from their account once per
-/// screen visit and applies them. Does nothing for guests.
+/// screen visit (and when "Choose calendars" opens before that) and applies
+/// them. Does nothing for guests.
+///
+/// The notifiers are taken before the read: the answer belongs to the account
+/// that asked, and [ref] may be gone by the time it lands.
 Future<void> syncCalendarPreferences(WidgetRef ref) async {
   final remote = ref.read(calendarPreferencesRemoteProvider);
   if (remote == null) return;
+  final calendars = ref.read(calendarSelectionProvider.notifier);
+  final birthday = ref.read(birthdayProvider.notifier);
   try {
     final preferences = await remote.read();
-    ref
-        .read(calendarSelectionProvider.notifier)
-        .adoptRemote(preferences[CalendarPreferencesRemote.calendarsKey]);
-    ref
-        .read(birthdayProvider.notifier)
-        .adoptRemote(preferences[CalendarPreferencesRemote.birthDateKey]);
+    calendars.adoptRemote(preferences[CalendarPreferencesRemote.calendarsKey]);
+    birthday.adoptRemote(preferences[CalendarPreferencesRemote.birthDateKey]);
   } catch (e, stackTrace) {
     _logger.error('Failed to read calendar preferences', e, stackTrace);
   }

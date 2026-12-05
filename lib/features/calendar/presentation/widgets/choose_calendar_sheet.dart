@@ -16,7 +16,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 /// groups". ⊕ adds a
 /// calendar, the filled check removes it; changes apply on tap. The last
 /// calendar can't be removed. Guests see every calendar but sign in to save.
-class ChooseCalendarSheet extends ConsumerWidget {
+///
+/// Opened before this device has read the account's calendars (from Settings
+/// on a new phone, or before the calendar screen's read lands), it reads them
+/// first and waits: a change made earlier would replace the account's
+/// calendars with this device's defaults.
+class ChooseCalendarSheet extends ConsumerStatefulWidget {
   const ChooseCalendarSheet({super.key});
 
   static Future<void> show(BuildContext context) => GroupEventSheet.show<void>(
@@ -25,7 +30,32 @@ class ChooseCalendarSheet extends ConsumerWidget {
   );
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<ChooseCalendarSheet> createState() =>
+      _ChooseCalendarSheetState();
+}
+
+class _ChooseCalendarSheetState extends ConsumerState<ChooseCalendarSheet> {
+  /// True while the account's calendars are being read.
+  bool _readingAccount = false;
+
+  @override
+  void initState() {
+    super.initState();
+    final signedIn = ref.read(calendarPreferencesRemoteProvider) != null;
+    if (!signedIn ||
+        ref.read(calendarSelectionProvider.notifier).accountChecked) {
+      return;
+    }
+    _readingAccount = true;
+    // A failed read doesn't lock the sheet: calendars stay editable, as on
+    // the calendar screen.
+    syncCalendarPreferences(ref).whenComplete(() {
+      if (mounted) setState(() => _readingAccount = false);
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final l10n = context.l10n;
     final selection = ref.watch(calendarSelectionProvider);
     final choices = ref.watch(calendarTypeChoicesProvider);
@@ -76,7 +106,7 @@ class ChooseCalendarSheet extends ConsumerWidget {
       title: l10n.calendar_choose_calendars,
       maxHeightFactor: 0.75,
       child: switch (choices) {
-        AsyncData(:final value) => ListView(
+        AsyncData(:final value) when !_readingAccount => ListView(
           shrinkWrap: true,
           padding: const EdgeInsets.only(bottom: 16),
           children: [

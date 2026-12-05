@@ -2,8 +2,10 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:dio/dio.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_pecha/core/cache/screen_cache/screen_cache_providers.dart';
 import 'package:flutter_pecha/core/di/core_providers.dart';
+import 'package:flutter_pecha/core/l10n/generated/app_localizations.dart';
 import 'package:flutter_pecha/core/storage/storage_keys.dart';
 import 'package:flutter_pecha/core/storage/storage_service.dart';
 import 'package:flutter_pecha/features/calendar/data/datasource/calendar_preferences_remote.dart';
@@ -13,6 +15,7 @@ import 'package:flutter_pecha/features/calendar/domain/models/calendar_type.dart
 import 'package:flutter_pecha/features/calendar/presentation/providers/calendar_event_sources_providers.dart';
 import 'package:flutter_pecha/features/calendar/presentation/providers/calendar_type_providers.dart';
 import 'package:flutter_pecha/features/calendar/presentation/providers/tibetan_calendar_providers.dart';
+import 'package:flutter_pecha/features/calendar/presentation/widgets/choose_calendar_sheet.dart';
 import 'package:flutter_pecha/features/onboarding/presentation/providers/user_tradition_codes_provider.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -119,6 +122,24 @@ class _HeldAccount implements CalendarPreferencesRemote {
     writes.add((value, reply));
     return reply.future;
   }
+}
+
+/// An account whose read waits for the test to [answer] it.
+class _SlowReadAccount implements CalendarPreferencesRemote {
+  final _reply = Completer<Map<String, dynamic>>();
+  int reads = 0;
+  final writes = <String, Object?>{};
+
+  void answer(Map<String, dynamic> preferences) => _reply.complete(preferences);
+
+  @override
+  Future<Map<String, dynamic>> read() {
+    reads++;
+    return _reply.future;
+  }
+
+  @override
+  Future<void> write(String key, Object? value) async => writes[key] = value;
 }
 
 /// `GET /calendar/types` as production serves it.
@@ -626,6 +647,83 @@ void main() {
       expect(notifier.state.calendarTypes, ['nyingmapa']);
     });
 
+    test('knows whether the account was checked before a change', () async {
+      final notifier = CalendarSelectionNotifier(
+        _MemoryStorage(),
+        userId: 'me',
+      );
+      expect(notifier.accountChecked, isFalse);
+      // An account with no calendars saved still counts as read.
+      notifier.adoptRemote(null);
+      expect(notifier.accountChecked, isTrue);
+
+      final changed = CalendarSelectionNotifier(_MemoryStorage(), userId: 'me');
+      await changed.addType('tsurphu');
+      expect(changed.accountChecked, isTrue);
+    });
+
+    testWidgets('choose calendars reads the account before it can be changed', (
+      tester,
+    ) async {
+      final account = _SlowReadAccount();
+      final container = ProviderContainer(
+        overrides: [
+          storageServiceProvider.overrideWithValue(_MemoryStorage()),
+          calendarPreferencesRemoteProvider.overrideWithValue(account),
+          calendarViewerProvider.overrideWithValue((
+            id: 'me',
+            name: null,
+            avatarUrl: null,
+          )),
+          userTraditionCodesProvider.overrideWith(
+            () => _FixedTraditionCodes(['tibetan']),
+          ),
+          calendarTypeChoicesProvider.overrideWithValue(
+            const AsyncData(fallbackCalendarTraditions),
+          ),
+          calendarSpacesProvider.overrideWith((ref) async => const []),
+        ],
+      );
+      addTearDown(container.dispose);
+      await tester.pumpWidget(
+        UncontrolledProviderScope(
+          container: container,
+          child: const MaterialApp(
+            locale: Locale('en'),
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: Scaffold(body: ChooseCalendarSheet()),
+          ),
+        ),
+      );
+      await tester.pump();
+
+      // Opened from Settings on a new phone: no rows to tap until the
+      // account answers.
+      expect(account.reads, 1);
+      expect(find.byType(CircularProgressIndicator), findsOneWidget);
+      expect(find.text('Vajrayana'), findsNothing);
+
+      account.answer({
+        CalendarPreferencesRemote.calendarsKey: {
+          'types': ['tsurphu'],
+        },
+      });
+      await tester.pump();
+      await tester.pump();
+
+      expect(find.byType(CircularProgressIndicator), findsNothing);
+      expect(find.text('Vajrayana'), findsOneWidget);
+      expect(container.read(calendarSelectionProvider).calendarTypes, [
+        'tsurphu',
+      ]);
+      // Anything sent back keeps the account's calendars, never this
+      // phone's Phugpa default.
+      final written =
+          account.writes[CalendarPreferencesRemote.calendarsKey] as Map?;
+      if (written != null) expect(written['types'], ['tsurphu']);
+    });
+
     test('the account\'s birthday survives a slow local read', () async {
       final storage = _SlowStorage();
       final notifier = BirthdayNotifier(storage, userId: 'me');
@@ -861,7 +959,7 @@ void main() {
 
     /// Each calendar puts Nov 10 on its own lunar day, so the screen shows
     /// which calendar answered.
-    const lunarDayOf = {'phugpa': 20, 'tsurphu': 21};
+    const lunarDayOf = {'phugpa': 20, 'tsurphu': 21, 'chinese': 7};
 
     ({ProviderContainer container, _CalendarServer server}) build({
       bool hold = false,
@@ -938,6 +1036,31 @@ void main() {
         expect(shownLunarDay(container), 21);
         expect(feedLunarDay(container), 21);
         expect(repeatDay(container), 21);
+      },
+    );
+
+    test(
+      'astrology is dated in the Tibetan calendar, not the main one',
+      () async {
+        final (:container, :server) = build();
+        container.listen(astrologyLunarDayProvider(day), (_, __) {});
+        await pumpEventQueue();
+        // A Tibetan main calendar: astrology shows its day.
+        expect(container.read(astrologyLunarDayProvider(day)).lunarDay, 20);
+
+        // Chinese becomes the main calendar, Phugpa stays added.
+        final notifier = container.read(calendarSelectionProvider.notifier);
+        await notifier.addType('chinese');
+        await notifier.removeType('phugpa');
+        await notifier.addType('phugpa');
+        expect(container.read(calendarSelectionProvider).calendarTypes, [
+          'chinese',
+          'phugpa',
+        ]);
+        await pumpEventQueue();
+
+        expect(shownLunarDay(container), 7);
+        expect(container.read(astrologyLunarDayProvider(day)).lunarDay, 20);
       },
     );
 
