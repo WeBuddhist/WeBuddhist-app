@@ -117,7 +117,7 @@ class _GroupJoinRequestsScreenState
                         fontWeight: FontWeight.w700,
                         color: titleColor,
                         fontFamily: getSystemFontFamily(
-                          Localizations.localeOf(context).languageCode,
+                          Localizations.localeOf(context).toLanguageTag(),
                         ),
                       ),
                     ),
@@ -166,7 +166,7 @@ class _GroupJoinRequestsScreenState
                   ? AppColors.textTertiaryDark
                   : AppColors.textSecondary,
               fontFamily: getSystemFontFamily(
-                Localizations.localeOf(context).languageCode,
+                Localizations.localeOf(context).toLanguageTag(),
               ),
             ),
           ),
@@ -211,7 +211,7 @@ class _GroupJoinRequestsScreenState
 
   Widget _buildLoadMoreError(BuildContext context, bool isDark) {
     final fontFamily = getSystemFontFamily(
-      Localizations.localeOf(context).languageCode,
+      Localizations.localeOf(context).toLanguageTag(),
     );
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 16),
@@ -264,7 +264,7 @@ class _GroupJoinRequestTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final locale = Localizations.localeOf(context);
-    final fontFamily = getSystemFontFamily(locale.languageCode);
+    final fontFamily = getSystemFontFamily(locale.toLanguageTag());
     final nameColor = isDark
         ? AppColors.textPrimaryDark
         : AppColors.textPrimary;

@@ -19,7 +19,7 @@ class ActionOfTheDayCard extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final locale = ref.watch(localeProvider);
-    final fontFamily = getFontFamily(locale.languageCode);
+    final fontFamily = getFontFamily(locale.toLanguageTag());
     final lineHeight = getLineHeight(locale.languageCode);
     final titleFontSize = getLocalizedFontSize(AppTextSize.title);
     final subtitleFontSize = getLocalizedFontSize(AppTextSize.label);

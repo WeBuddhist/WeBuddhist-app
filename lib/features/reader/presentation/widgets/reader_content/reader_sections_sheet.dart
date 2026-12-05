@@ -135,13 +135,19 @@ class _SectionListState extends State<_SectionList> {
     int? source;
     for (var i = 0; i < sections.length; i++) {
       final row = sections[i];
+      // Each row in its text's Chinese script, so the text's titles share
+      // one font.
+      Widget inText(Widget child) =>
+          ReaderChineseScope(scripts: row.chinese, child: child);
       if (row.section.source != source) {
         if (widget.severalTexts && source != null) {
           children.add(const _TextRule());
         }
         if (row.text != null) {
           children.add(
-            _TextHeading(label: row.text!, language: row.textLanguage),
+            inText(
+              _TextHeading(label: row.text!, language: row.textLanguage),
+            ),
           );
         }
         source = row.section.source;
@@ -149,19 +155,23 @@ class _SectionListState extends State<_SectionList> {
       }
       if (row.group != null && row.group != group) {
         children.add(
-          _GroupHeading(label: row.group!, language: row.groupLanguage),
+          inText(
+            _GroupHeading(label: row.group!, language: row.groupLanguage),
+          ),
         );
       }
       group = row.group;
       children.add(
-        _SectionRow(
-          key: i == widget.current ? _currentRow : null,
-          row: row,
-          position: i + 1,
-          isCurrent: i == widget.current,
-          isDone: i < widget.current,
-          isLive: row.section.key == widget.liveKey,
-          onTap: () => Navigator.of(context).pop(row.section),
+        inText(
+          _SectionRow(
+            key: i == widget.current ? _currentRow : null,
+            row: row,
+            position: i + 1,
+            isCurrent: i == widget.current,
+            isDone: i < widget.current,
+            isLive: row.section.key == widget.liveKey,
+            onTap: () => Navigator.of(context).pop(row.section),
+          ),
         ),
       );
     }
@@ -229,7 +239,7 @@ Widget _textTitle(
       script: script,
     ).copyWith(
       height: latin ? 1.25 : style.type.listLineHeight(language ?? ''),
-      fontFamily: latin ? null : style.type.family(language ?? ''),
+      fontFamily: latin ? null : style.type.family(language ?? '', text: label),
     ),
   );
 }
@@ -257,7 +267,7 @@ class _GroupHeading extends ConsumerWidget {
           color: style.palette.sheetMuted,
           script: script,
         ).copyWith(
-          fontFamily: latin ? null : style.type.family(language ?? ''),
+          fontFamily: latin ? null : style.type.family(language ?? '', text: label),
         ),
       ),
     );
@@ -374,7 +384,10 @@ class _SectionRow extends ConsumerWidget {
                     ).copyWith(
                       height: latin ? 1.25 : style.type.listLineHeight(section.language),
                       fontFamily:
-                          latin ? null : style.type.family(section.language),
+                          latin ? null : style.type.family(
+                                section.language,
+                                text: section.title,
+                              ),
                     ),
                   ),
                 ),

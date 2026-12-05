@@ -19,6 +19,10 @@ class AppConfig {
   static const String englishContentFont = 'Source Serif 4';
   static const String chineseSystemFont = 'Noto Sans Traditional Chinese';
   static const String chineseContentFont = 'Noto Serif Traditional Chinese';
+  static const String simplifiedChineseSystemFont =
+      'Noto Sans Simplified Chinese';
+  static const String simplifiedChineseContentFont =
+      'Noto Serif Simplified Chinese';
   // Bundled builds of Noto Serif Tibetan / BabelStone Tibetan with vertical
   // metrics fitted to Tibetan ink (assets/fonts/README.md).
   static const String tibetanSystemFont = 'NotoSerifTibetanWB';

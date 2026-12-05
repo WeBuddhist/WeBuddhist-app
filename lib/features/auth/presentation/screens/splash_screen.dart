@@ -215,6 +215,9 @@ class _SplashScreenState extends State<SplashScreen>
       AppConfig.chineseSystemFont => GoogleFonts.notoSansTc(
         fontWeight: FontWeight.w700,
       ),
+      AppConfig.simplifiedChineseSystemFont => GoogleFonts.notoSansSc(
+        fontWeight: FontWeight.w700,
+      ),
       _ => GoogleFonts.inter(fontWeight: FontWeight.w700),
     };
   }
@@ -411,7 +414,9 @@ class _SplashScreenState extends State<SplashScreen>
     // Translated taglines use the app language's UI font and a line height
     // that fits its script once the tagline wraps.
     final languageCode = Localizations.localeOf(context).languageCode;
-    final scriptStyle = _boldSystemFont(languageCode).copyWith(
+    final scriptStyle = _boldSystemFont(
+      Localizations.localeOf(context).toLanguageTag(),
+    ).copyWith(
           fontSize: _taglineFontSize,
           fontWeight: FontWeight.w700,
           height: splashTaglineLineHeight(languageCode),

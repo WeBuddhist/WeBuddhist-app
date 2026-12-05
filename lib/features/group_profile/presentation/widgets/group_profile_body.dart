@@ -1007,6 +1007,7 @@ class _GroupProfileBodyState extends ConsumerState<GroupProfileBody>
     final merged = _withGroupFields(result.post, profile).copyWith(
       likeCount: post.likeCount,
       commentCount: post.commentCount,
+      shareCount: post.shareCount,
       likedByMe: post.likedByMe,
     );
     final notifier = ref.read(groupPostsProvider(profile.id).notifier);
@@ -1035,6 +1036,7 @@ class _GroupProfileBodyState extends ConsumerState<GroupProfileBody>
       creatorImageUrl: post.creatorImageUrl,
       likeCount: post.likeCount,
       commentCount: post.commentCount,
+      shareCount: post.shareCount,
       createdAt: post.createdAt ?? DateTime.now(),
       updatedAt: post.updatedAt,
       likedByMe: post.likedByMe,
@@ -1831,7 +1833,7 @@ class _GroupFollowButton extends ConsumerWidget {
                 style: TextStyle(
                   fontSize: fontSize,
                   fontWeight: FontWeight.w600,
-                  fontFamily: getSystemFontFamily(locale.languageCode),
+                  fontFamily: getSystemFontFamily(locale.toLanguageTag()),
                 ),
               ),
             ),
@@ -1924,7 +1926,7 @@ class _GroupFollowButton extends ConsumerWidget {
             style: TextStyle(
               fontSize: fontSize,
               fontWeight: FontWeight.w600,
-              fontFamily: getSystemFontFamily(locale.languageCode),
+              fontFamily: getSystemFontFamily(locale.toLanguageTag()),
             ),
           ),
         ),
@@ -1987,7 +1989,7 @@ class _GroupFollowButton extends ConsumerWidget {
                   style: TextStyle(
                     fontSize: fontSize,
                     fontWeight: FontWeight.w600,
-                    fontFamily: getSystemFontFamily(locale.languageCode),
+                    fontFamily: getSystemFontFamily(locale.toLanguageTag()),
                   ),
                 ),
         ),
@@ -2050,7 +2052,7 @@ class _GroupFollowButton extends ConsumerWidget {
                   style: TextStyle(
                     fontSize: fontSize,
                     fontWeight: FontWeight.w600,
-                    fontFamily: getSystemFontFamily(locale.languageCode),
+                    fontFamily: getSystemFontFamily(locale.toLanguageTag()),
                   ),
                 ),
         ),

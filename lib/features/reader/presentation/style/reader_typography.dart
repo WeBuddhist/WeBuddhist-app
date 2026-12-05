@@ -1,14 +1,18 @@
 import 'dart:math' as math;
 
 import 'package:flutter/painting.dart';
+import 'package:flutter_pecha/core/theme/font_config.dart';
+import 'package:flutter_pecha/core/theme/simplified_chinese.dart';
 import 'package:flutter_pecha/features/reader/presentation/providers/reader_fonts_provider.dart';
 import 'package:flutter_pecha/features/reader/presentation/providers/reader_text_size_provider.dart';
+import 'package:flutter_pecha/features/reader/presentation/style/reader_chinese_scripts.dart';
 import 'package:flutter_pecha/features/reader/presentation/style/reader_fonts.dart';
 import 'package:flutter_pecha/features/reader/presentation/style/reader_script.dart';
 import 'package:flutter_pecha/features/reader/presentation/style/reader_text_size.dart';
 import 'package:flutter_pecha/shared/utils/helper_functions.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+export 'package:flutter_pecha/features/reader/presentation/style/reader_chinese_scripts.dart';
 export 'package:flutter_pecha/features/reader/presentation/style/reader_fonts.dart';
 export 'package:flutter_pecha/features/reader/presentation/style/reader_script.dart';
 export 'package:flutter_pecha/features/reader/presentation/style/reader_text_size.dart';
@@ -71,6 +75,7 @@ class ReaderTypography {
   const ReaderTypography({
     this.settings = const ReaderTextSize(),
     this.fonts = const ReaderFontChoices(),
+    this.chinese = ReaderChineseScripts.none,
   });
 
   final ReaderTextSize settings;
@@ -78,10 +83,19 @@ class ReaderTypography {
   /// The fonts picked per line. They change only the family, never a size.
   final ReaderFontChoices fonts;
 
-  /// The typography for the reader's current settings.
-  static ReaderTypography resolve(WidgetRef ref) => ReaderTypography(
+  /// Whether the text these lines belong to is Simplified Chinese, decided
+  /// for the whole text so its lines share one font.
+  final ReaderChineseScripts chinese;
+
+  /// The typography for the reader's current settings, for lines of a text
+  /// whose scripts are [chinese].
+  static ReaderTypography resolve(
+    WidgetRef ref, {
+    ReaderChineseScripts chinese = ReaderChineseScripts.none,
+  }) => ReaderTypography(
     settings: ref.watch(readerTextSizeProvider),
     fonts: ref.watch(readerFontsProvider),
+    chinese: chinese,
   );
 
   /// Sizes at step 3, by role and script. The transliteration scripts' are
@@ -352,29 +366,38 @@ class ReaderTypography {
   /// in [script], which defaults to [language]'s. Verse numbers, the pill
   /// and the sheet follow the original's pick. [weight] is the line's own,
   /// so a downloaded font draws that weight's file rather than a thickened
-  /// regular.
+  /// regular. A Chinese line takes the pick's SC font when its text is
+  /// Simplified as a whole ([chinese]), or, where the text is not known,
+  /// when the line's own [text] is.
   String family(
     String language, {
     ReaderTextRole role = ReaderTextRole.originalAlone,
     ReaderScript? script,
     FontWeight weight = FontWeight.w400,
-  }) =>
-      fonts
-          .fontFor(
-            role.isTranslation
-                ? ReaderFontLine.translation
-                : ReaderFontLine.original,
-            script ?? ReaderScript.ofLanguage(language),
-          )
-          .family(weight: weight);
+    String? text,
+  }) {
+    final lineScript = script ?? ReaderScript.ofLanguage(language);
+    final font = fonts.fontFor(
+      role.isTranslation ? ReaderFontLine.translation : ReaderFontLine.original,
+      lineScript,
+    );
+    final simplified =
+        lineScript == ReaderScript.chinese &&
+        (AppFontConfig.isSimplifiedChinese(language) ||
+            chinese.simplified(translationLine: role.isTranslation) ||
+            hasSimplifiedChinese(text));
+    return (simplified ? ReaderFonts.simplifiedFor(font) : font).family(
+      weight: weight,
+    );
+  }
 
   /// The family for a section heading in [script]: Latin and Cyrillic
   /// headings are in [ReaderFonts.latinHeading] at
   /// [ReaderFonts.headingWeight]; others follow the original's pick.
-  String headingFamily(String language, ReaderScript script) =>
+  String headingFamily(String language, ReaderScript script, {String? text}) =>
       script == ReaderScript.latin || script == ReaderScript.cyrillic
           ? ReaderFonts.latinHeading.family(weight: ReaderFonts.headingWeight)
-          : family(language, script: script);
+          : family(language, script: script, text: text);
 
   /// Line height of list rows outside the page, such as the sections sheet;
   /// these do not follow the size steps.

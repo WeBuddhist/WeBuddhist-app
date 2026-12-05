@@ -56,6 +56,7 @@ class ConnectPost {
   final String? creatorImageUrl;
   final int likeCount;
   final int commentCount;
+  final int shareCount;
   final DateTime? createdAt;
   final DateTime? updatedAt;
   final bool likedByMe;
@@ -74,6 +75,7 @@ class ConnectPost {
     this.creatorImageUrl,
     this.likeCount = 0,
     this.commentCount = 0,
+    this.shareCount = 0,
     this.createdAt,
     this.updatedAt,
     this.likedByMe = false,
@@ -85,6 +87,7 @@ class ConnectPost {
     List<ConnectPostLink>? links,
     int? likeCount,
     int? commentCount,
+    int? shareCount,
     DateTime? updatedAt,
     bool? likedByMe,
   }) {
@@ -102,6 +105,7 @@ class ConnectPost {
       creatorImageUrl: creatorImageUrl,
       likeCount: likeCount ?? this.likeCount,
       commentCount: commentCount ?? this.commentCount,
+      shareCount: shareCount ?? this.shareCount,
       createdAt: createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
       likedByMe: likedByMe ?? this.likedByMe,

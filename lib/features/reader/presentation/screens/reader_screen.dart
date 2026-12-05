@@ -1204,6 +1204,7 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen>
                   chantTitle: state.openedText!.title,
                   chantTitleFontFamily: getFontFamily(
                     state.openedText!.language,
+                    text: state.openedText!.title,
                   ),
                   showSessionPill: !_openedEndedAccumulator,
                 ),

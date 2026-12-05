@@ -315,41 +315,53 @@ class _GroupEventCollectionLiveScreenState
     final isLive = live == _LiveStatus.live;
     final languages = _streamLanguages ?? const <String>[];
     final showsPlayer = isLive || replay != null;
-    return AppBar(
-      primary: false,
-      centerTitle: false,
-      titleSpacing: 0,
-      leading: IconButton(
-        icon: const Icon(AppAssets.arrowLeft),
-        tooltip: context.l10n.back,
-        onPressed: _embedded.isOpen ? _embedded.close : _leave,
-      ),
-      title: _knowsStream(live)
-          ? GroupEventReplaysMenu(
-              replays: replays,
-              selected: replay,
-              onSelected: _openReplay,
-            )
-          : null,
-      actions: showsPlayer
-          ? [
-              GroupEventMediaToggle(
-                audioOnly: _audioOnly,
-                onChanged: (audioOnly) =>
-                    setState(() => _liveAudioOnly = audioOnly),
-              ),
-              if (isLive && languages.length > 1) ...[
-                const SizedBox(width: 8),
-                GroupEventLanguageDropdown(
+    final backButton = IconButton(
+      icon: const Icon(AppAssets.arrowLeft),
+      tooltip: context.l10n.back,
+      onPressed: _embedded.isOpen ? _embedded.close : _leave,
+    );
+    final replaysMenu = _knowsStream(live)
+        ? GroupEventReplaysMenu(
+            replays: replays,
+            selected: replay,
+            onSelected: _openReplay,
+          )
+        : null;
+    if (showsPlayer) {
+      // The video / audio switch is centered, so a language name of another
+      // width does not move it.
+      return AppBar(
+        primary: false,
+        automaticallyImplyLeading: false,
+        titleSpacing: 0,
+        title: GroupEventLiveBar(
+          start: [
+            SizedBox(width: kToolbarHeight, child: backButton),
+            if (replaysMenu != null) replaysMenu,
+          ],
+          toggle: GroupEventMediaToggle(
+            audioOnly: _audioOnly,
+            onChanged: (audioOnly) =>
+                setState(() => _liveAudioOnly = audioOnly),
+          ),
+          end: isLive && languages.length > 1
+              ? GroupEventLanguageDropdown(
                   language: _liveLanguage,
                   languages: languages,
                   onChanged: (language) =>
                       setState(() => _preferredLanguage = language),
-                ),
-              ],
-              const SizedBox(width: 12),
-            ]
-          : null,
+                )
+              : null,
+        ),
+        elevation: 0,
+      );
+    }
+    return AppBar(
+      primary: false,
+      centerTitle: false,
+      titleSpacing: 0,
+      leading: backButton,
+      title: replaysMenu,
       elevation: 0,
     );
   }

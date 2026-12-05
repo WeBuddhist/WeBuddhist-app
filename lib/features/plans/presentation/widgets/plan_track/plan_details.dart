@@ -727,62 +727,76 @@ class _PlanDetailsState extends ConsumerState<PlanDetails>
     final isEvent = widget.eventId != null;
     // A playing recording keeps the video / audio switch without a stream.
     final showsPlayer = isLiveEvent || replay != null;
-    return AppBar(
-      primary: primary,
-      // The Replays menu sits where a title would, flush with the arrow.
-      centerTitle: isEvent ? false : null,
-      titleSpacing: isEvent ? 0 : null,
-      leading: IconButton(
-        icon: const Icon(AppAssets.arrowLeft),
-        onPressed: () {
-          if (_embedded.isOpen) {
-            _embedded.close();
-          } else if (context.canPop()) {
-            context.pop();
-          } else {
-            // Opened via deep link with no route beneath — go home.
-            context.go(AppRoutes.home);
-          }
-        },
-      ),
-      // An event page shows no plan title; the header names the event. The
-      // online attendee gets the day's Replays menu in its place, once the
-      // stream has loaded and can be told apart from the recordings.
-      title:
-          !isEvent
-              ? Text(widget.plan.title, style: TextStyle(fontSize: 20))
-              : _hasEventHeader && _knowsStream(live)
-              ? GroupEventReplaysMenu(
-                replays: replays,
-                selected: replay,
-                onSelected: _openReplay,
-              )
-              : null,
+    final backButton = IconButton(
+      icon: const Icon(AppAssets.arrowLeft),
+      onPressed: () {
+        if (_embedded.isOpen) {
+          _embedded.close();
+        } else if (context.canPop()) {
+          context.pop();
+        } else {
+          // Opened via deep link with no route beneath — go home.
+          context.go(AppRoutes.home);
+        }
+      },
+    );
+    // An event page shows no plan title; the header names the event. The
+    // online attendee gets the day's Replays menu in its place, once the
+    // stream has loaded and can be told apart from the recordings.
+    final replaysMenu =
+        isEvent && _hasEventHeader && _knowsStream(live)
+            ? GroupEventReplaysMenu(
+              replays: replays,
+              selected: replay,
+              onSelected: _openReplay,
+            )
+            : null;
+    if (showsPlayer) {
       // The live toggles fill the bar, so the live layout keeps prayer
       // requests under the stream instead. Replays come from this plan's
-      // language only, so the language switch stays with the stream.
-      actions:
-          showsPlayer
-              ? [
-                GroupEventMediaToggle(
-                  audioOnly: _audioOnly,
-                  onChanged:
-                      (audioOnly) =>
-                          setState(() => _liveAudioOnly = audioOnly),
-                ),
-                if (isLiveEvent && languages.length > 1) ...[
-                  const SizedBox(width: 8),
-                  GroupEventLanguageDropdown(
+      // language only, so the language switch stays with the stream. The
+      // video / audio switch is centered, so a language name of another
+      // width does not move it.
+      return AppBar(
+        primary: primary,
+        automaticallyImplyLeading: false,
+        titleSpacing: 0,
+        title: GroupEventLiveBar(
+          start: [
+            SizedBox(width: kToolbarHeight, child: backButton),
+            if (replaysMenu != null) replaysMenu,
+          ],
+          toggle: GroupEventMediaToggle(
+            audioOnly: _audioOnly,
+            onChanged:
+                (audioOnly) => setState(() => _liveAudioOnly = audioOnly),
+          ),
+          end:
+              isLiveEvent && languages.length > 1
+                  ? GroupEventLanguageDropdown(
                     language: _liveLanguage,
                     languages: languages,
                     onChanged:
                         (language) =>
                             setState(() => _preferredLanguage = language),
-                  ),
-                ],
-                const SizedBox(width: 12),
-              ]
-              : isEvent
+                  )
+                  : null,
+        ),
+        elevation: 0,
+      );
+    }
+    return AppBar(
+      primary: primary,
+      // The Replays menu sits where a title would, flush with the arrow.
+      centerTitle: isEvent ? false : null,
+      titleSpacing: isEvent ? 0 : null,
+      leading: backButton,
+      title:
+          !isEvent
+              ? Text(widget.plan.title, style: TextStyle(fontSize: 20))
+              : replaysMenu,
+      actions:
+          isEvent
               ? [
                 _buildPrayerRequestsButton(padding: EdgeInsets.zero),
                 const SizedBox(width: 12),

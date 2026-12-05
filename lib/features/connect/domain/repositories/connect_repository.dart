@@ -2,6 +2,7 @@ import 'package:flutter_pecha/core/cache/screen_cache/screen_cache_source.dart';
 import 'package:flutter_pecha/core/error/failures.dart';
 import 'package:flutter_pecha/features/connect/domain/entities/connect_feed_item.dart';
 import 'package:flutter_pecha/features/connect/domain/entities/connect_post_comment.dart';
+import 'package:flutter_pecha/features/connect/domain/entities/connect_post_liker.dart';
 import 'package:flutter_pecha/features/connect/domain/entities/discover_groups_page.dart';
 import 'package:flutter_pecha/features/connect/domain/entities/space_sort.dart';
 import 'package:flutter_pecha/features/group_profile/domain/entities/group_events_page.dart';
@@ -81,6 +82,12 @@ abstract class ConnectRepository {
   Future<Either<Failure, void>> likePost(String postId);
 
   Future<Either<Failure, void>> unlikePost(String postId);
+
+  Future<Either<Failure, ConnectPostLikersPage>> getPostLikers({
+    required String postId,
+    int skip = 0,
+    int limit = 20,
+  });
 
   Future<Either<Failure, ConnectPostCommentsPage>> getPostComments({
     required String postId,

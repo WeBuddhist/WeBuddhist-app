@@ -298,7 +298,7 @@ class _OnboardingScreenProfileState
     // Figma: the placeholders use the content (serif) font, 16/24, grey.
     final placeholderStyle = TextStyle(
       fontFamily: AppFontConfig.getFontFamily(
-        Localizations.localeOf(context).languageCode,
+        Localizations.localeOf(context).toLanguageTag(),
         FontType.content,
       ),
       fontSize: 16,

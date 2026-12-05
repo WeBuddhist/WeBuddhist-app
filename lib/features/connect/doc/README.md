@@ -34,6 +34,8 @@ connect/
 | Tab host | `presentation/screens/connect_tab_screen.dart` (landing or remembered space), `connect_space_providers.dart`, `your_spaces_screen.dart`, `connect_landing_view.dart` |
 | Feed | `connect_unified_feed_providers.dart`, `connect_feed_merge_utils.dart` |
 | Post likes/comments | `connect_post_like_actions.dart`, `connect_post_comments_providers.dart` |
+| Post likers list | `connect_post_likers_sheet.dart` + `connect_post_likers_provider.dart`: opened by tapping a non-zero like count (card, detail, photo viewer), login drawer for guests; draws with Home's `LikersSheetView`, shared with the verse of the day. Never shows `user_email` |
+| Share counts | `share_count` on each post plus core `shareCountsProvider` (`lib/core/services/share_count/`), which holds counts learned this session so every copy of a post agrees; `watchShareCount` picks the number to draw |
 | Followed practices list | `connect_practices_providers.dart` — no tab of its own; backs the group post composer's in-app content sheet |
 | Events | `connect_events_providers.dart` (`myConnectEventsProvider` family by format, `discoverConnectEventsProvider`) |
 | Groups | `connect_providers.dart`, `discover_groups_screen.dart`, `my_groups_screen.dart` |

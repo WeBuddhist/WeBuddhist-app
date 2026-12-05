@@ -991,6 +991,7 @@ class _ReaderContentPartState extends ConsumerState<ReaderContentPart> {
     final severalTexts = widget.sources.length > 1;
     final rows = <ReaderSheetSection>[];
     for (final text in layout.texts) {
+      final chinese = _chineseOf(views[text.source]);
       final own = layout.sections.where((s) => s.source == text.source);
       final sections = own.isEmpty ? [text.start] : own;
       final named =
@@ -1008,6 +1009,7 @@ class _ReaderContentPartState extends ConsumerState<ReaderContentPart> {
             text: named ? null : text.title,
             textLanguage: named ? null : text.language,
             isText: severalTexts && isText,
+            chinese: chinese,
           ),
         );
       }
@@ -2844,12 +2846,70 @@ class _ReaderContentPartState extends ConsumerState<ReaderContentPart> {
     return ReaderScript.of(primary.html, language: primary.fontLanguage);
   }
 
+  /// Whether each shown text is Simplified Chinese, by its edition or
+  /// version and language, with what it was read from: read again only once
+  /// more of the text has loaded, and kept once the text is found Simplified.
+  final Map<String, ({Object? from, bool simplified})> _simplifiedTexts = {};
+
+  bool _textIsSimplified(
+    String key,
+    String? language,
+    Object? from,
+    Iterable<String?> Function() lines,
+  ) {
+    final known = _simplifiedTexts[key];
+    if (known != null && (known.simplified || identical(known.from, from))) {
+      return known.simplified;
+    }
+    final simplified = readerTextIsSimplified(language, lines());
+    _simplifiedTexts[key] = (from: from, simplified: simplified);
+    return simplified;
+  }
+
+  /// Whether [view]'s original and its translation are Simplified Chinese,
+  /// each decided from all of it loaded so far, so that every line, heading
+  /// and verse number of a Simplified text takes the same font.
+  ReaderChineseScripts _chineseOf(_SourceView view) {
+    final language = view.language;
+    final content = view.state.content;
+    final original = _textIsSimplified(
+      'original:${view.state.textDetail?.id ?? view.params.textId}:$language',
+      language,
+      content,
+      () => [
+        view.state.textDetail?.title,
+        for (final item in content?.items ?? const <FlattenedItem>[])
+          item.segment?.content ?? item.section?.title,
+      ],
+    );
+    final secondary = view.secondaryState;
+    final translationLanguage = view.dualSettings.secondary.languageCode;
+    final translation =
+        view.secondaryActive &&
+        secondary != null &&
+        _textIsSimplified(
+          'translation:${view.dualSettings.secondary.versionId}:'
+          '$translationLanguage',
+          translationLanguage,
+          secondary.contentBySegmentNumber,
+          () => secondary.contentBySegmentNumber.values,
+        );
+    return ReaderChineseScripts(
+      original: original,
+      translation: translation,
+      originalIsChinese:
+          ReaderScript.ofLanguage(language) == ReaderScript.chinese,
+    );
+  }
+
   /// Whether a downloaded font picked for these texts' lines is still
   /// loading, for a short while at most. Defaults are not waited for.
   bool _waitingForPickedFonts(List<_SourceView> views) {
     final fonts = ref.watch(readerFontsProvider);
     final picked = {
-      for (final view in views)
+      for (final (view, chinese) in [
+        for (final view in views) (view, _chineseOf(view)),
+      ])
         ...fonts.pickedDownloads(
           original: view.showOriginal ? _shownOriginalScript(view) : null,
           translation:
@@ -2858,6 +2918,8 @@ class _ReaderContentPartState extends ConsumerState<ReaderContentPart> {
                     view.dualSettings.secondary.languageCode,
                   )
                   : null,
+          originalSimplified: chinese.original,
+          translationSimplified: chinese.translation,
         ),
     };
     if (picked.isEmpty) return false;
@@ -3231,14 +3293,17 @@ class _ReaderContentPartState extends ConsumerState<ReaderContentPart> {
                 final at = pillSections.indexWhere((s) => s.key == key);
                 final index = at < 0 ? 0 : at;
                 final section = pillSections[index];
-                return ReaderSectionsPill(
-                  title: section.title,
-                  language: section.language,
-                  numeralLanguage: _numeralLanguage(views[section.source]),
-                  position: index + 1,
-                  total: sectionCount,
-                  recitationCount: widget.chantRecitationCount,
-                  onTap: _openSectionsSheet,
+                return ReaderChineseScope(
+                  scripts: _chineseOf(views[section.source]),
+                  child: ReaderSectionsPill(
+                    title: section.title,
+                    language: section.language,
+                    numeralLanguage: _numeralLanguage(views[section.source]),
+                    position: index + 1,
+                    total: sectionCount,
+                    recitationCount: widget.chantRecitationCount,
+                    onTap: _openSectionsSheet,
+                  ),
                 );
               },
             ),
@@ -3399,7 +3464,23 @@ class _ReaderContentPartState extends ConsumerState<ReaderContentPart> {
     ],
   );
 
+  /// [entry] in its text's Chinese script, so its lines share one font.
   Widget _buildEntry(
+    _Entry entry,
+    List<_SourceView> views,
+    String? liveSegmentId,
+  ) {
+    final child = _buildEntryContent(entry, views, liveSegmentId);
+    return switch (entry.kind) {
+      _EntryKind.title || _EntryKind.item => ReaderChineseScope(
+        scripts: _chineseOf(views[entry.source]),
+        child: child,
+      ),
+      _ => child,
+    };
+  }
+
+  Widget _buildEntryContent(
     _Entry entry,
     List<_SourceView> views,
     String? liveSegmentId,

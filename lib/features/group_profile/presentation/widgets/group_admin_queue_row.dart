@@ -80,7 +80,7 @@ class GroupAdminQueueRow extends StatelessWidget {
                         fontSize: fontSize,
                         fontWeight: FontWeight.w600,
                         color: labelColor,
-                        fontFamily: getSystemFontFamily(locale.languageCode),
+                        fontFamily: getSystemFontFamily(locale.toLanguageTag()),
                       ),
                     ),
                   ),
@@ -108,7 +108,7 @@ class GroupAdminQueueRow extends StatelessWidget {
                           color: isDark
                               ? AppColors.textPrimary
                               : AppColors.surfaceWhite,
-                          fontFamily: getSystemFontFamily(locale.languageCode),
+                          fontFamily: getSystemFontFamily(locale.toLanguageTag()),
                         ),
                       ),
                     ),

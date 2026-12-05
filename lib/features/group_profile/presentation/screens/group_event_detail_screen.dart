@@ -506,9 +506,11 @@ class _GroupEventDetailScreenState
     final isHybrid = isGroupEventHybrid(event);
     final isBusy = _isSubmitting || _isOpeningPuja;
 
-    // A hybrid attendee re-joins with the picked format, which also enters;
-    // a single-format attendee has nothing to pick.
-    Future<void> practice(GroupEventParticipationType participation) => isHybrid
+    // A hybrid attendee switching format re-joins with it, which also
+    // enters. Tapping the format already saved, or any Practice button on a
+    // single-format event, goes straight in without a server round trip.
+    Future<void> practice(GroupEventParticipationType participation) =>
+        isHybrid && _participationOf(event) != participation
         ? _attendEvent(event, participation: participation)
         : _enterPuja(event);
 

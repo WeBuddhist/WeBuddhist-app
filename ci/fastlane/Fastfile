@@ -10,8 +10,38 @@
 #   RELEASE_NOTES                       the release tag's message
 
 require "fileutils"
+require "spaceship"
+require "fastlane_core/build_watcher"
 
 default_platform(:ios)
+
+APP_IDENTIFIER = "org.pecha.app"
+
+# How long to wait for Apple; the job itself allows 90 minutes.
+PROCESSING_TIMEOUT_SECONDS = 60 * 60
+
+# deliver looks a given build number up once and fails if Apple does not list
+# it yet, or is still processing it. So wait for that exact build first.
+def wait_for_build(version:, build_number:)
+  app = Spaceship::ConnectAPI::App.find(APP_IDENTIFIER)
+  UI.user_error!("No app #{APP_IDENTIFIER} on App Store Connect") unless app
+
+  build = FastlaneCore::BuildWatcher.wait_for_build_processing_to_be_complete(
+    app_id: app.id,
+    platform: "ios",
+    app_version: version,
+    build_version: build_number,
+    poll_interval: 30,
+    timeout_duration: PROCESSING_TIMEOUT_SECONDS,
+    return_spaceship_testflight_build: false
+  )
+
+  # The wait also ends when Apple turns the build down.
+  state = build.processing_state
+  return if state == Spaceship::ConnectAPI::Build::ProcessingState::VALID
+
+  UI.user_error!("Apple did not accept build #{version} (#{build_number}): #{state}. See App Store Connect.")
+end
 
 platform :ios do
   desc "Submit an uploaded build for App Store review; release it once approved"
@@ -23,6 +53,11 @@ platform :ios do
       in_house: false
     )
 
+    wait_for_build(
+      version: ENV.fetch("VERSION_NAME"),
+      build_number: ENV.fetch("BUILD_NUMBER")
+    )
+
     # An empty folder, so only the release notes below are changed; the rest
     # of the store listing stays as it is in App Store Connect.
     metadata_path = File.join(ENV.fetch("RUNNER_TEMP", "/tmp"), "asc-metadata")
@@ -30,7 +65,7 @@ platform :ios do
 
     deliver(
       api_key: api_key,
-      app_identifier: "org.pecha.app",
+      app_identifier: APP_IDENTIFIER,
       app_version: ENV.fetch("VERSION_NAME"),
       build_number: ENV.fetch("BUILD_NUMBER"),
       # "default" fills every language the listing has.
