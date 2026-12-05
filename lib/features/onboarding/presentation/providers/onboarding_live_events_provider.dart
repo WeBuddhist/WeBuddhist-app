@@ -4,8 +4,10 @@ import 'package:flutter_pecha/features/group_profile/presentation/providers/grou
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 
 /// Events live right now, for the onboarding live events page, in the
-/// content language. Re-fetches when the user picks a language on the
-/// language page. A failure reads as no events: the page is then left out.
+/// content language. For a signed-in user the backend keeps only spaces in
+/// their saved traditions (and spaces they joined), so the onboarding wrapper
+/// loads this after Tradition saves them. A failure reads as no events: the
+/// page is then left out.
 final onboardingLiveEventsProvider =
     FutureProvider.autoDispose<List<GroupEvent>>((ref) async {
       final language = ref.watch(contentLanguageProvider);

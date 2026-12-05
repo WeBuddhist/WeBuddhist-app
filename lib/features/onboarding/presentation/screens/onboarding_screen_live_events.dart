@@ -45,9 +45,10 @@ class _OnboardingScreenLiveEventsState
   @override
   void initState() {
     super.initState();
-    // The list was fetched when onboarding opened or the language changed,
-    // which can be minutes ago: fetch it again now the page is on screen,
-    // and whenever the app comes back to the foreground.
+    // The list was fetched when Tradition's Continue was tapped, which can
+    // be a while ago if the user came back here from Finish: fetch it again
+    // now the page is on screen, and whenever the app comes back to the
+    // foreground.
     WidgetsBinding.instance.addPostFrameCallback((_) => _refresh());
     _lifecycle = AppLifecycleListener(onResume: _refresh);
   }

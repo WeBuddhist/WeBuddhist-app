@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_pecha/core/config/router/app_routes.dart';
 import 'package:flutter_pecha/features/group_profile/domain/entities/group_event.dart';
@@ -30,25 +31,24 @@ class _OnboardingWrapperState extends ConsumerState<OnboardingWrapper> {
   final PageController _pageController = PageController();
 
   /// Pages never shift under the user: the only change is the live events
-  /// page, added once after the current page (see [_addLiveEventsStepIfDue]).
+  /// page, set right after Tradition (see [_continueFromTradition]).
   late List<OnboardingStep> _steps;
 
   /// The steps with a progress bar: all but Welcome, Finish and the optional
   /// live events page, which the design leaves out of the count.
   late List<OnboardingStep> _progressSteps;
 
-  /// Keeps the live events list loading, and loaded, for the whole flow.
+  /// Keeps the live events list loaded from Tradition to the end of the flow.
   ProviderSubscription<AsyncValue<List<GroupEvent>>>? _liveEventsSubscription;
+
+  /// How long Tradition's Continue waits for the live events before moving
+  /// on without them.
+  static const _liveEventsTimeout = Duration(seconds: 10);
 
   @override
   void initState() {
     super.initState();
     _setSteps(ref.read(onboardingStepsProvider(false)));
-    _liveEventsSubscription = ref.listenManual(
-      onboardingLiveEventsProvider,
-      (_, next) => _addLiveEventsStepIfDue(next),
-      fireImmediately: true,
-    );
     final analytics = ref.read(onboardingAnalyticsProvider);
     analytics.onboardingStarted();
     _trackStepViewed(ref.read(onboardingProvider).currentPage);
@@ -74,22 +74,42 @@ class _OnboardingWrapperState extends ConsumerState<OnboardingWrapper> {
             .toList();
   }
 
-  /// Adds the live events page once events have loaded, but only while the
-  /// user has not passed Tradition: the page goes after it, so the current
-  /// page keeps its index. It stays for the rest of the flow, even if the
-  /// list later empties; the page then says nothing is live.
-  void _addLiveEventsStepIfDue(AsyncValue<List<GroupEvent>> value) {
-    if (_steps.contains(OnboardingStep.liveEvents)) return;
-    final events = value.valueOrNull;
-    if (events == null || events.isEmpty) return;
-    final traditionIndex = _steps.indexOf(OnboardingStep.tradition);
-    if (ref.read(onboardingProvider).currentPage > traditionIndex) return;
-    final steps = ref.read(onboardingStepsProvider(true));
-    if (!mounted) {
-      _setSteps(steps);
-      return;
+  /// Tradition's Continue, once the traditions are saved. For a signed-in
+  /// user the backend narrows `GET /events` to their saved traditions, so the
+  /// live events are loaded only now. The live events page comes next when
+  /// any are live; otherwise it is left out (or taken out, if an earlier
+  /// pass through Tradition added it) and Finish comes next. Either way only
+  /// pages after the current one change.
+  Future<void> _continueFromTradition(int page) async {
+    if (ref.read(onboardingProvider).currentPage != page) return;
+    final events = await _loadLiveEvents();
+    if (!mounted || ref.read(onboardingProvider).currentPage != page) return;
+    final steps = ref.read(onboardingStepsProvider(events.isNotEmpty));
+    if (!listEquals(steps, _steps)) setState(() => _setSteps(steps));
+    ref.read(onboardingProvider.notifier).goToNextPage();
+  }
+
+  /// The live events for the traditions just saved. A failure or a slow
+  /// response reads as none, so the user is never stuck on Tradition.
+  Future<List<GroupEvent>> _loadLiveEvents() async {
+    try {
+      final Future<List<GroupEvent>> events;
+      if (_liveEventsSubscription == null) {
+        // The first load: subscribing starts it, and keeps the list alive
+        // for the live events page.
+        _liveEventsSubscription = ref.listenManual(
+          onboardingLiveEventsProvider,
+          (_, _) {},
+        );
+        events = ref.read(onboardingLiveEventsProvider.future);
+      } else {
+        // Back on Tradition: the traditions may have changed.
+        events = ref.refresh(onboardingLiveEventsProvider.future);
+      }
+      return await events.timeout(_liveEventsTimeout);
+    } catch (_) {
+      return const [];
     }
-    setState(() => _setSteps(steps));
   }
 
   void _trackStepViewed(int page) {
@@ -153,7 +173,7 @@ class _OnboardingWrapperState extends ConsumerState<OnboardingWrapper> {
         stepCount: progressCount,
       ),
       OnboardingStep.tradition => OnboardingScreenTradition(
-        onNext: _nextFrom(page),
+        onNext: () => _continueFromTradition(page),
         onBack: _previousFrom(page),
         stepIndex: progressIndex,
         stepCount: progressCount,
