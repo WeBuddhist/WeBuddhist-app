@@ -8,8 +8,10 @@ import 'package:flutter_pecha/features/onboarding/presentation/widgets/onboardin
 /// Continue.
 ///
 /// Sizes follow the Figma "Onboarding" frames (390 × 844). Their top bar sits
-/// 76 pt and the button bottom 74 pt from the frame edges; the iPhone safe
-/// area takes 47 and 34 of that, so the rest is padding here.
+/// 76 pt from the top on pages without a back chevron (display name,
+/// language) and 66 pt on pages with one (tradition, live events); the button
+/// bottom is 74 pt from the bottom. The iPhone safe area takes 47 and 34 of
+/// that, so the rest is padding here.
 class OnboardingChoiceScaffold extends StatelessWidget {
   const OnboardingChoiceScaffold({
     super.key,
@@ -64,7 +66,7 @@ class OnboardingChoiceScaffold extends StatelessWidget {
     // The back chevron needs a 48-tall tap target. It is centred on the
     // 24-tall progress row, so that row grows by 12 on each side and the
     // padding around it shrinks by the same amount: the bar and the title
-    // stay where Figma puts them.
+    // stay where Figma puts them, which on back pages is 10 higher.
     final hasBack = onBack != null;
     final rowHeight = hasBack ? 48.0 : 24.0;
 
@@ -80,7 +82,9 @@ class OnboardingChoiceScaffold extends StatelessWidget {
               child: SingleChildScrollView(
                 keyboardDismissBehavior:
                     ScrollViewKeyboardDismissBehavior.onDrag,
-                padding: EdgeInsets.fromLTRB(20, hasBack ? 17 : 29, 20, 0),
+                // With back: 7 + 12 above the bar = 19, so the bar sits at
+                // 47 + 19 = 66. Without: 29, so it sits at 76.
+                padding: EdgeInsets.fromLTRB(20, hasBack ? 7 : 29, 20, 0),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
