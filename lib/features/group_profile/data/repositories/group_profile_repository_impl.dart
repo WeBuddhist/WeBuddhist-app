@@ -23,6 +23,7 @@ import 'package:flutter_pecha/features/group_profile/domain/entities/group_pract
 import 'package:flutter_pecha/features/group_profile/domain/entities/group_profile.dart';
 import 'package:flutter_pecha/features/group_profile/domain/entities/group_report.dart';
 import 'package:flutter_pecha/features/group_profile/domain/entities/group_reports_page.dart';
+import 'package:flutter_pecha/features/group_profile/domain/live_events.dart';
 import 'package:flutter_pecha/features/group_profile/domain/repositories/group_profile_repository.dart';
 
 class GroupProfileRepositoryImpl implements GroupProfileRepositoryInterface {
@@ -660,6 +661,30 @@ class GroupProfileRepositoryImpl implements GroupProfileRepositoryInterface {
       return Left(RateLimitFailure(e.message));
     } catch (e) {
       return Left(UnknownFailure('Failed to load events: $e'));
+    }
+  }
+
+  @override
+  Future<Either<Failure, List<GroupEvent>>> getLiveEvents({
+    required String language,
+    DateTime? now,
+  }) async {
+    final at = now ?? DateTime.now();
+    try {
+      final model = await remote.fetchLiveEvents(language: language, now: at);
+      return Right(liveEventsAt(model.toEntity().events, at));
+    } on ServerException catch (e) {
+      return Left(ServerFailure(e.message));
+    } on NetworkException catch (e) {
+      return Left(NetworkFailure(e.message));
+    } on AuthenticationException catch (e) {
+      return Left(AuthenticationFailure(e.message));
+    } on NotFoundException catch (e) {
+      return Left(NotFoundFailure(e.message));
+    } on RateLimitException catch (e) {
+      return Left(RateLimitFailure(e.message));
+    } catch (e) {
+      return Left(UnknownFailure('Failed to load live events: $e'));
     }
   }
 

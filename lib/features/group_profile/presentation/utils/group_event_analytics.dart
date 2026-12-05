@@ -56,8 +56,8 @@ class GroupEventAnalytics {
 
   /// The event detail screen showed an event; fired once per visit.
   /// [source] is where it was opened from when the opener said so: `home`,
-  /// `connect`, `group_page`, `home_banner`, `calendar`, `push`, `deep_link`
-  /// or `created`.
+  /// `connect`, `group_page`, `home_banner`, `calendar`, `push`, `deep_link`,
+  /// `created` or `onboarding`.
   void eventViewed({
     required String eventId,
     required String groupId,

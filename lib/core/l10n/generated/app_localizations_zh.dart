@@ -758,6 +758,21 @@ class AppLocalizationsZh extends AppLocalizations {
   String get onboarding_tradition_show_all_title => '顯示所有內容';
 
   @override
+  String get onboarding_live_events_title => 'Join a live event';
+
+  @override
+  String get onboarding_live_events_subtitle =>
+      'These events are happening right now. Tap one to join it and its space, or continue to skip.';
+
+  @override
+  String get onboarding_live_events_empty =>
+      'No events are live right now. You can find events later in Connect.';
+
+  @override
+  String get onboarding_live_events_join_failed =>
+      'Couldn\'t join this event. Please try again.';
+
+  @override
   String get plan_go_to_practice => '前往修持計畫';
 
   @override

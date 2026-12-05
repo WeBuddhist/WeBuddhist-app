@@ -19,6 +19,12 @@ class GroupEventListTile extends StatelessWidget {
   final double? lineHeight;
   final VoidCallback? onTap;
 
+  /// Leads the chips with a red LIVE chip; for lists of events on now.
+  final bool showLiveBadge;
+
+  /// Adds a "{count} participants" chip.
+  final bool showParticipantCount;
+
   const GroupEventListTile({
     super.key,
     required this.event,
@@ -26,9 +32,14 @@ class GroupEventListTile extends StatelessWidget {
     required this.isDark,
     this.lineHeight,
     this.onTap,
+    this.showLiveBadge = false,
+    this.showParticipantCount = false,
   });
 
   static const _imageSize = 112.0;
+
+  /// The live red used by the home live pill's dot.
+  static const _liveColor = Color(0xFFE53935);
 
   @override
   Widget build(BuildContext context) {
@@ -183,6 +194,13 @@ class GroupEventListTile extends StatelessWidget {
         : AppColors.eventInPersonChip;
 
     return [
+      if (showLiveBadge)
+        _EventChip(
+          label: context.l10n.event_live_badge,
+          color: Colors.white,
+          backgroundColor: _liveColor,
+          lineHeight: lineHeight,
+        ),
       // Solid and inverted against the theme so it reads before the rest.
       if (hasEnded)
         _EventChip(
@@ -207,6 +225,15 @@ class GroupEventListTile extends StatelessWidget {
           color: isDark
               ? AppColors.eventOnlineChipDark
               : AppColors.eventOnlineChip,
+          lineHeight: lineHeight,
+        ),
+      if (showParticipantCount && event.participantCount > 0)
+        _EventChip(
+          icon: AppAssets.usersThree,
+          label: context.l10n.connect_event_participants_attending(
+            event.participantCount,
+          ),
+          color: isDark ? AppColors.textTertiaryDark : AppColors.textSecondary,
           lineHeight: lineHeight,
         ),
     ];

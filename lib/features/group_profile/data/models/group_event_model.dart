@@ -281,6 +281,9 @@ class GroupEventModel {
   final String? locationId;
   final GroupEventLocationModel? location;
   final String? eventFormat;
+  final String? timezone;
+  final String? startTime;
+  final String? endTime;
   final String? myParticipationType;
   final bool chatEnabled;
   final String? chatRoomId;
@@ -321,6 +324,9 @@ class GroupEventModel {
     this.locationId,
     this.location,
     this.eventFormat,
+    this.timezone,
+    this.startTime,
+    this.endTime,
     this.myParticipationType,
     this.chatEnabled = false,
     this.chatRoomId,
@@ -377,6 +383,9 @@ class GroupEventModel {
           ? GroupEventLocationModel.fromJson(locationJson)
           : null,
       eventFormat: json['event_format'] as String?,
+      timezone: json['timezone'] as String?,
+      startTime: json['start_time'] as String?,
+      endTime: json['end_time'] as String?,
       myParticipationType: json['my_participation_type'] as String?,
       chatEnabled: json['chat_enabled'] as bool? ?? false,
       chatRoomId: json['chat_room_id'] as String?,
@@ -437,6 +446,9 @@ class GroupEventModel {
       locationId: locationId,
       location: location?.toEntity(),
       eventFormat: eventFormat,
+      timezone: timezone,
+      startTime: startTime,
+      endTime: endTime,
       myParticipationType: GroupEventParticipationType.fromApi(
         myParticipationType,
       ),

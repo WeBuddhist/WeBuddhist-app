@@ -30,6 +30,11 @@ final pendingOnboardingPlanProvider = StateProvider<UserPlansModel?>(
   (ref) => null,
 );
 
+/// The id of a live event the user joined on the onboarding live events page.
+/// Set as onboarding completes, consumed once by [HomeScreen] after its
+/// notification-permission flow, which then opens the event page.
+final pendingOnboardingEventProvider = StateProvider<String?>((ref) => null);
+
 /// [connectHasUnread] dots the Connect tab: a joined space has unread chat or
 /// prayer requests.
 List<AppBottomBarItemModel<int>> mainNavigationItems(

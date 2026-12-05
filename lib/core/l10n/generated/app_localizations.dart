@@ -1429,6 +1429,30 @@ abstract class AppLocalizations {
   /// **'Show me everything'**
   String get onboarding_tradition_show_all_title;
 
+  /// No description provided for @onboarding_live_events_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Join a live event'**
+  String get onboarding_live_events_title;
+
+  /// No description provided for @onboarding_live_events_subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'These events are happening right now. Tap one to join it and its space, or continue to skip.'**
+  String get onboarding_live_events_subtitle;
+
+  /// No description provided for @onboarding_live_events_empty.
+  ///
+  /// In en, this message translates to:
+  /// **'No events are live right now. You can find events later in Connect.'**
+  String get onboarding_live_events_empty;
+
+  /// No description provided for @onboarding_live_events_join_failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t join this event. Please try again.'**
+  String get onboarding_live_events_join_failed;
+
   /// No description provided for @plan_go_to_practice.
   ///
   /// In en, this message translates to:
