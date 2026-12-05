@@ -495,8 +495,9 @@ class GroupProfileRemoteDatasource {
   /// joined ones, so a user who has joined nothing still gets them.
   ///
   /// The backend matches dates only, not the daily time window, so callers
-  /// filter with [GroupEvent.isLiveAt]. Switch to `GET /events/live` once the
-  /// backend has it (WeBuddhist-app#1264).
+  /// filter with [GroupEvent.isLiveAt]. This is the intended design: the
+  /// backend has no live endpoint and leaves "live" to the client
+  /// (WeBuddhist-app#1264).
   Future<GroupEventsPageModel> fetchLiveEvents({
     required String language,
     int skip = 0,
