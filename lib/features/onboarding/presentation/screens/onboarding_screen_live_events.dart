@@ -2,10 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_pecha/core/extensions/context_ext.dart';
 import 'package:flutter_pecha/features/group_profile/domain/entities/group_event.dart';
 import 'package:flutter_pecha/features/group_profile/presentation/providers/group_profile_providers.dart';
-import 'package:flutter_pecha/features/group_profile/presentation/widgets/group_event_list_tile.dart';
 import 'package:flutter_pecha/features/onboarding/presentation/providers/onboarding_live_events_provider.dart';
 import 'package:flutter_pecha/features/onboarding/presentation/utils/onboarding_analytics.dart';
 import 'package:flutter_pecha/features/onboarding/presentation/widgets/onboarding_choice_scaffold.dart';
+import 'package:flutter_pecha/features/onboarding/presentation/widgets/onboarding_live_event_card.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 
 /// Onboarding screen: the events live right now. Tapping one joins it, which
@@ -17,8 +17,6 @@ class OnboardingScreenLiveEvents extends ConsumerStatefulWidget {
     required this.onContinue,
     required this.onBack,
     required this.onEventJoined,
-    this.stepIndex = 0,
-    this.stepCount = 1,
     this.now = DateTime.now,
   });
 
@@ -28,10 +26,6 @@ class OnboardingScreenLiveEvents extends ConsumerStatefulWidget {
   /// Completes onboarding and opens the event. False when onboarding could
   /// not be saved; the page then stays.
   final Future<bool> Function(String eventId) onEventJoined;
-
-  /// Position in the progress bar; see [OnboardingChoiceScaffold.stepCount].
-  final int stepIndex;
-  final int stepCount;
 
   /// The clock events are checked against; tests pass a fixed one.
   final DateTime Function() now;
@@ -122,8 +116,10 @@ class _OnboardingScreenLiveEventsState
     final events = ref.watch(onboardingLiveEventsProvider);
 
     return OnboardingChoiceScaffold(
-      stepIndex: widget.stepIndex,
-      stepCount: widget.stepCount,
+      // An optional page outside the counted steps: no progress bar.
+      stepIndex: 0,
+      showProgress: false,
+      continueLabel: l10n.onboarding_live_events_maybe_later,
       title: l10n.onboarding_live_events_title,
       subtitle: l10n.onboarding_live_events_subtitle,
       onBack: _joiningEventId == null ? widget.onBack : null,
@@ -162,24 +158,25 @@ class _OnboardingScreenLiveEventsState
   }
 
   Widget _buildList(List<GroupEvent> events) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
     final isJoining = _joiningEventId != null;
-    return Column(
-      children: [
-        for (final event in events)
-          Opacity(
-            opacity: isJoining && _joiningEventId != event.id ? 0.5 : 1,
-            child: GroupEventListTile(
-              key: ValueKey(event.id),
-              event: event,
-              showGroup: true,
-              isDark: isDark,
-              showLiveBadge: true,
-              showParticipantCount: true,
-              onTap: isJoining ? null : () => _join(event, events),
+    // Figma: 16 above the first card, 16 between cards.
+    return Padding(
+      padding: const EdgeInsets.only(top: 16),
+      child: Column(
+        children: [
+          for (final (index, event) in events.indexed) ...[
+            if (index > 0) const SizedBox(height: 16),
+            Opacity(
+              opacity: isJoining && _joiningEventId != event.id ? 0.5 : 1,
+              child: OnboardingLiveEventCard(
+                key: ValueKey(event.id),
+                event: event,
+                onTap: isJoining ? null : () => _join(event, events),
+              ),
             ),
-          ),
-      ],
+          ],
+        ],
+      ),
     );
   }
 }

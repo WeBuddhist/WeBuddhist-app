@@ -793,11 +793,16 @@ class AppLocalizationsMy extends AppLocalizations {
   String get onboarding_tradition_show_all_title => 'အားလုံးကို ပြပါ';
 
   @override
-  String get onboarding_live_events_title => 'Join a live event';
+  String get onboarding_live_events_title => 'Ongoing Events:';
 
   @override
-  String get onboarding_live_events_subtitle =>
-      'These events are happening right now. Tap one to join it and its space, or continue to skip.';
+  String get onboarding_live_events_subtitle => 'Tap an event to join.';
+
+  @override
+  String get onboarding_live_events_live_now => 'Live now';
+
+  @override
+  String get onboarding_live_events_maybe_later => 'Maybe later';
 
   @override
   String get onboarding_live_events_empty =>

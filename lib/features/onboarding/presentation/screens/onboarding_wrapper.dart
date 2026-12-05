@@ -33,7 +33,8 @@ class _OnboardingWrapperState extends ConsumerState<OnboardingWrapper> {
   /// page, added once after the current page (see [_addLiveEventsStepIfDue]).
   late List<OnboardingStep> _steps;
 
-  /// The steps with a progress bar: all but Welcome and Finish.
+  /// The steps with a progress bar: all but Welcome, Finish and the optional
+  /// live events page, which the design leaves out of the count.
   late List<OnboardingStep> _progressSteps;
 
   /// Keeps the live events list loading, and loaded, for the whole flow.
@@ -65,7 +66,10 @@ class _OnboardingWrapperState extends ConsumerState<OnboardingWrapper> {
     _progressSteps =
         steps
             .where(
-              (s) => s != OnboardingStep.welcome && s != OnboardingStep.finish,
+              (s) =>
+                  s != OnboardingStep.welcome &&
+                  s != OnboardingStep.finish &&
+                  s != OnboardingStep.liveEvents,
             )
             .toList();
   }
@@ -158,8 +162,6 @@ class _OnboardingWrapperState extends ConsumerState<OnboardingWrapper> {
         onContinue: _nextFrom(page),
         onBack: _previousFrom(page),
         onEventJoined: _completeWithEvent,
-        stepIndex: progressIndex,
-        stepCount: progressCount,
       ),
       OnboardingStep.finish => OnboardingScreen5(
         onComplete: _completeOnboarding,

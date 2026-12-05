@@ -1432,14 +1432,26 @@ abstract class AppLocalizations {
   /// No description provided for @onboarding_live_events_title.
   ///
   /// In en, this message translates to:
-  /// **'Join a live event'**
+  /// **'Ongoing Events:'**
   String get onboarding_live_events_title;
 
   /// No description provided for @onboarding_live_events_subtitle.
   ///
   /// In en, this message translates to:
-  /// **'These events are happening right now. Tap one to join it and its space, or continue to skip.'**
+  /// **'Tap an event to join.'**
   String get onboarding_live_events_subtitle;
+
+  /// No description provided for @onboarding_live_events_live_now.
+  ///
+  /// In en, this message translates to:
+  /// **'Live now'**
+  String get onboarding_live_events_live_now;
+
+  /// No description provided for @onboarding_live_events_maybe_later.
+  ///
+  /// In en, this message translates to:
+  /// **'Maybe later'**
+  String get onboarding_live_events_maybe_later;
 
   /// No description provided for @onboarding_live_events_empty.
   ///

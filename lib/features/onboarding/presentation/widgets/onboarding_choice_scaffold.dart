@@ -23,6 +23,8 @@ class OnboardingChoiceScaffold extends StatelessWidget {
     this.onBack,
     this.continueEnabled = true,
     this.isSaving = false,
+    this.continueLabel,
+    this.showProgress = true,
   });
 
   /// Title color on light backgrounds (Figma "dark-bg").
@@ -44,6 +46,13 @@ class OnboardingChoiceScaffold extends StatelessWidget {
   final VoidCallback? onBack;
   final bool continueEnabled;
   final bool isSaving;
+
+  /// The button's text; null shows "Continue".
+  final String? continueLabel;
+
+  /// False hides the progress bar but keeps the back chevron's row, for an
+  /// optional page outside the counted steps.
+  final bool showProgress;
 
   @override
   Widget build(BuildContext context) {
@@ -99,10 +108,13 @@ class OnboardingChoiceScaffold extends StatelessWidget {
                               ),
                             ),
                           Expanded(
-                            child: OnboardingProgressBar(
-                              currentStep: stepIndex,
-                              totalSteps: stepCount,
-                            ),
+                            child:
+                                showProgress
+                                    ? OnboardingProgressBar(
+                                      currentStep: stepIndex,
+                                      totalSteps: stepCount,
+                                    )
+                                    : const SizedBox.shrink(),
                           ),
                         ],
                       ),
@@ -153,6 +165,7 @@ class OnboardingChoiceScaffold extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.fromLTRB(30, 12, 30, 40),
               child: _ContinueButton(
+                label: continueLabel ?? context.l10n.onboarding_continue,
                 enabled: canContinue,
                 isSaving: isSaving,
                 onPressed: onContinue,
@@ -167,11 +180,13 @@ class OnboardingChoiceScaffold extends StatelessWidget {
 
 class _ContinueButton extends StatelessWidget {
   const _ContinueButton({
+    required this.label,
     required this.enabled,
     required this.isSaving,
     required this.onPressed,
   });
 
+  final String label;
   final bool enabled;
   final bool isSaving;
   final VoidCallback? onPressed;
@@ -202,7 +217,7 @@ class _ContinueButton extends StatelessWidget {
                   ),
                 )
                 : Text(
-                  context.l10n.onboarding_continue,
+                  label,
                   style: const TextStyle(
                     fontSize: 18,
                     fontWeight: FontWeight.w600,

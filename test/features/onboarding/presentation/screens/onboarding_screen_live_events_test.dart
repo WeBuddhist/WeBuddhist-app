@@ -8,6 +8,7 @@ import 'package:flutter_pecha/features/group_profile/presentation/providers/grou
 import 'package:flutter_pecha/features/onboarding/presentation/providers/onboarding_live_events_provider.dart';
 import 'package:flutter_pecha/features/onboarding/presentation/screens/onboarding_screen_live_events.dart';
 import 'package:flutter_pecha/features/onboarding/presentation/utils/onboarding_analytics.dart';
+import 'package:flutter_pecha/features/onboarding/presentation/widgets/onboarding_progress_bar.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fpdart/fpdart.dart';
@@ -98,7 +99,9 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  testWidgets('lists the live events with a LIVE badge', (tester) async {
+  testWidgets('shows the design copy, live events and no progress bar', (
+    tester,
+  ) async {
     await pumpScreen(
       tester,
       live: events,
@@ -108,7 +111,12 @@ void main() {
     expect(find.text('Tara Puja'), findsOneWidget);
     expect(find.text('Medicine Buddha'), findsOneWidget);
     expect(find.text('Sangha'), findsOneWidget);
-    expect(find.text('LIVE'), findsNWidgets(2));
+    // Neither test event has dates, so the line is just the marker.
+    expect(find.text('Live now'), findsNWidgets(2));
+    expect(find.text('Ongoing Events:'), findsOneWidget);
+    expect(find.text('Tap an event to join.'), findsOneWidget);
+    expect(find.text('Maybe later'), findsOneWidget);
+    expect(find.byType(OnboardingProgressBar), findsNothing);
   });
 
   testWidgets('tapping an event joins it, then completes onboarding', (
@@ -167,7 +175,7 @@ void main() {
     expect(find.text('Something went wrong. Please try again'), findsOneWidget);
   });
 
-  testWidgets('with nothing live it says so and Continue still works', (
+  testWidgets('with nothing live it says so and Maybe later still works', (
     tester,
   ) async {
     await pumpScreen(
@@ -183,7 +191,7 @@ void main() {
       findsOneWidget,
     );
 
-    await tester.tap(find.text('Continue'));
+    await tester.tap(find.text('Maybe later'));
     await tester.pump();
 
     expect(continues, 1);
