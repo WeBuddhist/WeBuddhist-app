@@ -24,8 +24,6 @@ class ConnectRepositoryImpl implements ConnectRepository {
   final ConnectRemoteDatasource remote;
   final ScreenCacheStore store;
 
-  static const int _myGroupsLimit = 20;
-
   @override
   Future<Either<Failure, DiscoverGroupsPage>> getDiscoverGroups({
     required String language,
@@ -121,17 +119,14 @@ class ConnectRepositoryImpl implements ConnectRepository {
     return ScreenCacheSource(
       store: store,
       key: ScreenCacheKey.user('my_groups', userId: userId, language: language),
-      fetchJson:
-          () => remote.fetchMyGroupsJson(
-            language: language,
-            skip: 0,
-            limit: _myGroupsLimit,
-          ),
+      // Every page, not just the first: membership checks, "Your spaces"
+      // and the realtime signals all read this one list.
+      fetchJson: () => remote.fetchAllMyGroupsJson(language: language),
       fromJson:
           (json) => ConnectRemoteDatasource.parseGroupsPage(
             json as Map<String, dynamic>,
             skip: 0,
-            limit: _myGroupsLimit,
+            limit: ConnectRemoteDatasource.myGroupsMaxPageSize,
           ),
       failureMessage: 'Failed to load my groups',
     );
