@@ -164,6 +164,60 @@ void main() {
     expect(container.read(seeded).requireValue, 'remote');
   });
 
+  test(
+    'an awaited stream-bound future still resolves after autoDispose drops '
+    'the build',
+    () async {
+      final updates = StreamController<String>();
+      addTearDown(updates.close);
+      final unseeded = AsyncNotifierProvider.autoDispose<
+        AutoDisposeScreenCacheNotifier<String, String>,
+        String
+      >(
+        () => AutoDisposeScreenCacheNotifier(
+          (ref, bind) => bind.stream(null, updates.stream),
+        ),
+      );
+      final container = ProviderContainer();
+      addTearDown(container.dispose);
+
+      // ref.read keeps no listener, so the provider is disposed before the
+      // first value arrives, the way a button's one-off read is.
+      final future = container.read(unseeded.future);
+      await pumpEventQueue();
+      updates.add('remote');
+
+      expect(await future.timeout(const Duration(seconds: 1)), 'remote');
+      // The kept subscription is released once the value is handed over.
+      await pumpEventQueue();
+      expect(updates.hasListener, isFalse);
+    },
+  );
+
+  test('a dropped stream-bound build passes on a first error', () async {
+    final updates = StreamController<String>();
+    addTearDown(updates.close);
+    final unseeded = AsyncNotifierProvider.autoDispose<
+      AutoDisposeScreenCacheNotifier<String, String>,
+      String
+    >(
+      () => AutoDisposeScreenCacheNotifier(
+        (ref, bind) => bind.stream(null, updates.stream),
+      ),
+    );
+    final container = ProviderContainer();
+    addTearDown(container.dispose);
+
+    final future = container.read(unseeded.future);
+    await pumpEventQueue();
+    updates.addError(StateError('offline'));
+
+    await expectLater(
+      future.timeout(const Duration(seconds: 1)),
+      throwsA(isA<StateError>()),
+    );
+  });
+
   test('fixed and pending notifiers serve tests', () async {
     final fixed = AsyncNotifierProvider<
       ScreenCacheNotifier<String, _Either>,

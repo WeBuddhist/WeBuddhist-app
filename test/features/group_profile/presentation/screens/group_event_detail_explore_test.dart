@@ -16,6 +16,8 @@ import 'package:flutter_pecha/features/group_profile/presentation/screens/group_
 import 'package:flutter_pecha/features/group_profile/presentation/widgets/group_event_live_player.dart';
 import 'package:flutter_pecha/features/group_profile/presentation/widgets/group_event_participants_drawer.dart';
 import 'package:flutter_pecha/features/group_profile/presentation/widgets/group_event_participation_dialog.dart';
+import 'package:flutter_pecha/features/connect/presentation/providers/connect_providers.dart';
+import 'package:flutter_pecha/features/group_profile/domain/entities/group_profile.dart';
 import 'package:flutter_pecha/features/home/domain/entities/series.dart';
 import 'package:flutter_pecha/features/home/presentation/providers/series_enrollment_provider.dart';
 import 'package:flutter_pecha/features/home/presentation/providers/series_provider.dart';
@@ -167,6 +169,9 @@ class _NoParticipants extends StateNotifier<GroupEventParticipantsState>
   _NoParticipants() : super(const GroupEventParticipantsState(hasMore: false));
 
   @override
+  Future<void> refresh() async {}
+
+  @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
@@ -182,8 +187,11 @@ class _NoMyPlans extends StateNotifier<MyPlansState>
 const _eventId = 'event-1';
 const _seriesId = 'series-1';
 
-GroupEvent _event({required String format, required bool isJoined}) =>
-    GroupEvent(
+GroupEvent _event({
+  required String format,
+  required bool isJoined,
+  GroupEventParticipationType? participation,
+}) => GroupEvent(
       id: _eventId,
       groupId: 'group-1',
       title: 'Green Tara Puja',
@@ -193,6 +201,7 @@ GroupEvent _event({required String format, required bool isJoined}) =>
       seriesId: _seriesId,
       series: const GroupEventPracticeRef(id: _seriesId, name: 'Green Tara'),
       eventFormat: format,
+      myParticipationType: participation,
     );
 
 final _series = Series(
@@ -293,6 +302,11 @@ Future<void> _pumpEventPage(
         ),
         groupProfileProvider.overrideWith(
           () => GroupProfileNotifier.fixed(const Left(NetworkFailure('test'))),
+        ),
+        // The attendee already belongs to the event's group, so a join goes
+        // straight to the event.
+        pendingJoinedGroupsProvider.overrideWith(
+          (ref) => const [GroupProfile(id: 'group-1')],
         ),
         seriesByIdProvider.overrideWith(
           () => AutoDisposeScreenCacheFamilyNotifier.fixed(Right(_series)),
@@ -441,6 +455,52 @@ void main() {
       tester.widget<ActivityList>(find.byType(ActivityList)).readOnly,
       isFalse,
     );
+  });
+
+  group('a hybrid attendee', () {
+    testWidgets('tapping the saved format enters without re-joining', (
+      tester,
+    ) async {
+      final enrollments = <String>[];
+      final joins = <String>[];
+      await _pumpEventPage(
+        tester,
+        event: _event(
+          format: 'hybrid',
+          isJoined: true,
+          participation: GroupEventParticipationType.offline,
+        ),
+        enrollments: enrollments,
+        joins: joins,
+      );
+
+      await _tapAndEnter(tester, 'Practice in-person');
+
+      expect(joins, isEmpty);
+      expect(_planDetails(tester).showLiveStream, isFalse);
+      expect(_planDetails(tester).readOnly, isFalse);
+    });
+
+    testWidgets('switching format saves it, then enters', (tester) async {
+      final enrollments = <String>[];
+      final joins = <String>[];
+      await _pumpEventPage(
+        tester,
+        event: _event(
+          format: 'hybrid',
+          isJoined: true,
+          participation: GroupEventParticipationType.offline,
+        ),
+        enrollments: enrollments,
+        joins: joins,
+        stream: () => Completer<Either<Failure, GroupEvent>>().future,
+      );
+
+      await _tapAndEnter(tester, 'Practice online');
+
+      expect(joins, [_eventId]);
+      expect(_planDetails(tester).showLiveStream, isTrue);
+    });
   });
 
   testWidgets('a past event keeps the view buttons, drops Join, and shows '
