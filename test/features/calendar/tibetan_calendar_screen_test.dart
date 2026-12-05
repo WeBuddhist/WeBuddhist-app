@@ -179,6 +179,30 @@ void main() {
     expect(todayButton.onPressed, isNull);
   });
 
+  testWidgets('Today brings the grid back after browsing other months', (
+    tester,
+  ) async {
+    final container = await pumpScreen(tester);
+    final now = DateTime.now();
+    final thisMonth = DateTime(now.year, now.month, 1);
+
+    // The month arrows and swipes move the grid, not the selected day.
+    container.read(focusedCalendarMonthProvider.notifier).state = DateTime(
+      now.year,
+      now.month + 1,
+      1,
+    );
+    await tester.pump();
+
+    final todayButton = find.widgetWithText(FilledButton, 'Today');
+    expect(tester.widget<FilledButton>(todayButton).onPressed, isNotNull);
+
+    await tester.tap(todayButton);
+    await tester.pump();
+    expect(container.read(focusedCalendarMonthProvider), thisMonth);
+    expect(tester.widget<FilledButton>(todayButton).onPressed, isNull);
+  });
+
   testWidgets('current month lists practice days', (tester) async {
     final container = await pumpScreen(tester);
     final month = DateTime(DateTime.now().year, DateTime.now().month, 1);
