@@ -32,6 +32,40 @@ GroupProfileRemoteDatasource _datasource(
 }
 
 void main() {
+  group('GroupProfileRemoteDatasource fetchLiveEvents', () {
+    test('asks for public events in progress now', () async {
+      late RequestOptions request;
+      final ds = _datasource((options) async {
+        request = options;
+        return ResponseBody.fromString(
+          '{"events":[{"id":"e1","group_id":"g1","start_time":"07:00"}],'
+          '"total":1,"skip":0,"limit":100}',
+          200,
+          headers: {
+            Headers.contentTypeHeader: [Headers.jsonContentType],
+          },
+        );
+      });
+
+      final page = await ds.fetchLiveEvents(
+        language: 'bo',
+        now: DateTime.utc(2026, 12, 4, 4, 30),
+      );
+
+      expect(request.method, 'GET');
+      expect(request.path, '/events');
+      expect(request.queryParameters, {
+        'from_date': '2026-12-04T04:30:00.000Z',
+        'to_date': '2026-12-04T04:30:00.000Z',
+        'include_unfollowed': true,
+        'language': 'bo',
+        'skip': 0,
+        'limit': 100,
+      });
+      expect(page.events.single.startTime, '07:00');
+    });
+  });
+
   group('GroupProfileRemoteDatasource joinGroupEvent', () {
     test('sends the participation type when one is chosen', () async {
       Object? sent;

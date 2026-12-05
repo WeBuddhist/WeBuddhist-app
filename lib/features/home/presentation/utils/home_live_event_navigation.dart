@@ -55,9 +55,14 @@ HomeLiveEventKind resolveHomeLiveEventKind({
 
 /// Pushes the event page straight away so it can show its own loading state.
 /// The page then resolves the live destination with [resolveHomeLiveEntry].
-void openHomeLiveEvent(BuildContext context, String eventId) {
+/// [source] names the entry point for `group_event_viewed`.
+void openHomeLiveEvent(
+  BuildContext context,
+  String eventId, {
+  String source = 'home_banner',
+}) {
   context.push(
-    AppRoutes.groupEventPath(eventId, source: 'home_banner'),
+    AppRoutes.groupEventPath(eventId, source: source),
     extra: const HomeLiveEventResolveEntry(),
   );
 }

@@ -23,6 +23,7 @@ import 'package:flutter_pecha/features/group_profile/domain/entities/group_pract
 import 'package:flutter_pecha/features/group_profile/domain/entities/group_profile.dart';
 import 'package:flutter_pecha/features/group_profile/domain/entities/group_report.dart';
 import 'package:flutter_pecha/features/group_profile/domain/entities/group_reports_page.dart';
+import 'package:flutter_pecha/features/group_profile/domain/live_events.dart';
 import 'package:flutter_pecha/features/group_profile/domain/repositories/group_profile_repository.dart';
 
 class GroupProfileRepositoryImpl implements GroupProfileRepositoryInterface {
@@ -30,6 +31,12 @@ class GroupProfileRepositoryImpl implements GroupProfileRepositoryInterface {
   final ScreenCacheStore store;
 
   GroupProfileRepositoryImpl({required this.remote, required this.store});
+
+  /// The backend's largest page.
+  static const _liveEventsPageSize = 100;
+
+  /// Caps [getLiveEvents] at 500 date-matching events.
+  static const _liveEventsMaxPages = 5;
 
   @override
   Stream<Either<Failure, GroupProfile>> watchGroupProfile(
@@ -660,6 +667,44 @@ class GroupProfileRepositoryImpl implements GroupProfileRepositoryInterface {
       return Left(RateLimitFailure(e.message));
     } catch (e) {
       return Left(UnknownFailure('Failed to load events: $e'));
+    }
+  }
+
+  @override
+  Future<Either<Failure, List<GroupEvent>>> getLiveEvents({
+    required String language,
+    DateTime? now,
+  }) async {
+    final at = now ?? DateTime.now();
+    try {
+      // The backend matches dates only, so a page can hold no event inside
+      // its daily window while a later one does: read every page, up to
+      // [_liveEventsMaxPages], before filtering.
+      final events = <GroupEvent>[];
+      for (var page = 0; page < _liveEventsMaxPages; page++) {
+        final model = await remote.fetchLiveEvents(
+          language: language,
+          skip: events.length,
+          limit: _liveEventsPageSize,
+          now: at,
+        );
+        final fetched = model.toEntity();
+        events.addAll(fetched.events);
+        if (fetched.events.isEmpty || !fetched.hasMore) break;
+      }
+      return Right(liveEventsAt(events, at));
+    } on ServerException catch (e) {
+      return Left(ServerFailure(e.message));
+    } on NetworkException catch (e) {
+      return Left(NetworkFailure(e.message));
+    } on AuthenticationException catch (e) {
+      return Left(AuthenticationFailure(e.message));
+    } on NotFoundException catch (e) {
+      return Left(NotFoundFailure(e.message));
+    } on RateLimitException catch (e) {
+      return Left(RateLimitFailure(e.message));
+    } catch (e) {
+      return Left(UnknownFailure('Failed to load live events: $e'));
     }
   }
 

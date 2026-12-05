@@ -491,6 +491,48 @@ class GroupProfileRemoteDatasource {
     }
   }
 
+  /// Published events in progress at [now], from public spaces as well as
+  /// joined ones, so a user who has joined nothing still gets them.
+  ///
+  /// The backend matches dates only, not the daily time window, so callers
+  /// filter with [GroupEvent.isLiveAt]. This is the intended design: the
+  /// backend has no live endpoint and leaves "live" to the client
+  /// (WeBuddhist-app#1264).
+  Future<GroupEventsPageModel> fetchLiveEvents({
+    required String language,
+    int skip = 0,
+    int limit = 100,
+    DateTime? now,
+  }) async {
+    final instant = (now ?? DateTime.now()).toUtc().toIso8601String();
+    try {
+      final response = await dio.get(
+        '/events',
+        queryParameters: {
+          'from_date': instant,
+          'to_date': instant,
+          'include_unfollowed': true,
+          'language': language,
+          'skip': skip,
+          'limit': limit,
+        },
+        options: Options(extra: {'no_cache': true}),
+      );
+
+      if (response.statusCode == 200) {
+        return GroupEventsPageModel.fromJson(
+          response.data as Map<String, dynamic>,
+          language: language,
+        );
+      }
+      _logger.error('Failed to load live events: ${response.statusCode}');
+      throw _statusToException(response.statusCode, 'Failed to load events');
+    } on DioException catch (e) {
+      _logger.error('Dio error in fetchLiveEvents', e);
+      throw _dioToException(e, 'Failed to load events');
+    }
+  }
+
   Future<GroupEventsPageModel> fetchGroupEvents(
     String groupId, {
     required String language,

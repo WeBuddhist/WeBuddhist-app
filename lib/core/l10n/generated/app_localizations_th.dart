@@ -782,6 +782,26 @@ class AppLocalizationsTh extends AppLocalizations {
   String get onboarding_tradition_show_all_title => 'แสดงทั้งหมด';
 
   @override
+  String get onboarding_live_events_title => 'Ongoing Events:';
+
+  @override
+  String get onboarding_live_events_subtitle => 'Tap an event to join.';
+
+  @override
+  String get onboarding_live_events_live_now => 'Live now';
+
+  @override
+  String get onboarding_live_events_maybe_later => 'Maybe later';
+
+  @override
+  String get onboarding_live_events_empty =>
+      'No events are live right now. You can find events later in Connect.';
+
+  @override
+  String get onboarding_live_events_join_failed =>
+      'Couldn\'t join this event. Please try again.';
+
+  @override
   String get plan_go_to_practice => 'ไปที่การปฏิบัติ';
 
   @override
