@@ -1766,7 +1766,7 @@ class _EditRoutineScreenState extends ConsumerState<EditRoutineScreen> {
                 _DoneButton(
                   onTap: _saveAndPop,
                   isDark: isDark,
-                  label: localizations.close,
+                  label: localizations.done,
                 ),
                 const SizedBox(height: 8),
                 Text(
