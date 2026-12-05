@@ -499,6 +499,7 @@ class GroupProfileRemoteDatasource {
   /// backend has it (WeBuddhist-app#1264).
   Future<GroupEventsPageModel> fetchLiveEvents({
     required String language,
+    int skip = 0,
     int limit = 100,
     DateTime? now,
   }) async {
@@ -511,7 +512,7 @@ class GroupProfileRemoteDatasource {
           'to_date': instant,
           'include_unfollowed': true,
           'language': language,
-          'skip': 0,
+          'skip': skip,
           'limit': limit,
         },
         options: Options(extra: {'no_cache': true}),

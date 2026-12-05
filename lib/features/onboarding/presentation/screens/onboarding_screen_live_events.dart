@@ -19,6 +19,7 @@ class OnboardingScreenLiveEvents extends ConsumerStatefulWidget {
     required this.onEventJoined,
     this.stepIndex = 0,
     this.stepCount = 1,
+    this.now = DateTime.now,
   });
 
   final VoidCallback onContinue;
@@ -32,6 +33,9 @@ class OnboardingScreenLiveEvents extends ConsumerStatefulWidget {
   final int stepIndex;
   final int stepCount;
 
+  /// The clock events are checked against; tests pass a fixed one.
+  final DateTime Function() now;
+
   @override
   ConsumerState<OnboardingScreenLiveEvents> createState() =>
       _OnboardingScreenLiveEventsState();
@@ -42,8 +46,40 @@ class _OnboardingScreenLiveEventsState
   /// The event being joined; every row is disabled meanwhile.
   String? _joiningEventId;
 
+  late final AppLifecycleListener _lifecycle;
+
+  @override
+  void initState() {
+    super.initState();
+    // The list was fetched when onboarding opened or the language changed,
+    // which can be minutes ago: fetch it again now the page is on screen,
+    // and whenever the app comes back to the foreground.
+    WidgetsBinding.instance.addPostFrameCallback((_) => _refresh());
+    _lifecycle = AppLifecycleListener(onResume: _refresh);
+  }
+
+  @override
+  void dispose() {
+    _lifecycle.dispose();
+    super.dispose();
+  }
+
+  void _refresh() {
+    if (!mounted || _joiningEventId != null) return;
+    ref.invalidate(onboardingLiveEventsProvider);
+  }
+
   Future<void> _join(GroupEvent event, List<GroupEvent> events) async {
     if (_joiningEventId != null) return;
+    // The row may have been drawn before the event's window closed.
+    if (!event.isLiveAt(widget.now())) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(context.l10n.recitation_live_session_ended)),
+      );
+      setState(() {});
+      _refresh();
+      return;
+    }
     setState(() => _joiningEventId = event.id);
 
     // No participation type: an online-only or in-person-only event gets
@@ -93,8 +129,8 @@ class _OnboardingScreenLiveEventsState
       onBack: _joiningEventId == null ? widget.onBack : null,
       isSaving: _joiningEventId != null,
       onContinue: widget.onContinue,
+      // A refresh keeps the list on screen; a new language shows the spinner.
       options: events.when(
-        skipLoadingOnRefresh: false,
         loading:
             () => const Padding(
               padding: EdgeInsets.only(top: 48),
@@ -102,8 +138,12 @@ class _OnboardingScreenLiveEventsState
             ),
         // The provider turns failures into an empty list; kept for safety.
         error: (_, _) => _buildEmpty(context),
-        data:
-            (items) => items.isEmpty ? _buildEmpty(context) : _buildList(items),
+        data: (items) {
+          // Checked again at each build: an event can end after the fetch.
+          final now = widget.now();
+          final live = items.where((event) => event.isLiveAt(now)).toList();
+          return live.isEmpty ? _buildEmpty(context) : _buildList(live);
+        },
       ),
     );
   }

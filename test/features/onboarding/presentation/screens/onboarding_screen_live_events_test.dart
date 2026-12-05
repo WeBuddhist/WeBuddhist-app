@@ -11,6 +11,7 @@ import 'package:flutter_pecha/features/onboarding/presentation/utils/onboarding_
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fpdart/fpdart.dart';
+import 'package:timezone/data/latest.dart' as tz;
 
 import '../../../../core/analytics/recording_analytics_service.dart';
 
@@ -47,11 +48,17 @@ void main() {
   late RecordingAnalyticsService analytics;
   late List<String> completedWith;
   late int continues;
+  late int fetches;
+  late DateTime clock;
+
+  setUpAll(tz.initializeTimeZones);
 
   setUp(() {
     analytics = RecordingAnalyticsService();
     completedWith = [];
     continues = 0;
+    fetches = 0;
+    clock = DateTime.utc(2026, 12, 5, 10);
   });
 
   Future<void> pumpScreen(
@@ -63,7 +70,10 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
-          onboardingLiveEventsProvider.overrideWith((ref) async => live),
+          onboardingLiveEventsProvider.overrideWith((ref) async {
+            fetches++;
+            return live;
+          }),
           groupProfileRepositoryProvider.overrideWithValue(repository),
           onboardingAnalyticsProvider.overrideWithValue(
             OnboardingAnalytics(analytics),
@@ -76,6 +86,7 @@ void main() {
           home: OnboardingScreenLiveEvents(
             onContinue: () => continues++,
             onBack: () {},
+            now: () => clock,
             onEventJoined: (eventId) async {
               completedWith.add(eventId);
               return completes;
@@ -176,5 +187,68 @@ void main() {
     await tester.pump();
 
     expect(continues, 1);
+  });
+
+  testWidgets('fetches the list again once the page is on screen', (
+    tester,
+  ) async {
+    await pumpScreen(
+      tester,
+      live: events,
+      repository: _JoinRepository(const Right(null)),
+    );
+
+    expect(fetches, 2);
+  });
+
+  testWidgets('leaves out an event that ended after it was fetched', (
+    tester,
+  ) async {
+    await pumpScreen(
+      tester,
+      live: [
+        ...events,
+        GroupEvent(
+          id: 'e3',
+          groupId: 'g3',
+          title: 'Ended puja',
+          endDate: DateTime.utc(2026, 12, 5, 9),
+        ),
+      ],
+      repository: _JoinRepository(const Right(null)),
+    );
+
+    expect(find.text('Ended puja'), findsNothing);
+    expect(find.text('Tara Puja'), findsOneWidget);
+  });
+
+  testWidgets('does not join an event whose window closed after it was drawn', (
+    tester,
+  ) async {
+    final repository = _JoinRepository(const Right(null));
+    await pumpScreen(
+      tester,
+      live: const [
+        GroupEvent(
+          id: 'e1',
+          groupId: 'g1',
+          title: 'Morning puja',
+          timezone: 'UTC',
+          startTime: '09:00',
+          endTime: '11:00',
+        ),
+      ],
+      repository: repository,
+    );
+    expect(find.text('Morning puja'), findsOneWidget);
+
+    clock = DateTime.utc(2026, 12, 5, 11, 30);
+    await tester.tap(find.text('Morning puja'));
+    await tester.pumpAndSettle();
+
+    expect(repository.joined, isEmpty);
+    expect(completedWith, isEmpty);
+    expect(find.text('The live session has ended'), findsOneWidget);
+    expect(find.text('Morning puja'), findsNothing);
   });
 }
