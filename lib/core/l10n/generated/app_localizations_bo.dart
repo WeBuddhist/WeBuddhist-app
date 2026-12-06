@@ -189,7 +189,7 @@ class AppLocalizationsBo extends AppLocalizations {
   String get mala_group_accumulations => 'ཞལ་འདོན་ཁ་སྣོན།';
 
   @override
-  String get mala_groups_section => 'ཚོགས་པ།';
+  String get mala_groups_section => 'Groups';
 
   @override
   String get mala_group_untitled => 'མིང་མེད་པའི་ཚོགས་པ།';
@@ -735,8 +735,7 @@ class AppLocalizationsBo extends AppLocalizations {
   String get notification_row_group_chats => 'ཚོགས་པའི་གླེང་མོལ།';
 
   @override
-  String get notification_row_my_prayer_requests =>
-      'ངའི་ཐུགས་སྨོན་སྐྱབས་འཇུག་ཞུ་བ།';
+  String get notification_row_my_prayer_requests => 'ངའི་སྐྱབས་ཞུ།';
 
   @override
   String get notification_row_others_prayer_requests =>
@@ -1007,7 +1006,7 @@ class AppLocalizationsBo extends AppLocalizations {
   String get home_group_events => 'གདམ་བསྒྲིགས་བྱེད་སྒོ།';
 
   @override
-  String get home_community_feed => 'From the community';
+  String get home_community_feed => 'ཚོགས་སྡེ་ཁག་ནས་སྤེལ་བ།';
 
   @override
   String get home_poems => 'སྙན་ངག';
@@ -1064,7 +1063,7 @@ class AppLocalizationsBo extends AppLocalizations {
   String get connect_event_accumulation_online => 'Online';
 
   @override
-  String get connect_event_accumulation_in_person => 'In-person';
+  String get connect_event_accumulation_in_person => 'ངོ་བཅར།';
 
   @override
   String get connect_event_has_ended => 'This event has ended';
@@ -1086,7 +1085,7 @@ class AppLocalizationsBo extends AppLocalizations {
 
   @override
   String connect_event_participants_attending(int count) {
-    return 'མཉམ་ཞུགས་མཁན། $count';
+    return 'མཉམ་ཞུགས་མཁན་ $count །';
   }
 
   @override
@@ -1911,7 +1910,7 @@ class AppLocalizationsBo extends AppLocalizations {
   String get calendar_choose_calendar => 'ལོ་ཐོ་འདེམས།';
 
   @override
-  String get settings_calendar_row => 'Calendar';
+  String get settings_calendar_row => 'ལོ་ཐོ།';
 
   @override
   String get calendar_tradition_vajrayana => 'རྡོ་རྗེ་ཐེག་པ།';
@@ -2278,12 +2277,12 @@ class AppLocalizationsBo extends AppLocalizations {
 
   @override
   String group_remove_member_title(String name) {
-    return 'Remove $name';
+    return 'ཚོགས་པ་ནས་ཕུད་དམ།';
   }
 
   @override
-  String group_remove_member_message(String duration) {
-    return 'They\'ll be removed from this space and can\'t rejoin for $duration.';
+  String group_remove_member_message(String duration, Object name) {
+    return '$name ཚོགས་པ་འདི་ནས་ཕུད་འགྲོ་བ་དང་། བཀག་སྡོམ་མ་བཏང་བར་ཡང་བསྐྱར་ཞུགས་མི་ཐུབ།';
   }
 
   @override
@@ -2835,7 +2834,7 @@ class AppLocalizationsBo extends AppLocalizations {
   }
 
   @override
-  String get plan_shorts_title => 'སྤྱི་ཚོགས་ཀྱི་བརྙན་ཐུང་།';
+  String get plan_shorts_title => 'ཚོགས་སྡེས་སྤེལ་བའི་བརྙན་ཐུང་།';
 
   @override
   String get author_details_load_error =>
@@ -3497,7 +3496,8 @@ class AppLocalizationsBo extends AppLocalizations {
       'The prayer request couldn\'t be deleted';
 
   @override
-  String get event_prayer_choose_intention => 'སྨོན་ལམ་གྱི་དམིགས་ཡུལ་ཞིག་འདེམས';
+  String get event_prayer_choose_intention =>
+      'སྨོན་ལམ་གྱི་དམིགས་ཡུལ་ཞིག་འདེམས།';
 
   @override
   String get event_prayer_intentions_failed =>
@@ -3552,7 +3552,7 @@ class AppLocalizationsBo extends AppLocalizations {
   String get event_prayer_sort_most_prayed => 'ཐུགས་སྨོན་རག་མང་ཤོས་ནས་སྟོན།';
 
   @override
-  String get event_prayer_sort_newest => 'སྐྱབས་ཞུ་གསར་ཤོས་ནས་སྟོན།';
+  String get event_prayer_sort_newest => 'གསར་ཤོས་ནས་སྟོན།';
 
   @override
   String get event_prayer_sort_oldest => 'སྐྱབས་ཞུ་རྙིང་ཤོས་ནས་སྟོན།';
@@ -3573,18 +3573,18 @@ class AppLocalizationsBo extends AppLocalizations {
   String get event_prayer_see_translation => 'See translation';
 
   @override
-  String get event_prayer_see_original => 'See original';
+  String get event_prayer_see_original => 'མ་ཡིག་སྟོན།';
 
   @override
   String event_prayer_translated_from(String language) {
-    return 'Translated from $language';
+    return '$language ནས་འགྱུར།';
   }
 
   @override
   String get event_prayer_translated => 'Translated';
 
   @override
-  String get event_prayer_sort_mine => 'My prayers';
+  String get event_prayer_sort_mine => 'ངའི་སྐྱབས་ཞུ།';
 
   @override
   String get event_prayer_section_active => 'Active';
@@ -3613,32 +3613,32 @@ class AppLocalizationsBo extends AppLocalizations {
   String get event_prayer_find => 'Find a prayer for you';
 
   @override
-  String get event_prayer_random => 'Random';
+  String get event_prayer_random => 'གོ་རིམ་ངེས་མེད།';
 
   @override
-  String get event_prayer_finding => 'Finding a prayer...';
+  String get event_prayer_finding => 'སྐྱབས་ཞུ་ཞིག་འཚོལ་བཞིན་པ་་་་';
 
   @override
-  String get event_prayer_found => 'A prayer for you';
+  String get event_prayer_found => 'མི་འདི་ལ་ཐུགས་སྨོན་ཞིག་གནང་དགོས་འདུག';
 
   @override
   String get event_prayer_skip => 'Skip';
 
   @override
-  String get event_prayer_next => 'Next prayer';
+  String get event_prayer_next => 'སྐྱབས་ཞུ་རྗེས་མ།';
 
   @override
   String get event_prayer_be_first => 'Be the first to pray';
 
   @override
-  String get event_prayer_random_empty_title => 'No prayers to find yet';
+  String get event_prayer_random_empty_title => 'བཙལ་བྱའི་སྐྱབས་ཞུ་མི་འདུག';
 
   @override
   String get event_prayer_random_empty_body =>
-      'No one else has posted a request here yet';
+      'ད་བར་སུས་ཀྱང་སྐྱབས་འཇུག་ཞུས་མི་འདུག';
 
   @override
-  String get event_prayer_random_failed => 'Couldn\'t find a prayer';
+  String get event_prayer_random_failed => 'སྐྱབས་ཞུ་རྙེད་ཀྱི་མི་འདུག';
 
   @override
   String event_prayer_people_count(int count) {
@@ -3656,14 +3656,14 @@ class AppLocalizationsBo extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count prayers',
-      one: '1 prayer',
+      one: 'སྐྱབས་ཞུ་ $count །',
+      other: 'སྐྱབས་ཞུ་ $count །',
     );
     return '$_temp0';
   }
 
   @override
-  String get me_prayer_requests => 'My prayer requests';
+  String get me_prayer_requests => 'ངའི་སྐྱབས་ཞུ།';
 
   @override
   String get me_prayer_requests_empty_title => 'No prayer requests yet';
@@ -5034,10 +5034,10 @@ class AppLocalizationsBo extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'calendars',
-      one: 'calendar',
+      other: '$names calendars',
+      one: '$names calendar',
     );
-    return '$names $_temp0';
+    return '$_temp0';
   }
 
   @override
