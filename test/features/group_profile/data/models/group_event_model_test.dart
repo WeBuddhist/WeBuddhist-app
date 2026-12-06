@@ -412,4 +412,39 @@ void main() {
     expect(event.startTime, '07:00');
     expect(event.endTime, '17:00');
   });
+
+  test('fromJson reads v2 space_* fields', () {
+    // v2 says `space_*` where v1 says `group_*`.
+    final model = GroupEventModel.fromJson({
+      'id': 'e1',
+      'space_id': 's1',
+      'space_name': 'Space',
+      'space_avatar_url': 'https://a.test/s.png',
+      'space_accumulator_id': 'sa1',
+      'space_accumulator': {'id': 'sa1', 'name': 'Mani'},
+      'space_recitation_collection_id': 'rc1',
+      'space_recitation_collection': {'id': 'rc1', 'name': 'Book'},
+      'space_tradition': {'id': 't1', 'code': 'theravada', 'name': 'Theravada'},
+      'location': {'id': 'l1', 'space_id': 's1', 'name': 'Temple'},
+      'accumulations': [
+        {
+          'id': 'a1',
+          'space_accumulator_id': 'sa2',
+          'space_accumulator': {'id': 'sa2', 'name': 'Tara'},
+        },
+      ],
+    });
+
+    expect(model.groupId, 's1');
+    expect(model.groupName, 'Space');
+    expect(model.groupAvatarUrl, 'https://a.test/s.png');
+    expect(model.groupAccumulatorId, 'sa1');
+    expect(model.groupAccumulator?.name, 'Mani');
+    expect(model.groupRecitationCollectionId, 'rc1');
+    expect(model.groupRecitationCollection?.name, 'Book');
+    expect(model.traditionCode, 'theravada');
+    expect(model.location?.groupId, 's1');
+    expect(model.accumulations.single.groupAccumulatorId, 'sa2');
+    expect(model.accumulations.single.groupAccumulator?.name, 'Tara');
+  });
 }

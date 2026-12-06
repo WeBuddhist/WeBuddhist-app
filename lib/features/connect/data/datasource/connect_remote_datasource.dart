@@ -187,7 +187,7 @@ class ConnectRemoteDatasource {
   }) async {
     try {
       final response = await dio.get(
-        '/events',
+        ApiConfig.eventsV2Path,
         queryParameters: {
           'skip': skip,
           'limit': limit,
