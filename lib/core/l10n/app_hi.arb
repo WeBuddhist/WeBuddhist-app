@@ -83,7 +83,7 @@
     }
   },
   "mala_group_accumulations": "पाठ को इसमें जोड़ें",
-  "mala_groups_section": "स्पेस",
+  "mala_groups_section": "कार्यक्रम",
   "mala_group_untitled": "बिना शीर्षक वाला स्पेस",
   "mala_all_time_accumulation": "मेरा अब तक का कुल संचय",
   "mala_personal_practice": "व्यक्तिगत अभ्यास",
@@ -198,7 +198,7 @@
   "chant_book_status_members_note_no_space": "इस स्पेस के सदस्य",
   "chant_book_status_everyone": "सभी",
   "chant_book_status_everyone_note": "WeBuddhist पर कोई भी इसे ढूँढ सकता है",
-  "chant_book_add_chants_count": "{count, plural, =0 {पाठ जोड़ें} other {{count} पाठ जोड़ें}}",
+  "chant_book_add_chants_count": "{count, plural,\n=0 {पाठ जोड़ें}\nother {{count} पाठ जोड़ें}\n}",
   "chant_book_add_to_label": "इसमें जोड़ें",
   "chant_book_just_me": "केवल मैं",
   "chant_book_suggested_name": "{chant} जप पुस्तक",

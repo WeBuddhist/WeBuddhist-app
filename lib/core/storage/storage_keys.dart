@@ -258,6 +258,10 @@ class StorageKeys {
   /// opens on its info the first time and on its feed after that.
   static const String connectOpenedSpaceIds = 'connect_opened_space_ids';
 
+  /// Group ids of the spaces opened most recently, newest first, so "Your
+  /// spaces" lists the last-opened ones on top.
+  static const String connectRecentSpaceIds = 'connect_recent_space_ids';
+
   // ========== BUSINESS LOGIC ==========
   /// Last profile update timestamp
   static const String lastProfileUpdate = 'last_profile_update';

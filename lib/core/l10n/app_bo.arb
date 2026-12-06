@@ -83,7 +83,7 @@
     }
   },
   "mala_group_accumulations": "ཞལ་འདོན་ཁ་སྣོན།",
-  "mala_groups_section": "ཚོགས་པ།",
+  "mala_groups_section": "Groups",
   "mala_group_untitled": "མིང་མེད་པའི་ཚོགས་པ།",
   "mala_all_time_accumulation": "ངའི་བསགས་གྲངས་ཁྱོན་བསྡོམས།",
   "mala_personal_practice": "སྒེར་གྱི་ཉམས་ལེན།",
@@ -198,7 +198,7 @@
   "chant_book_status_members_note_no_space": "ཚོགས་པ་འདིའི་ཚོགས་མི།",
   "chant_book_status_everyone": "ཚང་མ།",
   "chant_book_status_everyone_note": "WeBuddhist ཐོག་གི་སུས་ཀྱང་རྙེད་ཐུབ།",
-  "chant_book_add_chants_count": "{count, plural, =0 {ཞལ་འདོན་ཁ་སྣོན།} other {ཞལ་འདོན་ {count} ཁ་སྣོན།}}",
+  "chant_book_add_chants_count": "{count, plural,\n=0 {ཞལ་འདོན་ཁ་སྣོན།}\nother {ཞལ་འདོན་ {count} ཁ་སྣོན།}\n}",
   "chant_book_add_to_label": "ཁ་སྣོན་ས།",
   "chant_book_just_me": "ང་རང་ཁོ་ན།",
   "chant_book_suggested_name": "{chant} ཞལ་འདོན་དེབ།",
@@ -280,7 +280,7 @@
   "notification_row_timer": "དུས་འཛིན།",
   "notification_row_group_posts": "ཚོགས་པའི་སྤེལ་བ།",
   "notification_row_group_chats": "ཚོགས་པའི་གླེང་མོལ།",
-  "notification_row_my_prayer_requests": "ངའི་ཐུགས་སྨོན་སྐྱབས་འཇུག་ཞུ་བ།",
+  "notification_row_my_prayer_requests": "ངའི་སྐྱབས་ཞུ།",
   "notification_row_others_prayer_requests": "གཞན་གྱི་ཐུགས་སྨོན་སྐྱབས་འཇུག་ཞུ་བ།",
   "profile_default_bio": "WeBuddhist ལ་ཕེབས་པར་དགའ་བསུ་ཞུ།",
   "profile_guest_title": "མགྲོན་པོ་ལྟར་སྤྱོད་མཁན།",
@@ -906,7 +906,7 @@
   "timer_minute_session": "སྐར་མ་ {minutes} ཡི་ཉམས་ལེན།",
   "plan_day_of": "ཉིན་ {day} / {total}",
   "pagination_position": "{current} / {total}",
-  "plan_shorts_title": "སྤྱི་ཚོགས་ཀྱི་བརྙན་ཐུང་།",
+  "plan_shorts_title": "ཚོགས་སྡེས་སྤེལ་བའི་བརྙན་ཐུང་།",
   "author_details_load_error": "རྩོམ་པ་པོའི་ཞིབ་ཕྲའི་གནས་ཚུལ་ལེན་ཐུབ་ཀྱི་མི་འདུག\nཡང་བསྐྱར་ཚོད་ལྟ་གནང་རོགས།",
   "link_cannot_open": "འབྲེལ་མཐུད་འདི་ཁ་ཕྱེ་མ་ཐུབ།",
   "link_invalid": "URL ནུས་མེད།",
@@ -973,7 +973,7 @@
   "connect_events_filter_empty_hybrid": "རྣམ་པ་བསྲེས་མའི་ལས་རིམ་མེད།",
   "connect_event_fallback_title": "བྱེད་སྒོ།",
   "connect_group_fallback_title": "ཚོགས་པ།",
-  "connect_event_participants_attending": "མཉམ་ཞུགས་མཁན། {count}",
+  "connect_event_participants_attending": "མཉམ་ཞུགས་མཁན་ {count} །",
   "@connect_event_participants_attending": {
     "placeholders": {
       "count": {
@@ -1216,7 +1216,7 @@
   "event_puja_starts_in": "པཱུ་ཛ་འགོ་འཛུགས་པར་དུས་ཚོད།",
   "event_puja_not_started": "པུ་ཇ་ད་དུང་འགོ་བཙུགས་མེད",
   "event_prayer_new_request": "ཐུགས་སྨོན་སྐྱབས་འཇུག་གསར་དུ་ཞུ་བ།",
-  "event_prayer_choose_intention": "སྨོན་ལམ་གྱི་དམིགས་ཡུལ་ཞིག་འདེམས",
+  "event_prayer_choose_intention": "སྨོན་ལམ་གྱི་དམིགས་ཡུལ་ཞིག་འདེམས།",
   "event_prayer_intentions_failed": "སྨོན་ལམ་གྱི་དམིགས་ཡུལ་རྣམས་འཇུག་ཐུབ་མ་སོང་།",
   "event_prayer_you": "ཁྱེད།",
   "event_prayer_waiting_first": "ཐོག་མའི་སྨོན་ལམ་ལ་སྒུག་བཞིན་པ...",
@@ -1277,7 +1277,7 @@
   "practice_group_accumulator_already_added": "གྲངས་གསོག་འདི་ཁྱེད་ཀྱི་ཉམས་ལེན་ནང་སྔོན་ནས་ཡོད།",
   "event_prayer_sort_needs_prayers": "ཐུགས་སྨོན་གནང་དགོས་པ་ནས་སྟོན།",
   "event_prayer_sort_most_prayed": "ཐུགས་སྨོན་རག་མང་ཤོས་ནས་སྟོན།",
-  "event_prayer_sort_newest": "སྐྱབས་ཞུ་གསར་ཤོས་ནས་སྟོན།",
+  "event_prayer_sort_newest": "གསར་ཤོས་ནས་སྟོན།",
   "event_prayer_sort_oldest": "སྐྱབས་ཞུ་རྙིང་ཤོས་ནས་སྟོན།",
   "event_prayer_sort_by_intention": "སྐྱབས་ཞུའི་དགོས་དམིགས་ནས།",
   "event_prayer_hint_intention": "སྐྱབས་ཞུའི་དགོས་དོན།: {topics}",
@@ -1403,5 +1403,50 @@
   "guest_name_hint": "ཁྱེད་ཀྱི་མིང་།",
   "guest_name_required": "མུ་མཐུད་པར་ཁྱེད་ཀྱི་མིང་འབྲི་རོགས།",
   "login_error_guest_too_many": "དྲ་བ་འདི་ནས་མགྲོན་པོ་མང་དྲགས་པ་ཞུགས་འདུག ཅུང་ཙམ་རྗེས་སུ་ཡང་བསྐྱར་ཚོད་ལྟ་བྱོས།",
-  "space_entry_event_missing": "མཛད་སྒོ་འདི་རྙེད་མ་བྱུང་།"
+  "space_entry_event_missing": "མཛད་སྒོ་འདི་རྙེད་མ་བྱུང་།",
+  "home_community_feed": "ཚོགས་སྡེ་ཁག་ནས་སྤེལ་བ།",
+  "connect_event_accumulation_in_person": "ངོ་བཅར།",
+  "settings_calendar_row": "ལོ་ཐོ།",
+  "group_remove_member_title": "ཚོགས་པ་ནས་ཕུད་དམ།",
+  "@group_remove_member_title": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "group_remove_member_message": "ཁོང་ཚོགས་པ་འདི་ནས་ཕུད་འགྲོ་ཞིང་། {duration} རིང་ཡང་བསྐྱར་ཞུགས་མི་ཐུབ།",
+  "@group_remove_member_message": {
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "event_prayer_see_original": "མ་ཡིག་སྟོན།",
+  "event_prayer_translated_from": "{language} ནས་འགྱུར།",
+  "@event_prayer_translated_from": {
+    "placeholders": {
+      "language": {
+        "type": "String"
+      }
+    }
+  },
+  "event_prayer_sort_mine": "ངའི་སྐྱབས་ཞུ།",
+  "event_prayer_random": "གོ་རིམ་ངེས་མེད།",
+  "event_prayer_finding": "སྐྱབས་ཞུ་ཞིག་འཚོལ་བཞིན་པ་་་་",
+  "event_prayer_found": "མི་འདི་ལ་ཐུགས་སྨོན་ཞིག་གནང་དགོས་འདུག",
+  "event_prayer_next": "སྐྱབས་ཞུ་རྗེས་མ།",
+  "event_prayer_random_empty_title": "བཙལ་བྱའི་སྐྱབས་ཞུ་མི་འདུག",
+  "event_prayer_random_empty_body": "ད་བར་སུས་ཀྱང་སྐྱབས་འཇུག་ཞུས་མི་འདུག",
+  "event_prayer_random_failed": "སྐྱབས་ཞུ་རྙེད་ཀྱི་མི་འདུག",
+  "event_prayer_prayers_count": "{count, plural,\nother {སྐྱབས་ཞུ་ {count} །}\n=1 {སྐྱབས་ཞུ་ {count} །}\n}",
+  "@event_prayer_prayers_count": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "me_prayer_requests": "ངའི་སྐྱབས་ཞུ།"
 }

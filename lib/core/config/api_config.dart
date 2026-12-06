@@ -62,6 +62,10 @@ class ApiConfig {
   /// message type (`unread: {"TEXT": n, "PRAYER": n}`).
   static const String chatV2Path = '$v2Prefix/chat';
 
+  /// v2 prayer intentions (`GET /intentions`), narrowed by `event` or
+  /// `space` query to what that room offers.
+  static const String intentionsV2Path = '$v2Prefix/intentions';
+
   /// v2 per-user mantra routes: `/{id}/appearance` holds the user's deity
   /// image and bead skin for that mantra.
   static const String userMantrasV2Path = '$v2Prefix/users/me/mantras';
@@ -73,6 +77,11 @@ class ApiConfig {
   /// v2 accumulation list. With `owner_type=platform` it is the preset
   /// catalogue, and with the token each row carries the user's `last_used_at`.
   static const String accumulationsV2Path = '$v2Prefix/accumulations';
+
+  /// v2 events: list, detail and participants. Responses say `space_*` where
+  /// v1 says `group_*`, and the list filters by `space_id`. `/events/today`
+  /// and the recitation routes have no v2 version and stay on v1.
+  static const String eventsV2Path = '$v2Prefix/events';
 
   /// Full URL for a given path
   String urlFor(String path) => '$baseUrl$path';

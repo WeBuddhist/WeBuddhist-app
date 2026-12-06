@@ -106,12 +106,26 @@ class _NewPrayerRequestSheetState extends ConsumerState<NewPrayerRequestSheet> {
 
   void _onBodyChanged() => setState(() {});
 
+  /// The room whose intentions the picker offers. An edit from the viewer's
+  /// own list has no room, so it uses the event or space it was posted in.
+  PrayerRoomScope? get _intentionScope {
+    if (widget.scope case final scope?) return scope;
+    final editing = widget.editing;
+    if (editing?.event case final event?) {
+      return PrayerRoomScope.event(event.id);
+    }
+    if (editing?.group case final group?) {
+      return PrayerRoomScope.group(group.id);
+    }
+    return null;
+  }
+
   /// A request being edited carries its intention without the catalog's
   /// description, so prefer the catalog's copy of the same slug.
   ChatPrayerIntentionDTO? get _selectedIntention {
     final slug = _intention?.slug;
     final items =
-        ref.watch(prayerComposerIntentionsProvider(widget.scope)).valueOrNull ??
+        ref.watch(prayerIntentionsProvider(_intentionScope)).valueOrNull ??
         const [];
     return items.where((item) => item.slug == slug).firstOrNull ?? _intention;
   }
@@ -141,7 +155,7 @@ class _NewPrayerRequestSheetState extends ConsumerState<NewPrayerRequestSheet> {
     final slug = _intention?.slug;
     if (slug != null && slug == widget.editing?.intention?.slug) return true;
     final offered =
-        ref.watch(prayerComposerIntentionsProvider(widget.scope)).valueOrNull;
+        ref.watch(prayerIntentionsProvider(_intentionScope)).valueOrNull;
     if (offered == null) return true;
     return offered.any((item) => item.slug == slug);
   }
@@ -350,9 +364,7 @@ class _NewPrayerRequestSheetState extends ConsumerState<NewPrayerRequestSheet> {
         isDark ? AppColors.textPrimaryDark : AppColors.textPrimary;
     final muted = isDark ? AppColors.textTertiaryDark : AppColors.textSecondary;
     // Only what the event allows: the backend refuses any other.
-    final intentions = ref.watch(
-      prayerComposerIntentionsProvider(widget.scope),
-    );
+    final intentions = ref.watch(prayerIntentionsProvider(_intentionScope));
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -390,7 +402,10 @@ class _NewPrayerRequestSheetState extends ConsumerState<NewPrayerRequestSheet> {
                     ),
                   ),
                   TextButton(
-                    onPressed: () => ref.invalidate(prayerIntentionsProvider),
+                    onPressed:
+                        () => ref.invalidate(
+                          prayerIntentionsProvider(_intentionScope),
+                        ),
                     child: Text(context.l10n.group_chat_retry),
                   ),
                 ],

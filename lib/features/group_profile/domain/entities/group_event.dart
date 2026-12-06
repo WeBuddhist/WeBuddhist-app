@@ -223,11 +223,6 @@ class GroupEvent {
   /// Live prayer requests in the event's room; 0 until the room exists.
   final int prayerRequestCount;
 
-  /// Slugs of the prayer intentions the event's requests may use; null when
-  /// it allows every intention. The backend refuses any other
-  /// (INTENTION_NOT_ALLOWED_FOR_EVENT).
-  final List<String>? prayerIntentionSlugs;
-
   /// The tradition code (`pali`, `tibetan`, `chinese`) of the space that
   /// runs the event. Only the v2 event detail (`GET /events/{id}`) sends it.
   final String? traditionCode;
@@ -275,7 +270,6 @@ class GroupEvent {
     this.chatEnabled = false,
     this.chatRoomId,
     this.prayerRequestCount = 0,
-    this.prayerIntentionSlugs,
     this.traditionCode,
   });
 

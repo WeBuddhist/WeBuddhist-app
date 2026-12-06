@@ -183,7 +183,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get mala_group_accumulations => '加入持誦計數';
 
   @override
-  String get mala_groups_section => '社群';
+  String get mala_groups_section => 'Groups';
 
   @override
   String get mala_group_untitled => '未命名社群';
@@ -2165,7 +2165,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String group_remove_member_title(String name) {
-    return '移除 $name';
+    return '要從社群中移除嗎？';
   }
 
   @override
@@ -3447,16 +3447,16 @@ class AppLocalizationsZh extends AppLocalizations {
   String get event_prayer_random => 'Random';
 
   @override
-  String get event_prayer_finding => 'Finding a prayer...';
+  String get event_prayer_finding => 'Finding a pray request...';
 
   @override
-  String get event_prayer_found => 'A prayer for you';
+  String get event_prayer_found => 'This person needs your prayer';
 
   @override
   String get event_prayer_skip => 'Skip';
 
   @override
-  String get event_prayer_next => 'Next prayer';
+  String get event_prayer_next => 'Next prayer request';
 
   @override
   String get event_prayer_be_first => 'Be the first to pray';
@@ -4847,10 +4847,10 @@ class AppLocalizationsZh extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'calendars',
-      one: 'calendar',
+      other: '$names calendars',
+      one: '$names calendar',
     );
-    return '$names $_temp0';
+    return '$_temp0';
   }
 
   @override
@@ -5276,7 +5276,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get mala_group_accumulations => '加入持诵计数';
 
   @override
-  String get mala_groups_section => '社群';
+  String get mala_groups_section => '活动';
 
   @override
   String get mala_group_untitled => '未命名社群';

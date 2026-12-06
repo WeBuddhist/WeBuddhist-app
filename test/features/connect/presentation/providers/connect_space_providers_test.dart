@@ -92,4 +92,74 @@ void main() {
       expect(container.read(connectOpenedSpacesProvider).loaded, isTrue);
     });
   });
+
+  group('connectRecentSpacesProvider', () {
+    test(
+      'reads the recent spaces and moves an opened one to the top',
+      () async {
+        SharedPreferences.setMockInitialValues({
+          StorageKeys.connectRecentSpaceIds: ['a', 'b', 'c'],
+        });
+        final container = ProviderContainer();
+        addTearDown(container.dispose);
+
+        container.read(connectRecentSpacesProvider);
+        await Future<void>.delayed(Duration.zero);
+        expect(container.read(connectRecentSpacesProvider).ids, [
+          'a',
+          'b',
+          'c',
+        ]);
+
+        await container
+            .read(connectRecentSpacesProvider.notifier)
+            .markOpened('c');
+        expect(container.read(connectRecentSpacesProvider).ids, [
+          'c',
+          'a',
+          'b',
+        ]);
+        final prefs = await SharedPreferences.getInstance();
+        expect(prefs.getStringList(StorageKeys.connectRecentSpaceIds), [
+          'c',
+          'a',
+          'b',
+        ]);
+      },
+    );
+
+    test(
+      'keeps a space opened before the stored ids were read on top',
+      () async {
+        SharedPreferences.setMockInitialValues({
+          StorageKeys.connectRecentSpaceIds: ['a', 'b'],
+        });
+        final container = ProviderContainer();
+        addTearDown(container.dispose);
+
+        await container
+            .read(connectRecentSpacesProvider.notifier)
+            .markOpened('b');
+        await Future<void>.delayed(Duration.zero);
+        expect(container.read(connectRecentSpacesProvider).ids, ['b', 'a']);
+        expect(container.read(connectRecentSpacesProvider).loaded, isTrue);
+      },
+    );
+  });
+
+  group('sortSpacesByRecent', () {
+    const c = GroupProfile(id: 'c', title: 'C');
+    const d = GroupProfile(id: 'd', title: 'D');
+
+    test('recent first, the rest in their own order', () {
+      expect(
+        sortSpacesByRecent(const [_a, _b, c, d], const ['d', 'gone', 'b']),
+        [d, _b, _a, c],
+      );
+    });
+
+    test('no recent spaces keeps the order', () {
+      expect(sortSpacesByRecent(const [_a, _b], const []), [_a, _b]);
+    });
+  });
 }

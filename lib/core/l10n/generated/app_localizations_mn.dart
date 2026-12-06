@@ -189,7 +189,7 @@ class AppLocalizationsMn extends AppLocalizations {
   String get mala_group_accumulations => 'Уншлага нэмэх';
 
   @override
-  String get mala_groups_section => 'Орон зай';
+  String get mala_groups_section => 'Арга хэмжээ';
 
   @override
   String get mala_group_untitled => 'Нэргүй орон зай';
@@ -3620,16 +3620,16 @@ class AppLocalizationsMn extends AppLocalizations {
   String get event_prayer_random => 'Random';
 
   @override
-  String get event_prayer_finding => 'Finding a prayer...';
+  String get event_prayer_finding => 'Finding a pray request...';
 
   @override
-  String get event_prayer_found => 'A prayer for you';
+  String get event_prayer_found => 'This person needs your prayer';
 
   @override
   String get event_prayer_skip => 'Skip';
 
   @override
-  String get event_prayer_next => 'Next prayer';
+  String get event_prayer_next => 'Next prayer request';
 
   @override
   String get event_prayer_be_first => 'Be the first to pray';
@@ -5041,10 +5041,10 @@ class AppLocalizationsMn extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'calendars',
-      one: 'calendar',
+      other: '$names calendars',
+      one: '$names calendar',
     );
-    return '$names $_temp0';
+    return '$_temp0';
   }
 
   @override
