@@ -185,7 +185,7 @@ class AppLocalizationsTh extends AppLocalizations {
   String get mala_group_accumulations => 'เพิ่มการสวดไปที่';
 
   @override
-  String get mala_groups_section => 'กลุ่ม';
+  String get mala_groups_section => 'กิจกรรม';
 
   @override
   String get mala_group_untitled => 'กลุ่มไม่มีชื่อ';
@@ -2248,7 +2248,7 @@ class AppLocalizationsTh extends AppLocalizations {
   }
 
   @override
-  String group_remove_member_message(String duration) {
+  String group_remove_member_message(String duration, Object name) {
     return 'สมาชิกจะถูกนำออกจากกลุ่มนี้ และเข้าร่วมใหม่ไม่ได้เป็นเวลา $duration';
   }
 
@@ -4975,10 +4975,10 @@ class AppLocalizationsTh extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'calendars',
-      one: 'calendar',
+      other: '$names calendars',
+      one: '$names calendar',
     );
-    return '$names $_temp0';
+    return '$_temp0';
   }
 
   @override

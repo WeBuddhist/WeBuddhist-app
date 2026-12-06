@@ -135,7 +135,7 @@
   "chant_book_status_members_note_no_space": "ဤအဖွဲ့၏ အဖွဲ့ဝင်များ",
   "chant_book_status_everyone": "လူတိုင်း",
   "chant_book_status_everyone_note": "WeBuddhist ပေါ်ရှိ မည်သူမဆို ရှာတွေ့နိုင်သည်",
-  "chant_book_add_chants_count": "{count, plural, =0 {ရွတ်ဆိုရန်စာ ထည့်ရန်} other {ရွတ်ဆိုရန်စာ {count} ပုဒ် ထည့်ရန်}}",
+  "chant_book_add_chants_count": "{count, plural,\n=0 {ရွတ်ဆိုရန်စာ ထည့်ရန်}\nother {ရွတ်ဆိုရန်စာ {count} ပုဒ် ထည့်ရန်}\n}",
   "chant_book_add_to_label": "ထည့်မည့်နေရာ",
   "chant_book_just_me": "ကျွန်ုပ်တစ်ဦးတည်း",
   "chant_book_suggested_name": "{chant} စုစည်းမှု",

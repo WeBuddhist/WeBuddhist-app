@@ -190,7 +190,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get mala_group_accumulations => 'Add recitation to';
 
   @override
-  String get mala_groups_section => 'Groups';
+  String get mala_groups_section => 'Events';
 
   @override
   String get mala_group_untitled => 'Untitled space';
@@ -2260,7 +2260,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String group_remove_member_message(String duration) {
+  String group_remove_member_message(String duration, Object name) {
     return 'They\'ll be removed from this space and can\'t rejoin for $duration.';
   }
 
@@ -3389,7 +3389,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get event_puja_not_started => 'Puja not started yet';
 
   @override
-  String get event_prayer_requests => 'Prayer requests';
+  String get event_prayer_requests => 'Blessing request';
 
   @override
   String event_prayer_request_count(int count) {
@@ -3403,17 +3403,17 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get event_prayer_empty_title => 'No prayer requests yet';
+  String get event_prayer_empty_title => 'No blessing requests yet';
 
   @override
   String get event_prayer_empty_body =>
       'Your request and your space\'s requests will appear here';
 
   @override
-  String get event_prayer_add => 'Add a prayer request';
+  String get event_prayer_add => 'Add a blessing request';
 
   @override
-  String get event_prayer_hint => 'Share a prayer request';
+  String get event_prayer_hint => 'Share a blessing request';
 
   @override
   String event_prayer_hint_intention(String topics) {
@@ -3421,10 +3421,12 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get event_prayer_load_failed => 'Prayer requests couldn\'t be loaded';
+  String get event_prayer_load_failed =>
+      'Blessing requests couldn\'t be loaded';
 
   @override
-  String get event_prayer_closed => 'Prayer requests are closed for this event';
+  String get event_prayer_closed =>
+      'Blessing requests are closed for this event';
 
   @override
   String get group_prayer_closed => 'Prayer requests are closed for this space';
@@ -3434,7 +3436,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'It will be removed for everyone in this space.';
 
   @override
-  String get event_prayer_pray => 'Pray';
+  String get event_prayer_pray => 'Blessing';
 
   @override
   String event_prayer_my_count(int count) {
@@ -3442,7 +3444,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get event_prayer_new_request => 'New prayer request';
+  String get event_prayer_new_request => 'New blessing request';
 
   @override
   String get event_prayer_edit_request => 'Edit prayer request';
@@ -3465,17 +3467,17 @@ class AppLocalizationsEn extends AppLocalizations {
   String get event_prayer_intentions_failed => 'Intentions couldn\'t be loaded';
 
   @override
-  String get event_prayer_request_button => 'Request prayer';
+  String get event_prayer_request_button => 'Request blessing';
 
   @override
   String get event_prayer_you => 'You';
 
   @override
-  String get event_prayer_waiting_first => 'Waiting for the first prayer...';
+  String get event_prayer_waiting_first => 'Waiting for the first blessing...';
 
   @override
   String event_prayer_more_praying(int count) {
-    return '+$count more prayed';
+    return '+$count more blessing';
   }
 
   @override
@@ -3483,14 +3485,14 @@ class AppLocalizationsEn extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count people prayed',
-      one: '$count person prayed',
+      other: '$count more blessing',
+      one: '$count blessing',
     );
     return '$_temp0';
   }
 
   @override
-  String get event_prayer_praying_for_you => 'Prayed for you';
+  String get event_prayer_praying_for_you => 'You received blessing';
 
   @override
   String get event_prayer_your_request => 'Your request';
@@ -3499,7 +3501,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get event_prayer_supporters_failed => 'Couldn\'t load who is praying.';
 
   @override
-  String get event_prayer_no_supporters => 'No one is praying yet';
+  String get event_prayer_no_supporters => 'No blessing yet';
 
   @override
   String get event_prayer_sort_by => 'Pray for';
@@ -3575,16 +3577,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get event_prayer_random => 'Random';
 
   @override
-  String get event_prayer_finding => 'Finding a prayer...';
+  String get event_prayer_finding => 'Finding a pray request...';
 
   @override
-  String get event_prayer_found => 'A prayer for you';
+  String get event_prayer_found => 'This person needs your prayer';
 
   @override
   String get event_prayer_skip => 'Skip';
 
   @override
-  String get event_prayer_next => 'Next prayer';
+  String get event_prayer_next => 'Next prayer request';
 
   @override
   String get event_prayer_be_first => 'Be the first to pray';
@@ -4998,10 +5000,10 @@ class AppLocalizationsEn extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'calendars',
-      one: 'calendar',
+      other: '$names calendars',
+      one: '$names calendar',
     );
-    return '$names $_temp0';
+    return '$_temp0';
   }
 
   @override

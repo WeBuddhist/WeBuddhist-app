@@ -406,7 +406,7 @@ abstract class AppLocalizations {
   /// No description provided for @mala_groups_section.
   ///
   /// In en, this message translates to:
-  /// **'Groups'**
+  /// **'Events'**
   String get mala_groups_section;
 
   /// No description provided for @mala_group_untitled.
@@ -928,7 +928,7 @@ abstract class AppLocalizations {
   /// Button on Add chants for a space chant book: how many new chants it adds.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =0 {Add chants} =1 {Add 1 chant} other {Add {count} chants}}'**
+  /// **'{count, plural,\n=0 {Add chants}\n=1 {Add 1 chant}\nother {Add {count} chants}\n}'**
   String chant_book_add_chants_count(int count);
 
   /// Label over the places a new chant book can go, in New chant book.
@@ -4055,7 +4055,7 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'They\'ll be removed from this space and can\'t rejoin for {duration}.'**
-  String group_remove_member_message(String duration);
+  String group_remove_member_message(String duration, Object name);
 
   /// No description provided for @group_remove_member_blocked_for.
   ///
@@ -5300,7 +5300,7 @@ abstract class AppLocalizations {
   /// No description provided for @group_chat_preview_photos.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1 {1 photo} other {{count} photos}}'**
+  /// **'{count, plural,\n=1 {1 photo}\nother {{count} photos}\n}'**
   String group_chat_preview_photos(int count);
 
   /// No description provided for @group_chat_preview_video.
@@ -5312,7 +5312,7 @@ abstract class AppLocalizations {
   /// No description provided for @group_chat_preview_videos.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1 {1 video} other {{count} videos}}'**
+  /// **'{count, plural,\n=1 {1 video}\nother {{count} videos}\n}'**
   String group_chat_preview_videos(int count);
 
   /// No description provided for @group_chat_preview_media.
@@ -5900,7 +5900,7 @@ abstract class AppLocalizations {
   /// No description provided for @event_prayer_requests.
   ///
   /// In en, this message translates to:
-  /// **'Prayer requests'**
+  /// **'Blessing request'**
   String get event_prayer_requests;
 
   /// No description provided for @event_prayer_request_count.
@@ -5912,7 +5912,7 @@ abstract class AppLocalizations {
   /// No description provided for @event_prayer_empty_title.
   ///
   /// In en, this message translates to:
-  /// **'No prayer requests yet'**
+  /// **'No blessing requests yet'**
   String get event_prayer_empty_title;
 
   /// No description provided for @event_prayer_empty_body.
@@ -5924,13 +5924,13 @@ abstract class AppLocalizations {
   /// No description provided for @event_prayer_add.
   ///
   /// In en, this message translates to:
-  /// **'Add a prayer request'**
+  /// **'Add a blessing request'**
   String get event_prayer_add;
 
   /// No description provided for @event_prayer_hint.
   ///
   /// In en, this message translates to:
-  /// **'Share a prayer request'**
+  /// **'Share a blessing request'**
   String get event_prayer_hint;
 
   /// No description provided for @event_prayer_hint_intention.
@@ -5942,13 +5942,13 @@ abstract class AppLocalizations {
   /// No description provided for @event_prayer_load_failed.
   ///
   /// In en, this message translates to:
-  /// **'Prayer requests couldn\'t be loaded'**
+  /// **'Blessing requests couldn\'t be loaded'**
   String get event_prayer_load_failed;
 
   /// No description provided for @event_prayer_closed.
   ///
   /// In en, this message translates to:
-  /// **'Prayer requests are closed for this event'**
+  /// **'Blessing requests are closed for this event'**
   String get event_prayer_closed;
 
   /// No description provided for @group_prayer_closed.
@@ -5966,7 +5966,7 @@ abstract class AppLocalizations {
   /// No description provided for @event_prayer_pray.
   ///
   /// In en, this message translates to:
-  /// **'Pray'**
+  /// **'Blessing'**
   String get event_prayer_pray;
 
   /// No description provided for @event_prayer_my_count.
@@ -5978,7 +5978,7 @@ abstract class AppLocalizations {
   /// No description provided for @event_prayer_new_request.
   ///
   /// In en, this message translates to:
-  /// **'New prayer request'**
+  /// **'New blessing request'**
   String get event_prayer_new_request;
 
   /// No description provided for @event_prayer_edit_request.
@@ -6020,7 +6020,7 @@ abstract class AppLocalizations {
   /// No description provided for @event_prayer_request_button.
   ///
   /// In en, this message translates to:
-  /// **'Request prayer'**
+  /// **'Request blessing'**
   String get event_prayer_request_button;
 
   /// No description provided for @event_prayer_you.
@@ -6032,25 +6032,25 @@ abstract class AppLocalizations {
   /// No description provided for @event_prayer_waiting_first.
   ///
   /// In en, this message translates to:
-  /// **'Waiting for the first prayer...'**
+  /// **'Waiting for the first blessing...'**
   String get event_prayer_waiting_first;
 
   /// No description provided for @event_prayer_more_praying.
   ///
   /// In en, this message translates to:
-  /// **'+{count} more prayed'**
+  /// **'+{count} more blessing'**
   String event_prayer_more_praying(int count);
 
   /// No description provided for @event_prayer_people_praying.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural,\n=1 {{count} person prayed}\nother {{count} people prayed}\n}'**
+  /// **'{count, plural,\n=1 {{count} blessing}\nother {{count} more blessing}\n}'**
   String event_prayer_people_praying(int count);
 
   /// No description provided for @event_prayer_praying_for_you.
   ///
   /// In en, this message translates to:
-  /// **'Prayed for you'**
+  /// **'You received blessing'**
   String get event_prayer_praying_for_you;
 
   /// No description provided for @event_prayer_your_request.
@@ -6068,7 +6068,7 @@ abstract class AppLocalizations {
   /// No description provided for @event_prayer_no_supporters.
   ///
   /// In en, this message translates to:
-  /// **'No one is praying yet'**
+  /// **'No blessing yet'**
   String get event_prayer_no_supporters;
 
   /// No description provided for @event_prayer_sort_by.
@@ -6212,13 +6212,13 @@ abstract class AppLocalizations {
   /// No description provided for @event_prayer_finding.
   ///
   /// In en, this message translates to:
-  /// **'Finding a prayer...'**
+  /// **'Finding a pray request...'**
   String get event_prayer_finding;
 
   /// No description provided for @event_prayer_found.
   ///
   /// In en, this message translates to:
-  /// **'A prayer for you'**
+  /// **'This person needs your prayer'**
   String get event_prayer_found;
 
   /// No description provided for @event_prayer_skip.
@@ -6230,7 +6230,7 @@ abstract class AppLocalizations {
   /// No description provided for @event_prayer_next.
   ///
   /// In en, this message translates to:
-  /// **'Next prayer'**
+  /// **'Next prayer request'**
   String get event_prayer_next;
 
   /// No description provided for @event_prayer_be_first.
@@ -8670,7 +8670,7 @@ abstract class AppLocalizations {
   /// No description provided for @calendar_intro_calendars.
   ///
   /// In en, this message translates to:
-  /// **'{names} {count, plural, =1{calendar} other{calendars}}'**
+  /// **'{count, plural,\n=1 {{names} calendar}\nother {{names} calendars}\n}'**
   String calendar_intro_calendars(String names, int count);
 
   /// No description provided for @calendar_list_and.

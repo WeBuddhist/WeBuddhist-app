@@ -135,7 +135,7 @@
   "chant_book_status_members_note_no_space": "Thành viên của nhóm này",
   "chant_book_status_everyone": "Mọi người",
   "chant_book_status_everyone_note": "Mọi người trên WeBuddhist đều có thể tìm thấy",
-  "chant_book_add_chants_count": "{count, plural, =0 {Thêm bài tụng} other {Thêm {count} bài tụng}}",
+  "chant_book_add_chants_count": "{count, plural,\n=0 {Thêm bài tụng}\nother {Thêm {count} bài tụng}\n}",
   "chant_book_add_to_label": "Thêm vào",
   "chant_book_just_me": "Chỉ mình tôi",
   "chant_book_suggested_name": "Tuyển tập {chant}",
