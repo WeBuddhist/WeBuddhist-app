@@ -76,6 +76,7 @@ class PracticeChantListTile extends StatelessWidget {
         leadingDistribution:
             hasTibetanSegment ? AppFontConfig.tibetanLeadingDistribution : null,
       ),
+      text: firstSegmentContent,
     );
 
     final tile = Material(

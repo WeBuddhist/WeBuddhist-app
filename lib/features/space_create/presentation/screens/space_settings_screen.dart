@@ -56,8 +56,13 @@ class SpaceSettingsScreen extends ConsumerWidget {
     final role =
         ref.watch(groupMyPermissionProvider(profile.id)).valueOrNull?.role;
     final isOwner = GroupMemberRole.isOwner(role);
+    // An admin added from Studio, or one who left, can still manage the
+    // space, but has no push settings to change and nothing to leave.
+    final joined = lastConfirmedGroupMembership(
+      ref.watch(groupFollowProvider(followKey)),
+    );
     // A Page's followers have no per-space push settings on the backend.
-    final showNotifications = !profile.groupType.isPage;
+    final showNotifications = joined && !profile.groupType.isPage;
 
     return Scaffold(
       backgroundColor: colors.surface,
@@ -94,7 +99,7 @@ class SpaceSettingsScreen extends ConsumerWidget {
                     const SizedBox(height: 10),
                     _NotificationToggles(groupId: profile.id),
                   ],
-                  if (role != null) ...[
+                  if (role != null && (isOwner || joined)) ...[
                     const SizedBox(height: 20),
                     _Card(
                       children: [

@@ -103,7 +103,7 @@ class CreateSpaceRequest {
     required this.isPublic,
     required this.avatarKey,
     this.bannerKey,
-    this.traditionCode,
+    required this.traditionCode,
   });
 
   final List<SpaceMetadataInput> metadata;
@@ -111,8 +111,9 @@ class CreateSpaceRequest {
   final String avatarKey;
   final String? bannerKey;
 
-  /// Null for "All": left out, as Studio's "None" does.
-  final String? traditionCode;
+  /// Always sent: left out, the backend files the space under Vajrayana
+  /// (`tibetan`), and an edit can't clear it afterwards.
+  final String traditionCode;
 
   /// The v2 body (`space_type`, which v2 hands to v1 as `group_type`).
   /// COMMUNITY, not the backend's default PAGE: the joined list (Your
@@ -123,7 +124,7 @@ class CreateSpaceRequest {
     'is_public': isPublic,
     'avatar_key': avatarKey,
     if (bannerKey != null) 'banner_key': bannerKey,
-    if (traditionCode != null) 'tradition_code': traditionCode,
+    'tradition_code': traditionCode,
     'metadata': [for (final entry in metadata) entry.toJson()],
   };
 }

@@ -291,3 +291,10 @@ The `getFontFamily()` helper function now:
 3. Works for both Google Fonts and local fonts
 
 **Technical Detail**: For Google Fonts, `AppFontConfig._getGoogleFontFamilyName` calls the GoogleFonts API (e.g. `GoogleFonts.sourceSerif4()`) to get the registered family name, which also triggers the download. Local (bundled) fonts — the Tibetan ones — are returned as-is.
+
+## Simplified and Traditional Chinese
+
+Traditional uses Noto Sans TC (UI) and Noto Serif TC (content); Simplified uses Noto Sans SC and Noto Serif SC.
+
+- **UI:** pass `locale.toLanguageTag()`, not `locale.languageCode`, which is `zh` for both.
+- **Content:** APIs label both scripts `zh`, so pass the `text` too (`getFontFamily(language, text: text)`). `hasSimplifiedChinese` picks SC for text with characters the TC fonts lack.

@@ -205,9 +205,14 @@ class GroupChatRepositoryImpl implements GroupChatRepository {
   }
 
   @override
-  Future<Either<Failure, List<ChatPrayerIntentionDTO>>> listIntentions() async {
+  Future<Either<Failure, List<ChatPrayerIntentionDTO>>> listIntentions({
+    String? eventId,
+    String? spaceId,
+  }) async {
     try {
-      return Right(await _remote.listIntentions());
+      return Right(
+        await _remote.listIntentions(eventId: eventId, spaceId: spaceId),
+      );
     } catch (e) {
       return Left(ExceptionMapper.map(e, context: 'listIntentions'));
     }

@@ -32,6 +32,7 @@ class _FakeRepository extends Fake implements GroupChatRepository {
   List<ChatRoomDTO> rooms = const [];
   List<ChatMessageDTO> requests = const [];
   List<ChatPrayerIntentionDTO> intentions = const [];
+  final intentionQueries = <({String? eventId, String? spaceId})>[];
   Failure? failure;
   int calls = 0;
 
@@ -104,8 +105,12 @@ class _FakeRepository extends Fake implements GroupChatRepository {
   }
 
   @override
-  Future<Either<Failure, List<ChatPrayerIntentionDTO>>> listIntentions() async {
+  Future<Either<Failure, List<ChatPrayerIntentionDTO>>> listIntentions({
+    String? eventId,
+    String? spaceId,
+  }) async {
     calls++;
+    intentionQueries.add((eventId: eventId, spaceId: spaceId));
     final f = failure;
     if (f != null) return Left(f);
     return Right(intentions);
@@ -320,7 +325,11 @@ void main() {
   });
 
   test('intentions come from the store before the server', () async {
-    final key = ScreenCacheKey.public('prayer_intentions', language: 'all');
+    final key = ScreenCacheKey.public(
+      'prayer_intentions',
+      language: 'all',
+      version: 2,
+    );
     store.entries[key] = jsonEncode([
       const ChatPrayerIntentionDTO(
         slug: 'peace',
@@ -335,16 +344,48 @@ void main() {
 
     final seen = <List<String>>[];
     // The stored list is the very first state, so listen from the start.
-    container.listen(prayerIntentionsProvider, (_, next) {
+    container.listen(prayerIntentionsProvider(null), (_, next) {
       final value = next.valueOrNull;
       if (value != null) seen.add(value.map((i) => i.slug).toList());
     }, fireImmediately: true);
-    expect(container.read(prayerIntentionsProvider).isLoading, isFalse);
+    expect(container.read(prayerIntentionsProvider(null)).isLoading, isFalse);
     await _settle();
 
     expect(seen, [
       ['peace'],
       ['peace', 'health'],
     ]);
+    expect(repository.intentionQueries, [(eventId: null, spaceId: null)]);
+  });
+
+  test('a room asks for its own intentions and stores them apart', () async {
+    repository.intentions = const [
+      ChatPrayerIntentionDTO(slug: 'metta', label: 'Metta', color: '#fff'),
+    ];
+
+    for (final scope in const [
+      PrayerRoomScope.event('e1'),
+      PrayerRoomScope.group('s1'),
+    ]) {
+      container.listen(prayerIntentionsProvider(scope), (_, _) {});
+    }
+    await _settle();
+
+    expect(repository.intentionQueries, [
+      (eventId: 'e1', spaceId: null),
+      (eventId: null, spaceId: 's1'),
+    ]);
+    for (final params in [
+      ['event', 'e1'],
+      ['space', 's1'],
+    ]) {
+      final key = ScreenCacheKey.public(
+        'prayer_intentions',
+        language: 'all',
+        version: 2,
+        params: params,
+      );
+      expect(store.entries[key], isNotNull, reason: '$params');
+    }
   });
 }

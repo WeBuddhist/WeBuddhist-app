@@ -9,25 +9,33 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 /// placeholder name and a generated username; phone accounts pick their own
 /// display name and username on an extra [OnboardingStep.profile] page.
 /// Accounts that already finished onboarding never see it.
-final onboardingStepsProvider = Provider.autoDispose<List<OnboardingStep>>((
-  ref,
-) {
-  // Stored at sign-in, before auth state flips, so it is set by the time
-  // onboarding opens.
-  final signInMethod = SharedPreferencesService.instance.getSync<String>(
-    StorageKeys.signInMethod,
-  );
-  return onboardingStepsFor(signInMethod);
-});
+///
+/// The argument says whether events are live; see [onboardingStepsFor].
+final onboardingStepsProvider = Provider.autoDispose
+    .family<List<OnboardingStep>, bool>((ref, hasLiveEvents) {
+      // Stored at sign-in, before auth state flips, so it is set by the time
+      // onboarding opens.
+      final signInMethod = SharedPreferencesService.instance.getSync<String>(
+        StorageKeys.signInMethod,
+      );
+      return onboardingStepsFor(signInMethod, hasLiveEvents: hasLiveEvents);
+    });
 
 /// [signInMethod] is what was stored under [StorageKeys.signInMethod] at
-/// sign-in: `google`, `apple` or `phone`.
-List<OnboardingStep> onboardingStepsFor(String? signInMethod) {
+/// sign-in: `google`, `apple` or `phone`. [hasLiveEvents] adds the live
+/// events page before Tradition; the wrapper sets it when Language's
+/// Continue is tapped. Picking an event there saves its space's tradition and
+/// ends onboarding, so Tradition is only reached through "Maybe later".
+List<OnboardingStep> onboardingStepsFor(
+  String? signInMethod, {
+  bool hasLiveEvents = false,
+}) {
   final isPhoneAccount = signInMethod == 'phone';
   return [
     OnboardingStep.welcome,
     if (isPhoneAccount) OnboardingStep.profile,
     OnboardingStep.language,
+    if (hasLiveEvents) OnboardingStep.liveEvents,
     OnboardingStep.tradition,
     OnboardingStep.finish,
   ];

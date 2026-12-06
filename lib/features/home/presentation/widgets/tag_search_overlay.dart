@@ -54,7 +54,7 @@ class _TagSearchOverlayState extends ConsumerState<TagSearchOverlay> {
   Widget build(BuildContext context) {
     final localizations = AppLocalizations.of(context)!;
     final locale = ref.watch(localeProvider);
-    final fontFamily = getFontFamily(locale.languageCode);
+    final fontFamily = getFontFamily(locale.toLanguageTag());
     final lineHeight = getLineHeight(locale.languageCode);
     final fontSize = getLocalizedFontSize(AppTextSize.body);
 

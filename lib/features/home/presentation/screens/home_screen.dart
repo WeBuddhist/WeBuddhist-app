@@ -1,9 +1,11 @@
+import 'package:flutter_pecha/core/analytics/share_analytics.dart';
 import 'package:flutter_pecha/core/extensions/context_ext.dart';
 import 'package:flutter_pecha/features/home/presentation/screens/main_navigation_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_pecha/features/home/presentation/providers/use_case_providers.dart';
 import 'package:flutter_pecha/core/config/locale/locale_notifier.dart';
 import 'package:flutter_pecha/core/services/service_providers.dart';
+import 'package:flutter_pecha/core/services/share_count/share_counts_provider.dart';
 import 'package:flutter_pecha/core/l10n/generated/app_localizations.dart';
 import 'package:flutter_pecha/features/auth/presentation/providers/state_providers.dart';
 import 'package:flutter_pecha/features/auth/presentation/widgets/login_drawer.dart';
@@ -13,6 +15,7 @@ import 'package:flutter_pecha/features/home/presentation/providers/verse_of_day_
 import 'package:flutter_pecha/features/home/presentation/providers/verse_of_day_provider.dart';
 import 'package:flutter_pecha/features/home/presentation/home_screen_constants.dart';
 import 'package:flutter_pecha/features/home/presentation/utils/home_analytics.dart';
+import 'package:flutter_pecha/features/home/presentation/utils/home_live_event_navigation.dart';
 import 'package:flutter_pecha/features/home/presentation/widgets/home_header.dart';
 import 'package:flutter_pecha/features/home/presentation/widgets/home_feed_sliver.dart';
 import 'package:flutter_pecha/features/home/presentation/widgets/home_shortcuts_row.dart';
@@ -94,7 +97,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       _log.warning(
         '[HOME-SCREEN] NotificationService not initialized, skipping permission request',
       );
-      if (mounted) _navigateToPendingPlanIfNeeded();
+      if (mounted) {
+        _navigateToPendingPlanIfNeeded();
+        _openPendingOnboardingEventIfNeeded();
+      }
       return;
     }
 
@@ -125,6 +131,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     // After the permission flow (dialog shown or already granted), check
     // whether onboarding left a plan waiting to be opened in Practice.
     _navigateToPendingPlanIfNeeded();
+    _openPendingOnboardingEventIfNeeded();
   }
 
   Future<void> _firePendingSpecialPlanDay1IfNeeded(
@@ -219,6 +226,24 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     // lands on the Practice tab rather than Home.
     ref.read(mainNavigationIndexProvider.notifier).state =
         MainTab.practice.index;
+  }
+
+  /// Consumes [pendingOnboardingEventProvider]: the live event the user
+  /// joined on the onboarding page opens on its event page, with Practice
+  /// online on top when it was joined online. Otherwise it opens the way the
+  /// home live pill opens one.
+  void _openPendingOnboardingEventIfNeeded() {
+    if (!mounted) return;
+    final pending = ref.read(pendingOnboardingEventProvider);
+    if (pending == null) return;
+    // Clear first so coming back to Home never opens it again.
+    ref.read(pendingOnboardingEventProvider.notifier).state = null;
+    openHomeLiveEvent(
+      context,
+      pending.eventId,
+      source: 'onboarding',
+      practiceOnline: pending.practiceOnline,
+    );
   }
 
   /// Pull-to-refresh: awaits the server fetches so the spinner stays until
@@ -334,6 +359,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       if (verseId.isEmpty) continue;
       if (ref.exists(verseOfDayLikesProvider(verseId))) {
         ref.read(verseOfDayLikesProvider(verseId).notifier).load();
+        ref
+            .read(shareCountsProvider.notifier)
+            .load(ShareSurface.verse, verseId);
       }
       if (ref.exists(verseOfDayCommentsProvider(verseId))) {
         ref.read(verseOfDayCommentsProvider(verseId).notifier).loadInitial();

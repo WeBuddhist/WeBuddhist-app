@@ -13,8 +13,10 @@ class SpaceLinkDraft {
   String platform;
   final TextEditingController url;
 
-  SpaceSocialLink toLink() =>
-      SpaceSocialLink(platform: platform, url: url.text.trim());
+  SpaceSocialLink toLink() => SpaceSocialLink(
+    platform: platform,
+    url: SpaceLinkPlatforms.normalized(platform, url.text),
+  );
 
   bool get isValid => SpaceLinkPlatforms.isValid(platform, url.text);
 

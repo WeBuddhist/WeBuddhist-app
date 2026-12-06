@@ -272,12 +272,20 @@ class SpaceSelectField<T> extends StatefulWidget {
     required this.options,
     required this.onChanged,
     this.enabled = true,
+    this.hint,
+    this.errorText,
   });
 
   final T value;
   final List<SpaceSelectOption<T>> options;
   final ValueChanged<T> onChanged;
   final bool enabled;
+
+  /// Shown in place of a label while no option is selected.
+  final String? hint;
+
+  /// Shown under the field, which takes the error color.
+  final String? errorText;
 
   @override
   State<SpaceSelectField<T>> createState() => _SpaceSelectFieldState<T>();
@@ -292,6 +300,14 @@ class _SpaceSelectFieldState<T> extends State<SpaceSelectField<T>> {
     final selected =
         widget.options.where((o) => o.value == widget.value).firstOrNull;
     final open = _open && widget.enabled;
+    final errorColor = Theme.of(context).colorScheme.error;
+    final errorText = widget.errorText;
+    final borderColor =
+        open
+            ? colors.focusStroke
+            : errorText != null
+            ? errorColor
+            : colors.stroke;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -300,7 +316,7 @@ class _SpaceSelectFieldState<T> extends State<SpaceSelectField<T>> {
           color: colors.container,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(12),
-            side: BorderSide(color: open ? colors.focusStroke : colors.stroke),
+            side: BorderSide(color: borderColor),
           ),
           clipBehavior: Clip.antiAlias,
           child: InkWell(
@@ -313,13 +329,16 @@ class _SpaceSelectFieldState<T> extends State<SpaceSelectField<T>> {
                   children: [
                     Expanded(
                       child: Text(
-                        selected?.label ?? '',
+                        selected?.label ?? widget.hint ?? '',
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
                           fontSize: 16,
                           height: 20 / 16,
-                          color: colors.textPrimary,
+                          color:
+                              selected == null
+                                  ? colors.textSecondary
+                                  : colors.textPrimary,
                         ),
                       ),
                     ),
@@ -353,6 +372,14 @@ class _SpaceSelectFieldState<T> extends State<SpaceSelectField<T>> {
                   )
                   : const SizedBox(width: double.infinity),
         ),
+        if (errorText != null && !open)
+          Padding(
+            padding: const EdgeInsets.only(left: 12, top: 6),
+            child: Text(
+              errorText,
+              style: TextStyle(fontSize: 12, color: errorColor),
+            ),
+          ),
       ],
     );
   }

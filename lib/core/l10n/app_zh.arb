@@ -83,7 +83,7 @@
     }
   },
   "mala_group_accumulations": "加入持誦計數",
-  "mala_groups_section": "社群",
+  "mala_groups_section": "Groups",
   "mala_group_untitled": "未命名社群",
   "mala_all_time_accumulation": "我的累計總數",
   "mala_personal_practice": "個人修持",
@@ -198,7 +198,7 @@
   "chant_book_status_members_note_no_space": "此社群的成員",
   "chant_book_status_everyone": "所有人",
   "chant_book_status_everyone_note": "WeBuddhist 上的任何人都能找到",
-  "chant_book_add_chants_count": "{count, plural, =0 {加入持誦} other {加入 {count} 段持誦}}",
+  "chant_book_add_chants_count": "{count, plural,\n=0 {加入持誦}\nother {加入 {count} 段持誦}\n}",
   "chant_book_add_to_label": "加入到",
   "chant_book_just_me": "只有我",
   "chant_book_suggested_name": "{chant}持誦集",
@@ -645,6 +645,9 @@
   "calendar_type_sinhalese": "僧伽羅曆",
   "calendar_type_thai": "泰曆",
   "calendar_type_burmese": "緬甸曆",
+  "calendar_type_mahanikaya": "大宗派",
+  "calendar_type_myanmar": "緬甸曆",
+  "calendar_observance_uposatha_eve": "布薩前日",
   "calendar_type_lao": "寮國曆",
   "calendar_type_chinese": "農曆",
   "calendar_type_vietnamese": "越南曆",
@@ -1421,7 +1424,7 @@
   "space_create_private": "私人",
   "space_create_public": "公開",
   "space_create_tradition": "傳承",
-  "space_create_tradition_all": "全部",
+  "space_create_tradition_required": "選擇傳承",
   "space_create_terms_agree": "我已閱讀並同意{terms}",
   "@space_create_terms_agree": {
     "placeholders": {

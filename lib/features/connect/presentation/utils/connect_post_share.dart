@@ -1,6 +1,9 @@
+import 'dart:async';
+
 import 'package:flutter/widgets.dart';
 import 'package:flutter_pecha/core/analytics/share_analytics.dart';
 import 'package:flutter_pecha/core/deep_linking/deep_link_url_builder.dart';
+import 'package:flutter_pecha/core/services/share_count/share_counts_provider.dart';
 import 'package:flutter_pecha/core/services/share_url/share_url_service.dart';
 import 'package:flutter_pecha/features/connect/domain/entities/connect_post.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -29,6 +32,7 @@ Future<void> shareConnectPost(
           : shareUrl;
   if (message.isEmpty) return;
   final shareAnalytics = ref.read(shareAnalyticsProvider);
+  final shareCounts = ref.read(shareCountsProvider.notifier);
   final result = await SharePlus.instance.share(ShareParams(text: message));
   if (ShareAnalytics.wasUsed(result)) {
     shareAnalytics.contentShared(
@@ -36,6 +40,15 @@ Future<void> shareConnectPost(
       targetId: post.id,
       format: 'text',
       groupId: post.groupId,
+    );
+    unawaited(
+      shareCounts.recordShare(
+        ShareSurface.post,
+        post.id,
+        base: post.shareCount,
+        format: 'text',
+        channel: result.raw,
+      ),
     );
   }
 }

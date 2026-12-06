@@ -190,7 +190,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get mala_group_accumulations => 'Add recitation to';
 
   @override
-  String get mala_groups_section => 'Groups';
+  String get mala_groups_section => 'Events';
 
   @override
   String get mala_group_untitled => 'Untitled space';
@@ -784,6 +784,26 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get onboarding_tradition_show_all_title => 'Show me everything';
+
+  @override
+  String get onboarding_live_events_title => 'Ongoing Events:';
+
+  @override
+  String get onboarding_live_events_subtitle => 'Tap an event to join.';
+
+  @override
+  String get onboarding_live_events_live_now => 'Live now';
+
+  @override
+  String get onboarding_live_events_maybe_later => 'Maybe later';
+
+  @override
+  String get onboarding_live_events_empty =>
+      'No events are live right now. You can find events later in Connect.';
+
+  @override
+  String get onboarding_live_events_join_failed =>
+      'Couldn\'t join this event. Please try again.';
 
   @override
   String get plan_go_to_practice => 'Go to practice';
@@ -1903,6 +1923,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get calendar_type_burmese => 'Burmese';
 
   @override
+  String get calendar_type_mahanikaya => 'Maha Nikaya';
+
+  @override
+  String get calendar_type_myanmar => 'Myanmar';
+
+  @override
   String get calendar_type_lao => 'Lao';
 
   @override
@@ -2520,6 +2546,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String verse_likes_title(int count) {
     return 'Likes · $count';
   }
+
+  @override
+  String get likes_title => 'Likes';
+
+  @override
+  String get likes_empty => 'No likes yet';
 
   @override
   String get verse_like_failed => 'Unable to update like. Please try again';
@@ -3357,7 +3389,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get event_puja_not_started => 'Puja not started yet';
 
   @override
-  String get event_prayer_requests => 'Prayer requests';
+  String get event_prayer_requests => 'Blessing request';
 
   @override
   String event_prayer_request_count(int count) {
@@ -3371,17 +3403,17 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get event_prayer_empty_title => 'No prayer requests yet';
+  String get event_prayer_empty_title => 'No blessing requests yet';
 
   @override
   String get event_prayer_empty_body =>
       'Your request and your space\'s requests will appear here';
 
   @override
-  String get event_prayer_add => 'Add a prayer request';
+  String get event_prayer_add => 'Add a blessing request';
 
   @override
-  String get event_prayer_hint => 'Share a prayer request';
+  String get event_prayer_hint => 'Share a blessing request';
 
   @override
   String event_prayer_hint_intention(String topics) {
@@ -3389,10 +3421,12 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get event_prayer_load_failed => 'Prayer requests couldn\'t be loaded';
+  String get event_prayer_load_failed =>
+      'Blessing requests couldn\'t be loaded';
 
   @override
-  String get event_prayer_closed => 'Prayer requests are closed for this event';
+  String get event_prayer_closed =>
+      'Blessing requests are closed for this event';
 
   @override
   String get group_prayer_closed => 'Prayer requests are closed for this space';
@@ -3402,7 +3436,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'It will be removed for everyone in this space.';
 
   @override
-  String get event_prayer_pray => 'Pray';
+  String get event_prayer_pray => 'Blessing';
 
   @override
   String event_prayer_my_count(int count) {
@@ -3410,7 +3444,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get event_prayer_new_request => 'New prayer request';
+  String get event_prayer_new_request => 'New blessing request';
 
   @override
   String get event_prayer_edit_request => 'Edit prayer request';
@@ -3433,17 +3467,17 @@ class AppLocalizationsEn extends AppLocalizations {
   String get event_prayer_intentions_failed => 'Intentions couldn\'t be loaded';
 
   @override
-  String get event_prayer_request_button => 'Request prayer';
+  String get event_prayer_request_button => 'Request blessing';
 
   @override
   String get event_prayer_you => 'You';
 
   @override
-  String get event_prayer_waiting_first => 'Waiting for the first prayer...';
+  String get event_prayer_waiting_first => 'Waiting for the first blessing...';
 
   @override
   String event_prayer_more_praying(int count) {
-    return '+$count more prayed';
+    return '+$count more blessing';
   }
 
   @override
@@ -3451,14 +3485,14 @@ class AppLocalizationsEn extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count people prayed',
-      one: '$count person prayed',
+      other: '$count more blessing',
+      one: '$count blessing',
     );
     return '$_temp0';
   }
 
   @override
-  String get event_prayer_praying_for_you => 'Prayed for you';
+  String get event_prayer_praying_for_you => 'You received blessing';
 
   @override
   String get event_prayer_your_request => 'Your request';
@@ -3467,7 +3501,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get event_prayer_supporters_failed => 'Couldn\'t load who is praying.';
 
   @override
-  String get event_prayer_no_supporters => 'No one is praying yet';
+  String get event_prayer_no_supporters => 'No blessing yet';
 
   @override
   String get event_prayer_sort_by => 'Pray for';
@@ -3543,16 +3577,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get event_prayer_random => 'Random';
 
   @override
-  String get event_prayer_finding => 'Finding a prayer...';
+  String get event_prayer_finding => 'Finding a pray request...';
 
   @override
-  String get event_prayer_found => 'A prayer for you';
+  String get event_prayer_found => 'This person needs your prayer';
 
   @override
   String get event_prayer_skip => 'Skip';
 
   @override
-  String get event_prayer_next => 'Next prayer';
+  String get event_prayer_next => 'Next prayer request';
 
   @override
   String get event_prayer_be_first => 'Be the first to pray';
@@ -5007,7 +5041,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get space_create_tradition => 'Tradition';
 
   @override
-  String get space_create_tradition_all => 'All';
+  String get space_create_tradition_required => 'Choose a tradition';
 
   @override
   String space_create_terms_agree(String terms) {
@@ -5237,4 +5271,260 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get space_practices_drafts_load_failed =>
       'Couldn\'t load draft chant books.';
+
+  @override
+  String get calendar_settings_title => 'Calendar settings';
+
+  @override
+  String get calendar_menu_calendars => 'Calendars';
+
+  @override
+  String get calendar_menu_birthday => 'Birthday';
+
+  @override
+  String get calendar_choose_calendars => 'Choose calendars';
+
+  @override
+  String calendar_default_label(String name) {
+    return '$name (default)';
+  }
+
+  @override
+  String get calendar_from_your_groups => 'From your groups';
+
+  @override
+  String calendar_intro_calendars(String names, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$names calendars',
+      one: '$names calendar',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String calendar_list_and(String first, String last) {
+    return '$first and $last';
+  }
+
+  @override
+  String get calendar_change => 'Change';
+
+  @override
+  String get calendar_more_options => 'More options';
+
+  @override
+  String get calendar_todays_astrology => 'Today’s astrology';
+
+  @override
+  String get calendar_astrology => 'Astrology';
+
+  @override
+  String calendar_day_repeated(String day) {
+    return 'Day $day (repeated)';
+  }
+
+  @override
+  String calendar_day_number(String day) {
+    return 'Day $day';
+  }
+
+  @override
+  String calendar_tibetan_year(String year) {
+    return 'Tibetan year $year';
+  }
+
+  @override
+  String calendar_show_more_count(int count) {
+    return 'Show $count more';
+  }
+
+  @override
+  String get calendar_observance_medicine_buddha => 'Medicine Buddha Day';
+
+  @override
+  String get calendar_observance_guru_rinpoche => 'Guru Rinpoche Day';
+
+  @override
+  String get calendar_observance_dakini => 'Dakini Day';
+
+  @override
+  String get calendar_observance_losar => 'Losar · Tibetan New Year';
+
+  @override
+  String get calendar_observance_uposatha_eve => 'Uposatha eve';
+
+  @override
+  String get calendar_astrology_yours => 'Your astrology';
+
+  @override
+  String get calendar_astrology_general => 'General astrology';
+
+  @override
+  String calendar_astrology_month(String designation) {
+    return 'Month: $designation';
+  }
+
+  @override
+  String get calendar_birth_sign => 'Birth sign';
+
+  @override
+  String get calendar_tibetan_age => 'Tibetan age';
+
+  @override
+  String get calendar_birth_mewa => 'Birth mewa';
+
+  @override
+  String get calendar_la_rests_at => 'La rests at';
+
+  @override
+  String get calendar_gu_mig_title => 'Gu-mig year';
+
+  @override
+  String get calendar_gu_mig_body =>
+      ' — a year traditionally met with extra care and protective practice.';
+
+  @override
+  String get calendar_five_energies => 'Your five energies';
+
+  @override
+  String get calendar_energy => 'Energy';
+
+  @override
+  String get calendar_this_year => 'This year';
+
+  @override
+  String get calendar_energy_life_force => 'Life force (sog)';
+
+  @override
+  String get calendar_energy_body => 'Body (lü)';
+
+  @override
+  String get calendar_energy_power => 'Power (wangthang)';
+
+  @override
+  String get calendar_energy_wind_horse => 'Wind horse (lungta)';
+
+  @override
+  String get calendar_energy_soul => 'Soul (la)';
+
+  @override
+  String get calendar_rating_very_good => 'Very good';
+
+  @override
+  String get calendar_rating_good => 'Good';
+
+  @override
+  String get calendar_rating_neutral => 'Neutral';
+
+  @override
+  String get calendar_rating_bad => 'Bad';
+
+  @override
+  String get calendar_rating_very_bad => 'Very bad';
+
+  @override
+  String get calendar_days_of_week => 'Your days of the week';
+
+  @override
+  String get calendar_soul_day => 'Soul day';
+
+  @override
+  String get calendar_life_force_day => 'Life-force day';
+
+  @override
+  String get calendar_obstacle_day => 'Obstacle day';
+
+  @override
+  String get calendar_add_birthday_prompt =>
+      'Add your birthday to see your birth sign, five energies and days of the week.';
+
+  @override
+  String get calendar_add_birthday => 'Add birthday';
+
+  @override
+  String get calendar_daily_guidance => 'Daily guidance';
+
+  @override
+  String get calendar_lunar_mansion => 'Lunar mansion';
+
+  @override
+  String get calendar_solar_term => 'Solar term';
+
+  @override
+  String get calendar_auspicious_times => 'Auspicious times';
+
+  @override
+  String get calendar_torma_offering => 'Torma offering';
+
+  @override
+  String get calendar_empty_vase => 'Empty vase';
+
+  @override
+  String get calendar_avoid => 'Avoid';
+
+  @override
+  String get calendar_guidance_naga_day => 'Naga day';
+
+  @override
+  String get calendar_guidance_flag_day => 'Prayer flags';
+
+  @override
+  String get calendar_guidance_fire_ritual => 'Fire ritual';
+
+  @override
+  String get calendar_guidance_hair_cutting => 'Hair cutting';
+
+  @override
+  String get calendar_guidance_inauspicious_day => 'Inauspicious day';
+
+  @override
+  String get calendar_status_very_auspicious => 'very auspicious';
+
+  @override
+  String get calendar_status_auspicious => 'auspicious';
+
+  @override
+  String get calendar_status_neutral => 'neutral';
+
+  @override
+  String get calendar_status_avoid => 'avoid';
+
+  @override
+  String get calendar_status_caution => 'caution';
+
+  @override
+  String get calendar_status_not_recommended => 'not recommended';
+
+  @override
+  String calendar_guidance_tag(String type, String status) {
+    return '$type: $status';
+  }
+
+  @override
+  String get calendar_astrology_unavailable =>
+      'Astrology isn’t available for this day yet.';
+
+  @override
+  String get calendar_birthday_title => 'Birthday';
+
+  @override
+  String get calendar_birthday_privacy =>
+      'Only you can see your birthday. It’s used for your astrology.';
+
+  @override
+  String get calendar_remove_birthday => 'Remove birthday';
+
+  @override
+  String get calendar_birthday_removed => 'Birthday removed';
+
+  @override
+  String get calendar_offline_toast => 'You’re offline. Showing saved dates.';
+
+  @override
+  String get calendar_load_failed_toast => 'Couldn’t load the calendar.';
+
+  @override
+  String get calendar_try_again => 'Try again';
 }

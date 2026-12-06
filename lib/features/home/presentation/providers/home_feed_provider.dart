@@ -1,8 +1,10 @@
+import 'package:flutter_pecha/core/analytics/share_analytics.dart';
 import 'package:flutter_pecha/core/cache/screen_cache/screen_cache_key.dart';
 import 'package:flutter_pecha/core/cache/screen_cache/screen_cache_providers.dart';
 import 'package:flutter_pecha/core/cache/screen_cache/screen_cache_source.dart';
 import 'package:flutter_pecha/core/config/locale/locale_notifier.dart';
 import 'package:flutter_pecha/core/di/core_providers.dart';
+import 'package:flutter_pecha/core/services/share_count/share_counts_provider.dart';
 import 'package:flutter_pecha/core/utils/app_logger.dart';
 import 'package:flutter_pecha/features/auth/presentation/providers/state_providers.dart';
 import 'package:flutter_pecha/features/connect/domain/entities/connect_feed_item.dart';
@@ -288,7 +290,7 @@ final homeFeedProvider =
       final signedIn = ref.watch(
         authProvider.select((auth) => auth.isLoggedIn && !auth.isGuest),
       );
-      return HomeFeedNotifier(
+      final notifier = HomeFeedNotifier(
         repository: ref.watch(homeFeedRepositoryProvider),
         firstPage: homeFeedFirstPageSource(
           ref,
@@ -298,4 +300,14 @@ final homeFeedProvider =
         signedIn: signedIn,
         language: language,
       );
+      shareListCounts(
+        ref,
+        notifier,
+        ShareSurface.post,
+        (state) => [
+          for (final item in state.items)
+            if (item.post case final post?) (post.id, post.shareCount),
+        ],
+      );
+      return notifier;
     });

@@ -478,7 +478,7 @@ class GroupProfileRemoteDatasource {
       }
 
       final response = await dio.get(
-        '/events',
+        ApiConfig.eventsV2Path,
         queryParameters: queryParameters,
         options: Options(extra: {'no_cache': true}),
       );
@@ -494,6 +494,49 @@ class GroupProfileRemoteDatasource {
       }
     } on DioException catch (e) {
       _logger.error('Dio error in fetchConnectEvents', e);
+      throw _dioToException(e, 'Failed to load events');
+    }
+  }
+
+  /// Today's published events (v2 `GET /events?date=today`): featured
+  /// events from public spaces plus every event from the user's joined
+  /// spaces. "Today" is the day in the `X-Timezone` header.
+  ///
+  /// The backend matches the day only, not the daily time window, so callers
+  /// filter with [GroupEvent.isLiveAt]. This is the intended design: the
+  /// backend has no live endpoint and leaves "live" to the client
+  /// (WeBuddhist-app#1264). The items are thin (no space, image, place or
+  /// participants): read [fetchGroupEventDetail] for those.
+  Future<GroupEventsPageModel> fetchLiveEvents({
+    required String language,
+    int skip = 0,
+    int limit = 100,
+  }) async {
+    try {
+      final response = await dio.get(
+        ApiConfig.eventsV2Path,
+        queryParameters: {
+          'date': 'today',
+          'view': 'public',
+          'language': language,
+          'limit': limit,
+          'include_unjoined': true,
+          'skip': skip,
+          'include_unfollowed': true,
+        },
+        options: Options(extra: {'no_cache': true}),
+      );
+
+      if (response.statusCode == 200) {
+        return GroupEventsPageModel.fromJson(
+          response.data as Map<String, dynamic>,
+          language: language,
+        );
+      }
+      _logger.error('Failed to load live events: ${response.statusCode}');
+      throw _statusToException(response.statusCode, 'Failed to load events');
+    } on DioException catch (e) {
+      _logger.error('Dio error in fetchLiveEvents', e);
       throw _dioToException(e, 'Failed to load events');
     }
   }
@@ -514,8 +557,8 @@ class GroupProfileRemoteDatasource {
   }) async {
     try {
       final response = await dio.get(
-        '/events',
-        queryParameters: {'group_id': groupId, 'language': language},
+        ApiConfig.eventsV2Path,
+        queryParameters: {'space_id': groupId, 'language': language},
         // Participant counts and join state change frequently; always fetch fresh.
         options: Options(extra: {'no_cache': true}),
       );
@@ -554,7 +597,7 @@ class GroupProfileRemoteDatasource {
   }) async {
     try {
       final response = await dio.get(
-        '/events/$eventId',
+        '${ApiConfig.eventsV2Path}/$eventId',
         queryParameters: {if (language.isNotEmpty) 'language': language},
         // `is_joined` and `participant_count` change on every attend/leave;
         // always fetch fresh rather than risk a stale cache hit.
@@ -595,7 +638,7 @@ class GroupProfileRemoteDatasource {
   }) async {
     try {
       final response = await dio.get(
-        '/events/$eventId/participants',
+        '${ApiConfig.eventsV2Path}/$eventId/participants',
         queryParameters: {'skip': skip, 'limit': limit},
         // Membership changes on every attend/leave; always fetch fresh.
         options: Options(extra: {'no_cache': true}),
@@ -625,7 +668,7 @@ class GroupProfileRemoteDatasource {
   }) async {
     try {
       final response = await dio.post(
-        '/events/$eventId/participants',
+        '${ApiConfig.eventsV2Path}/$eventId/participants',
         data: participationType == null
             ? null
             : {'participation_type': participationType.apiValue},
@@ -644,7 +687,7 @@ class GroupProfileRemoteDatasource {
   Future<void> leaveGroupEvent(String eventId) async {
     try {
       final response = await dio.delete(
-        '/events/$eventId/participants/me',
+        '${ApiConfig.eventsV2Path}/$eventId/participants/me',
         options: Options(
           validateStatus: (status) => status == 204 || status == 404,
         ),

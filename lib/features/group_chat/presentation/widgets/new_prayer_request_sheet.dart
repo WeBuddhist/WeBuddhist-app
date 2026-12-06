@@ -13,6 +13,7 @@ import 'package:flutter_pecha/features/group_chat/presentation/chat_send_error.d
 import 'package:flutter_pecha/features/group_chat/presentation/providers/prayer_requests_providers.dart';
 import 'package:flutter_pecha/features/group_chat/presentation/utils/prayer_intention_l10n.dart';
 import 'package:flutter_pecha/features/group_chat/presentation/utils/prayer_intention_tint.dart';
+import 'package:flutter_pecha/features/group_chat/presentation/utils/prayer_request_length.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fpdart/fpdart.dart' show Either;
 
@@ -105,11 +106,27 @@ class _NewPrayerRequestSheetState extends ConsumerState<NewPrayerRequestSheet> {
 
   void _onBodyChanged() => setState(() {});
 
+  /// The room whose intentions the picker offers. An edit from the viewer's
+  /// own list has no room, so it uses the event or space it was posted in.
+  PrayerRoomScope? get _intentionScope {
+    if (widget.scope case final scope?) return scope;
+    final editing = widget.editing;
+    if (editing?.event case final event?) {
+      return PrayerRoomScope.event(event.id);
+    }
+    if (editing?.group case final group?) {
+      return PrayerRoomScope.group(group.id);
+    }
+    return null;
+  }
+
   /// A request being edited carries its intention without the catalog's
   /// description, so prefer the catalog's copy of the same slug.
   ChatPrayerIntentionDTO? get _selectedIntention {
     final slug = _intention?.slug;
-    final items = ref.watch(prayerIntentionsProvider).valueOrNull ?? const [];
+    final items =
+        ref.watch(prayerIntentionsProvider(_intentionScope)).valueOrNull ??
+        const [];
     return items.where((item) => item.slug == slug).firstOrNull ?? _intention;
   }
 
@@ -126,8 +143,22 @@ class _NewPrayerRequestSheetState extends ConsumerState<NewPrayerRequestSheet> {
   bool get _canSend =>
       !_sending &&
       _intention != null &&
+      _intentionOffered &&
       _bodyController.text.trim().isNotEmpty &&
+      prayerRequestFits(_bodyController.text) &&
       _hasChanges;
+
+  /// Whether the picked intention is one the event allows. One picked before
+  /// the event's list arrived may not be. An edit keeps its own intention,
+  /// which the backend doesn't re-check unless it changes.
+  bool get _intentionOffered {
+    final slug = _intention?.slug;
+    if (slug != null && slug == widget.editing?.intention?.slug) return true;
+    final offered =
+        ref.watch(prayerIntentionsProvider(_intentionScope)).valueOrNull;
+    if (offered == null) return true;
+    return offered.any((item) => item.slug == slug);
+  }
 
   /// An untouched edit would still come back marked edited, so Save waits
   /// for a change.
@@ -284,6 +315,7 @@ class _NewPrayerRequestSheetState extends ConsumerState<NewPrayerRequestSheet> {
         isDark ? AppColors.textPrimaryDark : AppColors.textPrimary;
     final hintColor =
         isDark ? AppColors.textTertiaryDark : AppColors.textSecondary;
+    final length = prayerRequestLength(_bodyController.text);
     return Container(
       decoration: BoxDecoration(
         color: prayerIntentionCardColor(_intention, isDark),
@@ -302,9 +334,18 @@ class _NewPrayerRequestSheetState extends ConsumerState<NewPrayerRequestSheet> {
         keyboardType: TextInputType.multiline,
         textInputAction: TextInputAction.newline,
         textCapitalization: TextCapitalization.sentences,
+        inputFormatters: const [PrayerRequestLengthFormatter()],
         style: TextStyle(fontSize: 15, height: 1.4, color: textColor),
         decoration: InputDecoration(
           hintText: _bodyHint(context),
+          // Counted as the backend counts, which can run ahead of the
+          // characters on screen in Tibetan.
+          counterText: '$length/$prayerRequestMaxLength',
+          counterStyle: TextStyle(
+            fontSize: 12,
+            color:
+                length > prayerRequestMaxLength ? AppColors.error : hintColor,
+          ),
           hintStyle: TextStyle(fontSize: 15, height: 1.4, color: hintColor),
           isDense: true,
           filled: false,
@@ -322,7 +363,8 @@ class _NewPrayerRequestSheetState extends ConsumerState<NewPrayerRequestSheet> {
     final titleColor =
         isDark ? AppColors.textPrimaryDark : AppColors.textPrimary;
     final muted = isDark ? AppColors.textTertiaryDark : AppColors.textSecondary;
-    final intentions = ref.watch(prayerIntentionsProvider);
+    // Only what the event allows: the backend refuses any other.
+    final intentions = ref.watch(prayerIntentionsProvider(_intentionScope));
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -360,7 +402,10 @@ class _NewPrayerRequestSheetState extends ConsumerState<NewPrayerRequestSheet> {
                     ),
                   ),
                   TextButton(
-                    onPressed: () => ref.invalidate(prayerIntentionsProvider),
+                    onPressed:
+                        () => ref.invalidate(
+                          prayerIntentionsProvider(_intentionScope),
+                        ),
                     child: Text(context.l10n.group_chat_retry),
                   ),
                 ],

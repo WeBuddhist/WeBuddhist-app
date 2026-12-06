@@ -3,6 +3,11 @@ import 'package:flutter_pecha/core/error/exceptions.dart';
 import 'package:flutter_pecha/core/utils/app_logger.dart';
 import 'package:flutter_pecha/features/calendar/data/models/calendar_day_model.dart';
 import 'package:flutter_pecha/features/calendar/data/models/calendar_month_model.dart';
+import 'package:flutter_pecha/features/calendar/data/models/personal_astrology_model.dart';
+import 'package:flutter_pecha/features/calendar/data/models/personal_calendar_models.dart'
+    show formatApiDate;
+import 'package:flutter_pecha/features/calendar/domain/entities/personal_astrology.dart';
+import 'package:flutter_pecha/features/calendar/domain/models/calendar_space.dart';
 import 'package:flutter_pecha/features/calendar/domain/models/calendar_type.dart';
 
 class CalendarRemoteDatasource {
@@ -27,15 +32,21 @@ class CalendarRemoteDatasource {
   }
 
   /// Raw month as served, so the screen cache stores exactly what the API sent.
+  /// With [spaceId], the space's own calendar (its observances merged from the
+  /// calendars it publishes) instead of [calendarType].
   Future<Map<String, dynamic>> fetchMonthJson(
     int year,
     int month, {
     String calendarType = defaultCalendarType,
+    String? spaceId,
   }) async {
     try {
       final response = await dio.get(
         '/calendar/$year/$month',
-        queryParameters: {'calendar_type': calendarType},
+        queryParameters:
+            spaceId != null
+                ? {'space_id': spaceId}
+                : {'calendar_type': calendarType},
         options: Options(extra: {'no_cache': true}),
       );
       if (response.statusCode == 200) {
@@ -96,6 +107,66 @@ class CalendarRemoteDatasource {
     } on DioException catch (e) {
       _logger.error('Dio error in fetchTypes', e);
       throw _dioToException(e, 'Failed to load calendar types');
+    }
+  }
+
+  /// Endpoint: GET /calendar/about-me
+  ///
+  /// Personal astrology for [birthDate] on [date]. Tibetan calendars only.
+  Future<PersonalAstrology> fetchPersonalAstrology({
+    required DateTime birthDate,
+    required DateTime date,
+    String calendarType = astrologyCalendarType,
+  }) async {
+    try {
+      final response = await dio.get(
+        '/calendar/about-me',
+        queryParameters: {
+          'birth_date': formatApiDate(birthDate),
+          'date': formatApiDate(date),
+          'calendar_type': calendarType,
+        },
+      );
+      if (response.statusCode == 200) {
+        return personalAstrologyFromJson(
+          Map<String, dynamic>.from(response.data as Map),
+        );
+      }
+      throw _statusToException(response.statusCode, 'Failed to load astrology');
+    } on DioException catch (e) {
+      _logger.error('Dio error in fetchPersonalAstrology', e);
+      throw _dioToException(e, 'Failed to load astrology');
+    }
+  }
+
+  /// Endpoint: GET /users/me/calendar/spaces
+  ///
+  /// Joined spaces that publish a calendar, for the "From your groups" list.
+  Future<List<CalendarSpace>> fetchCalendarSpaces({
+    required String language,
+  }) async {
+    try {
+      final response = await dio.get(
+        '/users/me/calendar/spaces',
+        queryParameters: {'language': language},
+        options: Options(extra: {'no_cache': true}),
+      );
+      if (response.statusCode == 200) {
+        final data = response.data;
+        final rows = data is Map ? data['spaces'] : null;
+        return [
+          for (final row in rows is List ? rows : const [])
+            if (CalendarSpace.fromSpacesRow(row, language) case final space?)
+              space,
+        ];
+      }
+      throw _statusToException(
+        response.statusCode,
+        'Failed to load calendar spaces',
+      );
+    } on DioException catch (e) {
+      _logger.error('Dio error in fetchCalendarSpaces', e);
+      throw _dioToException(e, 'Failed to load calendar spaces');
     }
   }
 

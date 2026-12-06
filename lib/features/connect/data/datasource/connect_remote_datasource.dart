@@ -5,8 +5,10 @@ import 'package:flutter_pecha/core/network/v2_keys.dart';
 import 'package:flutter_pecha/core/utils/app_logger.dart';
 import 'package:flutter_pecha/features/connect/data/models/connect_feed_model.dart';
 import 'package:flutter_pecha/features/connect/data/models/connect_post_comment_model.dart';
+import 'package:flutter_pecha/features/connect/data/models/connect_post_liker_model.dart';
 import 'package:flutter_pecha/features/connect/domain/entities/connect_feed_item.dart';
 import 'package:flutter_pecha/features/connect/domain/entities/connect_post_comment.dart';
+import 'package:flutter_pecha/features/connect/domain/entities/connect_post_liker.dart';
 import 'package:flutter_pecha/features/connect/domain/entities/discover_groups_page.dart';
 import 'package:flutter_pecha/features/connect/domain/entities/space_sort.dart';
 import 'package:flutter_pecha/features/group_profile/data/models/group_profile_model.dart';
@@ -186,7 +188,7 @@ class ConnectRemoteDatasource {
   }) async {
     try {
       final response = await dio.get(
-        '/events',
+        ApiConfig.eventsV2Path,
         queryParameters: {
           'skip': skip,
           'limit': limit,
@@ -272,6 +274,31 @@ class ConnectRemoteDatasource {
     } on DioException catch (e) {
       _logger.error('Dio error in unlikePost', e);
       throw _dioToException(e, 'Failed to unlike post');
+    }
+  }
+
+  Future<ConnectPostLikersPage> fetchPostLikers({
+    required String postId,
+    int skip = 0,
+    int limit = 20,
+  }) async {
+    try {
+      final response = await dio.get(
+        '/groups/author/posts/$postId/likes/users',
+        queryParameters: {'skip': skip, 'limit': limit},
+        options: Options(extra: {'no_cache': true}),
+      );
+
+      if (response.statusCode != 200) {
+        throw _statusToException(response.statusCode, 'Failed to load likers');
+      }
+
+      return ConnectPostLikersPageModel.fromJson(
+        response.data as Map<String, dynamic>,
+      ).toEntity();
+    } on DioException catch (e) {
+      _logger.error('Dio error in fetchPostLikers', e);
+      throw _dioToException(e, 'Failed to load likers');
     }
   }
 

@@ -406,7 +406,7 @@ abstract class AppLocalizations {
   /// No description provided for @mala_groups_section.
   ///
   /// In en, this message translates to:
-  /// **'Groups'**
+  /// **'Events'**
   String get mala_groups_section;
 
   /// No description provided for @mala_group_untitled.
@@ -928,7 +928,7 @@ abstract class AppLocalizations {
   /// Button on Add chants for a space chant book: how many new chants it adds.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =0 {Add chants} =1 {Add 1 chant} other {Add {count} chants}}'**
+  /// **'{count, plural,\n=0 {Add chants}\n=1 {Add 1 chant}\nother {Add {count} chants}\n}'**
   String chant_book_add_chants_count(int count);
 
   /// Label over the places a new chant book can go, in New chant book.
@@ -1428,6 +1428,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Show me everything'**
   String get onboarding_tradition_show_all_title;
+
+  /// No description provided for @onboarding_live_events_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Ongoing Events:'**
+  String get onboarding_live_events_title;
+
+  /// No description provided for @onboarding_live_events_subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap an event to join.'**
+  String get onboarding_live_events_subtitle;
+
+  /// No description provided for @onboarding_live_events_live_now.
+  ///
+  /// In en, this message translates to:
+  /// **'Live now'**
+  String get onboarding_live_events_live_now;
+
+  /// No description provided for @onboarding_live_events_maybe_later.
+  ///
+  /// In en, this message translates to:
+  /// **'Maybe later'**
+  String get onboarding_live_events_maybe_later;
+
+  /// No description provided for @onboarding_live_events_empty.
+  ///
+  /// In en, this message translates to:
+  /// **'No events are live right now. You can find events later in Connect.'**
+  String get onboarding_live_events_empty;
+
+  /// No description provided for @onboarding_live_events_join_failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t join this event. Please try again.'**
+  String get onboarding_live_events_join_failed;
 
   /// No description provided for @plan_go_to_practice.
   ///
@@ -3421,6 +3457,18 @@ abstract class AppLocalizations {
   /// **'Burmese'**
   String get calendar_type_burmese;
 
+  /// No description provided for @calendar_type_mahanikaya.
+  ///
+  /// In en, this message translates to:
+  /// **'Maha Nikaya'**
+  String get calendar_type_mahanikaya;
+
+  /// No description provided for @calendar_type_myanmar.
+  ///
+  /// In en, this message translates to:
+  /// **'Myanmar'**
+  String get calendar_type_myanmar;
+
   /// No description provided for @calendar_type_lao.
   ///
   /// In en, this message translates to:
@@ -4445,6 +4493,18 @@ abstract class AppLocalizations {
   /// **'Likes · {count}'**
   String verse_likes_title(int count);
 
+  /// No description provided for @likes_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Likes'**
+  String get likes_title;
+
+  /// No description provided for @likes_empty.
+  ///
+  /// In en, this message translates to:
+  /// **'No likes yet'**
+  String get likes_empty;
+
   /// No description provided for @verse_like_failed.
   ///
   /// In en, this message translates to:
@@ -5240,7 +5300,7 @@ abstract class AppLocalizations {
   /// No description provided for @group_chat_preview_photos.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1 {1 photo} other {{count} photos}}'**
+  /// **'{count, plural,\n=1 {1 photo}\nother {{count} photos}\n}'**
   String group_chat_preview_photos(int count);
 
   /// No description provided for @group_chat_preview_video.
@@ -5252,7 +5312,7 @@ abstract class AppLocalizations {
   /// No description provided for @group_chat_preview_videos.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1 {1 video} other {{count} videos}}'**
+  /// **'{count, plural,\n=1 {1 video}\nother {{count} videos}\n}'**
   String group_chat_preview_videos(int count);
 
   /// No description provided for @group_chat_preview_media.
@@ -5840,7 +5900,7 @@ abstract class AppLocalizations {
   /// No description provided for @event_prayer_requests.
   ///
   /// In en, this message translates to:
-  /// **'Prayer requests'**
+  /// **'Blessing request'**
   String get event_prayer_requests;
 
   /// No description provided for @event_prayer_request_count.
@@ -5852,7 +5912,7 @@ abstract class AppLocalizations {
   /// No description provided for @event_prayer_empty_title.
   ///
   /// In en, this message translates to:
-  /// **'No prayer requests yet'**
+  /// **'No blessing requests yet'**
   String get event_prayer_empty_title;
 
   /// No description provided for @event_prayer_empty_body.
@@ -5864,13 +5924,13 @@ abstract class AppLocalizations {
   /// No description provided for @event_prayer_add.
   ///
   /// In en, this message translates to:
-  /// **'Add a prayer request'**
+  /// **'Add a blessing request'**
   String get event_prayer_add;
 
   /// No description provided for @event_prayer_hint.
   ///
   /// In en, this message translates to:
-  /// **'Share a prayer request'**
+  /// **'Share a blessing request'**
   String get event_prayer_hint;
 
   /// No description provided for @event_prayer_hint_intention.
@@ -5882,13 +5942,13 @@ abstract class AppLocalizations {
   /// No description provided for @event_prayer_load_failed.
   ///
   /// In en, this message translates to:
-  /// **'Prayer requests couldn\'t be loaded'**
+  /// **'Blessing requests couldn\'t be loaded'**
   String get event_prayer_load_failed;
 
   /// No description provided for @event_prayer_closed.
   ///
   /// In en, this message translates to:
-  /// **'Prayer requests are closed for this event'**
+  /// **'Blessing requests are closed for this event'**
   String get event_prayer_closed;
 
   /// No description provided for @group_prayer_closed.
@@ -5906,7 +5966,7 @@ abstract class AppLocalizations {
   /// No description provided for @event_prayer_pray.
   ///
   /// In en, this message translates to:
-  /// **'Pray'**
+  /// **'Blessing'**
   String get event_prayer_pray;
 
   /// No description provided for @event_prayer_my_count.
@@ -5918,7 +5978,7 @@ abstract class AppLocalizations {
   /// No description provided for @event_prayer_new_request.
   ///
   /// In en, this message translates to:
-  /// **'New prayer request'**
+  /// **'New blessing request'**
   String get event_prayer_new_request;
 
   /// No description provided for @event_prayer_edit_request.
@@ -5960,7 +6020,7 @@ abstract class AppLocalizations {
   /// No description provided for @event_prayer_request_button.
   ///
   /// In en, this message translates to:
-  /// **'Request prayer'**
+  /// **'Request blessing'**
   String get event_prayer_request_button;
 
   /// No description provided for @event_prayer_you.
@@ -5972,25 +6032,25 @@ abstract class AppLocalizations {
   /// No description provided for @event_prayer_waiting_first.
   ///
   /// In en, this message translates to:
-  /// **'Waiting for the first prayer...'**
+  /// **'Waiting for the first blessing...'**
   String get event_prayer_waiting_first;
 
   /// No description provided for @event_prayer_more_praying.
   ///
   /// In en, this message translates to:
-  /// **'+{count} more prayed'**
+  /// **'+{count} more blessing'**
   String event_prayer_more_praying(int count);
 
   /// No description provided for @event_prayer_people_praying.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural,\n=1 {{count} person prayed}\nother {{count} people prayed}\n}'**
+  /// **'{count, plural,\n=1 {{count} blessing}\nother {{count} more blessing}\n}'**
   String event_prayer_people_praying(int count);
 
   /// No description provided for @event_prayer_praying_for_you.
   ///
   /// In en, this message translates to:
-  /// **'Prayed for you'**
+  /// **'You received blessing'**
   String get event_prayer_praying_for_you;
 
   /// No description provided for @event_prayer_your_request.
@@ -6008,7 +6068,7 @@ abstract class AppLocalizations {
   /// No description provided for @event_prayer_no_supporters.
   ///
   /// In en, this message translates to:
-  /// **'No one is praying yet'**
+  /// **'No blessing yet'**
   String get event_prayer_no_supporters;
 
   /// No description provided for @event_prayer_sort_by.
@@ -6152,13 +6212,13 @@ abstract class AppLocalizations {
   /// No description provided for @event_prayer_finding.
   ///
   /// In en, this message translates to:
-  /// **'Finding a prayer...'**
+  /// **'Finding a pray request...'**
   String get event_prayer_finding;
 
   /// No description provided for @event_prayer_found.
   ///
   /// In en, this message translates to:
-  /// **'A prayer for you'**
+  /// **'This person needs your prayer'**
   String get event_prayer_found;
 
   /// No description provided for @event_prayer_skip.
@@ -6170,7 +6230,7 @@ abstract class AppLocalizations {
   /// No description provided for @event_prayer_next.
   ///
   /// In en, this message translates to:
-  /// **'Next prayer'**
+  /// **'Next prayer request'**
   String get event_prayer_next;
 
   /// No description provided for @event_prayer_be_first.
@@ -8691,11 +8751,11 @@ abstract class AppLocalizations {
   /// **'Tradition'**
   String get space_create_tradition;
 
-  /// No description provided for @space_create_tradition_all.
+  /// No description provided for @space_create_tradition_required.
   ///
   /// In en, this message translates to:
-  /// **'All'**
-  String get space_create_tradition_all;
+  /// **'Choose a tradition'**
+  String get space_create_tradition_required;
 
   /// Checkbox sentence on the create-space form; {terms} is the tappable space_create_terms_link
   ///
@@ -9110,6 +9170,462 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Couldn\'t load draft chant books.'**
   String get space_practices_drafts_load_failed;
+
+  /// No description provided for @calendar_settings_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Calendar settings'**
+  String get calendar_settings_title;
+
+  /// No description provided for @calendar_menu_calendars.
+  ///
+  /// In en, this message translates to:
+  /// **'Calendars'**
+  String get calendar_menu_calendars;
+
+  /// No description provided for @calendar_menu_birthday.
+  ///
+  /// In en, this message translates to:
+  /// **'Birthday'**
+  String get calendar_menu_birthday;
+
+  /// No description provided for @calendar_choose_calendars.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose calendars'**
+  String get calendar_choose_calendars;
+
+  /// No description provided for @calendar_default_label.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} (default)'**
+  String calendar_default_label(String name);
+
+  /// No description provided for @calendar_from_your_groups.
+  ///
+  /// In en, this message translates to:
+  /// **'From your groups'**
+  String get calendar_from_your_groups;
+
+  /// No description provided for @calendar_intro_calendars.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural,\n=1 {{names} calendar}\nother {{names} calendars}\n}'**
+  String calendar_intro_calendars(String names, int count);
+
+  /// No description provided for @calendar_list_and.
+  ///
+  /// In en, this message translates to:
+  /// **'{first} and {last}'**
+  String calendar_list_and(String first, String last);
+
+  /// No description provided for @calendar_change.
+  ///
+  /// In en, this message translates to:
+  /// **'Change'**
+  String get calendar_change;
+
+  /// No description provided for @calendar_more_options.
+  ///
+  /// In en, this message translates to:
+  /// **'More options'**
+  String get calendar_more_options;
+
+  /// No description provided for @calendar_todays_astrology.
+  ///
+  /// In en, this message translates to:
+  /// **'Today’s astrology'**
+  String get calendar_todays_astrology;
+
+  /// No description provided for @calendar_astrology.
+  ///
+  /// In en, this message translates to:
+  /// **'Astrology'**
+  String get calendar_astrology;
+
+  /// No description provided for @calendar_day_repeated.
+  ///
+  /// In en, this message translates to:
+  /// **'Day {day} (repeated)'**
+  String calendar_day_repeated(String day);
+
+  /// No description provided for @calendar_day_number.
+  ///
+  /// In en, this message translates to:
+  /// **'Day {day}'**
+  String calendar_day_number(String day);
+
+  /// No description provided for @calendar_tibetan_year.
+  ///
+  /// In en, this message translates to:
+  /// **'Tibetan year {year}'**
+  String calendar_tibetan_year(String year);
+
+  /// No description provided for @calendar_show_more_count.
+  ///
+  /// In en, this message translates to:
+  /// **'Show {count} more'**
+  String calendar_show_more_count(int count);
+
+  /// No description provided for @calendar_observance_medicine_buddha.
+  ///
+  /// In en, this message translates to:
+  /// **'Medicine Buddha Day'**
+  String get calendar_observance_medicine_buddha;
+
+  /// No description provided for @calendar_observance_guru_rinpoche.
+  ///
+  /// In en, this message translates to:
+  /// **'Guru Rinpoche Day'**
+  String get calendar_observance_guru_rinpoche;
+
+  /// No description provided for @calendar_observance_dakini.
+  ///
+  /// In en, this message translates to:
+  /// **'Dakini Day'**
+  String get calendar_observance_dakini;
+
+  /// No description provided for @calendar_observance_losar.
+  ///
+  /// In en, this message translates to:
+  /// **'Losar · Tibetan New Year'**
+  String get calendar_observance_losar;
+
+  /// No description provided for @calendar_observance_uposatha_eve.
+  ///
+  /// In en, this message translates to:
+  /// **'Uposatha eve'**
+  String get calendar_observance_uposatha_eve;
+
+  /// No description provided for @calendar_astrology_yours.
+  ///
+  /// In en, this message translates to:
+  /// **'Your astrology'**
+  String get calendar_astrology_yours;
+
+  /// No description provided for @calendar_astrology_general.
+  ///
+  /// In en, this message translates to:
+  /// **'General astrology'**
+  String get calendar_astrology_general;
+
+  /// No description provided for @calendar_astrology_month.
+  ///
+  /// In en, this message translates to:
+  /// **'Month: {designation}'**
+  String calendar_astrology_month(String designation);
+
+  /// No description provided for @calendar_birth_sign.
+  ///
+  /// In en, this message translates to:
+  /// **'Birth sign'**
+  String get calendar_birth_sign;
+
+  /// No description provided for @calendar_tibetan_age.
+  ///
+  /// In en, this message translates to:
+  /// **'Tibetan age'**
+  String get calendar_tibetan_age;
+
+  /// No description provided for @calendar_birth_mewa.
+  ///
+  /// In en, this message translates to:
+  /// **'Birth mewa'**
+  String get calendar_birth_mewa;
+
+  /// No description provided for @calendar_la_rests_at.
+  ///
+  /// In en, this message translates to:
+  /// **'La rests at'**
+  String get calendar_la_rests_at;
+
+  /// No description provided for @calendar_gu_mig_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Gu-mig year'**
+  String get calendar_gu_mig_title;
+
+  /// No description provided for @calendar_gu_mig_body.
+  ///
+  /// In en, this message translates to:
+  /// **' — a year traditionally met with extra care and protective practice.'**
+  String get calendar_gu_mig_body;
+
+  /// No description provided for @calendar_five_energies.
+  ///
+  /// In en, this message translates to:
+  /// **'Your five energies'**
+  String get calendar_five_energies;
+
+  /// No description provided for @calendar_energy.
+  ///
+  /// In en, this message translates to:
+  /// **'Energy'**
+  String get calendar_energy;
+
+  /// No description provided for @calendar_this_year.
+  ///
+  /// In en, this message translates to:
+  /// **'This year'**
+  String get calendar_this_year;
+
+  /// No description provided for @calendar_energy_life_force.
+  ///
+  /// In en, this message translates to:
+  /// **'Life force (sog)'**
+  String get calendar_energy_life_force;
+
+  /// No description provided for @calendar_energy_body.
+  ///
+  /// In en, this message translates to:
+  /// **'Body (lü)'**
+  String get calendar_energy_body;
+
+  /// No description provided for @calendar_energy_power.
+  ///
+  /// In en, this message translates to:
+  /// **'Power (wangthang)'**
+  String get calendar_energy_power;
+
+  /// No description provided for @calendar_energy_wind_horse.
+  ///
+  /// In en, this message translates to:
+  /// **'Wind horse (lungta)'**
+  String get calendar_energy_wind_horse;
+
+  /// No description provided for @calendar_energy_soul.
+  ///
+  /// In en, this message translates to:
+  /// **'Soul (la)'**
+  String get calendar_energy_soul;
+
+  /// No description provided for @calendar_rating_very_good.
+  ///
+  /// In en, this message translates to:
+  /// **'Very good'**
+  String get calendar_rating_very_good;
+
+  /// No description provided for @calendar_rating_good.
+  ///
+  /// In en, this message translates to:
+  /// **'Good'**
+  String get calendar_rating_good;
+
+  /// No description provided for @calendar_rating_neutral.
+  ///
+  /// In en, this message translates to:
+  /// **'Neutral'**
+  String get calendar_rating_neutral;
+
+  /// No description provided for @calendar_rating_bad.
+  ///
+  /// In en, this message translates to:
+  /// **'Bad'**
+  String get calendar_rating_bad;
+
+  /// No description provided for @calendar_rating_very_bad.
+  ///
+  /// In en, this message translates to:
+  /// **'Very bad'**
+  String get calendar_rating_very_bad;
+
+  /// No description provided for @calendar_days_of_week.
+  ///
+  /// In en, this message translates to:
+  /// **'Your days of the week'**
+  String get calendar_days_of_week;
+
+  /// No description provided for @calendar_soul_day.
+  ///
+  /// In en, this message translates to:
+  /// **'Soul day'**
+  String get calendar_soul_day;
+
+  /// No description provided for @calendar_life_force_day.
+  ///
+  /// In en, this message translates to:
+  /// **'Life-force day'**
+  String get calendar_life_force_day;
+
+  /// No description provided for @calendar_obstacle_day.
+  ///
+  /// In en, this message translates to:
+  /// **'Obstacle day'**
+  String get calendar_obstacle_day;
+
+  /// No description provided for @calendar_add_birthday_prompt.
+  ///
+  /// In en, this message translates to:
+  /// **'Add your birthday to see your birth sign, five energies and days of the week.'**
+  String get calendar_add_birthday_prompt;
+
+  /// No description provided for @calendar_add_birthday.
+  ///
+  /// In en, this message translates to:
+  /// **'Add birthday'**
+  String get calendar_add_birthday;
+
+  /// No description provided for @calendar_daily_guidance.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily guidance'**
+  String get calendar_daily_guidance;
+
+  /// No description provided for @calendar_lunar_mansion.
+  ///
+  /// In en, this message translates to:
+  /// **'Lunar mansion'**
+  String get calendar_lunar_mansion;
+
+  /// No description provided for @calendar_solar_term.
+  ///
+  /// In en, this message translates to:
+  /// **'Solar term'**
+  String get calendar_solar_term;
+
+  /// No description provided for @calendar_auspicious_times.
+  ///
+  /// In en, this message translates to:
+  /// **'Auspicious times'**
+  String get calendar_auspicious_times;
+
+  /// No description provided for @calendar_torma_offering.
+  ///
+  /// In en, this message translates to:
+  /// **'Torma offering'**
+  String get calendar_torma_offering;
+
+  /// No description provided for @calendar_empty_vase.
+  ///
+  /// In en, this message translates to:
+  /// **'Empty vase'**
+  String get calendar_empty_vase;
+
+  /// No description provided for @calendar_avoid.
+  ///
+  /// In en, this message translates to:
+  /// **'Avoid'**
+  String get calendar_avoid;
+
+  /// No description provided for @calendar_guidance_naga_day.
+  ///
+  /// In en, this message translates to:
+  /// **'Naga day'**
+  String get calendar_guidance_naga_day;
+
+  /// No description provided for @calendar_guidance_flag_day.
+  ///
+  /// In en, this message translates to:
+  /// **'Prayer flags'**
+  String get calendar_guidance_flag_day;
+
+  /// No description provided for @calendar_guidance_fire_ritual.
+  ///
+  /// In en, this message translates to:
+  /// **'Fire ritual'**
+  String get calendar_guidance_fire_ritual;
+
+  /// No description provided for @calendar_guidance_hair_cutting.
+  ///
+  /// In en, this message translates to:
+  /// **'Hair cutting'**
+  String get calendar_guidance_hair_cutting;
+
+  /// No description provided for @calendar_guidance_inauspicious_day.
+  ///
+  /// In en, this message translates to:
+  /// **'Inauspicious day'**
+  String get calendar_guidance_inauspicious_day;
+
+  /// No description provided for @calendar_status_very_auspicious.
+  ///
+  /// In en, this message translates to:
+  /// **'very auspicious'**
+  String get calendar_status_very_auspicious;
+
+  /// No description provided for @calendar_status_auspicious.
+  ///
+  /// In en, this message translates to:
+  /// **'auspicious'**
+  String get calendar_status_auspicious;
+
+  /// No description provided for @calendar_status_neutral.
+  ///
+  /// In en, this message translates to:
+  /// **'neutral'**
+  String get calendar_status_neutral;
+
+  /// No description provided for @calendar_status_avoid.
+  ///
+  /// In en, this message translates to:
+  /// **'avoid'**
+  String get calendar_status_avoid;
+
+  /// No description provided for @calendar_status_caution.
+  ///
+  /// In en, this message translates to:
+  /// **'caution'**
+  String get calendar_status_caution;
+
+  /// No description provided for @calendar_status_not_recommended.
+  ///
+  /// In en, this message translates to:
+  /// **'not recommended'**
+  String get calendar_status_not_recommended;
+
+  /// No description provided for @calendar_guidance_tag.
+  ///
+  /// In en, this message translates to:
+  /// **'{type}: {status}'**
+  String calendar_guidance_tag(String type, String status);
+
+  /// No description provided for @calendar_astrology_unavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Astrology isn’t available for this day yet.'**
+  String get calendar_astrology_unavailable;
+
+  /// No description provided for @calendar_birthday_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Birthday'**
+  String get calendar_birthday_title;
+
+  /// No description provided for @calendar_birthday_privacy.
+  ///
+  /// In en, this message translates to:
+  /// **'Only you can see your birthday. It’s used for your astrology.'**
+  String get calendar_birthday_privacy;
+
+  /// No description provided for @calendar_remove_birthday.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove birthday'**
+  String get calendar_remove_birthday;
+
+  /// No description provided for @calendar_birthday_removed.
+  ///
+  /// In en, this message translates to:
+  /// **'Birthday removed'**
+  String get calendar_birthday_removed;
+
+  /// No description provided for @calendar_offline_toast.
+  ///
+  /// In en, this message translates to:
+  /// **'You’re offline. Showing saved dates.'**
+  String get calendar_offline_toast;
+
+  /// No description provided for @calendar_load_failed_toast.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn’t load the calendar.'**
+  String get calendar_load_failed_toast;
+
+  /// No description provided for @calendar_try_again.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get calendar_try_again;
 }
 
 class _AppLocalizationsDelegate

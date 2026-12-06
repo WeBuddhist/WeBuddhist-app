@@ -161,15 +161,33 @@ void main() {
       );
     });
 
-    test('a website or email takes any value', () {
+    test('a website must be a web address, an email an address', () {
+      bool valid(String platform, String url) =>
+          SpaceLinkPlatforms.isValid(platform, url);
+      const website = SpaceLinkPlatforms.website;
+      const email = SpaceLinkPlatforms.email;
+
+      expect(valid(website, 'https://a.org'), isTrue);
+      expect(valid(website, 'www.a.org'), isTrue, reason: 'gets https://');
+      expect(valid(website, 'not a link'), isFalse);
+      expect(valid(website, 'sit'), isFalse);
+      expect(valid(website, 'ftp://a.org'), isFalse);
+      expect(valid(email, 'sit@a.org'), isTrue);
+      expect(valid(email, 'mailto:sit@a.org'), isTrue);
+      expect(valid(email, 'sit'), isFalse);
+    });
+
+    test('a web link without a scheme is saved with https://', () {
+      String normalized(String platform, String url) =>
+          SpaceLinkPlatforms.normalized(platform, url);
+
+      expect(normalized('website', ' www.a.org '), 'https://www.a.org');
       expect(
-        SpaceLinkPlatforms.isValid(SpaceLinkPlatforms.website, 'https://a.org'),
-        isTrue,
+        normalized('facebook', 'facebook.com/sit'),
+        'https://facebook.com/sit',
       );
-      expect(
-        SpaceLinkPlatforms.isValid(SpaceLinkPlatforms.email, 'sit@a.org'),
-        isTrue,
-      );
+      expect(normalized('website', 'http://a.org'), 'http://a.org');
+      expect(normalized('email', ' sit@a.org '), 'sit@a.org');
     });
 
     test('a social link must be on its own site, as Studio checks', () {
@@ -310,6 +328,13 @@ void main() {
       expect(
         GroupProfileLinkUtils.launchUrl(link('x.com', 'https://x.com/sit')),
         'https://x.com/sit',
+      );
+    });
+
+    test('opens a web link saved without a scheme as https', () {
+      expect(
+        GroupProfileLinkUtils.launchUrl(link('website', 'www.sit.org')),
+        'https://www.sit.org',
       );
     });
   });

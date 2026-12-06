@@ -143,13 +143,34 @@ class _EditSpaceFormState extends ConsumerState<_EditSpaceForm> {
   final Map<String, SpaceLanguageText> _studioOnly = {};
   String? _titleErrorLanguage;
 
+  /// Languages whose title the content filter may have refused. The
+  /// backend doesn't say which one, so every titled language is marked
+  /// until its title is changed.
+  Set<String> _rejectedTitleLanguages = const {};
+
   late bool _isPublic;
   String? _traditionCode;
   final List<SpaceLinkDraft> _links = [];
   bool _showLinkErrors = false;
 
-  late final _Snapshot _initial;
+  /// What the backend holds. Moved forward when only part of a save goes
+  /// through, so Save and a retry only cover what is still unsaved.
+  late _Snapshot _initial;
   bool _saving = false;
+
+  /// Keys of images already uploaded, so a retry doesn't upload them again.
+  final Map<SpaceImage, String> _uploadedKeys = {};
+
+  Future<String> _uploadOnce(
+    SpaceCreateRemoteDatasource datasource,
+    SpaceImage image,
+  ) async {
+    final uploaded = _uploadedKeys[image];
+    if (uploaded != null) return uploaded;
+    final key = await uploadSpaceImage(datasource, image);
+    _uploadedKeys[image] = key;
+    return key;
+  }
 
   @override
   void initState() {
@@ -384,6 +405,17 @@ class _EditSpaceFormState extends ConsumerState<_EditSpaceForm> {
     return entries;
   }
 
+  /// The space page and the spaces list show the new name and images.
+  Future<void> _refreshSpace(String spaceId) {
+    final read = ref.read;
+    return Future.wait([
+      read(
+        groupProfileRepositoryProvider,
+      ).refreshGroupProfile(spaceId, language: read(contentLanguageProvider)),
+      refreshJoinedSpaces(read),
+    ]);
+  }
+
   Future<void> _save() async {
     FocusScope.of(context).unfocus();
     final metadata = _validatedMetadata();
@@ -398,17 +430,18 @@ class _EditSpaceFormState extends ConsumerState<_EditSpaceForm> {
     final datasource = ref.read(spaceCreateRemoteDatasourceProvider);
     final spaceId = widget.detail.id;
     setState(() => _saving = true);
+    // Set once the details are saved, in case the links then fail.
+    var detailsSaved = false;
 
     try {
       final banner = _banner;
       final request = UpdateSpaceRequest(
         metadata: _textsChanged ? metadata : null,
         isPublic: _isPublic != _initial.isPublic ? _isPublic : null,
-        avatarKey:
-            _logoChanged ? await uploadSpaceImage(datasource, _logo) : null,
+        avatarKey: _logoChanged ? await _uploadOnce(datasource, _logo) : null,
         bannerKey:
             _bannerChanged && banner != null
-                ? await uploadSpaceImage(datasource, banner)
+                ? await _uploadOnce(datasource, banner)
                 : null,
         traditionCode:
             _traditionCode != _initial.traditionCode ? _traditionCode : null,
@@ -416,21 +449,13 @@ class _EditSpaceFormState extends ConsumerState<_EditSpaceForm> {
       if (!request.isEmpty) {
         await datasource.updateSpace(spaceId, request);
       }
+      detailsSaved = true;
       if (_linksChanged) {
         await datasource.replaceSocialLinks(spaceId, [
           for (final link in _links) link.toLink(),
         ]);
       }
-      // The space page and the spaces list show the new name and images.
-      await Future.wait([
-        ref
-            .read(groupProfileRepositoryProvider)
-            .refreshGroupProfile(
-              spaceId,
-              language: ref.read(contentLanguageProvider),
-            ),
-        refreshJoinedSpaces(ref.read),
-      ]);
+      await _refreshSpace(spaceId);
       if (!mounted) return;
       messenger.showSnackBar(SnackBar(content: Text(l10n.space_edit_saved)));
       Navigator.of(context).pop(true);
@@ -438,7 +463,9 @@ class _EditSpaceFormState extends ConsumerState<_EditSpaceForm> {
       if (!mounted) return;
       setState(() {
         _saving = false;
-        _titleErrorLanguage = _activeLanguage;
+        _rejectedTitleLanguages = {
+          for (final entry in metadata) entry.language,
+        };
       });
       messenger.showSnackBar(
         SnackBar(content: Text(l10n.space_create_name_rejected)),
@@ -446,6 +473,25 @@ class _EditSpaceFormState extends ConsumerState<_EditSpaceForm> {
     } catch (e) {
       _logger.error('Saving the space failed', e);
       if (!mounted) return;
+      if (detailsSaved) {
+        // Only the links failed: the rest is saved, so Save now covers just
+        // the links, and the space page shows what was saved.
+        final before = _initial;
+        setState(() {
+          final now = _snapshot();
+          _initial = _Snapshot(
+            texts: now.texts,
+            isPublic: now.isPublic,
+            traditionCode: now.traditionCode,
+            links: before.links,
+          );
+          _logoChanged = false;
+          _bannerChanged = false;
+        });
+        _refreshSpace(spaceId).catchError(
+          (Object e) => _logger.error('Refreshing the space failed', e),
+        );
+      }
       setState(() => _saving = false);
       messenger.showSnackBar(
         SnackBar(content: Text(l10n.space_edit_save_failed)),
@@ -523,9 +569,18 @@ class _EditSpaceFormState extends ConsumerState<_EditSpaceForm> {
                         titleError:
                             _titleErrorLanguage == _activeLanguage
                                 ? l10n.space_create_title_required
+                                : _rejectedTitleLanguages.contains(
+                                  _activeLanguage,
+                                )
+                                ? l10n.space_create_name_rejected
                                 : null,
                         onTitleChanged:
-                            () => setState(() => _titleErrorLanguage = null),
+                            () => setState(() {
+                              _titleErrorLanguage = null;
+                              _rejectedTitleLanguages = {
+                                ..._rejectedTitleLanguages,
+                              }..remove(_activeLanguage);
+                            }),
                         description: _DescriptionListener(
                           controller: _descriptions[_activeLanguage]!,
                           onChanged: () => setState(() {}),

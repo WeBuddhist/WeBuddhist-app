@@ -11,6 +11,7 @@ import 'package:flutter_pecha/features/calendar/domain/repositories/calendar_rep
 import 'package:flutter_pecha/features/calendar/domain/repositories/personal_calendar_repository.dart';
 import 'package:flutter_pecha/features/calendar/presentation/providers/calendar_event_sources_providers.dart';
 import 'package:flutter_pecha/features/calendar/presentation/providers/tibetan_calendar_providers.dart';
+import 'package:flutter_pecha/features/calendar/presentation/widgets/calendar_event_card.dart';
 import 'package:flutter_pecha/features/calendar/presentation/widgets/calendar_events_section.dart';
 import 'package:flutter_pecha/features/calendar/presentation/widgets/personal_event_sheet.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -195,7 +196,9 @@ void main() {
   }) async {
     final container = ProviderContainer(
       overrides: [
-        calendarRepositoryProvider.overrideWithValue(_OfflineCalendar()),
+        calendarRepositoryForTypeProvider.overrideWith(
+          (ref, type) => _OfflineCalendar(),
+        ),
         calendarViewerProvider.overrideWithValue((
           id: 'me',
           name: 'Tenzin',
@@ -210,7 +213,6 @@ void main() {
     addTearDown(container.dispose);
     container.read(focusedCalendarMonthProvider.notifier).state = month;
     container.read(selectedCalendarDayProvider.notifier).state = day;
-    container.read(hasPickedCalendarDayProvider.notifier).state = true;
 
     final router = GoRouter(
       routes: [
@@ -245,17 +247,9 @@ void main() {
     return container;
   }
 
-  testWidgets('an empty day says so, and Today goes back to upcoming', (
-    tester,
-  ) async {
-    final container = await pump(tester);
-    expect(find.text('Fri 20 Feb'), findsOneWidget);
-    expect(find.text('No events'), findsOneWidget);
-
-    await tester.tap(find.text('Today'));
-    await tester.pumpAndSettle();
-    expect(container.read(hasPickedCalendarDayProvider), isFalse);
-    expect(find.text('No events'), findsNothing);
+  testWidgets('an empty day lists nothing', (tester) async {
+    await pump(tester);
+    expect(find.byType(CalendarEventCard), findsNothing);
   });
 
   testWidgets('adding an event needs a name, saves it and re-reads the feed', (
@@ -362,7 +356,7 @@ void main() {
 
     expect(server.events, isEmpty);
     expect(find.text('Event deleted'), findsOneWidget);
-    expect(find.text('No events'), findsOneWidget);
+    expect(find.byType(CalendarEventCard), findsNothing);
   });
 
   testWidgets('deleting a repeating event confirms and removes every date', (
@@ -399,35 +393,10 @@ void main() {
 
     expect(server.events, isEmpty);
     expect(find.text('Event deleted'), findsOneWidget);
-    expect(find.text('No events'), findsOneWidget);
+    expect(find.byType(CalendarEventCard), findsNothing);
     container.read(selectedCalendarDayProvider.notifier).state = nextFriday;
     await tester.pumpAndSettle();
     expect(find.text('Puja'), findsNothing);
-  });
-
-  testWidgets('upcoming lists a weekly personal event once', (tester) async {
-    final server = _FakeServer(
-      events: [
-        PersonalCalendarEvent(
-          id: 'a',
-          title: 'Puja',
-          startDate: DateTime(2026, 2, 6),
-          repeat: PersonalRepeat.weekly,
-        ),
-      ],
-      recurringDates: [day, nextFriday],
-    );
-    final container = await pump(tester, server: server);
-    final upcoming = upcomingEventsFrom(
-      container.read(monthEventsProvider(month)),
-      day,
-    );
-    expect(
-      upcoming
-          .where((e) => e.kind == CalendarEventKind.personal)
-          .map((e) => e.date),
-      [day],
-    );
   });
 
   testWidgets('a space card opens its event page', (tester) async {
@@ -451,15 +420,17 @@ void main() {
     );
 
     expect(find.text('Tara club'), findsOneWidget);
-    expect(find.text('20 February 2026 · 7:00 am'), findsOneWidget);
+    expect(find.text('7:00 AM'), findsOneWidget);
     await tester.tap(find.text('Morning puja'));
     await tester.pumpAndSettle();
     expect(pushed, '/home/events/evt-1?from=calendar');
   });
 
-  testWidgets('a lunar card does not open anything', (tester) async {
+  testWidgets('Losar is listed from the Tibetan calendar and does not open', (
+    tester,
+  ) async {
     final container = await pump(tester);
-    // Losar 2026 is lunar day 1: a new moon.
+    // 18 Feb 2026 is Losar: lunar month 1, day 1.
     container.read(selectedCalendarDayProvider.notifier).state = DateTime(
       2026,
       2,
@@ -467,8 +438,9 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('Lunar calendar'), findsOneWidget);
-    await tester.tap(find.text('Lunar calendar'));
+    expect(find.text('Losar · Tibetan New Year'), findsOneWidget);
+    expect(find.text('Tibetan (Phugpa)'), findsOneWidget);
+    await tester.tap(find.text('Losar · Tibetan New Year'));
     await tester.pumpAndSettle();
     expect(find.byType(PersonalEventSheet), findsNothing);
     expect(find.text('event page'), findsNothing);

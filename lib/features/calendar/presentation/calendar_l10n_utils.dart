@@ -4,6 +4,7 @@ import 'package:flutter_pecha/core/l10n/intl_format_locale.dart';
 import 'package:flutter_pecha/features/calendar/domain/models/calendar_event.dart';
 import 'package:flutter_pecha/features/calendar/domain/models/moon_phase.dart';
 import 'package:flutter_pecha/features/calendar/domain/models/personal_calendar_event.dart';
+import 'package:flutter_pecha/features/calendar/presentation/calendar_type_l10n.dart';
 import 'package:flutter_pecha/features/group_profile/presentation/utils/group_event_time_format.dart';
 import 'package:flutter_pecha/features/group_profile/presentation/widgets/group_event_repeats_sheet.dart';
 import 'package:intl/intl.dart';
@@ -33,21 +34,64 @@ bool showsMoonPhaseLabel(MoonPhase phase) {
   };
 }
 
-/// Whether an event should appear in the upcoming-events list.
-bool showsInUpcomingEvents(CalendarEvent event) {
-  if (event.kind != CalendarEventKind.lunarPhase) return true;
-  final phase = event.phase;
-  return phase != null && showsMoonPhaseLabel(phase);
+/// Display title for an item: the app's name for a day it marks itself,
+/// otherwise the item's own title.
+String eventTitle(AppLocalizations l10n, CalendarEvent event) {
+  final observance = event.observance;
+  if (observance != null) return observanceLabel(l10n, observance);
+  return event.title;
 }
 
-/// Display title for an event: a localized phase name for computed lunar-phase
-/// events, otherwise the event's own title.
-String eventTitle(AppLocalizations l10n, CalendarEvent event) {
-  final phase = event.phase;
-  if (event.kind == CalendarEventKind.lunarPhase && phase != null) {
-    return moonPhaseLabel(l10n, phase);
+String observanceLabel(AppLocalizations l10n, TibetanObservance observance) {
+  return switch (observance) {
+    TibetanObservance.medicineBuddhaDay =>
+      l10n.calendar_observance_medicine_buddha,
+    TibetanObservance.guruRinpocheDay => l10n.calendar_observance_guru_rinpoche,
+    TibetanObservance.fullMoon => l10n.moon_phase_full_moon,
+    TibetanObservance.dakiniDay => l10n.calendar_observance_dakini,
+    TibetanObservance.newMoon => l10n.moon_phase_new_moon,
+    TibetanObservance.losar => l10n.calendar_observance_losar,
+    TibetanObservance.uposathaEve => l10n.calendar_observance_uposatha_eve,
+  };
+}
+
+/// Who an item comes from: a tradition calendar's name, or the space or
+/// person on it.
+String? eventSourceName(AppLocalizations l10n, CalendarEvent event) {
+  final type = event.calendarType;
+  if (event.kind == CalendarEventKind.calendar && type != null) {
+    return calendarTypeLabel(l10n, type);
   }
-  return event.title;
+  return event.sourceName;
+}
+
+/// "Day 10", or "Day 3 (repeated)" on a doubled lunar day.
+String lunarDayLabel(AppLocalizations l10n, int day, {bool repeated = false}) =>
+    repeated
+        ? l10n.calendar_day_repeated('$day')
+        : l10n.calendar_day_number('$day');
+
+/// "Day 10 · 10th lunar month · 2153".
+String lunarDateLine(
+  BuildContext context,
+  AppLocalizations l10n, {
+  required int day,
+  required int month,
+  int? year,
+  bool repeated = false,
+}) => [
+  lunarDayLabel(l10n, day, repeated: repeated),
+  lunarMonthLabel(context, l10n, month),
+  if (year != null) '$year',
+].join(' · ');
+
+/// "Tibetan (Phugpa)", "Tibetan (Phugpa) and Nyingma", "A, B and C".
+String joinNames(AppLocalizations l10n, List<String> names) {
+  if (names.length <= 1) return names.join();
+  return l10n.calendar_list_and(
+    names.sublist(0, names.length - 1).join(', '),
+    names.last,
+  );
 }
 
 /// Short repeat label for a card, e.g. "Monthly (15th lunar)". Null when the
@@ -93,13 +137,13 @@ String eventDetailLine(BuildContext context, CalendarEvent event) {
   if (start != null && end != null && !DateUtils.isSameDay(start, end)) {
     return formatGroupEventDayRange(start, end, locale, separator: ' – ');
   }
-  // A one-day space event shows its date as well, e.g. "8 November 2026 · 7:00 pm".
+  // The card shows the date in its tile, so a timed space event shows only
+  // its time, e.g. "7:00 PM". [clockTimeFormat], not `jm`: Marathi would
+  // otherwise read "६:०० p".
   if (event.kind == CalendarEventKind.group &&
       !event.allDay &&
       startsAt != null) {
-    final day = DateFormat('d MMMM y', locale).format(startsAt);
-    final time = clockTimeFormat(locale).format(startsAt).toLowerCase();
-    return '$day · $time';
+    return clockTimeFormat(locale).format(startsAt);
   }
   return when;
 }
@@ -112,6 +156,23 @@ String lunarMonthLabel(BuildContext context, AppLocalizations l10n, int month) {
   final ordinal = isEnglish ? _englishOrdinal(month) : '$month';
   return l10n.calendar_lunar_month(ordinal);
 }
+
+/// "9th–10th lunar month" when a Gregorian month spans two lunar months.
+String lunarMonthRangeLabel(
+  BuildContext context,
+  AppLocalizations l10n,
+  int first,
+  int last,
+) {
+  if (first == last) return lunarMonthLabel(context, l10n, first);
+  final isEnglish = Localizations.localeOf(context).languageCode == 'en';
+  String ordinal(int m) => isEnglish ? _englishOrdinal(m) : '$m';
+  return l10n.calendar_lunar_month('${ordinal(first)}–${ordinal(last)}');
+}
+
+/// "earth" → "Earth", "upper arm" → "Upper arm".
+String capitalize(String value) =>
+    value.isEmpty ? value : value[0].toUpperCase() + value.substring(1);
 
 String _englishOrdinal(int n) {
   if (n >= 11 && n <= 13) return '${n}th';

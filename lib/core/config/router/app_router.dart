@@ -11,6 +11,7 @@ import 'package:flutter_pecha/core/config/router/splash_hold_provider.dart';
 import 'package:flutter_pecha/features/auth/presentation/providers/state_providers.dart';
 import 'package:flutter_pecha/features/auth/presentation/screens/login_page.dart';
 import 'package:flutter_pecha/features/auth/presentation/screens/splash_screen.dart';
+import 'package:flutter_pecha/features/calendar/presentation/screens/calendar_astrology_screen.dart';
 import 'package:flutter_pecha/features/calendar/presentation/screens/tibetan_calendar_screen.dart';
 import 'package:flutter_pecha/features/connect/presentation/screens/connect_post_detail_screen.dart';
 import 'package:flutter_pecha/features/connect/domain/entities/connect_post.dart';
@@ -581,6 +582,18 @@ final appRouterProvider = Provider<GoRouter>((ref) {
                 path: "calendar",
                 name: "home-calendar",
                 builder: (context, state) => const TibetanCalendarScreen(),
+                routes: [
+                  GoRoute(
+                    path: "astrology",
+                    name: "home-calendar-astrology",
+                    builder:
+                        (context, state) => CalendarAstrologyScreen(
+                          date: DateTime.tryParse(
+                            state.uri.queryParameters['date'] ?? '',
+                          ),
+                        ),
+                  ),
+                ],
               ),
             ],
           ),

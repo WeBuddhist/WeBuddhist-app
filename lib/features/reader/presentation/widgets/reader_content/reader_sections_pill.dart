@@ -72,7 +72,7 @@ class ReaderSectionsPill extends ConsumerWidget {
                       style: theme.textTheme.bodyMedium?.copyWith(
                         fontSize: titleSize,
                         fontWeight: FontWeight.w600,
-                        fontFamily: style.type.family(language),
+                        fontFamily: style.type.family(language, text: title),
                         color: palette.pillText,
                       ),
                     ),

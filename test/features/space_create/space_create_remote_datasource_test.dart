@@ -56,6 +56,7 @@ const _request = CreateSpaceRequest(
   isPublic: false,
   avatarKey: 'images/logo.webp',
   bannerKey: 'images/banner.webp',
+  traditionCode: 'tibetan',
 );
 
 void main() {
@@ -66,6 +67,7 @@ void main() {
         'is_public': false,
         'avatar_key': 'images/logo.webp',
         'banner_key': 'images/banner.webp',
+        'tradition_code': 'tibetan',
         'metadata': [
           {
             'language': 'EN',
@@ -77,8 +79,7 @@ void main() {
       });
     });
 
-    test('"All" leaves the tradition out, as Studio does', () {
-      expect(_request.toJson().containsKey('tradition_code'), isFalse);
+    test('always sends the tradition, and the banner only when set', () {
       const withTradition = CreateSpaceRequest(
         metadata: [SpaceMetadataInput(language: 'en', title: 'A')],
         isPublic: true,

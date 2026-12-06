@@ -231,7 +231,10 @@ class _FakeGroupChatRepository implements GroupChatRepository {
   }) async => const Left(NotFoundFailure('not used'));
 
   @override
-  Future<Either<Failure, List<ChatPrayerIntentionDTO>>> listIntentions() async =>
+  Future<Either<Failure, List<ChatPrayerIntentionDTO>>> listIntentions({
+    String? eventId,
+    String? spaceId,
+  }) async =>
       const Right([]);
 
   @override
@@ -1047,6 +1050,23 @@ void main() {
       expect(edited.body, 'Please pray again');
       expect(edited.intention, healing);
       expect(edited.prayerCount, 3);
+    });
+
+    test('an edit that keeps the intention sends none', () async {
+      // The backend then leaves it alone, even if the event has since
+      // dropped it from its intentions.
+      repository = _FakeGroupChatRepository(
+        history: [_prayer('a', intention: _healing)],
+      );
+      container = buildContainer();
+
+      final notifier = _keepAlive(container);
+      await _settle();
+
+      await notifier.edit('a', body: 'Please pray again', intention: _healing);
+
+      expect(repository.updates.single['intention'], isNull);
+      expect(_byId(notifier, 'a').intention, _healing);
     });
 
     test('edit prefers what the server answers with', () async {
