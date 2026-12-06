@@ -424,19 +424,19 @@ class AppTheme {
   ) {
     // Get system font configuration for the locale
     final textTheme = AppFontConfig.getTextTheme(
-      locale?.languageCode,
+      locale?.toLanguageTag(),
       FontType.system,
       brightness,
     );
     // Google Fonts text themes carry their own family per style; a bundled
     // system font is also set as the ThemeData default so widgets that
     // build a bare TextStyle still pick it up.
-    final config = AppFontConfig.getConfig(locale?.languageCode);
+    final config = AppFontConfig.getConfig(locale?.toLanguageTag());
     final fontFamily =
         config.systemFontIsGoogle
             ? null
             : AppFontConfig.getFontFamily(
-              locale?.languageCode,
+              locale?.toLanguageTag(),
               FontType.system,
             );
 

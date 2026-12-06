@@ -41,6 +41,7 @@ void main() {
     StorageKeys.readerSettingsOwner: 'u1',
     StorageKeys.readerSettingsSynced: '{}',
     StorageKeys.connectLastSpaceId: 'space-1',
+    StorageKeys.connectRecentSpaceIds: ['space-2', 'space-1'],
     StorageKeys.streakCount: 4,
     '${StorageKeys.malaLastUsedPresetPrefix}u1': 'preset-1',
     '${StorageKeys.malaAccumulationSelectionPrefix}u1': 'acc-1',

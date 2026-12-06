@@ -377,9 +377,11 @@ class _PlanTextScreenState extends ConsumerState<PlanTextScreen> {
     String title, {
     required bool showFontControls,
   }) {
+    // No background here: `context` is above the reader theme, so the bar
+    // takes the page colour from that theme's app bar settings instead.
     return AppBar(
-      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       elevation: 0,
+      scrolledUnderElevation: 0,
       leading: IconButton(
         icon: const Icon(AppAssets.arrowLeft),
         onPressed: _close,
@@ -418,12 +420,10 @@ class _PlanTextScreenState extends ConsumerState<PlanTextScreen> {
 
   Widget _buildMissingContentScaffold(BuildContext context) {
     return Scaffold(
-      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar:
           _isEmbedded
               ? PlanEmbeddedHeader(onClose: _close)
               : AppBar(
-                backgroundColor: Theme.of(context).scaffoldBackgroundColor,
                 leading: IconButton(
                   icon: const Icon(AppAssets.arrowLeft),
                   onPressed: _close,

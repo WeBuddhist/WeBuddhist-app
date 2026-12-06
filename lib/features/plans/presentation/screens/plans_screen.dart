@@ -34,7 +34,7 @@ class _PlansScreenState extends ConsumerState<PlansScreen>
   Widget build(BuildContext context) {
     final localizations = AppLocalizations.of(context)!;
     final locale = Localizations.localeOf(context);
-    final languageCode = locale.languageCode;
+    final languageCode = locale.toLanguageTag();
 
     return Scaffold(
       appBar: AppBar(

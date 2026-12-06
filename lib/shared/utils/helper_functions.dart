@@ -12,19 +12,24 @@ extension HelperFunctions on BuildContext {
 
 // Helper function to get the font family for content text (backend texts, recitations, etc.)
 // This returns the content font for the given language
-String? getFontFamily(String language) {
-  return AppFontConfig.getFontFamily(language, FontType.content);
+// [text] lets Simplified Chinese labelled `zh` get its own font.
+String? getFontFamily(String language, {String? text}) {
+  return AppFontConfig.getFontFamily(language, FontType.content, text: text);
 }
 
 // Helper function to get the system/UI font family (sans-serif for EN/ZH)
-String? getSystemFontFamily(String language) {
-  return AppFontConfig.getFontFamily(language, FontType.system);
+String? getSystemFontFamily(String language, {String? text}) {
+  return AppFontConfig.getFontFamily(language, FontType.system, text: text);
 }
 
 // Helper function to get TextStyle for content with appropriate font
 // Use this for content widgets that need Google Fonts or local fonts
-TextStyle? getContentTextStyle(String? language, TextStyle? baseStyle) {
-  return AppFontConfig.getContentTextStyle(language, baseStyle);
+TextStyle? getContentTextStyle(
+  String? language,
+  TextStyle? baseStyle, {
+  String? text,
+}) {
+  return AppFontConfig.getContentTextStyle(language, baseStyle, text: text);
 }
 
 // Helper function to get the line height for a given language

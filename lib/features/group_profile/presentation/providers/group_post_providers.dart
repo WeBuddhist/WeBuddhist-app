@@ -1,9 +1,11 @@
 import 'dart:async';
 import 'dart:math' as math;
 
+import 'package:flutter_pecha/core/analytics/share_analytics.dart';
 import 'package:flutter_pecha/core/cache/screen_cache/screen_cache_providers.dart';
 import 'package:flutter_pecha/core/di/core_providers.dart';
 import 'package:flutter_pecha/core/error/failures.dart';
+import 'package:flutter_pecha/core/services/share_count/share_counts_provider.dart';
 import 'package:flutter_pecha/core/utils/loaded_window.dart';
 import 'package:flutter_pecha/features/auth/presentation/providers/state_providers.dart';
 import 'package:flutter_pecha/features/connect/domain/entities/connect_post.dart';
@@ -362,6 +364,14 @@ final groupPostsProvider = StateNotifierProvider.autoDispose
         repository: repository,
         groupId: groupId,
         stored: repository.readStoredGroupPosts(groupId),
+      );
+      shareListCounts(
+        ref,
+        notifier,
+        ShareSurface.post,
+        (state) => [
+          for (final post in state.posts) (post.id, post.shareCount),
+        ],
       );
       notifier.loadInitial();
       return notifier;

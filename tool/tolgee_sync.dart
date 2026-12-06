@@ -316,9 +316,17 @@ Future<void> _runPush(Directory root, {required bool dryRun}) async {
       return;
     }
 
+    final Map<String, Map<String, String>> translations = localTranslations(
+      root,
+      missing,
+    );
+    for (final String key in missing) {
+      final Iterable<String> tags = translations[key]?.keys ?? const [];
+      if (tags.isNotEmpty) stdout.writeln('  $key: also ${tags.join(', ')}');
+    }
     await api.importKeys(projectId, <String, String>{
       for (final String key in missing) key: template.message(key)!,
-    });
+    }, translations: translations);
     stdout.writeln('Created ${missing.length} key(s).');
     stdout.writeln(
       'Publish Tolgee Content Delivery when the new keys are ready.',
@@ -500,6 +508,30 @@ Map<String, ArbDocument> _readAllArbs(Directory root) {
     for (final String locale in tolgeeSyncLanguageTags.keys)
       locale: ArbDocument.read(_arbFile(root, locale)),
   };
+}
+
+/// The translations the bundled ARBs already hold for [keys], by key then
+/// Tolgee language tag (English left out), so a key pushed with them doesn't
+/// wait for a translator.
+Map<String, Map<String, String>> localTranslations(
+  Directory root,
+  Iterable<String> keys,
+) {
+  final Map<String, Map<String, String>> result =
+      <String, Map<String, String>>{};
+  for (final MapEntry<String, String> locale
+      in tolgeeSyncLanguageTags.entries) {
+    if (locale.key == 'en') continue;
+    final File file = _arbFile(root, locale.key);
+    if (!file.existsSync()) continue;
+    final ArbDocument document = ArbDocument.read(file);
+    for (final String key in keys) {
+      final String? value = document.message(key);
+      if (value == null || value.trim().isEmpty) continue;
+      (result[key] ??= <String, String>{})[locale.value] = value;
+    }
+  }
+  return result;
 }
 
 File _arbFile(Directory root, String locale) {
@@ -878,7 +910,14 @@ class TolgeeApi {
     return RemoteCatalog(names: names, translations: translations);
   }
 
-  Future<void> importKeys(int projectId, Map<String, String> values) async {
+  /// Creates the keys of [values] (English). [translations] adds other
+  /// languages by key, then Tolgee language tag.
+  Future<void> importKeys(
+    int projectId,
+    Map<String, String> values, {
+    Map<String, Map<String, String>> translations =
+        const <String, Map<String, String>>{},
+  }) async {
     final List<MapEntry<String, String>> entries = values.entries.toList();
     const int chunkSize = 100;
     for (int start = 0; start < entries.length; start += chunkSize) {
@@ -893,7 +932,10 @@ class TolgeeApi {
               <String, Object>{
                 'name': entry.key,
                 'namespace': tolgeeNamespace,
-                'translations': <String, String>{'en': entry.value},
+                'translations': <String, String>{
+                  ...?translations[entry.key],
+                  'en': entry.value,
+                },
               },
           ],
         },

@@ -38,8 +38,8 @@ void main() {
     expect(backCalls, 1);
   });
 
-  testWidgets('the progress bar and title sit where they do without a back '
-      'chevron', (tester) async {
+  testWidgets('with a back chevron the bar and title sit 10 higher, as in '
+      'Figma', (tester) async {
     await pumpScaffold(tester);
     final barWithout = tester.getCenter(find.byType(Row).first).dy;
     final titleWithout = tester.getTopLeft(find.text('Title')).dy;
@@ -48,7 +48,26 @@ void main() {
     final barWith = tester.getCenter(find.byType(Row).first).dy;
     final titleWith = tester.getTopLeft(find.text('Title')).dy;
 
-    expect(barWith, barWithout);
-    expect(titleWith, titleWithout);
+    // Figma: the top bar is at 76 on language and display name, 66 on
+    // tradition and live events; the title follows it.
+    expect(barWith, barWithout - 10);
+    expect(titleWith, titleWithout - 10);
+  });
+
+  testWidgets('the bar and title land on the Figma frame positions', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    tester.view.padding = const FakeViewPadding(top: 47, bottom: 34);
+    addTearDown(tester.view.reset);
+
+    await pumpScaffold(tester);
+    expect(tester.getCenter(find.byType(Row).first).dy, 76 + 12);
+    expect(tester.getTopLeft(find.text('Title')).dy, 144);
+
+    await pumpScaffold(tester, onBack: () {});
+    expect(tester.getCenter(find.byType(Row).first).dy, 66 + 12);
+    expect(tester.getTopLeft(find.text('Title')).dy, 134);
   });
 }

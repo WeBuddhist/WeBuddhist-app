@@ -105,15 +105,13 @@ void main() {
   });
 
   group('GroupEventLiveUtils labels', () {
-    test('pill uses the short form, else the capitalized code', () {
-      expect(GroupEventLiveUtils.shortLabel('en'), 'En');
-      expect(GroupEventLiveUtils.shortLabel('hi'), 'Hi');
-      expect(GroupEventLiveUtils.shortLabel('zh-hans'), '简体');
-    });
-
-    test('menu uses the native name, else the code', () {
+    test('uses the native name, else the code', () {
       expect(GroupEventLiveUtils.menuLabel('en'), 'English');
       expect(GroupEventLiveUtils.menuLabel('bo'), 'བོད་ཡིག');
+      expect(GroupEventLiveUtils.menuLabel('hi'), 'हिन्दी');
+      expect(GroupEventLiveUtils.menuLabel('mr'), 'मराठी');
+      expect(GroupEventLiveUtils.menuLabel('th'), 'ไทย');
+      expect(GroupEventLiveUtils.menuLabel('my'), 'မြန်မာ');
       expect(GroupEventLiveUtils.menuLabel('xx'), 'XX');
     });
   });
@@ -166,6 +164,57 @@ void main() {
       );
       expect(GroupEventLiveUtils.videoIdOf(event), 'dQw4w9WgXcQ');
       expect(GroupEventLiveUtils.streamLinkOf(event)?.id, 'l2');
+    });
+
+    test('a new session\'s link takes over from the earlier ones', () {
+      // ITCC in English on 4 Dec 2026: the morning session's link (1) had
+      // ended; the evening talk streamed on the newest link (8).
+      const event = GroupEvent(
+        id: 'e1',
+        groupId: 'g1',
+        youtube: [
+          GroupEventLink(
+            id: 'morning',
+            type: 'youtube',
+            url: 'https://www.youtube.com/watch?v=xLuCoAIW_s0',
+            displayOrder: 1,
+          ),
+          GroupEventLink(
+            id: 'evening',
+            type: 'youtube',
+            url: 'https://www.youtube.com/watch?v=JkhzEzjdKUw',
+            displayOrder: 8,
+          ),
+          GroupEventLink(
+            id: 'talk',
+            type: 'youtube',
+            url: 'https://www.youtube.com/watch?v=Qn0R21mHpWE',
+            displayOrder: 7,
+          ),
+        ],
+      );
+      expect(GroupEventLiveUtils.streamLinkOf(event)?.id, 'evening');
+      expect(GroupEventLiveUtils.videoIdOf(event), 'JkhzEzjdKUw');
+    });
+
+    test('links without an order: the later one in the list', () {
+      const event = GroupEvent(
+        id: 'e1',
+        groupId: 'g1',
+        youtube: [
+          GroupEventLink(
+            id: 'first',
+            type: 'youtube',
+            url: 'https://www.youtube.com/watch?v=xLuCoAIW_s0',
+          ),
+          GroupEventLink(
+            id: 'second',
+            type: 'youtube',
+            url: 'https://www.youtube.com/watch?v=JkhzEzjdKUw',
+          ),
+        ],
+      );
+      expect(GroupEventLiveUtils.streamLinkOf(event)?.id, 'second');
     });
 
     test('is null without a usable link', () {

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_pecha/core/widgets/error_state_widget.dart';
 import 'package:flutter_pecha/features/texts/presentation/providers/use_case_providers.dart';
+import 'package:flutter_pecha/features/texts/presentation/segment_html_widget.dart';
 import 'package:flutter_pecha/shared/utils/helper_functions.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -33,29 +34,31 @@ class SegmentDrawer extends ConsumerWidget {
         return Container(
           decoration: BoxDecoration(
             color: Theme.of(context).scaffoldBackgroundColor,
-            borderRadius: const BorderRadius.vertical(
-              top: Radius.circular(20),
-            ),
+            borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
           ),
           child: Column(
             children: [
               _buildDragHandle(context),
               Expanded(
                 child: segmentAsync.when(
-                  data: (segment) => _SegmentContent(
-                    title: segment.textTitle,
-                    content: segment.content,
-                    scrollController: scrollController,
-                  ),
-                  loading: () =>
-                      const Center(child: CircularProgressIndicator()),
-                  error: (error, _) => Center(
-                    child: ErrorStateWidget(
-                      error: error,
-                      onRetry: () =>
-                          ref.invalidate(segmentDetailProvider(segmentId)),
-                    ),
-                  ),
+                  data:
+                      (segment) => _SegmentContent(
+                        title: segment.textTitle,
+                        content: segment.content,
+                        scrollController: scrollController,
+                      ),
+                  loading:
+                      () => const Center(child: CircularProgressIndicator()),
+                  error:
+                      (error, _) => Center(
+                        child: ErrorStateWidget(
+                          error: error,
+                          onRetry:
+                              () => ref.invalidate(
+                                segmentDetailProvider(segmentId),
+                              ),
+                        ),
+                      ),
                 ),
               ),
             ],
@@ -72,8 +75,7 @@ class SegmentDrawer extends ConsumerWidget {
         width: 40,
         height: 4,
         decoration: BoxDecoration(
-          color:
-              Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.3),
+          color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.3),
           borderRadius: BorderRadius.circular(2),
         ),
       ),
@@ -95,9 +97,9 @@ class _SegmentContent extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final language = Localizations.localeOf(context).languageCode;
+    final language = Localizations.localeOf(context).toLanguageTag();
     final lineHeight = getLineHeight(language) ?? 1.6;
-    final fontFamily = getSystemFontFamily(language);
+    final fontFamily = getSystemFontFamily(language, text: content);
 
     return SingleChildScrollView(
       controller: scrollController,
@@ -120,13 +122,18 @@ class _SegmentContent extends StatelessWidget {
               ),
             ),
           if (title.isNotEmpty) const SizedBox(height: 16),
-          SelectableText(
-            content,
-            style: TextStyle(
+          // Segment content is library HTML (`<br>`, yigchung spans,
+          // footnotes): drawn as the reader draws it, not as raw text.
+          // SelectionArea keeps the passage selectable, as it was before.
+          SelectionArea(
+            child: SegmentHtmlWidget(
+              htmlContent: content,
+              segmentIndex: 0,
               fontSize: 16,
-              height: lineHeight,
+              lineHeight: lineHeight,
+              language: language,
               fontFamily: fontFamily,
-              color: theme.colorScheme.onSurface,
+              textColor: theme.colorScheme.onSurface,
             ),
           ),
           const SizedBox(height: 32),

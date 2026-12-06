@@ -1069,11 +1069,14 @@ class PrayerRequestsNotifier extends StateNotifier<PrayerRequestsState> {
     if (roomId == null || current == null) {
       return const Left(NotFoundFailure('Prayer request not found'));
     }
+    // Sent only when it changed: the backend then checks it against the
+    // event's intentions, which may since have dropped the stored one.
     final result = await _repository.updateMessage(
       roomId,
       messageId: messageId,
       body: body,
-      intention: intention.slug,
+      intention:
+          intention.slug == current.intention?.slug ? null : intention.slug,
     );
     return result.map((updated) {
       final newBody = updated?.body ?? body;
@@ -1598,17 +1601,24 @@ final prayerRequestsProvider = StateNotifierProvider.autoDispose
       (ref, scope) => PrayerRequestsNotifier(ref: ref, scope: scope),
     );
 
-/// The intention picker's choices, in display order; stored list first.
-final prayerIntentionsProvider = AsyncNotifierProvider.autoDispose<
-  AutoDisposeScreenCacheNotifier<
+/// The intentions a new request in a room may use, in display order;
+/// stored list first. The backend picks them (the event's own, else its
+/// space's, else the space's tradition's, else the whole catalog) and refuses
+/// any other. A null scope gets the whole catalog.
+final prayerIntentionsProvider = AsyncNotifierProvider.autoDispose.family<
+  AutoDisposeScreenCacheFamilyNotifier<
     List<ChatPrayerIntentionDTO>,
-    List<ChatPrayerIntentionDTO>
+    List<ChatPrayerIntentionDTO>,
+    PrayerRoomScope?
   >,
-  List<ChatPrayerIntentionDTO>
+  List<ChatPrayerIntentionDTO>,
+  PrayerRoomScope?
 >(() {
-  return AutoDisposeScreenCacheNotifier((ref, bind) {
+  return AutoDisposeScreenCacheFamilyNotifier((ref, scope, bind) {
     return bind.source(
-      ref.watch(groupChatFirstPagesProvider).intentions(),
+      ref
+          .watch(groupChatFirstPagesProvider)
+          .intentions(eventId: scope?.eventId, spaceId: scope?.groupId),
       select:
           (result) =>
               result.fold((failure) => throw failure, (intentions) => intentions),

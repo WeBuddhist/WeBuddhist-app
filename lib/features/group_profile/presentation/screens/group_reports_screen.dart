@@ -210,7 +210,7 @@ class _GroupReportsScreenState extends ConsumerState<GroupReportsScreen> {
                         fontWeight: FontWeight.w700,
                         color: titleColor,
                         fontFamily: getSystemFontFamily(
-                          Localizations.localeOf(context).languageCode,
+                          Localizations.localeOf(context).toLanguageTag(),
                         ),
                       ),
                     ),
@@ -266,7 +266,7 @@ class _GroupReportsScreenState extends ConsumerState<GroupReportsScreen> {
                           ? AppColors.textTertiaryDark
                           : AppColors.textSecondary,
                       fontFamily: getSystemFontFamily(
-                        Localizations.localeOf(context).languageCode,
+                        Localizations.localeOf(context).toLanguageTag(),
                       ),
                     ),
                   ),
@@ -352,7 +352,7 @@ class _GroupReportsScreenState extends ConsumerState<GroupReportsScreen> {
 
   Widget _buildLoadMoreError(BuildContext context, bool isDark) {
     final fontFamily = getSystemFontFamily(
-      Localizations.localeOf(context).languageCode,
+      Localizations.localeOf(context).toLanguageTag(),
     );
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 16),
@@ -403,7 +403,7 @@ class _SectionHeader extends StatelessWidget {
           fontWeight: FontWeight.w600,
           color: isDark ? AppColors.textPrimaryDark : AppColors.textPrimary,
           fontFamily: getSystemFontFamily(
-            Localizations.localeOf(context).languageCode,
+            Localizations.localeOf(context).toLanguageTag(),
           ),
         ),
       ),
@@ -589,7 +589,7 @@ class _AuthoredContent extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final fontFamily = getSystemFontFamily(
-      Localizations.localeOf(context).languageCode,
+      Localizations.localeOf(context).toLanguageTag(),
     );
     final textColor = isDark
         ? AppColors.textPrimaryDark
@@ -678,7 +678,7 @@ class _MessageBubble extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final fontFamily = getSystemFontFamily(
-      Localizations.localeOf(context).languageCode,
+      Localizations.localeOf(context).toLanguageTag(),
     );
     final senderName = item.reportedUser?.displayName ?? '';
 
@@ -768,7 +768,7 @@ class _CardActionButton extends StatelessWidget {
           fontSize: 14,
           fontWeight: FontWeight.w500,
           fontFamily: getSystemFontFamily(
-            Localizations.localeOf(context).languageCode,
+            Localizations.localeOf(context).toLanguageTag(),
           ),
         ),
       ),
@@ -807,7 +807,7 @@ class _ReportsToggle extends StatelessWidget {
                   fontWeight: FontWeight.w600,
                   color: color,
                   fontFamily: getSystemFontFamily(
-                    Localizations.localeOf(context).languageCode,
+                    Localizations.localeOf(context).toLanguageTag(),
                   ),
                 ),
               ),
@@ -877,7 +877,7 @@ class _ReporterRow extends StatelessWidget {
                           ? AppColors.textPrimaryDark
                           : AppColors.textPrimary,
                       fontFamily: getSystemFontFamily(
-                        Localizations.localeOf(context).languageCode,
+                        Localizations.localeOf(context).toLanguageTag(),
                       ),
                     ),
                   ),
@@ -905,7 +905,7 @@ class _NameAndTime extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final fontFamily = getSystemFontFamily(
-      Localizations.localeOf(context).languageCode,
+      Localizations.localeOf(context).toLanguageTag(),
     );
     final relativeTime = connectCommentRelativeTime(createdAt);
 

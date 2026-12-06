@@ -1,7 +1,9 @@
 import 'dart:async';
 import 'dart:math' as math;
 
+import 'package:flutter_pecha/core/analytics/share_analytics.dart';
 import 'package:flutter_pecha/core/config/locale/locale_notifier.dart';
+import 'package:flutter_pecha/core/services/share_count/share_counts_provider.dart';
 import 'package:flutter_pecha/core/utils/loaded_window.dart';
 import 'package:flutter_pecha/features/auth/presentation/providers/state_providers.dart';
 import 'package:flutter_pecha/features/connect/domain/entities/connect_feed_item.dart';
@@ -409,6 +411,18 @@ class UnifiedConnectFeedNotifier
   }
 }
 
+void _shareCounts(Ref ref, UnifiedConnectFeedNotifier notifier) {
+  shareListCounts(
+    ref,
+    notifier,
+    ShareSurface.post,
+    (state) => [
+      for (final item in state.feedItems)
+        if (item.post case final post?) (post.id, post.shareCount),
+    ],
+  );
+}
+
 final myUnifiedConnectFeedProvider = StateNotifierProvider.autoDispose<
   UnifiedConnectFeedNotifier,
   UnifiedConnectFeedState
@@ -418,7 +432,7 @@ final myUnifiedConnectFeedProvider = StateNotifierProvider.autoDispose<
     authProvider.select((a) => a.isLoggedIn && !a.isGuest),
   );
   final repository = ref.watch(connectRepositoryProvider);
-  return UnifiedConnectFeedNotifier(
+  final notifier = UnifiedConnectFeedNotifier(
     ref: ref,
     includeUnfollowed: false,
     language: language,
@@ -439,6 +453,8 @@ final myUnifiedConnectFeedProvider = StateNotifierProvider.autoDispose<
             )
             : null,
   );
+  _shareCounts(ref, notifier);
+  return notifier;
 });
 
 final discoverUnifiedConnectFeedProvider = StateNotifierProvider.autoDispose<
@@ -447,7 +463,7 @@ final discoverUnifiedConnectFeedProvider = StateNotifierProvider.autoDispose<
 >((ref) {
   final language = ref.watch(contentLanguageProvider);
   final repository = ref.watch(connectRepositoryProvider);
-  return UnifiedConnectFeedNotifier(
+  final notifier = UnifiedConnectFeedNotifier(
     ref: ref,
     includeUnfollowed: true,
     language: language,
@@ -462,4 +478,6 @@ final discoverUnifiedConnectFeedProvider = StateNotifierProvider.autoDispose<
       limit: UnifiedConnectFeedNotifier._limit,
     ),
   );
+  _shareCounts(ref, notifier);
+  return notifier;
 });

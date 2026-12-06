@@ -3,11 +3,16 @@ import 'package:flutter_pecha/features/calendar/data/models/calendar_day_model.d
 import 'package:flutter_pecha/features/calendar/data/models/calendar_month_model.dart';
 import 'package:flutter_pecha/features/calendar/domain/entities/tibetan_calendar_day.dart';
 import 'package:flutter_pecha/features/calendar/domain/repositories/calendar_repository.dart';
+import 'package:flutter_pecha/features/calendar/presentation/providers/calendar_event_sources_providers.dart';
+import 'package:flutter_pecha/features/calendar/presentation/providers/calendar_type_providers.dart';
 import 'package:flutter_pecha/features/calendar/presentation/providers/tibetan_calendar_providers.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fpdart/fpdart.dart';
 import 'package:flutter_pecha/core/cache/screen_cache/screen_cache_source.dart';
+
+/// No one signed in.
+const CalendarViewer _guest = (id: null, name: null, avatarUrl: null);
 
 void main() {
   group('JSON parsing', () {
@@ -78,7 +83,10 @@ void main() {
     test('backend value overlays the engine for covered dates', () async {
       final container = ProviderContainer(
         overrides: [
-          calendarRepositoryProvider.overrideWithValue(_RealisticFakeRepo()),
+          calendarViewerProvider.overrideWithValue(_guest),
+          calendarRepositoryForTypeProvider.overrideWith(
+            (ref, type) => _RealisticFakeRepo(),
+          ),
         ],
       );
       addTearDown(container.dispose);
@@ -98,7 +106,10 @@ void main() {
     test('offline (repo fails) falls back entirely to the engine', () async {
       final container = ProviderContainer(
         overrides: [
-          calendarRepositoryProvider.overrideWithValue(_OfflineRepo()),
+          calendarViewerProvider.overrideWithValue(_guest),
+          calendarRepositoryForTypeProvider.overrideWith(
+            (ref, type) => _OfflineRepo(),
+          ),
         ],
       );
       addTearDown(container.dispose);
@@ -114,6 +125,26 @@ void main() {
       expect(day.lunarDay, 1);
       expect(day.lunarMonth, 1);
     });
+
+    test(
+      'a non-Tibetan main calendar never shows Tibetan engine days',
+      () async {
+        final container = ProviderContainer(
+          overrides: [
+            calendarViewerProvider.overrideWithValue(_guest),
+            selectedCalendarTypeProvider.overrideWithValue('mahanikaya'),
+            calendarRepositoryForTypeProvider.overrideWith(
+              (ref, type) => _OfflineRepo(),
+            ),
+          ],
+        );
+        addTearDown(container.dispose);
+
+        container.listen(resolvedMonthDaysProvider(month), (_, __) {});
+        await pumpEventQueue();
+        expect(container.read(resolvedMonthDaysProvider(month)), isEmpty);
+      },
+    );
   });
 }
 

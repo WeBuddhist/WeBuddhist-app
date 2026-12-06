@@ -8,8 +8,10 @@ import 'package:flutter_pecha/features/onboarding/presentation/widgets/onboardin
 /// Continue.
 ///
 /// Sizes follow the Figma "Onboarding" frames (390 × 844). Their top bar sits
-/// 76 pt and the button bottom 74 pt from the frame edges; the iPhone safe
-/// area takes 47 and 34 of that, so the rest is padding here.
+/// 76 pt from the top on pages without a back chevron (display name,
+/// language) and 66 pt on pages with one (tradition, live events); the button
+/// bottom is 74 pt from the bottom. The iPhone safe area takes 47 and 34 of
+/// that, so the rest is padding here.
 class OnboardingChoiceScaffold extends StatelessWidget {
   const OnboardingChoiceScaffold({
     super.key,
@@ -23,6 +25,8 @@ class OnboardingChoiceScaffold extends StatelessWidget {
     this.onBack,
     this.continueEnabled = true,
     this.isSaving = false,
+    this.continueLabel,
+    this.showProgress = true,
   });
 
   /// Title color on light backgrounds (Figma "dark-bg").
@@ -45,6 +49,13 @@ class OnboardingChoiceScaffold extends StatelessWidget {
   final bool continueEnabled;
   final bool isSaving;
 
+  /// The button's text; null shows "Continue".
+  final String? continueLabel;
+
+  /// False hides the progress bar but keeps the back chevron's row, for an
+  /// optional page outside the counted steps.
+  final bool showProgress;
+
   @override
   Widget build(BuildContext context) {
     final onSurface = Theme.of(context).colorScheme.onSurface;
@@ -55,7 +66,7 @@ class OnboardingChoiceScaffold extends StatelessWidget {
     // The back chevron needs a 48-tall tap target. It is centred on the
     // 24-tall progress row, so that row grows by 12 on each side and the
     // padding around it shrinks by the same amount: the bar and the title
-    // stay where Figma puts them.
+    // stay where Figma puts them, which on back pages is 10 higher.
     final hasBack = onBack != null;
     final rowHeight = hasBack ? 48.0 : 24.0;
 
@@ -71,7 +82,9 @@ class OnboardingChoiceScaffold extends StatelessWidget {
               child: SingleChildScrollView(
                 keyboardDismissBehavior:
                     ScrollViewKeyboardDismissBehavior.onDrag,
-                padding: EdgeInsets.fromLTRB(20, hasBack ? 17 : 29, 20, 0),
+                // With back: 7 + 12 above the bar = 19, so the bar sits at
+                // 47 + 19 = 66. Without: 29, so it sits at 76.
+                padding: EdgeInsets.fromLTRB(20, hasBack ? 7 : 29, 20, 0),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -99,10 +112,13 @@ class OnboardingChoiceScaffold extends StatelessWidget {
                               ),
                             ),
                           Expanded(
-                            child: OnboardingProgressBar(
-                              currentStep: stepIndex,
-                              totalSteps: stepCount,
-                            ),
+                            child:
+                                showProgress
+                                    ? OnboardingProgressBar(
+                                      currentStep: stepIndex,
+                                      totalSteps: stepCount,
+                                    )
+                                    : const SizedBox.shrink(),
                           ),
                         ],
                       ),
@@ -153,6 +169,7 @@ class OnboardingChoiceScaffold extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.fromLTRB(30, 12, 30, 40),
               child: _ContinueButton(
+                label: continueLabel ?? context.l10n.onboarding_continue,
                 enabled: canContinue,
                 isSaving: isSaving,
                 onPressed: onContinue,
@@ -167,11 +184,13 @@ class OnboardingChoiceScaffold extends StatelessWidget {
 
 class _ContinueButton extends StatelessWidget {
   const _ContinueButton({
+    required this.label,
     required this.enabled,
     required this.isSaving,
     required this.onPressed,
   });
 
+  final String label;
   final bool enabled;
   final bool isSaving;
   final VoidCallback? onPressed;
@@ -202,7 +221,7 @@ class _ContinueButton extends StatelessWidget {
                   ),
                 )
                 : Text(
-                  context.l10n.onboarding_continue,
+                  label,
                   style: const TextStyle(
                     fontSize: 18,
                     fontWeight: FontWeight.w600,

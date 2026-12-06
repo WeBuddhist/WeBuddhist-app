@@ -74,12 +74,13 @@ class ProtectedRoutes {
     '/author/groups/{groupId}/join',
     '/author/groups/{groupId}/follow',
 
-    // Event participation (join / leave require auth)
-    '/events/{eventId}/participants',
-    '/events/{eventId}/participants/me',
+    // Event participation (join / leave require auth), v2.
+    '${ApiConfig.eventsV2Path}/{eventId}/participants',
+    '${ApiConfig.eventsV2Path}/{eventId}/participants/me',
 
-    // Post likes (like / unlike require auth)
+    // Post likes (like / unlike require auth) and likers list.
     '/groups/author/posts/{postId}/likes',
+    '/groups/author/posts/{postId}/likes/users',
 
     // Comment delete / like require auth
     '/groups/author/comments/{commentId}',
@@ -129,6 +130,9 @@ class ProtectedRoutes {
   ///
   /// The token is sent when the user is authenticated; silently skipped for guests.
   static const List<String> optionalPaths = [
+    // Recording a share: guests count too; with a token a quick repeat by the
+    // same user isn't counted twice.
+    '/share/track',
     '/plans/{planId}/days',
     // Poems feed: public for guests (All traditions poems only); with a token
     // the backend adds poems for the caller's saved traditions.
@@ -156,10 +160,12 @@ class ProtectedRoutes {
     // Group detail + members: sends auth when logged in so fields like
     // `is_group_enrolled` reflect the current user (anonymous GET → false).
     '/author/groups/',
-    // Events list/detail: sends auth when logged in so `is_joined` reflects the
-    // current user (anonymous GET → false).
-    '/events',
-    '/events/{eventId}',
+    // Events list/detail (v2): sends auth when logged in so `is_joined`
+    // reflects the current user (anonymous GET → false).
+    ApiConfig.eventsV2Path,
+    '${ApiConfig.eventsV2Path}/{eventId}',
+    // Today's events stay on v1 (no v2 route); same `is_joined` enrichment.
+    '/events/today',
     // Posts feed: sends auth when logged in so `liked_by_me` reflects the
     // current user (anonymous GET → false).
     '/groups/author/posts',

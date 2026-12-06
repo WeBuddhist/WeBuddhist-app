@@ -223,7 +223,11 @@ class _SourceLine extends ConsumerWidget {
       return latin
           ? base
           : base.copyWith(
-            fontFamily: style.type.family(entry.language, script: script),
+            fontFamily: style.type.family(
+              entry.language,
+              script: script,
+              text: entry.title,
+            ),
             fontSize: ReaderTypography.chromeSize(13, script),
             fontWeight: weight ?? FontWeight.w400,
             height: 1.6,

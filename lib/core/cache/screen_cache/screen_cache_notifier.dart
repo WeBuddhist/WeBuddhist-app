@@ -45,11 +45,12 @@ FutureOr<S> _bindStream<S>(
   Stream<S> updates,
 ) {
   var delivered = initial != null;
+  var disposed = false;
   final first = Completer<S>();
   final sub = updates.listen(
     (value) {
       if (delivered) {
-        setState(AsyncData(value));
+        if (!disposed) setState(AsyncData(value));
       } else {
         delivered = true;
         first.complete(value);
@@ -57,14 +58,29 @@ FutureOr<S> _bindStream<S>(
     },
     onError: (Object error, StackTrace stackTrace) {
       if (delivered) {
-        setState(AsyncError(error, stackTrace));
+        if (!disposed) setState(AsyncError(error, stackTrace));
       } else {
         delivered = true;
         first.completeError(error, stackTrace);
       }
     },
   );
-  ref.onDispose(sub.cancel);
+  ref.onDispose(() {
+    disposed = true;
+    if (delivered) {
+      unawaited(sub.cancel());
+      return;
+    }
+    // Riverpod hands a dropped build's result to an awaited `.future` (an
+    // autoDispose provider read once, with no listener). Cancelling now
+    // would leave that future pending forever, so keep listening until the
+    // first value or error arrives.
+    unawaited(
+      first.future
+          .then<void>((_) {}, onError: (Object _) {})
+          .whenComplete(sub.cancel),
+    );
+  });
   if (initial == null) return first.future;
   return initial;
 }

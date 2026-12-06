@@ -6,6 +6,7 @@ import 'package:flutter_pecha/core/cache/screen_cache/screen_cache_source.dart';
 import 'package:flutter_pecha/core/cache/screen_cache/screen_cache_store.dart';
 import 'package:flutter_pecha/core/error/exceptions.dart';
 import 'package:flutter_pecha/core/error/failures.dart';
+import 'package:flutter_pecha/core/utils/app_logger.dart';
 import 'package:flutter_pecha/features/group_profile/data/datasource/group_profile_remote_datasource.dart';
 import 'package:flutter_pecha/features/group_profile/data/models/group_event_model.dart';
 import 'package:flutter_pecha/features/group_profile/data/models/group_join_request_model.dart';
@@ -23,13 +24,22 @@ import 'package:flutter_pecha/features/group_profile/domain/entities/group_pract
 import 'package:flutter_pecha/features/group_profile/domain/entities/group_profile.dart';
 import 'package:flutter_pecha/features/group_profile/domain/entities/group_report.dart';
 import 'package:flutter_pecha/features/group_profile/domain/entities/group_reports_page.dart';
+import 'package:flutter_pecha/features/group_profile/domain/live_events.dart';
 import 'package:flutter_pecha/features/group_profile/domain/repositories/group_profile_repository.dart';
+
+final _logger = AppLogger('GroupProfileRepository');
 
 class GroupProfileRepositoryImpl implements GroupProfileRepositoryInterface {
   final GroupProfileRemoteDatasource remote;
   final ScreenCacheStore store;
 
   GroupProfileRepositoryImpl({required this.remote, required this.store});
+
+  /// The backend's largest page.
+  static const _liveEventsPageSize = 100;
+
+  /// Caps [getLiveEvents] at 500 date-matching events.
+  static const _liveEventsMaxPages = 5;
 
   @override
   Stream<Either<Failure, GroupProfile>> watchGroupProfile(
@@ -660,6 +670,67 @@ class GroupProfileRepositoryImpl implements GroupProfileRepositoryInterface {
       return Left(RateLimitFailure(e.message));
     } catch (e) {
       return Left(UnknownFailure('Failed to load events: $e'));
+    }
+  }
+
+  /// The full [event], or the thin one when its detail fails to load: it
+  /// still shows, with title and dates only.
+  Future<GroupEvent> _liveEventDetail(
+    GroupEvent event, {
+    required String language,
+  }) async {
+    try {
+      final model = await remote.fetchGroupEventDetail(
+        event.id,
+        language: language,
+      );
+      return model.toEntity();
+    } catch (e) {
+      _logger.warning('Live event ${event.id} detail failed: $e');
+      return event;
+    }
+  }
+
+  @override
+  Future<Either<Failure, List<GroupEvent>>> getLiveEvents({
+    required String language,
+    DateTime? now,
+  }) async {
+    final at = now ?? DateTime.now();
+    try {
+      // The backend matches the day only, so a page can hold no event inside
+      // its daily window while a later one does: read every page, up to
+      // [_liveEventsMaxPages], before filtering.
+      final today = <GroupEvent>[];
+      for (var page = 0; page < _liveEventsMaxPages; page++) {
+        final model = await remote.fetchLiveEvents(
+          language: language,
+          skip: today.length,
+          limit: _liveEventsPageSize,
+        );
+        final fetched = model.toEntity();
+        today.addAll(fetched.events);
+        if (fetched.events.isEmpty || !fetched.hasMore) break;
+      }
+      final live = today.where((event) => event.isLiveAt(at)).toList();
+      // Today's items carry no space, image, place or participants: read
+      // each live event's detail, which also has its space's tradition.
+      final detailed = await Future.wait(
+        live.map((event) => _liveEventDetail(event, language: language)),
+      );
+      return Right(liveEventsAt(detailed, at));
+    } on ServerException catch (e) {
+      return Left(ServerFailure(e.message));
+    } on NetworkException catch (e) {
+      return Left(NetworkFailure(e.message));
+    } on AuthenticationException catch (e) {
+      return Left(AuthenticationFailure(e.message));
+    } on NotFoundException catch (e) {
+      return Left(NotFoundFailure(e.message));
+    } on RateLimitException catch (e) {
+      return Left(RateLimitFailure(e.message));
+    } catch (e) {
+      return Left(UnknownFailure('Failed to load live events: $e'));
     }
   }
 

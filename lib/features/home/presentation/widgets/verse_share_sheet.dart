@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 import 'dart:typed_data';
 
@@ -6,6 +7,7 @@ import 'package:flutter_pecha/core/analytics/share_analytics.dart';
 import 'package:flutter_pecha/core/constants/app_assets.dart';
 import 'package:flutter_pecha/core/deep_linking/deep_link_url_builder.dart';
 import 'package:flutter_pecha/core/l10n/generated/app_localizations.dart';
+import 'package:flutter_pecha/core/services/share_count/share_counts_provider.dart';
 import 'package:flutter_pecha/core/services/share_url/share_url_service.dart';
 import 'package:flutter_pecha/core/theme/app_colors.dart';
 import 'package:flutter_pecha/core/theme/app_theme.dart';
@@ -138,10 +140,9 @@ Future<void> shareVerseOfDayQuote(
     final shareText = await _verseOfDayShareText(context);
     if (!context.mounted) return;
 
-    final shareAnalytics = ProviderScope.containerOf(
-      context,
-      listen: false,
-    ).read(shareAnalyticsProvider);
+    final container = ProviderScope.containerOf(context, listen: false);
+    final shareAnalytics = container.read(shareAnalyticsProvider);
+    final shareCounts = container.read(shareCountsProvider.notifier);
     final result = await SharePlus.instance.share(
       ShareParams(
         files: [XFile(tempFile.path)],
@@ -154,6 +155,14 @@ Future<void> shareVerseOfDayQuote(
         surface: ShareSurface.verse,
         targetId: verseOfDay.id,
         format: 'image',
+      );
+      unawaited(
+        shareCounts.recordShare(
+          ShareSurface.verse,
+          verseOfDay.id,
+          format: 'image',
+          channel: result.raw,
+        ),
       );
     }
   } catch (e) {
@@ -189,7 +198,7 @@ Future<Uint8List?> _captureVerseShareImage(
   VerseOfDay verseOfDay,
 ) async {
   final screenshotController = ScreenshotController();
-  final languageCode = Localizations.localeOf(context).languageCode;
+  final languageCode = Localizations.localeOf(context).toLanguageTag();
   final locale = Localizations.localeOf(context);
   final previewWidth = MediaQuery.sizeOf(context).width - 24;
 
@@ -263,7 +272,7 @@ class _VerseShareSheetState extends State<VerseShareSheet> {
     final localizations = AppLocalizations.of(context)!;
     final colorScheme = Theme.of(context).colorScheme;
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final languageCode = Localizations.localeOf(context).languageCode;
+    final languageCode = Localizations.localeOf(context).toLanguageTag();
     final shareLabelFontSize = getLocalizedFontSize(AppTextSize.body);
 
     return Container(

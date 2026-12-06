@@ -61,7 +61,8 @@ class AppRoutes {
   }) {
     final query = [
       if (openPrayerRequests) '$eventPrayersQuery=1',
-      if (source != null) '$eventSourceQuery=${Uri.encodeQueryComponent(source)}',
+      if (source != null)
+        '$eventSourceQuery=${Uri.encodeQueryComponent(source)}',
     ];
     final path = '/home/events/$eventId';
     return query.isEmpty ? path : '$path?${query.join('&')}';
@@ -88,7 +89,8 @@ class AppRoutes {
   }) {
     final query = [
       if (openPrayerRequests) '$groupPrayersQuery=1',
-      if (source != null) '$groupSourceQuery=${Uri.encodeQueryComponent(source)}',
+      if (source != null)
+        '$groupSourceQuery=${Uri.encodeQueryComponent(source)}',
     ];
     final path = '/home/group/$groupId';
     return query.isEmpty ? path : '$path?${query.join('&')}';
@@ -140,6 +142,15 @@ class AppRoutes {
   // ========== CALENDAR ROUTES ==========
   /// Tibetan calendar screen. Nested under /home so the bottom nav persists.
   static const String calendar = '/home/calendar';
+
+  /// Astrology for one day (`?date=yyyy-MM-dd`), under the calendar.
+  static const String calendarAstrology = '/home/calendar/astrology';
+
+  static String calendarAstrologyPath(DateTime date) =>
+      '$calendarAstrology?date='
+      '${date.year.toString().padLeft(4, '0')}-'
+      '${date.month.toString().padLeft(2, '0')}-'
+      '${date.day.toString().padLeft(2, '0')}';
 
   // ========== ROUTE CATEGORIES ==========
 
