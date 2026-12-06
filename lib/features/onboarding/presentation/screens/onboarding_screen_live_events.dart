@@ -8,9 +8,11 @@ import 'package:flutter_pecha/features/onboarding/presentation/widgets/onboardin
 import 'package:flutter_pecha/features/onboarding/presentation/widgets/onboarding_live_event_card.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 
-/// Onboarding screen: the events live right now. Tapping one joins it, which
-/// on the backend also joins the space that runs it, then hands the event to
-/// [onEventJoined] to finish onboarding and open it. Continue skips.
+/// Onboarding screen: the events live right now, shown before Tradition.
+/// Tapping one joins it, which on the backend also joins the space that runs
+/// it, then hands the event to [onEventJoined], which saves the space's
+/// tradition, finishes onboarding and opens it. "Maybe later" goes on to
+/// Tradition.
 class OnboardingScreenLiveEvents extends ConsumerStatefulWidget {
   const OnboardingScreenLiveEvents({
     super.key,
@@ -25,7 +27,7 @@ class OnboardingScreenLiveEvents extends ConsumerStatefulWidget {
 
   /// Completes onboarding and opens the event. False when onboarding could
   /// not be saved; the page then stays.
-  final Future<bool> Function(String eventId) onEventJoined;
+  final Future<bool> Function(GroupEvent event) onEventJoined;
 
   /// The clock events are checked against; tests pass a fixed one.
   final DateTime Function() now;
@@ -45,10 +47,9 @@ class _OnboardingScreenLiveEventsState
   @override
   void initState() {
     super.initState();
-    // The list was fetched when Tradition's Continue was tapped, which can
-    // be a while ago if the user came back here from Finish: fetch it again
-    // now the page is on screen, and whenever the app comes back to the
-    // foreground.
+    // The list was fetched when onboarding opened, which can be a while ago
+    // (or the user came back here from Tradition): fetch it again now the
+    // page is on screen, and whenever the app comes back to the foreground.
     WidgetsBinding.instance.addPostFrameCallback((_) => _refresh());
     _lifecycle = AppLifecycleListener(onResume: _refresh);
   }
@@ -95,7 +96,7 @@ class _OnboardingScreenLiveEventsState
             count: events.length,
           );
     }
-    final completed = isJoined && await widget.onEventJoined(event.id);
+    final completed = isJoined && await widget.onEventJoined(event);
     if (!mounted) return;
     if (!completed) {
       ScaffoldMessenger.of(context).showSnackBar(

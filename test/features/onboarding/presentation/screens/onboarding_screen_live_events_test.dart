@@ -88,8 +88,8 @@ void main() {
             onContinue: () => continues++,
             onBack: () {},
             now: () => clock,
-            onEventJoined: (eventId) async {
-              completedWith.add(eventId);
+            onEventJoined: (event) async {
+              completedWith.add(event.id);
               return completes;
             },
           ),

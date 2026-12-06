@@ -289,6 +289,7 @@ class GroupEventModel {
   final String? chatRoomId;
   final int prayerRequestCount;
   final List<String>? prayerIntentionSlugs;
+  final String? traditionCode;
 
   const GroupEventModel({
     required this.id,
@@ -332,6 +333,7 @@ class GroupEventModel {
     this.chatRoomId,
     this.prayerRequestCount = 0,
     this.prayerIntentionSlugs,
+    this.traditionCode,
   });
 
   factory GroupEventModel.fromJson(
@@ -344,7 +346,8 @@ class GroupEventModel {
 
     return GroupEventModel(
       id: json['id'] as String? ?? '',
-      groupId: json['group_id'] as String? ?? '',
+      // v2 responses say `space_*` where v1 says `group_*`.
+      groupId: json['group_id'] as String? ?? json['space_id'] as String? ?? '',
       startDate: _parseDate(json['start_date']),
       endDate: _parseDate(json['end_date']),
       isOneDay: json['is_one_day'] as bool? ?? false,
@@ -376,8 +379,10 @@ class GroupEventModel {
       groupRecitationCollection: _parsePracticeRef(
         json['group_recitation_collection'],
       ),
-      groupName: json['group_name'] as String?,
-      groupAvatarUrl: json['group_avatar_url'] as String?,
+      groupName: json['group_name'] as String? ?? json['space_name'] as String?,
+      groupAvatarUrl:
+          json['group_avatar_url'] as String? ??
+          json['space_avatar_url'] as String?,
       locationId: json['location_id'] as String?,
       location: locationJson != null
           ? GroupEventLocationModel.fromJson(locationJson)
@@ -391,6 +396,10 @@ class GroupEventModel {
       chatRoomId: json['chat_room_id'] as String?,
       prayerRequestCount: (json['prayer_request_count'] as num?)?.toInt() ?? 0,
       prayerIntentionSlugs: _parseIntentionSlugs(json['intentions']),
+      // `{"id", "code", "name"}`, on the v2 event detail only.
+      traditionCode:
+          (json['space_tradition'] as Map<String, dynamic>?)?['code']
+              as String?,
     );
   }
 
@@ -456,6 +465,7 @@ class GroupEventModel {
       chatRoomId: chatRoomId,
       prayerRequestCount: prayerRequestCount,
       prayerIntentionSlugs: prayerIntentionSlugs,
+      traditionCode: traditionCode,
     );
   }
 

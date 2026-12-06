@@ -33,12 +33,13 @@ GroupProfileRemoteDatasource _datasource(
 
 void main() {
   group('GroupProfileRemoteDatasource fetchLiveEvents', () {
-    test('asks for public events in progress now', () async {
+    test("asks v2 for today's events with the agreed params", () async {
       late RequestOptions request;
       final ds = _datasource((options) async {
         request = options;
         return ResponseBody.fromString(
-          '{"events":[{"id":"e1","group_id":"g1","start_time":"07:00"}],'
+          '{"events":[{"id":"e1","start_time":"07:00",'
+          '"space_avatar_url":"https://a.test/s.png"}],'
           '"total":1,"skip":0,"limit":100}',
           200,
           headers: {
@@ -47,22 +48,21 @@ void main() {
         );
       });
 
-      final page = await ds.fetchLiveEvents(
-        language: 'bo',
-        now: DateTime.utc(2026, 12, 4, 4, 30),
-      );
+      final page = await ds.fetchLiveEvents(language: 'bo');
 
       expect(request.method, 'GET');
       expect(request.path, '/events');
       expect(request.queryParameters, {
-        'from_date': '2026-12-04T04:30:00.000Z',
-        'to_date': '2026-12-04T04:30:00.000Z',
-        'include_unfollowed': true,
+        'date': 'today',
+        'view': 'public',
         'language': 'bo',
-        'skip': 0,
         'limit': 100,
+        'include_unjoined': true,
+        'skip': 0,
+        'include_unfollowed': true,
       });
       expect(page.events.single.startTime, '07:00');
+      expect(page.events.single.groupAvatarUrl, 'https://a.test/s.png');
     });
   });
 

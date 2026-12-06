@@ -228,6 +228,10 @@ class GroupEvent {
   /// (INTENTION_NOT_ALLOWED_FOR_EVENT).
   final List<String>? prayerIntentionSlugs;
 
+  /// The tradition code (`pali`, `tibetan`, `chinese`) of the space that
+  /// runs the event. Only the v2 event detail (`GET /events/{id}`) sends it.
+  final String? traditionCode;
+
   const GroupEvent({
     required this.id,
     required this.groupId,
@@ -267,12 +271,13 @@ class GroupEvent {
     this.timezone,
     this.startTime,
     this.endTime,
-      this.myParticipationType,
-      this.chatEnabled = false,
-      this.chatRoomId,
-      this.prayerRequestCount = 0,
-      this.prayerIntentionSlugs,
-    });
+    this.myParticipationType,
+    this.chatEnabled = false,
+    this.chatRoomId,
+    this.prayerRequestCount = 0,
+    this.prayerIntentionSlugs,
+    this.traditionCode,
+  });
 
   /// True while [now] is inside the event's dates and its daily window.
   bool isLiveAt(DateTime now) => isEventLiveAt(

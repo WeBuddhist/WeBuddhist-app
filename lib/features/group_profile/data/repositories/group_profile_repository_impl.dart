@@ -6,6 +6,7 @@ import 'package:flutter_pecha/core/cache/screen_cache/screen_cache_source.dart';
 import 'package:flutter_pecha/core/cache/screen_cache/screen_cache_store.dart';
 import 'package:flutter_pecha/core/error/exceptions.dart';
 import 'package:flutter_pecha/core/error/failures.dart';
+import 'package:flutter_pecha/core/utils/app_logger.dart';
 import 'package:flutter_pecha/features/group_profile/data/datasource/group_profile_remote_datasource.dart';
 import 'package:flutter_pecha/features/group_profile/data/models/group_event_model.dart';
 import 'package:flutter_pecha/features/group_profile/data/models/group_join_request_model.dart';
@@ -25,6 +26,8 @@ import 'package:flutter_pecha/features/group_profile/domain/entities/group_repor
 import 'package:flutter_pecha/features/group_profile/domain/entities/group_reports_page.dart';
 import 'package:flutter_pecha/features/group_profile/domain/live_events.dart';
 import 'package:flutter_pecha/features/group_profile/domain/repositories/group_profile_repository.dart';
+
+final _logger = AppLogger('GroupProfileRepository');
 
 class GroupProfileRepositoryImpl implements GroupProfileRepositoryInterface {
   final GroupProfileRemoteDatasource remote;
@@ -670,6 +673,24 @@ class GroupProfileRepositoryImpl implements GroupProfileRepositoryInterface {
     }
   }
 
+  /// The full [event], or the thin one when its detail fails to load: it
+  /// still shows, with title and dates only.
+  Future<GroupEvent> _liveEventDetail(
+    GroupEvent event, {
+    required String language,
+  }) async {
+    try {
+      final model = await remote.fetchGroupEventDetail(
+        event.id,
+        language: language,
+      );
+      return model.toEntity();
+    } catch (e) {
+      _logger.warning('Live event ${event.id} detail failed: $e');
+      return event;
+    }
+  }
+
   @override
   Future<Either<Failure, List<GroupEvent>>> getLiveEvents({
     required String language,
@@ -677,22 +698,27 @@ class GroupProfileRepositoryImpl implements GroupProfileRepositoryInterface {
   }) async {
     final at = now ?? DateTime.now();
     try {
-      // The backend matches dates only, so a page can hold no event inside
+      // The backend matches the day only, so a page can hold no event inside
       // its daily window while a later one does: read every page, up to
       // [_liveEventsMaxPages], before filtering.
-      final events = <GroupEvent>[];
+      final today = <GroupEvent>[];
       for (var page = 0; page < _liveEventsMaxPages; page++) {
         final model = await remote.fetchLiveEvents(
           language: language,
-          skip: events.length,
+          skip: today.length,
           limit: _liveEventsPageSize,
-          now: at,
         );
         final fetched = model.toEntity();
-        events.addAll(fetched.events);
+        today.addAll(fetched.events);
         if (fetched.events.isEmpty || !fetched.hasMore) break;
       }
-      return Right(liveEventsAt(events, at));
+      final live = today.where((event) => event.isLiveAt(at)).toList();
+      // Today's items carry no space, image, place or participants: read
+      // each live event's detail, which also has its space's tradition.
+      final detailed = await Future.wait(
+        live.map((event) => _liveEventDetail(event, language: language)),
+      );
+      return Right(liveEventsAt(detailed, at));
     } on ServerException catch (e) {
       return Left(ServerFailure(e.message));
     } on NetworkException catch (e) {

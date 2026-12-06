@@ -23,7 +23,9 @@ final onboardingStepsProvider = Provider.autoDispose
 
 /// [signInMethod] is what was stored under [StorageKeys.signInMethod] at
 /// sign-in: `google`, `apple` or `phone`. [hasLiveEvents] adds the live
-/// events page after tradition; the wrapper sets it once the list has loaded.
+/// events page before Tradition; the wrapper sets it when Language's
+/// Continue is tapped. Picking an event there saves its space's tradition and
+/// ends onboarding, so Tradition is only reached through "Maybe later".
 List<OnboardingStep> onboardingStepsFor(
   String? signInMethod, {
   bool hasLiveEvents = false,
@@ -33,8 +35,8 @@ List<OnboardingStep> onboardingStepsFor(
     OnboardingStep.welcome,
     if (isPhoneAccount) OnboardingStep.profile,
     OnboardingStep.language,
-    OnboardingStep.tradition,
     if (hasLiveEvents) OnboardingStep.liveEvents,
+    OnboardingStep.tradition,
     OnboardingStep.finish,
   ];
 }

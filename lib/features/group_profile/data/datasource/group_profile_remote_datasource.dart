@@ -491,30 +491,31 @@ class GroupProfileRemoteDatasource {
     }
   }
 
-  /// Published events in progress at [now], from public spaces as well as
-  /// joined ones, so a user who has joined nothing still gets them.
+  /// Today's published events (v2 `GET /events?date=today`): featured
+  /// events from public spaces plus every event from the user's joined
+  /// spaces. "Today" is the day in the `X-Timezone` header.
   ///
-  /// The backend matches dates only, not the daily time window, so callers
+  /// The backend matches the day only, not the daily time window, so callers
   /// filter with [GroupEvent.isLiveAt]. This is the intended design: the
   /// backend has no live endpoint and leaves "live" to the client
-  /// (WeBuddhist-app#1264).
+  /// (WeBuddhist-app#1264). The items are thin (no space, image, place or
+  /// participants): read [fetchGroupEventDetail] for those.
   Future<GroupEventsPageModel> fetchLiveEvents({
     required String language,
     int skip = 0,
     int limit = 100,
-    DateTime? now,
   }) async {
-    final instant = (now ?? DateTime.now()).toUtc().toIso8601String();
     try {
       final response = await dio.get(
         '/events',
         queryParameters: {
-          'from_date': instant,
-          'to_date': instant,
-          'include_unfollowed': true,
+          'date': 'today',
+          'view': 'public',
           'language': language,
-          'skip': skip,
           'limit': limit,
+          'include_unjoined': true,
+          'skip': skip,
+          'include_unfollowed': true,
         },
         options: Options(extra: {'no_cache': true}),
       );
