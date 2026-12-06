@@ -1,3 +1,4 @@
+import 'package:flutter_pecha/core/utils/event_live_window.dart';
 import 'package:flutter_pecha/shared/domain/value_objects/responsive_image.dart';
 import 'package:flutter_pecha/shared/domain/visible_name.dart';
 
@@ -203,6 +204,13 @@ class GroupEvent {
   /// `event_format` from the API: "online", "offline" or "hybrid".
   final String? eventFormat;
 
+  /// IANA zone of [startTime] and [endTime], such as "Asia/Kolkata".
+  final String? timezone;
+
+  /// Daily window as "HH:mm" in [timezone]; null means all day.
+  final String? startTime;
+  final String? endTime;
+
   /// The caller's own choice; null when not joined or still undecided.
   final GroupEventParticipationType? myParticipationType;
 
@@ -219,6 +227,10 @@ class GroupEvent {
   /// it allows every intention. The backend refuses any other
   /// (INTENTION_NOT_ALLOWED_FOR_EVENT).
   final List<String>? prayerIntentionSlugs;
+
+  /// The tradition code (`pali`, `tibetan`, `chinese`) of the space that
+  /// runs the event. Only the v2 event detail (`GET /events/{id}`) sends it.
+  final String? traditionCode;
 
   const GroupEvent({
     required this.id,
@@ -256,12 +268,26 @@ class GroupEvent {
     this.locationId,
     this.location,
     this.eventFormat,
-      this.myParticipationType,
-      this.chatEnabled = false,
-      this.chatRoomId,
-      this.prayerRequestCount = 0,
-      this.prayerIntentionSlugs,
-    });
+    this.timezone,
+    this.startTime,
+    this.endTime,
+    this.myParticipationType,
+    this.chatEnabled = false,
+    this.chatRoomId,
+    this.prayerRequestCount = 0,
+    this.prayerIntentionSlugs,
+    this.traditionCode,
+  });
+
+  /// True while [now] is inside the event's dates and its daily window.
+  bool isLiveAt(DateTime now) => isEventLiveAt(
+    now: now,
+    startDate: startDate,
+    endDate: endDate,
+    timezone: timezone,
+    startTime: startTime,
+    endTime: endTime,
+  );
 
   /// A plan, a series or a recitation collection marks the event as a puja
   /// to enter.

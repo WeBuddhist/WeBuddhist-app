@@ -5,15 +5,20 @@ import 'package:flutter_pecha/core/analytics/analytics_tracking.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// The onboarding pages in the order the wrapper shows them. [profile] is
-/// shown to phone accounts only.
+/// shown to phone accounts only, [liveEvents] only while events are live.
 enum OnboardingStep {
   welcome,
   profile,
   language,
   tradition,
+  liveEvents,
   finish;
 
-  String get key => name;
+  /// snake_case, as analytics values are: `live_events`.
+  String get key => name.replaceAllMapped(
+    RegExp('[A-Z]'),
+    (match) => '_${match[0]!.toLowerCase()}',
+  );
 }
 
 /// Product analytics for onboarding: one method per tracked action, so the
@@ -59,6 +64,20 @@ class OnboardingAnalytics {
   /// which traditions.
   void traditionsChosen({required int count}) {
     _traditionsCount = count;
+  }
+
+  /// The user joined a live event from the onboarding list. [position] is its
+  /// place in the list (0-based), [count] the list's length.
+  void liveEventSelected({
+    required String eventId,
+    required int position,
+    required int count,
+  }) {
+    _analytics.trackInBackground(AnalyticsEvents.onboardingLiveEventSelected, {
+      AnalyticsProperties.eventId: eventId,
+      AnalyticsProperties.position: position,
+      AnalyticsProperties.itemCount: count,
+    });
   }
 
   /// Onboarding was marked complete on the server. `duration_ms` is null when

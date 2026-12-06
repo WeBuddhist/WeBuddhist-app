@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_pecha/core/config/locale/content_language_analytics.dart';
 import 'package:flutter_pecha/core/config/locale/locale_notifier.dart';
@@ -18,7 +20,10 @@ class OnboardingScreenLanguage extends ConsumerStatefulWidget {
     this.stepCount = 2,
   });
 
-  final VoidCallback onNext;
+  /// Runs once the language is saved. Continue stays busy until it
+  /// completes, since the next page can depend on the language (the live
+  /// events are loaded in it).
+  final FutureOr<void> Function() onNext;
 
   /// Position in the progress bar; see [OnboardingChoiceScaffold.stepCount].
   final int stepIndex;
@@ -98,14 +103,14 @@ class _OnboardingScreenLanguageState
         _selectedLanguageCode,
         source: ContentLanguageSource.onboarding,
       );
+      if (!mounted) return;
+      ref
+          .read(onboardingAnalyticsProvider)
+          .languageSelected(uiLanguage: _selectedLanguageCode);
+      await widget.onNext();
     } finally {
       if (mounted) setState(() => _isSubmitting = false);
     }
-    if (!mounted) return;
-    ref
-        .read(onboardingAnalyticsProvider)
-        .languageSelected(uiLanguage: _selectedLanguageCode);
-    widget.onNext();
   }
 
   @override

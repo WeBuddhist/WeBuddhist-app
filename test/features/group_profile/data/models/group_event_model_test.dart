@@ -397,4 +397,19 @@ void main() {
     expect(participant.userDisplayName, 'Tenz');
     expect(participant.displayName, 'Tenz');
   });
+
+  test('fromJson reads the daily window and its timezone', () {
+    final event =
+        GroupEventModel.fromJson({
+          'id': 'e1',
+          'group_id': 'g1',
+          'timezone': 'Asia/Kolkata',
+          'start_time': '07:00',
+          'end_time': '17:00',
+        }).toEntity();
+
+    expect(event.timezone, 'Asia/Kolkata');
+    expect(event.startTime, '07:00');
+    expect(event.endTime, '17:00');
+  });
 }

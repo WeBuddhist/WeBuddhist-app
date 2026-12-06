@@ -118,6 +118,8 @@ abstract final class AnalyticsEvents {
   static const String onboardingStepViewed = 'onboarding_step_viewed';
   static const String onboardingLanguageSelected =
       'onboarding_language_selected';
+  static const String onboardingLiveEventSelected =
+      'onboarding_live_event_selected';
 
   // Auth and guest conversion (§5.3)
   static const String authLoginStarted = 'auth_login_started';
