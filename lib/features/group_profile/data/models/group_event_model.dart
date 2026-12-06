@@ -288,7 +288,6 @@ class GroupEventModel {
   final bool chatEnabled;
   final String? chatRoomId;
   final int prayerRequestCount;
-  final List<String>? prayerIntentionSlugs;
   final String? traditionCode;
 
   const GroupEventModel({
@@ -332,7 +331,6 @@ class GroupEventModel {
     this.chatEnabled = false,
     this.chatRoomId,
     this.prayerRequestCount = 0,
-    this.prayerIntentionSlugs,
     this.traditionCode,
   });
 
@@ -395,27 +393,11 @@ class GroupEventModel {
       chatEnabled: json['chat_enabled'] as bool? ?? false,
       chatRoomId: json['chat_room_id'] as String?,
       prayerRequestCount: (json['prayer_request_count'] as num?)?.toInt() ?? 0,
-      prayerIntentionSlugs: _parseIntentionSlugs(json['intentions']),
       // `{"id", "code", "name"}`, on the v2 event detail only.
       traditionCode:
           (json['space_tradition'] as Map<String, dynamic>?)?['code']
               as String?,
     );
-  }
-
-  /// The event's allowed prayer intentions (`intentions`, objects with a
-  /// `slug`), lowercased as the backend compares them. Null when the event
-  /// lists none: it then allows every intention.
-  static List<String>? _parseIntentionSlugs(Object? raw) {
-    if (raw is! List) return null;
-    final slugs = <String>{
-      for (final item in raw)
-        if (item is Map && item['slug'] is String)
-          if ((item['slug'] as String).trim().toLowerCase() case final slug
-              when slug.isNotEmpty)
-            slug,
-    };
-    return slugs.isEmpty ? null : slugs.toList(growable: false);
   }
 
   GroupEvent toEntity() {
@@ -464,7 +446,6 @@ class GroupEventModel {
       chatEnabled: chatEnabled,
       chatRoomId: chatRoomId,
       prayerRequestCount: prayerRequestCount,
-      prayerIntentionSlugs: prayerIntentionSlugs,
       traditionCode: traditionCode,
     );
   }

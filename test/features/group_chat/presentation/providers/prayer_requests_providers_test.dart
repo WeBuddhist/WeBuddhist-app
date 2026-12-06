@@ -231,7 +231,10 @@ class _FakeGroupChatRepository implements GroupChatRepository {
   }) async => const Left(NotFoundFailure('not used'));
 
   @override
-  Future<Either<Failure, List<ChatPrayerIntentionDTO>>> listIntentions() async =>
+  Future<Either<Failure, List<ChatPrayerIntentionDTO>>> listIntentions({
+    String? eventId,
+    String? spaceId,
+  }) async =>
       const Right([]);
 
   @override

@@ -62,6 +62,10 @@ class ApiConfig {
   /// message type (`unread: {"TEXT": n, "PRAYER": n}`).
   static const String chatV2Path = '$v2Prefix/chat';
 
+  /// v2 prayer intentions (`GET /intentions`), narrowed by `event` or
+  /// `space` query to what that room offers.
+  static const String intentionsV2Path = '$v2Prefix/intentions';
+
   /// v2 per-user mantra routes: `/{id}/appearance` holds the user's deity
   /// image and bead skin for that mantra.
   static const String userMantrasV2Path = '$v2Prefix/users/me/mantras';
