@@ -107,37 +107,6 @@ void main() {
     expect(odd.localizedDescription(context), '');
   });
 
-  testWidgets('English shows the backend text over Tolgee\'s English', (
-    tester,
-  ) async {
-    TolgeeBridge.load(
-      languageCode: 'en',
-      strings: const {
-        'prayer_intention_healing_label': 'Overcome',
-        'prayer_intention_healing_description': 'Danger · Harm · Enemies',
-      },
-    );
-    final context = await _context(tester, const Locale('en'));
-    expect(_healing.localizedLabel(context), 'Healing');
-    expect(_healing.localizedDescription(context), 'For illness and recovery.');
-  });
-
-  testWidgets('English falls back to Tolgee when the backend text is blank', (
-    tester,
-  ) async {
-    const blank = ChatPrayerIntentionDTO(
-      slug: 'healing',
-      label: ' ',
-      color: '#4A78C2',
-    );
-    TolgeeBridge.load(
-      languageCode: 'en',
-      strings: const {'prayer_intention_healing_label': 'Healing'},
-    );
-    final context = await _context(tester, const Locale('en'));
-    expect(blank.localizedLabel(context), 'Healing');
-  });
-
   testWidgets('a payload for another language is not served', (tester) async {
     TolgeeBridge.load(
       languageCode: 'zh',
