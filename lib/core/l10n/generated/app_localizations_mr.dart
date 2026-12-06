@@ -188,7 +188,7 @@ class AppLocalizationsMr extends AppLocalizations {
   String get mala_group_accumulations => 'पठण यात जोडा';
 
   @override
-  String get mala_groups_section => 'कार्यक्रम';
+  String get mala_groups_section => 'स्पेस';
 
   @override
   String get mala_group_untitled => 'शीर्षक नसलेली स्पेस';
