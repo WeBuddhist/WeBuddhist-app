@@ -46,6 +46,21 @@ void main() {
     }
   });
 
+  test('the live events page is reported as live_events', () {
+    expect(OnboardingStep.liveEvents.key, 'live_events');
+  });
+
+  test('liveEventSelected carries the event and its place in the list', () {
+    analytics.liveEventSelected(eventId: 'e1', position: 2, count: 5);
+
+    expect(service.eventNames, [AnalyticsEvents.onboardingLiveEventSelected]);
+    expect(service.events.single.properties, {
+      'event_id': 'e1',
+      'position': 2,
+      'item_count': 5,
+    });
+  });
+
   test('languageSelected carries the language code', () {
     analytics.languageSelected(uiLanguage: 'bo');
 

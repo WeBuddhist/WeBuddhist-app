@@ -7,7 +7,8 @@ import 'package:flutter_pecha/features/calendar/presentation/providers/tibetan_c
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
-/// "Thu 19 Nov" and a Today pill, disabled while today is showing.
+/// "Thu 19 Nov" and a Today pill, disabled while today is selected and its
+/// month is in the grid. Browsing to another month enables it again.
 class CalendarDateRow extends ConsumerWidget {
   const CalendarDateRow({super.key});
 
@@ -17,7 +18,10 @@ class CalendarDateRow extends ConsumerWidget {
     final colors = CalendarColors.of(context);
     final dark = theme.brightness == Brightness.dark;
     final day = ref.watch(selectedCalendarDayProvider);
-    final isToday = day == dateOnly(DateTime.now());
+    final focusedMonth = ref.watch(focusedCalendarMonthProvider);
+    final today = dateOnly(DateTime.now());
+    final isToday =
+        day == today && focusedMonth == DateTime(today.year, today.month, 1);
 
     return Row(
       children: [

@@ -23,7 +23,7 @@ Home tab (`HomeScreen`, top to bottom):
 
 Other screens: `SeriesDetailScreen` / `SeriesInfoScreen` (series browse + enrollment, incl. group enrollment), `PlanListScreen` (`home-plans`, plans by tag), `GroupEventsScreen`.
 
-On first mount `HomeScreen` requests notification permission, triggers a notification-engine sync, then consumes `pendingOnboardingPlanProvider` to open the onboarding plan in Practice.
+On first mount `HomeScreen` requests notification permission, triggers a notification-engine sync, then consumes `pendingOnboardingPlanProvider` to open the onboarding plan in Practice, and `pendingOnboardingEventProvider` to open the live event joined during onboarding (`openHomeLiveEvent` with `source: 'onboarding'`; `practiceOnline` opens its Practice online screen over the event page).
 
 ## Architecture
 
@@ -55,7 +55,7 @@ home/
 - `FutureProvider.autoDispose`: `homePoemsPreviewProvider`
 - `StateNotifierProvider` (not autoDispose; rebuilt on account or language change): `homeFeedProvider` — page one is stored per user, language and audience and shown at once, but paging waits for a fresh page one. Likes and comment counts changed elsewhere are patched in through `syncPostToListProviders` (connect); new or deleted posts show on pull-to-refresh
 - `StateNotifierProvider.autoDispose.family`: `seriesEnrollmentProvider`, `verseOfDayLikesProvider`, `verseOfDayLikersProvider`, `verseOfDayCommentsProvider` (likes/comments re-created on login/logout)
-- `StateProvider`: `mainNavigationIndexProvider`, `pendingOnboardingPlanProvider`
+- `StateProvider`: `mainNavigationIndexProvider`, `pendingOnboardingPlanProvider`, `pendingOnboardingEventProvider`
 - User-scoped providers (streak, routine info) are invalidated on auth transitions by `userSessionBootstrapProvider` (auth feature)
 - Day-scoped data (verse, today's events, streak) is **not** refreshed on day rollover/app resume — only on pull-to-refresh, language change or cold start
 

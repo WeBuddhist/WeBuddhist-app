@@ -54,11 +54,20 @@ HomeLiveEventKind resolveHomeLiveEventKind({
 }
 
 /// Pushes the event page straight away so it can show its own loading state.
-/// The page then resolves the live destination with [resolveHomeLiveEntry].
-void openHomeLiveEvent(BuildContext context, String eventId) {
+/// The page then resolves the live destination with [resolveHomeLiveEntry],
+/// or, with [practiceOnline], opens Practice online without that check.
+/// [source] names the entry point for `group_event_viewed`.
+void openHomeLiveEvent(
+  BuildContext context,
+  String eventId, {
+  String source = 'home_banner',
+  bool practiceOnline = false,
+}) {
   context.push(
-    AppRoutes.groupEventPath(eventId, source: 'home_banner'),
-    extra: const HomeLiveEventResolveEntry(),
+    AppRoutes.groupEventPath(eventId, source: source),
+    extra: practiceOnline
+        ? const HomeLiveEventPracticeOnlineEntry()
+        : const HomeLiveEventResolveEntry(),
   );
 }
 
@@ -120,8 +129,5 @@ Future<RecitationLivePosition?> _currentLivePosition(
     token: token,
     eventId: eventId,
   );
-  return peekRecitationLivePosition(
-    client: RecitationLiveClient(),
-    uri: uri,
-  );
+  return peekRecitationLivePosition(client: RecitationLiveClient(), uri: uri);
 }

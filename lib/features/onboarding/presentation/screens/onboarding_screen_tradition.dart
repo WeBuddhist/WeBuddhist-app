@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_pecha/core/extensions/context_ext.dart';
 import 'package:flutter_pecha/features/onboarding/application/tradition_selection_provider.dart';
@@ -10,7 +12,7 @@ import 'package:flutter_pecha/features/onboarding/presentation/widgets/onboardin
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 
 /// Onboarding screen: check one or more Buddhist tradition paths.
-class OnboardingScreenTradition extends ConsumerWidget {
+class OnboardingScreenTradition extends ConsumerStatefulWidget {
   const OnboardingScreenTradition({
     super.key,
     required this.onNext,
@@ -19,22 +21,36 @@ class OnboardingScreenTradition extends ConsumerWidget {
     this.stepCount = 2,
   });
 
-  final VoidCallback onNext;
+  /// Runs once the traditions are saved. Continue stays busy until it
+  /// completes, since the next page can depend on what was saved.
+  final FutureOr<void> Function() onNext;
   final VoidCallback onBack;
 
   /// Position in the progress bar; see [OnboardingChoiceScaffold.stepCount].
   final int stepIndex;
   final int stepCount;
 
-  Future<void> _handleContinue(BuildContext context, WidgetRef ref) async {
+  @override
+  ConsumerState<OnboardingScreenTradition> createState() =>
+      _OnboardingScreenTraditionState();
+}
+
+class _OnboardingScreenTraditionState
+    extends ConsumerState<OnboardingScreenTradition> {
+  /// True from the moment the saved traditions are handed to
+  /// [OnboardingScreenTradition.onNext] until it completes.
+  bool _isContinuing = false;
+
+  Future<void> _handleContinue() async {
+    if (_isContinuing) return;
     final saved =
         await ref.read(traditionSelectionProvider.notifier).submitSelection();
     // Chant lists and the poems feed are narrowed by the saved traditions,
     // even after a partial save, so both are re-resolved either way.
     ref.invalidate(traditionTagFilterProvider);
     ref.invalidate(userTraditionCodesProvider);
-    if (!context.mounted || !saved) {
-      if (context.mounted) {
+    if (!mounted || !saved) {
+      if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text(context.l10n.something_went_wrong)),
         );
@@ -47,11 +63,16 @@ class OnboardingScreenTradition extends ConsumerWidget {
         .traditionsChosen(
           count: ref.read(traditionSelectionProvider).selectedCodes.length,
         );
-    onNext();
+    setState(() => _isContinuing = true);
+    try {
+      await widget.onNext();
+    } finally {
+      if (mounted) setState(() => _isContinuing = false);
+    }
   }
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     final l10n = context.l10n;
     final selectionState = ref.watch(traditionSelectionProvider);
 
@@ -67,21 +88,20 @@ class OnboardingScreenTradition extends ConsumerWidget {
     });
 
     return OnboardingChoiceScaffold(
-      stepIndex: stepIndex,
-      stepCount: stepCount,
+      stepIndex: widget.stepIndex,
+      stepCount: widget.stepCount,
       title: l10n.onboarding_tradition_title,
       subtitle: l10n.onboarding_tradition_subtitle,
-      onBack: onBack,
+      onBack: widget.onBack,
       continueEnabled: selectionState.hasSelection,
-      isSaving: selectionState.isSaving,
-      onContinue: () => _handleContinue(context, ref),
-      options: _buildOptions(context, ref, selectionState),
+      isSaving: selectionState.isSaving || _isContinuing,
+      onContinue: _handleContinue,
+      options: _buildOptions(context, selectionState),
     );
   }
 
   Widget _buildOptions(
     BuildContext context,
-    WidgetRef ref,
     TraditionSelectionState selectionState,
   ) {
     if (selectionState.isLoading) {
@@ -104,7 +124,7 @@ class OnboardingScreenTradition extends ConsumerWidget {
     final l10n = context.l10n;
     final notifier = ref.read(traditionSelectionProvider.notifier);
     // Choices stay fixed while saving so what is sent matches what is shown.
-    final isSaving = selectionState.isSaving;
+    final isSaving = selectionState.isSaving || _isContinuing;
 
     return Column(
       children: [

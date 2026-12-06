@@ -420,15 +420,7 @@ class _GroupEventDetailScreenState
   Future<void> _openInitialEntry(HomeLiveEventEntry entry) async {
     switch (entry) {
       case HomeLiveEventResolveEntry():
-        final GroupEvent? event;
-        try {
-          final either = await ref.read(
-            groupEventDetailProvider(widget.eventId).future,
-          );
-          event = either.fold((_) => null, (loaded) => loaded);
-        } catch (_) {
-          return;
-        }
+        final event = await _loadInitialEvent();
         if (event == null || !mounted) return;
         final resolved = await resolveHomeLiveEntry(ref, event);
         // The live check can take seconds. If the user moved on from this
@@ -436,6 +428,13 @@ class _GroupEventDetailScreenState
         if (resolved == null || !mounted) return;
         if (ModalRoute.of(context)?.isCurrent != true) return;
         await _openInitialEntry(resolved);
+      case HomeLiveEventPracticeOnlineEntry():
+        final event = await _loadInitialEvent();
+        if (event == null || !event.isJoined || !mounted) return;
+        if (ModalRoute.of(context)?.isCurrent != true) return;
+        // Nothing to open online for an in-person-only event: stay here.
+        if (!isGroupEventHybrid(event) && !isGroupEventOnline(event)) return;
+        await _enterPuja(event);
       case HomeLiveEventOnlineEntry(:final event):
         await _enterPuja(event);
       case HomeLiveEventInPersonEntry(
@@ -448,6 +447,18 @@ class _GroupEventDetailScreenState
           liveTextId: liveTextId,
           liveSegmentId: liveSegmentId,
         );
+    }
+  }
+
+  /// The event, for an [initialEntry]; null when it fails to load.
+  Future<GroupEvent?> _loadInitialEvent() async {
+    try {
+      final either = await ref.read(
+        groupEventDetailProvider(widget.eventId).future,
+      );
+      return either.fold((_) => null, (loaded) => loaded);
+    } catch (_) {
+      return null;
     }
   }
 
@@ -1363,13 +1374,12 @@ class _EventGroupRow extends ConsumerWidget {
       borderRadius: BorderRadius.circular(14),
       child: InkWell(
         borderRadius: BorderRadius.circular(14),
-        onTap:
-            () => context.push(
-              AppRoutes.groupProfilePath(
-                event.groupId,
-                source: GroupViewSource.eventPage,
-              ),
-            ),
+        onTap: () => context.push(
+          AppRoutes.groupProfilePath(
+            event.groupId,
+            source: GroupViewSource.eventPage,
+          ),
+        ),
         child: Padding(
           padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
           child: Row(

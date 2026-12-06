@@ -1482,6 +1482,48 @@ class TolgeeAppLocalizations extends AppLocalizations {
   );
 
   @override
+  String get onboarding_live_events_title => TolgeeBridge.get(
+    localeName,
+    'onboarding_live_events_title',
+    () => _fallback.onboarding_live_events_title,
+  );
+
+  @override
+  String get onboarding_live_events_subtitle => TolgeeBridge.get(
+    localeName,
+    'onboarding_live_events_subtitle',
+    () => _fallback.onboarding_live_events_subtitle,
+  );
+
+  @override
+  String get onboarding_live_events_live_now => TolgeeBridge.get(
+    localeName,
+    'onboarding_live_events_live_now',
+    () => _fallback.onboarding_live_events_live_now,
+  );
+
+  @override
+  String get onboarding_live_events_maybe_later => TolgeeBridge.get(
+    localeName,
+    'onboarding_live_events_maybe_later',
+    () => _fallback.onboarding_live_events_maybe_later,
+  );
+
+  @override
+  String get onboarding_live_events_empty => TolgeeBridge.get(
+    localeName,
+    'onboarding_live_events_empty',
+    () => _fallback.onboarding_live_events_empty,
+  );
+
+  @override
+  String get onboarding_live_events_join_failed => TolgeeBridge.get(
+    localeName,
+    'onboarding_live_events_join_failed',
+    () => _fallback.onboarding_live_events_join_failed,
+  );
+
+  @override
   String get plan_go_to_practice => TolgeeBridge.get(
     localeName,
     'plan_go_to_practice',

@@ -22,4 +22,30 @@ void main() {
       );
     }
   });
+
+  test('live events go between language and tradition when there are any', () {
+    expect(onboardingStepsFor('google', hasLiveEvents: true), [
+      OnboardingStep.welcome,
+      OnboardingStep.language,
+      OnboardingStep.liveEvents,
+      OnboardingStep.tradition,
+      OnboardingStep.finish,
+    ]);
+    expect(onboardingStepsFor('phone', hasLiveEvents: true).sublist(2), [
+      OnboardingStep.language,
+      OnboardingStep.liveEvents,
+      OnboardingStep.tradition,
+      OnboardingStep.finish,
+    ]);
+  });
+
+  test('no live events page without live events', () {
+    for (final signInMethod in ['google', 'apple', 'phone', null]) {
+      expect(
+        onboardingStepsFor(signInMethod),
+        isNot(contains(OnboardingStep.liveEvents)),
+        reason: '$signInMethod',
+      );
+    }
+  });
 }
