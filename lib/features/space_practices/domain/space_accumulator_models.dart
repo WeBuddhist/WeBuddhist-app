@@ -114,15 +114,29 @@ class SpaceAccumulatorDetail {
           (image['medium'] ?? image['original'] ?? image['thumbnail'])
               as String?;
     }
+    var texts =
+        [
+          for (final entry
+              in (json['metadata'] as List<dynamic>? ?? const [])
+                  .whereType<Map<String, dynamic>>())
+            SpaceAccumulatorText.fromJson(entry),
+        ].where((text) => text.language.isNotEmpty).toList();
+    // Accumulators made before titles were translated keep their title on
+    // the accumulator itself, with no metadata rows. Show it as English, as
+    // the backend's own fallback does, so the form doesn't open blank.
+    final title = (json['title'] as String?)?.trim() ?? '';
+    if (texts.isEmpty && title.isNotEmpty) {
+      texts = [
+        SpaceAccumulatorText(
+          language: 'en',
+          title: title,
+          description: (json['description'] as String?)?.trim() ?? '',
+        ),
+      ];
+    }
     return SpaceAccumulatorDetail(
       id: json['id'] as String,
-      texts:
-          [
-            for (final entry
-                in (json['metadata'] as List<dynamic>? ?? const [])
-                    .whereType<Map<String, dynamic>>())
-              SpaceAccumulatorText.fromJson(entry),
-          ].where((text) => text.language.isNotEmpty).toList(),
+      texts: texts,
       imageKey: json['image_key'] as String?,
       imageUrl: imageUrl,
       targetCount: (json['target_count'] as num?)?.toInt(),
@@ -189,8 +203,8 @@ class SpaceAccumulatorRequest {
     'metadata': [for (final text in texts) text.toJson()],
     if (imageKey != null) 'image_key': imageKey,
     if (targetCount != null) 'target_count': targetCount,
-    if (startDate != null) 'start_date': _day(startDate!),
-    if (endDate != null) 'end_date': _day(endDate!),
+    if (startDate != null) 'start_date': _startOfDay(startDate!),
+    if (endDate != null) 'end_date': _endOfDay(endDate!),
     'links': [for (final link in links) link.toJson()],
   };
 
@@ -214,8 +228,22 @@ class SpaceAccumulatorRequest {
   };
 
   /// Midnight UTC of the picked day, so the day reads the same everywhere.
-  static String _day(DateTime date) =>
+  static String _startOfDay(DateTime date) =>
       DateTime.utc(date.year, date.month, date.day).toIso8601String();
+
+  /// The last moment of the picked day (UTC), so the accumulator stays open
+  /// through its end day. The app treats `end_date` as the instant it ends
+  /// (`isPastEndDate`), so midnight would end it a day early. It still
+  /// reads back as the same day.
+  static String _endOfDay(DateTime date) =>
+      DateTime.utc(
+        date.year,
+        date.month,
+        date.day,
+        23,
+        59,
+        59,
+      ).toIso8601String();
 }
 
 /// A mantra the accumulator can use: the shared library's, or one the

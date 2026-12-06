@@ -21,6 +21,7 @@ class _FakeRemote implements MalaRemoteDataSource {
     String? language,
     String? search,
     bool includeRecitations = false,
+    bool allTraditions = false,
   }) async {
     fetches++;
     final result = presets;

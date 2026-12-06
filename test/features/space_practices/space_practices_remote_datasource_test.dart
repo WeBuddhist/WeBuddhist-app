@@ -75,7 +75,7 @@ void main() {
       expect(json['image_key'], 'images/cover.webp');
       expect(json['target_count'], 100000);
       expect(json['start_date'], '2026-12-08T00:00:00.000Z');
-      expect(json['end_date'], '2027-01-08T00:00:00.000Z');
+      expect(json['end_date'], '2027-01-08T23:59:59.000Z');
       expect(json['mantra_id'], 'm1');
       expect(json['links'], [
         {'url': 'https://youtu.be/x'},
@@ -109,6 +109,22 @@ void main() {
     expect(SpaceAccumulatorLink.isValid('youtu.be/x'), isFalse);
     expect(SpaceAccumulatorLink.isValid('ftp://a.org'), isFalse);
     expect(SpaceAccumulatorLink.isValid(''), isFalse);
+  });
+
+  test('an accumulator with no metadata rows opens with its own title', () {
+    final detail = SpaceAccumulatorDetail.fromJson({
+      'id': 'a1',
+      'metadata': <Object>[],
+      'title': ' Old Tara ',
+      'description': 'From before titles were translated.',
+    });
+
+    expect(detail.texts.single.language, 'en');
+    expect(detail.texts.single.title, 'Old Tara');
+    expect(
+      detail.texts.single.description,
+      'From before titles were translated.',
+    );
   });
 
   test('SpaceAccumulatorDetail reads the manage view', () {

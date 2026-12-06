@@ -1,11 +1,47 @@
 import 'package:flutter_pecha/core/config/locale/locale_notifier.dart';
 import 'package:flutter_pecha/core/di/core_providers.dart';
+import 'package:flutter_pecha/features/connect/presentation/providers/connect_unified_feed_providers.dart';
+import 'package:flutter_pecha/features/group_profile/presentation/providers/group_accumulator_providers.dart';
 import 'package:flutter_pecha/features/group_profile/presentation/providers/group_post_providers.dart';
+import 'package:flutter_pecha/features/group_profile/presentation/providers/group_profile_providers.dart';
 import 'package:flutter_pecha/features/mala/data/models/accumulator_model.dart';
 import 'package:flutter_pecha/features/mala/presentation/providers/mala_providers.dart';
+import 'package:flutter_pecha/features/mala/presentation/providers/space_mantra_providers.dart';
 import 'package:flutter_pecha/features/space_practices/data/space_practices_remote_datasource.dart';
 import 'package:flutter_pecha/features/space_practices/domain/space_accumulator_models.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+/// After a space's accumulator or chant book is added, changed or deleted:
+/// its Practices tab, and the other lists already on screen that show it -
+/// the Connect feeds, the space's accumulator list and the mala screen's
+/// space mantras - so a deleted practice doesn't linger there and 404 when
+/// tapped. [changedAccumulatorId] also reloads an open accumulator page;
+/// leave it out after a delete, where that read would only 404.
+///
+/// Only providers that already exist are touched: reading a disposed
+/// autoDispose one would create it and fetch for nothing.
+void refreshSpacePracticeLists(
+  WidgetRef ref,
+  String spaceId, {
+  String? changedAccumulatorId,
+}) {
+  refreshGroupPractices(ref, spaceId);
+  for (final feed in [
+    myUnifiedConnectFeedProvider,
+    discoverUnifiedConnectFeedProvider,
+  ]) {
+    if (ref.exists(feed)) ref.read(feed.notifier).refresh();
+  }
+  final accumulators = groupAccumulatorsProvider(spaceId);
+  if (ref.exists(accumulators)) ref.invalidate(accumulators);
+  if (ref.exists(joinedSpaceMantrasProvider)) {
+    ref.invalidate(joinedSpaceMantrasProvider);
+  }
+  if (changedAccumulatorId != null) {
+    final detail = groupAccumulatorDetailProvider(changedAccumulatorId);
+    if (ref.exists(detail)) ref.invalidate(detail);
+  }
+}
 
 final spacePracticesRemoteDatasourceProvider =
     Provider<SpacePracticesRemoteDatasource>((ref) {
@@ -58,7 +94,9 @@ final spaceMantrasProvider = FutureProvider.autoDispose
 
 /// The public presets an accumulator can link to (`GET /accumulations`
 /// with `owner_type=platform`), text-linked ones included: a preset may
-/// carry a mantra, a text, or both.
+/// carry a mantra, a text, or both. Every tradition's, as Studio lists
+/// them, not only the admin's own: a space's tradition can differ, and a
+/// stored preset outside the admin's traditions must still show its name.
 final spaceAccumulatorPresetsProvider =
     FutureProvider.autoDispose<List<PresetAccumulatorModel>>((ref) {
       return ref
@@ -66,6 +104,7 @@ final spaceAccumulatorPresetsProvider =
           .fetchPresets(
             language: ref.watch(contentLanguageProvider),
             includeRecitations: true,
+            allTraditions: true,
           );
     });
 

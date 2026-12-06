@@ -14,6 +14,8 @@ Future<void> _pump(
   required Either<Failure, List<MyRecitationCollectionModel>> books,
   required bool hasPractices,
   ValueChanged<int>? onRead,
+  bool practicesFailed = false,
+  VoidCallback? onRetryPractices,
 }) async {
   var reads = 0;
   await tester.pumpWidget(
@@ -45,6 +47,8 @@ Future<void> _pump(
               pageStorageKey: 'practices',
               hasPractices: hasPractices,
               practices: const SliverToBoxAdapter(child: Text('published')),
+              practicesFailed: practicesFailed,
+              onRetryPractices: onRetryPractices,
             ),
           ),
         ),
@@ -111,5 +115,26 @@ void main() {
 
     expect(find.text("Couldn't load draft chant books."), findsOneWidget);
     expect(find.text('published'), findsOneWidget);
+  });
+
+  testWidgets('a failed practices read is an error with Retry, not empty', (
+    tester,
+  ) async {
+    var retried = 0;
+    await _pump(
+      tester,
+      books: const Right([]),
+      hasPractices: false,
+      practicesFailed: true,
+      onRetryPractices: () => retried++,
+    );
+
+    expect(find.text('No practices yet'), findsNothing);
+    expect(
+      find.text('Unable to load practices. Please try again.'),
+      findsOneWidget,
+    );
+    await tester.tap(find.text('Retry'));
+    expect(retried, 1);
   });
 }

@@ -16,6 +16,12 @@ class AuthInterceptor extends Interceptor {
   final TokenProvider _tokenProvider;
   final AppLogger _logger;
 
+  /// Set `extra[anonymousKey] = true` to send a request without the token
+  /// on an endpoint that is open to everyone, when the signed-in answer is
+  /// narrower than the one needed (e.g. presets filtered to the caller's
+  /// traditions).
+  static const anonymousKey = 'anonymous';
+
   @override
   void onRequest(
     RequestOptions options,
@@ -25,7 +31,9 @@ class AuthInterceptor extends Interceptor {
     options.extra['requestId'] = DateTime.now().microsecondsSinceEpoch.toRadixString(36);
     options.extra['requestStartTime'] = DateTime.now();
 
-    if (ProtectedRoutes.isProtected(options.path)) {
+    if (options.extra[anonymousKey] == true) {
+      // Sent as a guest would send it.
+    } else if (ProtectedRoutes.isProtected(options.path)) {
       final token = await _tokenProvider.getToken();
 
       if (token != null) {

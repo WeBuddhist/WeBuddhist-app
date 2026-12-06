@@ -27,6 +27,8 @@ class SpacePracticesAdminTab extends ConsumerWidget {
     required this.hasPractices,
     required this.practices,
     this.lineHeight,
+    this.practicesFailed = false,
+    this.onRetryPractices,
   });
 
   final String spaceId;
@@ -37,6 +39,11 @@ class SpacePracticesAdminTab extends ConsumerWidget {
 
   /// The published practices' sliver.
   final Widget practices;
+
+  /// The published practices could not be read. Not "no practices": the
+  /// tab says so, with [onRetryPractices].
+  final bool practicesFailed;
+  final VoidCallback? onRetryPractices;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -66,13 +73,23 @@ class SpacePracticesAdminTab extends ConsumerWidget {
           child: const Center(child: CircularProgressIndicator()),
         );
       }
-      if (draftsFailed) {
+      if (draftsFailed || practicesFailed) {
         return Stack(
           children: [
             GroupProfileNestedTabScrollView.centered(
               pageStorageKey: pageStorageKey,
               child: Center(
-                child: _DraftsLoadError(isDark: isDark, onRetry: retry),
+                child: _LoadError(
+                  isDark: isDark,
+                  message:
+                      practicesFailed
+                          ? l10n.group_event_practices_load_error
+                          : l10n.space_practices_drafts_load_failed,
+                  onRetry: () {
+                    if (draftsFailed) retry();
+                    if (practicesFailed) onRetryPractices?.call();
+                  },
+                ),
               ),
             ),
             Positioned(
@@ -104,7 +121,11 @@ class SpacePracticesAdminTab extends ConsumerWidget {
               SliverPadding(
                 padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
                 sliver: SliverToBoxAdapter(
-                  child: _DraftsLoadError(isDark: isDark, onRetry: retry),
+                  child: _LoadError(
+                    isDark: isDark,
+                    message: l10n.space_practices_drafts_load_failed,
+                    onRetry: retry,
+                  ),
                 ),
               )
             else if (drafts.isNotEmpty)
@@ -149,6 +170,17 @@ class SpacePracticesAdminTab extends ConsumerWidget {
                   ],
                 ),
               ),
+            if (practicesFailed)
+              SliverPadding(
+                padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
+                sliver: SliverToBoxAdapter(
+                  child: _LoadError(
+                    isDark: isDark,
+                    message: l10n.group_event_practices_load_error,
+                    onRetry: () => onRetryPractices?.call(),
+                  ),
+                ),
+              ),
             practices,
             // Room for the + over the last card.
             const SliverToBoxAdapter(child: SizedBox(height: 72)),
@@ -164,11 +196,16 @@ class SpacePracticesAdminTab extends ConsumerWidget {
   }
 }
 
-/// The drafts could not be read: a line saying so, and Retry.
-class _DraftsLoadError extends StatelessWidget {
-  const _DraftsLoadError({required this.isDark, required this.onRetry});
+/// A list could not be read: a line saying so, and Retry.
+class _LoadError extends StatelessWidget {
+  const _LoadError({
+    required this.isDark,
+    required this.message,
+    required this.onRetry,
+  });
 
   final bool isDark;
+  final String message;
   final VoidCallback onRetry;
 
   @override
@@ -182,7 +219,7 @@ class _DraftsLoadError extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           Text(
-            l10n.space_practices_drafts_load_failed,
+            message,
             textAlign: TextAlign.center,
             style: TextStyle(fontSize: 14, color: secondary),
           ),

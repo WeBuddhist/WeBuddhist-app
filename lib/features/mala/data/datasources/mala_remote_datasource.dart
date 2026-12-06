@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:flutter_pecha/core/config/api_config.dart';
 import 'package:flutter_pecha/core/error/exceptions.dart';
+import 'package:flutter_pecha/core/network/interceptors/auth_interceptor.dart';
 import 'package:flutter_pecha/core/utils/app_logger.dart';
 import 'package:flutter_pecha/features/mala/data/models/accumulator_group_model.dart';
 import 'package:flutter_pecha/features/mala/data/models/accumulator_model.dart';
@@ -24,6 +25,7 @@ class MalaRemoteDataSource {
     String? language,
     String? search,
     bool includeRecitations = false,
+    bool allTraditions = false,
   }) async {
     final query = search?.trim();
     try {
@@ -40,7 +42,14 @@ class MalaRemoteDataSource {
             if (query != null && query.isNotEmpty) 'search': query,
             if (includeRecitations) 'show_recitations': true,
           },
-          options: Options(extra: {'no_cache': true}),
+          // Signed in, the backend lists only the caller's saved
+          // traditions; without the token it lists every tradition.
+          options: Options(
+            extra: {
+              'no_cache': true,
+              if (allTraditions) AuthInterceptor.anonymousKey: true,
+            },
+          ),
         );
         if (response.statusCode != 200) {
           throw _statusToException(

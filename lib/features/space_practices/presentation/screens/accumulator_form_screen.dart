@@ -7,7 +7,6 @@ import 'package:flutter_pecha/core/localization/app_language.dart';
 import 'package:flutter_pecha/core/localization/languages_providers.dart';
 import 'package:flutter_pecha/core/utils/app_logger.dart';
 import 'package:flutter_pecha/features/group_profile/domain/entities/group_event_draft.dart';
-import 'package:flutter_pecha/features/group_profile/presentation/providers/group_profile_providers.dart';
 import 'package:flutter_pecha/features/group_profile/presentation/widgets/group_event_cover_sheet.dart';
 import 'package:flutter_pecha/features/group_profile/presentation/widgets/group_event_languages_sheet.dart';
 import 'package:flutter_pecha/features/mala/presentation/providers/mala_appearance_provider.dart';
@@ -440,10 +439,13 @@ class _AccumulatorFormState extends ConsumerState<_AccumulatorForm> {
         await practices.createAccumulator(widget.spaceId, request);
       } else {
         await practices.updateAccumulator(detail.id, request);
-        ref.invalidate(spaceAccumulatorForEditProvider(detail.id));
       }
       if (!mounted) return;
-      refreshGroupPractices(ref, widget.spaceId);
+      refreshSpacePracticeLists(
+        ref,
+        widget.spaceId,
+        changedAccumulatorId: detail?.id,
+      );
       messenger.showSnackBar(
         SnackBar(
           content: Text(

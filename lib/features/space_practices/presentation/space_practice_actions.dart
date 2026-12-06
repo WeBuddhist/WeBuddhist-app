@@ -5,7 +5,6 @@ import 'package:flutter_pecha/core/constants/app_assets.dart';
 import 'package:flutter_pecha/core/extensions/context_ext.dart';
 import 'package:flutter_pecha/core/utils/app_logger.dart';
 import 'package:flutter_pecha/core/widgets/destructive_confirmation_dialog.dart';
-import 'package:flutter_pecha/features/group_profile/presentation/providers/group_profile_providers.dart';
 import 'package:flutter_pecha/features/practice/data/models/chant_book_owner.dart';
 import 'package:flutter_pecha/features/practice/presentation/providers/my_recitation_collections_providers.dart';
 import 'package:flutter_pecha/features/practice/presentation/providers/space_chant_book_admin_providers.dart';
@@ -111,7 +110,7 @@ Future<void> createSpaceChantBook(
       if (!context.mounted) return;
       // Chants added or the book published there show here on return.
       ref.invalidate(spaceChantBooksForEditorsProvider(spaceId));
-      refreshGroupPractices(ref, spaceId);
+      refreshSpacePracticeLists(ref, spaceId);
     },
   );
 }
@@ -132,7 +131,7 @@ Future<void> openSpaceChantBookForEdit(
   );
   if (!context.mounted) return;
   ref.invalidate(spaceChantBooksForEditorsProvider(spaceId));
-  refreshGroupPractices(ref, spaceId);
+  refreshSpacePracticeLists(ref, spaceId);
 }
 
 /// Edit on an accumulator card: the form, filled in.
@@ -218,7 +217,7 @@ void _afterDelete(
   if (deleted == null) return;
   final l10n = context.l10n;
   if (deleted) {
-    refreshGroupPractices(ref, spaceId);
+    refreshSpacePracticeLists(ref, spaceId);
     messenger.showSnackBar(
       SnackBar(content: Text(l10n.space_practice_deleted)),
     );

@@ -1434,6 +1434,10 @@ class _GroupProfileBodyState extends ConsumerState<GroupProfileBody>
               pageStorageKey: pageStorageKey,
               hasPractices: practicesState.practices.isNotEmpty,
               practices: list,
+              practicesFailed:
+                  practicesState.error != null &&
+                  practicesState.practices.isEmpty,
+              onRetryPractices: () => refreshGroupPractices(ref, profile.id),
             )
           : GroupProfileNestedTabScrollView(
               pageStorageKey: pageStorageKey,
