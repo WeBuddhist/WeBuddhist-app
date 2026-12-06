@@ -23,7 +23,7 @@ Home tab (`HomeScreen`, top to bottom):
 
 Other screens: `SeriesDetailScreen` / `SeriesInfoScreen` (series browse + enrollment, incl. group enrollment), `PlanListScreen` (`home-plans`, plans by tag), `GroupEventsScreen`.
 
-On first mount `HomeScreen` requests notification permission, triggers a notification-engine sync, then consumes `pendingOnboardingPlanProvider` to open the onboarding plan in Practice, and `pendingOnboardingEventProvider` to open the live event joined during onboarding (`openHomeLiveEvent` with `source: 'onboarding'`).
+On first mount `HomeScreen` requests notification permission, triggers a notification-engine sync, then consumes `pendingOnboardingPlanProvider` to open the onboarding plan in Practice, and `pendingOnboardingEventProvider` to open the live event joined during onboarding (`openHomeLiveEvent` with `source: 'onboarding'`; `practiceOnline` opens its Practice online screen over the event page).
 
 ## Architecture
 

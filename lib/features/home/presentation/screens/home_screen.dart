@@ -229,15 +229,21 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   }
 
   /// Consumes [pendingOnboardingEventProvider]: the live event the user
-  /// joined on the onboarding page opens the way the home live pill opens
-  /// one, so a joined attendee can go straight into the live session.
+  /// joined on the onboarding page opens on its event page, with Practice
+  /// online on top when it was joined online. Otherwise it opens the way the
+  /// home live pill opens one.
   void _openPendingOnboardingEventIfNeeded() {
     if (!mounted) return;
-    final eventId = ref.read(pendingOnboardingEventProvider);
-    if (eventId == null) return;
+    final pending = ref.read(pendingOnboardingEventProvider);
+    if (pending == null) return;
     // Clear first so coming back to Home never opens it again.
     ref.read(pendingOnboardingEventProvider.notifier).state = null;
-    openHomeLiveEvent(context, eventId, source: 'onboarding');
+    openHomeLiveEvent(
+      context,
+      pending.eventId,
+      source: 'onboarding',
+      practiceOnline: pending.practiceOnline,
+    );
   }
 
   /// Pull-to-refresh: awaits the server fetches so the spinner stays until

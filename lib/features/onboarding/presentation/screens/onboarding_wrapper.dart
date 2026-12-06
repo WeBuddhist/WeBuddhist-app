@@ -182,7 +182,10 @@ class _OnboardingWrapperState extends ConsumerState<OnboardingWrapper> {
     // Set first: completing flips auth state, and the router can move to
     // Home before submitPreferences returns.
     final pending = ref.read(pendingOnboardingEventProvider.notifier);
-    pending.state = event.id;
+    pending.state = (
+      eventId: event.id,
+      practiceOnline: onboardingJoinsOnline(event),
+    );
     final completed =
         await ref.read(onboardingProvider.notifier).submitPreferences();
     if (!completed) {

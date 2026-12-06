@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_pecha/core/extensions/context_ext.dart';
+import 'package:flutter_pecha/features/connect/presentation/utils/connect_event_filter_utils.dart';
 import 'package:flutter_pecha/features/group_profile/domain/entities/group_event.dart';
 import 'package:flutter_pecha/features/group_profile/presentation/providers/group_profile_providers.dart';
 import 'package:flutter_pecha/features/onboarding/presentation/providers/onboarding_live_events_provider.dart';
@@ -7,6 +8,13 @@ import 'package:flutter_pecha/features/onboarding/presentation/utils/onboarding_
 import 'package:flutter_pecha/features/onboarding/presentation/widgets/onboarding_choice_scaffold.dart';
 import 'package:flutter_pecha/features/onboarding/presentation/widgets/onboarding_live_event_card.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+
+/// Online and hybrid events are joined online, so picking one opens its
+/// Practice online screen. An in-person-only event, or one whose format is
+/// unknown (its detail failed to load), is joined without a format.
+bool onboardingJoinsOnline(GroupEvent event) =>
+    event.eventFormat != null &&
+    (isGroupEventHybrid(event) || isGroupEventOnline(event));
 
 /// Onboarding screen: the events live right now, shown before Tradition.
 /// Tapping one joins it, which on the backend also joins the space that runs
@@ -78,12 +86,15 @@ class _OnboardingScreenLiveEventsState
     }
     setState(() => _joiningEventId = event.id);
 
-    // No participation type: an online-only or in-person-only event gets
-    // its one format from the backend, and a hybrid one lets the event page
-    // ask how the user attends.
     final joined = await ref
         .read(groupProfileRepositoryProvider)
-        .joinGroupEvent(event.id);
+        .joinGroupEvent(
+          event.id,
+          participationType:
+              onboardingJoinsOnline(event)
+                  ? GroupEventParticipationType.online
+                  : null,
+        );
     if (!mounted) return;
 
     final isJoined = joined.isRight();

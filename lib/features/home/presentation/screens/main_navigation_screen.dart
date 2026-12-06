@@ -30,10 +30,16 @@ final pendingOnboardingPlanProvider = StateProvider<UserPlansModel?>(
   (ref) => null,
 );
 
-/// The id of a live event the user joined on the onboarding live events page.
+/// A live event the user joined on the onboarding live events page.
+/// [practiceOnline]: it was joined online, so its Practice online screen
+/// opens over the event page.
+typedef PendingOnboardingEvent = ({String eventId, bool practiceOnline});
+
 /// Set as onboarding completes, consumed once by [HomeScreen] after its
 /// notification-permission flow, which then opens the event page.
-final pendingOnboardingEventProvider = StateProvider<String?>((ref) => null);
+final pendingOnboardingEventProvider = StateProvider<PendingOnboardingEvent?>(
+  (ref) => null,
+);
 
 /// [connectHasUnread] dots the Connect tab: a joined space has unread chat or
 /// prayer requests.
@@ -101,9 +107,7 @@ class MainNavigationBottomBar extends ConsumerWidget {
     final authState = ref.watch(authProvider);
     final user = ref.watch(userProvider).user;
     final meAvatarUrl =
-        authState.isLoggedIn && !authState.isGuest
-            ? user?.avatarUrl
-            : null;
+        authState.isLoggedIn && !authState.isGuest ? user?.avatarUrl : null;
     // Any joined space with unread messages, the one Connect shows included:
     // from another tab, this is the first dot on the way to them.
     final connectHasUnread = ref.watch(
@@ -148,15 +152,12 @@ class HomeShellScaffold extends ConsumerWidget {
     final location = GoRouterState.of(context).uri.toString();
     final hideBottomNav = location.startsWith('/home/timers');
 
-    final bool isAndroid =
-        Theme.of(context).platform == TargetPlatform.android;
+    final bool isAndroid = Theme.of(context).platform == TargetPlatform.android;
     final int selectedIndex = ref.watch(mainNavigationIndexProvider);
     final bool isHomeTab = selectedIndex == MainTab.home.index;
-    final bool isAtHomeRoute =
-        GoRouterState.of(context).uri.path == '/home';
+    final bool isAtHomeRoute = GoRouterState.of(context).uri.path == '/home';
     final bool routerCanPop = GoRouter.of(context).canPop();
-    final bool shellCanPop =
-        shellNavigatorKey.currentState?.canPop() ?? false;
+    final bool shellCanPop = shellNavigatorKey.currentState?.canPop() ?? false;
     final bool hasRouteToPop = routerCanPop || shellCanPop;
 
     // On Android: block exit until there is nothing to pop, the Home tab is

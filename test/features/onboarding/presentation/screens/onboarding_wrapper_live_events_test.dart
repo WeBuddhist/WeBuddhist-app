@@ -96,6 +96,7 @@ void main() {
       groupId: 'space-pali',
       title: 'Act of kindness',
       traditionCode: 'pali',
+      eventFormat: 'hybrid',
     ),
   ];
 
@@ -210,7 +211,10 @@ void main() {
 
       expect(groups.joined, ['e1']);
       expect(log, contains('tradition:pali'));
-      expect(container.read(pendingOnboardingEventProvider), 'e1');
+      expect(container.read(pendingOnboardingEventProvider), (
+        eventId: 'e1',
+        practiceOnline: true,
+      ));
       expect(find.text('Home'), findsOneWidget);
     },
   );
@@ -223,7 +227,10 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(log, contains('tradition:pali'));
-    expect(container.read(pendingOnboardingEventProvider), 'e1');
+    expect(container.read(pendingOnboardingEventProvider), (
+      eventId: 'e1',
+      practiceOnline: true,
+    ));
     expect(find.text('Home'), findsOneWidget);
   });
 

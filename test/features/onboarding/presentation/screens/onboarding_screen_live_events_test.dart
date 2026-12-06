@@ -129,7 +129,8 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(repository.joined, ['e2']);
-    // No type: the backend or the event page settles how the user attends.
+    // Format unknown: the backend or the event page settles how the user
+    // attends.
     expect(repository.types, [null]);
     expect(completedWith, ['e2']);
     expect(analytics.eventNames, [AnalyticsEvents.onboardingLiveEventSelected]);
@@ -139,6 +140,43 @@ void main() {
       'item_count': 2,
     });
   });
+
+  testWidgets('a hybrid event is joined online, for Practice online', (
+    tester,
+  ) async {
+    final repository = _JoinRepository(const Right(null));
+    await pumpScreen(
+      tester,
+      live: const [
+        GroupEvent(
+          id: 'e3',
+          groupId: 'g3',
+          title: 'Tipitaka Chanting',
+          eventFormat: 'hybrid',
+        ),
+      ],
+      repository: repository,
+    );
+
+    await tester.tap(find.text('Tipitaka Chanting'));
+    await tester.pumpAndSettle();
+
+    expect(repository.types, [GroupEventParticipationType.online]);
+    expect(completedWith, ['e3']);
+  });
+
+  test(
+    'online and hybrid events are joined online; others without a format',
+    () {
+      GroupEvent withFormat(String? format) =>
+          GroupEvent(id: 'e', groupId: 'g', eventFormat: format);
+
+      expect(onboardingJoinsOnline(withFormat('online')), isTrue);
+      expect(onboardingJoinsOnline(withFormat('hybrid')), isTrue);
+      expect(onboardingJoinsOnline(withFormat('offline')), isFalse);
+      expect(onboardingJoinsOnline(withFormat(null)), isFalse);
+    },
+  );
 
   testWidgets('a failed join stays on the page and says so', (tester) async {
     final repository = _JoinRepository(
