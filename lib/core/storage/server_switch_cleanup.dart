@@ -85,6 +85,7 @@ class ServerSwitchCleanupImpl implements ServerSwitchCleanup {
     StorageKeys.readerSettingsSynced,
     StorageKeys.connectLastSpaceId,
     StorageKeys.connectOpenedSpaceIds,
+    StorageKeys.connectRecentSpaceIds,
     StorageKeys.lastProfileUpdate,
     StorageKeys.streakCount,
     StorageKeys.lastSyncTime,
