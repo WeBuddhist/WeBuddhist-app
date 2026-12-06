@@ -5015,7 +5015,7 @@ class AppLocalizationsTh extends AppLocalizations {
   String get space_create_tradition => 'สายการปฏิบัติ';
 
   @override
-  String get space_create_tradition_all => 'ทั้งหมด';
+  String get space_create_tradition_required => 'เลือกสายการปฏิบัติ';
 
   @override
   String space_create_terms_agree(String terms) {

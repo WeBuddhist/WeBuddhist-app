@@ -5062,7 +5062,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get space_create_tradition => 'Truyền thống';
 
   @override
-  String get space_create_tradition_all => 'Tất cả';
+  String get space_create_tradition_required => 'Chọn một truyền thống';
 
   @override
   String space_create_terms_agree(String terms) {

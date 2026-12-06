@@ -1302,7 +1302,7 @@
   "space_create_private": "ส่วนตัว",
   "space_create_public": "สาธารณะ",
   "space_create_tradition": "สายการปฏิบัติ",
-  "space_create_tradition_all": "ทั้งหมด",
+  "space_create_tradition_required": "เลือกสายการปฏิบัติ",
   "space_create_terms_agree": "ฉันได้อ่านและยอมรับ{terms}",
   "space_create_terms_link": "ข้อกำหนดและเงื่อนไข",
   "space_create_success": "กลุ่มปฏิบัติของคุณพร้อมแล้ว",

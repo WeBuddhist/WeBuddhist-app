@@ -5083,7 +5083,7 @@ class AppLocalizationsNe extends AppLocalizations {
   String get space_create_tradition => 'परम्परा';
 
   @override
-  String get space_create_tradition_all => 'सबै';
+  String get space_create_tradition_required => 'एउटा परम्परा छान्नुहोस्';
 
   @override
   String space_create_terms_agree(String terms) {

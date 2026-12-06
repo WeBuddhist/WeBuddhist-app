@@ -1302,7 +1302,7 @@
   "space_create_private": "Riêng tư",
   "space_create_public": "Công khai",
   "space_create_tradition": "Truyền thống",
-  "space_create_tradition_all": "Tất cả",
+  "space_create_tradition_required": "Chọn một truyền thống",
   "space_create_terms_agree": "Tôi đã đọc và đồng ý với {terms}",
   "space_create_terms_link": "Điều khoản và Điều kiện",
   "space_create_success": "Nhóm tu tập của bạn đã sẵn sàng",

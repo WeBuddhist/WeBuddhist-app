@@ -38,6 +38,7 @@ class _FakeDatasource extends SpaceCreateRemoteDatasource {
   CreateSpaceRequest? created;
   final published = <String>[];
   Object? publishError;
+  Object? createError;
 
   @override
   Future<List<Tradition>> fetchTraditions() async => const [
@@ -59,6 +60,11 @@ class _FakeDatasource extends SpaceCreateRemoteDatasource {
 
   @override
   Future<String> createSpace(CreateSpaceRequest request) async {
+    final error = createError;
+    if (error != null) {
+      createError = null;
+      throw error;
+    }
     created = request;
     return 'space-1';
   }
@@ -120,6 +126,22 @@ Future<void> _tapCreate(WidgetTester tester) async {
   await tester.pumpAndSettle();
 }
 
+Future<void> _pickTradition(WidgetTester tester, String name) async {
+  // The hint, not the error under the field.
+  final field = find.text('Choose a tradition').first;
+  await tester.ensureVisible(field);
+  await tester.tap(field);
+  await tester.pumpAndSettle();
+  await tester.tap(find.text(name));
+  await tester.pumpAndSettle();
+}
+
+void _dismissSnackBar(WidgetTester tester) {
+  tester
+      .state<ScaffoldMessengerState>(find.byType(ScaffoldMessenger))
+      .removeCurrentSnackBar();
+}
+
 Future<void> _acceptTerms(WidgetTester tester) async {
   final terms = find.textContaining('I have read and agree');
   await tester.ensureVisible(terms);
@@ -140,7 +162,82 @@ void main() {
     expect(find.text('Title & About'), findsOneWidget);
     expect(find.text('English title'), findsOneWidget);
     expect(find.text('Private'), findsOneWidget);
-    expect(find.text('All'), findsOneWidget);
+    // No "All": the backend would file the space under Vajrayana.
+    expect(find.text('All'), findsNothing);
+    expect(find.text('Choose a tradition'), findsOneWidget);
+  });
+
+  testWidgets('needs a tradition before creating', (tester) async {
+    final datasource = _FakeDatasource();
+    await _pumpHost(tester, datasource, (_) {});
+
+    await tester.enterText(find.byType(TextField).first, 'Morning Sit');
+    await _acceptTerms(tester);
+    await _tapCreate(tester);
+
+    // The hint and the error under the field.
+    expect(find.text('Choose a tradition'), findsNWidgets(2));
+    expect(datasource.created, isNull);
+    expect(datasource.uploads, isEmpty);
+
+    await _pickTradition(tester, 'Theravada');
+    expect(find.text('Choose a tradition'), findsNothing);
+  });
+
+  testWidgets('a refused name is shown on the title, not as missing', (
+    tester,
+  ) async {
+    final datasource =
+        _FakeDatasource()
+          ..createError = const SpaceNameRejectedException('bad word');
+    await _pumpHost(tester, datasource, (_) {});
+
+    await tester.enterText(find.byType(TextField).first, 'Bad name');
+    await _pickTradition(tester, 'Theravada');
+    await _acceptTerms(tester);
+    await _tapCreate(tester);
+    _dismissSnackBar(tester);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Enter a title'), findsNothing);
+    expect(
+      find.text(
+        'The space name contains inappropriate language. Please change it '
+        'and try again.',
+      ),
+      findsOneWidget,
+    );
+
+    await tester.enterText(find.byType(TextField).first, 'Good name');
+    await tester.pump();
+    expect(
+      find.textContaining('inappropriate language'),
+      findsNothing,
+      reason: 'changing the title clears the error',
+    );
+  });
+
+  testWidgets('a failed create retries without uploading the images again', (
+    tester,
+  ) async {
+    final datasource = _FakeDatasource()..createError = Exception('down');
+    String? result;
+    await _pumpHost(tester, datasource, (id) => result = id);
+
+    await tester.enterText(find.byType(TextField).first, 'Morning Sit');
+    await _pickTradition(tester, 'Theravada');
+    await _acceptTerms(tester);
+    await _tapCreate(tester);
+    expect(datasource.uploads, hasLength(2));
+    expect(result, isNull);
+
+    _dismissSnackBar(tester);
+    await tester.pumpAndSettle();
+    await _tapCreate(tester);
+
+    expect(datasource.uploads, hasLength(2), reason: 'no second upload');
+    expect(datasource.created!.avatarKey, 'key-1');
+    expect(result, 'space-1');
   });
 
   testWidgets('needs the terms, then a title, before creating', (tester) async {
@@ -167,11 +264,7 @@ void main() {
     await _pumpHost(tester, datasource, (id) => result = id);
 
     await tester.enterText(find.byType(TextField).first, '  Morning Sit  ');
-    await tester.ensureVisible(find.text('All'));
-    await tester.tap(find.text('All'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Theravada'));
-    await tester.pumpAndSettle();
+    await _pickTradition(tester, 'Theravada');
     await _acceptTerms(tester);
     await _tapCreate(tester);
 
@@ -195,6 +288,7 @@ void main() {
     await _pumpHost(tester, datasource, (id) => result = id);
 
     await tester.enterText(find.byType(TextField).first, 'Morning Sit');
+    await _pickTradition(tester, 'Vajrayana');
     await _acceptTerms(tester);
     await _tapCreate(tester);
 

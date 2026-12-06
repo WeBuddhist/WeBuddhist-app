@@ -1434,7 +1434,7 @@
   "space_create_private": "निजी",
   "space_create_public": "सार्वजनिक",
   "space_create_tradition": "परंपरा",
-  "space_create_tradition_all": "सभी",
+  "space_create_tradition_required": "एक परंपरा चुनें",
   "space_create_terms_agree": "मैंने {terms} पढ़ लिए हैं और उनसे सहमत हूं",
   "@space_create_terms_agree": {
     "placeholders": {

@@ -4887,7 +4887,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get space_create_tradition => '傳承';
 
   @override
-  String get space_create_tradition_all => '全部';
+  String get space_create_tradition_required => '選擇傳承';
 
   @override
   String space_create_terms_agree(String terms) {
@@ -9645,7 +9645,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get space_create_tradition => '传承';
 
   @override
-  String get space_create_tradition_all => '全部';
+  String get space_create_tradition_required => '选择传承';
 
   @override
   String space_create_terms_agree(String terms) {

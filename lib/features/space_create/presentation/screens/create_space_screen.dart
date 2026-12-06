@@ -54,16 +54,38 @@ class _CreateSpaceScreenState extends ConsumerState<CreateSpaceScreen> {
   /// The language whose title is missing, shown under its title field.
   String? _titleErrorLanguage;
 
+  /// Languages whose title the content filter may have refused. The
+  /// backend doesn't say which one, so every titled language is marked
+  /// until its title is changed.
+  Set<String> _rejectedTitleLanguages = const {};
+
   bool _isPublic = false;
 
-  /// Null is "All": no tradition sent, as Studio's "None".
+  /// Required: the backend files a space sent without one under Vajrayana
+  /// (`tibetan`), and an edit can't clear it, so there is no "All".
   String? _traditionCode;
+  bool _showTraditionError = false;
   bool _termsAccepted = false;
   bool _submitting = false;
 
   /// Set once the space exists, so a retry after a failed publish only
   /// publishes rather than creating a second space.
   String? _createdSpaceId;
+
+  /// Keys of images already uploaded, so a retry after a failed create
+  /// doesn't upload the same logo or banner again.
+  final Map<SpaceImage, String> _uploadedKeys = {};
+
+  Future<String> _uploadOnce(
+    SpaceCreateRemoteDatasource datasource,
+    SpaceImage image,
+  ) async {
+    final uploaded = _uploadedKeys[image];
+    if (uploaded != null) return uploaded;
+    final key = await uploadSpaceImage(datasource, image);
+    _uploadedKeys[image] = key;
+    return key;
+  }
 
   @override
   void initState() {
@@ -154,6 +176,14 @@ class _CreateSpaceScreenState extends ConsumerState<CreateSpaceScreen> {
     for (final code in chosen) {
       if (!ordered.contains(code)) ordered.add(code);
     }
+    // A language with text already written keeps its tab, so unticking it
+    // can't silently throw the text away.
+    for (final code in _languages) {
+      final hasText =
+          _titles[code]!.text.trim().isNotEmpty ||
+          _descriptions[code]!.text.trim().isNotEmpty;
+      if (hasText && !ordered.contains(code)) ordered.add(code);
+    }
     // A newly added language opens, so its title can be written at once.
     final added = ordered.where((c) => !_languages.contains(c)).toList();
     setState(() {
@@ -211,6 +241,11 @@ class _CreateSpaceScreenState extends ConsumerState<CreateSpaceScreen> {
             ? _validatedMetadata()
             : const <SpaceMetadataInput>[];
     if (metadata == null) return;
+    final traditionCode = _traditionCode;
+    if (traditionCode == null) {
+      setState(() => _showTraditionError = true);
+      return;
+    }
 
     final l10n = context.l10n;
     final messenger = ScaffoldMessenger.of(context);
@@ -220,15 +255,15 @@ class _CreateSpaceScreenState extends ConsumerState<CreateSpaceScreen> {
     try {
       var spaceId = _createdSpaceId;
       if (spaceId == null) {
-        final avatarKey = await uploadSpaceImage(datasource, _logo);
-        final bannerKey = await uploadSpaceImage(datasource, _banner);
+        final avatarKey = await _uploadOnce(datasource, _logo);
+        final bannerKey = await _uploadOnce(datasource, _banner);
         spaceId = await datasource.createSpace(
           CreateSpaceRequest(
             metadata: metadata,
             isPublic: _isPublic,
             avatarKey: avatarKey,
             bannerKey: bannerKey,
-            traditionCode: _traditionCode,
+            traditionCode: traditionCode,
           ),
         );
         _createdSpaceId = spaceId;
@@ -246,7 +281,9 @@ class _CreateSpaceScreenState extends ConsumerState<CreateSpaceScreen> {
       if (!mounted) return;
       setState(() {
         _submitting = false;
-        _titleErrorLanguage = _activeLanguage;
+        _rejectedTitleLanguages = {
+          for (final entry in metadata) entry.language,
+        };
       });
       messenger.showSnackBar(
         SnackBar(content: Text(l10n.space_create_name_rejected)),
@@ -340,10 +377,22 @@ class _CreateSpaceScreenState extends ConsumerState<CreateSpaceScreen> {
                         titleError:
                             _titleErrorLanguage == _activeLanguage
                                 ? l10n.space_create_title_required
+                                : _rejectedTitleLanguages.contains(
+                                  _activeLanguage,
+                                )
+                                ? l10n.space_create_name_rejected
                                 : null,
                         onTitleChanged: () {
-                          if (_titleErrorLanguage != null) {
-                            setState(() => _titleErrorLanguage = null);
+                          if (_titleErrorLanguage != null ||
+                              _rejectedTitleLanguages.contains(
+                                _activeLanguage,
+                              )) {
+                            setState(() {
+                              _titleErrorLanguage = null;
+                              _rejectedTitleLanguages = {
+                                ..._rejectedTitleLanguages,
+                              }..remove(_activeLanguage);
+                            });
                           }
                         },
                       ),
@@ -371,11 +420,12 @@ class _CreateSpaceScreenState extends ConsumerState<CreateSpaceScreen> {
                       SpaceSelectField<String?>(
                         value: _traditionCode,
                         enabled: !_locked,
+                        hint: l10n.space_create_tradition_required,
+                        errorText:
+                            _showTraditionError && _traditionCode == null
+                                ? l10n.space_create_tradition_required
+                                : null,
                         options: [
-                          SpaceSelectOption(
-                            value: null,
-                            label: l10n.space_create_tradition_all,
-                          ),
                           for (final tradition in traditions)
                             SpaceSelectOption(
                               value: tradition.code,

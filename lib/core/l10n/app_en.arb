@@ -2859,7 +2859,7 @@
   "space_create_private": "Private",
   "space_create_public": "Public",
   "space_create_tradition": "Tradition",
-  "space_create_tradition_all": "All",
+  "space_create_tradition_required": "Choose a tradition",
   "space_create_terms_agree": "I have read and agree to the {terms}",
   "@space_create_terms_agree": {
     "description": "Checkbox sentence on the create-space form; {terms} is the tappable space_create_terms_link",

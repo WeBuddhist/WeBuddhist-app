@@ -1707,7 +1707,7 @@
   "space_create_private": "私人",
   "space_create_public": "公开",
   "space_create_tradition": "传承",
-  "space_create_tradition_all": "全部",
+  "space_create_tradition_required": "选择传承",
   "space_create_terms_agree": "我已阅读并同意{terms}",
   "@space_create_terms_agree": {
     "placeholders": {

@@ -2377,7 +2377,7 @@
   "space_create_private": "खासगी",
   "space_create_public": "सार्वजनिक",
   "space_create_tradition": "परंपरा",
-  "space_create_tradition_all": "सर्व",
+  "space_create_tradition_required": "एक परंपरा निवडा",
   "space_create_terms_agree": "मी {terms} वाचल्या आहेत आणि त्यांना मान्यता देतो",
   "@space_create_terms_agree": {
     "placeholders": {

@@ -1302,7 +1302,7 @@
   "space_create_private": "သီးသန့်",
   "space_create_public": "အများသုံး",
   "space_create_tradition": "ဗုဒ္ဓဘာသာ အစဉ်အလာ",
-  "space_create_tradition_all": "အားလုံး",
+  "space_create_tradition_required": "ဗုဒ္ဓဘာသာ အစဉ်အလာ ရွေးပါ",
   "space_create_terms_agree": "{terms} ကို ဖတ်ပြီး သဘောတူပါသည်",
   "space_create_terms_link": "စည်းကမ်းချက်များ",
   "space_create_success": "သင့်ကျင့်ကြံမည့် အဖွဲ့ အဆင်သင့်ဖြစ်ပါပြီ",

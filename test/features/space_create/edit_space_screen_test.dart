@@ -56,6 +56,7 @@ class _FakeDatasource extends SpaceCreateRemoteDatasource {
 
   final updates = <UpdateSpaceRequest>[];
   final linkWrites = <List<SpaceSocialLink>>[];
+  Object? linksError;
 
   @override
   Future<List<Tradition>> fetchTraditions() async => const [
@@ -94,6 +95,11 @@ class _FakeDatasource extends SpaceCreateRemoteDatasource {
     String spaceId,
     List<SpaceSocialLink> links,
   ) async {
+    final error = linksError;
+    if (error != null) {
+      linksError = null;
+      throw error;
+    }
     linkWrites.add(links);
   }
 }
@@ -201,6 +207,49 @@ void main() {
     });
     expect(datasource.linkWrites, isEmpty);
     expect(repository.refreshed, ['space-1']);
+    expect(result, isTrue);
+  });
+
+  testWidgets('when only the links fail, a retry saves just the links', (
+    tester,
+  ) async {
+    final datasource = _FakeDatasource()..linksError = Exception('down');
+    final repository = _FakeProfileRepository();
+    bool? result;
+    await _pumpHost(tester, datasource, repository, (value) => result = value);
+
+    await tester.enterText(
+      find.widgetWithText(TextField, 'Morning Sit'),
+      'Evening Sit',
+    );
+    await tester.enterText(
+      find.widgetWithText(TextField, 'https://sit.org'),
+      'www.evening.org',
+    );
+    await tester.pump();
+    final save = find.byType(SpacePrimaryButton);
+    await tester.ensureVisible(save);
+    await tester.tap(save);
+    await tester.pumpAndSettle();
+
+    expect(datasource.updates, hasLength(1));
+    expect(datasource.linkWrites, isEmpty);
+    expect(result, isNull);
+    // The saved title shows on the space page already.
+    expect(repository.refreshed, ['space-1']);
+    // Only the links are left to save.
+    expect(_saveButton(tester).onPressed, isNotNull);
+
+    tester
+        .state<ScaffoldMessengerState>(find.byType(ScaffoldMessenger))
+        .removeCurrentSnackBar();
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(save);
+    await tester.tap(save);
+    await tester.pumpAndSettle();
+
+    expect(datasource.updates, hasLength(1), reason: 'details not sent again');
+    expect(datasource.linkWrites.single.single.url, 'https://www.evening.org');
     expect(result, isTrue);
   });
 

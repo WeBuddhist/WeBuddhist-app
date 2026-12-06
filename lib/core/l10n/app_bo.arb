@@ -1432,7 +1432,6 @@
   "space_create_private": "སྒེར་གྱི།",
   "space_create_public": "སྤྱི་ཡོངས།",
   "space_create_tradition": "ལུགས་སྲོལ།",
-  "space_create_tradition_all": "ཡོངས་རྫོགས།",
   "space_create_terms_agree": "ངས་{terms}བཀླགས་ནས་ཁས་ལེན་བྱས།",
   "@space_create_terms_agree": {
     "placeholders": {
@@ -1473,20 +1472,6 @@
   "home_community_feed": "ཚོགས་སྡེ་ཁག་ནས་སྤེལ་བ།",
   "connect_event_accumulation_in_person": "ངོ་བཅར།",
   "settings_calendar_row": "ལོ་ཐོ།",
-  "@group_remove_member_title": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "@group_remove_member_message": {
-    "placeholders": {
-      "duration": {
-        "type": "String"
-      }
-    }
-  },
   "event_prayer_see_original": "མ་ཡིག་སྟོན།",
   "event_prayer_translated_from": "{language} ནས་འགྱུར།",
   "@event_prayer_translated_from": {

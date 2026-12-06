@@ -5105,7 +5105,7 @@ class AppLocalizationsMy extends AppLocalizations {
   String get space_create_tradition => 'ဗုဒ္ဓဘာသာ အစဉ်အလာ';
 
   @override
-  String get space_create_tradition_all => 'အားလုံး';
+  String get space_create_tradition_required => 'ဗုဒ္ဓဘာသာ အစဉ်အလာ ရွေးပါ';
 
   @override
   String space_create_terms_agree(String terms) {

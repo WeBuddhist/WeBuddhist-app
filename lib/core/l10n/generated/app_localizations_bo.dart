@@ -5074,7 +5074,7 @@ class AppLocalizationsBo extends AppLocalizations {
   String get space_create_tradition => 'ལུགས་སྲོལ།';
 
   @override
-  String get space_create_tradition_all => 'ཡོངས་རྫོགས།';
+  String get space_create_tradition_required => 'Choose a tradition';
 
   @override
   String space_create_terms_agree(String terms) {

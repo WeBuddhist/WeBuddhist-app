@@ -1845,7 +1845,9 @@ class _GroupFollowButton extends ConsumerWidget {
               ),
             ),
           ),
-          if (showMenu) ...[
+          // Owners and admins get the gear even when they haven't joined
+          // (added from Studio, or left): it is their way to edit the space.
+          if (showMenu || isAdmin) ...[
             const SizedBox(width: 12),
             // Owners and admins get the gear to Group settings, which holds
             // the member menu's toggles and way out as well.

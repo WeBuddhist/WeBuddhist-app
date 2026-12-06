@@ -1434,7 +1434,7 @@
   "space_create_private": "Хувийн",
   "space_create_public": "Нийтийн",
   "space_create_tradition": "Уламжлал",
-  "space_create_tradition_all": "Бүгд",
+  "space_create_tradition_required": "Уламжлал сонгоно уу",
   "space_create_terms_agree": "Би {terms}-ийг уншиж, зөвшөөрч байна",
   "@space_create_terms_agree": {
     "placeholders": {

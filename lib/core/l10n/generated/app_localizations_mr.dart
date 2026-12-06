@@ -5081,7 +5081,7 @@ class AppLocalizationsMr extends AppLocalizations {
   String get space_create_tradition => 'परंपरा';
 
   @override
-  String get space_create_tradition_all => 'सर्व';
+  String get space_create_tradition_required => 'एक परंपरा निवडा';
 
   @override
   String space_create_terms_agree(String terms) {

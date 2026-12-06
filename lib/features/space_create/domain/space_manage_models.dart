@@ -91,11 +91,40 @@ abstract final class SpaceLinkPlatforms {
     tiktok: RegExp(r'tiktok\.com', caseSensitive: false),
   };
 
-  /// Whether [url] fits [platform]: never empty, and a social link must be
-  /// on its own site, as Studio checks.
+  static final _email = RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$');
+  static final _scheme = RegExp(r'^[a-z][a-z0-9+.-]*:', caseSensitive: false);
+
+  /// [url] as it is saved: trimmed, and a web link typed without a scheme
+  /// (`www.example.org`, `facebook.com/x`) gets `https://`, since the space
+  /// page can't open a link without one. An email stays the bare address.
+  static String normalized(String platform, String url) {
+    final value = url.trim();
+    if (value.isEmpty || platform == email || _scheme.hasMatch(value)) {
+      return value;
+    }
+    return 'https://$value';
+  }
+
+  /// Whether [url] fits [platform]: an email address for email, otherwise a
+  /// web address, and a social link must be on its own site, as Studio
+  /// checks.
   static bool isValid(String platform, String url) {
     final value = url.trim();
     if (value.isEmpty) return false;
+    if (platform == email) {
+      final address =
+          value.toLowerCase().startsWith('mailto:')
+              ? value.substring(7)
+              : value;
+      return _email.hasMatch(address);
+    }
+    final uri = Uri.tryParse(normalized(platform, value));
+    if (uri == null ||
+        (uri.scheme != 'http' && uri.scheme != 'https') ||
+        !uri.host.contains('.') ||
+        value.contains(RegExp(r'\s'))) {
+      return false;
+    }
     final pattern = _patterns[platform];
     return pattern == null || pattern.hasMatch(value);
   }

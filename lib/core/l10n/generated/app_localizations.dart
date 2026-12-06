@@ -8751,11 +8751,11 @@ abstract class AppLocalizations {
   /// **'Tradition'**
   String get space_create_tradition;
 
-  /// No description provided for @space_create_tradition_all.
+  /// No description provided for @space_create_tradition_required.
   ///
   /// In en, this message translates to:
-  /// **'All'**
-  String get space_create_tradition_all;
+  /// **'Choose a tradition'**
+  String get space_create_tradition_required;
 
   /// Checkbox sentence on the create-space form; {terms} is the tappable space_create_terms_link
   ///

@@ -5081,7 +5081,7 @@ class AppLocalizationsMn extends AppLocalizations {
   String get space_create_tradition => 'Уламжлал';
 
   @override
-  String get space_create_tradition_all => 'Бүгд';
+  String get space_create_tradition_required => 'Уламжлал сонгоно уу';
 
   @override
   String space_create_terms_agree(String terms) {

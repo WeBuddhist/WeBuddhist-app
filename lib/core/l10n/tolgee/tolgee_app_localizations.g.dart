@@ -10035,10 +10035,10 @@ class TolgeeAppLocalizations extends AppLocalizations {
   );
 
   @override
-  String get space_create_tradition_all => TolgeeBridge.get(
+  String get space_create_tradition_required => TolgeeBridge.get(
     localeName,
-    'space_create_tradition_all',
-    () => _fallback.space_create_tradition_all,
+    'space_create_tradition_required',
+    () => _fallback.space_create_tradition_required,
   );
 
   @override

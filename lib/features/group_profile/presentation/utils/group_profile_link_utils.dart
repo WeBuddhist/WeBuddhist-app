@@ -69,12 +69,16 @@ abstract final class GroupProfileLinkUtils {
   }
 
   /// What to open for [link]: Studio stores an Email link as the bare
-  /// address, which opens as `mailto:`.
+  /// address, which opens as `mailto:`, and a web link saved without a
+  /// scheme (`www.example.org`) opens as `https://`.
   static String launchUrl(GroupProfileSocialLink link) {
     final url = link.url.trim();
-    if (link.platform.toLowerCase() == 'email' &&
-        !url.toLowerCase().startsWith('mailto:')) {
-      return 'mailto:$url';
+    if (url.isEmpty) return url;
+    if (link.platform.toLowerCase() == 'email') {
+      return url.toLowerCase().startsWith('mailto:') ? url : 'mailto:$url';
+    }
+    if (!RegExp(r'^[a-z][a-z0-9+.-]*:', caseSensitive: false).hasMatch(url)) {
+      return 'https://$url';
     }
     return url;
   }

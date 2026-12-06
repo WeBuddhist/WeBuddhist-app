@@ -1424,7 +1424,7 @@
   "space_create_private": "私人",
   "space_create_public": "公開",
   "space_create_tradition": "傳承",
-  "space_create_tradition_all": "全部",
+  "space_create_tradition_required": "選擇傳承",
   "space_create_terms_agree": "我已閱讀並同意{terms}",
   "@space_create_terms_agree": {
     "placeholders": {
