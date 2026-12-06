@@ -2276,7 +2276,7 @@ class AppLocalizationsMr extends AppLocalizations {
   }
 
   @override
-  String group_remove_member_message(String duration, Object name) {
+  String group_remove_member_message(String duration) {
     return 'त्यांना या स्पेसमधून काढून टाकले जाईल आणि ते पुढील $duration पुन्हा सामील होऊ शकणार नाहीत.';
   }
 

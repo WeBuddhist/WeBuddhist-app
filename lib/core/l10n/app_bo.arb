@@ -1473,7 +1473,6 @@
   "home_community_feed": "ཚོགས་སྡེ་ཁག་ནས་སྤེལ་བ།",
   "connect_event_accumulation_in_person": "ངོ་བཅར།",
   "settings_calendar_row": "ལོ་ཐོ།",
-  "group_remove_member_title": "ཚོགས་པ་ནས་ཕུད་དམ།",
   "@group_remove_member_title": {
     "placeholders": {
       "name": {
@@ -1481,7 +1480,6 @@
       }
     }
   },
-  "group_remove_member_message": "{name} ཚོགས་པ་འདི་ནས་ཕུད་འགྲོ་བ་དང་། བཀག་སྡོམ་མ་བཏང་བར་ཡང་བསྐྱར་ཞུགས་མི་ཐུབ།",
   "@group_remove_member_message": {
     "placeholders": {
       "duration": {
