@@ -8,8 +8,8 @@ import 'package:flutter_pecha/features/connect/presentation/widgets/connect_unre
 import 'package:flutter_pecha/features/connect/presentation/widgets/group_search_result_card.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-/// The member's spaces, to switch which one the Connect tab shows, with
-/// "Find your space" at the bottom.
+/// The member's spaces, most recently opened first, to switch which one the
+/// Connect tab shows, with "Find your space" at the bottom.
 class YourSpacesScreen extends ConsumerWidget {
   const YourSpacesScreen({super.key, required this.currentSpaceId});
 
@@ -37,7 +37,10 @@ class YourSpacesScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final spaces = ref.watch(joinedSpacesProvider).spaces;
+    final spaces = sortSpacesByRecent(
+      ref.watch(joinedSpacesProvider).spaces,
+      ref.watch(connectRecentSpacesProvider).ids,
+    );
     final unread = ref.watch(unreadSpacesProvider);
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final dividerColor = isDark ? AppColors.grey800 : AppColors.grey300;

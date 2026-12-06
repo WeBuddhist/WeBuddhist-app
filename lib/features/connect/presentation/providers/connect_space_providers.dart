@@ -152,6 +152,86 @@ final connectOpenedSpacesProvider =
       (ref) => ConnectOpenedSpacesNotifier(),
     );
 
+/// The spaces opened most recently, newest first, kept across launches.
+/// Recorded by every space page, wherever it was opened from (the Connect
+/// tab, search, a feed card, a link), so "Your spaces" can list them first.
+class ConnectRecentSpaces {
+  const ConnectRecentSpaces({this.ids = const [], this.loaded = false});
+
+  /// Newest first, without repeats.
+  final List<String> ids;
+
+  final bool loaded;
+}
+
+class ConnectRecentSpacesNotifier extends StateNotifier<ConnectRecentSpaces> {
+  ConnectRecentSpacesNotifier() : super(const ConnectRecentSpaces()) {
+    _load();
+  }
+
+  /// Enough for anyone's joined spaces; older entries drop off the end.
+  static const int maxIds = 100;
+
+  Future<void> _load() async {
+    final prefs = await SharedPreferences.getInstance();
+    if (!mounted || state.loaded) return;
+    state = ConnectRecentSpaces(
+      ids: _merge(
+        state.ids,
+        prefs.getStringList(StorageKeys.connectRecentSpaceIds) ?? const [],
+      ),
+      loaded: true,
+    );
+  }
+
+  /// Moves [spaceId] to the top.
+  Future<void> markOpened(String spaceId) async {
+    if (spaceId.isEmpty) return;
+    if (state.ids.isNotEmpty && state.ids.first == spaceId) return;
+    state = ConnectRecentSpaces(
+      ids: _merge([spaceId], state.ids),
+      loaded: state.loaded,
+    );
+    final prefs = await SharedPreferences.getInstance();
+    // Spaces opened before the stored ids were read keep their place on top.
+    await prefs.setStringList(
+      StorageKeys.connectRecentSpaceIds,
+      _merge(
+        state.ids,
+        prefs.getStringList(StorageKeys.connectRecentSpaceIds) ?? const [],
+      ),
+    );
+  }
+
+  static List<String> _merge(List<String> newer, List<String> older) =>
+      {...newer, ...older}.take(maxIds).toList();
+}
+
+final connectRecentSpacesProvider =
+    StateNotifierProvider<ConnectRecentSpacesNotifier, ConnectRecentSpaces>(
+      (ref) => ConnectRecentSpacesNotifier(),
+    );
+
+/// [spaces] with the most recently opened first, in [recentIds] order; the
+/// ones never opened keep their order after them.
+List<GroupProfile> sortSpacesByRecent(
+  List<GroupProfile> spaces,
+  List<String> recentIds,
+) {
+  if (recentIds.isEmpty || spaces.length < 2) return spaces;
+  final rank = {for (var i = 0; i < recentIds.length; i++) recentIds[i]: i};
+  final indexed =
+      spaces.indexed.toList()..sort((a, b) {
+        final ra = rank[a.$2.id];
+        final rb = rank[b.$2.id];
+        if (ra != null && rb != null) return ra.compareTo(rb);
+        if (ra != null) return -1;
+        if (rb != null) return 1;
+        return a.$1.compareTo(b.$1);
+      });
+  return [for (final (_, space) in indexed) space];
+}
+
 /// Spaces with unread messages in their room, by group id, and whether the
 /// space page should send the member to its chat or its prayer requests
 /// ([unreadSpaces]). Drives every Connect dot: ☰, "Your spaces", and the

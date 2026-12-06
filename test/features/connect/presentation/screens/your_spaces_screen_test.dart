@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_pecha/core/l10n/generated/app_localizations.dart';
+import 'package:flutter_pecha/core/storage/storage_keys.dart';
 import 'package:flutter_pecha/features/connect/presentation/providers/connect_space_providers.dart';
 import 'package:flutter_pecha/features/connect/presentation/screens/your_spaces_screen.dart';
 import 'package:flutter_pecha/features/connect/presentation/widgets/connect_unread_dot.dart';
@@ -84,6 +85,17 @@ void main() {
       ),
       findsOneWidget,
     );
+  });
+
+  testWidgets('lists the most recently opened spaces first', (tester) async {
+    SharedPreferences.setMockInitialValues({
+      StorageKeys.connectRecentSpaceIds: ['c', 'b'],
+    });
+    await _open(tester);
+
+    double top(String title) => tester.getTopLeft(find.text(title)).dy;
+    expect(top('Dharma Voices'), lessThan(top('Light of Buddhadharma')));
+    expect(top('Light of Buddhadharma'), lessThan(top('WeBuddhist')));
   });
 
   testWidgets('choosing a space remembers it and closes the panel', (
