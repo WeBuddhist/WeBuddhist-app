@@ -1,6 +1,7 @@
 import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
+import 'package:flutter_pecha/core/config/api_config.dart';
 import 'package:flutter_pecha/core/error/exceptions.dart';
 import 'package:flutter_pecha/features/group_profile/data/datasource/group_profile_remote_datasource.dart';
 import 'package:flutter_pecha/features/group_profile/domain/entities/group_event.dart';
@@ -51,7 +52,7 @@ void main() {
       final page = await ds.fetchLiveEvents(language: 'bo');
 
       expect(request.method, 'GET');
-      expect(request.path, '/events');
+      expect(request.path, ApiConfig.eventsV2Path);
       expect(request.queryParameters, {
         'date': 'today',
         'view': 'public',
@@ -72,7 +73,7 @@ void main() {
       final ds = _datasource((options) async {
         sent = options.data;
         expect(options.method, 'POST');
-        expect(options.path, '/events/e1/participants');
+        expect(options.path, '${ApiConfig.eventsV2Path}/e1/participants');
         return ResponseBody.fromString('', 204);
       });
 

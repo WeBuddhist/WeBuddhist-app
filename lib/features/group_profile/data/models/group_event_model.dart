@@ -127,7 +127,8 @@ class GroupEventLocationModel {
   factory GroupEventLocationModel.fromJson(Map<String, dynamic> json) {
     return GroupEventLocationModel(
       id: json['id'] as String? ?? '',
-      groupId: json['group_id'] as String? ?? '',
+      groupId:
+          json['group_id'] as String? ?? json['space_id'] as String? ?? '',
       name: json['name'] as String? ?? '',
       latitude: (json['latitude'] as num?)?.toDouble(),
       longitude: (json['longitude'] as num?)?.toDouble(),
@@ -187,11 +188,16 @@ class GroupEventAccumulationModel {
   });
 
   factory GroupEventAccumulationModel.fromJson(Map<String, dynamic> json) {
-    final ref = GroupEventModel._parsePracticeRef(json['group_accumulator']);
+    final ref = GroupEventModel._parsePracticeRef(
+      json['group_accumulator'] ?? json['space_accumulator'],
+    );
     return GroupEventAccumulationModel(
       id: json['id'] as String? ?? '',
       groupAccumulatorId:
-          json['group_accumulator_id'] as String? ?? ref?.id ?? '',
+          json['group_accumulator_id'] as String? ??
+          json['space_accumulator_id'] as String? ??
+          ref?.id ??
+          '',
       eventFormat: json['event_format'] as String?,
       countMode: json['count_mode'] as String?,
       displayOrder: (json['display_order'] as num?)?.toInt() ?? 0,
@@ -366,18 +372,24 @@ class GroupEventModel {
       planId: json['plan_id'] as String?,
       seriesId: json['series_id'] as String?,
       accumulatorId: json['accumulator_id'] as String?,
-      groupAccumulatorId: json['group_accumulator_id'] as String?,
+      groupAccumulatorId:
+          json['group_accumulator_id'] as String? ??
+          json['space_accumulator_id'] as String?,
       mantraId: json['mantra_id'] as String?,
       timerId: json['timer_id'] as String?,
       groupRecitationCollectionId:
-          json['group_recitation_collection_id'] as String?,
+          json['group_recitation_collection_id'] as String? ??
+          json['space_recitation_collection_id'] as String?,
       plan: _parsePracticeRef(json['plan']),
       series: _parsePracticeRef(json['series']),
       accumulator: _parsePracticeRef(json['accumulator']),
-      groupAccumulator: _parsePracticeRef(json['group_accumulator']),
+      groupAccumulator: _parsePracticeRef(
+        json['group_accumulator'] ?? json['space_accumulator'],
+      ),
       accumulations: _parseAccumulations(json['accumulations']),
       groupRecitationCollection: _parsePracticeRef(
-        json['group_recitation_collection'],
+        json['group_recitation_collection'] ??
+            json['space_recitation_collection'],
       ),
       groupName: json['group_name'] as String? ?? json['space_name'] as String?,
       groupAvatarUrl:

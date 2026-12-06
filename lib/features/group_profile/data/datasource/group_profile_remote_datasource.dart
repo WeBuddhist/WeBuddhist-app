@@ -1,4 +1,5 @@
 import 'package:dio/dio.dart';
+import 'package:flutter_pecha/core/config/api_config.dart';
 import 'package:flutter_pecha/core/error/exceptions.dart';
 import 'package:flutter_pecha/core/utils/app_logger.dart';
 import 'package:flutter_pecha/features/group_profile/data/models/group_event_model.dart';
@@ -471,7 +472,7 @@ class GroupProfileRemoteDatasource {
       }
 
       final response = await dio.get(
-        '/events',
+        ApiConfig.eventsV2Path,
         queryParameters: queryParameters,
         options: Options(extra: {'no_cache': true}),
       );
@@ -507,7 +508,7 @@ class GroupProfileRemoteDatasource {
   }) async {
     try {
       final response = await dio.get(
-        '/events',
+        ApiConfig.eventsV2Path,
         queryParameters: {
           'date': 'today',
           'view': 'public',
@@ -550,8 +551,8 @@ class GroupProfileRemoteDatasource {
   }) async {
     try {
       final response = await dio.get(
-        '/events',
-        queryParameters: {'group_id': groupId, 'language': language},
+        ApiConfig.eventsV2Path,
+        queryParameters: {'space_id': groupId, 'language': language},
         // Participant counts and join state change frequently; always fetch fresh.
         options: Options(extra: {'no_cache': true}),
       );
@@ -590,7 +591,7 @@ class GroupProfileRemoteDatasource {
   }) async {
     try {
       final response = await dio.get(
-        '/events/$eventId',
+        '${ApiConfig.eventsV2Path}/$eventId',
         queryParameters: {if (language.isNotEmpty) 'language': language},
         // `is_joined` and `participant_count` change on every attend/leave;
         // always fetch fresh rather than risk a stale cache hit.
@@ -631,7 +632,7 @@ class GroupProfileRemoteDatasource {
   }) async {
     try {
       final response = await dio.get(
-        '/events/$eventId/participants',
+        '${ApiConfig.eventsV2Path}/$eventId/participants',
         queryParameters: {'skip': skip, 'limit': limit},
         // Membership changes on every attend/leave; always fetch fresh.
         options: Options(extra: {'no_cache': true}),
@@ -661,7 +662,7 @@ class GroupProfileRemoteDatasource {
   }) async {
     try {
       final response = await dio.post(
-        '/events/$eventId/participants',
+        '${ApiConfig.eventsV2Path}/$eventId/participants',
         data: participationType == null
             ? null
             : {'participation_type': participationType.apiValue},
@@ -680,7 +681,7 @@ class GroupProfileRemoteDatasource {
   Future<void> leaveGroupEvent(String eventId) async {
     try {
       final response = await dio.delete(
-        '/events/$eventId/participants/me',
+        '${ApiConfig.eventsV2Path}/$eventId/participants/me',
         options: Options(
           validateStatus: (status) => status == 204 || status == 404,
         ),

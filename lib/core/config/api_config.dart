@@ -74,6 +74,11 @@ class ApiConfig {
   /// catalogue, and with the token each row carries the user's `last_used_at`.
   static const String accumulationsV2Path = '$v2Prefix/accumulations';
 
+  /// v2 events: list, detail and participants. Responses say `space_*` where
+  /// v1 says `group_*`, and the list filters by `space_id`. `/events/today`
+  /// and the recitation routes have no v2 version and stay on v1.
+  static const String eventsV2Path = '$v2Prefix/events';
+
   /// Full URL for a given path
   String urlFor(String path) => '$baseUrl$path';
 }
