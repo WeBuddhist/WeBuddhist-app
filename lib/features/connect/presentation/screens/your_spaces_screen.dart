@@ -10,7 +10,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// The member's spaces, most recently opened first, to switch which one the
 /// Connect tab shows, with "Find your space" at the bottom.
-class YourSpacesScreen extends ConsumerWidget {
+///
+/// Reloads the spaces each time it opens, and on pull-to-refresh, keeping the
+/// list on screen meanwhile. A private space's join request is approved on
+/// the server, which tells the app nothing, so the list read at launch would
+/// miss that space until the next launch.
+class YourSpacesScreen extends ConsumerStatefulWidget {
   const YourSpacesScreen({super.key, required this.currentSpaceId});
 
   final String? currentSpaceId;
@@ -25,10 +30,9 @@ class YourSpacesScreen extends ConsumerWidget {
             (_, _, _) => YourSpacesScreen(currentSpaceId: currentSpaceId),
         transitionsBuilder:
             (_, animation, _, child) => SlideTransition(
-              position: Tween(
-                begin: const Offset(-1, 0),
-                end: Offset.zero,
-              ).chain(CurveTween(curve: Curves.easeOutCubic)).animate(animation),
+              position: Tween(begin: const Offset(-1, 0), end: Offset.zero)
+                  .chain(CurveTween(curve: Curves.easeOutCubic))
+                  .animate(animation),
               child: child,
             ),
       ),
@@ -36,7 +40,24 @@ class YourSpacesScreen extends ConsumerWidget {
   }
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<YourSpacesScreen> createState() => _YourSpacesScreenState();
+}
+
+class _YourSpacesScreenState extends ConsumerState<YourSpacesScreen> {
+  @override
+  void initState() {
+    super.initState();
+    // After the first frame: providers can't change while widgets build.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _refresh();
+    });
+  }
+
+  Future<void> _refresh() => ref.read(joinedSpacesRefresherProvider)();
+
+  @override
+  Widget build(BuildContext context) {
+    final currentSpaceId = widget.currentSpaceId;
     final spaces = sortSpacesByRecent(
       ref.watch(joinedSpacesProvider).spaces,
       ref.watch(connectRecentSpacesProvider).ids,
@@ -76,32 +97,37 @@ class YourSpacesScreen extends ConsumerWidget {
               ),
             ),
             Expanded(
-              child: ListView.builder(
-                itemCount: spaces.length,
-                itemBuilder: (context, index) {
-                  final space = spaces[index];
-                  return ColoredBox(
-                    color:
-                        space.id == currentSpaceId
-                            ? (isDark
-                                ? AppColors.surfaceVariantDark
-                                : AppColors.grey100)
-                            : Colors.transparent,
-                    child: GroupSearchResultCard(
-                      group: space,
-                      trailing:
-                          unread.containsKey(space.id)
-                              ? const ConnectUnreadDot()
-                              : null,
-                      onTap: () {
-                        ref
-                            .read(connectLastSpaceProvider.notifier)
-                            .select(space.id);
-                        Navigator.of(context).pop();
-                      },
-                    ),
-                  );
-                },
+              child: RefreshIndicator(
+                onRefresh: _refresh,
+                child: ListView.builder(
+                  // Pull-to-refresh also works when the list is short.
+                  physics: const AlwaysScrollableScrollPhysics(),
+                  itemCount: spaces.length,
+                  itemBuilder: (context, index) {
+                    final space = spaces[index];
+                    return ColoredBox(
+                      color:
+                          space.id == currentSpaceId
+                              ? (isDark
+                                  ? AppColors.surfaceVariantDark
+                                  : AppColors.grey100)
+                              : Colors.transparent,
+                      child: GroupSearchResultCard(
+                        group: space,
+                        trailing:
+                            unread.containsKey(space.id)
+                                ? const ConnectUnreadDot()
+                                : null,
+                        onTap: () {
+                          ref
+                              .read(connectLastSpaceProvider.notifier)
+                              .select(space.id);
+                          Navigator.of(context).pop();
+                        },
+                      ),
+                    );
+                  },
+                ),
               ),
             ),
             DecoratedBox(

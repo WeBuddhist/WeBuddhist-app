@@ -48,6 +48,12 @@ Future<void> refreshJoinedSpaces(
   ).refreshMyGroups(language: read(contentLanguageProvider));
 }
 
+/// [refreshJoinedSpaces] as a provider, so screens can call it and tests can
+/// stand in for it.
+final joinedSpacesRefresherProvider = Provider<Future<void> Function()>(
+  (ref) => () => refreshJoinedSpaces(ref.read),
+);
+
 /// The remembered space if it is still joined, otherwise the first joined
 /// one; null when the member has joined none.
 GroupProfile? resolveConnectSpace({

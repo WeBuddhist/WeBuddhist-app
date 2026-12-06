@@ -23,15 +23,34 @@ const _spaces = [
   ),
 ];
 
+/// The member's spaces as the server has them; a refresh reads them again.
+final _serverSpaces = StateProvider<List<GroupProfile>>((ref) => _spaces);
+
+/// How many times the screen asked for the spaces again.
+int _refreshes = 0;
+
+/// What the next refresh finds on the server, e.g. an approved private space.
+List<GroupProfile>? _onNextRefresh;
+
 Future<ProviderContainer> _open(WidgetTester tester) async {
-  final container = ProviderContainer(
+  _refreshes = 0;
+  _onNextRefresh = null;
+  late final ProviderContainer container;
+  container = ProviderContainer(
     overrides: [
-      joinedSpacesProvider.overrideWithValue(
-        const JoinedSpaces(spaces: _spaces, isLoading: false),
+      joinedSpacesProvider.overrideWith(
+        (ref) =>
+            JoinedSpaces(spaces: ref.watch(_serverSpaces), isLoading: false),
       ),
-      unreadSpacesProvider.overrideWithValue(
-        const {'b': SpaceUnread(chat: true)},
-      ),
+      joinedSpacesRefresherProvider.overrideWithValue(() async {
+        _refreshes++;
+        if (_onNextRefresh case final spaces?) {
+          container.read(_serverSpaces.notifier).state = spaces;
+        }
+      }),
+      unreadSpacesProvider.overrideWithValue(const {
+        'b': SpaceUnread(chat: true),
+      }),
     ],
   );
   addTearDown(container.dispose);
@@ -96,6 +115,29 @@ void main() {
     double top(String title) => tester.getTopLeft(find.text(title)).dy;
     expect(top('Dharma Voices'), lessThan(top('Light of Buddhadharma')));
     expect(top('Light of Buddhadharma'), lessThan(top('WeBuddhist')));
+  });
+
+  testWidgets('reloads the spaces each time it opens', (tester) async {
+    await _open(tester);
+    expect(_refreshes, 1);
+  });
+
+  testWidgets('pulling down shows a private space approved meanwhile', (
+    tester,
+  ) async {
+    await _open(tester);
+    expect(find.text('Approved Sangha'), findsNothing);
+
+    // An admin approved the join request on the server.
+    _onNextRefresh = [
+      ..._spaces,
+      const GroupProfile(id: 'd', title: 'Approved Sangha', joinerCount: 5),
+    ];
+    await tester.fling(find.text('WeBuddhist'), const Offset(0, 400), 1000);
+    await tester.pumpAndSettle();
+
+    expect(_refreshes, 2);
+    expect(find.text('Approved Sangha'), findsOneWidget);
   });
 
   testWidgets('choosing a space remembers it and closes the panel', (
