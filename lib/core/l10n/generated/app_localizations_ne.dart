@@ -5293,4 +5293,11 @@ class AppLocalizationsNe extends AppLocalizations {
 
   @override
   String get space_entry_event_missing => 'यो कार्यक्रम भेटिएन।';
+
+  @override
+  String get event_prayer_sign_in_hint =>
+      'प्रार्थना अनुरोध थप्न र अरूका लागि प्रार्थना गर्न साइन इन गर्नुहोस्।';
+
+  @override
+  String get event_live_tab_text => 'पाठ';
 }

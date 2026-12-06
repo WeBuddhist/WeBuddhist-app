@@ -9122,6 +9122,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This event couldn\'t be found.'**
   String get space_entry_event_missing;
+
+  /// No description provided for @event_prayer_sign_in_hint.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to add blessing requests and pray for others.'**
+  String get event_prayer_sign_in_hint;
+
+  /// Tab under a live collection event's stream that shows the text being recited
+  ///
+  /// In en, this message translates to:
+  /// **'Text'**
+  String get event_live_tab_text;
 }
 
 class _AppLocalizationsDelegate

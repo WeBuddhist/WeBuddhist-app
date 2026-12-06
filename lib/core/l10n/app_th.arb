@@ -1287,5 +1287,7 @@
   "guest_name_hint": "ชื่อของคุณ",
   "guest_name_required": "ใส่ชื่อของคุณเพื่อดำเนินการต่อ",
   "login_error_guest_too_many": "มีผู้เยี่ยมชมเข้าร่วมจากเครือข่ายนี้มากเกินไป โปรดลองอีกครั้งภายหลัง",
-  "space_entry_event_missing": "ไม่พบกิจกรรมนี้"
+  "space_entry_event_missing": "ไม่พบกิจกรรมนี้",
+  "event_prayer_sign_in_hint": "เข้าสู่ระบบเพื่อเพิ่มคำขอให้ร่วมอธิษฐานและอธิษฐานให้ผู้อื่น",
+  "event_live_tab_text": "บทสวด"
 }

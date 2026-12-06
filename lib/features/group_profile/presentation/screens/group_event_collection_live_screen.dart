@@ -13,6 +13,7 @@ import 'package:flutter_pecha/features/group_profile/presentation/providers/grou
 import 'package:flutter_pecha/features/group_profile/presentation/utils/group_event_analytics.dart';
 import 'package:flutter_pecha/features/group_profile/presentation/utils/group_event_live_utils.dart';
 import 'package:flutter_pecha/features/group_profile/presentation/widgets/group_event_live_player.dart';
+import 'package:flutter_pecha/features/group_profile/presentation/widgets/group_event_live_tabs.dart';
 import 'package:flutter_pecha/features/group_profile/presentation/widgets/group_event_live_toggles.dart';
 import 'package:flutter_pecha/features/group_profile/presentation/widgets/group_event_replays_menu.dart';
 import 'package:flutter_pecha/features/plans/data/models/plan_video_model.dart';
@@ -76,6 +77,9 @@ class _GroupEventCollectionLiveScreenState
   /// Recording picked from the Replays menu; null plays the live stream.
   EventReplay? _replay;
 
+  /// Which tab shows under the stream: prayer requests come first.
+  int _tab = GroupEventLiveTabBar.prayerRequests;
+
   GroupEvent get _event => widget.args.event;
 
   @override
@@ -137,6 +141,20 @@ class _GroupEventCollectionLiveScreenState
     final provider = groupEventInLanguageProvider(_liveKey);
     final async = listen ? ref.watch(provider) : ref.read(provider);
     return async.valueOrNull?.fold((_) => null, (event) => event) ?? _event;
+  }
+
+  /// Languages streaming now, for the dots in the language menu: those
+  /// seen live on this visit, and those whose newest link says live.
+  Set<String> _liveLanguages() {
+    final event = ref
+        .watch(groupEventAllLanguagesProvider(_event.id))
+        .valueOrNull
+        ?.fold((_) => null, (event) => event);
+    return {
+      ..._liveStreams.keys,
+      if (event != null)
+        ...GroupEventLiveUtils.liveLanguages(event, DateTime.now()),
+    };
   }
 
   /// Same rules as the plan event page: sticky per language once a stream
@@ -296,7 +314,29 @@ class _GroupEventCollectionLiveScreenState
                     ],
                   ),
                 ),
-                Expanded(child: PlanEmbeddedPanel(controller: _embedded)),
+                if (event.chatEnabled) ...[
+                  GroupEventLiveTabBar(
+                    otherLabel: context.l10n.event_live_tab_text,
+                    index: _tab,
+                    onChanged: (index) => setState(() => _tab = index),
+                  ),
+                  // Both stay mounted: the reader keeps its place, and
+                  // closing it still leaves the screen.
+                  Expanded(
+                    child: IndexedStack(
+                      index: _tab,
+                      sizing: StackFit.expand,
+                      children: [
+                        GroupEventPrayerRequestsTab(
+                          eventId: event.id,
+                          source: 'collection',
+                        ),
+                        PlanEmbeddedPanel(controller: _embedded),
+                      ],
+                    ),
+                  ),
+                ] else
+                  Expanded(child: PlanEmbeddedPanel(controller: _embedded)),
               ],
             ),
           ),
@@ -348,6 +388,7 @@ class _GroupEventCollectionLiveScreenState
               ? GroupEventLanguageDropdown(
                   language: _liveLanguage,
                   languages: languages,
+                  liveLanguages: _liveLanguages(),
                   onChanged: (language) =>
                       setState(() => _preferredLanguage = language),
                 )

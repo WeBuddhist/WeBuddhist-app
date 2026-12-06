@@ -5284,4 +5284,11 @@ class AppLocalizationsBo extends AppLocalizations {
 
   @override
   String get space_entry_event_missing => 'མཛད་སྒོ་འདི་རྙེད་མ་བྱུང་།';
+
+  @override
+  String get event_prayer_sign_in_hint =>
+      'ཐུགས་སྨོན་སྐྱབས་འཇུག་ཞུ་བ་དང་གཞན་ལ་སྨོན་ལམ་འདེབས་པར་ནང་འཛུལ་གནང་།';
+
+  @override
+  String get event_live_tab_text => 'དཔེ་ཆ།';
 }

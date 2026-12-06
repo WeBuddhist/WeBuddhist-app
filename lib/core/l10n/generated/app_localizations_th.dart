@@ -5225,4 +5225,11 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get space_entry_event_missing => 'ไม่พบกิจกรรมนี้';
+
+  @override
+  String get event_prayer_sign_in_hint =>
+      'เข้าสู่ระบบเพื่อเพิ่มคำขอให้ร่วมอธิษฐานและอธิษฐานให้ผู้อื่น';
+
+  @override
+  String get event_live_tab_text => 'บทสวด';
 }

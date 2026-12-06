@@ -15,10 +15,10 @@ class MyPracticesStatsCard extends StatelessWidget {
   final int? count;
   final VoidCallback? onTap;
 
-  static const borderRadius = 14.0;
-  static const minHeight = 52.0;
-  static const _titleFontSize = 16.0;
-  static const _countFontSize = 14.0;
+  static const borderRadius = 16.0;
+  static const minHeight = 68.0;
+  static const _titleFontSize = 20.0;
+  static const _countFontSize = 16.0;
 
   @override
   Widget build(BuildContext context) {
@@ -42,7 +42,7 @@ class MyPracticesStatsCard extends StatelessWidget {
           child: ConstrainedBox(
             constraints: const BoxConstraints(minHeight: minHeight),
             child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
               child: Row(
                 children: [
                   Expanded(
@@ -55,7 +55,7 @@ class MyPracticesStatsCard extends StatelessWidget {
                       style: const TextStyle(
                         color: Colors.white,
                         fontSize: _titleFontSize,
-                        fontWeight: FontWeight.w700,
+                        fontWeight: FontWeight.w600,
                         height: 1.2,
                       ),
                     ),
@@ -71,14 +71,14 @@ class MyPracticesStatsCard extends StatelessWidget {
                         compact: true,
                       ),
                       style: TextStyle(
-                        color: Colors.white.withValues(alpha: 0.85),
+                        color: Colors.white,
                         fontSize: _countFontSize,
                         fontWeight: FontWeight.w400,
                         height: 1.2,
                       ),
                     ),
                   ],
-                  const SizedBox(width: 10),
+                  const SizedBox(width: 8),
                   const _ArrowBadge(),
                 ],
               ),
@@ -100,9 +100,13 @@ class _ArrowBadge extends StatelessWidget {
     return const DecoratedBox(
       decoration: BoxDecoration(color: Colors.white, shape: BoxShape.circle),
       child: SizedBox(
-        width: 28,
-        height: 28,
-        child: Icon(AppAssets.arrowRight, color: AppColors.blue, size: 18),
+        width: 24,
+        height: 24,
+        child: Icon(
+          AppAssets.arrowRight,
+          color: AppColors.myPracticesBackground,
+          size: 16,
+        ),
       ),
     );
   }

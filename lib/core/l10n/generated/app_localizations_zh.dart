@@ -5095,6 +5095,12 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get space_entry_event_missing => '找不到這個活動。';
+
+  @override
+  String get event_prayer_sign_in_hint => '登錄後即可加入迴向名單，並為他人祈願。';
+
+  @override
+  String get event_live_tab_text => '經文';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hans`).
@@ -9459,4 +9465,10 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get space_entry_event_missing => '找不到这个活动。';
+
+  @override
+  String get event_prayer_sign_in_hint => '登录后即可加入回向名单，并为他人祈愿。';
+
+  @override
+  String get event_live_tab_text => '经文';
 }

@@ -5291,4 +5291,11 @@ class AppLocalizationsMn extends AppLocalizations {
 
   @override
   String get space_entry_event_missing => 'Энэ арга хэмжээ олдсонгүй.';
+
+  @override
+  String get event_prayer_sign_in_hint =>
+      'Залбирлын хүсэлт нэмж, бусдын төлөө залбирахын тулд нэвтэрнэ үү.';
+
+  @override
+  String get event_live_tab_text => 'Судар';
 }

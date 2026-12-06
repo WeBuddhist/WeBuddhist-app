@@ -14,12 +14,12 @@ enum HomeSection {
   featuredPlan,
   groupEvents,
   poems,
-  eventBanner;
+  liveEvents;
 
   String get key => switch (this) {
     HomeSection.featuredPlan => 'featured_plan',
     HomeSection.groupEvents => 'group_events',
-    HomeSection.eventBanner => 'event_banner',
+    HomeSection.liveEvents => 'live_events',
     _ => name,
   };
 }

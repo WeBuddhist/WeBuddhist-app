@@ -285,4 +285,43 @@ void main() {
       expect(GroupEventLiveUtils.hasEnded(undated, later), isFalse);
     });
   });
+
+  group('GroupEventLiveUtils.liveLanguages', () {
+    GroupEventLink link(String id, String language, int order, String label) =>
+        GroupEventLink(
+          id: id,
+          type: 'youtube',
+          url: 'https://youtu.be/${id.padRight(11, 'x')}',
+          label: label,
+          language: language,
+          displayOrder: order,
+        );
+    final now = DateTime.utc(2026, 12, 6, 10);
+
+    test('a language counts when its newest link says live', () {
+      final event = GroupEvent(
+        id: 'e1',
+        groupId: 'g1',
+        youtube: [
+          link('a', 'en', 0, 'Day 1 recording'),
+          link('b', 'en', 1, 'Day 2 Live'),
+          link('c', 'BO', 2, 'Live'),
+          link('d', 'bo', 3, 'Day 2 recording'),
+          link('e', 'zh', 4, 'Delivered'),
+        ],
+      );
+      expect(GroupEventLiveUtils.liveLanguages(event, now), {'en'});
+    });
+
+    test('none once the event is over', () {
+      final event = GroupEvent(
+        id: 'e1',
+        groupId: 'g1',
+        startDate: now.subtract(const Duration(days: 2)),
+        endDate: now.subtract(const Duration(days: 1)),
+        youtube: [link('a', 'en', 0, 'Live')],
+      );
+      expect(GroupEventLiveUtils.liveLanguages(event, now), isEmpty);
+    });
+  });
 }

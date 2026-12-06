@@ -1287,5 +1287,7 @@
   "guest_name_hint": "Tên của bạn",
   "guest_name_required": "Nhập tên của bạn để tiếp tục.",
   "login_error_guest_too_many": "Có quá nhiều khách tham gia từ mạng này. Vui lòng thử lại sau.",
-  "space_entry_event_missing": "Không tìm thấy sự kiện này."
+  "space_entry_event_missing": "Không tìm thấy sự kiện này.",
+  "event_prayer_sign_in_hint": "Đăng nhập để thêm lời nhờ cầu nguyện và cầu nguyện cho người khác.",
+  "event_live_tab_text": "Kinh văn"
 }
