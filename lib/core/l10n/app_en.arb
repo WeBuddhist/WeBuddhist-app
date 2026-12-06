@@ -2970,5 +2970,14 @@
   "calendar_birthday_removed": "Birthday removed",
   "calendar_offline_toast": "You’re offline. Showing saved dates.",
   "calendar_load_failed_toast": "Couldn’t load the calendar.",
-  "calendar_try_again": "Try again"
+  "calendar_try_again": "Try again",
+  "guest_name_title": "What should we call you?",
+  "guest_name_subtitle": "Enter your name to continue as a guest. Sign in any time to keep what you've done.",
+  "guest_name_hint": "Your name",
+  "guest_name_required": "Enter your name to continue.",
+  "login_error_guest_too_many": "Too many guests joined from this network. Please try again later.",
+  "space_entry_event_missing": "This event couldn't be found.",
+  "@space_entry_event_missing": {
+    "description": "Shown when a link from a space's web page points to an event the app cannot find"
+  }
 }

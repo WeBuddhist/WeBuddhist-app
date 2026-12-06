@@ -1389,5 +1389,11 @@
   "practice_start_routine": "開始日常修持",
   "practice_start_routine_hint": "或點選一項修持，選擇「加入我的修持」。",
   "plan_day_locked": "此日已鎖定",
-  "plan_day_opens_at": "{date} 開放"
+  "plan_day_opens_at": "{date} 開放",
+  "guest_name_title": "我們該怎麼稱呼您？",
+  "guest_name_subtitle": "輸入您的名字以訪客身份繼續。隨時登入即可保留您的所有紀錄。",
+  "guest_name_hint": "您的名字",
+  "guest_name_required": "請輸入您的名字以繼續。",
+  "login_error_guest_too_many": "來自此網路的訪客過多，請稍後再試。",
+  "space_entry_event_missing": "找不到這個活動。"
 }

@@ -5271,4 +5271,24 @@ class AppLocalizationsMn extends AppLocalizations {
 
   @override
   String get calendar_try_again => 'Try again';
+
+  @override
+  String get guest_name_title => 'Таныг хэн гэж дуудах вэ?';
+
+  @override
+  String get guest_name_subtitle =>
+      'Зочноор үргэлжлүүлэхийн тулд нэрээ оруулна уу. Хийсэн зүйлээ хадгалахын тулд хүссэн үедээ нэвтэрч болно.';
+
+  @override
+  String get guest_name_hint => 'Таны нэр';
+
+  @override
+  String get guest_name_required => 'Үргэлжлүүлэхийн тулд нэрээ оруулна уу.';
+
+  @override
+  String get login_error_guest_too_many =>
+      'Энэ сүлжээнээс хэт олон зочин нэгдсэн байна. Дараа дахин оролдоно уу.';
+
+  @override
+  String get space_entry_event_missing => 'Энэ арга хэмжээ олдсонгүй.';
 }

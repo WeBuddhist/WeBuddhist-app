@@ -5273,4 +5273,24 @@ class AppLocalizationsNe extends AppLocalizations {
 
   @override
   String get calendar_try_again => 'Try again';
+
+  @override
+  String get guest_name_title => 'हामी तपाईंलाई के भनेर बोलाऔं?';
+
+  @override
+  String get guest_name_subtitle =>
+      'अतिथिको रूपमा जारी राख्न आफ्नो नाम लेख्नुहोस्। तपाईंले गरेका कुरा राख्न जुनसुकै बेला साइन इन गर्नुहोस्।';
+
+  @override
+  String get guest_name_hint => 'तपाईंको नाम';
+
+  @override
+  String get guest_name_required => 'जारी राख्न आफ्नो नाम लेख्नुहोस्।';
+
+  @override
+  String get login_error_guest_too_many =>
+      'यो नेटवर्कबाट धेरै अतिथिहरू सामेल भइसके। कृपया पछि फेरि प्रयास गर्नुहोस्।';
+
+  @override
+  String get space_entry_event_missing => 'यो कार्यक्रम भेटिएन।';
 }

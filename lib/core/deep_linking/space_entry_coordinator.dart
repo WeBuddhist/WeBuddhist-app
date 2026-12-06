@@ -1,0 +1,350 @@
+import 'dart:async';
+
+import 'package:flutter_pecha/core/config/locale/content_language_analytics.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_pecha/core/config/locale/locale_notifier.dart';
+import 'package:flutter_pecha/core/config/router/app_router.dart';
+import 'package:flutter_pecha/core/config/router/app_routes.dart';
+import 'package:flutter_pecha/core/deep_linking/space_entry_link.dart';
+import 'package:flutter_pecha/core/error/failures.dart';
+import 'package:flutter_pecha/core/extensions/context_ext.dart';
+import 'package:flutter_pecha/core/utils/app_logger.dart';
+import 'package:flutter_pecha/features/auth/presentation/providers/state_providers.dart';
+import 'package:flutter_pecha/features/auth/presentation/state/auth_state.dart';
+import 'package:flutter_pecha/features/connect/presentation/utils/connect_event_attendance_utils.dart';
+import 'package:flutter_pecha/features/group_profile/domain/entities/group_event.dart';
+import 'package:flutter_pecha/features/group_profile/presentation/providers/group_profile_providers.dart';
+import 'package:flutter_pecha/features/group_profile/presentation/utils/group_event_analytics.dart';
+import 'package:flutter_pecha/features/onboarding/application/event_tradition_service.dart';
+import 'package:flutter_pecha/features/onboarding/application/onboarding_provider.dart';
+import 'package:flutter_pecha/features/onboarding/presentation/providers/tradition_tag_filter_provider.dart';
+import 'package:flutter_pecha/features/onboarding/presentation/providers/user_tradition_codes_provider.dart';
+import 'package:flutter_pecha/features/onboarding/presentation/screens/onboarding_screen_live_events.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+
+/// Takes a user who followed a space entry link (#1274: pamphlet QR → the
+/// space's landing page → "Get the app") to the event and makes them part of
+/// it, with at most one tap (and a name) on the way:
+///
+/// - **Signed out** (new install, or signed out): the link's language is
+///   applied and the event page opens with the sign-in prompt over it:
+///   "Continue as guest" (a name) or sign in. The rest waits for that.
+/// - **New account or new guest**: onboarding is skipped. The app sends the
+///   link's language, joins the event and its space, saves the space's
+///   tradition and marks onboarding done, while the event page stays open.
+/// - **Returning guest**: the event and its space are joined and the space's
+///   tradition is added to theirs. A guest without an account is first asked
+///   for their name, which makes them one.
+/// - **Returning account**: the event and its space are joined if they are
+///   not already. Language and traditions stay as they are.
+///
+/// A link to an event the backend does not have (deleted, or another
+/// server's) changes nothing: onboarding is not marked done, and the user
+/// leaves its event page for Home (or onboarding) with a message.
+class SpaceEntryCoordinator {
+  SpaceEntryCoordinator(this._container);
+
+  final ProviderContainer _container;
+  final _logger = AppLogger('SpaceEntryCoordinator');
+  ProviderSubscription<AuthState>? _authSubscription;
+  bool _settingUp = false;
+
+  /// The pending link came to someone who already used the app (a guest),
+  /// not a new user: their language stays and they do not skip onboarding.
+  bool _pendingReturning = false;
+
+  /// Starts following sign-in, which finishes a link opened signed out.
+  void attach() {
+    _authSubscription ??= _container.listen<AuthState>(
+      authProvider,
+      (_, next) => _onAuthChanged(next),
+    );
+  }
+
+  void dispose() {
+    _authSubscription?.close();
+    _authSubscription = null;
+  }
+
+  /// Called when [link] arrives, before its event page opens. Returns true
+  /// when the event page should replace the stack, so that the route guard
+  /// sees the event page itself and keeps the user there.
+  bool prepare(SpaceEntryLink link) {
+    final auth = _container.read(authProvider);
+    _logger.info(
+      'Space entry $link (signed in: ${auth.isLoggedIn}, '
+      'guest: ${auth.isGuest}, guest account: ${auth.isGuestAccount}, '
+      'onboarded: ${auth.hasCompletedOnboarding})',
+    );
+
+    if (!auth.isLoggedIn) {
+      _setPending(link, returning: false);
+      final language = link.language;
+      if (language != null) unawaited(_applyLanguage(language));
+      return true;
+    }
+
+    if (auth.isGuest) {
+      // The event page asks for their name, which gives them an account.
+      _setPending(link, returning: true);
+      return false;
+    }
+
+    if (auth.isGuestAccount) {
+      unawaited(_run(link, _Setup.returningGuest));
+      return false;
+    }
+
+    if (auth.hasCompletedOnboarding == false) {
+      _setPending(link, returning: false);
+      unawaited(_run(link, _Setup.newUser, finishesPending: true));
+      return true;
+    }
+
+    unawaited(_run(link, _Setup.returningAccount));
+    return false;
+  }
+
+  SpaceEntryLink? get _pending => _container.read(pendingSpaceEntryProvider);
+
+  void _setPending(SpaceEntryLink? link, {bool returning = false}) {
+    _pendingReturning = returning;
+    _container.read(pendingSpaceEntryProvider.notifier).state = link;
+  }
+
+  void _onAuthChanged(AuthState auth) {
+    final link = _pending;
+    if (link == null || _settingUp || auth.isLoading || auth.isSigningIn) {
+      return;
+    }
+
+    if (auth.isGuest) {
+      // Still a guest without an account: the name prompt is up, or was
+      // closed. Someone signed out who went on as such a guest (offline)
+      // drops the link instead.
+      if (!_pendingReturning) _finish();
+      return;
+    }
+    if (!auth.isLoggedIn) return;
+
+    if (auth.isGuestAccount) {
+      unawaited(
+        _run(
+          link,
+          _pendingReturning ? _Setup.returningGuest : _Setup.newUser,
+          finishesPending: true,
+        ),
+      );
+      return;
+    }
+
+    switch (auth.hasCompletedOnboarding) {
+      case false:
+        unawaited(_run(link, _Setup.newUser, finishesPending: true));
+      case true:
+        unawaited(_run(link, _Setup.returningAccount, finishesPending: true));
+      case null:
+        // Waits for the status; AuthNotifier retries and notifies again.
+        break;
+    }
+  }
+
+  /// Joins the event and its space, and does what [setup] adds to that.
+  /// [finishesPending]: the pending link (and the route guard's exception
+  /// for it) is dropped when this is done.
+  Future<void> _run(
+    SpaceEntryLink link,
+    _Setup setup, {
+    bool finishesPending = false,
+  }) async {
+    if (finishesPending) {
+      if (_settingUp) return;
+      _settingUp = true;
+    }
+    var eventMissing = false;
+    try {
+      final language = link.language;
+      // First, so the event loads in it.
+      if (setup.appliesLanguage && language != null) {
+        await _applyLanguage(language);
+      }
+
+      final (:event, :missing) = await _loadEvent(link);
+      eventMissing = missing;
+      if (event != null) {
+        await _join(event);
+        if (setup.savesTradition) await _saveTradition(event);
+      }
+
+      // Without the event there is no space or tradition to stand in for
+      // onboarding: a new account goes through it as usual.
+      if (setup.completesOnboarding && !missing) {
+        final completed =
+            await _container
+                .read(onboardingProvider.notifier)
+                .submitPreferences();
+        if (!completed) {
+          // The guard sends the user to onboarding once the link is dropped.
+          _logger.warning('Could not finish onboarding for $link');
+        }
+      }
+    } catch (e, stackTrace) {
+      _logger.error(
+        'Space entry ${setup.name} failed for $link',
+        e,
+        stackTrace,
+      );
+    } finally {
+      if (finishesPending) {
+        _settingUp = false;
+        _finish(eventMissing: eventMissing);
+      }
+    }
+  }
+
+  /// Saves the space's tradition as one of the user's. The backend adds it
+  /// to those they follow and never replaces them.
+  Future<void> _saveTradition(GroupEvent event) async {
+    final saved = await _container
+        .read(eventTraditionServiceProvider)
+        .saveEventTradition(event);
+    if (saved) {
+      // Chant lists and the poems feed are narrowed by saved traditions.
+      _container.invalidate(traditionTagFilterProvider);
+      _container.invalidate(userTraditionCodesProvider);
+    }
+  }
+
+  /// The link's event, or null when it could not be loaded. [missing]: the
+  /// backend has no such event, as opposed to a failure worth a retry.
+  Future<({GroupEvent? event, bool missing})> _loadEvent(
+    SpaceEntryLink link,
+  ) async {
+    final result = await _container
+        .read(groupProfileRepositoryProvider)
+        .getGroupEventDetail(
+          link.eventId,
+          language: _container.read(contentLanguageProvider),
+        );
+    return result.fold(
+      (failure) {
+        _logger.warning(
+          'Could not load event ${link.eventId}: '
+          '${failure.message}',
+        );
+        return (event: null, missing: failure is NotFoundFailure);
+      },
+      (event) {
+        if (event.groupId.isNotEmpty && event.groupId != link.spaceId) {
+          _logger.warning(
+            'Event ${event.id} belongs to space ${event.groupId}, '
+            'not ${link.spaceId}; joining its own space',
+          );
+        }
+        return (event: event, missing: false);
+      },
+    );
+  }
+
+  /// Joins [event], which also makes the user a member of its space. The
+  /// same participation as the onboarding live events page: online when the
+  /// event can be followed online.
+  Future<void> _join(GroupEvent event) async {
+    if (event.isJoined) {
+      _logger.info('Already joined event ${event.id}');
+      return;
+    }
+    final participation =
+        onboardingJoinsOnline(event)
+            ? GroupEventParticipationType.online
+            : null;
+    final result = await joinGroupEventEnsuringGroupMembership(
+      container: _container,
+      event: event,
+      participationType: participation,
+    );
+    result.fold(
+      (failure) => _logger.warning(
+        'Could not join event ${event.id}: ${failure.message}',
+      ),
+      (_) {
+        _container
+            .read(groupEventAnalyticsProvider)
+            .eventAttended(
+              eventId: event.id,
+              groupId: event.groupId,
+              participation: participation,
+            );
+        // The open event page shows the user as attending.
+        _container.invalidate(groupEventDetailProvider(event.id));
+        _container.invalidate(groupEventParticipantsProvider(event.id));
+        if (event.groupId.isNotEmpty) {
+          _container.invalidate(groupEventsProvider(event.groupId));
+        }
+      },
+    );
+  }
+
+  Future<void> _applyLanguage(String code) async {
+    try {
+      await applyAppLanguage(
+        _container.read,
+        code,
+        source: ContentLanguageSource.deepLink,
+      );
+    } catch (e, stackTrace) {
+      _logger.error('Could not apply language $code', e, stackTrace);
+    }
+  }
+
+  /// Drops the link and lets the router apply its usual rules again. With
+  /// [eventMissing], the event page it opened cannot load, so the user is
+  /// taken to Home, which the route guard turns into onboarding for an
+  /// account that has not done it.
+  void _finish({bool eventMissing = false}) {
+    if (_pending == null) return;
+    _setPending(null);
+    final context = rootNavigatorKey.currentContext;
+    if (eventMissing && context != null) {
+      leaveMissingSpaceEntryEvent(context, AppRoutes.home);
+      return;
+    }
+    _container.read(appRouterProvider).refresh();
+  }
+}
+
+/// Leaves the event page of a space entry link whose event the backend does
+/// not have, for [location], and says why.
+void leaveMissingSpaceEntryEvent(BuildContext context, String location) {
+  ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+    SnackBar(content: Text(context.l10n.space_entry_event_missing)),
+  );
+  GoRouter.of(context).go(location);
+}
+
+/// What a space entry link does besides joining the event and its space.
+enum _Setup {
+  /// A new account or guest: stands in for onboarding.
+  newUser(
+    appliesLanguage: true,
+    savesTradition: true,
+    completesOnboarding: true,
+  ),
+
+  /// A guest who used the app before: the space's tradition is added.
+  returningGuest(savesTradition: true),
+
+  /// Signed in before: nothing else changes.
+  returningAccount();
+
+  const _Setup({
+    this.appliesLanguage = false,
+    this.savesTradition = false,
+    this.completesOnboarding = false,
+  });
+
+  final bool appliesLanguage;
+  final bool savesTradition;
+  final bool completesOnboarding;
+}

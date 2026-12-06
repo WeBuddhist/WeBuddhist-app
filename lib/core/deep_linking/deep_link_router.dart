@@ -12,6 +12,8 @@ class DeepLinkRouter {
 
   static final _logger = AppLogger('DeepLinkRouter');
 
+  /// Opens [uri]. With [openAsBase] the destination replaces the stack
+  /// instead of opening on top of the current screen.
   static bool route(
     Uri uri,
     GoRouter router, {
@@ -21,6 +23,7 @@ class DeepLinkRouter {
     void Function(int tabIndex)? tabSetter,
     void Function(String planId, int? dayNumber, String? planLanguage)?
         planNavigator,
+    bool openAsBase = false,
   }) {
     try {
       final destination = _resolveRoute(uri);
@@ -45,7 +48,12 @@ class DeepLinkRouter {
       }
 
       _logger.info('Deep link from $source -> ${destination.location} ($uri)');
-      if (destination.opensOnTop && baseLocation != null) {
+      if (openAsBase) {
+        // Replaces the stack, so the route guard sees this page itself, not
+        // the screen it would have opened on top of (a space entry link
+        // opened while signed out; see SpaceEntryCoordinator).
+        router.go(destination.location, extra: destination.extra);
+      } else if (destination.opensOnTop && baseLocation != null) {
         router.go(baseLocation);
         WidgetsBinding.instance.addPostFrameCallback((_) {
           _pushWithParent(router, destination);

@@ -1672,5 +1672,11 @@
   "practice_start_routine": "开始日常修持",
   "practice_start_routine_hint": "或点选一项修持，选择“加入我的修持”。",
   "plan_day_locked": "此日已锁定",
-  "plan_day_opens_at": "{date} 开放"
+  "plan_day_opens_at": "{date} 开放",
+  "guest_name_title": "我们该怎么称呼您？",
+  "guest_name_subtitle": "输入您的名字以访客身份继续。随时登录即可保留您的所有记录。",
+  "guest_name_hint": "您的名字",
+  "guest_name_required": "请输入您的名字以继续。",
+  "login_error_guest_too_many": "来自此网络的访客过多，请稍后再试。",
+  "space_entry_event_missing": "找不到这个活动。"
 }

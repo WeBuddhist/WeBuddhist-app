@@ -46,6 +46,9 @@ class AppRoutes {
     return '$path?$chatMessageQuery=${Uri.encodeQueryComponent(messageId)}';
   }
 
+  /// The event page's route pattern, as the route guard sees it.
+  static const String groupEvent = '/home/events/:eventId';
+
   /// Query on `/home/events/:eventId`. When `1`, the event screen opens the
   /// prayer-request sheet after it is showing.
   static const String eventPrayersQuery = 'prayers';

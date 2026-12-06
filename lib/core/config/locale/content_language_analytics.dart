@@ -8,7 +8,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// What changed the content language, carried on `content_language_changed`.
 /// `reconcile` is the backend kill switch replacing a disabled language.
-enum ContentLanguageSource { settings, onboarding, reconcile }
+enum ContentLanguageSource {
+  settings,
+  onboarding,
+  reconcile,
+
+  /// The language picked on a space's landing page, carried by its link.
+  deepLink,
+}
 
 /// Fires once the new code is persisted, never for re-selecting the current
 /// one.

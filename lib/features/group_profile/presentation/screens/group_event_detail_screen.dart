@@ -2,12 +2,16 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:fpdart/fpdart.dart' show Either;
 import 'package:flutter_pecha/core/analytics/media_analytics.dart';
 import 'package:flutter_pecha/core/analytics/share_analytics.dart';
 import 'package:flutter_pecha/core/config/locale/locale_notifier.dart';
 import 'package:flutter_pecha/core/config/router/app_routes.dart';
 import 'package:flutter_pecha/core/constants/app_assets.dart';
 import 'package:flutter_pecha/core/deep_linking/deep_link_url_builder.dart';
+import 'package:flutter_pecha/core/deep_linking/space_entry_coordinator.dart';
+import 'package:flutter_pecha/core/deep_linking/space_entry_link.dart';
+import 'package:flutter_pecha/core/error/failures.dart';
 import 'package:flutter_pecha/core/extensions/context_ext.dart';
 import 'package:flutter_pecha/core/services/share_url/share_url_service.dart';
 import 'package:flutter_pecha/core/l10n/intl_format_locale.dart';
@@ -18,6 +22,8 @@ import 'package:flutter_pecha/core/widgets/destructive_confirmation_dialog.dart'
 import 'package:flutter_pecha/core/widgets/error_state_widget.dart';
 import 'package:flutter_pecha/core/widgets/responsive_cover_image.dart';
 import 'package:flutter_pecha/features/auth/presentation/providers/state_providers.dart';
+import 'package:flutter_pecha/features/auth/presentation/utils/auth_analytics.dart';
+import 'package:flutter_pecha/features/auth/presentation/widgets/guest_name_sheet.dart';
 import 'package:flutter_pecha/features/auth/presentation/widgets/login_drawer.dart';
 import 'package:flutter_pecha/features/connect/presentation/utils/connect_event_attendance_utils.dart';
 import 'package:flutter_pecha/features/connect/presentation/utils/connect_event_filter_utils.dart';
@@ -135,6 +141,7 @@ class _GroupEventDetailScreenState
   bool _viewTracked = false;
   bool _didOpenPrayerRequests = false;
   bool _didOpenInitialEntry = false;
+  bool _spaceEntryPrompted = false;
 
   /// Keeps the opened collection's completion state alive while its reader
   /// sits above this page, so the chants it finishes are recorded and
@@ -153,6 +160,7 @@ class _GroupEventDetailScreenState
         unawaited(_openInitialEntry(entry));
       });
     }
+    _awaitSpaceEntryEvent();
     if (!widget.openPrayerRequests) return;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted || _didOpenPrayerRequests) return;
@@ -161,6 +169,58 @@ class _GroupEventDetailScreenState
       // the helper sends guests to login like the chip does.
       _openPrayerRequests(widget.eventId);
     });
+  }
+
+  /// Opened from a space's landing page link (#1274) by someone without a
+  /// session: once the event has loaded, [_promptSignInForSpaceEntry]. An
+  /// event the backend does not have is no reason to sign in: the link is
+  /// dropped and the user goes to login, with a message.
+  void _awaitSpaceEntryEvent() {
+    if (!_isPendingSpaceEntry()) return;
+    ref.listenManual<AsyncValue<Either<Failure, GroupEvent>>>(
+      groupEventDetailProvider(widget.eventId),
+      (_, next) {
+        if (_spaceEntryPrompted || (next.isLoading && !next.hasValue)) return;
+        _spaceEntryPrompted = true;
+        final missing =
+            next.valueOrNull?.fold(
+              (failure) => failure is NotFoundFailure,
+              (_) => false,
+            ) ??
+            false;
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (!mounted || !_isPendingSpaceEntry()) return;
+          if (missing) {
+            ref.read(pendingSpaceEntryProvider.notifier).state = null;
+            leaveMissingSpaceEntryEvent(context, AppRoutes.login);
+          } else {
+            _promptSignInForSpaceEntry();
+          }
+        });
+      },
+      fireImmediately: true,
+    );
+  }
+
+  /// This page is the event of a space entry link and the user has no
+  /// session yet.
+  bool _isPendingSpaceEntry() =>
+      ref.read(pendingSpaceEntryProvider)?.eventId == widget.eventId &&
+      !ref.read(authProvider).hasSession;
+
+  /// Signed out, the sign-in prompt ("Continue as guest" or sign in) shows
+  /// over the event; a guest without an account is asked for their name.
+  /// Either can be closed; every action on the page asks again, as it does
+  /// for anyone without a session.
+  void _promptSignInForSpaceEntry() {
+    final auth = ref.read(authProvider);
+    if (auth.isGuest) {
+      unawaited(
+        continueAsGuestAccount(context, ref, source: AuthSource.spaceEntry),
+      );
+      return;
+    }
+    LoginDrawer.show(context, ref, feature: 'space_entry');
   }
 
   @override
@@ -178,6 +238,28 @@ class _GroupEventDetailScreenState
       (event) => event,
     );
 
+    return PopScope(
+      // Signed out, this page is open only from a space's landing page link
+      // (#1274). The screen beneath is Home, which needs a session: Back goes
+      // to login instead. A pop does not run the route guard, so it is done
+      // here.
+      canPop:
+          !ref.watch(
+            authProvider.select((auth) => !auth.isLoggedIn && !auth.isGuest),
+          ),
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) context.go(AppRoutes.login);
+      },
+      child: _buildScaffold(context, isDark, eventAsync, loadedEvent),
+    );
+  }
+
+  Widget _buildScaffold(
+    BuildContext context,
+    bool isDark,
+    AsyncValue<Either<Failure, GroupEvent>> eventAsync,
+    GroupEvent? loadedEvent,
+  ) {
     return Scaffold(
       backgroundColor: isDark
           ? AppColors.scaffoldBackgroundDark
@@ -231,7 +313,10 @@ class _GroupEventDetailScreenState
           leading: IconButton(
             icon: const Icon(AppAssets.arrowLeft),
             onPressed: () {
-              if (context.canPop()) {
+              final auth = ref.read(authProvider);
+              if (!auth.isLoggedIn && !auth.isGuest) {
+                context.go(AppRoutes.login);
+              } else if (context.canPop()) {
                 context.pop();
               } else {
                 context.go(AppRoutes.home);

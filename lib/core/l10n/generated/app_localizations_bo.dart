@@ -5264,4 +5264,24 @@ class AppLocalizationsBo extends AppLocalizations {
 
   @override
   String get calendar_try_again => 'Try again';
+
+  @override
+  String get guest_name_title => 'ཁྱེད་ལ་མིང་ག་རེ་ཟེར་དགོས།';
+
+  @override
+  String get guest_name_subtitle =>
+      'མགྲོན་པོའི་ངོ་བོར་མུ་མཐུད་པར་ཁྱེད་ཀྱི་མིང་འབྲི་རོགས། ཁྱེད་ཀྱིས་བྱས་པ་ཉར་ཚགས་བྱེད་པར་དུས་ནམ་ཡིན་རུང་ནང་འཛུལ་བྱེད་ཆོག';
+
+  @override
+  String get guest_name_hint => 'ཁྱེད་ཀྱི་མིང་།';
+
+  @override
+  String get guest_name_required => 'མུ་མཐུད་པར་ཁྱེད་ཀྱི་མིང་འབྲི་རོགས།';
+
+  @override
+  String get login_error_guest_too_many =>
+      'དྲ་བ་འདི་ནས་མགྲོན་པོ་མང་དྲགས་པ་ཞུགས་འདུག ཅུང་ཙམ་རྗེས་སུ་ཡང་བསྐྱར་ཚོད་ལྟ་བྱོས།';
+
+  @override
+  String get space_entry_event_missing => 'མཛད་སྒོ་འདི་རྙེད་མ་བྱུང་།';
 }

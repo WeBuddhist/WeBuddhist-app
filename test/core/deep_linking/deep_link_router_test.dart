@@ -208,6 +208,36 @@ void main() {
       expect(find.text('home'), findsOneWidget);
     });
 
+    // A space's landing page link opened signed out (#1274): the event page
+    // has to be the route itself for the route guard to keep it.
+    testWidgets('openAsBase opens the event as the location, not on top', (
+      tester,
+    ) async {
+      final router = _buildTestRouter();
+      await tester.pumpWidget(MaterialApp.router(routerConfig: router));
+      router.push('/home/group/g1');
+      await tester.pumpAndSettle();
+
+      final routed = DeepLinkRouter.route(
+        Uri.parse('webuddhist://events/ev-5?space=s1&lang=bo'),
+        router,
+        source: 'airbridge',
+        openAsBase: true,
+      );
+      await tester.pumpAndSettle();
+
+      expect(routed, isTrue);
+      expect(find.text('event:ev-5'), findsOneWidget);
+      expect(
+        router.routerDelegate.currentConfiguration.uri.path,
+        '/home/events/ev-5',
+      );
+
+      router.pop();
+      await tester.pumpAndSettle();
+      expect(find.text('home'), findsOneWidget);
+    });
+
     testWidgets('webuddhist://events link without an id opens home', (
       tester,
     ) async {

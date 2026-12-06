@@ -12,6 +12,8 @@ String? loginFailureText(AppLocalizations l10n, LoginFailureReason reason) {
     LoginFailureReason.tooManyRequests => l10n.login_error_too_many_requests,
     LoginFailureReason.network => l10n.login_error_network,
     LoginFailureReason.emailNotVerified => l10n.login_error_email_not_verified,
+    LoginFailureReason.guestNameRequired => l10n.guest_name_required,
+    LoginFailureReason.tooManyGuestSignups => l10n.login_error_guest_too_many,
     LoginFailureReason.notConfigured ||
     LoginFailureReason.unknown => l10n.login_error_generic,
   };

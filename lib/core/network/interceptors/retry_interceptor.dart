@@ -14,6 +14,7 @@ class RetryInterceptor extends Interceptor {
     this._logger,
     this._authService, [
     this.onAuthExpired,
+    this.onGuestNotAllowed,
   ]);
 
   final AppLogger _logger;
@@ -22,6 +23,14 @@ class RetryInterceptor extends Interceptor {
   /// Callback invoked when token refresh fails and user needs to re-authenticate.
   /// This can be used to trigger logout or redirect to login screen.
   final VoidCallback? onAuthExpired;
+
+  /// Called when the backend refuses a guest something it keeps for full
+  /// accounts (403 `GUEST_NOT_ALLOWED`): the app asks them to sign in. The
+  /// request still fails for its caller.
+  final VoidCallback? onGuestNotAllowed;
+
+  /// `detail` of that 403 (backend `guest_access`).
+  static const guestNotAllowedDetail = 'GUEST_NOT_ALLOWED';
 
   /// Dio instance used for retries — configured with parent's BaseOptions
   /// but without interceptors to avoid infinite loops.
@@ -68,6 +77,13 @@ class RetryInterceptor extends Interceptor {
     // are truly missing AND when the token store merely failed to read them
     // (transient IO), so it cannot be evidence of an unrecoverable
     // session. The refresh attempt itself yields typed errors that can.
+    if (_isGuestNotAllowed(err)) {
+      _logger.info('Guest not allowed: ${err.requestOptions.path}');
+      onGuestNotAllowed?.call();
+      handler.next(err);
+      return;
+    }
+
     if (_isAuthFailure(err)) {
       // Queue every failed request — including the one that triggers the
       // refresh. Each request lives in exactly one place (the queue) and is
@@ -117,10 +133,14 @@ class RetryInterceptor extends Interceptor {
           );
           await _replayQueue(newAccessToken);
         } else {
-          // Guests are skipped — they legitimately have no credentials (the
-          // refresh above throws "no session" for them) and must not be
-          // bounced out of guest mode.
-          if (permanentlyLost && !await _authService.isGuestMode()) {
+          // Guests without an account are skipped — they legitimately have
+          // no credentials (the refresh above throws "no session" for them)
+          // and must not be bounced out of guest mode. A guest account whose
+          // session is gone (the device key did not bring it back) goes on
+          // as such a guest; see AuthNotifier.handleSessionExpired.
+          if (permanentlyLost &&
+              (!await _authService.isGuestMode() ||
+                  await _authService.isGuestAccount())) {
             _logger.warning(
               'Session is unrecoverable — forcing re-authentication',
             );
@@ -180,6 +200,12 @@ class RetryInterceptor extends Interceptor {
   /// header is normal and a 403 is a genuine server-side denial that a
   /// refresh cannot fix. A 403 on a request that DID carry a bearer likewise
   /// stays a genuine authorization error — refreshing would loop pointlessly.
+  bool _isGuestNotAllowed(DioException err) {
+    if (err.response?.statusCode != 403) return false;
+    final data = err.response?.data;
+    return data is Map && data['detail'] == guestNotAllowedDetail;
+  }
+
   bool _isAuthFailure(DioException err) {
     if (err.requestOptions.extra[noAuthRefreshKey] == true) return false;
     final status = err.response?.statusCode;

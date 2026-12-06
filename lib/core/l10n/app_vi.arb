@@ -1281,5 +1281,11 @@
   "practice_start_routine": "Bắt đầu thời khóa",
   "practice_start_routine_hint": "Hoặc chạm vào một pháp tu và chọn \"Thêm vào pháp tu của tôi\".",
   "plan_day_locked": "Ngày này đã bị khóa",
-  "plan_day_opens_at": "Mở vào {date}"
+  "plan_day_opens_at": "Mở vào {date}",
+  "guest_name_title": "Chúng tôi nên gọi bạn là gì?",
+  "guest_name_subtitle": "Nhập tên của bạn để tiếp tục với tư cách khách. Đăng nhập bất cứ lúc nào để giữ lại những gì bạn đã làm.",
+  "guest_name_hint": "Tên của bạn",
+  "guest_name_required": "Nhập tên của bạn để tiếp tục.",
+  "login_error_guest_too_many": "Có quá nhiều khách tham gia từ mạng này. Vui lòng thử lại sau.",
+  "space_entry_event_missing": "Không tìm thấy sự kiện này."
 }

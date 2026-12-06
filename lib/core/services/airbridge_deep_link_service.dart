@@ -1,6 +1,7 @@
 import 'package:flutter_pecha/core/analytics/entry_analytics.dart';
 import 'package:flutter_pecha/core/config/router/launch_navigation.dart';
 import 'package:flutter_pecha/core/deep_linking/deep_link_router.dart';
+import 'package:flutter_pecha/core/deep_linking/space_entry_link.dart';
 import 'package:flutter_pecha/core/utils/app_logger.dart';
 import 'package:go_router/go_router.dart';
 
@@ -11,6 +12,7 @@ class AirbridgeDeepLinkService {
   static GoRouter? _router;
   static Uri? _pendingUri;
   static EntryAnalytics? _analytics;
+  static bool Function(SpaceEntryLink link)? _spaceEntryHandler;
 
   static void setRouter(GoRouter router) {
     _router = router;
@@ -23,6 +25,14 @@ class AirbridgeDeepLinkService {
 
   static void setAnalytics(EntryAnalytics analytics) {
     _analytics = analytics;
+  }
+
+  /// Handles a space entry link (a space's landing page → its event) before
+  /// the event opens. Returns true when the event page should replace the
+  /// stack. Set before [setRouter], which dispatches a link stored during
+  /// cold start.
+  static void setSpaceEntryHandler(bool Function(SpaceEntryLink link) handler) {
+    _spaceEntryHandler = handler;
   }
 
   static void storePendingDeepLink(String url) {
@@ -54,11 +64,15 @@ class AirbridgeDeepLinkService {
     // while the splash is still up; a link dispatched then would be
     // redirected to the splash and lost.
     runWhenOffSplash(router, () {
+      final spaceEntry = SpaceEntryLink.fromUri(uri);
+      final openAsBase =
+          spaceEntry != null && (_spaceEntryHandler?.call(spaceEntry) ?? false);
       DeepLinkRouter.route(
         uri,
         router,
         source: 'airbridge',
         analytics: _analytics,
+        openAsBase: openAsBase,
       );
     });
   }
