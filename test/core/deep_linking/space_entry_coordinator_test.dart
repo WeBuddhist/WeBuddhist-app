@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:fpdart/fpdart.dart' hide State;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_pecha/core/analytics/analytics_providers.dart';
+import 'package:flutter_pecha/core/config/locale/content_language_analytics.dart';
 import 'package:flutter_pecha/core/config/locale/locale_notifier.dart';
 import 'package:flutter_pecha/core/config/router/app_router.dart';
 import 'package:flutter_pecha/core/deep_linking/space_entry_coordinator.dart';
@@ -31,6 +32,8 @@ class _Auth extends StateNotifier<AuthState> implements AuthNotifier {
   @override
   void markOnboardingCompleted() =>
       state = state.copyWith(hasCompletedOnboarding: true);
+
+  void become(AuthState next) => state = next;
 
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
@@ -99,6 +102,14 @@ class _FixedContentLanguage extends StateNotifier<String>
     implements ContentLanguageNotifier {
   _FixedContentLanguage() : super('en');
 
+  final applied = <String>[];
+
+  @override
+  Future<void> setContentLanguage(
+    String code, {
+    ContentLanguageSource? source,
+  }) async => applied.add(code);
+
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
@@ -117,19 +128,21 @@ void main() {
   late _Repo repo;
   late ProviderContainer container;
   late SpaceEntryCoordinator coordinator;
+  late _FixedContentLanguage contentLanguage;
 
   setUp(() {
     auth = _Auth();
     onboarding = _Onboarding(auth);
     traditions = _Traditions();
     repo = _Repo();
+    contentLanguage = _FixedContentLanguage();
     container = ProviderContainer(
       overrides: [
         authProvider.overrideWith((ref) => auth),
         onboardingProvider.overrideWith((ref) => onboarding),
         eventTraditionServiceProvider.overrideWithValue(traditions),
         groupProfileRepositoryProvider.overrideWithValue(repo),
-        contentLanguageProvider.overrideWith((ref) => _FixedContentLanguage()),
+        contentLanguageProvider.overrideWith((ref) => contentLanguage),
         analyticsServiceProvider.overrideWithValue(RecordingAnalyticsService()),
         appRouterProvider.overrideWithValue(
           GoRouter(
@@ -191,6 +204,28 @@ void main() {
       expect(onboarding.submits, 0);
     });
   });
+
+  test(
+    'a guest who signs in with a new account keeps their language',
+    () async {
+      auth.become(const AuthState(isLoggedIn: true, isGuest: true));
+      const link = SpaceEntryLink(eventId: 'e1', spaceId: 's1', language: 'bo');
+      expect(coordinator.prepare(link), isFalse);
+      expect(pending(), link);
+
+      auth.become(
+        const AuthState(isLoggedIn: true, hasCompletedOnboarding: false),
+      );
+      repo.detail('e1').complete(Right(_event('e1')));
+      await settle();
+
+      expect(contentLanguage.applied, isEmpty);
+      expect(repo.joined, ['e1']);
+      expect(traditions.calls, 1);
+      expect(onboarding.submits, 1);
+      expect(pending(), isNull);
+    },
+  );
 
   test('a second link during set-up is set up after the first', () async {
     coordinator.prepare(_link1);

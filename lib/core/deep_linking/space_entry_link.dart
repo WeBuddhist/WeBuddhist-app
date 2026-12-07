@@ -1,4 +1,5 @@
 import 'package:flutter_pecha/core/config/router/app_routes.dart';
+import 'package:flutter_pecha/core/constants/app_config.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// A link from a practice space's web landing page into one of its events
@@ -21,8 +22,9 @@ class SpaceEntryLink {
   final String eventId;
   final String spaceId;
 
-  /// Content language code picked on the landing page, sent to the backend
-  /// verbatim. Null when the link has none.
+  /// Content language code picked on the landing page, spelled as the app
+  /// spells it (`bo`, `zh-Hans`). Null when the link has none, or one the
+  /// app does not know: the user's language is then left as it is.
   final String? language;
 
   /// The event page this link opens.
@@ -44,9 +46,26 @@ class SpaceEntryLink {
     return SpaceEntryLink(
       eventId: segments.first,
       spaceId: spaceId,
-      language: _param(uri, 'lang'),
+      language: _language(_param(uri, 'lang')),
     );
   }
+
+  /// [code] as one of the app's languages, matched without regard to case
+  /// or `_` for `-` (`BO`, `zh_hans`), or null when it is none of them.
+  static String? _language(String? code) {
+    if (code == null) return null;
+    final wanted = code.replaceAll('_', '-').toLowerCase();
+    for (final known in _languages) {
+      if (known.toLowerCase() == wanted) return known;
+    }
+    return null;
+  }
+
+  static const _languages = [
+    ...AppConfig.supportedLanguages,
+    AppConfig.tibetanAdaptationLanguageCode,
+    AppConfig.tibetanTransliterationLanguageCode,
+  ];
 
   static String? _param(Uri uri, String key) {
     final value = uri.queryParameters[key]?.trim();

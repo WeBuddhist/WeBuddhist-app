@@ -113,6 +113,37 @@ void main() {
       expect(find.text('event:$_eventId', skipOffstage: false), findsOneWidget);
     });
 
+    testWidgets('a second tap opens again; each SDK copy is skipped', (
+      tester,
+    ) async {
+      var now = DateTime(2026, 12, 7, 12);
+      AirbridgeDeepLinkService.clock = () => now;
+      final router = _eventRouter();
+      addTearDown(router.dispose);
+      await tester.pumpWidget(MaterialApp.router(routerConfig: router));
+      AirbridgeDeepLinkService.setRouter(router);
+      const sdkCopy =
+          'webuddhist://events/$_eventId'
+          '?space=2232d8ed-1ef7-406b-ab15-17c38a526649&lang=bo'
+          '&airbridge_referrer=airbridge%3Dtrue';
+
+      AirbridgeDeepLinkService.openCarriedDeepLink(_webLink);
+      await tester.pumpAndSettle();
+      now = now.add(const Duration(seconds: 20));
+      // Backed out and tapped the website's button again.
+      AirbridgeDeepLinkService.openCarriedDeepLink(_webLink);
+      await tester.pumpAndSettle();
+      now = now.add(const Duration(seconds: 5));
+      AirbridgeDeepLinkService.storePendingDeepLink(sdkCopy);
+      AirbridgeDeepLinkService.storePendingDeepLink(sdkCopy);
+      await tester.pumpAndSettle();
+
+      expect(
+        find.text('event:$_eventId', skipOffstage: false),
+        findsNWidgets(2),
+      );
+    });
+
     testWidgets('opens again once the window has passed', (tester) async {
       var now = DateTime(2026, 12, 7, 12);
       AirbridgeDeepLinkService.clock = () => now;

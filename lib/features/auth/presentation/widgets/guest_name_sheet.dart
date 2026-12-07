@@ -12,8 +12,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 /// Otherwise the guest is asked for their name ([GuestNameSheet]), which
 /// makes them one. Returns true once the guest is signed in.
 ///
-/// [fallBackToLocalGuest]: offline, go on as a guest without an account, as
-/// the login page always let people do; the account is made later.
+/// [fallBackToLocalGuest]: when the account cannot be had (offline, too
+/// many guests from this network, a server error), go on as a guest without
+/// an account, as the login page always let people do. Closing the name
+/// sheet still stays put.
 Future<bool> continueAsGuestAccount(
   BuildContext context,
   WidgetRef ref, {
@@ -29,9 +31,14 @@ Future<bool> continueAsGuestAccount(
   if (failure == null) return true;
   if (!host.mounted) return false;
   if (failure.reason == LoginFailureReason.guestNameRequired) {
-    return await GuestNameSheet.show(host, source: source) ?? false;
+    return await GuestNameSheet.show(
+          host,
+          source: source,
+          fallBackToLocalGuest: fallBackToLocalGuest,
+        ) ??
+        false;
   }
-  if (fallBackToLocalGuest && failure.reason == LoginFailureReason.network) {
+  if (fallBackToLocalGuest && failure.reason != LoginFailureReason.cancelled) {
     await notifier.continueAsGuest(source: source);
     return true;
   }
@@ -47,20 +54,32 @@ Future<bool> continueAsGuestAccount(
 /// Asks a new guest for their name and makes their guest account. Pops with
 /// true once they are signed in.
 class GuestNameSheet extends ConsumerStatefulWidget {
-  const GuestNameSheet({super.key, required this.source});
+  const GuestNameSheet({
+    super.key,
+    required this.source,
+    this.fallBackToLocalGuest = false,
+  });
 
   final AuthSource source;
+
+  /// See [continueAsGuestAccount].
+  final bool fallBackToLocalGuest;
 
   static Future<bool?> show(
     BuildContext context, {
     required AuthSource source,
+    bool fallBackToLocalGuest = false,
   }) {
     return showModalBottomSheet<bool>(
       context: context,
       isScrollControlled: true,
       useRootNavigator: true,
       showDragHandle: true,
-      builder: (_) => GuestNameSheet(source: source),
+      builder:
+          (_) => GuestNameSheet(
+            source: source,
+            fallBackToLocalGuest: fallBackToLocalGuest,
+          ),
     );
   }
 
@@ -92,12 +111,22 @@ class _GuestNameSheetState extends ConsumerState<GuestNameSheet> {
       _submitting = true;
       _error = null;
     });
-    final failure = await ref
-        .read(authProvider.notifier)
-        .startGuestAccount(name: name, source: widget.source);
+    final notifier = ref.read(authProvider.notifier);
+    final failure = await notifier.startGuestAccount(
+      name: name,
+      source: widget.source,
+    );
     if (!mounted) return;
     if (failure == null) {
       Navigator.of(context).pop(true);
+      return;
+    }
+    if (widget.fallBackToLocalGuest &&
+        failure.reason != LoginFailureReason.guestNameRequired) {
+      // Closed first: becoming a guest moves the login page away, and the
+      // sheet with it.
+      Navigator.of(context).pop(true);
+      await notifier.continueAsGuest(source: widget.source);
       return;
     }
     setState(() {

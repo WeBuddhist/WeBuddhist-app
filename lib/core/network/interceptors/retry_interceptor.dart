@@ -189,6 +189,15 @@ class RetryInterceptor extends Interceptor {
     handler.next(err);
   }
 
+  /// Whether the backend refused [err] because a guest account may not do
+  /// this (403 `GUEST_NOT_ALLOWED`): signing in, not a token refresh,
+  /// fixes it.
+  bool _isGuestNotAllowed(DioException err) {
+    if (err.response?.statusCode != 403) return false;
+    final data = err.response?.data;
+    return data is Map && data['detail'] == guestNotAllowedDetail;
+  }
+
   /// Whether [err] means the request failed *authentication* (fixable by a
   /// token refresh), per RFC 6750 that is a 401. One backend quirk widens it:
   /// FastAPI's HTTPBearer answers a request with a *missing* Authorization
@@ -200,12 +209,6 @@ class RetryInterceptor extends Interceptor {
   /// header is normal and a 403 is a genuine server-side denial that a
   /// refresh cannot fix. A 403 on a request that DID carry a bearer likewise
   /// stays a genuine authorization error — refreshing would loop pointlessly.
-  bool _isGuestNotAllowed(DioException err) {
-    if (err.response?.statusCode != 403) return false;
-    final data = err.response?.data;
-    return data is Map && data['detail'] == guestNotAllowedDetail;
-  }
-
   bool _isAuthFailure(DioException err) {
     if (err.requestOptions.extra[noAuthRefreshKey] == true) return false;
     final status = err.response?.statusCode;

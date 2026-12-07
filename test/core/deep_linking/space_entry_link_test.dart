@@ -23,6 +23,27 @@ void main() {
       expect(link?.language, isNull);
     });
 
+    test('spells the language as the app does', () {
+      String? language(String lang) =>
+          SpaceEntryLink.fromUri(
+            Uri.parse('webuddhist://events/evt1?space=itcc&lang=$lang'),
+          )?.language;
+
+      expect(language('BO'), 'bo');
+      expect(language('zh_hans'), 'zh-Hans');
+      expect(language('zh-Hans'), 'zh-Hans');
+    });
+
+    test('drops a language the app does not know, keeping the link', () {
+      for (final lang in ['tibetan', 'fr', 'bo-CN']) {
+        final link = SpaceEntryLink.fromUri(
+          Uri.parse('webuddhist://events/evt1?space=itcc&lang=$lang'),
+        );
+        expect(link?.spaceId, 'itcc', reason: lang);
+        expect(link?.language, isNull, reason: lang);
+      }
+    });
+
     test('is not one without a space', () {
       expect(
         SpaceEntryLink.fromUri(Uri.parse('webuddhist://events/evt1?lang=bo')),
