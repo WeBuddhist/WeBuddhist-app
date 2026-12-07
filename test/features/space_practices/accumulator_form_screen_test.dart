@@ -268,9 +268,26 @@ void main() {
     expect(request.texts.single.title, 'Tara 200k');
     expect(request.targetCount, 200000);
     expect(request.mantraId, 'm1');
-    expect(request.startDate, DateTime(2026, 12, 8));
+    // Unchanged dates stay out, so the stored times are kept.
+    expect(request.startDate, isNull);
+    expect(request.endDate, isNull);
     expect(request.links.single.url, 'https://youtu.be/x');
     expect(result, isTrue);
+  });
+
+  testWidgets('edit sends a date only once it is changed', (tester) async {
+    final practices = _FakePractices();
+    await _pump(tester, practices, accumulatorId: 'a1');
+
+    await tester.tap(find.text('Dec 8, 2026'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('15'));
+    await tester.tap(find.text('OK'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Save changes'));
+    await tester.pumpAndSettle();
+
+    expect(practices.updated!.startDate, DateTime(2026, 12, 15));
   });
 
   testWidgets('in Tibetan a saved date still shows, in a format intl has', (
