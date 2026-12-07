@@ -927,6 +927,50 @@ void main() {
       expect(store.tokens, isNull);
     });
 
+    for (final status in [500, 429]) {
+      test('a guest renewal answered $status keeps the session', () async {
+        api.guestResults.add(guest());
+        await auth.loginAsGuest(name: 'Tashi');
+        api.guestResults.add(AuthApiException(status, 'unwell'));
+
+        await expectLater(
+          auth.renewGuestSession(),
+          throwsA(isA<AuthApiException>()),
+        );
+        expect(store.tokens?.accessToken, guestTokens.accessToken);
+        expect(await auth.isGuestAccount(), isTrue);
+      });
+
+      test(
+        'a refused refresh whose renewal gets $status keeps the session',
+        () async {
+          api.guestResults.add(guest());
+          await auth.loginAsGuest(name: 'Tashi');
+          api.guestResults.add(AuthApiException(status, 'unwell'));
+          api.refreshResults.add(const AuthApiException(401, 'expired'));
+
+          await expectLater(
+            auth.forceRefreshAccessToken(),
+            throwsA(isNot(_authException(AuthService.refreshRejectedCode))),
+          );
+          expect(store.tokens, isNotNull);
+        },
+      );
+    }
+
+    test(
+      'a guest renewal is lost only when the backend asks for a name',
+      () async {
+        api.guestResults.add(guest());
+        await auth.loginAsGuest(name: 'Tashi');
+        api.guestResults.add(
+          const AuthApiException(400, AuthTokenApi.guestNameRequired),
+        );
+
+        expect(await auth.renewGuestSession(), isNull);
+      },
+    );
+
     test('signing in sends the guest token, and the guest flags go', () async {
       api.guestResults.add(guest());
       await auth.loginAsGuest(name: 'Tashi');

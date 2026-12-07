@@ -41,7 +41,9 @@ import 'package:go_router/go_router.dart';
 ///
 /// A link to an event the backend does not have (deleted, or another
 /// server's) changes nothing: onboarding is not marked done, and the user
-/// leaves its event page for Home (or onboarding) with a message.
+/// leaves its event page for Home (or onboarding) with a message. When the
+/// event cannot be loaded or joined, or its tradition saved, onboarding is
+/// not marked done either: a new account goes through it as usual.
 class SpaceEntryCoordinator {
   SpaceEntryCoordinator(this._container);
 
@@ -152,13 +154,15 @@ class SpaceEntryCoordinator {
 
   /// Joins the event and its space, and does what [setup] adds to that.
   /// [finishesPending]: the pending link (and the route guard's exception
-  /// for it) is dropped when this is done.
+  /// for it) is dropped when this is done, unless a newer link came in
+  /// meanwhile: that one is set up next.
   Future<void> _run(
     SpaceEntryLink link,
     _Setup setup, {
     bool finishesPending = false,
   }) async {
     if (finishesPending) {
+      // The run under way takes up the newer link when it ends.
       if (_settingUp) return;
       _settingUp = true;
     }
@@ -172,20 +176,24 @@ class SpaceEntryCoordinator {
 
       final (:event, :missing) = await _loadEvent(link);
       eventMissing = missing;
+      var setUp = false;
       if (event != null) {
-        await _join(event);
-        if (setup.savesTradition) await _saveTradition(event);
+        final joined = await _join(event);
+        final traditionSaved =
+            !setup.savesTradition || await _saveTradition(event);
+        setUp = joined && traditionSaved;
       }
 
-      // Without the event there is no space or tradition to stand in for
-      // onboarding: a new account goes through it as usual.
-      if (setup.completesOnboarding && !missing) {
-        final completed =
-            await _container
-                .read(onboardingProvider.notifier)
-                .submitPreferences();
-        if (!completed) {
-          // The guard sends the user to onboarding once the link is dropped.
+      // Onboarding is marked done only once the event stands in for it:
+      // joined, and its tradition saved. Otherwise the guard sends a new
+      // account through onboarding as usual once the link is dropped,
+      // where language, traditions and events can be chosen again.
+      if (setup.completesOnboarding) {
+        if (!setUp) {
+          _logger.warning('Space entry set-up incomplete for $link');
+        } else if (!await _container
+            .read(onboardingProvider.notifier)
+            .submitPreferences()) {
           _logger.warning('Could not finish onboarding for $link');
         }
       }
@@ -198,14 +206,24 @@ class SpaceEntryCoordinator {
     } finally {
       if (finishesPending) {
         _settingUp = false;
-        _finish(eventMissing: eventMissing);
+        final next = _pending;
+        if (next != null && next != link) {
+          // A second link came while this one was set up: it is not
+          // dropped, but set up for whoever the user is now.
+          _onAuthChanged(_container.read(authProvider));
+        } else {
+          _finish(eventMissing: eventMissing);
+        }
       }
     }
   }
 
   /// Saves the space's tradition as one of the user's. The backend adds it
-  /// to those they follow and never replaces them.
-  Future<void> _saveTradition(GroupEvent event) async {
+  /// to those they follow and never replaces them. True when it is saved,
+  /// or when the space has no tradition to save.
+  Future<bool> _saveTradition(GroupEvent event) async {
+    final code = event.traditionCode?.trim();
+    if (code == null || code.isEmpty) return true;
     final saved = await _container
         .read(eventTraditionServiceProvider)
         .saveEventTradition(event);
@@ -214,6 +232,7 @@ class SpaceEntryCoordinator {
       _container.invalidate(traditionTagFilterProvider);
       _container.invalidate(userTraditionCodesProvider);
     }
+    return saved;
   }
 
   /// The link's event, or null when it could not be loaded. [missing]: the
@@ -249,11 +268,11 @@ class SpaceEntryCoordinator {
 
   /// Joins [event], which also makes the user a member of its space. The
   /// same participation as the onboarding live events page: online when the
-  /// event can be followed online.
-  Future<void> _join(GroupEvent event) async {
+  /// event can be followed online. True once the user attends it.
+  Future<bool> _join(GroupEvent event) async {
     if (event.isJoined) {
       _logger.info('Already joined event ${event.id}');
-      return;
+      return true;
     }
     final participation =
         onboardingJoinsOnline(event)
@@ -264,10 +283,11 @@ class SpaceEntryCoordinator {
       event: event,
       participationType: participation,
     );
-    result.fold(
-      (failure) => _logger.warning(
-        'Could not join event ${event.id}: ${failure.message}',
-      ),
+    return result.fold(
+      (failure) {
+        _logger.warning('Could not join event ${event.id}: ${failure.message}');
+        return false;
+      },
       (_) {
         _container
             .read(groupEventAnalyticsProvider)
@@ -282,6 +302,7 @@ class SpaceEntryCoordinator {
         if (event.groupId.isNotEmpty) {
           _container.invalidate(groupEventsProvider(event.groupId));
         }
+        return true;
       },
     );
   }

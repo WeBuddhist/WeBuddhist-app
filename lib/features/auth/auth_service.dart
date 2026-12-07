@@ -704,7 +704,8 @@ class AuthService {
   /// New tokens for the signed-in guest from its device key, as the backend
   /// asks apps to do at each launch. Null when the backend no longer knows
   /// the guest (it signed in elsewhere, or the key is gone); throws on a
-  /// network failure, which leaves the stored session as it is.
+  /// network failure or any other refusal (5xx, 429), which leaves the
+  /// stored session as it is.
   Future<SessionTokens?> renewGuestSession() => _renewGuest(_sessionGeneration);
 
   Future<SessionTokens?> _renewGuest(int generation) async {
@@ -712,7 +713,12 @@ class AuthService {
     try {
       guest = await _requestGuest();
     } on AuthApiException catch (e) {
-      _logger.warning('The backend did not bring the guest back: $e');
+      // Without a name the backend only makes a guest, so asking for one
+      // means it has none for this key. Anything else may pass.
+      if (e.statusCode != 400 || e.detail != AuthTokenApi.guestNameRequired) {
+        rethrow;
+      }
+      _logger.warning('The backend no longer knows the guest: $e');
       return null;
     }
     if (generation != _sessionGeneration) {
