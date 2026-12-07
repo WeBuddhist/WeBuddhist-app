@@ -1,0 +1,60 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_pecha/core/error/failures.dart';
+import 'package:flutter_pecha/core/l10n/generated/app_localizations.dart';
+import 'package:flutter_pecha/features/mala/domain/entities/space_mala.dart';
+import 'package:flutter_pecha/features/mala/presentation/providers/space_malas_providers.dart';
+import 'package:flutter_pecha/features/mala/presentation/widgets/space_malas_section.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:fpdart/fpdart.dart';
+
+final _en = lookupAppLocalizations(const Locale('en'));
+
+Future<void> _pump(
+  WidgetTester tester,
+  Either<Failure, List<SpaceMala>> result,
+) async {
+  await tester.pumpWidget(
+    ProviderScope(
+      overrides: [
+        spaceMalasProvider('g1').overrideWith((ref) async => result),
+      ],
+      child: MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: const Scaffold(body: SpaceMalasSection(spaceId: 'g1')),
+      ),
+    ),
+  );
+  await tester.pumpAndSettle();
+}
+
+void main() {
+  testWidgets('shows a heading and one tile per mala', (tester) async {
+    await _pump(
+      tester,
+      const Right([
+        SpaceMala(id: 'a', title: 'Medicine Buddha', text: 'x'),
+        SpaceMala(id: 'b', title: 'Green Tara', text: 'y'),
+      ]),
+    );
+
+    expect(find.text(_en.space_malas_heading), findsOneWidget);
+    expect(find.byType(SpaceMalaTile), findsNWidgets(2));
+    expect(find.text('Medicine Buddha'), findsOneWidget);
+    expect(find.text('Green Tara'), findsOneWidget);
+  });
+
+  testWidgets('draws nothing with no malas', (tester) async {
+    await _pump(tester, const Right([]));
+
+    expect(find.text(_en.space_malas_heading), findsNothing);
+    expect(find.byType(SpaceMalaTile), findsNothing);
+  });
+
+  testWidgets('draws nothing when the list fails', (tester) async {
+    await _pump(tester, const Left(NotFoundFailure('not a member')));
+
+    expect(find.text(_en.space_malas_heading), findsNothing);
+  });
+}
