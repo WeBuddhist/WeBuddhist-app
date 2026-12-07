@@ -2179,6 +2179,71 @@ class AppLocalizationsBo extends AppLocalizations {
   String get space_malas_heading => 'ཕྲེང་བ།';
 
   @override
+  String get space_mala_request_title => 'ཕྲེང་བ་རེ་ཞུ་ཞུ།';
+
+  @override
+  String get space_mala_request_row => 'ཕྲེང་བ་གསར་པ་རེ་ཞུ་ཞུ།';
+
+  @override
+  String get space_mala_request_banner_title =>
+      'ཁྱེད་ཀྱི་རེ་ཞུ་ WeBuddhist ཚོགས་ཆུང་ལ་འགྲོ།';
+
+  @override
+  String get space_mala_request_banner_body =>
+      'ང་ཚོས་རེ་ཞུ་ཚང་མར་ཞིབ་བཤེར་བྱས་ནས་ཕྲེང་བ་སྣོན། གྲ་སྒྲིག་ཚར་དུས་བརྡ་ཐོ་འབྱོར་ངེས།';
+
+  @override
+  String get space_mala_mantra_add_one => 'ཉུང་མཐར་གཅིག་སྣོན།';
+
+  @override
+  String get space_mala_pronunciation => 'བཀླག་སྟངས།';
+
+  @override
+  String get space_mala_beads_per_round => 'སྐོར་རེའི་ཕྲེང་རྡོག';
+
+  @override
+  String get space_mala_reference_image => 'དཔྱད་གཞིའི་པར་རིས། (འདེམས་རུང་)';
+
+  @override
+  String get space_mala_notes_label => 'ང་ཚོའི་ཚོགས་ཆུང་ལ་མཆན། (འདེམས་རུང་)';
+
+  @override
+  String get space_mala_notes_hint =>
+      'བརྒྱུད་པ། བླ་མ། ཁུངས། ཡང་ན་ང་ཚོའི་ཚོགས་ཆུང་གིས་ཤེས་དགོས་པ་གཞན།';
+
+  @override
+  String get space_mala_send_request => 'རེ་ཞུ་གཏོང་།';
+
+  @override
+  String get space_mala_send_helper => 'གཏོང་བར་མིང་དང་ཉུང་མཐར་སྔགས་གཅིག་སྣོན།';
+
+  @override
+  String get space_mala_request_discard_title => 'རེ་ཞུ་འདི་དོར་རམ།';
+
+  @override
+  String get space_mala_request_failed =>
+      'རེ་ཞུ་གཏོང་མ་ཐུབ། ཡང་བསྐྱར་ཚོད་ལྟ་གནང་།';
+
+  @override
+  String get space_mala_request_forbidden =>
+      'ཚོགས་པའི་དོ་དམ་པས་ཁོ་ན་ཕྲེང་བའི་རེ་ཞུ་ཞུ་ཐུབ།';
+
+  @override
+  String get space_mala_request_sent_title => 'རེ་ཞུ་བཏང་ཟིན།';
+
+  @override
+  String get space_mala_request_sent_body =>
+      'ཐུགས་རྗེ་ཆེ། ང་ཚོས་ཁྱེད་ཀྱི་རེ་ཞུར་ཞིབ་བཤེར་བྱས་ནས་ཕྲེང་བ་དཔེ་མཛོད་དུ་སྣོན་ངེས། གྲ་སྒྲིག་ཚར་དུས་བརྡ་ཐོ་འབྱོར་ངེས།';
+
+  @override
+  String get space_mala_in_review => 'ཞིབ་བཤེར་འོག';
+
+  @override
+  String space_mala_beads_sent_now(String count) {
+    return 'ཕྲེང་རྡོག་ $count · ད་ལྟ་བཏང་།';
+  }
+
+  @override
   String get group_leave_space => 'ཚོགས་པ་ནས་ཕྱིར་ཐོན།';
 
   @override

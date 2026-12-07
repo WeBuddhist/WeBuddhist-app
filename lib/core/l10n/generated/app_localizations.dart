@@ -3889,6 +3889,120 @@ abstract class AppLocalizations {
   /// **'Malas'**
   String get space_malas_heading;
 
+  /// No description provided for @space_mala_request_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Request a mala'**
+  String get space_mala_request_title;
+
+  /// No description provided for @space_mala_request_row.
+  ///
+  /// In en, this message translates to:
+  /// **'Request a new mala'**
+  String get space_mala_request_row;
+
+  /// No description provided for @space_mala_request_banner_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Your request goes to the WeBuddhist team'**
+  String get space_mala_request_banner_title;
+
+  /// No description provided for @space_mala_request_banner_body.
+  ///
+  /// In en, this message translates to:
+  /// **'We review every request and add the mala. You\'ll get a notification when it\'s ready.'**
+  String get space_mala_request_banner_body;
+
+  /// No description provided for @space_mala_mantra_add_one.
+  ///
+  /// In en, this message translates to:
+  /// **'Add at least one'**
+  String get space_mala_mantra_add_one;
+
+  /// No description provided for @space_mala_pronunciation.
+  ///
+  /// In en, this message translates to:
+  /// **'Pronunciation'**
+  String get space_mala_pronunciation;
+
+  /// No description provided for @space_mala_beads_per_round.
+  ///
+  /// In en, this message translates to:
+  /// **'Beads per round'**
+  String get space_mala_beads_per_round;
+
+  /// No description provided for @space_mala_reference_image.
+  ///
+  /// In en, this message translates to:
+  /// **'Reference image (optional)'**
+  String get space_mala_reference_image;
+
+  /// No description provided for @space_mala_notes_label.
+  ///
+  /// In en, this message translates to:
+  /// **'Notes for our team (optional)'**
+  String get space_mala_notes_label;
+
+  /// No description provided for @space_mala_notes_hint.
+  ///
+  /// In en, this message translates to:
+  /// **'Lineage, teacher, sources, or anything else our team should know'**
+  String get space_mala_notes_hint;
+
+  /// No description provided for @space_mala_send_request.
+  ///
+  /// In en, this message translates to:
+  /// **'Send request'**
+  String get space_mala_send_request;
+
+  /// No description provided for @space_mala_send_helper.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a name and at least one mantra to send'**
+  String get space_mala_send_helper;
+
+  /// No description provided for @space_mala_request_discard_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard this request?'**
+  String get space_mala_request_discard_title;
+
+  /// No description provided for @space_mala_request_failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t send the request. Try again.'**
+  String get space_mala_request_failed;
+
+  /// No description provided for @space_mala_request_forbidden.
+  ///
+  /// In en, this message translates to:
+  /// **'Only space admins can request a mala.'**
+  String get space_mala_request_forbidden;
+
+  /// No description provided for @space_mala_request_sent_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Request sent'**
+  String get space_mala_request_sent_title;
+
+  /// No description provided for @space_mala_request_sent_body.
+  ///
+  /// In en, this message translates to:
+  /// **'Thank you. We\'ll review your request and add the mala to the library. You\'ll receive a notification when it\'s ready.'**
+  String get space_mala_request_sent_body;
+
+  /// No description provided for @space_mala_in_review.
+  ///
+  /// In en, this message translates to:
+  /// **'In review'**
+  String get space_mala_in_review;
+
+  /// Under a requested mala's name on the Request sent sheet. count is already formatted for the locale.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} beads · Sent just now'**
+  String space_mala_beads_sent_now(String count);
+
   /// No description provided for @group_leave_space.
   ///
   /// In en, this message translates to:

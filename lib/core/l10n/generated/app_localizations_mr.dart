@@ -2171,6 +2171,72 @@ class AppLocalizationsMr extends AppLocalizations {
   String get space_malas_heading => 'माळा';
 
   @override
+  String get space_mala_request_title => 'माळेची विनंती करा';
+
+  @override
+  String get space_mala_request_row => 'नवीन माळेची विनंती करा';
+
+  @override
+  String get space_mala_request_banner_title =>
+      'तुमची विनंती WeBuddhist टीमकडे जाते';
+
+  @override
+  String get space_mala_request_banner_body =>
+      'आम्ही प्रत्येक विनंतीचे पुनरावलोकन करून माळ जोडतो. ती तयार झाल्यावर तुम्हाला सूचना मिळेल.';
+
+  @override
+  String get space_mala_mantra_add_one => 'किमान एक जोडा';
+
+  @override
+  String get space_mala_pronunciation => 'उच्चार';
+
+  @override
+  String get space_mala_beads_per_round => 'प्रति फेरी मणी';
+
+  @override
+  String get space_mala_reference_image => 'संदर्भ प्रतिमा (ऐच्छिक)';
+
+  @override
+  String get space_mala_notes_label => 'आमच्या टीमसाठी टिपा (ऐच्छिक)';
+
+  @override
+  String get space_mala_notes_hint =>
+      'परंपरा, गुरू, स्रोत किंवा आमच्या टीमला माहीत असावे असे काहीही';
+
+  @override
+  String get space_mala_send_request => 'विनंती पाठवा';
+
+  @override
+  String get space_mala_send_helper =>
+      'पाठवण्यासाठी नाव आणि किमान एक मंत्र जोडा';
+
+  @override
+  String get space_mala_request_discard_title => 'ही विनंती रद्द करायची?';
+
+  @override
+  String get space_mala_request_failed =>
+      'विनंती पाठवता आली नाही. पुन्हा प्रयत्न करा.';
+
+  @override
+  String get space_mala_request_forbidden =>
+      'फक्त स्पेस ॲडमिन माळेची विनंती करू शकतात.';
+
+  @override
+  String get space_mala_request_sent_title => 'विनंती पाठवली';
+
+  @override
+  String get space_mala_request_sent_body =>
+      'धन्यवाद. आम्ही तुमच्या विनंतीचे पुनरावलोकन करून माळ लायब्ररीत जोडू. ती तयार झाल्यावर तुम्हाला सूचना मिळेल.';
+
+  @override
+  String get space_mala_in_review => 'पुनरावलोकनात';
+
+  @override
+  String space_mala_beads_sent_now(String count) {
+    return '$count मणी · आत्ताच पाठवली';
+  }
+
+  @override
   String get group_leave_space => 'स्पेस सोडा';
 
   @override
