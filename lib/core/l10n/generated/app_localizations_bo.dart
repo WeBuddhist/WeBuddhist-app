@@ -2093,6 +2093,67 @@ class AppLocalizationsBo extends AppLocalizations {
       'ཚོགས་པ་འདི་ནས་འཕྲིན་ཡིག་དང་གསར་འགྱུར་ཡོང་མི་སྲིད།';
 
   @override
+  String get group_add_mala => 'ཕྲེང་བ་སྣོན།';
+
+  @override
+  String get space_mala_name_label => 'ཕྲེང་བའི་མིང་།';
+
+  @override
+  String get space_mala_name_hint => 'དཔེར་ན། སྨན་བླ།';
+
+  @override
+  String get space_mala_mantra => 'སྔགས།';
+
+  @override
+  String get space_mala_script_label => 'ཡིག་གཟུགས་ཐོག་མ།';
+
+  @override
+  String get space_mala_script_hint => 'དཔེར་ན། བོད་ཡིག་གམ་ལེགས་སྦྱར།';
+
+  @override
+  String get space_mala_pronunciation_label => 'བཀླག་སྟངས། (འདེམས་རུང་)';
+
+  @override
+  String get space_mala_pronunciation_hint => 'སྐད་ཡིག་འདིའི་ནང་ཇི་ལྟར་འདོན་པ།';
+
+  @override
+  String get space_mala_image_label => 'པར་རིས། (འདེམས་རུང་)';
+
+  @override
+  String get space_mala_create => 'ཕྲེང་བ་བཟོ།';
+
+  @override
+  String get space_mala_create_helper => 'བཟོ་བར་མིང་དང་སྔགས་སྣོན།';
+
+  @override
+  String get space_mala_discard_title => 'ཕྲེང་བ་འདི་དོར་རམ།';
+
+  @override
+  String get space_mala_create_failed =>
+      'ཕྲེང་བ་སྣོན་མ་ཐུབ། ཡང་བསྐྱར་ཚོད་ལྟ་གནང་།';
+
+  @override
+  String get space_mala_added_title => 'ཕྲེང་བ་བསྣན་ཟིན།';
+
+  @override
+  String get space_mala_added_body =>
+      'ཚོགས་པ་འདིའི་ཚོགས་མི་ཚོས་ད་ནི་འདི་རྙེད་ནས་ཕྲེང་བའི་ཐོག་ཉམས་ལེན་བྱེད་ཐུབ།';
+
+  @override
+  String get space_mala_back_to_space => 'ཚོགས་པར་ཕྱིར་ལོག';
+
+  @override
+  String get space_mala_image_failed =>
+      'ཕྲེང་བ་བསྣན་ཟིན་ཡང་། པར་རིས་ཡར་འཇུག་མ་ཐུབ།';
+
+  @override
+  String get space_mala_create_forbidden =>
+      'ཚོགས་པའི་དོ་དམ་པས་ཁོ་ན་ཕྲེང་བ་སྣོན་ཐུབ།';
+
+  @override
+  String get space_malas_heading => 'ཕྲེང་བ།';
+
+  @override
   String get group_leave_space => 'ཚོགས་པ་ནས་ཕྱིར་ཐོན།';
 
   @override

@@ -2085,6 +2085,68 @@ class AppLocalizationsHi extends AppLocalizations {
       'आपको इस स्पेस से संदेश और अपडेट मिलने बंद हो जाएँगे';
 
   @override
+  String get group_add_mala => 'माला जोड़ें';
+
+  @override
+  String get space_mala_name_label => 'माला का नाम';
+
+  @override
+  String get space_mala_name_hint => 'जैसे, भैषज्य गुरु';
+
+  @override
+  String get space_mala_mantra => 'मंत्र';
+
+  @override
+  String get space_mala_script_label => 'मूल लिपि';
+
+  @override
+  String get space_mala_script_hint => 'जैसे, तिब्बती या संस्कृत';
+
+  @override
+  String get space_mala_pronunciation_label => 'उच्चारण (वैकल्पिक)';
+
+  @override
+  String get space_mala_pronunciation_hint =>
+      'इस भाषा में यह कैसे बोला जाता है';
+
+  @override
+  String get space_mala_image_label => 'चित्र (वैकल्पिक)';
+
+  @override
+  String get space_mala_create => 'माला बनाएँ';
+
+  @override
+  String get space_mala_create_helper => 'बनाने के लिए नाम और मंत्र जोड़ें';
+
+  @override
+  String get space_mala_discard_title => 'यह माला छोड़ें?';
+
+  @override
+  String get space_mala_create_failed =>
+      'माला नहीं जोड़ी जा सकी। फिर से कोशिश करें।';
+
+  @override
+  String get space_mala_added_title => 'माला जोड़ी गई';
+
+  @override
+  String get space_mala_added_body =>
+      'इस स्पेस के सदस्य अब इसे ढूँढकर अपनी माला पर इसका अभ्यास कर सकते हैं।';
+
+  @override
+  String get space_mala_back_to_space => 'स्पेस पर लौटें';
+
+  @override
+  String get space_mala_image_failed =>
+      'माला जोड़ी गई, लेकिन उसका चित्र अपलोड नहीं हुआ।';
+
+  @override
+  String get space_mala_create_forbidden =>
+      'केवल स्पेस एडमिन माला जोड़ सकते हैं।';
+
+  @override
+  String get space_malas_heading => 'मालाएँ';
+
+  @override
   String get group_leave_space => 'स्पेस छोड़ें';
 
   @override

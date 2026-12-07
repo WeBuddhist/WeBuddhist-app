@@ -2072,6 +2072,65 @@ class AppLocalizationsEn extends AppLocalizations {
       'You\'ll stop getting messages and updates from this space';
 
   @override
+  String get group_add_mala => 'Add a mala';
+
+  @override
+  String get space_mala_name_label => 'Mala name';
+
+  @override
+  String get space_mala_name_hint => 'e.g. Medicine Buddha';
+
+  @override
+  String get space_mala_mantra => 'Mantra';
+
+  @override
+  String get space_mala_script_label => 'Original script';
+
+  @override
+  String get space_mala_script_hint => 'e.g. Tibetan or Sanskrit';
+
+  @override
+  String get space_mala_pronunciation_label => 'Pronunciation (optional)';
+
+  @override
+  String get space_mala_pronunciation_hint => 'How it sounds in this language';
+
+  @override
+  String get space_mala_image_label => 'Image (optional)';
+
+  @override
+  String get space_mala_create => 'Create mala';
+
+  @override
+  String get space_mala_create_helper => 'Add a name and the mantra to create';
+
+  @override
+  String get space_mala_discard_title => 'Discard this mala?';
+
+  @override
+  String get space_mala_create_failed => 'Couldn\'t add the mala. Try again.';
+
+  @override
+  String get space_mala_added_title => 'Mala added';
+
+  @override
+  String get space_mala_added_body =>
+      'Members of this space can now find it and practice with it on their mala.';
+
+  @override
+  String get space_mala_back_to_space => 'Back to space';
+
+  @override
+  String get space_mala_image_failed =>
+      'The mala was added, but its image didn\'t upload.';
+
+  @override
+  String get space_mala_create_forbidden => 'Only space admins can add a mala.';
+
+  @override
+  String get space_malas_heading => 'Malas';
+
+  @override
   String get group_leave_space => 'Leave space';
 
   @override

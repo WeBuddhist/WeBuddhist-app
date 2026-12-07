@@ -2077,6 +2077,67 @@ class AppLocalizationsVi extends AppLocalizations {
       'Bạn sẽ không còn nhận tin nhắn và cập nhật từ nhóm này';
 
   @override
+  String get group_add_mala => 'Thêm chuỗi hạt';
+
+  @override
+  String get space_mala_name_label => 'Tên chuỗi hạt';
+
+  @override
+  String get space_mala_name_hint => 'VD: Phật Dược Sư';
+
+  @override
+  String get space_mala_mantra => 'Thần chú';
+
+  @override
+  String get space_mala_script_label => 'Chữ gốc';
+
+  @override
+  String get space_mala_script_hint => 'VD: Tạng hoặc Phạn';
+
+  @override
+  String get space_mala_pronunciation_label => 'Cách đọc (không bắt buộc)';
+
+  @override
+  String get space_mala_pronunciation_hint => 'Cách đọc trong ngôn ngữ này';
+
+  @override
+  String get space_mala_image_label => 'Hình ảnh (không bắt buộc)';
+
+  @override
+  String get space_mala_create => 'Tạo chuỗi hạt';
+
+  @override
+  String get space_mala_create_helper => 'Thêm tên và thần chú để tạo';
+
+  @override
+  String get space_mala_discard_title => 'Bỏ chuỗi hạt này?';
+
+  @override
+  String get space_mala_create_failed =>
+      'Không thể thêm chuỗi hạt. Hãy thử lại.';
+
+  @override
+  String get space_mala_added_title => 'Đã thêm chuỗi hạt';
+
+  @override
+  String get space_mala_added_body =>
+      'Thành viên của nhóm này giờ có thể tìm và thực hành với chuỗi hạt này.';
+
+  @override
+  String get space_mala_back_to_space => 'Quay lại nhóm';
+
+  @override
+  String get space_mala_image_failed =>
+      'Đã thêm chuỗi hạt, nhưng không tải được hình ảnh.';
+
+  @override
+  String get space_mala_create_forbidden =>
+      'Chỉ quản trị viên nhóm mới có thể thêm chuỗi hạt.';
+
+  @override
+  String get space_malas_heading => 'Chuỗi hạt';
+
+  @override
   String get group_leave_space => 'Rời nhóm';
 
   @override

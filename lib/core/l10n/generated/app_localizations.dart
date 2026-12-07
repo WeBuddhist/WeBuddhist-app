@@ -3727,6 +3727,120 @@ abstract class AppLocalizations {
   /// **'You\'ll stop getting messages and updates from this space'**
   String get group_leave_confirm_message;
 
+  /// No description provided for @group_add_mala.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a mala'**
+  String get group_add_mala;
+
+  /// No description provided for @space_mala_name_label.
+  ///
+  /// In en, this message translates to:
+  /// **'Mala name'**
+  String get space_mala_name_label;
+
+  /// No description provided for @space_mala_name_hint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. Medicine Buddha'**
+  String get space_mala_name_hint;
+
+  /// No description provided for @space_mala_mantra.
+  ///
+  /// In en, this message translates to:
+  /// **'Mantra'**
+  String get space_mala_mantra;
+
+  /// No description provided for @space_mala_script_label.
+  ///
+  /// In en, this message translates to:
+  /// **'Original script'**
+  String get space_mala_script_label;
+
+  /// No description provided for @space_mala_script_hint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. Tibetan or Sanskrit'**
+  String get space_mala_script_hint;
+
+  /// No description provided for @space_mala_pronunciation_label.
+  ///
+  /// In en, this message translates to:
+  /// **'Pronunciation (optional)'**
+  String get space_mala_pronunciation_label;
+
+  /// No description provided for @space_mala_pronunciation_hint.
+  ///
+  /// In en, this message translates to:
+  /// **'How it sounds in this language'**
+  String get space_mala_pronunciation_hint;
+
+  /// No description provided for @space_mala_image_label.
+  ///
+  /// In en, this message translates to:
+  /// **'Image (optional)'**
+  String get space_mala_image_label;
+
+  /// No description provided for @space_mala_create.
+  ///
+  /// In en, this message translates to:
+  /// **'Create mala'**
+  String get space_mala_create;
+
+  /// No description provided for @space_mala_create_helper.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a name and the mantra to create'**
+  String get space_mala_create_helper;
+
+  /// No description provided for @space_mala_discard_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard this mala?'**
+  String get space_mala_discard_title;
+
+  /// No description provided for @space_mala_create_failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t add the mala. Try again.'**
+  String get space_mala_create_failed;
+
+  /// No description provided for @space_mala_added_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Mala added'**
+  String get space_mala_added_title;
+
+  /// No description provided for @space_mala_added_body.
+  ///
+  /// In en, this message translates to:
+  /// **'Members of this space can now find it and practice with it on their mala.'**
+  String get space_mala_added_body;
+
+  /// No description provided for @space_mala_back_to_space.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to space'**
+  String get space_mala_back_to_space;
+
+  /// No description provided for @space_mala_image_failed.
+  ///
+  /// In en, this message translates to:
+  /// **'The mala was added, but its image didn\'t upload.'**
+  String get space_mala_image_failed;
+
+  /// No description provided for @space_mala_create_forbidden.
+  ///
+  /// In en, this message translates to:
+  /// **'Only space admins can add a mala.'**
+  String get space_mala_create_forbidden;
+
+  /// No description provided for @space_malas_heading.
+  ///
+  /// In en, this message translates to:
+  /// **'Malas'**
+  String get space_malas_heading;
+
   /// No description provided for @group_leave_space.
   ///
   /// In en, this message translates to:

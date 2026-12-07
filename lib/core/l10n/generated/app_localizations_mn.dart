@@ -2093,6 +2093,67 @@ class AppLocalizationsMn extends AppLocalizations {
       'Та энэ орон зайгаас зурвас, мэдээ авахаа болино';
 
   @override
+  String get group_add_mala => 'Эрх нэмэх';
+
+  @override
+  String get space_mala_name_label => 'Эрхийн нэр';
+
+  @override
+  String get space_mala_name_hint => 'ж.нь Оточ Манла';
+
+  @override
+  String get space_mala_mantra => 'Тарни';
+
+  @override
+  String get space_mala_script_label => 'Эх бичиг';
+
+  @override
+  String get space_mala_script_hint => 'ж.нь Төвд эсвэл Санскрит';
+
+  @override
+  String get space_mala_pronunciation_label => 'Дуудлага (заавал биш)';
+
+  @override
+  String get space_mala_pronunciation_hint => 'Энэ хэлээр хэрхэн дуудагдах';
+
+  @override
+  String get space_mala_image_label => 'Зураг (заавал биш)';
+
+  @override
+  String get space_mala_create => 'Эрх үүсгэх';
+
+  @override
+  String get space_mala_create_helper =>
+      'Үүсгэхийн тулд нэр болон тарни нэмнэ үү';
+
+  @override
+  String get space_mala_discard_title => 'Энэ эрхийг устгах уу?';
+
+  @override
+  String get space_mala_create_failed =>
+      'Эрх нэмж чадсангүй. Дахин оролдоно уу.';
+
+  @override
+  String get space_mala_added_title => 'Эрх нэмэгдлээ';
+
+  @override
+  String get space_mala_added_body =>
+      'Энэ орон зайн гишүүд одоо үүнийг олж, эрх дээрээ бясалгах боломжтой.';
+
+  @override
+  String get space_mala_back_to_space => 'Орон зай руу буцах';
+
+  @override
+  String get space_mala_image_failed => 'Эрх нэмэгдсэн ч зураг нь байршсангүй.';
+
+  @override
+  String get space_mala_create_forbidden =>
+      'Зөвхөн орон зайн админ эрх нэмэх боломжтой.';
+
+  @override
+  String get space_malas_heading => 'Эрхи';
+
+  @override
   String get group_leave_space => 'Орон зайнаас гарах';
 
   @override

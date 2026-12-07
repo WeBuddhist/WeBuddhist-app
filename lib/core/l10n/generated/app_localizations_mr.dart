@@ -2085,6 +2085,66 @@ class AppLocalizationsMr extends AppLocalizations {
       'तुम्हाला या स्पेसकडून संदेश आणि अपडेट्स मिळणे बंद होईल';
 
   @override
+  String get group_add_mala => 'माळ जोडा';
+
+  @override
+  String get space_mala_name_label => 'माळेचे नाव';
+
+  @override
+  String get space_mala_name_hint => 'उदा. भैषज्य गुरू';
+
+  @override
+  String get space_mala_mantra => 'मंत्र';
+
+  @override
+  String get space_mala_script_label => 'मूळ लिपी';
+
+  @override
+  String get space_mala_script_hint => 'उदा. तिबेटी किंवा संस्कृत';
+
+  @override
+  String get space_mala_pronunciation_label => 'उच्चार (ऐच्छिक)';
+
+  @override
+  String get space_mala_pronunciation_hint => 'या भाषेत तो कसा उच्चारला जातो';
+
+  @override
+  String get space_mala_image_label => 'प्रतिमा (ऐच्छिक)';
+
+  @override
+  String get space_mala_create => 'माळ तयार करा';
+
+  @override
+  String get space_mala_create_helper => 'तयार करण्यासाठी नाव आणि मंत्र जोडा';
+
+  @override
+  String get space_mala_discard_title => 'ही माळ रद्द करायची?';
+
+  @override
+  String get space_mala_create_failed =>
+      'माळ जोडता आली नाही. पुन्हा प्रयत्न करा.';
+
+  @override
+  String get space_mala_added_title => 'माळ जोडली';
+
+  @override
+  String get space_mala_added_body =>
+      'या स्पेसचे सदस्य आता ती शोधून आपल्या माळेवर तिचा सराव करू शकतात.';
+
+  @override
+  String get space_mala_back_to_space => 'स्पेसवर परत';
+
+  @override
+  String get space_mala_image_failed =>
+      'माळ जोडली, पण तिची प्रतिमा अपलोड झाली नाही.';
+
+  @override
+  String get space_mala_create_forbidden => 'फक्त स्पेस ॲडमिन माळ जोडू शकतात.';
+
+  @override
+  String get space_malas_heading => 'माळा';
+
+  @override
   String get group_leave_space => 'स्पेस सोडा';
 
   @override
