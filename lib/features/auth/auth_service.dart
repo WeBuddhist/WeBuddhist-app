@@ -91,6 +91,15 @@ class AuthService {
   /// becoming the session.
   int _loginAttempt = 0;
 
+  /// The session an SMS code is becoming, by verification id. On Android it
+  /// can come from Firebase reading the SMS and from the typed code at the
+  /// same moment; both take this one exchange instead of racing two.
+  final _phoneSessions = <String, Future<SessionTokens>>{};
+
+  /// Verification ids whose code the person typed in. That sign-in hands
+  /// the session to the code screen, so the automatic one does not as well.
+  final _typedPhoneCodes = <String>{};
+
   /// True once, after [initialize] removed an Auth0 session from an earlier
   /// build. See [takeLegacySessionRemoved].
   bool _legacySessionRemoved = false;
@@ -159,6 +168,7 @@ class AuthService {
     try {
       await initialize();
       final attempt = ++_loginAttempt;
+      _forgetPhoneCodes();
       final start = await _firebase.verifyPhoneNumber(
         phoneNumber,
         resendToken: resendToken,
@@ -168,7 +178,11 @@ class AuthService {
           return PhoneLoginStart.codeSent(
             verificationId: start.verificationId,
             resendToken: start.resendToken,
-            autoSignIn: _autoSignIn(start.autoVerified, attempt),
+            autoSignIn: _autoSignIn(
+              start.verificationId,
+              start.autoVerified,
+              attempt,
+            ),
           );
         case PhoneVerificationAutoVerified():
           return PhoneLoginStart.signedIn(
@@ -185,6 +199,7 @@ class AuthService {
   /// not happen, or when the person got there first by typing the code (the
   /// attempt has moved on) or left.
   Future<SessionTokens?> _autoSignIn(
+    String verificationId,
     Future<FirebaseProof?>? autoVerified,
     int attempt,
   ) async {
@@ -192,7 +207,13 @@ class AuthService {
     final proof = await autoVerified;
     if (proof == null) return null;
     try {
-      return await _exchange(methodPhone, proof, attempt: attempt);
+      final tokens = await _phoneSession(
+        verificationId,
+        () => _exchange(methodPhone, proof, attempt: attempt),
+      );
+      // The code was typed in meanwhile: that sign-in hands the session over.
+      if (_typedPhoneCodes.contains(verificationId)) return null;
+      return tokens;
     } catch (e) {
       _logger.warning('Automatic phone sign-in did not finish: $e');
       return null;
@@ -202,19 +223,67 @@ class AuthService {
   /// The person left the code screen, or went back to change the number.
   /// An automatic sign-in Android may still finish for that attempt is
   /// dropped: they chose not to go on with it.
-  void cancelPhoneSignIn() => _loginAttempt++;
+  void cancelPhoneSignIn() {
+    _loginAttempt++;
+    _forgetPhoneCodes();
+  }
 
-  /// Finishes a phone sign-in with the code from the SMS.
+  void _forgetPhoneCodes() {
+    _phoneSessions.clear();
+    _typedPhoneCodes.clear();
+  }
+
+  /// Finishes a phone sign-in with the code from the SMS. When Android has
+  /// already started signing in with the same code, this waits for that
+  /// sign-in instead of using the code a second time.
   Future<SessionTokens> loginWithPhoneCode({
     required String verificationId,
     required String smsCode,
-  }) => _login(
-    methodPhone,
-    () => _firebase.signInWithSmsCode(
-      verificationId: verificationId,
-      smsCode: smsCode,
-    ),
-  );
+  }) async {
+    _typedPhoneCodes.add(verificationId);
+    final running = _phoneSessions[verificationId];
+    if (running != null) {
+      try {
+        return await running;
+      } catch (e) {
+        throw _loginFailure(methodPhone, e);
+      }
+    }
+    return _phoneSession(
+      verificationId,
+      () => _login(
+        methodPhone,
+        () => _firebase.signInWithSmsCode(
+          verificationId: verificationId,
+          smsCode: smsCode,
+        ),
+      ),
+    );
+  }
+
+  /// The exchange already running (or done) for [verificationId], or a new
+  /// one from [signIn]. A failed one is forgotten, so a mistyped code can be
+  /// followed by the right one.
+  Future<SessionTokens> _phoneSession(
+    String verificationId,
+    Future<SessionTokens> Function() signIn,
+  ) {
+    final running = _phoneSessions[verificationId];
+    if (running != null) return running;
+    final session = signIn();
+    _phoneSessions[verificationId] = session;
+    unawaited(
+      session.then<void>(
+        (_) {},
+        onError: (Object _) {
+          if (identical(_phoneSessions[verificationId], session)) {
+            _phoneSessions.remove(verificationId);
+          }
+        },
+      ),
+    );
+    return session;
+  }
 
   Future<SessionTokens> _login(
     String method,
@@ -294,21 +363,29 @@ class AuthService {
     if (error is FirebaseSignInException) {
       if (error.isCancelled) {
         _logger.info('Sign-in with $method was cancelled by user');
-        return AuthException('Login was cancelled by user', code: cancelledCode);
+        return AuthException(
+          'Login was cancelled by user',
+          code: cancelledCode,
+        );
       }
       _logger.warning('Firebase sign-in with $method failed: ${error.code}');
       if (error.code == FirebaseSignInException.notConfigured) {
         return AuthException('Login is not configured', code: error.code);
       }
-      return AuthException('Sign-in failed (${error.code})', code: error.code);
+      // The provider's own words, e.g. Google's "[16] Account reauth
+      // failed": the code alone does not say what went wrong.
+      final detail = error.message?.trim() ?? '';
+      return AuthException(
+        detail.isEmpty
+            ? 'Sign-in failed (${error.code})'
+            : 'Sign-in failed (${error.code}): $detail',
+        code: error.code,
+      );
     }
     if (error is ProfileNamesRequiredException) {
       // Refused again with names filled in: nothing more the app can add.
       _logger.warning('Exchange for $method still asks for names');
-      return AuthException(
-        'Sign-in was refused (HTTP 422)',
-        code: 'http_422',
-      );
+      return AuthException('Sign-in was refused (HTTP 422)', code: 'http_422');
     }
     if (error is AuthApiException) {
       _logger.warning('Exchange for $method failed: $error');
@@ -446,6 +523,7 @@ class AuthService {
     _sessionGeneration++;
     // Disowns an exchange still on the wire: its answer signs no one in.
     _loginAttempt++;
+    _forgetPhoneCodes();
     try {
       await _tokens.clear();
     } catch (e) {

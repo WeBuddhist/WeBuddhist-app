@@ -88,6 +88,7 @@ class _SignIn implements FirebaseSignIn {
     resendToken: 7,
   );
   Object smsCode = const FirebaseProof(idToken: 'firebase-phone');
+  int smsCodeSignIns = 0;
 
   final List<String> verified = [];
   int? lastResendToken;
@@ -118,7 +119,10 @@ class _SignIn implements FirebaseSignIn {
   Future<FirebaseProof> signInWithSmsCode({
     required String verificationId,
     required String smsCode,
-  }) => _answer(this.smsCode);
+  }) {
+    smsCodeSignIns++;
+    return _answer(this.smsCode);
+  }
 
   @override
   Future<void> signOutProviders() async => providerSignOuts++;
@@ -217,6 +221,26 @@ void main() {
       await expectLater(
         auth.loginWithPhoneCode(verificationId: 'v-1', smsCode: '000000'),
         throwsA(_authException('invalid-verification-code')),
+      );
+    });
+
+    test("the provider's own words are kept for the logs", () async {
+      signIn.google = const FirebaseSignInException(
+        'google-unknownError',
+        '[16] Account reauth failed.',
+      );
+
+      await expectLater(
+        auth.loginWithGoogle(),
+        throwsA(
+          isA<AuthException>()
+              .having((e) => e.code, 'code', 'google-unknownError')
+              .having(
+                (e) => e.message,
+                'message',
+                contains('[16] Account reauth failed.'),
+              ),
+        ),
       );
     });
 
@@ -454,6 +478,55 @@ void main() {
       expect(await start.autoSignIn, isNull);
       // Only the typed code's exchange was ever stored.
       expect(store.tokens?.accessToken, session.accessToken);
+    });
+
+    test('a code typed while Android is signing in with it joins that '
+        'sign-in: one exchange, handed to the code screen', () async {
+      final sms = Completer<FirebaseProof?>();
+      signIn.phoneStart = PhoneVerificationCodeSent(
+        verificationId: 'v-1',
+        autoVerified: sms.future,
+      );
+      final start = await auth.requestPhoneCode('+919876543210');
+
+      // Android read the SMS; its exchange is on the wire.
+      final held = Completer<SessionTokens>();
+      api.exchangeResults.add(held);
+      sms.complete(const FirebaseProof(idToken: 'firebase-auto'));
+      await pumpEventQueue();
+      // The keyboard filled the same code in.
+      final typed = auth.loginWithPhoneCode(
+        verificationId: 'v-1',
+        smsCode: '123456',
+      );
+      held.complete(session);
+
+      expect((await typed).accessToken, session.accessToken);
+      expect(await start.autoSignIn, isNull);
+      expect(api.exchanges.single.token, 'firebase-auto');
+      expect(signIn.smsCodeSignIns, 0);
+      expect(store.tokens?.accessToken, session.accessToken);
+    });
+
+    test('a mistyped code is forgotten, so the right one is tried', () async {
+      await auth.requestPhoneCode('+919876543210');
+      signIn.smsCode = const FirebaseSignInException(
+        'invalid-verification-code',
+      );
+      await expectLater(
+        auth.loginWithPhoneCode(verificationId: 'v-1', smsCode: '000000'),
+        throwsA(_authException('invalid-verification-code')),
+      );
+
+      signIn.smsCode = const FirebaseProof(idToken: 'firebase-phone');
+      api.exchangeResults.add(session);
+      final tokens = await auth.loginWithPhoneCode(
+        verificationId: 'v-1',
+        smsCode: '123456',
+      );
+
+      expect(tokens.accessToken, session.accessToken);
+      expect(signIn.smsCodeSignIns, 2);
     });
 
     test('leaving the code screen drops a late automatic sign-in', () async {

@@ -75,6 +75,10 @@ class AuthNotifier extends StateNotifier<AuthState> {
   /// onboarding prefetch from re-applying `isLoggedIn: true` after logout.
   int _authEpoch = 0;
 
+  /// The SMS code Android signed in with by reading the message itself. A
+  /// code typed in for it afterwards has nothing left to do.
+  String? _autoSignedInVerificationId;
+
   /// Epoch of the auth attempt analytics is identified as, or null once
   /// reset. See [_resetAnalyticsIdentity].
   int? _identityEpoch;
@@ -511,6 +515,7 @@ class AuthNotifier extends StateNotifier<AuthState> {
     unawaited(
       start.autoSignIn?.then((autoCredentials) async {
         if (autoCredentials == null || !mounted) return;
+        _autoSignedInVerificationId = start.verificationId;
         _bumpAuthEpoch();
         await _handleSuccessfulLogin(
           autoCredentials,
@@ -535,6 +540,10 @@ class AuthNotifier extends StateNotifier<AuthState> {
     required String smsCode,
     AuthSource? source,
   }) async {
+    // Android already signed in with this code by reading the SMS, and that
+    // sign-in is finishing; the screen closes when it does. Finishing it a
+    // second time would cancel the first.
+    if (verificationId == _autoSignedInVerificationId) return null;
     _bumpAuthEpoch();
     final result = await ref.read(loginWithPhoneCodeUseCaseProvider)(
       LoginWithPhoneCodeParams(
