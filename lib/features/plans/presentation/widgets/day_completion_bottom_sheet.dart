@@ -185,7 +185,7 @@ class _DayCompletionBottomSheetState
                     color: colorScheme.surface.withValues(alpha: 0.85),
                   ),
                 )
-                : const Icon(AppAssets.readerShare, size: 22),
+                : const Icon(AppAssets.share, size: 22),
         label: Text(
           context.l10n.share,
           style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700),

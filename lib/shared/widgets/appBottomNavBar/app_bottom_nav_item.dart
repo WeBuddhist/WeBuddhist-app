@@ -92,10 +92,19 @@ class AppBottomNavItem<T> extends StatelessWidget {
       );
     }
 
+    final color = isSelected ? activeColor : inactiveColor;
+    final icon = isSelected ? model.selectedIcon : model.unSelectedIcon;
+    if (icon != null) {
+      return IconTheme(
+        data: IconThemeData(size: 24, color: color),
+        child: icon,
+      );
+    }
+
     return PhosphorIcon(
-      isSelected ? model.selectedIconData : model.unSelectedIconData,
+      isSelected ? model.selectedIconData! : model.unSelectedIconData!,
       size: 24,
-      color: isSelected ? activeColor : inactiveColor,
+      color: color,
     );
   }
 }
@@ -115,7 +124,7 @@ class _NavProfileAvatar extends StatelessWidget {
   final bool isSelected;
   final Color activeColor;
   final Color inactiveColor;
-  final IconData fallbackIcon;
+  final IconData? fallbackIcon;
   final Color iconColor;
 
   static const _size = 26.0;
@@ -132,7 +141,10 @@ class _NavProfileAvatar extends StatelessWidget {
           width: _size,
           height: _size,
           fit: BoxFit.cover,
-          errorWidget: PhosphorIcon(fallbackIcon, size: _size, color: iconColor),
+          errorWidget:
+              fallbackIcon == null
+                  ? const SizedBox.shrink()
+                  : PhosphorIcon(fallbackIcon!, size: _size, color: iconColor),
         ),
       ),
     );
@@ -162,8 +174,13 @@ class _NavBadgeDot extends StatelessWidget {
 }
 
 class AppBottomBarItemModel<T> {
-  final IconData selectedIconData;
-  final IconData unSelectedIconData;
+  final IconData? selectedIconData;
+  final IconData? unSelectedIconData;
+
+  /// Drawn icons, for a tab whose icon isn't a font glyph; sized and coloured
+  /// through [IconTheme]. Each takes the place of its [IconData].
+  final Widget? selectedIcon;
+  final Widget? unSelectedIcon;
   final String label;
   final Widget? selectedWidget;
   final String? avatarUrl;
@@ -174,14 +191,20 @@ class AppBottomBarItemModel<T> {
   final T type;
 
   AppBottomBarItemModel({
-    required this.selectedIconData,
-    required this.unSelectedIconData,
+    this.selectedIconData,
+    this.unSelectedIconData,
+    this.selectedIcon,
+    this.unSelectedIcon,
     required this.selectedWidget,
     required this.label,
     required this.type,
     this.avatarUrl,
     this.hasBadge = false,
-  });
+  }) : assert(
+         (selectedIcon != null || selectedIconData != null) &&
+             (unSelectedIcon != null || unSelectedIconData != null),
+         'Each state needs an icon: a widget or IconData.',
+       );
 
   @override
   bool operator ==(covariant AppBottomBarItemModel<T> other) {

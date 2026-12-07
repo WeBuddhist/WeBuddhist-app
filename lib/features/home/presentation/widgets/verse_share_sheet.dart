@@ -350,7 +350,7 @@ class _VerseShareSheetState extends State<VerseShareSheet> {
                               color: colorScheme.onSurface,
                             ),
                           )
-                          : Icon(AppAssets.readerShare, size: 22),
+                          : Icon(AppAssets.share, size: 22),
                   label: Text(
                     localizations.share_this_verse,
                     strutStyle: AppFontConfig.tibetanStrutStyle(

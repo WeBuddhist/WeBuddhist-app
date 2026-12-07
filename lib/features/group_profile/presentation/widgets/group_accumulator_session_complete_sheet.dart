@@ -472,7 +472,7 @@ class _GroupAccumulatorSessionCompleteSheetState
                           ),
                         )
                       : Icon(
-                          AppAssets.readerShare,
+                          AppAssets.share,
                           size: 22,
                           color: isDark
                               ? AppColors.textPrimaryDark

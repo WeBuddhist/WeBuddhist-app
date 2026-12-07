@@ -1650,7 +1650,7 @@ class _PlanDetailsState extends ConsumerState<PlanDetails>
                                 ).colorScheme.surface.withValues(alpha: 0.85),
                               ),
                             )
-                            : const Icon(AppAssets.readerShare, size: 22),
+                            : const Icon(AppAssets.share, size: 22),
                     label: Text(
                       localizations.share,
                       style: const TextStyle(

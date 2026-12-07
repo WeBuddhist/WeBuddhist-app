@@ -4,6 +4,7 @@ import 'package:flutter_pecha/features/more/presentation/me_screen.dart';
 import 'package:flutter_pecha/features/plans/data/models/user/user_plans_model.dart';
 import 'package:flutter_pecha/core/constants/app_assets.dart';
 import 'package:flutter_pecha/core/l10n/generated/app_localizations.dart';
+import 'package:flutter_pecha/core/widgets/meditation_icon.dart';
 import 'package:flutter_pecha/features/connect/presentation/providers/connect_space_providers.dart';
 import 'package:flutter_pecha/features/connect/presentation/screens/connect_tab_screen.dart';
 import 'package:flutter_pecha/features/home/presentation/screens/home_screen.dart';
@@ -61,8 +62,8 @@ List<AppBottomBarItemModel<int>> mainNavigationItems(
       type: 1,
       label: localizations.nav_practice,
       selectedWidget: const PracticeExploreScreen(),
-      selectedIconData: AppAssets.practiceSelected,
-      unSelectedIconData: AppAssets.practiceUnselected,
+      selectedIcon: const MeditationIcon(fill: true),
+      unSelectedIcon: const MeditationIcon(),
     ),
     AppBottomBarItemModel(
       type: 2,
