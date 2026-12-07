@@ -188,7 +188,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get mala_group_accumulations => 'पाठ को इसमें जोड़ें';
 
   @override
-  String get mala_groups_section => 'कार्यक्रम';
+  String get mala_groups_section => 'स्पेस';
 
   @override
   String get mala_group_untitled => 'बिना शीर्षक वाला स्पेस';
@@ -2275,7 +2275,7 @@ class AppLocalizationsHi extends AppLocalizations {
   }
 
   @override
-  String group_remove_member_message(String duration, Object name) {
+  String group_remove_member_message(String duration) {
     return 'उन्हें इस स्पेस से हटा दिया जाएगा और वे $duration तक फिर से शामिल नहीं हो पाएँगे।';
   }
 
@@ -3607,7 +3607,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get event_prayer_random => 'Random';
 
   @override
-  String get event_prayer_finding => 'Finding a pray request...';
+  String get event_prayer_finding => 'Finding a blessing request...';
 
   @override
   String get event_prayer_found => 'This person needs your prayer';

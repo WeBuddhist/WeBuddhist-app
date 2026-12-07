@@ -97,7 +97,7 @@
     }
   },
   "mala_group_accumulations": "Add recitation to",
-  "mala_groups_section": "Events",
+  "mala_groups_section": "Groups",
   "mala_group_untitled": "Untitled space",
   "mala_all_time_accumulation": "My all-time accumulation",
   "mala_personal_practice": "Personal practice",
@@ -2098,7 +2098,7 @@
   "event_prayer_update_failed": "The prayer request couldn't be updated",
   "event_prayer_find": "Find a prayer for you",
   "event_prayer_random": "Random",
-  "event_prayer_finding": "Finding a pray request...",
+  "event_prayer_finding": "Finding a blessing request...",
   "event_prayer_found": "This person needs your prayer",
   "event_prayer_skip": "Skip",
   "event_prayer_next": "Next prayer request",

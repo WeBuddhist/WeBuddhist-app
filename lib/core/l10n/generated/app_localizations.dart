@@ -406,7 +406,7 @@ abstract class AppLocalizations {
   /// No description provided for @mala_groups_section.
   ///
   /// In en, this message translates to:
-  /// **'Events'**
+  /// **'Groups'**
   String get mala_groups_section;
 
   /// No description provided for @mala_group_untitled.
@@ -4055,7 +4055,7 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'They\'ll be removed from this space and can\'t rejoin for {duration}.'**
-  String group_remove_member_message(String duration, Object name);
+  String group_remove_member_message(String duration);
 
   /// No description provided for @group_remove_member_blocked_for.
   ///
@@ -6212,7 +6212,7 @@ abstract class AppLocalizations {
   /// No description provided for @event_prayer_finding.
   ///
   /// In en, this message translates to:
-  /// **'Finding a pray request...'**
+  /// **'Finding a blessing request...'**
   String get event_prayer_finding;
 
   /// No description provided for @event_prayer_found.

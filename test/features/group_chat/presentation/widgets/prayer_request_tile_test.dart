@@ -265,7 +265,7 @@ void main() {
 
   testWidgets('nobody praying yet reads Pray with no count', (tester) async {
     await _pump(tester, count: 0, prayedByMe: false);
-    expect(find.text('Pray'), findsOneWidget);
+    expect(find.text('Blessing'), findsOneWidget);
     expect(find.text('Be the first to pray'), findsOneWidget);
     expect(find.textContaining('praying'), findsNothing);
   });
@@ -275,7 +275,7 @@ void main() {
   ) async {
     await _pump(tester, count: 0, prayedByMe: false, isCompleted: true);
     expect(find.text('Be the first to pray'), findsNothing);
-    expect(find.text('Pray'), findsNothing);
+    expect(find.text('Blessing'), findsNothing);
     expect(find.byIcon(AppAssets.checks), findsOneWidget);
   });
 
@@ -284,7 +284,7 @@ void main() {
   ) async {
     await _pump(tester, count: 2, total: 4, prayedByMe: false, isCompleted: true);
     expect(find.text('2 people · 4 prayers'), findsOneWidget);
-    expect(find.text('Pray'), findsNothing);
+    expect(find.text('Blessing'), findsNothing);
     expect(find.byIcon(AppAssets.checks), findsOneWidget);
   });
 
@@ -292,23 +292,23 @@ void main() {
     tester,
   ) async {
     await _pump(tester, count: 3, prayedByMe: false);
-    expect(find.text('Pray'), findsOneWidget);
-    expect(find.text('3 people prayed'), findsOneWidget);
+    expect(find.text('Blessing'), findsOneWidget);
+    expect(find.text('3 more blessing'), findsOneWidget);
   });
 
   testWidgets('once I pray the button still reads Pray with my count', (
     tester,
   ) async {
     await _pump(tester, count: 1, prayedByMe: true, mine: 3);
-    expect(find.text('Pray'), findsOneWidget);
+    expect(find.text('Blessing'), findsOneWidget);
     expect(find.text('+3'), findsOneWidget);
     expect(find.text('Praying'), findsNothing);
-    expect(find.text('1 person prayed'), findsOneWidget);
+    expect(find.text('1 blessing'), findsOneWidget);
   });
 
   testWidgets('a prayer with no count yet shows no badge', (tester) async {
     await _pump(tester, count: 1, prayedByMe: true);
-    expect(find.text('Pray'), findsOneWidget);
+    expect(find.text('Blessing'), findsOneWidget);
     expect(find.textContaining('+'), findsNothing);
   });
 
@@ -322,7 +322,7 @@ void main() {
       recent: const [ChatPrayerUserDTO(userId: 'u2', name: 'Pema')],
     );
     expect(find.text('12 people · 31 prayers'), findsOneWidget);
-    expect(find.textContaining('more prayed'), findsNothing);
+    expect(find.textContaining('more blessing'), findsNothing);
   });
 
   testWidgets('one person, one prayer reads in the singular', (tester) async {
@@ -341,7 +341,7 @@ void main() {
         ChatPrayerUserDTO(userId: 'u4', name: 'Karma'),
       ],
     );
-    expect(find.text('+13 more prayed'), findsOneWidget);
+    expect(find.text('+13 more blessing'), findsOneWidget);
   });
 
   testWidgets('tapping the count on my own request opens the roster', (
@@ -356,7 +356,7 @@ void main() {
       onShowSupporters: () => opened = true,
     );
     expect(find.byIcon(AppAssets.caretRight), findsOneWidget);
-    await tester.tap(find.text('2 people prayed'));
+    await tester.tap(find.text('2 more blessing'));
     expect(opened, isTrue);
   });
 
@@ -370,9 +370,9 @@ void main() {
       prayedByMe: false,
       onShowSupporters: () => opened = true,
     );
-    expect(find.text('2 people prayed'), findsOneWidget);
+    expect(find.text('2 more blessing'), findsOneWidget);
     expect(find.byIcon(AppAssets.caretRight), findsNothing);
-    await tester.tap(find.text('2 people prayed'));
+    await tester.tap(find.text('2 more blessing'));
     expect(opened, isFalse);
   });
 
@@ -381,8 +381,8 @@ void main() {
   ) async {
     await _pump(tester, count: 0, prayedByMe: false, isOwn: true);
     expect(find.text('You'), findsOneWidget);
-    expect(find.text('Pray'), findsNothing);
-    expect(find.text('Waiting for the first prayer...'), findsOneWidget);
+    expect(find.text('Blessing'), findsNothing);
+    expect(find.text('Waiting for the first blessing...'), findsOneWidget);
   });
 
   testWidgets('my own request offers Edit from its menu', (tester) async {
@@ -472,7 +472,7 @@ void main() {
     var prayed = 0;
     await _pump(tester, count: 0, prayedByMe: false, onPray: () => prayed++);
 
-    await tester.tap(find.text('Pray'));
+    await tester.tap(find.text('Blessing'));
     await tester.pump();
     expect(prayed, 1);
     expect(find.text('Om Mani Padme Hum'), findsOneWidget);
@@ -492,7 +492,7 @@ void main() {
       mine: 1,
       onPray: () => prayed++,
     );
-    await tester.tap(find.text('Pray'));
+    await tester.tap(find.text('Blessing'));
     await tester.pump();
     expect(prayed, 1);
     expect(find.text('Om Mani Padme Hum'), findsOneWidget);
@@ -510,7 +510,7 @@ void main() {
       // An organiser's choice other than the built-in Mani.
       mantra: 'Om Tare Tuttare Ture Soha',
     );
-    await tester.tap(find.text('Pray'));
+    await tester.tap(find.text('Blessing'));
     await tester.pump();
     expect(find.text('Om Tare Tuttare Ture Soha'), findsOneWidget);
     expect(find.text('Om Mani Padme Hum'), findsNothing);
@@ -527,7 +527,7 @@ void main() {
       onPray: () {},
       mantra: ' ',
     );
-    await tester.tap(find.text('Pray'));
+    await tester.tap(find.text('Blessing'));
     await tester.pump();
     expect(find.text('Om Mani Padme Hum'), findsOneWidget);
     await tester.pumpAndSettle();

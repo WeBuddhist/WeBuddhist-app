@@ -189,7 +189,7 @@ class AppLocalizationsMn extends AppLocalizations {
   String get mala_group_accumulations => 'Уншлага нэмэх';
 
   @override
-  String get mala_groups_section => 'Арга хэмжээ';
+  String get mala_groups_section => 'Орон зай';
 
   @override
   String get mala_group_untitled => 'Нэргүй орон зай';
@@ -2282,7 +2282,7 @@ class AppLocalizationsMn extends AppLocalizations {
   }
 
   @override
-  String group_remove_member_message(String duration, Object name) {
+  String group_remove_member_message(String duration) {
     return 'Түүнийг энэ орон зайгаас хасах бөгөөд $duration хугацаанд дахин нэгдэх боломжгүй.';
   }
 
@@ -3620,7 +3620,7 @@ class AppLocalizationsMn extends AppLocalizations {
   String get event_prayer_random => 'Random';
 
   @override
-  String get event_prayer_finding => 'Finding a pray request...';
+  String get event_prayer_finding => 'Finding a blessing request...';
 
   @override
   String get event_prayer_found => 'This person needs your prayer';

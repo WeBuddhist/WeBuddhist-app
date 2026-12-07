@@ -183,7 +183,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get mala_group_accumulations => '加入持誦計數';
 
   @override
-  String get mala_groups_section => 'Groups';
+  String get mala_groups_section => '社群';
 
   @override
   String get mala_group_untitled => '未命名社群';
@@ -2165,12 +2165,12 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String group_remove_member_title(String name) {
-    return '要從社群中移除嗎？';
+    return '移除 $name';
   }
 
   @override
-  String group_remove_member_message(String duration, Object name) {
-    return '$name 將被移出此社群，且在禁令解除前無法重新加入';
+  String group_remove_member_message(String duration) {
+    return '對方將被移出此社群，並在 $duration 內無法重新加入。';
   }
 
   @override
@@ -3447,7 +3447,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get event_prayer_random => 'Random';
 
   @override
-  String get event_prayer_finding => 'Finding a pray request...';
+  String get event_prayer_finding => 'Finding a blessing request...';
 
   @override
   String get event_prayer_found => 'This person needs your prayer';
@@ -5258,7 +5258,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get mala_group_accumulations => '加入持诵计数';
 
   @override
-  String get mala_groups_section => '活动';
+  String get mala_groups_section => '社群';
 
   @override
   String get mala_group_untitled => '未命名社群';
@@ -7194,7 +7194,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   }
 
   @override
-  String group_remove_member_message(String duration, Object name) {
+  String group_remove_member_message(String duration) {
     return '对方将被移出此社群，并在 $duration 内无法重新加入。';
   }
 
