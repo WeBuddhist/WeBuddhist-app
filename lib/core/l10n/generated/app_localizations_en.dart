@@ -5547,4 +5547,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get space_entry_event_missing => 'This event couldn\'t be found.';
+
+  @override
+  String get event_prayer_sign_in_hint =>
+      'Sign in to add blessing requests and pray for others.';
+
+  @override
+  String get event_live_tab_text => 'Text';
+
+  @override
+  String get home_live_events => 'Live Events';
 }

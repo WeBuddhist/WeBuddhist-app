@@ -1789,5 +1789,8 @@
   "guest_name_hint": "您的名字",
   "guest_name_required": "请输入您的名字以继续。",
   "login_error_guest_too_many": "来自此网络的访客过多，请稍后再试。",
-  "space_entry_event_missing": "找不到这个活动。"
+  "space_entry_event_missing": "找不到这个活动。",
+  "event_prayer_sign_in_hint": "登录后即可加入回向名单，并为他人祈愿。",
+  "event_live_tab_text": "经文",
+  "home_live_events": "直播活动"
 }

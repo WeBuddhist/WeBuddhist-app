@@ -11109,4 +11109,25 @@ class TolgeeAppLocalizations extends AppLocalizations {
     'space_entry_event_missing',
     () => _fallback.space_entry_event_missing,
   );
+
+  @override
+  String get event_prayer_sign_in_hint => TolgeeBridge.get(
+    localeName,
+    'event_prayer_sign_in_hint',
+    () => _fallback.event_prayer_sign_in_hint,
+  );
+
+  @override
+  String get event_live_tab_text => TolgeeBridge.get(
+    localeName,
+    'event_live_tab_text',
+    () => _fallback.event_live_tab_text,
+  );
+
+  @override
+  String get home_live_events => TolgeeBridge.get(
+    localeName,
+    'home_live_events',
+    () => _fallback.home_live_events,
+  );
 }

@@ -7,17 +7,12 @@ import 'package:flutter_pecha/core/constants/app_config.dart';
 import 'package:flutter_pecha/core/extensions/context_ext.dart';
 import 'package:flutter_pecha/core/theme/font_config.dart';
 import 'package:flutter_pecha/core/l10n/generated/app_localizations.dart';
-import 'package:flutter_pecha/features/home/domain/entities/today_event.dart';
 import 'package:flutter_pecha/features/home/presentation/providers/streak_provider.dart';
-import 'package:flutter_pecha/features/home/presentation/providers/today_events_provider.dart';
-import 'package:flutter_pecha/features/home/presentation/utils/home_live_event_navigation.dart';
 import 'package:flutter_pecha/features/home/presentation/widgets/home_chat_button.dart';
-import 'package:flutter_pecha/features/home/presentation/widgets/today_event_badge.dart';
 import 'package:flutter_pecha/features/more/presentation/providers/user_stats_provider.dart';
 import 'package:flutter_pecha/features/more/presentation/widgets/streak_share_sheet.dart';
 import 'package:flutter_pecha/shared/utils/helper_functions.dart';
 import 'package:flutter_pecha/shared/widgets/main_tab_app_bar.dart';
-import 'package:flutter_pecha/features/home/presentation/utils/home_analytics.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -185,85 +180,6 @@ class HomeTabAppBar extends ConsumerWidget implements PreferredSizeWidget {
         _pinToFirstLine(context, const HomeChatButton()),
         const SizedBox(width: 8),
       ],
-    );
-  }
-}
-
-/// Optional today-event banner shown below the home tab app bar.
-class HomeEventBanner extends ConsumerStatefulWidget {
-  const HomeEventBanner({super.key});
-
-  @override
-  ConsumerState<HomeEventBanner> createState() => _HomeEventBannerState();
-}
-
-class _HomeEventBannerState extends ConsumerState<HomeEventBanner> {
-  Timer? _ticker;
-
-  @override
-  void initState() {
-    super.initState();
-    // Re-evaluates the daily window while the screen stays open.
-    _ticker = Timer.periodic(
-      const Duration(minutes: 1),
-      (_) => setState(() {}),
-    );
-  }
-
-  @override
-  void dispose() {
-    _ticker?.cancel();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final now = DateTime.now();
-    final events = ref
-        .watch(todayEventsFutureProvider)
-        .maybeWhen(
-          data:
-              (eventsEither) => eventsEither.fold(
-                (_) => const <TodayEvent>[],
-                (events) => events,
-              ),
-          orElse: () => const <TodayEvent>[],
-        );
-
-    if (events.isEmpty) {
-      return const SizedBox.shrink();
-    }
-
-    final items = [
-      for (final event in events)
-        TodayEventBadgeItem(
-          id: event.id,
-          name: event.name,
-          avatarUrl: event.groupAvatarUrl,
-          isLive: event.isActiveAt(now),
-        ),
-    ];
-    // Live events lead so the collapsed pill shows one that is on now.
-    final liveFirst = [
-      ...items.where((item) => item.isLive),
-      ...items.where((item) => !item.isLive),
-    ];
-
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(10, 0, 10, 8),
-      child: TodayEventBadge(
-        events: liveFirst,
-        onSelect: (eventId) {
-          ref
-              .read(homeAnalyticsProvider)
-              .cardTapped(
-                section: HomeSection.eventBanner,
-                targetId: eventId,
-                position: liveFirst.indexWhere((item) => item.id == eventId),
-              );
-          openHomeLiveEvent(context, eventId);
-        },
-      ),
     );
   }
 }

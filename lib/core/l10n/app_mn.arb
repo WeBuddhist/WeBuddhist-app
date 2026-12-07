@@ -1516,5 +1516,8 @@
   "guest_name_hint": "Таны нэр",
   "guest_name_required": "Үргэлжлүүлэхийн тулд нэрээ оруулна уу.",
   "login_error_guest_too_many": "Энэ сүлжээнээс хэт олон зочин нэгдсэн байна. Дараа дахин оролдоно уу.",
-  "space_entry_event_missing": "Энэ арга хэмжээ олдсонгүй."
+  "space_entry_event_missing": "Энэ арга хэмжээ олдсонгүй.",
+  "event_prayer_sign_in_hint": "Залбирлын хүсэлт нэмж, бусдын төлөө залбирахын тулд нэвтэрнэ үү.",
+  "event_live_tab_text": "Судар",
+  "home_live_events": "Шууд арга хэмжээ"
 }

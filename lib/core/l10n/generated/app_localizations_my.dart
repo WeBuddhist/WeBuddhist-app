@@ -5610,4 +5610,14 @@ class AppLocalizationsMy extends AppLocalizations {
 
   @override
   String get space_entry_event_missing => 'ဤအစီအစဉ်ကို ရှာမတွေ့ပါ။';
+
+  @override
+  String get event_prayer_sign_in_hint =>
+      'ဆုတောင်းပေးရန် တောင်းဆိုချက် ထည့်ရန်နှင့် အခြားသူများအတွက် ဆုတောင်းရန် ဝင်ရောက်ပါ။';
+
+  @override
+  String get event_live_tab_text => 'စာသား';
+
+  @override
+  String get home_live_events => 'တိုက်ရိုက်ပွဲများ';
 }

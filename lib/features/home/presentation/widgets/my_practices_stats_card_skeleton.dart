@@ -22,14 +22,14 @@ class MyPracticesStatsCardSkeleton extends StatelessWidget {
           child: const SizedBox(
             height: MyPracticesStatsCard.minHeight,
             child: Padding(
-              padding: EdgeInsets.symmetric(horizontal: 14),
+              padding: EdgeInsets.symmetric(horizontal: 20),
               child: Row(
                 children: [
-                  Bone(width: 120, height: 18),
+                  Bone(width: 130, height: 22),
                   Spacer(),
-                  Bone(width: 72, height: 16),
-                  SizedBox(width: 10),
-                  Bone.circle(size: 28),
+                  Bone(width: 72, height: 18),
+                  SizedBox(width: 8),
+                  Bone.circle(size: 24),
                 ],
               ),
             ),

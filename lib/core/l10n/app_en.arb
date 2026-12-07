@@ -3093,5 +3093,14 @@
   "space_entry_event_missing": "This event couldn't be found.",
   "@space_entry_event_missing": {
     "description": "Shown when a link from a space's web page points to an event the app cannot find"
+  },
+  "event_prayer_sign_in_hint": "Sign in to add blessing requests and pray for others.",
+  "event_live_tab_text": "Text",
+  "@event_live_tab_text": {
+    "description": "Tab under a live collection event's stream that shows the text being recited"
+  },
+  "home_live_events": "Live Events",
+  "@home_live_events": {
+    "description": "Heading of the sessions live now at the top of Home"
   }
 }

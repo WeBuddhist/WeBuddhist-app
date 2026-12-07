@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:flutter_pecha/core/config/locale/locale_notifier.dart';
 import 'package:flutter_pecha/core/realtime/realtime_providers.dart';
 import 'package:flutter_pecha/core/realtime/signal_listener.dart';
 import 'package:flutter_pecha/core/realtime/signal_paths.dart';
@@ -11,7 +10,7 @@ import 'package:flutter_pecha/features/connect/presentation/providers/connect_po
 import 'package:flutter_pecha/features/connect/presentation/providers/connect_providers.dart';
 import 'package:flutter_pecha/features/connect/presentation/providers/connect_unified_feed_providers.dart';
 import 'package:flutter_pecha/features/connect/presentation/utils/connect_event_filter_utils.dart';
-import 'package:flutter_pecha/features/home/presentation/providers/use_case_providers.dart';
+import 'package:flutter_pecha/features/home/presentation/providers/home_live_events_provider.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// Merges a post's new comments in when someone comments, keeping the pages
@@ -88,13 +87,13 @@ final featuredEventsSignalProvider = Provider.autoDispose<void>((ref) {
   );
 });
 
-/// Today's events revalidate through their source; the paged lists re-read
-/// their loaded rows only while they are alive.
+/// Home's live events and the paged lists are read again only while they
+/// are shown.
 void refreshEventListsIfShown(Ref ref) {
-  final language = ref.read(contentLanguageProvider);
-  ref
-      .read(todayEventsDomainRepositoryProvider)
-      .refreshTodayEvents(language: language);
+  // A session that starts or ends shows on Home at once.
+  if (ref.exists(todayLiveEventsProvider)) {
+    ref.invalidate(todayLiveEventsProvider);
+  }
   for (final filter in ConnectEventFormatFilter.values) {
     if (!ref.exists(myConnectEventsProvider(filter))) continue;
     ref.read(myConnectEventsProvider(filter).notifier).refreshLatest();

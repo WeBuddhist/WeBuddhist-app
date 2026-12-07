@@ -31,9 +31,20 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 /// Bottom sheet listing an event's or a space's prayer requests, with a
 /// prompt on top that opens the composer.
 class PrayerRequestsSheet extends ConsumerStatefulWidget {
-  const PrayerRequestsSheet({super.key, required this.scope, this.source});
+  const PrayerRequestsSheet({super.key, required this.scope, this.source})
+    : embedded = false;
+
+  /// The same list in a page's own body, as a live event's tab: no handle
+  /// or title, and it fills the height it is given.
+  const PrayerRequestsSheet.embedded({
+    super.key,
+    required this.scope,
+    this.source,
+  }) : embedded = true;
 
   final PrayerRoomScope scope;
+
+  final bool embedded;
 
   /// What opened the sheet, for `prayer_requests_opened`.
   final String? source;
@@ -63,8 +74,12 @@ class PrayerRequestsSheet extends ConsumerStatefulWidget {
 class _PrayerRequestsSheetState extends ConsumerState<PrayerRequestsSheet> {
   final _sheetController = DraggableScrollableController();
 
-  /// Owned by the draggable sheet; only listened to here.
+  /// Owned by the draggable sheet, or by [_ownList] when embedded; only
+  /// listened to here.
   ScrollController? _listController;
+
+  /// The list's controller when embedded, where no sheet provides one.
+  ScrollController? _ownList;
 
   /// Two resting heights only: where it opens, and full. A drag in either
   /// direction snaps to the nearer one; a drag below the opening height
@@ -102,6 +117,7 @@ class _PrayerRequestsSheetState extends ConsumerState<PrayerRequestsSheet> {
           source: widget.source,
         );
     _providers = ProviderScope.containerOf(context, listen: false);
+    if (widget.embedded) _attachList(_ownList = ScrollController());
   }
 
   @override
@@ -113,6 +129,7 @@ class _PrayerRequestsSheetState extends ConsumerState<PrayerRequestsSheet> {
     _disposed = true;
     _listController?.removeListener(_onScroll);
     _sheetController.dispose();
+    _ownList?.dispose();
     super.dispose();
   }
 
@@ -345,6 +362,52 @@ class _PrayerRequestsSheetState extends ConsumerState<PrayerRequestsSheet> {
     // closed room shows its notice alone.
     final canFilter = roomReady;
 
+    List<Widget> content(ScrollController scrollController) => [
+      const SizedBox(height: 8),
+      if (canCompose)
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+          child: PrayerRequestPrompt(
+            hintText: context.l10n.event_prayer_add,
+            onTap: () => unawaited(_openComposer()),
+          ),
+        )
+      else if (roomReady)
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+          child: _ClosedBanner(
+            text: context.l10n.event_prayer_closed,
+            isDark: isDark,
+          ),
+        ),
+      if (canFilter)
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 2, 16, 6),
+          child: PrayerRequestsFilterBar(
+            filter: state.filter,
+            total: state.total,
+            onOpenSort: () => unawaited(_openSort(state.filter)),
+            onClearIntention:
+                () => unawaited(_applyFilter(state.filter.withoutIntention())),
+            onFindPrayer:
+                _canFindPrayer(state) ? () => unawaited(_findPrayer()) : null,
+          ),
+        ),
+      Expanded(
+        child: _buildBody(
+          context,
+          state,
+          isDark,
+          scrollController,
+          takesRequests: takesRequests,
+        ),
+      ),
+    ];
+
+    if (widget.embedded) {
+      return SafeArea(top: false, child: Column(children: content(_ownList!)));
+    }
+
     return DraggableScrollableSheet(
       controller: _sheetController,
       initialChildSize: _initialSize,
@@ -392,49 +455,7 @@ class _PrayerRequestsSheetState extends ConsumerState<PrayerRequestsSheet> {
                     ),
                   ),
                 ),
-                const SizedBox(height: 8),
-                if (canCompose)
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-                    child: PrayerRequestPrompt(
-                      hintText: context.l10n.event_prayer_add,
-                      onTap: () => unawaited(_openComposer()),
-                    ),
-                  )
-                else if (roomReady)
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-                    child: _ClosedBanner(
-                      text: context.l10n.event_prayer_closed,
-                      isDark: isDark,
-                    ),
-                  ),
-                if (canFilter)
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 2, 16, 6),
-                    child: PrayerRequestsFilterBar(
-                      filter: state.filter,
-                      total: state.total,
-                      onOpenSort: () => unawaited(_openSort(state.filter)),
-                      onClearIntention:
-                          () => unawaited(
-                            _applyFilter(state.filter.withoutIntention()),
-                          ),
-                      onFindPrayer:
-                          _canFindPrayer(state)
-                              ? () => unawaited(_findPrayer())
-                              : null,
-                    ),
-                  ),
-                Expanded(
-                  child: _buildBody(
-                    context,
-                    state,
-                    isDark,
-                    scrollController,
-                    takesRequests: takesRequests,
-                  ),
-                ),
+                ...content(scrollController),
               ],
             ),
           ),

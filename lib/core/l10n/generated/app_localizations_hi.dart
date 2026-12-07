@@ -5570,4 +5570,14 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get space_entry_event_missing => 'यह कार्यक्रम नहीं मिला।';
+
+  @override
+  String get event_prayer_sign_in_hint =>
+      'प्रार्थना अनुरोध जोड़ने और दूसरों के लिए प्रार्थना करने के लिए साइन इन करें।';
+
+  @override
+  String get event_live_tab_text => 'पाठ';
+
+  @override
+  String get home_live_events => 'लाइव कार्यक्रम';
 }

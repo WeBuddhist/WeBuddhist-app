@@ -21,8 +21,8 @@ import 'package:flutter_pecha/features/group_profile/data/models/group_event_mod
 import 'package:flutter_pecha/features/group_profile/domain/entities/group_events_page.dart';
 import 'package:flutter_pecha/features/group_profile/domain/repositories/group_profile_repository.dart';
 import 'package:flutter_pecha/features/group_profile/presentation/providers/group_profile_providers.dart';
-import 'package:flutter_pecha/features/home/domain/repositories/home_repository.dart';
-import 'package:flutter_pecha/features/home/presentation/providers/use_case_providers.dart';
+import 'package:flutter_pecha/features/group_profile/domain/entities/group_event.dart';
+import 'package:flutter_pecha/features/home/presentation/providers/home_live_events_provider.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fpdart/fpdart.dart';
@@ -197,22 +197,11 @@ class _FakeGroupProfile extends Fake
   }
 }
 
-class _FakeTodayEvents extends Fake implements TodayEventsRepositoryInterface {
-  int refreshes = 0;
-
-  @override
-  Future<Either<Failure, Unit>> refreshTodayEvents({
-    required String language,
-  }) async {
-    refreshes++;
-    return const Right(unit);
-  }
-}
-
 void main() {
   late FakeRealtimeSignals signals;
   late _FakeRemote remote;
-  late _FakeTodayEvents today;
+  /// Reads of Home's live events.
+  late int liveReads;
   late ProviderContainer container;
 
   ProviderContainer build({bool guest = false}) {
@@ -223,7 +212,10 @@ void main() {
         connectRepositoryProvider.overrideWithValue(
           ConnectRepositoryImpl(remote: remote, store: FakeScreenCacheStore()),
         ),
-        todayEventsDomainRepositoryProvider.overrideWithValue(today),
+        todayLiveEventsProvider.overrideWith((ref) async {
+          liveReads++;
+          return const <GroupEvent>[];
+        }),
         groupProfileRepositoryProvider.overrideWithValue(
           _FakeGroupProfile(remote),
         ),
@@ -237,7 +229,7 @@ void main() {
   setUp(() {
     signals = FakeRealtimeSignals();
     remote = _FakeRemote();
-    today = _FakeTodayEvents();
+    liveReads = 0;
     container = build();
     addTearDown(container.dispose);
   });
@@ -533,17 +525,20 @@ void main() {
       remote.groupIds = ['g1'];
       container.listen(myFeedSignalsProvider, (_, _) {});
       container.listen(myGroupsProvider, (_, _) {});
+      // Home is open, showing live events.
+      container.listen(todayLiveEventsProvider, (_, _) {});
       await pumpEventQueue();
       await pumpEventQueue();
+      expect(liveReads, 1);
       final path = SignalPaths.group('g1');
       signals.emit(path, {'events_changed_at': DateTime.utc(2026, 1, 1)});
       await settle();
-      expect(today.refreshes, 0);
+      expect(liveReads, 1);
 
       signals.emit(path, {'events_changed_at': DateTime.utc(2026, 1, 2)});
       signals.emit(path, {'events_changed_at': DateTime.utc(2026, 1, 3)});
       await settle();
-      expect(today.refreshes, 1);
+      expect(liveReads, 2);
     });
   });
 
@@ -617,13 +612,16 @@ void main() {
         'featured_changed_at': DateTime.utc(2026, 1, 1),
       });
       await settle();
-      expect(today.refreshes, 0);
+      // Home is not open: its live events are not read for nothing.
+      expect(liveReads, 0);
 
+      container.listen(todayLiveEventsProvider, (_, _) {});
+      await pumpEventQueue();
       signals.emit(SignalPaths.featuredEvents, {
         'featured_changed_at': DateTime.utc(2026, 1, 2),
       });
       await settle();
-      expect(today.refreshes, 1);
+      expect(liveReads, 2);
     });
   });
 }

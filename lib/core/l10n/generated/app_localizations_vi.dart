@@ -5567,4 +5567,14 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get space_entry_event_missing => 'Không tìm thấy sự kiện này.';
+
+  @override
+  String get event_prayer_sign_in_hint =>
+      'Đăng nhập để thêm lời nhờ cầu nguyện và cầu nguyện cho người khác.';
+
+  @override
+  String get event_live_tab_text => 'Kinh văn';
+
+  @override
+  String get home_live_events => 'Sự kiện trực tiếp';
 }

@@ -105,6 +105,51 @@ abstract final class GroupEventLiveUtils {
     return playable.reduce((a, b) => b.displayOrder >= a.displayOrder ? b : a);
   }
 
+  /// Languages whose stream is live at [now], from [event] as fetched in
+  /// every language: those whose newest link is labelled live. None once
+  /// the event is over, when the labels may still say live.
+  static Set<String> liveLanguages(GroupEvent event, DateTime now) {
+    if (hasEnded(event, now)) return const {};
+    return _liveLabeledLanguages(event);
+  }
+
+  /// The language menu's live dots: [liveLanguages], and those of
+  /// [seenLive] (streams that played live on this visit, which can run past
+  /// the event's end) whose newest link still says live. A language whose
+  /// newest link is a recording gets none, even while it plays. Without the
+  /// [event] yet, [seenLive] as they are.
+  static Set<String> menuLiveLanguages(
+    GroupEvent? event,
+    DateTime now,
+    Iterable<String> seenLive,
+  ) {
+    if (event == null) return seenLive.toSet();
+    final labeled = _liveLabeledLanguages(event);
+    return {
+      for (final code in seenLive)
+        if (labeled.contains(code.trim().toLowerCase())) code,
+      ...liveLanguages(event, now),
+    };
+  }
+
+  /// Languages whose newest playable link is labelled live, the event's
+  /// dates aside.
+  static Set<String> _liveLabeledLanguages(GroupEvent event) {
+    final newest = <String, GroupEventLink>{};
+    for (final link in event.youtube) {
+      final code = link.language?.trim().toLowerCase() ?? '';
+      if (code.isEmpty || _videoIdOfLink(link) == null) continue;
+      final current = newest[code];
+      if (current == null || link.displayOrder >= current.displayOrder) {
+        newest[code] = link;
+      }
+    }
+    return {
+      for (final MapEntry(key: code, value: link) in newest.entries)
+        if (isLiveLabel(link.label)) code,
+    };
+  }
+
   /// YouTube id of the event's stream, or null when it has none.
   static String? videoIdOf(GroupEvent event) {
     final link = streamLinkOf(event);
