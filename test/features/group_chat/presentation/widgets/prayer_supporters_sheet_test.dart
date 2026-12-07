@@ -113,7 +113,7 @@ void main() {
       supporters: [_supporter('Tashi')],
     );
 
-    expect(find.text('1 person prayed'), findsOneWidget);
+    expect(find.text('1 blessing'), findsOneWidget);
     expect(find.byIcon(AppAssets.handsPraying), findsNothing);
     expect(find.textContaining('+'), findsNothing);
   });

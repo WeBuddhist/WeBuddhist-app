@@ -686,7 +686,7 @@ void main() {
     expect(
       find.descendant(
         of: find.byType(AppBar),
-        matching: find.text('Prayer requests'),
+        matching: find.text('Blessing request'),
       ),
       findsOneWidget,
     );
@@ -900,7 +900,7 @@ void main() {
       await _settle(tester);
 
       expect(tick(), findsOneWidget);
-      expect(find.text('Prayer requests'), findsOneWidget);
+      expect(find.text('Blessing request'), findsOneWidget);
     });
 
     testWidgets('the in-person page has no ticks or prayer requests', (
@@ -918,7 +918,7 @@ void main() {
       expect(find.byType(PlanCoverImage), findsOneWidget);
       expect(find.text('Tara of the day'), findsOneWidget);
       expect(tick(), findsNothing);
-      expect(find.text('Prayer requests'), findsNothing);
+      expect(find.text('Blessing request'), findsNothing);
       expect(find.text('Practice now'), findsNothing);
       expect(_activityList(tester).readOnly, isTrue);
     });
@@ -931,7 +931,7 @@ void main() {
 
       expect(find.byType(GroupEventLiveHeader), findsOneWidget);
       expect(find.byType(GroupEventMediaToggle), findsOneWidget);
-      expect(find.text('Prayer requests'), findsNothing);
+      expect(find.text('Blessing request'), findsNothing);
     });
 
     Future<List<String>> openedSubtaskIds(WidgetTester tester) async {
@@ -1042,7 +1042,7 @@ void main() {
       final chip = tester.getRect(
         find
             .ancestor(
-              of: find.text('Prayer requests'),
+              of: find.text('Blessing request'),
               matching: find.byType(Material),
             )
             .first,
@@ -1086,12 +1086,12 @@ void main() {
       expect(find.byType(GroupEventBackToLivePill), findsOneWidget);
       // One line under the player: the pill at the left margin, prayer
       // requests flush with the right margin.
-      expect(find.text('Prayer requests'), findsOneWidget);
+      expect(find.text('Blessing request'), findsOneWidget);
       final pill = tester.getRect(find.byType(GroupEventBackToLivePill));
       final chip = tester.getRect(
         find
             .ancestor(
-              of: find.text('Prayer requests'),
+              of: find.text('Blessing request'),
               matching: find.byType(Material),
             )
             .first,
@@ -1192,11 +1192,11 @@ void main() {
       expect(find.byType(GroupEventMediaToggle), findsOneWidget);
       expect(find.byType(GroupEventLanguageDropdown), findsNothing);
       // Prayer requests under the player only, not doubled in the bar.
-      expect(find.text('Prayer requests'), findsOneWidget);
+      expect(find.text('Blessing request'), findsOneWidget);
       expect(
         find.descendant(
           of: find.byType(AppBar),
-          matching: find.text('Prayer requests'),
+          matching: find.text('Blessing request'),
         ),
         findsNothing,
       );
