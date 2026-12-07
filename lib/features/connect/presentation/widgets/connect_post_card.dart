@@ -178,128 +178,124 @@ class _ConnectPostCardState extends ConsumerState<ConnectPostCard> {
         post.links.where((link) => link.url.trim().isNotEmpty).toList();
     final timestamp = post.publishedAt ?? post.createdAt;
 
-    return GestureDetector(
-      behavior: HitTestBehavior.opaque,
-      onTap: _toggleCaption,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          ConnectFeedCardHeader(
-            groupName: post.groupName,
-            groupAvatarUrl: post.groupAvatarUrl,
-            groupId: widget.showGroupLink ? post.groupId : null,
-            timestamp: timestamp,
-            stackTimestamp: true,
-            trailing: _buildHeaderMenu(isDark),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        ConnectFeedCardHeader(
+          groupName: post.groupName,
+          groupAvatarUrl: post.groupAvatarUrl,
+          groupId: widget.showGroupLink ? post.groupId : null,
+          timestamp: timestamp,
+          stackTimestamp: true,
+          trailing: _buildHeaderMenu(isDark),
+        ),
+        if (caption.isNotEmpty)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(
+              ConnectFeedCardLayout.horizontalPadding,
+              ConnectFeedCardLayout.bodyTopSpacing,
+              ConnectFeedCardLayout.horizontalPadding,
+              0,
+            ),
+            child: ConnectExpandableCaption(
+              text: caption,
+              expanded: _captionExpanded,
+              onToggle: _toggleCaption,
+              maxLines: _collapsedCaptionLines,
+              strutStyle:
+                  hasTibetanCaption
+                      ? AppFontConfig.tibetanStrutStyle(
+                        AppConfig.tibetanLanguageCode,
+                        15,
+                      )
+                      : null,
+              style: const TextStyle(
+                fontSize: 15,
+                fontWeight: FontWeight.w400,
+                height: 1.45,
+              ),
+            ),
           ),
-          if (caption.isNotEmpty)
-            Padding(
-              padding: const EdgeInsets.fromLTRB(
-                ConnectFeedCardLayout.horizontalPadding,
-                ConnectFeedCardLayout.bodyTopSpacing,
-                ConnectFeedCardLayout.horizontalPadding,
-                0,
-              ),
-              child: ConnectExpandableCaption(
-                text: caption,
-                expanded: _captionExpanded,
-                onToggle: _toggleCaption,
-                maxLines: _collapsedCaptionLines,
-                strutStyle:
-                    hasTibetanCaption
-                        ? AppFontConfig.tibetanStrutStyle(
-                          AppConfig.tibetanLanguageCode,
-                          15,
-                        )
-                        : null,
-                style: const TextStyle(
-                  fontSize: 15,
-                  fontWeight: FontWeight.w400,
-                  height: 1.45,
-                ),
-              ),
+        if (imageMedia.isNotEmpty) ...[
+          const SizedBox(height: ConnectFeedCardLayout.bodyToMediaSpacing),
+          ConnectFeedCardMediaFrame(
+            bottomSpacing:
+                links.isNotEmpty
+                    ? ConnectFeedCardLayout.bodyToMediaSpacing
+                    : ConnectFeedCardLayout.actionBarTopSpacing,
+            child: ConnectPostMediaGrid(
+              media: imageMedia,
+              isDark: isDark,
+              onTapImage: (index) => _openMediaViewer(imageMedia, index),
+              onDoubleTap: _toggleLike,
             ),
-          if (imageMedia.isNotEmpty) ...[
-            const SizedBox(height: ConnectFeedCardLayout.bodyToMediaSpacing),
-            ConnectFeedCardMediaFrame(
-              bottomSpacing:
-                  links.isNotEmpty
-                      ? ConnectFeedCardLayout.bodyToMediaSpacing
-                      : ConnectFeedCardLayout.actionBarTopSpacing,
-              child: ConnectPostMediaGrid(
-                media: imageMedia,
-                isDark: isDark,
-                onTapImage: (index) => _openMediaViewer(imageMedia, index),
-                onDoubleTap: _toggleLike,
-              ),
-            ),
-          ],
-          if (links.isNotEmpty)
-            Padding(
-              padding: EdgeInsets.fromLTRB(
-                ConnectFeedCardLayout.horizontalPadding,
-                imageMedia.isNotEmpty
-                    ? 0
-                    : ConnectFeedCardLayout.bodyToMediaSpacing,
-                ConnectFeedCardLayout.horizontalPadding,
-                ConnectFeedCardLayout.mediaBottomSpacing,
-              ),
-              child: Column(
-                children: [
-                  for (var i = 0; i < links.length; i++) ...[
-                    if (i > 0) const SizedBox(height: 8),
-                    ConnectPostLinkCard(
-                      url: links[i].url,
-                      label: links[i].label,
-                      onTap: () => _openPostLink(links[i]),
-                    ),
-                  ],
-                ],
-              ),
-            ),
-          ConnectFeedActionBar(
-            actions: [
-              (
-                icon: _isLiked ? AppAssets.heartFill : AppAssets.heart,
-                iconColor:
-                    _isLiked
-                        ? AppColors.error
-                        : (isDark
-                            ? AppColors.textSecondaryDark
-                            : AppColors.textSecondary),
-                count: _likeCount,
-                onTap: _toggleLike,
-                onCountTap:
-                    () => ConnectPostLikersSheet.show(
-                      context,
-                      ref,
-                      postId: post.id,
-                      likeCount: _likeCount,
-                    ),
-              ),
-              (
-                icon: AppAssets.chatCircle,
-                iconColor: null,
-                count: post.commentCount,
-                onTap: _openDetail,
-                onCountTap: null,
-              ),
-              (
-                icon: AppAssets.readerShare,
-                iconColor: null,
-                count: watchShareCount(
-                  ref,
-                  ShareSurface.post,
-                  post.id,
-                  base: post.shareCount,
-                ),
-                onTap: () => _sharePost(post),
-                onCountTap: null,
-              ),
-            ],
           ),
         ],
-      ),
+        if (links.isNotEmpty)
+          Padding(
+            padding: EdgeInsets.fromLTRB(
+              ConnectFeedCardLayout.horizontalPadding,
+              imageMedia.isNotEmpty
+                  ? 0
+                  : ConnectFeedCardLayout.bodyToMediaSpacing,
+              ConnectFeedCardLayout.horizontalPadding,
+              ConnectFeedCardLayout.mediaBottomSpacing,
+            ),
+            child: Column(
+              children: [
+                for (var i = 0; i < links.length; i++) ...[
+                  if (i > 0) const SizedBox(height: 8),
+                  ConnectPostLinkCard(
+                    url: links[i].url,
+                    label: links[i].label,
+                    onTap: () => _openPostLink(links[i]),
+                  ),
+                ],
+              ],
+            ),
+          ),
+        ConnectFeedActionBar(
+          actions: [
+            (
+              icon: _isLiked ? AppAssets.heartFill : AppAssets.heart,
+              iconColor:
+                  _isLiked
+                      ? AppColors.error
+                      : (isDark
+                          ? AppColors.textSecondaryDark
+                          : AppColors.textSecondary),
+              count: _likeCount,
+              onTap: _toggleLike,
+              onCountTap:
+                  () => ConnectPostLikersSheet.show(
+                    context,
+                    ref,
+                    postId: post.id,
+                    likeCount: _likeCount,
+                  ),
+            ),
+            (
+              icon: AppAssets.chatCircle,
+              iconColor: null,
+              count: post.commentCount,
+              onTap: _openDetail,
+              onCountTap: null,
+            ),
+            (
+              icon: AppAssets.readerShare,
+              iconColor: null,
+              count: watchShareCount(
+                ref,
+                ShareSurface.post,
+                post.id,
+                base: post.shareCount,
+              ),
+              onTap: () => _sharePost(post),
+              onCountTap: null,
+            ),
+          ],
+        ),
+      ],
     );
   }
 

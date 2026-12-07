@@ -363,6 +363,18 @@ class _AccumulatorFormState extends ConsumerState<_AccumulatorForm> {
     });
   }
 
+  /// The day to send for a date field. On an edit an unchanged day is left
+  /// out: the form keeps only the day, and the request sends it back as
+  /// 00:00 or 23:59:59 UTC, so sending it would move a stored time (an end
+  /// at 00:00 UTC would gain almost a day) when only the title changed. The
+  /// backend keeps a date it is not sent.
+  DateTime? _dateToSend(DateTime? picked, DateTime? stored) {
+    if (_isEdit && picked != null && stored != null) {
+      if (DateUtils.isSameDay(picked, stored)) return null;
+    }
+    return picked;
+  }
+
   Future<void> _pickMantra() async {
     final picked = await showSpaceMantraSheet(
       context,
@@ -427,8 +439,8 @@ class _AccumulatorFormState extends ConsumerState<_AccumulatorForm> {
         ],
         imageKey: imageKey,
         targetCount: _targetCount,
-        startDate: _startDate,
-        endDate: _endDate,
+        startDate: _dateToSend(_startDate, widget.detail?.startDate),
+        endDate: _dateToSend(_endDate, widget.detail?.endDate),
         presetId: _presetId,
         mantraId: _mantraId,
         malaSkinId: _malaSkinId,
