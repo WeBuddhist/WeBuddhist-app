@@ -3447,7 +3447,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get event_prayer_random => 'Random';
 
   @override
-  String get event_prayer_finding => 'Finding a pray request...';
+  String get event_prayer_finding => 'Finding a blessing request...';
 
   @override
   String get event_prayer_found => 'This person needs your prayer';

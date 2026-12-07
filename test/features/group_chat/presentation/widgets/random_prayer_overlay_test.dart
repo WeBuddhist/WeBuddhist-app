@@ -164,13 +164,13 @@ void main() {
     );
     await _pump(tester, repository);
 
-    expect(find.text('Finding a pray request...'), findsOneWidget);
+    expect(find.text('Finding a blessing request...'), findsOneWidget);
     expect(find.text('This person needs your prayer'), findsNothing);
     expect(repository.randomExcludes, [<String>[]]);
 
     // A fast answer still deals for a while.
     await tester.pump(const Duration(milliseconds: 800));
-    expect(find.text('Finding a pray request...'), findsOneWidget);
+    expect(find.text('Finding a blessing request...'), findsOneWidget);
 
     await _settle(tester);
     expect(find.text('This person needs your prayer'), findsOneWidget);
@@ -199,7 +199,7 @@ void main() {
 
     await tester.tap(find.text('Next prayer request'));
     await tester.pump();
-    expect(find.text('Finding a pray request...'), findsOneWidget);
+    expect(find.text('Finding a blessing request...'), findsOneWidget);
     expect(repository.randomExcludes.last, ['a']);
 
     await _settle(tester);
@@ -229,7 +229,7 @@ void main() {
     );
     container.read(prayerRequestsProvider(_scope).notifier).applyDeletion('a');
     await tester.pump();
-    expect(find.text('Finding a pray request...'), findsOneWidget);
+    expect(find.text('Finding a blessing request...'), findsOneWidget);
     expect(repository.randomExcludes.last, ['a']);
 
     await _settle(tester);
