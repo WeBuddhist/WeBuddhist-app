@@ -161,6 +161,7 @@ class _GroupEventDetailScreenState
       });
     }
     _awaitSpaceEntryEvent();
+    _awaitSpaceEntryJoin();
     if (!widget.openPrayerRequests) return;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted || _didOpenPrayerRequests) return;
@@ -200,6 +201,32 @@ class _GroupEventDetailScreenState
       },
       fireImmediately: true,
     );
+  }
+
+  /// Once a space entry link has made the user part of this event, the live
+  /// session opens over the page, as from Home's live card: the stream on
+  /// top, the event's content below (#1274). Only while the event is live
+  /// and can be followed online; otherwise the page stays.
+  void _awaitSpaceEntryJoin() {
+    ref.listenManual<String?>(spaceEntryJoinedProvider, (_, eventId) {
+      if (eventId != widget.eventId) return;
+      // Not while the tree builds, which this can run in.
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        ref.read(spaceEntryJoinedProvider.notifier).state = null;
+        unawaited(_openLiveAfterSpaceEntry());
+      });
+    }, fireImmediately: true);
+  }
+
+  Future<void> _openLiveAfterSpaceEntry() async {
+    final event = await _loadInitialEvent();
+    if (event == null || !event.isJoined || !mounted) return;
+    // The user moved on, or a sign-in sheet is still closing over it.
+    if (ModalRoute.of(context)?.isCurrent != true) return;
+    if (!event.isLiveAt(DateTime.now())) return;
+    if (!isGroupEventHybrid(event) && !isGroupEventOnline(event)) return;
+    await _enterPuja(event);
   }
 
   /// This page is the event of a space entry link and the user has no
@@ -319,6 +346,8 @@ class _GroupEventDetailScreenState
             onPressed: () {
               final auth = ref.read(authProvider);
               if (!auth.isLoggedIn && !auth.isGuest) {
+                // As system Back: leaving says no to the event.
+                ref.read(pendingSpaceEntryProvider.notifier).state = null;
                 context.go(AppRoutes.login);
               } else if (context.canPop()) {
                 context.pop();
@@ -1350,12 +1379,15 @@ class _AttendeesRow extends StatelessWidget {
 
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
-      onTap: () => GroupEventParticipantsDrawer.show(
-        context,
-        eventId: eventId,
-        totalAttending: totalAttending,
-        isPast: isPast,
-      ),
+      onTap: () {
+        if (_promptSignedOutSignIn(context, feature: 'event_attendees')) return;
+        GroupEventParticipantsDrawer.show(
+          context,
+          eventId: eventId,
+          totalAttending: totalAttending,
+          isPast: isPast,
+        );
+      },
       child: Row(
         children: [
           for (var i = 0; i < stacked.length; i++)
@@ -1463,12 +1495,15 @@ class _EventGroupRow extends ConsumerWidget {
       borderRadius: BorderRadius.circular(14),
       child: InkWell(
         borderRadius: BorderRadius.circular(14),
-        onTap: () => context.push(
-          AppRoutes.groupProfilePath(
-            event.groupId,
-            source: GroupViewSource.eventPage,
-          ),
-        ),
+        onTap: () {
+          if (_promptSignedOutSignIn(context, feature: 'event_space')) return;
+          context.push(
+            AppRoutes.groupProfilePath(
+              event.groupId,
+              source: GroupViewSource.eventPage,
+            ),
+          );
+        },
         child: Padding(
           padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
           child: Row(
@@ -2681,4 +2716,15 @@ class _AboutPanel extends StatelessWidget {
       ],
     );
   }
+}
+
+/// Signed out, this page is open only from a space's landing page link
+/// (#1274), and every other page needs a session: instead of being sent to
+/// login, the user gets the sign-in prompt again. True when it showed.
+bool _promptSignedOutSignIn(BuildContext context, {required String feature}) {
+  final container = ProviderScope.containerOf(context, listen: false);
+  final auth = container.read(authProvider);
+  if (auth.isLoggedIn || auth.isGuest) return false;
+  LoginDrawer.showOver(context, feature: feature);
+  return true;
 }

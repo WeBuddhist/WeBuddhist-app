@@ -27,9 +27,12 @@ Future<bool> continueAsGuestAccount(
   // for a spinner, so [context] (the button's) is gone by the answer. The
   // app's navigator stays, and the sheet opens on it anyway.
   final host = Navigator.of(context, rootNavigator: true).context;
+  // What asked: the login page, or a sign-in drawer the user can close
+  // meanwhile. Closed, nothing more is asked.
+  final origin = ModalRoute.of(context);
   final failure = await notifier.startGuestAccount(source: source);
   if (failure == null) return true;
-  if (!host.mounted) return false;
+  if (!host.mounted || (origin != null && !origin.isActive)) return false;
   if (failure.reason == LoginFailureReason.guestNameRequired) {
     return await GuestNameSheet.show(
           host,
