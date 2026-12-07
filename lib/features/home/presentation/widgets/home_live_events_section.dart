@@ -119,6 +119,9 @@ class _HomeLiveEventsSectionState extends ConsumerState<HomeLiveEventsSection> {
                   (context, index) => Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 16),
                     child: HomeLiveEventCard(
+                      // A card stays with its event: when a session ends and
+                      // the others move up, none keeps another's player.
+                      key: ValueKey(events[index].id),
                       event: events[index],
                       playing: index == page,
                       muted: _muted,
@@ -233,6 +236,14 @@ class _HomeLiveEventCardState extends State<HomeLiveEventCard> {
     }
   }
 
+  /// Stopped before the event page opens, which plays the same stream: the
+  /// two must never be heard at once, whenever the card notices it is
+  /// covered.
+  void _open() {
+    if (_player?.value.isReady ?? false) _player!.pause();
+    widget.onTap?.call();
+  }
+
   void _onVisibilityChanged(VisibilityInfo info) {
     // The detector can report once more after the card has gone.
     if (!mounted) return;
@@ -314,7 +325,7 @@ class _HomeLiveEventCardState extends State<HomeLiveEventCard> {
               excludeSemantics: true,
               child: Material(
                 type: MaterialType.transparency,
-                child: InkWell(onTap: widget.onTap),
+                child: InkWell(onTap: widget.onTap == null ? null : _open),
               ),
             ),
             const Positioned(

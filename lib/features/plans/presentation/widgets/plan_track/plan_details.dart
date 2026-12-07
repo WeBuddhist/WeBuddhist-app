@@ -627,7 +627,9 @@ class _PlanDetailsState extends ConsumerState<PlanDetails>
                   children: [
                     GroupEventPrayerRequestsTab(
                       eventId: eventId,
-                      source: 'plan',
+                      // Shown on opening the page, unlike the old button:
+                      // kept apart from the 'plan' taps.
+                      source: 'plan_live_tab',
                     ),
                     SingleChildScrollView(
                       child: _buildDayContentSection(context, language),

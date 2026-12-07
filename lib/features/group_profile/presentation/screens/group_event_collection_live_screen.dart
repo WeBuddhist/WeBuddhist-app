@@ -329,7 +329,7 @@ class _GroupEventCollectionLiveScreenState
                       children: [
                         GroupEventPrayerRequestsTab(
                           eventId: event.id,
-                          source: 'collection',
+                          source: 'collection_live_tab',
                         ),
                         PlanEmbeddedPanel(controller: _embedded),
                       ],
