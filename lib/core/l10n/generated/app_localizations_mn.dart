@@ -5017,6 +5017,174 @@ class AppLocalizationsMn extends AppLocalizations {
   }
 
   @override
+  String get connect_create_a_space => 'Орон зай үүсгэх';
+
+  @override
+  String get space_create_title => 'Дадлагын орон зай үүсгэх';
+
+  @override
+  String get space_create_logo => 'Лого';
+
+  @override
+  String get space_create_banner => 'Баннер';
+
+  @override
+  String get space_create_optional => '(Заавал биш)';
+
+  @override
+  String get space_create_change_logo => 'Лого солих';
+
+  @override
+  String get space_create_change_banner => 'Баннер солих';
+
+  @override
+  String get space_create_upload_photo => 'Зургаасаа оруулах';
+
+  @override
+  String get space_create_choose_preset => 'Бэлэн зургаас сонгох';
+
+  @override
+  String get space_create_use => 'Ашиглах';
+
+  @override
+  String get space_create_title_and_about => 'Гарчиг ба танилцуулга';
+
+  @override
+  String get space_create_add_language => 'Хэл нэмэх';
+
+  @override
+  String space_create_title_label(String language) {
+    return '$language гарчиг';
+  }
+
+  @override
+  String space_create_description_label(String language) {
+    return '$language тайлбар';
+  }
+
+  @override
+  String get space_create_description_hint => 'Орон зайн товч тайлбар';
+
+  @override
+  String get space_create_title_required => 'Гарчиг оруулна уу';
+
+  @override
+  String get space_create_visibility => 'Энэ орон зайг';
+
+  @override
+  String get space_create_private => 'Хувийн';
+
+  @override
+  String get space_create_public => 'Нийтийн';
+
+  @override
+  String get space_create_tradition => 'Уламжлал';
+
+  @override
+  String get space_create_tradition_required => 'Уламжлал сонгоно уу';
+
+  @override
+  String space_create_terms_agree(String terms) {
+    return 'Би $terms-ийг уншиж, зөвшөөрч байна';
+  }
+
+  @override
+  String get space_create_terms_link => 'Үйлчилгээний нөхцөл';
+
+  @override
+  String get space_create_success => 'Таны дадлагын орон зай бэлэн боллоо';
+
+  @override
+  String get space_create_failed =>
+      'Орон зай үүсгэж чадсангүй. Дахин оролдоно уу.';
+
+  @override
+  String get space_create_publish_failed =>
+      'Орон зай хадгалагдсан ч нийтлэгдэж чадсангүй. Дахин оролдоно уу.';
+
+  @override
+  String get space_create_name_rejected =>
+      'Орон зайн нэрэнд зохисгүй үг байна. Өөрчлөөд дахин оролдоно уу.';
+
+  @override
+  String get space_edit_title => 'Орон зайг засах';
+
+  @override
+  String get space_edit_load_failed =>
+      'Энэ орон зайг ачаалж чадсангүй. Дахин оролдоно уу.';
+
+  @override
+  String get space_edit_save => 'Өөрчлөлтийг хадгалах';
+
+  @override
+  String get space_edit_saved => 'Өөрчлөлт хадгалагдлаа';
+
+  @override
+  String get space_edit_save_failed =>
+      'Өөрчлөлтийг хадгалж чадсангүй. Дахин оролдоно уу.';
+
+  @override
+  String get space_edit_markdown_hint =>
+      'Markdown дэмжинэ. Урьдчилан харахын тулд нүд дээр дарна уу.';
+
+  @override
+  String get space_edit_links => 'Холбоосууд';
+
+  @override
+  String get space_edit_links_subtitle => 'Вэбсайт ба сошиал';
+
+  @override
+  String get space_edit_add_link => '+ Холбоос нэмэх';
+
+  @override
+  String get space_edit_link_type => 'Төрөл';
+
+  @override
+  String get space_edit_link_url => 'URL';
+
+  @override
+  String get space_edit_link_invalid => 'Энэ төрөлд тохирох холбоос оруулна уу';
+
+  @override
+  String get space_edit_remove_link => 'Холбоос устгах';
+
+  @override
+  String get about_social_email => 'Имэйл';
+
+  @override
+  String get space_settings_title => 'Бүлгийн тохиргоо';
+
+  @override
+  String get space_settings_profile => 'Профайл';
+
+  @override
+  String get space_settings_edit_details => 'Мэдээлэл засах';
+
+  @override
+  String get space_settings_edit_details_subtitle =>
+      'Нэр, тайлбар, нүүр зураг, уламжлал';
+
+  @override
+  String get space_settings_notifications => 'Мэдэгдэл';
+
+  @override
+  String get space_settings_delete => 'Бүлгийг устгах';
+
+  @override
+  String get space_settings_delete_confirm_title => 'Энэ бүлгийг устгах уу?';
+
+  @override
+  String get space_settings_delete_confirm_message =>
+      'Бүлэг болон доторх бүх зүйл бүх гишүүдэд устгагдана. Үүнийг буцаах боломжгүй.';
+
+  @override
+  String get space_settings_delete_failed =>
+      'Бүлгийг устгаж чадсангүй. Дахин оролдоно уу.';
+
+  @override
+  String get space_settings_deleted => 'Бүлэг устгагдлаа';
+
+  @override
   String get calendar_settings_title => 'Calendar settings';
 
   @override

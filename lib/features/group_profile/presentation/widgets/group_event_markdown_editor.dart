@@ -46,7 +46,7 @@ class _GroupEventMarkdownEditorState extends State<GroupEventMarkdownEditor> {
     final selected = selection.isValid && !selection.isCollapsed
         ? text.substring(selection.start, selection.end)
         : '';
-    final link = await _MarkdownLinkDialog.show(
+    final link = await MarkdownLinkDialog.show(
       context,
       initialLabel: selected,
     );
@@ -280,8 +280,10 @@ class _WritePreviewToggle extends StatelessWidget {
   }
 }
 
-class _MarkdownLinkDialog extends StatefulWidget {
-  const _MarkdownLinkDialog({required this.initialLabel});
+/// Asks for a link's text and http(s) URL; pops `(label, url)`. Also used
+/// by the space description editor.
+class MarkdownLinkDialog extends StatefulWidget {
+  const MarkdownLinkDialog({super.key, required this.initialLabel});
 
   final String initialLabel;
 
@@ -291,15 +293,15 @@ class _MarkdownLinkDialog extends StatefulWidget {
   }) {
     return showDialog<(String, String)>(
       context: context,
-      builder: (_) => _MarkdownLinkDialog(initialLabel: initialLabel),
+      builder: (_) => MarkdownLinkDialog(initialLabel: initialLabel),
     );
   }
 
   @override
-  State<_MarkdownLinkDialog> createState() => _MarkdownLinkDialogState();
+  State<MarkdownLinkDialog> createState() => _MarkdownLinkDialogState();
 }
 
-class _MarkdownLinkDialogState extends State<_MarkdownLinkDialog> {
+class _MarkdownLinkDialogState extends State<MarkdownLinkDialog> {
   late final TextEditingController _label = TextEditingController(
     text: widget.initialLabel,
   );

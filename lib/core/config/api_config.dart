@@ -78,6 +78,15 @@ class ApiConfig {
   /// catalogue, and with the token each row carries the user's `last_used_at`.
   static const String accumulationsV2Path = '$v2Prefix/accumulations';
 
+  /// v2 media upload (`POST /media/uploads`, v1's `/cms/media/upload`):
+  /// returns the uploaded image's `key`.
+  static const String mediaUploadsV2Path = '$v2Prefix/media/uploads';
+
+  /// v2 per-space push settings (`/{space_id}`), v1's
+  /// `/users/me/notification-preferences/groups/{group_id}`.
+  static const String spaceNotificationPreferencesV2Path =
+      '$v2Prefix/users/me/notification-preferences/spaces';
+
   /// v2 events: list, detail and participants. Responses say `space_*` where
   /// v1 says `group_*`, and the list filters by `space_id`. `/events/today`
   /// and the recitation routes have no v2 version and stay on v1.

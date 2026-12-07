@@ -5019,6 +5019,174 @@ class AppLocalizationsNe extends AppLocalizations {
   }
 
   @override
+  String get connect_create_a_space => 'स्पेस बनाउनुहोस्';
+
+  @override
+  String get space_create_title => 'अभ्यास स्पेस बनाउनुहोस्';
+
+  @override
+  String get space_create_logo => 'लोगो';
+
+  @override
+  String get space_create_banner => 'ब्यानर';
+
+  @override
+  String get space_create_optional => '(वैकल्पिक)';
+
+  @override
+  String get space_create_change_logo => 'लोगो परिवर्तन गर्नुहोस्';
+
+  @override
+  String get space_create_change_banner => 'ब्यानर परिवर्तन गर्नुहोस्';
+
+  @override
+  String get space_create_upload_photo => 'आफ्ना तस्बिरहरूबाट अपलोड गर्नुहोस्';
+
+  @override
+  String get space_create_choose_preset => 'तयारी तस्बिरहरूबाट छान्नुहोस्';
+
+  @override
+  String get space_create_use => 'प्रयोग गर्नुहोस्';
+
+  @override
+  String get space_create_title_and_about => 'शीर्षक र परिचय';
+
+  @override
+  String get space_create_add_language => 'भाषा थप्नुहोस्';
+
+  @override
+  String space_create_title_label(String language) {
+    return '$language शीर्षक';
+  }
+
+  @override
+  String space_create_description_label(String language) {
+    return '$language विवरण';
+  }
+
+  @override
+  String get space_create_description_hint => 'स्पेसबारे छोटो विवरण';
+
+  @override
+  String get space_create_title_required => 'शीर्षक लेख्नुहोस्';
+
+  @override
+  String get space_create_visibility => 'यो स्पेस बनाउनुहोस्';
+
+  @override
+  String get space_create_private => 'निजी';
+
+  @override
+  String get space_create_public => 'सार्वजनिक';
+
+  @override
+  String get space_create_tradition => 'परम्परा';
+
+  @override
+  String get space_create_tradition_required => 'एउटा परम्परा छान्नुहोस्';
+
+  @override
+  String space_create_terms_agree(String terms) {
+    return 'मैले $terms पढेँ र स्वीकार गर्छु';
+  }
+
+  @override
+  String get space_create_terms_link => 'नियम र सर्तहरू';
+
+  @override
+  String get space_create_success => 'तपाईंको अभ्यास स्पेस तयार छ';
+
+  @override
+  String get space_create_failed =>
+      'स्पेस बनाउन सकिएन। कृपया फेरि प्रयास गर्नुहोस्।';
+
+  @override
+  String get space_create_publish_failed =>
+      'तपाईंको स्पेस सुरक्षित भयो तर प्रकाशित हुन सकेन। कृपया फेरि प्रयास गर्नुहोस्।';
+
+  @override
+  String get space_create_name_rejected =>
+      'स्पेसको नाममा अनुचित भाषा छ। कृपया परिवर्तन गरेर फेरि प्रयास गर्नुहोस्।';
+
+  @override
+  String get space_edit_title => 'स्पेस सम्पादन गर्नुहोस्';
+
+  @override
+  String get space_edit_load_failed =>
+      'यो स्पेस लोड गर्न सकिएन। कृपया फेरि प्रयास गर्नुहोस्।';
+
+  @override
+  String get space_edit_save => 'परिवर्तनहरू सुरक्षित गर्नुहोस्';
+
+  @override
+  String get space_edit_saved => 'परिवर्तनहरू सुरक्षित गरियो';
+
+  @override
+  String get space_edit_save_failed =>
+      'तपाईंका परिवर्तनहरू सुरक्षित गर्न सकिएन। कृपया फेरि प्रयास गर्नुहोस्।';
+
+  @override
+  String get space_edit_markdown_hint =>
+      'मार्कडाउन समर्थित छ। पूर्वावलोकनका लागि आँखामा ट्याप गर्नुहोस्।';
+
+  @override
+  String get space_edit_links => 'लिंकहरू';
+
+  @override
+  String get space_edit_links_subtitle => 'वेबसाइट र सोसल';
+
+  @override
+  String get space_edit_add_link => '+ लिंक थप्नुहोस्';
+
+  @override
+  String get space_edit_link_type => 'प्रकार';
+
+  @override
+  String get space_edit_link_url => 'URL';
+
+  @override
+  String get space_edit_link_invalid =>
+      'यो प्रकारका लागि मान्य लिंक राख्नुहोस्';
+
+  @override
+  String get space_edit_remove_link => 'लिंक हटाउनुहोस्';
+
+  @override
+  String get about_social_email => 'इमेल';
+
+  @override
+  String get space_settings_title => 'समूह सेटिङहरू';
+
+  @override
+  String get space_settings_profile => 'प्रोफाइल';
+
+  @override
+  String get space_settings_edit_details => 'विवरण सम्पादन गर्नुहोस्';
+
+  @override
+  String get space_settings_edit_details_subtitle => 'नाम, विवरण, कभर, परम्परा';
+
+  @override
+  String get space_settings_notifications => 'सूचनाहरू';
+
+  @override
+  String get space_settings_delete => 'समूह मेटाउनुहोस्';
+
+  @override
+  String get space_settings_delete_confirm_title => 'यो समूह मेटाउने?';
+
+  @override
+  String get space_settings_delete_confirm_message =>
+      'समूह र यसभित्रका सबै कुरा सबै सदस्यहरूका लागि हटाइनेछ। यसलाई फिर्ता गर्न सकिँदैन।';
+
+  @override
+  String get space_settings_delete_failed =>
+      'समूह मेटाउन सकिएन। कृपया फेरि प्रयास गर्नुहोस्।';
+
+  @override
+  String get space_settings_deleted => 'समूह मेटाइयो';
+
+  @override
   String get calendar_settings_title => 'Calendar settings';
 
   @override

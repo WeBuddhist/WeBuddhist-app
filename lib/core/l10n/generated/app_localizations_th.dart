@@ -4951,6 +4951,171 @@ class AppLocalizationsTh extends AppLocalizations {
   }
 
   @override
+  String get connect_create_a_space => 'สร้างกลุ่ม';
+
+  @override
+  String get space_create_title => 'สร้างกลุ่มปฏิบัติ';
+
+  @override
+  String get space_create_logo => 'โลโก้';
+
+  @override
+  String get space_create_banner => 'แบนเนอร์';
+
+  @override
+  String get space_create_optional => '(ไม่บังคับ)';
+
+  @override
+  String get space_create_change_logo => 'เปลี่ยนโลโก้';
+
+  @override
+  String get space_create_change_banner => 'เปลี่ยนแบนเนอร์';
+
+  @override
+  String get space_create_upload_photo => 'อัปโหลดจากรูปภาพของคุณ';
+
+  @override
+  String get space_create_choose_preset => 'เลือกจากรูปภาพสำเร็จรูป';
+
+  @override
+  String get space_create_use => 'ใช้';
+
+  @override
+  String get space_create_title_and_about => 'ชื่อและคำอธิบาย';
+
+  @override
+  String get space_create_add_language => 'เพิ่มภาษา';
+
+  @override
+  String space_create_title_label(String language) {
+    return 'ชื่อ ($language)';
+  }
+
+  @override
+  String space_create_description_label(String language) {
+    return 'คำอธิบาย ($language)';
+  }
+
+  @override
+  String get space_create_description_hint => 'คำอธิบายสั้น ๆ เกี่ยวกับกลุ่ม';
+
+  @override
+  String get space_create_title_required => 'กรอกชื่อ';
+
+  @override
+  String get space_create_visibility => 'ตั้งกลุ่มนี้เป็น';
+
+  @override
+  String get space_create_private => 'ส่วนตัว';
+
+  @override
+  String get space_create_public => 'สาธารณะ';
+
+  @override
+  String get space_create_tradition => 'สายการปฏิบัติ';
+
+  @override
+  String get space_create_tradition_required => 'เลือกสายการปฏิบัติ';
+
+  @override
+  String space_create_terms_agree(String terms) {
+    return 'ฉันได้อ่านและยอมรับ$terms';
+  }
+
+  @override
+  String get space_create_terms_link => 'ข้อกำหนดและเงื่อนไข';
+
+  @override
+  String get space_create_success => 'กลุ่มปฏิบัติของคุณพร้อมแล้ว';
+
+  @override
+  String get space_create_failed => 'สร้างกลุ่มไม่สำเร็จ โปรดลองอีกครั้ง';
+
+  @override
+  String get space_create_publish_failed =>
+      'บันทึกกลุ่มแล้วแต่ยังเผยแพร่ไม่ได้ โปรดลองอีกครั้ง';
+
+  @override
+  String get space_create_name_rejected =>
+      'ชื่อกลุ่มมีคำที่ไม่เหมาะสม โปรดแก้ไขแล้วลองอีกครั้ง';
+
+  @override
+  String get space_edit_title => 'แก้ไขกลุ่ม';
+
+  @override
+  String get space_edit_load_failed => 'โหลดกลุ่มนี้ไม่สำเร็จ โปรดลองอีกครั้ง';
+
+  @override
+  String get space_edit_save => 'บันทึกการเปลี่ยนแปลง';
+
+  @override
+  String get space_edit_saved => 'บันทึกการเปลี่ยนแปลงแล้ว';
+
+  @override
+  String get space_edit_save_failed =>
+      'บันทึกการเปลี่ยนแปลงไม่สำเร็จ โปรดลองอีกครั้ง';
+
+  @override
+  String get space_edit_markdown_hint =>
+      'รองรับ Markdown แตะที่รูปตาเพื่อดูตัวอย่าง';
+
+  @override
+  String get space_edit_links => 'ลิงก์';
+
+  @override
+  String get space_edit_links_subtitle => 'เว็บไซต์และโซเชียล';
+
+  @override
+  String get space_edit_add_link => '+ เพิ่มลิงก์';
+
+  @override
+  String get space_edit_link_type => 'ประเภท';
+
+  @override
+  String get space_edit_link_url => 'URL';
+
+  @override
+  String get space_edit_link_invalid => 'ใส่ลิงก์ที่ถูกต้องสำหรับประเภทนี้';
+
+  @override
+  String get space_edit_remove_link => 'ลบลิงก์';
+
+  @override
+  String get about_social_email => 'อีเมล';
+
+  @override
+  String get space_settings_title => 'การตั้งค่ากลุ่ม';
+
+  @override
+  String get space_settings_profile => 'โปรไฟล์';
+
+  @override
+  String get space_settings_edit_details => 'แก้ไขรายละเอียด';
+
+  @override
+  String get space_settings_edit_details_subtitle =>
+      'ชื่อ คำอธิบาย ภาพปก สายการปฏิบัติ';
+
+  @override
+  String get space_settings_notifications => 'การแจ้งเตือน';
+
+  @override
+  String get space_settings_delete => 'ลบกลุ่ม';
+
+  @override
+  String get space_settings_delete_confirm_title => 'ลบกลุ่มนี้หรือไม่';
+
+  @override
+  String get space_settings_delete_confirm_message =>
+      'กลุ่มและทุกอย่างในกลุ่มจะถูกลบสำหรับสมาชิกทุกคน การดำเนินการนี้ไม่สามารถย้อนกลับได้';
+
+  @override
+  String get space_settings_delete_failed => 'ลบกลุ่มไม่สำเร็จ โปรดลองอีกครั้ง';
+
+  @override
+  String get space_settings_deleted => 'ลบกลุ่มแล้ว';
+
+  @override
   String get calendar_settings_title => 'Calendar settings';
 
   @override
