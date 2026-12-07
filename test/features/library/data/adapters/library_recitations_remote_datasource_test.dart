@@ -113,11 +113,12 @@ void main() {
       queryParams: RecitationsQueryParams(language: 'en', skip: 0, limit: 20),
     );
 
-    expect(seen.single.queryParameters, {
-      'language': 'en',
-      'tag_id': 'TAG',
-      'limit': '20',
-      'offset': '0',
+    expect(seen.single.queryParametersAll, {
+      'language': ['en'],
+      'tag_id': ['TAG'],
+      'license': ['cc0', 'public'],
+      'limit': ['20'],
+      'offset': ['0'],
     });
     // The list is one call: no per-chant preview fetches.
     expect(server.requests.map((u) => u.path), ['/v2/texts']);
