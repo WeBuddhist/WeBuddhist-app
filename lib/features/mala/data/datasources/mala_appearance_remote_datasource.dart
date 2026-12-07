@@ -6,6 +6,26 @@ import 'package:flutter_pecha/features/mala/domain/entities/mantra_appearance.da
 import 'package:flutter_pecha/features/mala/domain/repositories/mala_appearance_repository.dart';
 import 'package:flutter_pecha/shared/domain/value_objects/responsive_image.dart';
 
+/// The `mala_skins` of a `GET /mala-skins` body. Skins without a url are left
+/// out, since there is nothing to draw.
+List<MalaSkin> parseMalaSkins(Map<String, dynamic>? json) {
+  final items = json?['mala_skins'];
+  if (items is! List) return const [];
+  return [
+    for (final item in items)
+      if (item is Map<String, dynamic> &&
+          item['id'] is String &&
+          item['url'] is String &&
+          (item['url'] as String).isNotEmpty)
+        MalaSkin(
+          id: item['id'] as String,
+          name: item['name'] as String? ?? '',
+          url: item['url'] as String,
+          isDefault: item['default'] == true || item['is_default'] == true,
+        ),
+  ];
+}
+
 /// [MalaAppearanceRepository] over the v2 API. Errors are Dio's, unwrapped.
 class MalaAppearanceRemoteDataSource implements MalaAppearanceRepository {
   MalaAppearanceRemoteDataSource({required this.dio});
@@ -55,21 +75,7 @@ class MalaAppearanceRemoteDataSource implements MalaAppearanceRepository {
     final response = await dio.get<Map<String, dynamic>>(
       ApiConfig.malaSkinsV2Path,
     );
-    final items = response.data?['mala_skins'];
-    if (items is! List) return const [];
-    return [
-      for (final item in items)
-        if (item is Map<String, dynamic> &&
-            item['id'] is String &&
-            item['url'] is String &&
-            (item['url'] as String).isNotEmpty)
-          MalaSkin(
-            id: item['id'] as String,
-            name: item['name'] as String? ?? '',
-            url: item['url'] as String,
-            isDefault: item['default'] == true || item['is_default'] == true,
-          ),
-    ];
+    return parseMalaSkins(response.data);
   }
 
   @override
