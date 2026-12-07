@@ -1,4 +1,5 @@
 import 'package:flutter_pecha/core/utils/app_logger.dart';
+import 'package:flutter_pecha/features/library/data/models/library_license.dart';
 import 'package:flutter_pecha/features/library/data/models/library_text.dart';
 import 'package:flutter_pecha/features/library/data/repositories/library_repository.dart';
 import 'package:flutter_pecha/features/practice/data/datasource/my_recitation_collections_remote_datasource.dart';
@@ -39,12 +40,15 @@ class LibraryRecitationsRemoteDatasource extends RecitationsRemoteDatasource {
   static const int _collectionsPageSize = 20;
   static const int _maxCollectionPages = 50;
 
-  /// `chants-and-` sets these apart from the `tags-` pages older builds stored,
-  /// which can hold other traditions' chants (issue #1118).
+  /// The license param sets these apart from pages stored before the license
+  /// filter, which can hold copyrighted chants (issue #1128). `chants-and-`
+  /// sets them apart from the `tags-` pages older builds stored, which can
+  /// hold other traditions' chants (issue #1118).
   @override
-  List<String> get cacheKeyParams => _traditionTagIds.isEmpty
-      ? const []
-      : ['chants-and-${_traditionTagIds.join('-')}'];
+  List<String> get cacheKeyParams => [
+    LibraryLicense.cacheKeyParam,
+    if (_traditionTagIds.isNotEmpty) 'chants-and-${_traditionTagIds.join('-')}',
+  ];
 
   /// `tag_id` groups sent to the library: (chants) AND (any tradition).
   List<String> _tagGroups(String chantsTagId) => [
