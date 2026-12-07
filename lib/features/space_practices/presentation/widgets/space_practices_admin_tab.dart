@@ -136,7 +136,7 @@ class SpacePracticesAdminTab extends ConsumerWidget {
         GroupProfileNestedTabScrollView(
           pageStorageKey: pageStorageKey,
           slivers: [
-            if (this.header case final header?) header,
+            if (header case final sliver?) sliver,
             if (draftsFailed)
               SliverPadding(
                 padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
