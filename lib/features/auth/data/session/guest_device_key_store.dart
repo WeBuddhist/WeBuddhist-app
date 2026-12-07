@@ -55,8 +55,10 @@ class SecureGuestDeviceKeyStore implements GuestDeviceKeyStore {
         (_) => _alphabet.codeUnitAt(_random.nextInt(_alphabet.length)),
       ),
     );
-    _cached = key;
+    // Kept in memory only once stored: a guest made with a key that was not
+    // saved could never be brought back after a restart.
     await _storage.write(key: storageKey, value: key);
+    _cached = key;
     return key;
   }
 }
