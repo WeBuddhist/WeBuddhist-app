@@ -164,16 +164,16 @@ void main() {
     );
     await _pump(tester, repository);
 
-    expect(find.text('Finding a prayer...'), findsOneWidget);
-    expect(find.text('A prayer for you'), findsNothing);
+    expect(find.text('Finding a pray request...'), findsOneWidget);
+    expect(find.text('This person needs your prayer'), findsNothing);
     expect(repository.randomExcludes, [<String>[]]);
 
     // A fast answer still deals for a while.
     await tester.pump(const Duration(milliseconds: 800));
-    expect(find.text('Finding a prayer...'), findsOneWidget);
+    expect(find.text('Finding a pray request...'), findsOneWidget);
 
     await _settle(tester);
-    expect(find.text('A prayer for you'), findsOneWidget);
+    expect(find.text('This person needs your prayer'), findsOneWidget);
     expect(find.text('May all be well, a'), findsOneWidget);
     expect(find.text('Skip'), findsOneWidget);
     expect(find.text('Be the first to pray'), findsOneWidget);
@@ -188,18 +188,18 @@ void main() {
     await _pump(tester, repository);
     await _settle(tester);
 
-    await tester.tap(find.text('Pray'));
+    await tester.tap(find.text('Blessing'));
     await tester.pump();
-    expect(find.text('Next prayer'), findsOneWidget);
+    expect(find.text('Next prayer request'), findsOneWidget);
     expect(find.text('Skip'), findsNothing);
     await _settle(tester);
     expect(repository.prayed, [
       ['a'],
     ]);
 
-    await tester.tap(find.text('Next prayer'));
+    await tester.tap(find.text('Next prayer request'));
     await tester.pump();
-    expect(find.text('Finding a prayer...'), findsOneWidget);
+    expect(find.text('Finding a pray request...'), findsOneWidget);
     expect(repository.randomExcludes.last, ['a']);
 
     await _settle(tester);
@@ -229,7 +229,7 @@ void main() {
     );
     container.read(prayerRequestsProvider(_scope).notifier).applyDeletion('a');
     await tester.pump();
-    expect(find.text('Finding a prayer...'), findsOneWidget);
+    expect(find.text('Finding a pray request...'), findsOneWidget);
     expect(repository.randomExcludes.last, ['a']);
 
     await _settle(tester);
