@@ -449,18 +449,17 @@ class _PlanDetailsState extends ConsumerState<PlanDetails>
     return status;
   }
 
-  /// Languages streaming now, for the dots in the language menu: those
-  /// seen live on this visit, and those whose newest link says live.
+  /// Languages streaming now, for the dots in the language menu.
   Set<String> _liveLanguages() {
     final event = ref
         .watch(groupEventAllLanguagesProvider(widget.eventId!))
         .valueOrNull
         ?.fold((_) => null, (event) => event);
-    return {
-      ..._liveStreams.keys,
-      if (event != null)
-        ...GroupEventLiveUtils.liveLanguages(event, DateTime.now()),
-    };
+    return GroupEventLiveUtils.menuLiveLanguages(
+      event,
+      DateTime.now(),
+      _liveStreams.keys,
+    );
   }
 
   /// Whether the event's languages are being asked for, as opposed to having

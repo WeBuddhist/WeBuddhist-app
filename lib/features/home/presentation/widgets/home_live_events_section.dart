@@ -211,6 +211,12 @@ class _HomeLiveEventCardState extends State<HomeLiveEventCard> {
       _onScreen = false;
       return;
     }
+    if (GroupEventLiveUtils.videoIdOf(oldWidget.event) != _videoId) {
+      // A new stream gets a new player: the picture stays over it until it
+      // plays, as for the first.
+      _player = null;
+      _started = false;
+    }
     if (oldWidget.muted != widget.muted) {
       final player = _player;
       if (player != null) widget.muted ? player.mute() : player.unMute();

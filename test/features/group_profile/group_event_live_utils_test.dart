@@ -323,5 +323,36 @@ void main() {
       );
       expect(GroupEventLiveUtils.liveLanguages(event, now), isEmpty);
     });
+
+    test('the menu dots no language whose newest link is a recording', () {
+      final event = GroupEvent(
+        id: 'e1',
+        groupId: 'g1',
+        youtube: [
+          link('a', 'en', 0, 'Live'),
+          link('b', 'bo', 1, 'Day 2 recording'),
+        ],
+      );
+      // Both played on this visit; only English is live.
+      expect(
+        GroupEventLiveUtils.menuLiveLanguages(event, now, ['en', 'bo']),
+        {'en'},
+      );
+    });
+
+    test('the menu keeps a stream seen live past the event end', () {
+      final event = GroupEvent(
+        id: 'e1',
+        groupId: 'g1',
+        startDate: now.subtract(const Duration(days: 2)),
+        endDate: now.subtract(const Duration(minutes: 5)),
+        youtube: [link('a', 'en', 0, 'Live')],
+      );
+      expect(
+        GroupEventLiveUtils.menuLiveLanguages(event, now, ['en']),
+        {'en'},
+      );
+      expect(GroupEventLiveUtils.menuLiveLanguages(null, now, ['bo']), {'bo'});
+    });
   });
 }

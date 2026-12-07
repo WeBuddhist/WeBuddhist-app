@@ -110,6 +110,31 @@ abstract final class GroupEventLiveUtils {
   /// the event is over, when the labels may still say live.
   static Set<String> liveLanguages(GroupEvent event, DateTime now) {
     if (hasEnded(event, now)) return const {};
+    return _liveLabeledLanguages(event);
+  }
+
+  /// The language menu's live dots: [liveLanguages], and those of
+  /// [seenLive] (streams that played live on this visit, which can run past
+  /// the event's end) whose newest link still says live. A language whose
+  /// newest link is a recording gets none, even while it plays. Without the
+  /// [event] yet, [seenLive] as they are.
+  static Set<String> menuLiveLanguages(
+    GroupEvent? event,
+    DateTime now,
+    Iterable<String> seenLive,
+  ) {
+    if (event == null) return seenLive.toSet();
+    final labeled = _liveLabeledLanguages(event);
+    return {
+      for (final code in seenLive)
+        if (labeled.contains(code.trim().toLowerCase())) code,
+      ...liveLanguages(event, now),
+    };
+  }
+
+  /// Languages whose newest playable link is labelled live, the event's
+  /// dates aside.
+  static Set<String> _liveLabeledLanguages(GroupEvent event) {
     final newest = <String, GroupEventLink>{};
     for (final link in event.youtube) {
       final code = link.language?.trim().toLowerCase() ?? '';

@@ -143,18 +143,17 @@ class _GroupEventCollectionLiveScreenState
     return async.valueOrNull?.fold((_) => null, (event) => event) ?? _event;
   }
 
-  /// Languages streaming now, for the dots in the language menu: those
-  /// seen live on this visit, and those whose newest link says live.
+  /// Languages streaming now, for the dots in the language menu.
   Set<String> _liveLanguages() {
     final event = ref
         .watch(groupEventAllLanguagesProvider(_event.id))
         .valueOrNull
         ?.fold((_) => null, (event) => event);
-    return {
-      ..._liveStreams.keys,
-      if (event != null)
-        ...GroupEventLiveUtils.liveLanguages(event, DateTime.now()),
-    };
+    return GroupEventLiveUtils.menuLiveLanguages(
+      event,
+      DateTime.now(),
+      _liveStreams.keys,
+    );
   }
 
   /// Same rules as the plan event page: sticky per language once a stream
