@@ -1,0 +1,34 @@
+import 'dart:io';
+
+import 'package:flutter_pecha/core/error/failures.dart';
+import 'package:flutter_pecha/features/mala/domain/entities/mala_skin.dart';
+import 'package:flutter_pecha/features/mala/domain/entities/space_mala.dart';
+import 'package:flutter_pecha/features/mala/domain/entities/space_mala_draft.dart';
+import 'package:fpdart/fpdart.dart';
+
+/// What adding a mala gave back. [imageSaved] is false when the mala was
+/// created but its image did not upload; the mala is kept then.
+typedef SpaceMalaCreated = ({SpaceMala mala, bool imageSaved});
+
+/// Malas a space adds for its members.
+abstract class SpaceMantraRepository {
+  /// The space's malas, each in [language] where it has it.
+  Future<Either<Failure, List<SpaceMala>>> getSpaceMalas(
+    String spaceId, {
+    required String language,
+  });
+
+  /// Creates [draft] in [spaceId], then sets [image] as its picture. A
+  /// failed image does not undo the mala; see [SpaceMalaCreated.imageSaved].
+  /// [language] names the one language sent when no pronunciation was typed,
+  /// and picks the language of the mala returned.
+  Future<Either<Failure, SpaceMalaCreated>> createSpaceMala(
+    String spaceId,
+    SpaceMalaDraft draft, {
+    required String language,
+    File? image,
+  });
+
+  /// Bead skins the space added itself.
+  Future<Either<Failure, List<MalaSkin>>> getSpaceSkins(String spaceId);
+}
