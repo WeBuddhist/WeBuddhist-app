@@ -36,12 +36,9 @@ class SpaceMalaDraft extends Equatable {
   /// Anything the WeBuddhist team should know when reviewing the request.
   final String notes;
 
-  /// A name, and the mantra in at least one form: its original script or a
-  /// pronunciation.
-  bool get canSubmit =>
-      name.trim().isNotEmpty &&
-      (script.trim().isNotEmpty ||
-          pronunciations.values.any((p) => p.trim().isNotEmpty));
+  /// A name and the original script. The request API requires
+  /// `original_script` on every mantra; pronunciations are optional extras.
+  bool get canSubmit => name.trim().isNotEmpty && script.trim().isNotEmpty;
 
   @override
   List<Object?> get props => [

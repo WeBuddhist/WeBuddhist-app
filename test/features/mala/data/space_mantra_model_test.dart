@@ -149,25 +149,25 @@ void main() {
   });
 
   group('SpaceMalaDraft.canSubmit', () {
-    test('needs a name and the script or a pronunciation', () {
+    test('needs a name and the original script', () {
       expect(const SpaceMalaDraft(name: 'a', script: 'b').canSubmit, isTrue);
       expect(const SpaceMalaDraft(name: ' ', script: 'b').canSubmit, isFalse);
       expect(const SpaceMalaDraft(name: 'a', script: '').canSubmit, isFalse);
       expect(
         const SpaceMalaDraft(
           name: 'a',
-          script: '',
-          pronunciations: {'en': 'om', 'bo': ''},
+          script: ' ',
+          pronunciations: {'en': 'om'},
         ).canSubmit,
-        isTrue,
+        isFalse,
       );
       expect(
         const SpaceMalaDraft(
           name: 'a',
-          script: ' ',
-          pronunciations: {'en': ' '},
+          script: 'b',
+          pronunciations: {'en': 'om'},
         ).canSubmit,
-        isFalse,
+        isTrue,
       );
     });
 

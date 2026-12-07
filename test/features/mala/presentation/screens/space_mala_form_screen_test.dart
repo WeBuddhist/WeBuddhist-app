@@ -148,7 +148,7 @@ void main() {
     expect(find.text(_en.space_mala_send_helper), findsNothing);
   });
 
-  testWidgets('a pronunciation alone is enough of a mantra to send', (
+  testWidgets('a pronunciation alone is not enough: the script is required', (
     tester,
   ) async {
     await _pump(tester, _FakeRepository(), []);
@@ -164,7 +164,8 @@ void main() {
     );
     await tester.pump();
 
-    expect(_sendButton(tester).onPressed, isNotNull);
+    expect(_sendButton(tester).onPressed, isNull);
+    expect(find.text(_en.space_mala_send_helper), findsOneWidget);
   });
 
   testWidgets('Send sends the draft and closes with the new mala', (
