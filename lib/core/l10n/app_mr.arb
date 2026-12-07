@@ -97,7 +97,7 @@
     }
   },
   "mala_group_accumulations": "पठण यात जोडा",
-  "mala_groups_section": "कार्यक्रम",
+  "mala_groups_section": "स्पेस",
   "mala_group_untitled": "शीर्षक नसलेली स्पेस",
   "mala_all_time_accumulation": "माझा आजवरचा एकूण संचय",
   "mala_personal_practice": "वैयक्तिक साधना",
@@ -2342,5 +2342,116 @@
         "type": "String"
       }
     }
-  }
+  },
+  "connect_create_a_space": "स्पेस तयार करा",
+  "space_create_title": "साधनेची स्पेस तयार करा",
+  "space_create_logo": "लोगो",
+  "space_create_banner": "बॅनर",
+  "space_create_optional": "(ऐच्छिक)",
+  "space_create_change_logo": "लोगो बदला",
+  "space_create_change_banner": "बॅनर बदला",
+  "space_create_upload_photo": "तुमच्या फोटोंमधून अपलोड करा",
+  "space_create_choose_preset": "तयार चित्रांमधून निवडा",
+  "space_create_use": "वापरा",
+  "space_create_title_and_about": "शीर्षक आणि परिचय",
+  "space_create_add_language": "भाषा जोडा",
+  "space_create_title_label": "{language} शीर्षक",
+  "@space_create_title_label": {
+    "placeholders": {
+      "language": {
+        "type": "String"
+      }
+    }
+  },
+  "space_create_description_label": "{language} वर्णन",
+  "@space_create_description_label": {
+    "placeholders": {
+      "language": {
+        "type": "String"
+      }
+    }
+  },
+  "space_create_description_hint": "स्पेसबद्दल थोडक्यात वर्णन",
+  "space_create_title_required": "शीर्षक लिहा",
+  "space_create_visibility": "ही स्पेस ठेवा",
+  "space_create_private": "खासगी",
+  "space_create_public": "सार्वजनिक",
+  "space_create_tradition": "परंपरा",
+  "space_create_tradition_required": "एक परंपरा निवडा",
+  "space_create_terms_agree": "मी {terms} वाचल्या आहेत आणि त्यांना मान्यता देतो",
+  "@space_create_terms_agree": {
+    "placeholders": {
+      "terms": {
+        "type": "String"
+      }
+    }
+  },
+  "space_create_terms_link": "नियम आणि अटी",
+  "space_create_success": "तुमची साधनेची स्पेस तयार आहे",
+  "space_create_failed": "स्पेस तयार करता आली नाही. कृपया पुन्हा प्रयत्न करा.",
+  "space_create_publish_failed": "तुमची स्पेस जतन झाली, पण प्रकाशित होऊ शकली नाही. कृपया पुन्हा प्रयत्न करा.",
+  "space_create_name_rejected": "स्पेसच्या नावात अयोग्य भाषा आहे. कृपया ते बदलून पुन्हा प्रयत्न करा.",
+  "space_edit_title": "स्पेस संपादित करा",
+  "space_edit_load_failed": "हा स्पेस लोड करता आला नाही. कृपया पुन्हा प्रयत्न करा.",
+  "space_edit_save": "बदल जतन करा",
+  "space_edit_saved": "बदल जतन झाले",
+  "space_edit_save_failed": "तुमचे बदल जतन करता आले नाहीत. कृपया पुन्हा प्रयत्न करा.",
+  "space_edit_markdown_hint": "मार्कडाउन समर्थित आहे. पूर्वावलोकनासाठी डोळ्यावर टॅप करा.",
+  "space_edit_links": "लिंक",
+  "space_edit_links_subtitle": "वेबसाइट आणि सोशल",
+  "space_edit_add_link": "+ लिंक जोडा",
+  "space_edit_link_type": "प्रकार",
+  "space_edit_link_url": "URL",
+  "space_edit_link_invalid": "या प्रकारासाठी वैध लिंक टाका",
+  "space_edit_remove_link": "लिंक काढा",
+  "about_social_email": "ईमेल",
+  "space_settings_title": "ग्रुप सेटिंग्ज",
+  "space_settings_profile": "प्रोफाइल",
+  "space_settings_edit_details": "तपशील संपादित करा",
+  "space_settings_edit_details_subtitle": "नाव, वर्णन, कव्हर, परंपरा",
+  "space_settings_notifications": "सूचना",
+  "space_settings_delete": "ग्रुप हटवा",
+  "space_settings_delete_confirm_title": "हा ग्रुप हटवायचा?",
+  "space_settings_delete_confirm_message": "ग्रुप आणि त्यातील सर्व काही सर्व सदस्यांसाठी काढले जाईल. हे पूर्ववत करता येणार नाही.",
+  "space_settings_delete_failed": "ग्रुप हटवता आला नाही. कृपया पुन्हा प्रयत्न करा.",
+  "space_settings_deleted": "ग्रुप हटवला",
+  "space_accumulator_create_title": "संचय तयार करा",
+  "space_accumulator_edit_title": "संचय संपादित करा",
+  "space_accumulator_cover": "मुखपृष्ठ प्रतिमा",
+  "space_accumulator_change_image": "प्रतिमा बदला",
+  "space_accumulator_cover_required": "मुखपृष्ठ प्रतिमा जोडा",
+  "space_accumulator_description_required": "वर्णन लिहा",
+  "space_accumulator_target": "लक्ष्य संख्या",
+  "space_accumulator_target_hint": "उदा. 10000",
+  "space_accumulator_target_invalid": "1 किंवा त्याहून अधिक पूर्ण संख्या लिहा",
+  "space_accumulator_start_date": "सुरुवातीची तारीख",
+  "space_accumulator_end_date": "शेवटची तारीख",
+  "space_accumulator_choose_date": "तारीख निवडा",
+  "space_accumulator_end_before_start": "शेवटची तारीख सुरुवातीच्या तारखेपूर्वी असू शकत नाही",
+  "space_accumulator_preset": "जोडलेला प्रीसेट",
+  "space_accumulator_preset_none": "काहीही नाही (ऐच्छिक)",
+  "space_accumulator_preset_help": "वापरकर्ते ज्यासोबत मोजणी करतात अशा सार्वजनिक प्रीसेटचा (मंत्र आणि/किंवा मजकूर) ऐच्छिक दुवा.",
+  "space_accumulator_mantra": "मंत्र",
+  "space_accumulator_mantra_search": "मंत्र शोधा",
+  "space_accumulator_mantra_help": "ऐच्छिक. प्रीसेटच्या मंत्राऐवजी वापरला जातो. सामायिक संग्रह आणि या गटाचे स्वतःचे मंत्र दाखवतो.",
+  "space_accumulator_mantra_preset_conflict": "या गटाचे स्वतःचे मंत्र जोडलेल्या प्रीसेटसोबत वापरता येत नाहीत. संग्रहातील मंत्र निवडा किंवा प्रीसेट काढा.",
+  "space_accumulator_mantra_empty": "कोणतेही मंत्र सापडले नाहीत",
+  "space_accumulator_mantras_load_failed": "मंत्र लोड करता आले नाहीत.",
+  "space_accumulator_bead": "माळेचा मणी",
+  "space_accumulator_links_subtitle": "व्हिडिओ आणि इतर लिंक",
+  "space_accumulator_link_invalid": "https:// ने सुरू होणारा वेब पत्ता लिहा",
+  "space_accumulator_created": "संचय तयार झाला",
+  "space_accumulator_save_failed": "संचय जतन करता आला नाही. कृपया पुन्हा प्रयत्न करा.",
+  "space_accumulator_load_failed": "संचय लोड करता आला नाही.",
+  "space_accumulator_delete_message": "हे सर्व सदस्यांसाठी काढले जाईल. हे पूर्ववत करता येणार नाही.",
+  "space_practices_title": "साधना",
+  "space_practices_add_accumulator": "संचय जोडा",
+  "space_practices_new_chant_book": "नवीन पठण पुस्तक",
+  "space_practices_empty_title": "अद्याप कोणतीही साधना नाही",
+  "space_practices_empty_message": "सदस्यांनी एकत्र साधना करावी यासाठी संचय किंवा पठण पुस्तक जोडा.",
+  "space_practices_add": "साधना जोडा",
+  "space_practices_drafts": "मसुदे",
+  "space_practice_deleted": "साधना हटवली",
+  "space_practice_delete_failed": "हटवता आले नाही. कृपया पुन्हा प्रयत्न करा.",
+  "space_practices_drafts_load_failed": "मसुदा पठण पुस्तके लोड करता आली नाहीत."
 }

@@ -787,6 +787,26 @@ class AppLocalizationsVi extends AppLocalizations {
   String get onboarding_tradition_show_all_title => 'Hiển thị tất cả';
 
   @override
+  String get onboarding_live_events_title => 'Ongoing Events:';
+
+  @override
+  String get onboarding_live_events_subtitle => 'Tap an event to join.';
+
+  @override
+  String get onboarding_live_events_live_now => 'Live now';
+
+  @override
+  String get onboarding_live_events_maybe_later => 'Maybe later';
+
+  @override
+  String get onboarding_live_events_empty =>
+      'No events are live right now. You can find events later in Connect.';
+
+  @override
+  String get onboarding_live_events_join_failed =>
+      'Couldn\'t join this event. Please try again.';
+
+  @override
   String get plan_go_to_practice => 'Vào tu tập';
 
   @override
@@ -4978,6 +4998,301 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
+  String get connect_create_a_space => 'Tạo nhóm';
+
+  @override
+  String get space_create_title => 'Tạo nhóm tu tập';
+
+  @override
+  String get space_create_logo => 'Logo';
+
+  @override
+  String get space_create_banner => 'Ảnh bìa';
+
+  @override
+  String get space_create_optional => '(Không bắt buộc)';
+
+  @override
+  String get space_create_change_logo => 'Đổi logo';
+
+  @override
+  String get space_create_change_banner => 'Đổi ảnh bìa';
+
+  @override
+  String get space_create_upload_photo => 'Tải lên từ ảnh của bạn';
+
+  @override
+  String get space_create_choose_preset => 'Chọn từ ảnh có sẵn';
+
+  @override
+  String get space_create_use => 'Dùng';
+
+  @override
+  String get space_create_title_and_about => 'Tiêu đề & Giới thiệu';
+
+  @override
+  String get space_create_add_language => 'Thêm ngôn ngữ';
+
+  @override
+  String space_create_title_label(String language) {
+    return 'Tiêu đề ($language)';
+  }
+
+  @override
+  String space_create_description_label(String language) {
+    return 'Mô tả ($language)';
+  }
+
+  @override
+  String get space_create_description_hint => 'Mô tả ngắn về nhóm';
+
+  @override
+  String get space_create_title_required => 'Nhập tiêu đề';
+
+  @override
+  String get space_create_visibility => 'Đặt nhóm này là';
+
+  @override
+  String get space_create_private => 'Riêng tư';
+
+  @override
+  String get space_create_public => 'Công khai';
+
+  @override
+  String get space_create_tradition => 'Truyền thống';
+
+  @override
+  String get space_create_tradition_required => 'Chọn một truyền thống';
+
+  @override
+  String space_create_terms_agree(String terms) {
+    return 'Tôi đã đọc và đồng ý với $terms';
+  }
+
+  @override
+  String get space_create_terms_link => 'Điều khoản và Điều kiện';
+
+  @override
+  String get space_create_success => 'Nhóm tu tập của bạn đã sẵn sàng';
+
+  @override
+  String get space_create_failed => 'Không tạo được nhóm. Vui lòng thử lại.';
+
+  @override
+  String get space_create_publish_failed =>
+      'Nhóm đã được lưu nhưng chưa thể đăng. Vui lòng thử lại.';
+
+  @override
+  String get space_create_name_rejected =>
+      'Tên nhóm có từ ngữ không phù hợp. Vui lòng sửa rồi thử lại.';
+
+  @override
+  String get space_edit_title => 'Chỉnh sửa nhóm';
+
+  @override
+  String get space_edit_load_failed =>
+      'Không tải được nhóm này. Vui lòng thử lại.';
+
+  @override
+  String get space_edit_save => 'Lưu thay đổi';
+
+  @override
+  String get space_edit_saved => 'Đã lưu thay đổi';
+
+  @override
+  String get space_edit_save_failed =>
+      'Không lưu được thay đổi. Vui lòng thử lại.';
+
+  @override
+  String get space_edit_markdown_hint =>
+      'Hỗ trợ Markdown. Chạm vào biểu tượng con mắt để xem trước.';
+
+  @override
+  String get space_edit_links => 'Liên kết';
+
+  @override
+  String get space_edit_links_subtitle => 'Trang web & mạng xã hội';
+
+  @override
+  String get space_edit_add_link => '+ Thêm liên kết';
+
+  @override
+  String get space_edit_link_type => 'Loại';
+
+  @override
+  String get space_edit_link_url => 'URL';
+
+  @override
+  String get space_edit_link_invalid => 'Nhập liên kết hợp lệ cho loại này';
+
+  @override
+  String get space_edit_remove_link => 'Xóa liên kết';
+
+  @override
+  String get about_social_email => 'Email';
+
+  @override
+  String get space_settings_title => 'Cài đặt nhóm';
+
+  @override
+  String get space_settings_profile => 'Hồ sơ';
+
+  @override
+  String get space_settings_edit_details => 'Chỉnh sửa chi tiết';
+
+  @override
+  String get space_settings_edit_details_subtitle =>
+      'Tên, mô tả, ảnh bìa, truyền thống';
+
+  @override
+  String get space_settings_notifications => 'Thông báo';
+
+  @override
+  String get space_settings_delete => 'Xóa nhóm';
+
+  @override
+  String get space_settings_delete_confirm_title => 'Xóa nhóm này?';
+
+  @override
+  String get space_settings_delete_confirm_message =>
+      'Nhóm và mọi nội dung trong đó sẽ bị xóa với tất cả thành viên. Không thể hoàn tác.';
+
+  @override
+  String get space_settings_delete_failed =>
+      'Không xóa được nhóm. Vui lòng thử lại.';
+
+  @override
+  String get space_settings_deleted => 'Đã xóa nhóm';
+
+  @override
+  String get space_accumulator_create_title => 'Tạo tích lũy';
+
+  @override
+  String get space_accumulator_edit_title => 'Chỉnh sửa tích lũy';
+
+  @override
+  String get space_accumulator_cover => 'Ảnh bìa';
+
+  @override
+  String get space_accumulator_change_image => 'Đổi ảnh';
+
+  @override
+  String get space_accumulator_cover_required => 'Thêm ảnh bìa';
+
+  @override
+  String get space_accumulator_description_required => 'Nhập mô tả';
+
+  @override
+  String get space_accumulator_target => 'Số mục tiêu';
+
+  @override
+  String get space_accumulator_target_hint => 'VD: 10000';
+
+  @override
+  String get space_accumulator_target_invalid => 'Nhập số nguyên từ 1 trở lên';
+
+  @override
+  String get space_accumulator_start_date => 'Ngày bắt đầu';
+
+  @override
+  String get space_accumulator_end_date => 'Ngày kết thúc';
+
+  @override
+  String get space_accumulator_choose_date => 'Chọn ngày';
+
+  @override
+  String get space_accumulator_end_before_start =>
+      'Ngày kết thúc không thể trước ngày bắt đầu';
+
+  @override
+  String get space_accumulator_preset => 'Mẫu được liên kết';
+
+  @override
+  String get space_accumulator_preset_none => 'Không có (tùy chọn)';
+
+  @override
+  String get space_accumulator_preset_help =>
+      'Liên kết tùy chọn tới một mẫu công khai (thần chú và/hoặc văn bản) mà người dùng đếm theo.';
+
+  @override
+  String get space_accumulator_mantra => 'Thần chú';
+
+  @override
+  String get space_accumulator_mantra_search => 'Tìm thần chú';
+
+  @override
+  String get space_accumulator_mantra_help =>
+      'Tùy chọn. Dùng thay cho thần chú của mẫu. Hiển thị thư viện chung và thần chú riêng của nhóm này.';
+
+  @override
+  String get space_accumulator_mantra_preset_conflict =>
+      'Không thể dùng thần chú riêng của nhóm này với mẫu được liên kết. Hãy chọn thần chú trong thư viện hoặc bỏ mẫu.';
+
+  @override
+  String get space_accumulator_mantra_empty => 'Không tìm thấy thần chú';
+
+  @override
+  String get space_accumulator_mantras_load_failed =>
+      'Không tải được thần chú.';
+
+  @override
+  String get space_accumulator_bead => 'Hạt chuỗi';
+
+  @override
+  String get space_accumulator_links_subtitle => 'Video và liên kết khác';
+
+  @override
+  String get space_accumulator_link_invalid =>
+      'Nhập địa chỉ web bắt đầu bằng https://';
+
+  @override
+  String get space_accumulator_created => 'Đã tạo tích lũy';
+
+  @override
+  String get space_accumulator_save_failed =>
+      'Không lưu được tích lũy. Vui lòng thử lại.';
+
+  @override
+  String get space_accumulator_load_failed => 'Không tải được tích lũy.';
+
+  @override
+  String get space_accumulator_delete_message =>
+      'Mục này sẽ bị xóa với tất cả thành viên. Không thể hoàn tác.';
+
+  @override
+  String get space_practices_title => 'Pháp tu';
+
+  @override
+  String get space_practices_add_accumulator => 'Thêm tích lũy';
+
+  @override
+  String get space_practices_new_chant_book => 'Tuyển tập mới';
+
+  @override
+  String get space_practices_empty_title => 'Chưa có pháp tu nào';
+
+  @override
+  String get space_practices_empty_message =>
+      'Thêm một tích lũy hoặc tuyển tập tụng niệm để các thành viên cùng thực hành.';
+
+  @override
+  String get space_practices_add => 'Thêm pháp tu';
+
+  @override
+  String get space_practices_drafts => 'Bản nháp';
+
+  @override
+  String get space_practice_deleted => 'Đã xóa pháp tu';
+
+  @override
+  String get space_practice_delete_failed =>
+      'Không xóa được. Vui lòng thử lại.';
+
+  @override
+  String get space_practices_drafts_load_failed =>
+      'Không tải được các tuyển tập nháp.';
+
+  @override
   String get calendar_settings_title => 'Calendar settings';
 
   @override
@@ -5002,10 +5317,10 @@ class AppLocalizationsVi extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'calendars',
-      one: 'calendar',
+      other: '$names calendars',
+      one: '$names calendar',
     );
-    return '$names $_temp0';
+    return '$_temp0';
   }
 
   @override

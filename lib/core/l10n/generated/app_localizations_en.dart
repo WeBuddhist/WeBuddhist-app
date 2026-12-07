@@ -786,6 +786,26 @@ class AppLocalizationsEn extends AppLocalizations {
   String get onboarding_tradition_show_all_title => 'Show me everything';
 
   @override
+  String get onboarding_live_events_title => 'Ongoing Events:';
+
+  @override
+  String get onboarding_live_events_subtitle => 'Tap an event to join.';
+
+  @override
+  String get onboarding_live_events_live_now => 'Live now';
+
+  @override
+  String get onboarding_live_events_maybe_later => 'Maybe later';
+
+  @override
+  String get onboarding_live_events_empty =>
+      'No events are live right now. You can find events later in Connect.';
+
+  @override
+  String get onboarding_live_events_join_failed =>
+      'Couldn\'t join this event. Please try again.';
+
+  @override
   String get plan_go_to_practice => 'Go to practice';
 
   @override
@@ -3369,7 +3389,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get event_puja_not_started => 'Puja not started yet';
 
   @override
-  String get event_prayer_requests => 'Prayer requests';
+  String get event_prayer_requests => 'Blessing request';
 
   @override
   String event_prayer_request_count(int count) {
@@ -3383,17 +3403,17 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get event_prayer_empty_title => 'No prayer requests yet';
+  String get event_prayer_empty_title => 'No blessing requests yet';
 
   @override
   String get event_prayer_empty_body =>
       'Your request and your space\'s requests will appear here';
 
   @override
-  String get event_prayer_add => 'Add a prayer request';
+  String get event_prayer_add => 'Add a blessing request';
 
   @override
-  String get event_prayer_hint => 'Share a prayer request';
+  String get event_prayer_hint => 'Share a blessing request';
 
   @override
   String event_prayer_hint_intention(String topics) {
@@ -3401,10 +3421,12 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get event_prayer_load_failed => 'Prayer requests couldn\'t be loaded';
+  String get event_prayer_load_failed =>
+      'Blessing requests couldn\'t be loaded';
 
   @override
-  String get event_prayer_closed => 'Prayer requests are closed for this event';
+  String get event_prayer_closed =>
+      'Blessing requests are closed for this event';
 
   @override
   String get group_prayer_closed => 'Prayer requests are closed for this space';
@@ -3414,7 +3436,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'It will be removed for everyone in this space.';
 
   @override
-  String get event_prayer_pray => 'Pray';
+  String get event_prayer_pray => 'Blessing';
 
   @override
   String event_prayer_my_count(int count) {
@@ -3422,7 +3444,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get event_prayer_new_request => 'New prayer request';
+  String get event_prayer_new_request => 'New blessing request';
 
   @override
   String get event_prayer_edit_request => 'Edit prayer request';
@@ -3445,17 +3467,17 @@ class AppLocalizationsEn extends AppLocalizations {
   String get event_prayer_intentions_failed => 'Intentions couldn\'t be loaded';
 
   @override
-  String get event_prayer_request_button => 'Request prayer';
+  String get event_prayer_request_button => 'Request blessing';
 
   @override
   String get event_prayer_you => 'You';
 
   @override
-  String get event_prayer_waiting_first => 'Waiting for the first prayer...';
+  String get event_prayer_waiting_first => 'Waiting for the first blessing...';
 
   @override
   String event_prayer_more_praying(int count) {
-    return '+$count more prayed';
+    return '+$count more blessing';
   }
 
   @override
@@ -3463,14 +3485,14 @@ class AppLocalizationsEn extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count people prayed',
-      one: '$count person prayed',
+      other: '$count more blessing',
+      one: '$count blessing',
     );
     return '$_temp0';
   }
 
   @override
-  String get event_prayer_praying_for_you => 'Prayed for you';
+  String get event_prayer_praying_for_you => 'You received blessing';
 
   @override
   String get event_prayer_your_request => 'Your request';
@@ -3479,7 +3501,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get event_prayer_supporters_failed => 'Couldn\'t load who is praying.';
 
   @override
-  String get event_prayer_no_supporters => 'No one is praying yet';
+  String get event_prayer_no_supporters => 'No blessing yet';
 
   @override
   String get event_prayer_sort_by => 'Pray for';
@@ -3555,16 +3577,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get event_prayer_random => 'Random';
 
   @override
-  String get event_prayer_finding => 'Finding a prayer...';
+  String get event_prayer_finding => 'Finding a blessing request...';
 
   @override
-  String get event_prayer_found => 'A prayer for you';
+  String get event_prayer_found => 'This person needs your prayer';
 
   @override
   String get event_prayer_skip => 'Skip';
 
   @override
-  String get event_prayer_next => 'Next prayer';
+  String get event_prayer_next => 'Next prayer request';
 
   @override
   String get event_prayer_be_first => 'Be the first to pray';
@@ -4954,6 +4976,303 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get connect_create_a_space => 'Create a space';
+
+  @override
+  String get space_create_title => 'Create practice space';
+
+  @override
+  String get space_create_logo => 'Logo';
+
+  @override
+  String get space_create_banner => 'Banner';
+
+  @override
+  String get space_create_optional => '(Optional)';
+
+  @override
+  String get space_create_change_logo => 'Change logo';
+
+  @override
+  String get space_create_change_banner => 'Change banner';
+
+  @override
+  String get space_create_upload_photo => 'Upload from your photos';
+
+  @override
+  String get space_create_choose_preset => 'Choose from preset images';
+
+  @override
+  String get space_create_use => 'Use';
+
+  @override
+  String get space_create_title_and_about => 'Title & About';
+
+  @override
+  String get space_create_add_language => 'Add language';
+
+  @override
+  String space_create_title_label(String language) {
+    return '$language title';
+  }
+
+  @override
+  String space_create_description_label(String language) {
+    return '$language description';
+  }
+
+  @override
+  String get space_create_description_hint =>
+      'A brief description about the space';
+
+  @override
+  String get space_create_title_required => 'Enter a title';
+
+  @override
+  String get space_create_visibility => 'Make this space';
+
+  @override
+  String get space_create_private => 'Private';
+
+  @override
+  String get space_create_public => 'Public';
+
+  @override
+  String get space_create_tradition => 'Tradition';
+
+  @override
+  String get space_create_tradition_required => 'Choose a tradition';
+
+  @override
+  String space_create_terms_agree(String terms) {
+    return 'I have read and agree to the $terms';
+  }
+
+  @override
+  String get space_create_terms_link => 'Terms and Conditions';
+
+  @override
+  String get space_create_success => 'Your practice space is ready';
+
+  @override
+  String get space_create_failed =>
+      'Couldn\'t create the space. Please try again.';
+
+  @override
+  String get space_create_publish_failed =>
+      'Your space was saved but couldn\'t go live. Please try again.';
+
+  @override
+  String get space_create_name_rejected =>
+      'The space name contains inappropriate language. Please change it and try again.';
+
+  @override
+  String get space_edit_title => 'Edit space';
+
+  @override
+  String get space_edit_load_failed =>
+      'Couldn\'t load this space. Please try again.';
+
+  @override
+  String get space_edit_save => 'Save changes';
+
+  @override
+  String get space_edit_saved => 'Changes saved';
+
+  @override
+  String get space_edit_save_failed =>
+      'Couldn\'t save your changes. Please try again.';
+
+  @override
+  String get space_edit_markdown_hint =>
+      'Markdown supported. Tap the eye to preview.';
+
+  @override
+  String get space_edit_links => 'Links';
+
+  @override
+  String get space_edit_links_subtitle => 'Website & socials';
+
+  @override
+  String get space_edit_add_link => '+ Add link';
+
+  @override
+  String get space_edit_link_type => 'Type';
+
+  @override
+  String get space_edit_link_url => 'URL';
+
+  @override
+  String get space_edit_link_invalid => 'Enter a valid link for this type';
+
+  @override
+  String get space_edit_remove_link => 'Remove link';
+
+  @override
+  String get about_social_email => 'Email';
+
+  @override
+  String get space_settings_title => 'Group settings';
+
+  @override
+  String get space_settings_profile => 'Profile';
+
+  @override
+  String get space_settings_edit_details => 'Edit details';
+
+  @override
+  String get space_settings_edit_details_subtitle =>
+      'Name, description, cover, tradition';
+
+  @override
+  String get space_settings_notifications => 'Notifications';
+
+  @override
+  String get space_settings_delete => 'Delete group';
+
+  @override
+  String get space_settings_delete_confirm_title => 'Delete this group?';
+
+  @override
+  String get space_settings_delete_confirm_message =>
+      'The group and everything in it will be removed for all members. This can\'t be undone.';
+
+  @override
+  String get space_settings_delete_failed =>
+      'Couldn\'t delete the group. Please try again.';
+
+  @override
+  String get space_settings_deleted => 'Group deleted';
+
+  @override
+  String get space_accumulator_create_title => 'Create accumulator';
+
+  @override
+  String get space_accumulator_edit_title => 'Edit accumulator';
+
+  @override
+  String get space_accumulator_cover => 'Cover image';
+
+  @override
+  String get space_accumulator_change_image => 'Change image';
+
+  @override
+  String get space_accumulator_cover_required => 'Add a cover image';
+
+  @override
+  String get space_accumulator_description_required => 'Enter a description';
+
+  @override
+  String get space_accumulator_target => 'Target count';
+
+  @override
+  String get space_accumulator_target_hint => 'e.g. 10000';
+
+  @override
+  String get space_accumulator_target_invalid =>
+      'Enter a whole number of 1 or more';
+
+  @override
+  String get space_accumulator_start_date => 'Start date';
+
+  @override
+  String get space_accumulator_end_date => 'End date';
+
+  @override
+  String get space_accumulator_choose_date => 'Choose date';
+
+  @override
+  String get space_accumulator_end_before_start =>
+      'The end date can\'t be before the start date';
+
+  @override
+  String get space_accumulator_preset => 'Linked preset';
+
+  @override
+  String get space_accumulator_preset_none => 'None (optional)';
+
+  @override
+  String get space_accumulator_preset_help =>
+      'Optional link to a public preset (mantra and/or text) users count with.';
+
+  @override
+  String get space_accumulator_mantra => 'Mantra';
+
+  @override
+  String get space_accumulator_mantra_search => 'Search mantras';
+
+  @override
+  String get space_accumulator_mantra_help =>
+      'Optional. Used instead of the preset\'s mantra. Lists the shared library and this group\'s own mantras.';
+
+  @override
+  String get space_accumulator_mantra_preset_conflict =>
+      'This group\'s own mantras can\'t be used with a linked preset. Choose a library mantra or remove the preset.';
+
+  @override
+  String get space_accumulator_mantra_empty => 'No mantras found';
+
+  @override
+  String get space_accumulator_mantras_load_failed => 'Couldn\'t load mantras.';
+
+  @override
+  String get space_accumulator_bead => 'Mala bead';
+
+  @override
+  String get space_accumulator_links_subtitle => 'Videos and other links';
+
+  @override
+  String get space_accumulator_link_invalid =>
+      'Enter a web address starting with https://';
+
+  @override
+  String get space_accumulator_created => 'Accumulator created';
+
+  @override
+  String get space_accumulator_save_failed =>
+      'Couldn\'t save the accumulator. Please try again.';
+
+  @override
+  String get space_accumulator_load_failed => 'Couldn\'t load the accumulator.';
+
+  @override
+  String get space_accumulator_delete_message =>
+      'It will be removed for all members. This can\'t be undone.';
+
+  @override
+  String get space_practices_title => 'Practices';
+
+  @override
+  String get space_practices_add_accumulator => 'Add accumulator';
+
+  @override
+  String get space_practices_new_chant_book => 'New chant book';
+
+  @override
+  String get space_practices_empty_title => 'No practices yet';
+
+  @override
+  String get space_practices_empty_message =>
+      'Add an accumulator or chant book for members to practise together.';
+
+  @override
+  String get space_practices_add => 'Add practice';
+
+  @override
+  String get space_practices_drafts => 'Drafts';
+
+  @override
+  String get space_practice_deleted => 'Practice deleted';
+
+  @override
+  String get space_practice_delete_failed =>
+      'Couldn\'t delete. Please try again.';
+
+  @override
+  String get space_practices_drafts_load_failed =>
+      'Couldn\'t load draft chant books.';
+
+  @override
   String get calendar_settings_title => 'Calendar settings';
 
   @override
@@ -4978,10 +5297,10 @@ class AppLocalizationsEn extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'calendars',
-      one: 'calendar',
+      other: '$names calendars',
+      one: '$names calendar',
     );
-    return '$names $_temp0';
+    return '$_temp0';
   }
 
   @override

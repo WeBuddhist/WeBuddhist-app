@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
+import 'package:flutter_pecha/core/network/interceptors/retry_interceptor.dart';
 import 'package:flutter_pecha/features/practice/data/datasource/my_recitation_collections_remote_datasource.dart';
 import 'package:flutter_pecha/features/practice/data/models/chant_book_owner.dart';
 import 'package:flutter_pecha/features/practice/data/models/my_recitation_collection_models.dart';
@@ -149,6 +150,8 @@ void main() {
       'name': 'Refuge',
       'img_url': '',
     });
+    // A network retry could create a second book.
+    expect(options.extra[RetryInterceptor.noRetryKey], isTrue);
   });
 
   test('createCollection sends a space as owner_type space', () async {

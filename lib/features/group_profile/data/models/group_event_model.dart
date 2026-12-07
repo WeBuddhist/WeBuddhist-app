@@ -127,7 +127,8 @@ class GroupEventLocationModel {
   factory GroupEventLocationModel.fromJson(Map<String, dynamic> json) {
     return GroupEventLocationModel(
       id: json['id'] as String? ?? '',
-      groupId: json['group_id'] as String? ?? '',
+      groupId:
+          json['group_id'] as String? ?? json['space_id'] as String? ?? '',
       name: json['name'] as String? ?? '',
       latitude: (json['latitude'] as num?)?.toDouble(),
       longitude: (json['longitude'] as num?)?.toDouble(),
@@ -187,11 +188,16 @@ class GroupEventAccumulationModel {
   });
 
   factory GroupEventAccumulationModel.fromJson(Map<String, dynamic> json) {
-    final ref = GroupEventModel._parsePracticeRef(json['group_accumulator']);
+    final ref = GroupEventModel._parsePracticeRef(
+      json['group_accumulator'] ?? json['space_accumulator'],
+    );
     return GroupEventAccumulationModel(
       id: json['id'] as String? ?? '',
       groupAccumulatorId:
-          json['group_accumulator_id'] as String? ?? ref?.id ?? '',
+          json['group_accumulator_id'] as String? ??
+          json['space_accumulator_id'] as String? ??
+          ref?.id ??
+          '',
       eventFormat: json['event_format'] as String?,
       countMode: json['count_mode'] as String?,
       displayOrder: (json['display_order'] as num?)?.toInt() ?? 0,
@@ -281,11 +287,14 @@ class GroupEventModel {
   final String? locationId;
   final GroupEventLocationModel? location;
   final String? eventFormat;
+  final String? timezone;
+  final String? startTime;
+  final String? endTime;
   final String? myParticipationType;
   final bool chatEnabled;
   final String? chatRoomId;
   final int prayerRequestCount;
-  final List<String>? prayerIntentionSlugs;
+  final String? traditionCode;
 
   const GroupEventModel({
     required this.id,
@@ -321,11 +330,14 @@ class GroupEventModel {
     this.locationId,
     this.location,
     this.eventFormat,
+    this.timezone,
+    this.startTime,
+    this.endTime,
     this.myParticipationType,
     this.chatEnabled = false,
     this.chatRoomId,
     this.prayerRequestCount = 0,
-    this.prayerIntentionSlugs,
+    this.traditionCode,
   });
 
   factory GroupEventModel.fromJson(
@@ -338,7 +350,8 @@ class GroupEventModel {
 
     return GroupEventModel(
       id: json['id'] as String? ?? '',
-      groupId: json['group_id'] as String? ?? '',
+      // v2 responses say `space_*` where v1 says `group_*`.
+      groupId: json['group_id'] as String? ?? json['space_id'] as String? ?? '',
       startDate: _parseDate(json['start_date']),
       endDate: _parseDate(json['end_date']),
       isOneDay: json['is_one_day'] as bool? ?? false,
@@ -357,47 +370,46 @@ class GroupEventModel {
       planId: json['plan_id'] as String?,
       seriesId: json['series_id'] as String?,
       accumulatorId: json['accumulator_id'] as String?,
-      groupAccumulatorId: json['group_accumulator_id'] as String?,
+      groupAccumulatorId:
+          json['group_accumulator_id'] as String? ??
+          json['space_accumulator_id'] as String?,
       mantraId: json['mantra_id'] as String?,
       timerId: json['timer_id'] as String?,
       groupRecitationCollectionId:
-          json['group_recitation_collection_id'] as String?,
+          json['group_recitation_collection_id'] as String? ??
+          json['space_recitation_collection_id'] as String?,
       plan: _parsePracticeRef(json['plan']),
       series: _parsePracticeRef(json['series']),
       accumulator: _parsePracticeRef(json['accumulator']),
-      groupAccumulator: _parsePracticeRef(json['group_accumulator']),
+      groupAccumulator: _parsePracticeRef(
+        json['group_accumulator'] ?? json['space_accumulator'],
+      ),
       accumulations: _parseAccumulations(json['accumulations']),
       groupRecitationCollection: _parsePracticeRef(
-        json['group_recitation_collection'],
+        json['group_recitation_collection'] ??
+            json['space_recitation_collection'],
       ),
-      groupName: json['group_name'] as String?,
-      groupAvatarUrl: json['group_avatar_url'] as String?,
+      groupName: json['group_name'] as String? ?? json['space_name'] as String?,
+      groupAvatarUrl:
+          json['group_avatar_url'] as String? ??
+          json['space_avatar_url'] as String?,
       locationId: json['location_id'] as String?,
       location: locationJson != null
           ? GroupEventLocationModel.fromJson(locationJson)
           : null,
       eventFormat: json['event_format'] as String?,
+      timezone: json['timezone'] as String?,
+      startTime: json['start_time'] as String?,
+      endTime: json['end_time'] as String?,
       myParticipationType: json['my_participation_type'] as String?,
       chatEnabled: json['chat_enabled'] as bool? ?? false,
       chatRoomId: json['chat_room_id'] as String?,
       prayerRequestCount: (json['prayer_request_count'] as num?)?.toInt() ?? 0,
-      prayerIntentionSlugs: _parseIntentionSlugs(json['intentions']),
+      // `{"id", "code", "name"}`, on the v2 event detail only.
+      traditionCode:
+          (json['space_tradition'] as Map<String, dynamic>?)?['code']
+              as String?,
     );
-  }
-
-  /// The event's allowed prayer intentions (`intentions`, objects with a
-  /// `slug`), lowercased as the backend compares them. Null when the event
-  /// lists none: it then allows every intention.
-  static List<String>? _parseIntentionSlugs(Object? raw) {
-    if (raw is! List) return null;
-    final slugs = <String>{
-      for (final item in raw)
-        if (item is Map && item['slug'] is String)
-          if ((item['slug'] as String).trim().toLowerCase() case final slug
-              when slug.isNotEmpty)
-            slug,
-    };
-    return slugs.isEmpty ? null : slugs.toList(growable: false);
   }
 
   GroupEvent toEntity() {
@@ -437,13 +449,16 @@ class GroupEventModel {
       locationId: locationId,
       location: location?.toEntity(),
       eventFormat: eventFormat,
+      timezone: timezone,
+      startTime: startTime,
+      endTime: endTime,
       myParticipationType: GroupEventParticipationType.fromApi(
         myParticipationType,
       ),
       chatEnabled: chatEnabled,
       chatRoomId: chatRoomId,
       prayerRequestCount: prayerRequestCount,
-      prayerIntentionSlugs: prayerIntentionSlugs,
+      traditionCode: traditionCode,
     );
   }
 

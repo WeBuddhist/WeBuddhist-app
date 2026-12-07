@@ -334,10 +334,22 @@ class GroupChatRemoteDatasource {
     }
   }
 
-  /// The configured intentions, in display order. Public, no auth needed.
-  Future<List<ChatPrayerIntentionDTO>> listIntentions() async {
+  /// The intentions a request may use, in display order. Public, no auth
+  /// needed. With [eventId] the backend resolves event → space → tradition
+  /// → catalog; with [spaceId] space → tradition → catalog; with neither,
+  /// the whole catalog. It refuses any other intention on a new request.
+  Future<List<ChatPrayerIntentionDTO>> listIntentions({
+    String? eventId,
+    String? spaceId,
+  }) async {
     try {
-      final response = await _dio.get('/intentions');
+      final response = await _dio.get(
+        ApiConfig.intentionsV2Path,
+        queryParameters: {
+          if (eventId != null) 'event': eventId,
+          if (spaceId != null) 'space': spaceId,
+        },
+      );
       final data = response.data;
       final items =
           data is Map<String, dynamic> ? data['intentions'] ?? data : data;

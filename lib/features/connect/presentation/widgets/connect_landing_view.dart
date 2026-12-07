@@ -3,10 +3,12 @@ import 'package:flutter/services.dart';
 import 'package:flutter_pecha/core/constants/app_assets.dart';
 import 'package:flutter_pecha/core/extensions/context_ext.dart';
 import 'package:flutter_pecha/core/theme/app_colors.dart';
+import 'package:flutter_pecha/features/auth/presentation/providers/state_providers.dart';
 import 'package:flutter_pecha/features/connect/presentation/providers/connect_providers.dart';
 import 'package:flutter_pecha/features/connect/presentation/providers/connect_space_providers.dart';
 import 'package:flutter_pecha/features/connect/presentation/screens/group_search_screen.dart';
 import 'package:flutter_pecha/features/connect/presentation/widgets/connect_discover_spaces.dart';
+import 'package:flutter_pecha/features/space_create/presentation/screens/create_space_screen.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// Connect for someone with no spaces: a hero with the space search, then
@@ -84,7 +86,7 @@ class _ConnectLandingViewState extends ConsumerState<ConnectLandingView> {
   }
 }
 
-class _ConnectHero extends StatelessWidget {
+class _ConnectHero extends ConsumerWidget {
   const _ConnectHero();
 
   /// Full height, including the part behind the status bar.
@@ -95,7 +97,11 @@ class _ConnectHero extends StatelessWidget {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    // A signed-in user with no spaces can start one here, not only join.
+    final canCreate = ref.watch(
+      authProvider.select((auth) => auth.isLoggedIn && !auth.isGuest),
+    );
     return SizedBox(
       height: heightOf(context),
       child: Stack(
@@ -135,6 +141,32 @@ class _ConnectHero extends StatelessWidget {
                 ),
                 const SizedBox(height: 16),
                 const ConnectSpaceSearchField(),
+                if (canCreate) ...[
+                  const SizedBox(height: 4),
+                  TextButton.icon(
+                    onPressed: () async {
+                      // Read before the form: creating the space refreshes
+                      // the joined spaces, which can replace this page (and
+                      // dispose its ref) before the form returns.
+                      final lastSpace = ref.read(
+                        connectLastSpaceProvider.notifier,
+                      );
+                      final spaceId = await CreateSpaceScreen.open(context);
+                      if (spaceId == null) return;
+                      // Open the new space, as picking one from the list does.
+                      lastSpace.select(spaceId);
+                    },
+                    style: TextButton.styleFrom(foregroundColor: Colors.white),
+                    icon: Icon(AppAssets.plus, size: 18),
+                    label: Text(
+                      context.l10n.connect_create_a_space,
+                      style: const TextStyle(
+                        fontSize: 15,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+                ],
               ],
             ),
           ),

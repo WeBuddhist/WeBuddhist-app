@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
+import 'package:flutter_pecha/core/network/interceptors/auth_interceptor.dart';
 import 'package:flutter_pecha/features/mala/data/datasources/mala_remote_datasource.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -74,5 +75,54 @@ void main() {
     expect(presets.map((p) => p.id), ['a', 'b']);
     expect(presets.first.lastUsedAt, isNull);
     expect(presets.last.lastUsedAt, DateTime.utc(2026, 11, 18, 7, 42, 10));
+  });
+
+  test('includeRecitations asks for the text-linked presets too', () async {
+    final adapter = _Adapter([
+      {
+        'accumulators': [_row('a')],
+        'total': 1,
+        'skip': 0,
+        'limit': 100,
+      },
+    ]);
+    final source = MalaRemoteDataSource(
+      dio: Dio(BaseOptions(baseUrl: 'https://api.test/api/v1'))
+        ..httpClientAdapter = adapter,
+    );
+
+    await source.fetchPresets(includeRecitations: true);
+
+    expect(
+      adapter.requests.single.uri.queryParameters['show_recitations'],
+      'true',
+    );
+    expect(
+      adapter.requests.single.extra[AuthInterceptor.anonymousKey],
+      isNull,
+      reason: 'signed in by default',
+    );
+  });
+
+  test('allTraditions reads the catalogue without the token', () async {
+    final page = {
+      'accumulators': [_row('a')],
+      'total': 1,
+      'skip': 0,
+      'limit': 100,
+    };
+    final adapter = _Adapter([page]);
+    final source = MalaRemoteDataSource(
+      dio: Dio(BaseOptions(baseUrl: 'https://api.test/api/v1'))
+        ..httpClientAdapter = adapter,
+    );
+
+    await source.fetchPresets(allTraditions: true);
+
+    // Signed in, the backend narrows the list to the caller's traditions.
+    expect(
+      adapter.requests.single.extra[AuthInterceptor.anonymousKey],
+      isTrue,
+    );
   });
 }

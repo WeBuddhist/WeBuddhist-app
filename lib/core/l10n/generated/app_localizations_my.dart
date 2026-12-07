@@ -793,6 +793,26 @@ class AppLocalizationsMy extends AppLocalizations {
   String get onboarding_tradition_show_all_title => 'အားလုံးကို ပြပါ';
 
   @override
+  String get onboarding_live_events_title => 'Ongoing Events:';
+
+  @override
+  String get onboarding_live_events_subtitle => 'Tap an event to join.';
+
+  @override
+  String get onboarding_live_events_live_now => 'Live now';
+
+  @override
+  String get onboarding_live_events_maybe_later => 'Maybe later';
+
+  @override
+  String get onboarding_live_events_empty =>
+      'No events are live right now. You can find events later in Connect.';
+
+  @override
+  String get onboarding_live_events_join_failed =>
+      'Couldn\'t join this event. Please try again.';
+
+  @override
   String get plan_go_to_practice => 'ကျင့်စဉ်သို့ သွားရန်';
 
   @override
@@ -5020,6 +5040,302 @@ class AppLocalizationsMy extends AppLocalizations {
   }
 
   @override
+  String get connect_create_a_space => 'အဖွဲ့ ဖန်တီးရန်';
+
+  @override
+  String get space_create_title => 'ကျင့်ကြံမည့် အဖွဲ့ ဖန်တီးရန်';
+
+  @override
+  String get space_create_logo => 'လိုဂို';
+
+  @override
+  String get space_create_banner => 'နဖူးစည်းပုံ';
+
+  @override
+  String get space_create_optional => '(မဖြစ်မနေ မဟုတ်)';
+
+  @override
+  String get space_create_change_logo => 'လိုဂို ပြောင်းရန်';
+
+  @override
+  String get space_create_change_banner => 'နဖူးစည်းပုံ ပြောင်းရန်';
+
+  @override
+  String get space_create_upload_photo => 'သင့်ဓာတ်ပုံများမှ တင်ရန်';
+
+  @override
+  String get space_create_choose_preset => 'အသင့်ပုံများမှ ရွေးရန်';
+
+  @override
+  String get space_create_use => 'သုံးမည်';
+
+  @override
+  String get space_create_title_and_about => 'ခေါင်းစဉ်နှင့် အကြောင်း';
+
+  @override
+  String get space_create_add_language => 'ဘာသာစကား ထည့်ရန်';
+
+  @override
+  String space_create_title_label(String language) {
+    return '$language ခေါင်းစဉ်';
+  }
+
+  @override
+  String space_create_description_label(String language) {
+    return '$language ဖော်ပြချက်';
+  }
+
+  @override
+  String get space_create_description_hint =>
+      'အဖွဲ့အကြောင်း အတိုချုပ် ဖော်ပြချက်';
+
+  @override
+  String get space_create_title_required => 'ခေါင်းစဉ် ထည့်ပါ';
+
+  @override
+  String get space_create_visibility => 'ဤအဖွဲ့ကို';
+
+  @override
+  String get space_create_private => 'သီးသန့်';
+
+  @override
+  String get space_create_public => 'အများသုံး';
+
+  @override
+  String get space_create_tradition => 'ဗုဒ္ဓဘာသာ အစဉ်အလာ';
+
+  @override
+  String get space_create_tradition_required => 'ဗုဒ္ဓဘာသာ အစဉ်အလာ ရွေးပါ';
+
+  @override
+  String space_create_terms_agree(String terms) {
+    return '$terms ကို ဖတ်ပြီး သဘောတူပါသည်';
+  }
+
+  @override
+  String get space_create_terms_link => 'စည်းကမ်းချက်များ';
+
+  @override
+  String get space_create_success => 'သင့်ကျင့်ကြံမည့် အဖွဲ့ အဆင်သင့်ဖြစ်ပါပြီ';
+
+  @override
+  String get space_create_failed => 'အဖွဲ့ ဖန်တီး၍ မရပါ။ ထပ်ကြိုးစားပါ။';
+
+  @override
+  String get space_create_publish_failed =>
+      'အဖွဲ့ကို သိမ်းပြီးသော်လည်း ထုတ်ပြန်၍ မရပါ။ ထပ်ကြိုးစားပါ။';
+
+  @override
+  String get space_create_name_rejected =>
+      'အဖွဲ့အမည်တွင် မသင့်လျော်သော စကားလုံး ပါဝင်သည်။ ပြင်ပြီး ထပ်ကြိုးစားပါ။';
+
+  @override
+  String get space_edit_title => 'အဖွဲ့ကို ပြင်ဆင်ရန်';
+
+  @override
+  String get space_edit_load_failed => 'ဤအဖွဲ့ကို ဖွင့်၍ မရပါ။ ထပ်ကြိုးစားပါ။';
+
+  @override
+  String get space_edit_save => 'ပြောင်းလဲမှုများ သိမ်းရန်';
+
+  @override
+  String get space_edit_saved => 'ပြောင်းလဲမှုများ သိမ်းပြီးပါပြီ';
+
+  @override
+  String get space_edit_save_failed =>
+      'ပြောင်းလဲမှုများကို သိမ်း၍ မရပါ။ ထပ်ကြိုးစားပါ။';
+
+  @override
+  String get space_edit_markdown_hint =>
+      'Markdown ကို ပံ့ပိုးသည်။ အစမ်းကြည့်ရန် မျက်လုံးကို နှိပ်ပါ။';
+
+  @override
+  String get space_edit_links => 'လင့်ခ်များ';
+
+  @override
+  String get space_edit_links_subtitle => 'ဝဘ်ဆိုက်နှင့် ဆိုရှယ်';
+
+  @override
+  String get space_edit_add_link => '+ လင့်ခ် ထည့်ရန်';
+
+  @override
+  String get space_edit_link_type => 'အမျိုးအစား';
+
+  @override
+  String get space_edit_link_url => 'URL';
+
+  @override
+  String get space_edit_link_invalid =>
+      'ဤအမျိုးအစားအတွက် မှန်ကန်သော လင့်ခ်ကို ထည့်ပါ';
+
+  @override
+  String get space_edit_remove_link => 'လင့်ခ် ဖယ်ရှားရန်';
+
+  @override
+  String get about_social_email => 'အီးမေးလ်';
+
+  @override
+  String get space_settings_title => 'အဖွဲ့ ဆက်တင်များ';
+
+  @override
+  String get space_settings_profile => 'ပရိုဖိုင်';
+
+  @override
+  String get space_settings_edit_details => 'အသေးစိတ် ပြင်ဆင်ရန်';
+
+  @override
+  String get space_settings_edit_details_subtitle =>
+      'အမည်၊ ဖော်ပြချက်၊ မျက်နှာဖုံး၊ ဓလေ့';
+
+  @override
+  String get space_settings_notifications => 'အသိပေးချက်များ';
+
+  @override
+  String get space_settings_delete => 'အဖွဲ့ကို ဖျက်ရန်';
+
+  @override
+  String get space_settings_delete_confirm_title => 'ဤအဖွဲ့ကို ဖျက်မလား။';
+
+  @override
+  String get space_settings_delete_confirm_message =>
+      'အဖွဲ့နှင့် ၎င်းအတွင်းရှိ အရာအားလုံးကို အဖွဲ့ဝင်အားလုံးအတွက် ဖယ်ရှားပါမည်။ ပြန်ပြင်၍ မရပါ။';
+
+  @override
+  String get space_settings_delete_failed =>
+      'အဖွဲ့ကို ဖျက်၍ မရပါ။ ထပ်ကြိုးစားပါ။';
+
+  @override
+  String get space_settings_deleted => 'အဖွဲ့ကို ဖျက်ပြီးပါပြီ';
+
+  @override
+  String get space_accumulator_create_title => 'စုဆောင်းမှု ဖန်တီးရန်';
+
+  @override
+  String get space_accumulator_edit_title => 'စုဆောင်းမှု ပြင်ဆင်ရန်';
+
+  @override
+  String get space_accumulator_cover => 'မျက်နှာဖုံး ပုံ';
+
+  @override
+  String get space_accumulator_change_image => 'ပုံ ပြောင်းရန်';
+
+  @override
+  String get space_accumulator_cover_required => 'မျက်နှာဖုံး ပုံတစ်ပုံ ထည့်ပါ';
+
+  @override
+  String get space_accumulator_description_required => 'ဖော်ပြချက် ထည့်ပါ';
+
+  @override
+  String get space_accumulator_target => 'ပစ်မှတ် အရေအတွက်';
+
+  @override
+  String get space_accumulator_target_hint => 'ဥပမာ 10000';
+
+  @override
+  String get space_accumulator_target_invalid =>
+      '1 သို့မဟုတ် အထက် ကိန်းပြည့်တစ်ခု ထည့်ပါ';
+
+  @override
+  String get space_accumulator_start_date => 'စတင်သည့်ရက်';
+
+  @override
+  String get space_accumulator_end_date => 'ပြီးဆုံးသည့်ရက်';
+
+  @override
+  String get space_accumulator_choose_date => 'ရက်စွဲ ရွေးပါ';
+
+  @override
+  String get space_accumulator_end_before_start =>
+      'ပြီးဆုံးသည့်ရက်သည် စတင်သည့်ရက်မတိုင်မီ မဖြစ်ရပါ';
+
+  @override
+  String get space_accumulator_preset => 'ချိတ်ဆက်ထားသော ကြိုတင်သတ်မှတ်ချက်';
+
+  @override
+  String get space_accumulator_preset_none => 'မရှိ (ရွေးချယ်နိုင်)';
+
+  @override
+  String get space_accumulator_preset_help =>
+      'အသုံးပြုသူများ ရေတွက်သည့် အများသုံး ကြိုတင်သတ်မှတ်ချက် (မန္တန်နှင့်/သို့မဟုတ် စာသား) သို့ ရွေးချယ်နိုင်သော လင့်ခ်။';
+
+  @override
+  String get space_accumulator_mantra => 'မန္တန်';
+
+  @override
+  String get space_accumulator_mantra_search => 'မန္တန် ရှာရန်';
+
+  @override
+  String get space_accumulator_mantra_help =>
+      'ရွေးချယ်နိုင်သည်။ ကြိုတင်သတ်မှတ်ချက်၏ မန္တန်အစား အသုံးပြုသည်။ မျှဝေစာကြည့်တိုက်နှင့် ဤအဖွဲ့၏ ကိုယ်ပိုင်မန္တန်များကို ပြသည်။';
+
+  @override
+  String get space_accumulator_mantra_preset_conflict =>
+      'ဤအဖွဲ့၏ ကိုယ်ပိုင်မန္တန်များကို ချိတ်ဆက်ထားသော ကြိုတင်သတ်မှတ်ချက်နှင့် အသုံးမပြုနိုင်ပါ။ စာကြည့်တိုက်မန္တန်ကို ရွေးပါ သို့မဟုတ် ကြိုတင်သတ်မှတ်ချက်ကို ဖယ်ရှားပါ။';
+
+  @override
+  String get space_accumulator_mantra_empty => 'မန္တန် မတွေ့ပါ';
+
+  @override
+  String get space_accumulator_mantras_load_failed =>
+      'မန္တန်များ မဖွင့်နိုင်ပါ။';
+
+  @override
+  String get space_accumulator_bead => 'ပုတီးစေ့';
+
+  @override
+  String get space_accumulator_links_subtitle => 'ဗီဒီယိုနှင့် အခြားလင့်ခ်များ';
+
+  @override
+  String get space_accumulator_link_invalid =>
+      'https:// ဖြင့် စတင်သော ဝက်ဘ်လိပ်စာ ထည့်ပါ';
+
+  @override
+  String get space_accumulator_created => 'စုဆောင်းမှု ဖန်တီးပြီးပါပြီ';
+
+  @override
+  String get space_accumulator_save_failed =>
+      'စုဆောင်းမှုကို မသိမ်းနိုင်ပါ။ ထပ်စမ်းကြည့်ပါ။';
+
+  @override
+  String get space_accumulator_load_failed => 'စုဆောင်းမှုကို မဖွင့်နိုင်ပါ။';
+
+  @override
+  String get space_accumulator_delete_message =>
+      'အဖွဲ့ဝင်အားလုံးအတွက် ဖယ်ရှားပါမည်။ ပြန်ပြင်၍ မရပါ။';
+
+  @override
+  String get space_practices_title => 'ကျင့်စဉ်များ';
+
+  @override
+  String get space_practices_add_accumulator => 'စုဆောင်းမှု ထည့်ရန်';
+
+  @override
+  String get space_practices_new_chant_book => 'စုစည်းမှုအသစ်';
+
+  @override
+  String get space_practices_empty_title => 'ကျင့်စဉ် မရှိသေးပါ';
+
+  @override
+  String get space_practices_empty_message =>
+      'အဖွဲ့ဝင်များ အတူတကွ ကျင့်ကြံရန် စုဆောင်းမှု သို့မဟုတ် ရွတ်ဖတ်စာအုပ် ထည့်ပါ။';
+
+  @override
+  String get space_practices_add => 'ကျင့်စဉ် ထည့်ရန်';
+
+  @override
+  String get space_practices_drafts => 'မူကြမ်းများ';
+
+  @override
+  String get space_practice_deleted => 'ကျင့်စဉ် ဖျက်ပြီးပါပြီ';
+
+  @override
+  String get space_practice_delete_failed => 'မဖျက်နိုင်ပါ။ ထပ်စမ်းကြည့်ပါ။';
+
+  @override
+  String get space_practices_drafts_load_failed =>
+      'မူကြမ်း ရွတ်ဖတ်စာအုပ်များကို မဖွင့်နိုင်ပါ။';
+
+  @override
   String get calendar_settings_title => 'Calendar settings';
 
   @override
@@ -5044,10 +5360,10 @@ class AppLocalizationsMy extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'calendars',
-      one: 'calendar',
+      other: '$names calendars',
+      one: '$names calendar',
     );
-    return '$names $_temp0';
+    return '$_temp0';
   }
 
   @override

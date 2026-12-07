@@ -19,6 +19,7 @@ import 'package:flutter_pecha/features/group_profile/presentation/widgets/group_
 import 'package:flutter_pecha/features/connect/presentation/providers/connect_providers.dart';
 import 'package:flutter_pecha/features/group_profile/domain/entities/group_profile.dart';
 import 'package:flutter_pecha/features/home/domain/entities/series.dart';
+import 'package:flutter_pecha/features/home/presentation/utils/home_live_event_entry.dart';
 import 'package:flutter_pecha/features/home/presentation/providers/series_enrollment_provider.dart';
 import 'package:flutter_pecha/features/home/presentation/providers/series_provider.dart';
 import 'package:flutter_pecha/features/plans/data/models/plan_days_model.dart';
@@ -253,6 +254,7 @@ Future<void> _pumpEventPage(
   required List<String> joins,
   // A pending stream counts as live, so the online page mounts its header.
   Future<Either<Failure, GroupEvent>> Function()? stream,
+  HomeLiveEventEntry? initialEntry,
 }) async {
   tester.view.physicalSize = const Size(390, 844);
   tester.view.devicePixelRatio = 1.0;
@@ -263,8 +265,10 @@ Future<void> _pumpEventPage(
     routes: [
       GoRoute(
         path: '/',
-        builder: (context, state) =>
-            const GroupEventDetailScreen(eventId: _eventId),
+        builder: (context, state) => GroupEventDetailScreen(
+          eventId: _eventId,
+          initialEntry: initialEntry,
+        ),
       ),
       GoRoute(
         path: '/practice/details',
@@ -431,6 +435,59 @@ void main() {
         tester.widget<ActivityList>(find.byType(ActivityList)).readOnly,
         isTrue,
       );
+    });
+  });
+
+  group('opened from onboarding to practise online', () {
+    testWidgets('an online attendee lands in Practice online at once', (
+      tester,
+    ) async {
+      final enrollments = <String>[];
+      await _pumpEventPage(
+        tester,
+        event: GroupEvent(
+          id: _eventId,
+          groupId: 'group-1',
+          title: 'Green Tara Puja',
+          isJoined: true,
+          myParticipationType: GroupEventParticipationType.online,
+          seriesId: _seriesId,
+          series: const GroupEventPracticeRef(
+            id: _seriesId,
+            name: 'Green Tara',
+          ),
+          eventFormat: 'hybrid',
+        ),
+        enrollments: enrollments,
+        joins: [],
+        stream: () => Completer<Either<Failure, GroupEvent>>().future,
+        initialEntry: const HomeLiveEventPracticeOnlineEntry(),
+      );
+      await tester.pump(const Duration(milliseconds: 400));
+      await tester.pump(const Duration(milliseconds: 400));
+
+      expect(find.byType(GroupEventParticipationDialog), findsNothing);
+      expect(enrollments, [_seriesId]);
+      expect(_planDetails(tester).readOnly, isFalse);
+      expect(_planDetails(tester).showLiveStream, isTrue);
+    });
+
+    testWidgets('an in-person-only event stays on the event page', (
+      tester,
+    ) async {
+      final enrollments = <String>[];
+      await _pumpEventPage(
+        tester,
+        event: _event(format: 'offline', isJoined: true),
+        enrollments: enrollments,
+        joins: [],
+        initialEntry: const HomeLiveEventPracticeOnlineEntry(),
+      );
+      await tester.pump(const Duration(milliseconds: 400));
+
+      expect(enrollments, isEmpty);
+      expect(find.byType(PlanDetails), findsNothing);
+      expect(find.text('Practice in-person'), findsOneWidget);
     });
   });
 

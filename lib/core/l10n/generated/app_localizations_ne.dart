@@ -794,6 +794,26 @@ class AppLocalizationsNe extends AppLocalizations {
   String get onboarding_tradition_show_all_title => 'मलाई सबै देखाउनुहोस्';
 
   @override
+  String get onboarding_live_events_title => 'Ongoing Events:';
+
+  @override
+  String get onboarding_live_events_subtitle => 'Tap an event to join.';
+
+  @override
+  String get onboarding_live_events_live_now => 'Live now';
+
+  @override
+  String get onboarding_live_events_maybe_later => 'Maybe later';
+
+  @override
+  String get onboarding_live_events_empty =>
+      'No events are live right now. You can find events later in Connect.';
+
+  @override
+  String get onboarding_live_events_join_failed =>
+      'Couldn\'t join this event. Please try again.';
+
+  @override
   String get plan_go_to_practice => 'अभ्यासमा जानुहोस्';
 
   @override
@@ -3605,16 +3625,16 @@ class AppLocalizationsNe extends AppLocalizations {
   String get event_prayer_random => 'Random';
 
   @override
-  String get event_prayer_finding => 'Finding a prayer...';
+  String get event_prayer_finding => 'Finding a blessing request...';
 
   @override
-  String get event_prayer_found => 'A prayer for you';
+  String get event_prayer_found => 'This person needs your prayer';
 
   @override
   String get event_prayer_skip => 'Skip';
 
   @override
-  String get event_prayer_next => 'Next prayer';
+  String get event_prayer_next => 'Next prayer request';
 
   @override
   String get event_prayer_be_first => 'Be the first to pray';
@@ -4999,6 +5019,303 @@ class AppLocalizationsNe extends AppLocalizations {
   }
 
   @override
+  String get connect_create_a_space => 'स्पेस बनाउनुहोस्';
+
+  @override
+  String get space_create_title => 'अभ्यास स्पेस बनाउनुहोस्';
+
+  @override
+  String get space_create_logo => 'लोगो';
+
+  @override
+  String get space_create_banner => 'ब्यानर';
+
+  @override
+  String get space_create_optional => '(वैकल्पिक)';
+
+  @override
+  String get space_create_change_logo => 'लोगो परिवर्तन गर्नुहोस्';
+
+  @override
+  String get space_create_change_banner => 'ब्यानर परिवर्तन गर्नुहोस्';
+
+  @override
+  String get space_create_upload_photo => 'आफ्ना तस्बिरहरूबाट अपलोड गर्नुहोस्';
+
+  @override
+  String get space_create_choose_preset => 'तयारी तस्बिरहरूबाट छान्नुहोस्';
+
+  @override
+  String get space_create_use => 'प्रयोग गर्नुहोस्';
+
+  @override
+  String get space_create_title_and_about => 'शीर्षक र परिचय';
+
+  @override
+  String get space_create_add_language => 'भाषा थप्नुहोस्';
+
+  @override
+  String space_create_title_label(String language) {
+    return '$language शीर्षक';
+  }
+
+  @override
+  String space_create_description_label(String language) {
+    return '$language विवरण';
+  }
+
+  @override
+  String get space_create_description_hint => 'स्पेसबारे छोटो विवरण';
+
+  @override
+  String get space_create_title_required => 'शीर्षक लेख्नुहोस्';
+
+  @override
+  String get space_create_visibility => 'यो स्पेस बनाउनुहोस्';
+
+  @override
+  String get space_create_private => 'निजी';
+
+  @override
+  String get space_create_public => 'सार्वजनिक';
+
+  @override
+  String get space_create_tradition => 'परम्परा';
+
+  @override
+  String get space_create_tradition_required => 'एउटा परम्परा छान्नुहोस्';
+
+  @override
+  String space_create_terms_agree(String terms) {
+    return 'मैले $terms पढेँ र स्वीकार गर्छु';
+  }
+
+  @override
+  String get space_create_terms_link => 'नियम र सर्तहरू';
+
+  @override
+  String get space_create_success => 'तपाईंको अभ्यास स्पेस तयार छ';
+
+  @override
+  String get space_create_failed =>
+      'स्पेस बनाउन सकिएन। कृपया फेरि प्रयास गर्नुहोस्।';
+
+  @override
+  String get space_create_publish_failed =>
+      'तपाईंको स्पेस सुरक्षित भयो तर प्रकाशित हुन सकेन। कृपया फेरि प्रयास गर्नुहोस्।';
+
+  @override
+  String get space_create_name_rejected =>
+      'स्पेसको नाममा अनुचित भाषा छ। कृपया परिवर्तन गरेर फेरि प्रयास गर्नुहोस्।';
+
+  @override
+  String get space_edit_title => 'स्पेस सम्पादन गर्नुहोस्';
+
+  @override
+  String get space_edit_load_failed =>
+      'यो स्पेस लोड गर्न सकिएन। कृपया फेरि प्रयास गर्नुहोस्।';
+
+  @override
+  String get space_edit_save => 'परिवर्तनहरू सुरक्षित गर्नुहोस्';
+
+  @override
+  String get space_edit_saved => 'परिवर्तनहरू सुरक्षित गरियो';
+
+  @override
+  String get space_edit_save_failed =>
+      'तपाईंका परिवर्तनहरू सुरक्षित गर्न सकिएन। कृपया फेरि प्रयास गर्नुहोस्।';
+
+  @override
+  String get space_edit_markdown_hint =>
+      'मार्कडाउन समर्थित छ। पूर्वावलोकनका लागि आँखामा ट्याप गर्नुहोस्।';
+
+  @override
+  String get space_edit_links => 'लिंकहरू';
+
+  @override
+  String get space_edit_links_subtitle => 'वेबसाइट र सोसल';
+
+  @override
+  String get space_edit_add_link => '+ लिंक थप्नुहोस्';
+
+  @override
+  String get space_edit_link_type => 'प्रकार';
+
+  @override
+  String get space_edit_link_url => 'URL';
+
+  @override
+  String get space_edit_link_invalid =>
+      'यो प्रकारका लागि मान्य लिंक राख्नुहोस्';
+
+  @override
+  String get space_edit_remove_link => 'लिंक हटाउनुहोस्';
+
+  @override
+  String get about_social_email => 'इमेल';
+
+  @override
+  String get space_settings_title => 'समूह सेटिङहरू';
+
+  @override
+  String get space_settings_profile => 'प्रोफाइल';
+
+  @override
+  String get space_settings_edit_details => 'विवरण सम्पादन गर्नुहोस्';
+
+  @override
+  String get space_settings_edit_details_subtitle => 'नाम, विवरण, कभर, परम्परा';
+
+  @override
+  String get space_settings_notifications => 'सूचनाहरू';
+
+  @override
+  String get space_settings_delete => 'समूह मेटाउनुहोस्';
+
+  @override
+  String get space_settings_delete_confirm_title => 'यो समूह मेटाउने?';
+
+  @override
+  String get space_settings_delete_confirm_message =>
+      'समूह र यसभित्रका सबै कुरा सबै सदस्यहरूका लागि हटाइनेछ। यसलाई फिर्ता गर्न सकिँदैन।';
+
+  @override
+  String get space_settings_delete_failed =>
+      'समूह मेटाउन सकिएन। कृपया फेरि प्रयास गर्नुहोस्।';
+
+  @override
+  String get space_settings_deleted => 'समूह मेटाइयो';
+
+  @override
+  String get space_accumulator_create_title => 'संचय बनाउनुहोस्';
+
+  @override
+  String get space_accumulator_edit_title => 'संचय सम्पादन गर्नुहोस्';
+
+  @override
+  String get space_accumulator_cover => 'आवरण तस्बिर';
+
+  @override
+  String get space_accumulator_change_image => 'तस्बिर बदल्नुहोस्';
+
+  @override
+  String get space_accumulator_cover_required => 'आवरण तस्बिर थप्नुहोस्';
+
+  @override
+  String get space_accumulator_description_required => 'विवरण लेख्नुहोस्';
+
+  @override
+  String get space_accumulator_target => 'लक्ष्य संख्या';
+
+  @override
+  String get space_accumulator_target_hint => 'जस्तै 10000';
+
+  @override
+  String get space_accumulator_target_invalid =>
+      '1 वा सोभन्दा बढीको पूर्ण संख्या लेख्नुहोस्';
+
+  @override
+  String get space_accumulator_start_date => 'सुरु मिति';
+
+  @override
+  String get space_accumulator_end_date => 'अन्त्य मिति';
+
+  @override
+  String get space_accumulator_choose_date => 'मिति छान्नुहोस्';
+
+  @override
+  String get space_accumulator_end_before_start =>
+      'अन्त्य मिति सुरु मितिभन्दा अघि हुन सक्दैन';
+
+  @override
+  String get space_accumulator_preset => 'जोडिएको प्रिसेट';
+
+  @override
+  String get space_accumulator_preset_none => 'केही पनि होइन (ऐच्छिक)';
+
+  @override
+  String get space_accumulator_preset_help =>
+      'प्रयोगकर्ताहरूले गन्ती गर्ने सार्वजनिक प्रिसेट (मन्त्र र/वा पाठ) सँगको ऐच्छिक लिंक।';
+
+  @override
+  String get space_accumulator_mantra => 'मन्त्र';
+
+  @override
+  String get space_accumulator_mantra_search => 'मन्त्र खोज्नुहोस्';
+
+  @override
+  String get space_accumulator_mantra_help =>
+      'ऐच्छिक। प्रिसेटको मन्त्रको सट्टा प्रयोग हुन्छ। साझा पुस्तकालय र यो समूहका आफ्नै मन्त्रहरू देखाउँछ।';
+
+  @override
+  String get space_accumulator_mantra_preset_conflict =>
+      'यो समूहका आफ्नै मन्त्रहरू जोडिएको प्रिसेटसँग प्रयोग गर्न सकिँदैन। पुस्तकालयको मन्त्र छान्नुहोस् वा प्रिसेट हटाउनुहोस्।';
+
+  @override
+  String get space_accumulator_mantra_empty => 'कुनै मन्त्र भेटिएन';
+
+  @override
+  String get space_accumulator_mantras_load_failed =>
+      'मन्त्रहरू लोड गर्न सकिएन।';
+
+  @override
+  String get space_accumulator_bead => 'मालाको दाना';
+
+  @override
+  String get space_accumulator_links_subtitle => 'भिडियो र अन्य लिंकहरू';
+
+  @override
+  String get space_accumulator_link_invalid =>
+      'https:// बाट सुरु हुने वेब ठेगाना लेख्नुहोस्';
+
+  @override
+  String get space_accumulator_created => 'संचय बनाइयो';
+
+  @override
+  String get space_accumulator_save_failed =>
+      'संचय सुरक्षित गर्न सकिएन। कृपया फेरि प्रयास गर्नुहोस्।';
+
+  @override
+  String get space_accumulator_load_failed => 'संचय लोड गर्न सकिएन।';
+
+  @override
+  String get space_accumulator_delete_message =>
+      'यो सबै सदस्यहरूका लागि हटाइनेछ। यसलाई पूर्ववत गर्न सकिँदैन।';
+
+  @override
+  String get space_practices_title => 'अभ्यास';
+
+  @override
+  String get space_practices_add_accumulator => 'संचय थप्नुहोस्';
+
+  @override
+  String get space_practices_new_chant_book => 'नयाँ जप पुस्तक';
+
+  @override
+  String get space_practices_empty_title => 'अहिलेसम्म कुनै अभ्यास छैन';
+
+  @override
+  String get space_practices_empty_message =>
+      'सदस्यहरूले सँगै अभ्यास गर्न संचय वा जप पुस्तक थप्नुहोस्।';
+
+  @override
+  String get space_practices_add => 'अभ्यास थप्नुहोस्';
+
+  @override
+  String get space_practices_drafts => 'मस्यौदाहरू';
+
+  @override
+  String get space_practice_deleted => 'अभ्यास मेटाइयो';
+
+  @override
+  String get space_practice_delete_failed =>
+      'मेटाउन सकिएन। कृपया फेरि प्रयास गर्नुहोस्।';
+
+  @override
+  String get space_practices_drafts_load_failed =>
+      'मस्यौदा जप पुस्तकहरू लोड गर्न सकिएन।';
+
+  @override
   String get calendar_settings_title => 'Calendar settings';
 
   @override
@@ -5023,10 +5340,10 @@ class AppLocalizationsNe extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'calendars',
-      one: 'calendar',
+      other: '$names calendars',
+      one: '$names calendar',
     );
-    return '$names $_temp0';
+    return '$_temp0';
   }
 
   @override

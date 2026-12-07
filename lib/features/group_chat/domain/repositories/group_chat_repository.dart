@@ -78,7 +78,12 @@ abstract class GroupChatRepository {
 
   Future<Either<Failure, Unit>> deleteChatMedia(String mediaId);
 
-  Future<Either<Failure, List<ChatPrayerIntentionDTO>>> listIntentions();
+  /// What a request in the event [eventId] or space [spaceId] may use, or
+  /// the whole catalog when neither is given.
+  Future<Either<Failure, List<ChatPrayerIntentionDTO>>> listIntentions({
+    String? eventId,
+    String? spaceId,
+  });
 
   Future<Either<Failure, List<ChatPrayerSummaryDTO>>> prayFor(
     String roomId, {
