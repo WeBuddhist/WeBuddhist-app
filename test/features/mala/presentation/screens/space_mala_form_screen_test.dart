@@ -6,6 +6,7 @@ import 'package:flutter_pecha/core/error/failures.dart';
 import 'package:flutter_pecha/core/l10n/generated/app_localizations.dart';
 import 'package:flutter_pecha/core/localization/app_language.dart';
 import 'package:flutter_pecha/core/localization/languages_providers.dart';
+import 'package:flutter_pecha/features/mala/domain/entities/mala_request.dart';
 import 'package:flutter_pecha/features/mala/domain/entities/mala_skin.dart';
 import 'package:flutter_pecha/features/mala/domain/entities/space_mala.dart';
 import 'package:flutter_pecha/features/mala/domain/entities/space_mala_draft.dart';
@@ -58,6 +59,13 @@ class _FakeRepository implements SpaceMantraRepository {
   @override
   Future<Either<Failure, List<MalaSkin>>> getSpaceSkins(String spaceId) async =>
       const Right([]);
+
+  @override
+  Future<Either<Failure, MalaRequest>> requestSpaceMala(
+    String spaceId,
+    SpaceMalaDraft draft, {
+    File? image,
+  }) => throw UnimplementedError('The form sends through it in subtask 5');
 }
 
 final _en = lookupAppLocalizations(const Locale('en'));

@@ -4,6 +4,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter_pecha/core/config/api_config.dart';
 import 'package:flutter_pecha/core/error/exceptions.dart';
 import 'package:flutter_pecha/features/mala/data/datasources/mala_appearance_remote_datasource.dart';
+import 'package:flutter_pecha/features/mala/data/models/mala_request_model.dart';
 import 'package:flutter_pecha/features/mala/data/models/space_mantra_model.dart';
 import 'package:flutter_pecha/features/mala/domain/entities/mala_skin.dart';
 
@@ -97,6 +98,51 @@ class SpaceMantraRemoteDatasource {
         {'image_key': imageKey, 'is_default': true, 'display_order': 0},
       ],
     );
+  }
+
+  static String _requestsPath(String spaceId) =>
+      '${ApiConfig.spacesV2Path}/$spaceId/mala-requests';
+
+  /// `POST /spaces/{id}/mala-requests/images`: uploads [file] (JPG, PNG or
+  /// WebP, up to 5 MB) and returns its key, for `background_image_key`.
+  Future<String> uploadRequestImage(String spaceId, File file) async {
+    final formData = FormData.fromMap({
+      'file': await MultipartFile.fromFile(
+        file.path,
+        filename: file.path.split(Platform.pathSeparator).last,
+      ),
+    });
+    final response = await dio.post<Object>(
+      '${_requestsPath(spaceId)}/images',
+      data: formData,
+    );
+    final data = response.data;
+    final key = data is Map<String, dynamic> ? data['key'] : null;
+    if (key is! String || key.isEmpty) {
+      throw const ServerException('Mala request image upload returned no key');
+    }
+    return key;
+  }
+
+  /// `POST /spaces/{id}/mala-requests` with [body] from
+  /// `buildMalaRequestBody`. Needs an owner, admin or author of the space.
+  Future<MalaRequestModel> createRequest(
+    String spaceId,
+    Map<String, dynamic> body,
+  ) async {
+    final response = await dio.post<Object>(
+      _requestsPath(spaceId),
+      data: body,
+    );
+    final data = response.data;
+    if (data is! Map<String, dynamic>) {
+      throw const ServerException('Unexpected mala request payload');
+    }
+    final model = MalaRequestModel.fromJson(data);
+    if (model.id.isEmpty) {
+      throw const ServerException('Mala request returned no id');
+    }
+    return model;
   }
 
   /// `GET /mala-skins?owner_type=space&owner_id=`: bead skins the space

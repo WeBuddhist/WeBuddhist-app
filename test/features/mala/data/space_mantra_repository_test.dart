@@ -6,8 +6,10 @@ import 'package:dio/dio.dart';
 import 'package:flutter_pecha/core/error/exceptions.dart';
 import 'package:flutter_pecha/core/error/failures.dart';
 import 'package:flutter_pecha/features/mala/data/datasources/space_mantra_remote_datasource.dart';
+import 'package:flutter_pecha/features/mala/data/models/mala_request_model.dart';
 import 'package:flutter_pecha/features/mala/data/models/space_mantra_model.dart';
 import 'package:flutter_pecha/features/mala/data/repositories/space_mantra_repository_impl.dart';
+import 'package:flutter_pecha/features/mala/domain/entities/mala_request.dart';
 import 'package:flutter_pecha/features/mala/domain/entities/mala_skin.dart';
 import 'package:flutter_pecha/features/mala/domain/entities/space_mala_draft.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -72,6 +74,34 @@ class _FakeDatasource implements SpaceMantraRemoteDatasource {
 
   @override
   Future<List<MalaSkin>> skins(String spaceId) async => const [];
+
+  Object? requestImageError;
+  Object? requestError;
+  Map<String, dynamic>? requestBody;
+
+  @override
+  Future<String> uploadRequestImage(String spaceId, File file) async {
+    calls.add('request image $spaceId');
+    if (requestImageError != null) throw requestImageError!;
+    return 'images/groups/$spaceId/mala-requests/u1/original/a.webp';
+  }
+
+  @override
+  Future<MalaRequestModel> createRequest(
+    String spaceId,
+    Map<String, dynamic> body,
+  ) async {
+    calls.add('request $spaceId');
+    requestBody = body;
+    if (requestError != null) throw requestError!;
+    return MalaRequestModel(
+      id: 'r1',
+      spaceId: spaceId,
+      status: 'IN_REVIEW',
+      name: body['name'] as String,
+      beadsPerRound: body['beads_per_round'] as int,
+    );
+  }
 }
 
 /// Answers every request with [body] and records what was sent.
@@ -216,6 +246,63 @@ void main() {
       expect(result.getLeft().toNullable(), isA<Failure>());
       expect(datasource.calls, ['create']);
     });
+
+    test('requestSpaceMala sends the built body and returns the request', (
+    ) async {
+      final result = await repository.requestSpaceMala(
+        'g1',
+        const SpaceMalaDraft(
+          name: ' Tara ',
+          script: 'ༀ་ཏཱ་རེ།',
+          beadsPerRound: 54,
+        ),
+      );
+      final request = result.getOrElse((_) => throw StateError('failed'));
+      expect(request.id, 'r1');
+      expect(request.status, MalaRequestStatus.inReview);
+      expect(request.name, 'Tara');
+      expect(request.beadsPerRound, 54);
+      expect(datasource.calls, ['request g1']);
+      expect(
+        datasource.requestBody?.containsKey('background_image_key'),
+        isFalse,
+      );
+    });
+
+    test('requestSpaceMala uploads the image first and sends its key', (
+    ) async {
+      final result = await repository.requestSpaceMala(
+        'g1',
+        _draft,
+        image: File('reference.jpg'),
+      );
+      expect(result.isRight(), isTrue);
+      expect(datasource.calls, ['request image g1', 'request g1']);
+      expect(
+        datasource.requestBody?['background_image_key'],
+        'images/groups/g1/mala-requests/u1/original/a.webp',
+      );
+    });
+
+    test('a failed image upload sends no request', () async {
+      datasource.requestImageError = Exception('S3 down');
+      final result = await repository.requestSpaceMala(
+        'g1',
+        _draft,
+        image: File('reference.jpg'),
+      );
+      expect(result.isLeft(), isTrue);
+      expect(datasource.calls, ['request image g1']);
+    });
+
+    test('a 403 on the request stays an AuthorizationFailure', () async {
+      datasource.requestError = const AuthorizationException('Forbidden');
+      final result = await repository.requestSpaceMala('g1', _draft);
+      expect(
+        result.fold((failure) => failure, (_) => null),
+        isA<AuthorizationFailure>(),
+      );
+    });
   });
 
   group('SpaceMantraRemoteDatasource', () {
@@ -276,6 +363,49 @@ void main() {
       expect(skins.single.id, 's');
       expect(adapter.requests.single.uri.path, '/api/v2/mala-skins');
       expect(adapter.requests.single.uri.queryParameters['owner_id'], 'g1');
+    });
+
+    test('createRequest posts to the space on v2 and reads the request', (
+    ) async {
+      final adapter = _Adapter({
+        'id': 'r1',
+        'space_id': 'g1',
+        'status': 'IN_REVIEW',
+        'name': 'Tara',
+        'beads_per_round': 108,
+      });
+      final model = await _source(
+        adapter,
+      ).createRequest('g1', {'name': 'Tara'});
+      expect(model.id, 'r1');
+      final request = adapter.requests.single;
+      expect(request.method, 'POST');
+      expect(request.uri.path, '/api/v2/spaces/g1/mala-requests');
+      expect(request.data, {'name': 'Tara'});
+    });
+
+    test('createRequest needs an id back', () async {
+      final adapter = _Adapter({'id': ''});
+      await expectLater(
+        _source(adapter).createRequest('g1', {}),
+        throwsA(isA<ServerException>()),
+      );
+    });
+
+    test('uploadRequestImage posts the file and returns its key', () async {
+      final dir = await Directory.systemTemp.createTemp('mala_request');
+      // Windows can still hold the file open here; the OS clears temp.
+      addTearDown(() => dir.delete(recursive: true).catchError((_) => dir));
+      final file = File('${dir.path}${Platform.pathSeparator}ref.png')
+        ..writeAsBytesSync([1, 2, 3]);
+      final adapter = _Adapter({'key': 'images/k.webp'});
+      expect(
+        await _source(adapter).uploadRequestImage('g1', file),
+        'images/k.webp',
+      );
+      final request = adapter.requests.single;
+      expect(request.uri.path, '/api/v2/spaces/g1/mala-requests/images');
+      expect(request.data, isA<FormData>());
     });
   });
 }

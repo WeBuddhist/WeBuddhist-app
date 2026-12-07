@@ -5,7 +5,9 @@ import 'package:flutter_pecha/core/error/exceptions.dart';
 import 'package:flutter_pecha/core/error/failures.dart';
 import 'package:flutter_pecha/core/utils/app_logger.dart';
 import 'package:flutter_pecha/features/mala/data/datasources/space_mantra_remote_datasource.dart';
+import 'package:flutter_pecha/features/mala/data/models/mala_request_model.dart';
 import 'package:flutter_pecha/features/mala/data/models/space_mantra_model.dart';
+import 'package:flutter_pecha/features/mala/domain/entities/mala_request.dart';
 import 'package:flutter_pecha/features/mala/domain/entities/mala_skin.dart';
 import 'package:flutter_pecha/features/mala/domain/entities/space_mala.dart';
 import 'package:flutter_pecha/features/mala/domain/entities/space_mala_draft.dart';
@@ -80,6 +82,27 @@ class SpaceMantraRepositoryImpl implements SpaceMantraRepository {
     } catch (e, stack) {
       _logger.error('Image for space mantra ${mala.id} failed', e, stack);
       return Right((mala: mala, imageSaved: false));
+    }
+  }
+
+  @override
+  Future<Either<Failure, MalaRequest>> requestSpaceMala(
+    String spaceId,
+    SpaceMalaDraft draft, {
+    File? image,
+  }) async {
+    try {
+      final imageKey =
+          image == null
+              ? null
+              : await datasource.uploadRequestImage(spaceId, image);
+      final model = await datasource.createRequest(
+        spaceId,
+        buildMalaRequestBody(draft: draft, backgroundImageKey: imageKey),
+      );
+      return Right(model.toEntity());
+    } catch (e) {
+      return Left(ExceptionMapper.map(e, context: 'requestSpaceMala'));
     }
   }
 

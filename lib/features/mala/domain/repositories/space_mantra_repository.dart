@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:flutter_pecha/core/error/failures.dart';
+import 'package:flutter_pecha/features/mala/domain/entities/mala_request.dart';
 import 'package:flutter_pecha/features/mala/domain/entities/mala_skin.dart';
 import 'package:flutter_pecha/features/mala/domain/entities/space_mala.dart';
 import 'package:flutter_pecha/features/mala/domain/entities/space_mala_draft.dart';
@@ -26,6 +27,15 @@ abstract class SpaceMantraRepository {
     String spaceId,
     SpaceMalaDraft draft, {
     required String language,
+    File? image,
+  });
+
+  /// Sends [draft] to the WeBuddhist team as a request for [spaceId]. An
+  /// [image] is uploaded first as the reference image; if it fails nothing
+  /// is sent, so the request never goes out without the picture.
+  Future<Either<Failure, MalaRequest>> requestSpaceMala(
+    String spaceId,
+    SpaceMalaDraft draft, {
     File? image,
   });
 
