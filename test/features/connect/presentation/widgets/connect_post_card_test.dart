@@ -7,6 +7,7 @@ import 'package:flutter_pecha/features/auth/presentation/providers/auth_notifier
 import 'package:flutter_pecha/features/auth/presentation/providers/state_providers.dart';
 import 'package:flutter_pecha/features/auth/presentation/state/auth_state.dart';
 import 'package:flutter_pecha/features/connect/domain/entities/connect_post.dart';
+import 'package:flutter_pecha/features/connect/presentation/widgets/connect_feed_action_bar.dart';
 import 'package:flutter_pecha/features/connect/presentation/widgets/connect_post_card.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -68,16 +69,19 @@ void main() {
     tester,
   ) async {
     await _pump(tester);
-    final card = tester.getRect(find.byType(ConnectPostCard));
+    // The card may stretch taller than its content here, so measure from
+    // the action bar rather than the card.
+    final bar = tester.getRect(find.byType(ConnectFeedActionBar));
     final heart = tester.getRect(find.byIcon(AppAssets.heart));
+    expect(bar.bottom - heart.bottom, greaterThan(4));
 
     // The strip under the like and comment buttons.
-    await tester.tapAt(Offset(heart.center.dx, card.bottom - 2));
+    await tester.tapAt(Offset(heart.center.dx, bar.bottom - 2));
     await tester.pump();
     expect(_expanded(tester), isFalse);
 
     // The empty end of the action row.
-    await tester.tapAt(Offset(card.right - 8, heart.center.dy));
+    await tester.tapAt(Offset(bar.right - 8, heart.center.dy));
     await tester.pump();
     expect(_expanded(tester), isFalse);
   });
