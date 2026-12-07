@@ -30,25 +30,17 @@ class _FixedContentLanguage extends StateNotifier<String>
 }
 
 class _FakeRepository implements SpaceMantraRepository {
-  Failure? createFailure;
-  bool imageSaved = true;
-  final created = <({String spaceId, SpaceMalaDraft draft, String language})>[];
+  Failure? requestFailure;
+  final sent = <({String spaceId, SpaceMalaDraft draft, File? image})>[];
 
+  /// The form only requests; publishing a mala directly is not its job.
   @override
   Future<Either<Failure, SpaceMalaCreated>> createSpaceMala(
     String spaceId,
     SpaceMalaDraft draft, {
     required String language,
     File? image,
-  }) async {
-    created.add((spaceId: spaceId, draft: draft, language: language));
-    final failure = createFailure;
-    if (failure != null) return Left(failure);
-    return Right((
-      mala: SpaceMala(id: 'm1', title: draft.name, text: draft.script),
-      imageSaved: imageSaved,
-    ));
-  }
+  }) => throw StateError('The form must not create a mala directly');
 
   @override
   Future<Either<Failure, List<SpaceMala>>> getSpaceMalas(
@@ -65,7 +57,21 @@ class _FakeRepository implements SpaceMantraRepository {
     String spaceId,
     SpaceMalaDraft draft, {
     File? image,
-  }) => throw UnimplementedError('The form sends through it in subtask 5');
+  }) async {
+    sent.add((spaceId: spaceId, draft: draft, image: image));
+    final failure = requestFailure;
+    if (failure != null) return Left(failure);
+    // As the server answers: the name trimmed, the beads as sent.
+    return Right(
+      MalaRequest(
+        id: 'r1',
+        spaceId: spaceId,
+        status: MalaRequestStatus.inReview,
+        name: draft.name.trim(),
+        beadsPerRound: draft.beadsPerRound,
+      ),
+    );
+  }
 }
 
 final _en = lookupAppLocalizations(const Locale('en'));
@@ -176,7 +182,7 @@ void main() {
     expect(find.text(_en.space_mala_send_helper), findsOneWidget);
   });
 
-  testWidgets('Send sends the draft and closes with the new mala', (
+  testWidgets('Send requests the draft and closes with what was sent', (
     tester,
   ) async {
     final repository = _FakeRepository();
@@ -208,9 +214,9 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('space-mala-send')));
     await tester.pumpAndSettle();
 
-    final sent = repository.created.single;
+    final sent = repository.sent.single;
     expect(sent.spaceId, 'g1');
-    expect(sent.language, 'en');
+    expect(sent.image, isNull);
     expect(sent.draft.name, 'Tara');
     expect(sent.draft.pronunciations, {'en': 'Om Tare'});
     expect(sent.draft.beadsPerRound, 54);
@@ -222,7 +228,7 @@ void main() {
 
   testWidgets('a failed send keeps the form and says so', (tester) async {
     final repository =
-        _FakeRepository()..createFailure = const NetworkFailure('offline');
+        _FakeRepository()..requestFailure = const NetworkFailure('offline');
     await _pump(tester, repository, []);
 
     await tester.enterText(
@@ -276,7 +282,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(SpaceMalaFormScreen), findsOneWidget);
     // Keep editing only closes the dialog; it never creates the mala.
-    expect(repository.created, isEmpty);
+    expect(repository.sent, isEmpty);
 
     await tester.tap(find.byTooltip(_en.back));
     await tester.pumpAndSettle();
@@ -326,7 +332,7 @@ void main() {
     await tester.pumpAndSettle();
     await _fillAndSend(tester);
 
-    expect(repository.created.single.draft.malaSkinId, isNull);
+    expect(repository.sent.single.draft.malaSkinId, isNull);
   });
 
   testWidgets('Request sent shows the bead Default stands for', (tester) async {
@@ -375,7 +381,7 @@ void main() {
 
   testWidgets('a 403 says only admins can request a mala', (tester) async {
     final repository =
-        _FakeRepository()..createFailure = const AuthorizationFailure('no');
+        _FakeRepository()..requestFailure = const AuthorizationFailure('no');
     await _pump(tester, repository, []);
 
     await _fillAndSend(tester);

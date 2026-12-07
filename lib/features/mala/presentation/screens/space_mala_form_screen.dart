@@ -31,9 +31,9 @@ Future<void> openAddSpaceMala(BuildContext context, String spaceId) async {
 }
 
 /// The Request a mala form an admin opens from the Practices + sheet (Figma
-/// R4/R5). Until the request endpoint exists it still creates the mala in
-/// the space (`POST /v2/mantras`, owner_type space). It closes with what was
-/// sent, or null when left.
+/// R4/R5). Send request asks the WeBuddhist team for the mala
+/// (`POST /v2/spaces/{id}/mala-requests`); nothing is published until they
+/// approve it. It closes with what was sent, or null when left.
 class SpaceMalaFormScreen extends ConsumerStatefulWidget {
   const SpaceMalaFormScreen({super.key, required this.spaceId});
 
@@ -143,7 +143,7 @@ class _SpaceMalaFormScreenState extends ConsumerState<SpaceMalaFormScreen> {
     });
   }
 
-  /// Closes the keyboard for good before a sheet or the create. Unfocusing
+  /// Closes the keyboard for good before a sheet or the send. Unfocusing
   /// the page's FocusScope would leave the field as the scope's last focus,
   /// and the scope gives it back, keyboard and all, when a sheet closes.
   void _dropKeyboard() => FocusManager.instance.primaryFocus?.unfocus();
@@ -196,12 +196,7 @@ class _SpaceMalaFormScreenState extends ConsumerState<SpaceMalaFormScreen> {
     setState(() => _submitting = true);
     final result = await ref
         .read(spaceMantraRepositoryProvider)
-        .createSpaceMala(
-          widget.spaceId,
-          draft,
-          language: ref.read(contentLanguageProvider),
-          image: _image,
-        );
+        .requestSpaceMala(widget.spaceId, draft, image: _image);
     if (!mounted) return;
     result.fold(
       (failure) {
@@ -219,11 +214,11 @@ class _SpaceMalaFormScreenState extends ConsumerState<SpaceMalaFormScreen> {
           ),
         );
       },
-      (_) {
-        ref.invalidate(spaceMalasProvider(widget.spaceId));
+      (request) {
+        // A request publishes nothing, so the space's malas stay as they are.
         Navigator.of(context).pop<SpaceMalaRequestSent>((
-          name: draft.name.trim(),
-          beadsPerRound: draft.beadsPerRound,
+          name: request.name,
+          beadsPerRound: request.beadsPerRound,
           skin: _skin ?? _defaultSkin,
         ));
       },
