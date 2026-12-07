@@ -290,6 +290,10 @@ class AuthService {
     // under the old one cannot overwrite or clear the tokens saved here.
     _sessionGeneration++;
     await _tokens.write(tokens);
+    // At once, not when the app is done signing in: a launch that found the
+    // flag beside the account's tokens would renew them as a guest's, fail,
+    // and sign the account out.
+    await _clearGuestAccountFlag();
     await _saveSignInMethod(method);
     _logger.info('Signed in with $method; session tokens stored');
     return tokens;
@@ -690,8 +694,10 @@ class AuthService {
       final guest = await _requestGuest(name: name);
       _throwIfLeft(attempt);
       _sessionGeneration++;
-      await _tokens.write(guest.tokens);
+      // Marked first: guest tokens found without the flag would pass for a
+      // full account at the next launch. The flag without tokens is nothing.
       await _markGuestAccount();
+      await _tokens.write(guest.tokens);
       _logger.info(
         guest.isNew ? 'Guest made; session stored' : 'Guest signed in again',
       );
@@ -759,6 +765,10 @@ class AuthService {
     } catch (e) {
       _logger.warning('Failed to clear the guest session: $e');
     }
+    await _clearGuestAccountFlag();
+  }
+
+  Future<void> _clearGuestAccountFlag() async {
     try {
       final prefs = await SharedPreferences.getInstance();
       await prefs.remove(_guestAccountKey);

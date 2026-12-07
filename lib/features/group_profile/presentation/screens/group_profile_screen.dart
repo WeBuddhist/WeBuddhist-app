@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_pecha/core/analytics/track_first_value.dart';
 import 'package:flutter_pecha/core/config/router/app_routes.dart';
 import 'package:flutter_pecha/core/constants/app_assets.dart';
+import 'package:flutter_pecha/core/extensions/context_ext.dart';
 import 'package:flutter_pecha/core/theme/app_colors.dart';
 import 'package:flutter_pecha/features/auth/presentation/providers/state_providers.dart';
 import 'package:flutter_pecha/features/auth/presentation/widgets/login_drawer.dart';
@@ -11,6 +12,7 @@ import 'package:flutter_pecha/features/connect/presentation/providers/connect_sp
 import 'package:flutter_pecha/features/group_chat/domain/prayer_room_scope.dart';
 import 'package:flutter_pecha/features/group_chat/presentation/widgets/prayer_requests_sheet.dart';
 import 'package:flutter_pecha/features/group_profile/domain/entities/group_profile.dart';
+import 'package:flutter_pecha/features/group_profile/presentation/providers/group_post_providers.dart';
 import 'package:flutter_pecha/features/group_profile/presentation/providers/group_profile_providers.dart';
 import 'package:flutter_pecha/features/group_profile/presentation/utils/group_analytics.dart';
 import 'package:flutter_pecha/features/group_profile/presentation/utils/group_member_menu.dart';
@@ -18,6 +20,7 @@ import 'package:flutter_pecha/features/group_profile/presentation/widgets/group_
 import 'package:flutter_pecha/features/group_profile/presentation/widgets/group_profile_body.dart';
 import 'package:flutter_pecha/features/group_profile/presentation/widgets/group_profile_skeleton.dart';
 import 'package:flutter_pecha/features/group_profile/presentation/widgets/group_space_room_buttons.dart';
+import 'package:flutter_pecha/features/space_create/presentation/screens/space_settings_screen.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:flutter_pecha/core/widgets/screen_cache_builder.dart';
@@ -217,6 +220,27 @@ class _MemberMenuButton extends ConsumerWidget {
       followState: followState,
       signedIn: auth.isLoggedIn && !auth.isGuest,
     );
+    // Owners and admins get the gear to Group settings here too, as on the
+    // page itself, so the collapsed bar never offers an owner "Leave".
+    final isAdmin =
+        ref
+            .watch(groupMyPermissionProvider(profile.id))
+            .valueOrNull
+            ?.isGroupAdmin ??
+        false;
+    if (isAdmin) {
+      return IconButton(
+        icon: const Icon(AppAssets.settings),
+        tooltip: context.l10n.space_settings_title,
+        onPressed: followState is GroupFollowLoading
+            ? null
+            : () => SpaceSettingsScreen.open(
+                context,
+                profile: profile,
+                followKey: followKey,
+              ),
+      );
+    }
     if (!shows) return const SizedBox(width: 48, height: 48);
 
     return IconButton(

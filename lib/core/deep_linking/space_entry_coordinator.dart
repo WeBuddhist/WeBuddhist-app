@@ -143,7 +143,14 @@ class SpaceEntryCoordinator {
 
     switch (auth.hasCompletedOnboarding) {
       case false:
-        unawaited(_run(link, _Setup.newUser, finishesPending: true));
+        unawaited(
+          _run(
+            link,
+            // A guest who used the app keeps the language they chose.
+            _pendingReturning ? _Setup.newAccountOfGuest : _Setup.newUser,
+            finishesPending: true,
+          ),
+        );
       case true:
         unawaited(_run(link, _Setup.returningAccount, finishesPending: true));
       case null:
@@ -355,6 +362,10 @@ enum _Setup {
 
   /// A guest who used the app before: the space's tradition is added.
   returningGuest(savesTradition: true),
+
+  /// A guest without an account who used the app, then signed in with a new
+  /// account: as [newUser], but their language stays.
+  newAccountOfGuest(savesTradition: true, completesOnboarding: true),
 
   /// Signed in before: nothing else changes.
   returningAccount();

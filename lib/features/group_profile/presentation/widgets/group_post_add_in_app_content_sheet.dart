@@ -170,7 +170,7 @@ class _GroupPostAddInAppContentSheetState
               _buildHeader(l10n),
               _buildTabBar(l10n, isDark),
               // Only chants have a search endpoint; /events and
-              // /author/groups/practices take no search param.
+              // /spaces/practices take no search param.
               if (_tab == _Tab.chants) _buildSearchField(l10n, isDark),
               Expanded(
                 child: TabBarView(

@@ -248,7 +248,11 @@ class _GroupEventDetailScreenState
             authProvider.select((auth) => !auth.isLoggedIn && !auth.isGuest),
           ),
       onPopInvokedWithResult: (didPop, _) {
-        if (!didPop) context.go(AppRoutes.login);
+        if (didPop) return;
+        // Leaving the event says no to it: signing in from login afterwards
+        // does not join it.
+        ref.read(pendingSpaceEntryProvider.notifier).state = null;
+        context.go(AppRoutes.login);
       },
       child: _buildScaffold(context, isDark, eventAsync, loadedEvent),
     );

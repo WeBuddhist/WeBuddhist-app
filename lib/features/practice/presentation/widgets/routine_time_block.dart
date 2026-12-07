@@ -111,8 +111,11 @@ class _RoutineTimeBlockState extends State<RoutineTimeBlock> {
     }
   }
 
+  /// Only blocks with more than one practice get a collapse control.
+  bool get _collapsible => widget.items.length > 1;
+
   void _toggleExpanded() {
-    if (widget.items.isEmpty) return;
+    if (!_collapsible) return;
     setState(() => _expanded = !_expanded);
   }
 
@@ -121,7 +124,9 @@ class _RoutineTimeBlockState extends State<RoutineTimeBlock> {
     final localizations = context.l10n;
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final hasItems = widget.items.isNotEmpty;
-    final showList = _expanded && hasItems;
+    // A block that cannot collapse always shows its list and add button.
+    final expanded = _expanded || !_collapsible;
+    final showList = expanded && hasItems;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -143,7 +148,7 @@ class _RoutineTimeBlockState extends State<RoutineTimeBlock> {
               onTap: widget.onNotificationToggle,
               isDark: isDark,
             ),
-            if (hasItems) ...[
+            if (_collapsible) ...[
               const SizedBox(width: 4),
               IconButton(
                 onPressed: _toggleExpanded,
@@ -254,7 +259,7 @@ class _RoutineTimeBlockState extends State<RoutineTimeBlock> {
                   )
                   : const SizedBox.shrink(),
         ),
-        if (_expanded || !hasItems) ...[
+        if (expanded) ...[
           const SizedBox(height: 12),
           _AddSessionButton(
             label: localizations.routine_add_session,

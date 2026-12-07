@@ -189,6 +189,7 @@ class AppAssets {
   static const IconData instagram = PhosphorIconsRegular.instagramLogo;
   static const IconData facebook = PhosphorIconsRegular.facebookLogo;
   static const IconData twitter = PhosphorIconsRegular.xLogo;
+  static const IconData envelope = PhosphorIconsRegular.envelopeSimple;
   static const IconData youtube = PhosphorIconsRegular.youtubeLogo;
   static const IconData tiktok = PhosphorIconsRegular.tiktokLogo;
   static const IconData linkedin = PhosphorIconsRegular.linkedinLogo;

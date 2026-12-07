@@ -76,7 +76,7 @@ class _RoutineFilledStateState extends ConsumerState<RoutineFilledState> {
   final Set<String> _expandedBlockIds = {};
 
   Iterable<RoutineBlock> get _expandableBlocks =>
-      widget.routineData.blocks.where((b) => b.items.isNotEmpty);
+      widget.routineData.blocks.where(_isCollapsibleBlock);
 
   bool get _allExpanded =>
       _expandableBlocks.isNotEmpty &&
@@ -472,10 +472,14 @@ class _RoutineBlockSection extends ConsumerStatefulWidget {
 class _RoutineBlockSectionState extends ConsumerState<_RoutineBlockSection> {
   RoutineBlock get block => widget.block;
 
-  bool get _expanded => widget.expanded;
+  bool get _collapsible => _isCollapsibleBlock(block);
+
+  /// A block with a single practice has no collapse control, so it always
+  /// shows its practice.
+  bool get _expanded => _collapsible ? widget.expanded : block.items.isNotEmpty;
 
   void _toggleExpanded() {
-    if (block.items.isEmpty) return;
+    if (!_collapsible) return;
     widget.onToggleExpanded();
   }
 
@@ -488,13 +492,12 @@ class _RoutineBlockSectionState extends ConsumerState<_RoutineBlockSection> {
     // Expanded blocks list their items, so the item-based default is redundant.
     final title =
         _expanded ? block.title : routineBlockDisplayTitle(block, context.l10n);
+    // Same size whether or not a title sits under it, so collapsing a block
+    // does not shrink its time.
     final timeStyle = TextStyle(
-      fontSize: title == null ? 15 : 13,
-      fontWeight: title == null ? FontWeight.w500 : FontWeight.w400,
-      color:
-          title == null
-              ? labelColor
-              : (isDark ? AppColors.textTertiaryDark : AppColors.textSecondary),
+      fontSize: 18,
+      fontWeight: FontWeight.w600,
+      color: labelColor,
     );
 
     return Column(
@@ -502,7 +505,7 @@ class _RoutineBlockSectionState extends ConsumerState<_RoutineBlockSection> {
       children: [
         const SizedBox(height: 8),
         InkWell(
-          onTap: hasItems ? _toggleExpanded : null,
+          onTap: _collapsible ? _toggleExpanded : null,
           borderRadius: BorderRadius.circular(8),
           child: Padding(
             padding: const EdgeInsets.symmetric(vertical: 4),
@@ -529,7 +532,7 @@ class _RoutineBlockSectionState extends ConsumerState<_RoutineBlockSection> {
                     ],
                   ),
                 ),
-                if (hasItems)
+                if (_collapsible)
                   Padding(
                     padding: const EdgeInsets.all(8),
                     child: Icon(
@@ -576,6 +579,10 @@ class _RoutineBlockSectionState extends ConsumerState<_RoutineBlockSection> {
     );
   }
 }
+
+/// Only blocks with more than one practice can collapse; a lone practice is
+/// always shown, so a caret on it would only hide the one thing in the block.
+bool _isCollapsibleBlock(RoutineBlock block) => block.items.length > 1;
 
 RoutineItem? _findRoutineItem(RoutineData routineData, String itemId) {
   for (final block in routineData.blocks) {
