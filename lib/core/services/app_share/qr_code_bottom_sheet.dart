@@ -207,7 +207,7 @@ Or visit: $url''';
                       height: 16,
                       child: CircularProgressIndicator(strokeWidth: 2),
                     )
-                  : Icon(Icons.share, color: textColor),
+                  : Icon(AppAssets.share, color: textColor),
               label: Text(
                 _isSharing ? 'Sharing...' : 'Share QR Code',
                 style: TextStyle(color: textColor),

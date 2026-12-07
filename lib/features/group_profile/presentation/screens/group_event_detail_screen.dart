@@ -248,7 +248,7 @@ class _GroupEventDetailScreenState
             mainAxisSize: MainAxisSize.min,
             children: [
               IconButton(
-                icon: const Icon(AppAssets.readerShare),
+                icon: const Icon(AppAssets.share),
                 onPressed: _shareEvent,
                 iconSize: 22,
               ),

@@ -37,7 +37,7 @@ class HomeSharePrompt extends ConsumerWidget {
           const _PromptLabel(),
           const SizedBox(height: 12.0),
           _PromptButton(
-            icon: AppAssets.readerShare,
+            icon: AppAssets.share,
             label: localizations.share,
             onTap: () => _shareApp(context, ref),
           ),

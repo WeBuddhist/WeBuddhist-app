@@ -277,7 +277,7 @@ class _ShareButton extends StatelessWidget {
                   ),
                 )
                 : const Icon(
-                  AppAssets.readerShare,
+                  AppAssets.share,
                   color: AppColors.surfaceWhite,
                   size: 22,
                 ),

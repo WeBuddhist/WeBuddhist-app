@@ -161,7 +161,7 @@ class MalaSettingsScreen extends ConsumerWidget {
                       const _TileDivider(),
                     ],
                     _SettingsTile(
-                      icon: const Icon(AppAssets.readerShare, size: 22),
+                      icon: const Icon(AppAssets.share, size: 22),
                       label: l10n.share,
                       onTap: () => _onShare(context),
                     ),

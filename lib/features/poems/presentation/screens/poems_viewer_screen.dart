@@ -248,7 +248,7 @@ class _TopBar extends StatelessWidget {
           ),
           IconButton(
             onPressed: onShare,
-            icon: Icon(AppAssets.readerShare, color: iconColor),
+            icon: Icon(AppAssets.share, color: iconColor),
             tooltip: context.l10n.share,
           ),
         ],

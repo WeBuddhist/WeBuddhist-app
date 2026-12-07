@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_pecha/core/constants/app_assets.dart';
 import 'package:flutter_pecha/core/extensions/context_ext.dart';
 import 'package:flutter_pecha/core/theme/app_colors.dart';
+import 'package:flutter_pecha/core/widgets/meditation_icon.dart';
 import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 /// Last onboarding screen: "You're all set".
@@ -52,13 +53,13 @@ class OnboardingScreen5 extends StatelessWidget {
                     ),
                     const SizedBox(height: 28),
                     _FeatureCard(
-                      icon: PhosphorIconsRegular.bell,
+                      icon: const MeditationIcon(),
                       title: l10n.onboarding_all_set_practice_title,
                       body: l10n.onboarding_all_set_practice_body,
                     ),
                     const SizedBox(height: 12),
                     _FeatureCard(
-                      icon: PhosphorIconsRegular.users,
+                      icon: const Icon(PhosphorIconsRegular.users),
                       title: l10n.onboarding_all_set_connect_title,
                       body: l10n.onboarding_all_set_connect_body,
                     ),
@@ -85,7 +86,8 @@ class _FeatureCard extends StatelessWidget {
     required this.body,
   });
 
-  final IconData icon;
+  /// Sized and coloured by the card, like an [Icon].
+  final Widget icon;
   final String title;
   final String body;
 
@@ -107,7 +109,10 @@ class _FeatureCard extends StatelessWidget {
       ),
       child: Row(
         children: [
-          Icon(icon, size: 22, color: onSurface),
+          IconTheme(
+            data: IconThemeData(size: 22, color: onSurface),
+            child: icon,
+          ),
           const SizedBox(width: 14),
           Expanded(
             child: Column(

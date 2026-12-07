@@ -154,7 +154,7 @@ class _ReaderMoreBottomSheetState extends ConsumerState<ReaderMoreBottomSheet> {
       ),
       ReaderSheetRow(
         label: l10n.share,
-        leading: _isSharing ? busy() : const Icon(AppAssets.readerShare),
+        leading: _isSharing ? busy() : const Icon(AppAssets.share),
         onTap: _share,
       ),
     ];

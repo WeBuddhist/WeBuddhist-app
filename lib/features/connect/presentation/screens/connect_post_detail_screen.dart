@@ -502,7 +502,7 @@ class _ConnectPostDetailPanelState
               ),
               const SizedBox(width: 20),
               _PostActionButton(
-                icon: AppAssets.readerShare,
+                icon: AppAssets.share,
                 count: watchShareCount(
                   ref,
                   ShareSurface.post,
