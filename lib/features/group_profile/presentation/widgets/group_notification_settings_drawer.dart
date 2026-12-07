@@ -19,9 +19,6 @@ enum GroupNotificationSheetResult {
 
   /// The member tapped "Turn on" under the master-switch notice.
   openNotificationSettings,
-
-  /// An admin tapped "Add a mala".
-  addMala,
 }
 
 /// Shows the member sheet for [profile] from the space page's ⋮ and acts on
@@ -31,29 +28,18 @@ enum GroupNotificationSheetResult {
 /// A Page's sheet holds only the way out: following a Page is not a
 /// membership, and the backend rejects per-group notification settings for
 /// followers.
-///
-/// [onAddMala], given only for a space's admins, shows the "Add a mala" row
-/// and runs once the sheet has closed. A Page never shows it: its followers
-/// are not members, and a space's malas are for its members.
 Future<void> openGroupMemberMenu(
   BuildContext context,
   GroupProfile profile, {
   required GroupFollowKey followKey,
-  VoidCallback? onAddMala,
 }) async {
-  final isPage = profile.groupType.isPage;
   final result = await GroupNotificationSettingsDrawer.show(
     context,
     profile,
     followKey: followKey,
-    showNotificationSettings: !isPage,
-    showAddMala: !isPage && onAddMala != null,
+    showNotificationSettings: !profile.groupType.isPage,
   );
   if (!context.mounted) return;
-  if (result == GroupNotificationSheetResult.addMala) {
-    onAddMala?.call();
-    return;
-  }
   if (result == GroupNotificationSheetResult.openNotificationSettings) {
     // The space page is a root-pushed route above the /home shell, and
     // AppRoutes.notifications lives inside that shell. Pushing it through
@@ -89,15 +75,11 @@ class GroupNotificationSettingsDrawer extends ConsumerWidget {
   final GroupFollowKey followKey;
   final bool showNotificationSettings;
 
-  /// Shows the admin's "Add a mala" row above the way out.
-  final bool showAddMala;
-
   const GroupNotificationSettingsDrawer({
     super.key,
     required this.profile,
     required this.followKey,
     this.showNotificationSettings = true,
-    this.showAddMala = false,
   });
 
   /// Resolves to what the member did, or null when the sheet was dismissed.
@@ -106,7 +88,6 @@ class GroupNotificationSettingsDrawer extends ConsumerWidget {
     GroupProfile profile, {
     required GroupFollowKey followKey,
     bool showNotificationSettings = true,
-    bool showAddMala = false,
   }) {
     return showModalBottomSheet<GroupNotificationSheetResult>(
       context: context,
@@ -119,7 +100,6 @@ class GroupNotificationSettingsDrawer extends ConsumerWidget {
         profile: profile,
         followKey: followKey,
         showNotificationSettings: showNotificationSettings,
-        showAddMala: showAddMala,
       ),
     );
   }
@@ -202,15 +182,6 @@ class GroupNotificationSettingsDrawer extends ConsumerWidget {
           ),
         ],
         const SizedBox(height: 8),
-        if (showAddMala) ...[
-          Divider(height: 1, thickness: 1, color: dividerColor),
-          // The space page opens the form once the sheet has closed.
-          _AddMalaRow(
-            onTap: () => Navigator.of(
-              context,
-            ).pop(GroupNotificationSheetResult.addMala),
-          ),
-        ],
         Divider(height: 1, thickness: 1, color: dividerColor),
         _LeaveGroupRow(onTap: () => _confirmLeave(context, ref)),
         const SizedBox(height: 8),
@@ -411,38 +382,6 @@ class _LoadFailedRow extends StatelessWidget {
           ),
           TextButton(onPressed: onRetry, child: Text(l10n.retry)),
         ],
-      ),
-    );
-  }
-}
-
-/// An admin's way to add a custom mala to the space.
-class _AddMalaRow extends StatelessWidget {
-  final VoidCallback onTap;
-
-  const _AddMalaRow({required this.onTap});
-
-  @override
-  Widget build(BuildContext context) {
-    final color = Theme.of(context).colorScheme.onSurface;
-
-    return InkWell(
-      onTap: onTap,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 18),
-        child: Row(
-          children: [
-            Icon(AppAssets.plusCircle, size: 26, color: color),
-            const SizedBox(width: 16),
-            Expanded(
-              child: Text(
-                context.l10n.group_add_mala,
-                strutStyle: context.tibetanStrutStyle(17),
-                style: TextStyle(fontSize: 17, color: color),
-              ),
-            ),
-          ],
-        ),
       ),
     );
   }
