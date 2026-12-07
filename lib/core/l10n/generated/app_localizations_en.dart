@@ -190,7 +190,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get mala_group_accumulations => 'Add recitation to';
 
   @override
-  String get mala_groups_section => 'Events';
+  String get mala_groups_section => 'Groups';
 
   @override
   String get mala_group_untitled => 'Untitled space';
@@ -2260,7 +2260,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String group_remove_member_message(String duration, Object name) {
+  String group_remove_member_message(String duration) {
     return 'They\'ll be removed from this space and can\'t rejoin for $duration.';
   }
 

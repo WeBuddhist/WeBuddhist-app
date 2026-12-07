@@ -83,7 +83,7 @@
     }
   },
   "mala_group_accumulations": "ཞལ་འདོན་ཁ་སྣོན།",
-  "mala_groups_section": "Groups",
+  "mala_groups_section": "ཚོགས་པ།",
   "mala_group_untitled": "མིང་མེད་པའི་ཚོགས་པ།",
   "mala_all_time_accumulation": "ངའི་བསགས་གྲངས་ཁྱོན་བསྡོམས།",
   "mala_personal_practice": "སྒེར་གྱི་ཉམས་ལེན།",
@@ -1401,22 +1401,6 @@
   "home_community_feed": "ཚོགས་སྡེ་ཁག་ནས་སྤེལ་བ།",
   "connect_event_accumulation_in_person": "ངོ་བཅར།",
   "settings_calendar_row": "ལོ་ཐོ།",
-  "group_remove_member_title": "ཚོགས་པ་ནས་ཕུད་དམ།",
-  "@group_remove_member_title": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "group_remove_member_message": "{name} ཚོགས་པ་འདི་ནས་ཕུད་འགྲོ་བ་དང་། བཀག་སྡོམ་མ་བཏང་བར་ཡང་བསྐྱར་ཞུགས་མི་ཐུབ།",
-  "@group_remove_member_message": {
-    "placeholders": {
-      "duration": {
-        "type": "String"
-      }
-    }
-  },
   "event_prayer_see_original": "མ་ཡིག་སྟོན།",
   "event_prayer_translated_from": "{language} ནས་འགྱུར།",
   "@event_prayer_translated_from": {
