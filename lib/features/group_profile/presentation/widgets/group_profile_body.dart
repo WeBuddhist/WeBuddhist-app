@@ -49,6 +49,7 @@ import 'package:flutter_pecha/features/group_profile/presentation/widgets/group_
 import 'package:flutter_pecha/features/group_profile/presentation/widgets/group_removed_notice_card.dart';
 import 'package:flutter_pecha/features/home/presentation/providers/series_enrollment_provider.dart';
 import 'package:flutter_pecha/features/mala/presentation/providers/space_malas_providers.dart';
+import 'package:flutter_pecha/features/mala/presentation/screens/space_mala_form_screen.dart';
 import 'package:flutter_pecha/features/mala/presentation/widgets/space_malas_section.dart';
 import 'package:flutter_pecha/features/plans/presentation/widgets/plan_inline_markdown_view.dart';
 import 'package:flutter_pecha/shared/utils/helper_functions.dart';
@@ -1492,6 +1493,9 @@ class _GroupProfileBodyState extends ConsumerState<GroupProfileBody>
                   practicesState.practices.isEmpty,
               onRetryPractices: () => refreshGroupPractices(ref, profile.id),
               header: hasMalas ? malasSection : null,
+              onRequestMala: _isCommunityGroup(profile)
+                  ? () => openAddSpaceMala(context, profile.id)
+                  : null,
             )
           : GroupProfileNestedTabScrollView(
               pageStorageKey: pageStorageKey,

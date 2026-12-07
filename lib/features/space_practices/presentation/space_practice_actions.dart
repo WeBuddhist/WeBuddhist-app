@@ -17,14 +17,18 @@ import 'package:go_router/go_router.dart';
 
 final _logger = AppLogger('SpacePracticeActions');
 
-enum _PracticeKind { accumulator, chantBook }
+enum _PracticeKind { accumulator, chantBook, requestMala }
 
 /// The Practices sheet behind "Add practice" and the + button: Add
 /// accumulator, or New chant book.
+///
+/// [onRequestMala], given only for a space (not a Page), adds "Request a
+/// new mala" and runs once the sheet has closed.
 Future<void> showAddSpacePracticeSheet(
   BuildContext context,
   WidgetRef ref, {
   required String spaceId,
+  VoidCallback? onRequestMala,
 }) async {
   final kind = await showSpaceSheet<_PracticeKind>(
     context,
@@ -50,9 +54,18 @@ Future<void> showAddSpacePracticeSheet(
             ),
             _AddOption(
               label: l10n.space_practices_new_chant_book,
+              showDivider: onRequestMala != null,
               onTap:
                   () => Navigator.of(sheetContext).pop(_PracticeKind.chantBook),
             ),
+            if (onRequestMala != null)
+              _AddOption(
+                label: l10n.space_mala_request_row,
+                onTap:
+                    () => Navigator.of(
+                      sheetContext,
+                    ).pop(_PracticeKind.requestMala),
+              ),
           ],
         ),
       );
@@ -64,6 +77,8 @@ Future<void> showAddSpacePracticeSheet(
       await AccumulatorFormScreen.open(context, spaceId: spaceId);
     case _PracticeKind.chantBook:
       await createSpaceChantBook(context, ref, spaceId: spaceId);
+    case _PracticeKind.requestMala:
+      onRequestMala?.call();
   }
 }
 

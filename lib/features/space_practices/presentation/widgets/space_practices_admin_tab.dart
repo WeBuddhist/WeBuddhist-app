@@ -30,6 +30,7 @@ class SpacePracticesAdminTab extends ConsumerWidget {
     this.practicesFailed = false,
     this.onRetryPractices,
     this.header,
+    this.onRequestMala,
   });
 
   final String spaceId;
@@ -50,6 +51,9 @@ class SpacePracticesAdminTab extends ConsumerWidget {
   /// malas. With no practices it sits above "No practices yet".
   final Widget? header;
 
+  /// Adds "Request a new mala" to the + sheet. Null for a Page.
+  final VoidCallback? onRequestMala;
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
@@ -67,7 +71,12 @@ class SpacePracticesAdminTab extends ConsumerWidget {
     final draftsFailed =
         !books.isLoading &&
         (books.hasError || (books.valueOrNull?.isLeft() ?? false));
-    void add() => showAddSpacePracticeSheet(context, ref, spaceId: spaceId);
+    void add() => showAddSpacePracticeSheet(
+      context,
+      ref,
+      spaceId: spaceId,
+      onRequestMala: onRequestMala,
+    );
     void retry() => ref.invalidate(spaceChantBooksForEditorsProvider(spaceId));
 
     if (!hasPractices && drafts.isEmpty) {

@@ -16,6 +16,7 @@ Future<void> _pump(
   ValueChanged<int>? onRead,
   bool practicesFailed = false,
   VoidCallback? onRetryPractices,
+  VoidCallback? onRequestMala,
 }) async {
   var reads = 0;
   await tester.pumpWidget(
@@ -49,6 +50,7 @@ Future<void> _pump(
               practices: const SliverToBoxAdapter(child: Text('published')),
               practicesFailed: practicesFailed,
               onRetryPractices: onRetryPractices,
+              onRequestMala: onRequestMala,
             ),
           ),
         ),
@@ -136,5 +138,39 @@ void main() {
     );
     await tester.tap(find.text('Retry'));
     expect(retried, 1);
+  });
+
+  group('Request a new mala in the + sheet', () {
+    testWidgets('is missing without onRequestMala, as for a Page', (
+      tester,
+    ) async {
+      await _pump(tester, books: const Right([]), hasPractices: false);
+
+      await tester.tap(find.text('Add practice'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Add accumulator'), findsOneWidget);
+      expect(find.text('Request a new mala'), findsNothing);
+    });
+
+    testWidgets('closes the sheet and runs onRequestMala once', (
+      tester,
+    ) async {
+      var requested = 0;
+      await _pump(
+        tester,
+        books: const Right([]),
+        hasPractices: false,
+        onRequestMala: () => requested++,
+      );
+
+      await tester.tap(find.text('Add practice'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Request a new mala'));
+      await tester.pumpAndSettle();
+
+      expect(requested, 1);
+      expect(find.text('Add accumulator'), findsNothing);
+    });
   });
 }
