@@ -183,7 +183,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get mala_group_accumulations => '加入持誦計數';
 
   @override
-  String get mala_groups_section => 'Groups';
+  String get mala_groups_section => '社群';
 
   @override
   String get mala_group_untitled => '未命名社群';
@@ -2165,7 +2165,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String group_remove_member_title(String name) {
-    return '要從社群中移除嗎？';
+    return '移除 $name';
   }
 
   @override
@@ -3447,7 +3447,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get event_prayer_random => 'Random';
 
   @override
-  String get event_prayer_finding => 'Finding a pray request...';
+  String get event_prayer_finding => 'Finding a blessing request...';
 
   @override
   String get event_prayer_found => 'This person needs your prayer';
@@ -4823,6 +4823,283 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String get connect_create_a_space => '建立社群';
+
+  @override
+  String get space_create_title => '建立修持社群';
+
+  @override
+  String get space_create_logo => '標誌';
+
+  @override
+  String get space_create_banner => '橫幅';
+
+  @override
+  String get space_create_optional => '（選填）';
+
+  @override
+  String get space_create_change_logo => '更換標誌';
+
+  @override
+  String get space_create_change_banner => '更換橫幅';
+
+  @override
+  String get space_create_upload_photo => '從你的相片上傳';
+
+  @override
+  String get space_create_choose_preset => '從預設圖片中選擇';
+
+  @override
+  String get space_create_use => '使用';
+
+  @override
+  String get space_create_title_and_about => '標題與簡介';
+
+  @override
+  String get space_create_add_language => '新增語言';
+
+  @override
+  String space_create_title_label(String language) {
+    return '$language標題';
+  }
+
+  @override
+  String space_create_description_label(String language) {
+    return '$language簡介';
+  }
+
+  @override
+  String get space_create_description_hint => '簡單介紹這個社群';
+
+  @override
+  String get space_create_title_required => '請輸入標題';
+
+  @override
+  String get space_create_visibility => '將此社群設為';
+
+  @override
+  String get space_create_private => '私人';
+
+  @override
+  String get space_create_public => '公開';
+
+  @override
+  String get space_create_tradition => '傳承';
+
+  @override
+  String get space_create_tradition_required => '選擇傳承';
+
+  @override
+  String space_create_terms_agree(String terms) {
+    return '我已閱讀並同意$terms';
+  }
+
+  @override
+  String get space_create_terms_link => '條款與細則';
+
+  @override
+  String get space_create_success => '你的修持社群已建立';
+
+  @override
+  String get space_create_failed => '無法建立社群，請再試一次。';
+
+  @override
+  String get space_create_publish_failed => '社群已儲存，但無法發布，請再試一次。';
+
+  @override
+  String get space_create_name_rejected => '社群名稱含有不當用語，請修改後再試一次。';
+
+  @override
+  String get space_edit_title => '編輯社群';
+
+  @override
+  String get space_edit_load_failed => '無法載入此社群，請再試一次。';
+
+  @override
+  String get space_edit_save => '儲存變更';
+
+  @override
+  String get space_edit_saved => '已儲存變更';
+
+  @override
+  String get space_edit_save_failed => '無法儲存變更，請再試一次。';
+
+  @override
+  String get space_edit_markdown_hint => '支援 Markdown。點選眼睛圖示即可預覽。';
+
+  @override
+  String get space_edit_links => '連結';
+
+  @override
+  String get space_edit_links_subtitle => '網站與社群媒體';
+
+  @override
+  String get space_edit_add_link => '+ 新增連結';
+
+  @override
+  String get space_edit_link_type => '類型';
+
+  @override
+  String get space_edit_link_url => '網址';
+
+  @override
+  String get space_edit_link_invalid => '請輸入此類型的有效連結';
+
+  @override
+  String get space_edit_remove_link => '移除連結';
+
+  @override
+  String get about_social_email => '電子郵件';
+
+  @override
+  String get space_settings_title => '社群設定';
+
+  @override
+  String get space_settings_profile => '簡介';
+
+  @override
+  String get space_settings_edit_details => '編輯詳細資料';
+
+  @override
+  String get space_settings_edit_details_subtitle => '名稱、說明、封面、傳承';
+
+  @override
+  String get space_settings_notifications => '通知';
+
+  @override
+  String get space_settings_delete => '刪除社群';
+
+  @override
+  String get space_settings_delete_confirm_title => '要刪除此社群嗎？';
+
+  @override
+  String get space_settings_delete_confirm_message => '社群及其所有內容將對所有成員移除，且無法復原。';
+
+  @override
+  String get space_settings_delete_failed => '無法刪除社群，請再試一次。';
+
+  @override
+  String get space_settings_deleted => '社群已刪除';
+
+  @override
+  String get space_accumulator_create_title => '建立累計';
+
+  @override
+  String get space_accumulator_edit_title => '編輯累計';
+
+  @override
+  String get space_accumulator_cover => '封面圖片';
+
+  @override
+  String get space_accumulator_change_image => '更換圖片';
+
+  @override
+  String get space_accumulator_cover_required => '請加入封面圖片';
+
+  @override
+  String get space_accumulator_description_required => '請輸入說明';
+
+  @override
+  String get space_accumulator_target => '目標數量';
+
+  @override
+  String get space_accumulator_target_hint => '例如 10000';
+
+  @override
+  String get space_accumulator_target_invalid => '請輸入 1 或以上的整數';
+
+  @override
+  String get space_accumulator_start_date => '開始日期';
+
+  @override
+  String get space_accumulator_end_date => '結束日期';
+
+  @override
+  String get space_accumulator_choose_date => '選擇日期';
+
+  @override
+  String get space_accumulator_end_before_start => '結束日期不能早於開始日期';
+
+  @override
+  String get space_accumulator_preset => '連結的預設';
+
+  @override
+  String get space_accumulator_preset_none => '無（選填）';
+
+  @override
+  String get space_accumulator_preset_help => '選填：連結到使用者據以計數的公開預設（咒語和／或文本）。';
+
+  @override
+  String get space_accumulator_mantra => '咒語';
+
+  @override
+  String get space_accumulator_mantra_search => '搜尋咒語';
+
+  @override
+  String get space_accumulator_mantra_help => '選填。取代預設的咒語。列出共享資料庫及本團體自有的咒語。';
+
+  @override
+  String get space_accumulator_mantra_preset_conflict =>
+      '本團體自有的咒語不能與連結的預設一起使用。請選擇資料庫中的咒語，或移除預設。';
+
+  @override
+  String get space_accumulator_mantra_empty => '找不到咒語';
+
+  @override
+  String get space_accumulator_mantras_load_failed => '無法載入咒語。';
+
+  @override
+  String get space_accumulator_bead => '念珠';
+
+  @override
+  String get space_accumulator_links_subtitle => '影片及其他連結';
+
+  @override
+  String get space_accumulator_link_invalid => '請輸入以 https:// 開頭的網址';
+
+  @override
+  String get space_accumulator_created => '已建立累計';
+
+  @override
+  String get space_accumulator_save_failed => '無法儲存累計，請再試一次。';
+
+  @override
+  String get space_accumulator_load_failed => '無法載入累計。';
+
+  @override
+  String get space_accumulator_delete_message => '將為所有成員移除，且無法復原。';
+
+  @override
+  String get space_practices_title => '修持';
+
+  @override
+  String get space_practices_add_accumulator => '新增累計';
+
+  @override
+  String get space_practices_new_chant_book => '新持誦集';
+
+  @override
+  String get space_practices_empty_title => '尚無修持';
+
+  @override
+  String get space_practices_empty_message => '新增累計或持誦集，讓成員一起修持。';
+
+  @override
+  String get space_practices_add => '新增修持';
+
+  @override
+  String get space_practices_drafts => '草稿';
+
+  @override
+  String get space_practice_deleted => '已刪除修持';
+
+  @override
+  String get space_practice_delete_failed => '無法刪除，請再試一次。';
+
+  @override
+  String get space_practices_drafts_load_failed => '無法載入持誦集草稿。';
+
+  @override
   String get calendar_settings_title => 'Calendar settings';
 
   @override
@@ -5276,7 +5553,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get mala_group_accumulations => '加入持诵计数';
 
   @override
-  String get mala_groups_section => '活动';
+  String get mala_groups_section => '社群';
 
   @override
   String get mala_group_untitled => '未命名社群';
@@ -9438,6 +9715,283 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String plan_day_opens_at(String date) {
     return '$date 开放';
   }
+
+  @override
+  String get connect_create_a_space => '创建社群';
+
+  @override
+  String get space_create_title => '创建修持社群';
+
+  @override
+  String get space_create_logo => '标志';
+
+  @override
+  String get space_create_banner => '横幅';
+
+  @override
+  String get space_create_optional => '（选填）';
+
+  @override
+  String get space_create_change_logo => '更换标志';
+
+  @override
+  String get space_create_change_banner => '更换横幅';
+
+  @override
+  String get space_create_upload_photo => '从你的照片上传';
+
+  @override
+  String get space_create_choose_preset => '从预设图片中选择';
+
+  @override
+  String get space_create_use => '使用';
+
+  @override
+  String get space_create_title_and_about => '标题与简介';
+
+  @override
+  String get space_create_add_language => '添加语言';
+
+  @override
+  String space_create_title_label(String language) {
+    return '$language标题';
+  }
+
+  @override
+  String space_create_description_label(String language) {
+    return '$language简介';
+  }
+
+  @override
+  String get space_create_description_hint => '简单介绍这个社群';
+
+  @override
+  String get space_create_title_required => '请输入标题';
+
+  @override
+  String get space_create_visibility => '将此社群设为';
+
+  @override
+  String get space_create_private => '私人';
+
+  @override
+  String get space_create_public => '公开';
+
+  @override
+  String get space_create_tradition => '传承';
+
+  @override
+  String get space_create_tradition_required => '选择传承';
+
+  @override
+  String space_create_terms_agree(String terms) {
+    return '我已阅读并同意$terms';
+  }
+
+  @override
+  String get space_create_terms_link => '条款与条件';
+
+  @override
+  String get space_create_success => '你的修持社群已创建';
+
+  @override
+  String get space_create_failed => '无法创建社群，请再试一次。';
+
+  @override
+  String get space_create_publish_failed => '社群已保存，但无法发布，请再试一次。';
+
+  @override
+  String get space_create_name_rejected => '社群名称含有不当用语，请修改后再试一次。';
+
+  @override
+  String get space_edit_title => '编辑社群';
+
+  @override
+  String get space_edit_load_failed => '无法加载此社群，请再试一次。';
+
+  @override
+  String get space_edit_save => '保存更改';
+
+  @override
+  String get space_edit_saved => '已保存更改';
+
+  @override
+  String get space_edit_save_failed => '无法保存更改，请再试一次。';
+
+  @override
+  String get space_edit_markdown_hint => '支持 Markdown。点击眼睛图标即可预览。';
+
+  @override
+  String get space_edit_links => '链接';
+
+  @override
+  String get space_edit_links_subtitle => '网站与社交媒体';
+
+  @override
+  String get space_edit_add_link => '+ 添加链接';
+
+  @override
+  String get space_edit_link_type => '类型';
+
+  @override
+  String get space_edit_link_url => '网址';
+
+  @override
+  String get space_edit_link_invalid => '请输入此类型的有效链接';
+
+  @override
+  String get space_edit_remove_link => '移除链接';
+
+  @override
+  String get about_social_email => '电子邮件';
+
+  @override
+  String get space_settings_title => '社群设置';
+
+  @override
+  String get space_settings_profile => '简介';
+
+  @override
+  String get space_settings_edit_details => '编辑详细信息';
+
+  @override
+  String get space_settings_edit_details_subtitle => '名称、描述、封面、传承';
+
+  @override
+  String get space_settings_notifications => '通知';
+
+  @override
+  String get space_settings_delete => '删除社群';
+
+  @override
+  String get space_settings_delete_confirm_title => '要删除此社群吗？';
+
+  @override
+  String get space_settings_delete_confirm_message => '社群及其所有内容将对所有成员移除，且无法恢复。';
+
+  @override
+  String get space_settings_delete_failed => '无法删除社群，请再试一次。';
+
+  @override
+  String get space_settings_deleted => '社群已删除';
+
+  @override
+  String get space_accumulator_create_title => '创建累计';
+
+  @override
+  String get space_accumulator_edit_title => '编辑累计';
+
+  @override
+  String get space_accumulator_cover => '封面图片';
+
+  @override
+  String get space_accumulator_change_image => '更换图片';
+
+  @override
+  String get space_accumulator_cover_required => '请添加封面图片';
+
+  @override
+  String get space_accumulator_description_required => '请输入说明';
+
+  @override
+  String get space_accumulator_target => '目标数量';
+
+  @override
+  String get space_accumulator_target_hint => '例如 10000';
+
+  @override
+  String get space_accumulator_target_invalid => '请输入 1 或以上的整数';
+
+  @override
+  String get space_accumulator_start_date => '开始日期';
+
+  @override
+  String get space_accumulator_end_date => '结束日期';
+
+  @override
+  String get space_accumulator_choose_date => '选择日期';
+
+  @override
+  String get space_accumulator_end_before_start => '结束日期不能早于开始日期';
+
+  @override
+  String get space_accumulator_preset => '关联的预设';
+
+  @override
+  String get space_accumulator_preset_none => '无（可选）';
+
+  @override
+  String get space_accumulator_preset_help => '可选：关联到用户据以计数的公开预设（咒语和/或文本）。';
+
+  @override
+  String get space_accumulator_mantra => '咒语';
+
+  @override
+  String get space_accumulator_mantra_search => '搜索咒语';
+
+  @override
+  String get space_accumulator_mantra_help => '可选。替代预设的咒语。列出共享库及本团体自有的咒语。';
+
+  @override
+  String get space_accumulator_mantra_preset_conflict =>
+      '本团体自有的咒语不能与关联的预设一起使用。请选择库中的咒语，或移除预设。';
+
+  @override
+  String get space_accumulator_mantra_empty => '未找到咒语';
+
+  @override
+  String get space_accumulator_mantras_load_failed => '无法加载咒语。';
+
+  @override
+  String get space_accumulator_bead => '念珠';
+
+  @override
+  String get space_accumulator_links_subtitle => '视频及其他链接';
+
+  @override
+  String get space_accumulator_link_invalid => '请输入以 https:// 开头的网址';
+
+  @override
+  String get space_accumulator_created => '已创建累计';
+
+  @override
+  String get space_accumulator_save_failed => '无法保存累计，请重试。';
+
+  @override
+  String get space_accumulator_load_failed => '无法加载累计。';
+
+  @override
+  String get space_accumulator_delete_message => '将为所有成员移除，且无法撤销。';
+
+  @override
+  String get space_practices_title => '修持';
+
+  @override
+  String get space_practices_add_accumulator => '添加累计';
+
+  @override
+  String get space_practices_new_chant_book => '新持诵集';
+
+  @override
+  String get space_practices_empty_title => '暂无修持';
+
+  @override
+  String get space_practices_empty_message => '添加累计或持诵集，让成员一起修持。';
+
+  @override
+  String get space_practices_add => '添加修持';
+
+  @override
+  String get space_practices_drafts => '草稿';
+
+  @override
+  String get space_practice_deleted => '已删除修持';
+
+  @override
+  String get space_practice_delete_failed => '无法删除，请重试。';
+
+  @override
+  String get space_practices_drafts_load_failed => '无法加载持诵集草稿。';
 
   @override
   String get calendar_observance_uposatha_eve => '布萨前日';

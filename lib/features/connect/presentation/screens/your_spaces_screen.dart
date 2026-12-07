@@ -6,6 +6,7 @@ import 'package:flutter_pecha/features/connect/presentation/providers/connect_sp
 import 'package:flutter_pecha/features/connect/presentation/widgets/connect_landing_view.dart';
 import 'package:flutter_pecha/features/connect/presentation/widgets/connect_unread_dot.dart';
 import 'package:flutter_pecha/features/connect/presentation/widgets/group_search_result_card.dart';
+import 'package:flutter_pecha/features/space_create/presentation/screens/create_space_screen.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// The member's spaces, most recently opened first, to switch which one the
@@ -65,8 +66,6 @@ class _YourSpacesScreenState extends ConsumerState<YourSpacesScreen> {
     final unread = ref.watch(unreadSpacesProvider);
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final dividerColor = isDark ? AppColors.grey800 : AppColors.grey300;
-    final secondaryColor =
-        isDark ? AppColors.textSecondaryDark : AppColors.textSecondary;
 
     return Scaffold(
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
@@ -134,30 +133,76 @@ class _YourSpacesScreenState extends ConsumerState<YourSpacesScreen> {
               decoration: BoxDecoration(
                 border: Border(top: BorderSide(color: dividerColor)),
               ),
-              child: InkWell(
-                onTap: () => ConnectSpaceSearchField.openSearch(context),
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 16,
-                    vertical: 16,
-                  ),
-                  child: Row(
-                    children: [
-                      Icon(
-                        AppAssets.exploreUnselected,
-                        size: 20,
-                        color: secondaryColor,
-                      ),
-                      const SizedBox(width: 12),
-                      Text(
-                        context.l10n.connect_find_your_space,
-                        style: const TextStyle(
-                          fontSize: 15,
-                          fontWeight: FontWeight.w500,
-                        ),
-                      ),
-                    ],
-                  ),
+              child: _DrawerActionRow(
+                icon: AppAssets.plus,
+                label: context.l10n.connect_create_a_space,
+                onTap: () async {
+                  // Read before the form, so the new space is remembered
+                  // even if this list is gone when the form returns.
+                  final lastSpace = ref.read(connectLastSpaceProvider.notifier);
+                  final spaceId = await CreateSpaceScreen.open(context);
+                  if (spaceId == null) return;
+                  // Open the new space, as tapping one in the list does.
+                  lastSpace.select(spaceId);
+                  if (context.mounted) Navigator.of(context).pop();
+                },
+              ),
+            ),
+            _DrawerActionRow(
+              icon: AppAssets.search,
+              label: context.l10n.connect_find_your_space,
+              onTap: () => ConnectSpaceSearchField.openSearch(context),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// "Create a space" / "Find a space" at the foot of the drawer: an icon in
+/// a 40px grey circle and a 16 medium label, 73 tall.
+class _DrawerActionRow extends StatelessWidget {
+  const _DrawerActionRow({
+    required this.icon,
+    required this.label,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final String label;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    return InkWell(
+      onTap: onTap,
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Row(
+          children: [
+            Container(
+              width: 40,
+              height: 40,
+              decoration: BoxDecoration(
+                color: isDark ? AppColors.surfaceVariantDark : AppColors.grey50,
+                shape: BoxShape.circle,
+              ),
+              child: Icon(
+                icon,
+                size: 24,
+                color:
+                    isDark ? AppColors.textPrimaryDark : AppColors.textPrimary,
+              ),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Text(
+                label,
+                style: const TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w500,
                 ),
               ),
             ),

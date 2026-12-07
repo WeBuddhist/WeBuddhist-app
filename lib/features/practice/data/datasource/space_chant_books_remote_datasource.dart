@@ -1,8 +1,10 @@
 import 'package:dio/dio.dart';
+import 'package:flutter_pecha/core/config/api_config.dart';
+import 'package:flutter_pecha/core/network/v2_keys.dart';
 import 'package:flutter_pecha/features/group_profile/data/models/group_practice_model.dart';
 import 'package:flutter_pecha/features/group_profile/domain/entities/group_practice.dart';
 
-/// `membership` of `GET /author/groups/practices`.
+/// `membership` of `GET /spaces/practices` (v2).
 enum SpaceMembership {
   /// Spaces the user joined.
   joined('joined'),
@@ -33,7 +35,7 @@ class SpaceChantBooksRemoteDatasource {
 
   static final Options _noCache = Options(extra: {'no_cache': true});
 
-  /// GET /author/groups/practices?types=collection
+  /// GET /spaces/practices?types=collection (v2)
   ///
   /// [search] matches chant-book names; errors propagate for the
   /// repository to map.
@@ -54,7 +56,7 @@ class SpaceChantBooksRemoteDatasource {
     );
   }
 
-  /// GET /author/groups/practices?types=[type]
+  /// GET /spaces/practices?types=[type] (v2)
   ///
   /// One practice type from the spaces feed, so a page of plans is not
   /// crowded out by the other types. Errors propagate.
@@ -68,7 +70,7 @@ class SpaceChantBooksRemoteDatasource {
   }) async {
     final query = search?.trim() ?? '';
     final response = await dio.get(
-      '/author/groups/practices',
+      ApiConfig.spacePracticesV2Path,
       queryParameters: {
         'types': type.name,
         'membership': membership.apiValue,
@@ -79,11 +81,10 @@ class SpaceChantBooksRemoteDatasource {
       },
       options: _noCache,
     );
-    final data = response.data;
+    // v2 says `space` in keys where the model reads v1's `group`.
+    final data = v1KeysFromV2(response.data);
     if (data is! Map<String, dynamic>) {
-      throw const FormatException(
-        'Unexpected /author/groups/practices payload type',
-      );
+      throw const FormatException('Unexpected /spaces/practices payload type');
     }
     return GroupPracticesPageModel.fromJson(data).toEntity();
   }
