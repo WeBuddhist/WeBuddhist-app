@@ -6212,7 +6212,7 @@ abstract class AppLocalizations {
   /// No description provided for @event_prayer_finding.
   ///
   /// In en, this message translates to:
-  /// **'Finding a pray request...'**
+  /// **'Finding a blessing request...'**
   String get event_prayer_finding;
 
   /// No description provided for @event_prayer_found.
