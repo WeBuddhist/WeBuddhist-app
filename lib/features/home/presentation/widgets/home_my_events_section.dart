@@ -26,15 +26,6 @@ class HomeMyEventsSection extends ConsumerStatefulWidget {
 class _HomeMyEventsSectionState extends ConsumerState<HomeMyEventsSection> {
   static const _filter = ConnectEventFormatFilter.all;
 
-  @override
-  void initState() {
-    super.initState();
-    Future.microtask(() {
-      if (!mounted) return;
-      ref.read(myConnectEventsProvider(_filter).notifier).ensureLoaded();
-    });
-  }
-
   void _seeAll() {
     ref
         .read(homeAnalyticsProvider)
@@ -47,12 +38,22 @@ class _HomeMyEventsSectionState extends ConsumerState<HomeMyEventsSection> {
     if (!ref.watch(authProvider.select((auth) => auth.hasSession))) {
       return const SizedBox.shrink();
     }
+    final provider = myConnectEventsProvider(_filter);
     final events =
         ref
-            .watch(myConnectEventsProvider(_filter))
+            .watch(provider)
             .events
             .take(HomeMyEventsSection.shownCount)
             .toList();
+    // The list is made again when the content language or the session
+    // changes, and a new one only reads what was saved: each asks for its
+    // events once. Watched itself, as a new one can start in the same state
+    // as the old. Asking again is free.
+    ref.watch(provider.notifier);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      ref.read(provider.notifier).ensureLoaded();
+    });
     if (events.isEmpty) return const SizedBox.shrink();
 
     final theme = Theme.of(context);
