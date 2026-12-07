@@ -136,7 +136,9 @@ class SpaceMalaRequestSentSheet extends StatelessWidget {
                           const SizedBox(height: 2),
                           Text(
                             l10n.space_mala_beads_sent_now(beads),
-                            maxLines: 1,
+                            // Wraps rather than cutting "Sent just now" at
+                            // large text sizes or in longer languages.
+                            maxLines: 2,
                             overflow: TextOverflow.ellipsis,
                             strutStyle: context.tibetanStrutStyle(13),
                             style: TextStyle(fontSize: 13, color: muted),
