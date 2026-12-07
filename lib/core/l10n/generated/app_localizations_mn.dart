@@ -2119,9 +2119,6 @@ class AppLocalizationsMn extends AppLocalizations {
       'Та энэ орон зайгаас зурвас, мэдээ авахаа болино';
 
   @override
-  String get group_add_mala => 'Эрх нэмэх';
-
-  @override
   String get space_mala_name_label => 'Эрхийн нэр';
 
   @override
@@ -2137,27 +2134,7 @@ class AppLocalizationsMn extends AppLocalizations {
   String get space_mala_script_hint => 'ж.нь Төвд эсвэл Санскрит';
 
   @override
-  String get space_mala_pronunciation_label => 'Дуудлага (заавал биш)';
-
-  @override
   String get space_mala_pronunciation_hint => 'Энэ хэлээр хэрхэн дуудагдах';
-
-  @override
-  String get space_mala_image_label => 'Зураг (заавал биш)';
-
-  @override
-  String get space_mala_create => 'Эрх үүсгэх';
-
-  @override
-  String get space_mala_create_helper =>
-      'Үүсгэхийн тулд нэр болон тарни нэмнэ үү';
-
-  @override
-  String get space_mala_discard_title => 'Энэ эрхийг устгах уу?';
-
-  @override
-  String get space_mala_create_failed =>
-      'Эрх нэмж чадсангүй. Дахин оролдоно уу.';
 
   @override
   String get space_mala_added_title => 'Эрх нэмэгдлээ';
@@ -2171,10 +2148,6 @@ class AppLocalizationsMn extends AppLocalizations {
 
   @override
   String get space_mala_image_failed => 'Эрх нэмэгдсэн ч зураг нь байршсангүй.';
-
-  @override
-  String get space_mala_create_forbidden =>
-      'Зөвхөн орон зайн админ эрх нэмэх боломжтой.';
 
   @override
   String get space_malas_heading => 'Эрхи';

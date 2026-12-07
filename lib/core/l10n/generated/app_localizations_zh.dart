@@ -2020,9 +2020,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get group_leave_confirm_message => '您將不再收到此社群的訊息和動態';
 
   @override
-  String get group_add_mala => '新增念珠';
-
-  @override
   String get space_mala_name_label => '念珠名稱';
 
   @override
@@ -2038,25 +2035,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get space_mala_script_hint => '例如：藏文或梵文';
 
   @override
-  String get space_mala_pronunciation_label => '讀音（選填）';
-
-  @override
   String get space_mala_pronunciation_hint => '此語言的讀法';
-
-  @override
-  String get space_mala_image_label => '圖片（選填）';
-
-  @override
-  String get space_mala_create => '建立念珠';
-
-  @override
-  String get space_mala_create_helper => '輸入名稱和咒語即可建立';
-
-  @override
-  String get space_mala_discard_title => '要捨棄此念珠嗎？';
-
-  @override
-  String get space_mala_create_failed => '無法新增念珠，請再試一次。';
 
   @override
   String get space_mala_added_title => '已新增念珠';
@@ -2069,9 +2048,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get space_mala_image_failed => '念珠已新增，但圖片未能上傳。';
-
-  @override
-  String get space_mala_create_forbidden => '只有社群管理員可以新增念珠。';
 
   @override
   String get space_malas_heading => '念珠';
@@ -7439,9 +7415,6 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get group_leave_confirm_message => '您将不再收到此社群的消息和动态';
 
   @override
-  String get group_add_mala => '添加念珠';
-
-  @override
   String get space_mala_name_label => '念珠名称';
 
   @override
@@ -7457,25 +7430,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get space_mala_script_hint => '例如：藏文或梵文';
 
   @override
-  String get space_mala_pronunciation_label => '读音（选填）';
-
-  @override
   String get space_mala_pronunciation_hint => '此语言的读法';
-
-  @override
-  String get space_mala_image_label => '图片（选填）';
-
-  @override
-  String get space_mala_create => '创建念珠';
-
-  @override
-  String get space_mala_create_helper => '输入名称和咒语即可创建';
-
-  @override
-  String get space_mala_discard_title => '要舍弃此念珠吗？';
-
-  @override
-  String get space_mala_create_failed => '无法添加念珠，请再试一次。';
 
   @override
   String get space_mala_added_title => '已添加念珠';
@@ -7488,9 +7443,6 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get space_mala_image_failed => '念珠已添加，但图片未能上传。';
-
-  @override
-  String get space_mala_create_forbidden => '只有社群管理员可以添加念珠。';
 
   @override
   String get space_malas_heading => '念珠';

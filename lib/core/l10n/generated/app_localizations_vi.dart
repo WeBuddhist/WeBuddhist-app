@@ -2103,9 +2103,6 @@ class AppLocalizationsVi extends AppLocalizations {
       'Bạn sẽ không còn nhận tin nhắn và cập nhật từ nhóm này';
 
   @override
-  String get group_add_mala => 'Thêm chuỗi hạt';
-
-  @override
   String get space_mala_name_label => 'Tên chuỗi hạt';
 
   @override
@@ -2121,26 +2118,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get space_mala_script_hint => 'VD: Tạng hoặc Phạn';
 
   @override
-  String get space_mala_pronunciation_label => 'Cách đọc (không bắt buộc)';
-
-  @override
   String get space_mala_pronunciation_hint => 'Cách đọc trong ngôn ngữ này';
-
-  @override
-  String get space_mala_image_label => 'Hình ảnh (không bắt buộc)';
-
-  @override
-  String get space_mala_create => 'Tạo chuỗi hạt';
-
-  @override
-  String get space_mala_create_helper => 'Thêm tên và thần chú để tạo';
-
-  @override
-  String get space_mala_discard_title => 'Bỏ chuỗi hạt này?';
-
-  @override
-  String get space_mala_create_failed =>
-      'Không thể thêm chuỗi hạt. Hãy thử lại.';
 
   @override
   String get space_mala_added_title => 'Đã thêm chuỗi hạt';
@@ -2155,10 +2133,6 @@ class AppLocalizationsVi extends AppLocalizations {
   @override
   String get space_mala_image_failed =>
       'Đã thêm chuỗi hạt, nhưng không tải được hình ảnh.';
-
-  @override
-  String get space_mala_create_forbidden =>
-      'Chỉ quản trị viên nhóm mới có thể thêm chuỗi hạt.';
 
   @override
   String get space_malas_heading => 'Chuỗi hạt';

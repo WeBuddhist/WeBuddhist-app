@@ -7,6 +7,7 @@ import 'package:flutter_pecha/core/error/failures.dart';
 import 'package:flutter_pecha/core/extensions/context_ext.dart';
 import 'package:flutter_pecha/core/localization/languages_providers.dart';
 import 'package:flutter_pecha/core/theme/app_colors.dart';
+import 'package:flutter_pecha/core/utils/tibetan_numerals.dart';
 import 'package:flutter_pecha/core/widgets/destructive_confirmation_dialog.dart';
 import 'package:flutter_pecha/features/group_profile/domain/entities/group_event_draft.dart';
 import 'package:flutter_pecha/features/group_profile/presentation/widgets/group_event_cover_sheet.dart';
@@ -22,17 +23,18 @@ import 'package:flutter_pecha/features/mala/presentation/widgets/space_mala_adde
 import 'package:flutter_pecha/shared/widgets/language_chips.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-/// The admin's Add a mala flow from the space page's ⋮: the form, then the
-/// Mala added sheet once it was created.
+/// The admin's Request a mala flow from the Practices + sheet: the form,
+/// then the sheet that follows a send.
 Future<void> openAddSpaceMala(BuildContext context, String spaceId) async {
   final created = await SpaceMalaFormScreen.show(context, spaceId);
   if (created == null || !context.mounted) return;
   await SpaceMalaAddedSheet.show(context, created);
 }
 
-/// The Add a mala form an admin opens from the space page's ⋮. It creates
-/// the mala in the space straight away (`POST /v2/mantras`, owner_type
-/// space) and closes with what was created, or null when left.
+/// The Request a mala form an admin opens from the Practices + sheet (Figma
+/// R4/R5). Until the request endpoint exists it still creates the mala in
+/// the space (`POST /v2/mantras`, owner_type space) and closes with what
+/// was created, or null when left.
 class SpaceMalaFormScreen extends ConsumerStatefulWidget {
   const SpaceMalaFormScreen({super.key, required this.spaceId});
 
@@ -57,6 +59,7 @@ class _SpaceMalaFormScreenState extends ConsumerState<SpaceMalaFormScreen> {
   final _nameController = TextEditingController();
   final _scriptController = TextEditingController();
   final _pronunciationController = TextEditingController();
+  final _notesController = TextEditingController();
 
   /// Languages with a pronunciation tab, in chip order.
   late List<String> _languages = [ref.read(contentLanguageProvider)];
@@ -68,6 +71,7 @@ class _SpaceMalaFormScreenState extends ConsumerState<SpaceMalaFormScreen> {
 
   MalaSkin? _skin;
   File? _image;
+  int _beadsPerRound = SpaceMalaDraft.defaultBeadsPerRound;
   bool _submitting = false;
 
   @override
@@ -77,6 +81,7 @@ class _SpaceMalaFormScreenState extends ConsumerState<SpaceMalaFormScreen> {
       _nameController,
       _scriptController,
       _pronunciationController,
+      _notesController,
     ]) {
       controller.addListener(_onChanged);
     }
@@ -87,6 +92,7 @@ class _SpaceMalaFormScreenState extends ConsumerState<SpaceMalaFormScreen> {
     _nameController.dispose();
     _scriptController.dispose();
     _pronunciationController.dispose();
+    _notesController.dispose();
     super.dispose();
   }
 
@@ -103,6 +109,8 @@ class _SpaceMalaFormScreenState extends ConsumerState<SpaceMalaFormScreen> {
                 : _pronunciations[code] ?? '',
     },
     malaSkinId: _skin?.id,
+    beadsPerRound: _beadsPerRound,
+    notes: _notesController.text,
   );
 
   bool get _hasInput {
@@ -110,6 +118,8 @@ class _SpaceMalaFormScreenState extends ConsumerState<SpaceMalaFormScreen> {
     return draft.name.trim().isNotEmpty ||
         draft.script.trim().isNotEmpty ||
         draft.pronunciations.values.any((p) => p.trim().isNotEmpty) ||
+        draft.notes.trim().isNotEmpty ||
+        draft.beadsPerRound != SpaceMalaDraft.defaultBeadsPerRound ||
         _skin != null ||
         _image != null;
   }
@@ -192,8 +202,8 @@ class _SpaceMalaFormScreenState extends ConsumerState<SpaceMalaFormScreen> {
             // A 403: the admin role was taken away while the form was open.
             content: Text(
               failure is AuthorizationFailure
-                  ? l10n.space_mala_create_forbidden
-                  : l10n.space_mala_create_failed,
+                  ? l10n.space_mala_request_forbidden
+                  : l10n.space_mala_request_failed,
             ),
             backgroundColor: AppColors.error,
           ),
@@ -210,7 +220,7 @@ class _SpaceMalaFormScreenState extends ConsumerState<SpaceMalaFormScreen> {
     final l10n = context.l10n;
     final discard = await showDestructiveConfirmationDialog(
       context,
-      title: l10n.space_mala_discard_title,
+      title: l10n.space_mala_request_discard_title,
       message: l10n.group_event_discard_message,
       confirmLabel: l10n.group_post_discard,
       cancelLabel: l10n.group_post_keep_editing,
@@ -239,7 +249,7 @@ class _SpaceMalaFormScreenState extends ConsumerState<SpaceMalaFormScreen> {
           child: Column(
             children: [
               _TopBar(
-                title: l10n.group_add_mala,
+                title: l10n.space_mala_request_title,
                 onBack:
                     _submitting ? null : () => Navigator.of(context).maybePop(),
               ),
@@ -251,6 +261,8 @@ class _SpaceMalaFormScreenState extends ConsumerState<SpaceMalaFormScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
+                      _RequestBanner(isDark: isDark),
+                      const SizedBox(height: 20),
                       _Label(l10n.space_mala_name_label),
                       const SizedBox(height: 8),
                       TextField(
@@ -267,6 +279,12 @@ class _SpaceMalaFormScreenState extends ConsumerState<SpaceMalaFormScreen> {
                       ),
                       const SizedBox(height: 20),
                       _Label(l10n.space_mala_mantra),
+                      const SizedBox(height: 2),
+                      Text(
+                        l10n.space_mala_mantra_add_one,
+                        strutStyle: context.tibetanStrutStyle(12),
+                        style: TextStyle(fontSize: 12, color: secondaryColor),
+                      ),
                       const SizedBox(height: 12),
                       _Label(l10n.space_mala_script_label),
                       const SizedBox(height: 8),
@@ -284,7 +302,7 @@ class _SpaceMalaFormScreenState extends ConsumerState<SpaceMalaFormScreen> {
                         ),
                       ),
                       const SizedBox(height: 16),
-                      _Label(l10n.space_mala_pronunciation_label),
+                      _Label(l10n.space_mala_pronunciation),
                       const SizedBox(height: 10),
                       LanguageChips(
                         languages: ref.watch(resolvedContentLanguagesProvider),
@@ -309,6 +327,18 @@ class _SpaceMalaFormScreenState extends ConsumerState<SpaceMalaFormScreen> {
                         ),
                       ),
                       const SizedBox(height: 20),
+                      _Label(l10n.space_mala_beads_per_round),
+                      const SizedBox(height: 10),
+                      _BeadsPerRoundChips(
+                        selected: _beadsPerRound,
+                        isDark: isDark,
+                        onSelect:
+                            _submitting
+                                ? null
+                                : (count) =>
+                                    setState(() => _beadsPerRound = count),
+                      ),
+                      const SizedBox(height: 20),
                       _BeadStyleRow(
                         skin: _skin,
                         defaultSkin: switch (ref
@@ -321,7 +351,7 @@ class _SpaceMalaFormScreenState extends ConsumerState<SpaceMalaFormScreen> {
                         onTap: _submitting ? null : _pickBeadStyle,
                       ),
                       const SizedBox(height: 20),
-                      _Label(l10n.space_mala_image_label),
+                      _Label(l10n.space_mala_reference_image),
                       const SizedBox(height: 8),
                       Align(
                         alignment: AlignmentDirectional.centerStart,
@@ -333,6 +363,23 @@ class _SpaceMalaFormScreenState extends ConsumerState<SpaceMalaFormScreen> {
                               _submitting
                                   ? null
                                   : () => setState(() => _image = null),
+                        ),
+                      ),
+                      const SizedBox(height: 20),
+                      _Label(l10n.space_mala_notes_label),
+                      const SizedBox(height: 8),
+                      TextField(
+                        key: const ValueKey('space-mala-notes'),
+                        controller: _notesController,
+                        enabled: !_submitting,
+                        minLines: 3,
+                        maxLines: null,
+                        keyboardType: TextInputType.multiline,
+                        textCapitalization: TextCapitalization.sentences,
+                        style: const TextStyle(fontSize: 16, height: 1.5),
+                        decoration: _fieldDecoration(
+                          hint: l10n.space_mala_notes_hint,
+                          isDark: isDark,
                         ),
                       ),
                     ],
@@ -348,15 +395,15 @@ class _SpaceMalaFormScreenState extends ConsumerState<SpaceMalaFormScreen> {
                   children: [
                     if (!canSubmit) ...[
                       Text(
-                        l10n.space_mala_create_helper,
+                        l10n.space_mala_send_helper,
                         textAlign: TextAlign.center,
                         strutStyle: context.tibetanStrutStyle(13),
                         style: TextStyle(fontSize: 13, color: secondaryColor),
                       ),
                       const SizedBox(height: 8),
                     ],
-                    _CreateButton(
-                      label: l10n.space_mala_create,
+                    _SendButton(
+                      label: l10n.space_mala_send_request,
                       busy: _submitting,
                       isDark: isDark,
                       onPressed: canSubmit ? _submit : null,
@@ -449,6 +496,106 @@ class _Label extends StatelessWidget {
       text,
       strutStyle: context.tibetanStrutStyle(14),
       style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500),
+    );
+  }
+}
+
+/// Figma's note at the top of the form: the request goes to the WeBuddhist
+/// team for review.
+class _RequestBanner extends StatelessWidget {
+  const _RequestBanner({required this.isDark});
+
+  final bool isDark;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final secondaryColor =
+        isDark ? AppColors.textTertiaryDark : AppColors.textSecondary;
+
+    return Container(
+      padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
+      decoration: BoxDecoration(
+        color: isDark ? AppColors.surfaceVariantDark : AppColors.grey100,
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            l10n.space_mala_request_banner_title,
+            strutStyle: context.tibetanStrutStyle(14),
+            style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            l10n.space_mala_request_banner_body,
+            strutStyle: context.tibetanStrutStyle(13),
+            style: TextStyle(fontSize: 13, height: 1.4, color: secondaryColor),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// The bead counts of [SpaceMalaDraft.beadsPerRoundOptions] as pills, the
+/// chosen one filled.
+class _BeadsPerRoundChips extends StatelessWidget {
+  const _BeadsPerRoundChips({
+    required this.selected,
+    required this.isDark,
+    required this.onSelect,
+  });
+
+  final int selected;
+  final bool isDark;
+  final ValueChanged<int>? onSelect;
+
+  @override
+  Widget build(BuildContext context) {
+    final useTibetan = context.isTibetanLocale;
+    final filled = isDark ? AppColors.surfaceWhite : AppColors.textPrimary;
+    final onFilled = isDark ? AppColors.textPrimary : AppColors.surfaceWhite;
+    final plain = isDark ? AppColors.surfaceVariantDark : AppColors.surfaceWhite;
+    final onPlain = isDark ? AppColors.textPrimaryDark : AppColors.textPrimary;
+    final border = isDark ? AppColors.cardBorderDark : AppColors.grey300;
+
+    return Wrap(
+      spacing: 8,
+      runSpacing: 8,
+      children: [
+        for (final count in SpaceMalaDraft.beadsPerRoundOptions)
+          Semantics(
+            selected: count == selected,
+            child: Material(
+              key: ValueKey('space-mala-beads-$count'),
+              color: count == selected ? filled : plain,
+              shape: StadiumBorder(
+                side: BorderSide(color: count == selected ? filled : border),
+              ),
+              clipBehavior: Clip.antiAlias,
+              child: InkWell(
+                onTap: onSelect == null ? null : () => onSelect!(count),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 20,
+                    vertical: 10,
+                  ),
+                  child: Text(
+                    useTibetan ? toTibetanDigits(count) : '$count',
+                    strutStyle: context.tibetanStrutStyle(15),
+                    style: TextStyle(
+                      fontSize: 15,
+                      fontWeight: FontWeight.w600,
+                      color: count == selected ? onFilled : onPlain,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+      ],
     );
   }
 }
@@ -553,7 +700,7 @@ class _ImageTile extends StatelessWidget {
     if (image == null) {
       return Semantics(
         button: true,
-        label: context.l10n.space_mala_image_label,
+        label: context.l10n.space_mala_reference_image,
         child: SizedBox(
           width: _width,
           height: _height,
@@ -676,8 +823,8 @@ class _CheckerPainter extends CustomPainter {
       oldDelegate.light != light || oldDelegate.dark != dark;
 }
 
-class _CreateButton extends StatelessWidget {
-  const _CreateButton({
+class _SendButton extends StatelessWidget {
+  const _SendButton({
     required this.label,
     required this.busy,
     required this.isDark,
@@ -695,7 +842,7 @@ class _CreateButton extends StatelessWidget {
     final foreground = isDark ? AppColors.textPrimary : AppColors.surfaceWhite;
 
     return FilledButton(
-      key: const ValueKey('space-mala-create'),
+      key: const ValueKey('space-mala-send'),
       // Busy keeps the enabled look; a second tap does nothing.
       onPressed: busy ? () {} : onPressed,
       style: FilledButton.styleFrom(

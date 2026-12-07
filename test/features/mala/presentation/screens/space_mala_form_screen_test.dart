@@ -107,48 +107,67 @@ Future<void> _pump(
   await tester.pumpAndSettle();
 }
 
-Future<void> _fillAndCreate(WidgetTester tester) async {
+Future<void> _fillAndSend(WidgetTester tester) async {
   await tester.enterText(
     find.byKey(const ValueKey('space-mala-name')),
     'Tara',
   );
   await tester.enterText(find.byKey(const ValueKey('space-mala-script')), 'x');
   await tester.pump();
-  await tester.tap(find.byKey(const ValueKey('space-mala-create')));
+  await tester.tap(find.byKey(const ValueKey('space-mala-send')));
   await tester.pumpAndSettle();
 }
 
-FilledButton _createButton(WidgetTester tester) => tester.widget<FilledButton>(
-  find.byKey(const ValueKey('space-mala-create')),
+FilledButton _sendButton(WidgetTester tester) => tester.widget<FilledButton>(
+  find.byKey(const ValueKey('space-mala-send')),
 );
 
 void main() {
-  testWidgets('Create stays off until a name and the script are in', (
+  testWidgets('Send stays off until a name and a mantra are in', (
     tester,
   ) async {
     await _pump(tester, _FakeRepository(), []);
 
-    expect(find.text(_en.group_add_mala), findsOneWidget);
-    expect(find.text(_en.space_mala_create_helper), findsOneWidget);
-    expect(_createButton(tester).onPressed, isNull);
+    expect(find.text(_en.space_mala_request_title), findsOneWidget);
+    expect(find.text(_en.space_mala_send_helper), findsOneWidget);
+    expect(_sendButton(tester).onPressed, isNull);
 
     await tester.enterText(
       find.byKey(const ValueKey('space-mala-name')),
       'Tara',
     );
     await tester.pump();
-    expect(_createButton(tester).onPressed, isNull);
+    expect(_sendButton(tester).onPressed, isNull);
 
     await tester.enterText(
       find.byKey(const ValueKey('space-mala-script')),
       'ༀ་ཏཱ་རེ།',
     );
     await tester.pump();
-    expect(_createButton(tester).onPressed, isNotNull);
-    expect(find.text(_en.space_mala_create_helper), findsNothing);
+    expect(_sendButton(tester).onPressed, isNotNull);
+    expect(find.text(_en.space_mala_send_helper), findsNothing);
   });
 
-  testWidgets('Create sends the draft and closes with the new mala', (
+  testWidgets('a pronunciation alone is enough of a mantra to send', (
+    tester,
+  ) async {
+    await _pump(tester, _FakeRepository(), []);
+
+    expect(find.text(_en.space_mala_request_banner_title), findsOneWidget);
+    await tester.enterText(
+      find.byKey(const ValueKey('space-mala-name')),
+      'Tara',
+    );
+    await tester.enterText(
+      find.byKey(const ValueKey('space-mala-pronunciation')),
+      'Om Tare',
+    );
+    await tester.pump();
+
+    expect(_sendButton(tester).onPressed, isNotNull);
+  });
+
+  testWidgets('Send sends the draft and closes with the new mala', (
     tester,
   ) async {
     final repository = _FakeRepository();
@@ -167,8 +186,17 @@ void main() {
       find.byKey(const ValueKey('space-mala-pronunciation')),
       'Om Tare',
     );
+    await tester.ensureVisible(
+      find.byKey(const ValueKey('space-mala-beads-54')),
+    );
+    await tester.tap(find.byKey(const ValueKey('space-mala-beads-54')));
+    await tester.ensureVisible(find.byKey(const ValueKey('space-mala-notes')));
+    await tester.enterText(
+      find.byKey(const ValueKey('space-mala-notes')),
+      'Our monthly puja',
+    );
     await tester.pump();
-    await tester.tap(find.byKey(const ValueKey('space-mala-create')));
+    await tester.tap(find.byKey(const ValueKey('space-mala-send')));
     await tester.pumpAndSettle();
 
     final sent = repository.created.single;
@@ -176,11 +204,13 @@ void main() {
     expect(sent.language, 'en');
     expect(sent.draft.name, 'Tara');
     expect(sent.draft.pronunciations, {'en': 'Om Tare'});
+    expect(sent.draft.beadsPerRound, 54);
+    expect(sent.draft.notes, 'Our monthly puja');
     expect(results.single?.mala.id, 'm1');
     expect(find.byType(SpaceMalaFormScreen), findsNothing);
   });
 
-  testWidgets('a failed create keeps the form and says so', (tester) async {
+  testWidgets('a failed send keeps the form and says so', (tester) async {
     final repository =
         _FakeRepository()..createFailure = const NetworkFailure('offline');
     await _pump(tester, repository, []);
@@ -194,12 +224,12 @@ void main() {
       'x',
     );
     await tester.pump();
-    await tester.tap(find.byKey(const ValueKey('space-mala-create')));
+    await tester.tap(find.byKey(const ValueKey('space-mala-send')));
     await tester.pumpAndSettle();
 
     expect(find.byType(SpaceMalaFormScreen), findsOneWidget);
-    expect(find.text(_en.space_mala_create_failed), findsOneWidget);
-    expect(_createButton(tester).onPressed, isNotNull);
+    expect(find.text(_en.space_mala_request_failed), findsOneWidget);
+    expect(_sendButton(tester).onPressed, isNotNull);
   });
 
   testWidgets('back closes an empty form at once', (tester) async {
@@ -230,7 +260,7 @@ void main() {
 
     await tester.tap(find.byTooltip(_en.back));
     await tester.pumpAndSettle();
-    expect(find.text(_en.space_mala_discard_title), findsOneWidget);
+    expect(find.text(_en.space_mala_request_discard_title), findsOneWidget);
 
     await tester.tap(find.text(_en.group_post_keep_editing));
     await tester.pumpAndSettle();
@@ -284,7 +314,7 @@ void main() {
 
     await tester.tap(find.text(_en.mala_use_this_style));
     await tester.pumpAndSettle();
-    await _fillAndCreate(tester);
+    await _fillAndSend(tester);
 
     expect(repository.created.single.draft.malaSkinId, isNull);
   });
@@ -307,6 +337,7 @@ void main() {
     await tester.pump();
     expect(tester.testTextInput.isVisible, isTrue);
 
+    await tester.ensureVisible(find.byTooltip(_en.group_event_languages_add));
     await tester.tap(find.byTooltip(_en.group_event_languages_add));
     await tester.pumpAndSettle();
     expect(tester.testTextInput.isVisible, isFalse);
@@ -317,14 +348,14 @@ void main() {
     expect(tester.testTextInput.isVisible, isFalse);
   });
 
-  testWidgets('a 403 says only admins can add a mala', (tester) async {
+  testWidgets('a 403 says only admins can request a mala', (tester) async {
     final repository =
         _FakeRepository()..createFailure = const AuthorizationFailure('no');
     await _pump(tester, repository, []);
 
-    await _fillAndCreate(tester);
+    await _fillAndSend(tester);
 
-    expect(find.text(_en.space_mala_create_forbidden), findsOneWidget);
+    expect(find.text(_en.space_mala_request_forbidden), findsOneWidget);
     expect(find.byType(SpaceMalaFormScreen), findsOneWidget);
   });
 
@@ -332,7 +363,7 @@ void main() {
       'it', (tester) async {
     await _pump(tester, _FakeRepository(), [], wholeFlow: true);
 
-    await _fillAndCreate(tester);
+    await _fillAndSend(tester);
 
     expect(find.byType(SpaceMalaFormScreen), findsNothing);
     expect(find.byType(SpaceMalaAddedSheet), findsOneWidget);
@@ -353,7 +384,7 @@ void main() {
       wholeFlow: true,
     );
 
-    await _fillAndCreate(tester);
+    await _fillAndSend(tester);
 
     expect(find.text(_en.space_mala_added_title), findsOneWidget);
     expect(find.text(_en.space_mala_image_failed), findsOneWidget);

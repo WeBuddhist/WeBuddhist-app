@@ -2087,9 +2087,6 @@ class AppLocalizationsTh extends AppLocalizations {
       'คุณจะไม่ได้รับข้อความและอัปเดตจากกลุ่มนี้อีก';
 
   @override
-  String get group_add_mala => 'เพิ่มลูกประคำ';
-
-  @override
   String get space_mala_name_label => 'ชื่อลูกประคำ';
 
   @override
@@ -2105,25 +2102,7 @@ class AppLocalizationsTh extends AppLocalizations {
   String get space_mala_script_hint => 'เช่น ทิเบตหรือสันสกฤต';
 
   @override
-  String get space_mala_pronunciation_label => 'คำอ่าน (ไม่บังคับ)';
-
-  @override
   String get space_mala_pronunciation_hint => 'ออกเสียงอย่างไรในภาษานี้';
-
-  @override
-  String get space_mala_image_label => 'รูปภาพ (ไม่บังคับ)';
-
-  @override
-  String get space_mala_create => 'สร้างลูกประคำ';
-
-  @override
-  String get space_mala_create_helper => 'ใส่ชื่อและมนตร์เพื่อสร้าง';
-
-  @override
-  String get space_mala_discard_title => 'ละทิ้งลูกประคำนี้ไหม';
-
-  @override
-  String get space_mala_create_failed => 'เพิ่มลูกประคำไม่ได้ ลองอีกครั้ง';
 
   @override
   String get space_mala_added_title => 'เพิ่มลูกประคำแล้ว';
@@ -2138,10 +2117,6 @@ class AppLocalizationsTh extends AppLocalizations {
   @override
   String get space_mala_image_failed =>
       'เพิ่มลูกประคำแล้ว แต่อัปโหลดรูปภาพไม่สำเร็จ';
-
-  @override
-  String get space_mala_create_forbidden =>
-      'เฉพาะผู้ดูแลกลุ่มเท่านั้นที่เพิ่มลูกประคำได้';
 
   @override
   String get space_malas_heading => 'ลูกประคำ';

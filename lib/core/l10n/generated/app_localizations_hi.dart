@@ -2111,9 +2111,6 @@ class AppLocalizationsHi extends AppLocalizations {
       'आपको इस स्पेस से संदेश और अपडेट मिलने बंद हो जाएँगे';
 
   @override
-  String get group_add_mala => 'माला जोड़ें';
-
-  @override
   String get space_mala_name_label => 'माला का नाम';
 
   @override
@@ -2129,27 +2126,8 @@ class AppLocalizationsHi extends AppLocalizations {
   String get space_mala_script_hint => 'जैसे, तिब्बती या संस्कृत';
 
   @override
-  String get space_mala_pronunciation_label => 'उच्चारण (वैकल्पिक)';
-
-  @override
   String get space_mala_pronunciation_hint =>
       'इस भाषा में यह कैसे बोला जाता है';
-
-  @override
-  String get space_mala_image_label => 'चित्र (वैकल्पिक)';
-
-  @override
-  String get space_mala_create => 'माला बनाएँ';
-
-  @override
-  String get space_mala_create_helper => 'बनाने के लिए नाम और मंत्र जोड़ें';
-
-  @override
-  String get space_mala_discard_title => 'यह माला छोड़ें?';
-
-  @override
-  String get space_mala_create_failed =>
-      'माला नहीं जोड़ी जा सकी। फिर से कोशिश करें।';
 
   @override
   String get space_mala_added_title => 'माला जोड़ी गई';
@@ -2164,10 +2142,6 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get space_mala_image_failed =>
       'माला जोड़ी गई, लेकिन उसका चित्र अपलोड नहीं हुआ।';
-
-  @override
-  String get space_mala_create_forbidden =>
-      'केवल स्पेस एडमिन माला जोड़ सकते हैं।';
 
   @override
   String get space_malas_heading => 'मालाएँ';

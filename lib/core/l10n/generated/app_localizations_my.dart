@@ -2120,9 +2120,6 @@ class AppLocalizationsMy extends AppLocalizations {
       'ဤအဖွဲ့ထံမှ မက်ဆေ့ချ်များနှင့် အပ်ဒိတ်များ ရရှိတော့မည် မဟုတ်ပါ';
 
   @override
-  String get group_add_mala => 'ပုတီး ထည့်ရန်';
-
-  @override
   String get space_mala_name_label => 'ပုတီးအမည်';
 
   @override
@@ -2138,25 +2135,7 @@ class AppLocalizationsMy extends AppLocalizations {
   String get space_mala_script_hint => 'ဥပမာ တိဗက် သို့မဟုတ် သက္ကတ';
 
   @override
-  String get space_mala_pronunciation_label => 'အသံထွက် (ရွေးချယ်နိုင်)';
-
-  @override
   String get space_mala_pronunciation_hint => 'ဤဘာသာစကားဖြင့် အသံထွက်ပုံ';
-
-  @override
-  String get space_mala_image_label => 'ပုံ (ရွေးချယ်နိုင်)';
-
-  @override
-  String get space_mala_create => 'ပုတီး ဖန်တီးရန်';
-
-  @override
-  String get space_mala_create_helper => 'ဖန်တီးရန် အမည်နှင့် မန္တန် ထည့်ပါ';
-
-  @override
-  String get space_mala_discard_title => 'ဤပုတီးကို စွန့်ပစ်မလား။';
-
-  @override
-  String get space_mala_create_failed => 'ပုတီး ထည့်၍ မရပါ။ ထပ်စမ်းကြည့်ပါ။';
 
   @override
   String get space_mala_added_title => 'ပုတီး ထည့်ပြီးပါပြီ';
@@ -2171,10 +2150,6 @@ class AppLocalizationsMy extends AppLocalizations {
   @override
   String get space_mala_image_failed =>
       'ပုတီး ထည့်ပြီးသော်လည်း ပုံ မတင်နိုင်ပါ။';
-
-  @override
-  String get space_mala_create_forbidden =>
-      'အဖွဲ့ စီမံသူများသာ ပုတီး ထည့်နိုင်သည်။';
 
   @override
   String get space_malas_heading => 'ပုတီးများ';

@@ -4128,13 +4128,6 @@ class TolgeeAppLocalizations extends AppLocalizations {
   );
 
   @override
-  String get group_add_mala => TolgeeBridge.get(
-    localeName,
-    'group_add_mala',
-    () => _fallback.group_add_mala,
-  );
-
-  @override
   String get space_mala_name_label => TolgeeBridge.get(
     localeName,
     'space_mala_name_label',
@@ -4170,52 +4163,10 @@ class TolgeeAppLocalizations extends AppLocalizations {
   );
 
   @override
-  String get space_mala_pronunciation_label => TolgeeBridge.get(
-    localeName,
-    'space_mala_pronunciation_label',
-    () => _fallback.space_mala_pronunciation_label,
-  );
-
-  @override
   String get space_mala_pronunciation_hint => TolgeeBridge.get(
     localeName,
     'space_mala_pronunciation_hint',
     () => _fallback.space_mala_pronunciation_hint,
-  );
-
-  @override
-  String get space_mala_image_label => TolgeeBridge.get(
-    localeName,
-    'space_mala_image_label',
-    () => _fallback.space_mala_image_label,
-  );
-
-  @override
-  String get space_mala_create => TolgeeBridge.get(
-    localeName,
-    'space_mala_create',
-    () => _fallback.space_mala_create,
-  );
-
-  @override
-  String get space_mala_create_helper => TolgeeBridge.get(
-    localeName,
-    'space_mala_create_helper',
-    () => _fallback.space_mala_create_helper,
-  );
-
-  @override
-  String get space_mala_discard_title => TolgeeBridge.get(
-    localeName,
-    'space_mala_discard_title',
-    () => _fallback.space_mala_discard_title,
-  );
-
-  @override
-  String get space_mala_create_failed => TolgeeBridge.get(
-    localeName,
-    'space_mala_create_failed',
-    () => _fallback.space_mala_create_failed,
   );
 
   @override
@@ -4244,13 +4195,6 @@ class TolgeeAppLocalizations extends AppLocalizations {
     localeName,
     'space_mala_image_failed',
     () => _fallback.space_mala_image_failed,
-  );
-
-  @override
-  String get space_mala_create_forbidden => TolgeeBridge.get(
-    localeName,
-    'space_mala_create_forbidden',
-    () => _fallback.space_mala_create_forbidden,
   );
 
   @override

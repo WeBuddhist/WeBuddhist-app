@@ -149,10 +149,33 @@ void main() {
   });
 
   group('SpaceMalaDraft.canSubmit', () {
-    test('needs a name and the script', () {
+    test('needs a name and the script or a pronunciation', () {
       expect(const SpaceMalaDraft(name: 'a', script: 'b').canSubmit, isTrue);
       expect(const SpaceMalaDraft(name: ' ', script: 'b').canSubmit, isFalse);
       expect(const SpaceMalaDraft(name: 'a', script: '').canSubmit, isFalse);
+      expect(
+        const SpaceMalaDraft(
+          name: 'a',
+          script: '',
+          pronunciations: {'en': 'om', 'bo': ''},
+        ).canSubmit,
+        isTrue,
+      );
+      expect(
+        const SpaceMalaDraft(
+          name: 'a',
+          script: ' ',
+          pronunciations: {'en': ' '},
+        ).canSubmit,
+        isFalse,
+      );
+    });
+
+    test('starts at 108 beads with no notes', () {
+      const draft = SpaceMalaDraft(name: 'a', script: 'b');
+      expect(draft.beadsPerRound, 108);
+      expect(draft.notes, '');
+      expect(SpaceMalaDraft.beadsPerRoundOptions, [108, 54, 27, 21]);
     });
   });
 }
