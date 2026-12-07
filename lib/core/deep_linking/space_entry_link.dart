@@ -92,3 +92,8 @@ class SpaceEntryLink {
 /// up. While it is set, the route guard lets the user stay on the event page
 /// instead of sending them to login or onboarding.
 final pendingSpaceEntryProvider = StateProvider<SpaceEntryLink?>((ref) => null);
+
+/// The event a space entry link has just made the user part of. Its page,
+/// when it is the one in front, takes them on to the live session (#1274:
+/// they land with the live session on top), and clears this.
+final spaceEntryJoinedProvider = StateProvider<String?>((ref) => null);

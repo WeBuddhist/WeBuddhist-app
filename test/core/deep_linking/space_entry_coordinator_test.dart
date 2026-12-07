@@ -173,6 +173,8 @@ void main() {
       expect(traditions.calls, 1);
       expect(onboarding.submits, 1);
       expect(pending(), isNull);
+      // The event page goes on to the live session.
+      expect(container.read(spaceEntryJoinedProvider), 'e1');
     });
 
     test('not when the event fails to load', () async {
@@ -180,6 +182,7 @@ void main() {
       repo.detail('e1').complete(const Left(NetworkFailure('offline')));
       await settle();
 
+      expect(container.read(spaceEntryJoinedProvider), isNull);
       expect(onboarding.submits, 0);
       expect(auth.state.hasCompletedOnboarding, isFalse);
       expect(pending(), isNull);
@@ -192,6 +195,7 @@ void main() {
       await settle();
 
       expect(repo.joined, ['e1']);
+      expect(container.read(spaceEntryJoinedProvider), isNull);
       expect(onboarding.submits, 0);
     });
 

@@ -1,4 +1,5 @@
 import 'package:flutter_pecha/core/network/interceptors/cache_interceptor.dart';
+import 'package:flutter_pecha/features/connect/presentation/providers/connect_events_providers.dart';
 import 'package:flutter_pecha/features/auth/presentation/providers/state_providers.dart';
 import 'package:flutter_pecha/features/auth/presentation/state/auth_state.dart';
 import 'package:flutter_pecha/features/home/presentation/screens/main_navigation_screen.dart';
@@ -18,6 +19,9 @@ void _invalidateUserScopedProviders(Ref ref) {
   ref.invalidate(streakFutureProvider);
   ref.invalidate(userStatsFutureProvider);
   ref.invalidate(routineInfoFutureProvider);
+  // Keyed on being signed in only, so a guest signing into an account would
+  // keep the guest's list (Home's Events) without this.
+  ref.invalidate(myConnectEventsProvider);
 }
 
 /// Keeps user-scoped HTTP cache and Riverpod providers in sync with auth

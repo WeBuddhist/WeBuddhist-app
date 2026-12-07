@@ -174,6 +174,7 @@ class SpaceEntryCoordinator {
       _settingUp = true;
     }
     var eventMissing = false;
+    String? landedEventId;
     try {
       final language = link.language;
       // First, so the event loads in it.
@@ -195,15 +196,19 @@ class SpaceEntryCoordinator {
       // joined, and its tradition saved. Otherwise the guard sends a new
       // account through onboarding as usual once the link is dropped,
       // where language, traditions and events can be chosen again.
+      var onboarded = true;
       if (setup.completesOnboarding) {
         if (!setUp) {
           _logger.warning('Space entry set-up incomplete for $link');
         } else if (!await _container
             .read(onboardingProvider.notifier)
             .submitPreferences()) {
+          onboarded = false;
           _logger.warning('Could not finish onboarding for $link');
         }
       }
+      // Not when onboarding is still to do: the guard takes them there.
+      if (setUp && onboarded) landedEventId = event?.id;
     } catch (e, stackTrace) {
       _logger.error(
         'Space entry ${setup.name} failed for $link',
@@ -221,6 +226,10 @@ class SpaceEntryCoordinator {
         } else {
           _finish(eventMissing: eventMissing);
         }
+      }
+      if (landedEventId != null) {
+        _container.read(spaceEntryJoinedProvider.notifier).state =
+            landedEventId;
       }
     }
   }
