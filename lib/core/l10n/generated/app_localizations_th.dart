@@ -5495,4 +5495,24 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get calendar_try_again => 'Try again';
+
+  @override
+  String get guest_name_title => 'เราควรเรียกคุณว่าอะไร';
+
+  @override
+  String get guest_name_subtitle =>
+      'ใส่ชื่อของคุณเพื่อใช้งานต่อในฐานะผู้เยี่ยมชม ลงชื่อเข้าใช้ได้ทุกเมื่อเพื่อเก็บสิ่งที่คุณทำไว้';
+
+  @override
+  String get guest_name_hint => 'ชื่อของคุณ';
+
+  @override
+  String get guest_name_required => 'ใส่ชื่อของคุณเพื่อดำเนินการต่อ';
+
+  @override
+  String get login_error_guest_too_many =>
+      'มีผู้เยี่ยมชมเข้าร่วมจากเครือข่ายนี้มากเกินไป โปรดลองอีกครั้งภายหลัง';
+
+  @override
+  String get space_entry_event_missing => 'ไม่พบกิจกรรมนี้';
 }

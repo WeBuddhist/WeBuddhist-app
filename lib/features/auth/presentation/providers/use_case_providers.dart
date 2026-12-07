@@ -2,6 +2,7 @@ import 'package:flutter_pecha/features/auth/domain/usecases/clear_guest_mode_and
 import 'package:flutter_pecha/features/auth/domain/usecases/delete_account_usecase.dart';
 import 'package:flutter_pecha/features/auth/domain/usecases/clear_guest_mode_usecase.dart';
 import 'package:flutter_pecha/features/auth/domain/usecases/continue_as_guest_usecase.dart';
+import 'package:flutter_pecha/features/auth/domain/usecases/start_guest_account_usecase.dart';
 import 'package:flutter_pecha/features/auth/domain/usecases/get_credentials_usecase.dart';
 import 'package:flutter_pecha/features/auth/domain/usecases/get_current_user_usecase.dart';
 import 'package:flutter_pecha/features/auth/domain/usecases/get_valid_access_token_usecase.dart';
@@ -77,6 +78,13 @@ final forceRefreshAccessTokenUseCaseProvider =
 final continueAsGuestUseCaseProvider = Provider<ContinueAsGuestUseCase>((ref) {
   final repository = ref.watch(authRepositoryProvider);
   return ContinueAsGuestUseCase(repository);
+});
+
+/// Provider for StartGuestAccountUseCase.
+final startGuestAccountUseCaseProvider = Provider<StartGuestAccountUseCase>((
+  ref,
+) {
+  return StartGuestAccountUseCase(ref.watch(authRepositoryProvider));
 });
 
 /// Provider for IsGuestModeUseCase.

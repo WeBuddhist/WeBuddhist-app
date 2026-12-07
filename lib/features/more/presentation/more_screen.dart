@@ -113,7 +113,9 @@ class MoreScreen extends ConsumerWidget {
               localizations.settings_section_account,
             ),
             const SizedBox(height: 12),
-            if (!authState.isLoggedIn || authState.isGuest) ...[
+            // A guest account signs in from here too, which keeps what they
+            // did.
+            if (!authState.hasFullAccount) ...[
               _buildSettingsRow(
                 context,
                 icon: AppAssets.signIn,

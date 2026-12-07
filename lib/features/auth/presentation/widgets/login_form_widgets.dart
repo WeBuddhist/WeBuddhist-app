@@ -130,7 +130,7 @@ mixin CloseWhenSignedIn<T extends ConsumerStatefulWidget> on ConsumerState<T> {
   /// Call from `build`.
   void closeWhenSignedIn() {
     ref.listen(authProvider, (_, next) {
-      if (!next.isLoggedIn || next.isGuest || !mounted) return;
+      if (!next.hasFullAccount || !mounted) return;
       final route = ModalRoute.of(context);
       if (route != null && route.isActive) {
         Navigator.of(context).removeRoute(route);

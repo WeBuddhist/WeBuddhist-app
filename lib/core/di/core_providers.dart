@@ -6,6 +6,9 @@ import 'package:flutter_pecha/core/config/api_config.dart';
 import 'package:flutter_pecha/core/network/auth_service_token_provider.dart';
 import 'package:flutter_pecha/core/network/connectivity_service.dart';
 import 'package:flutter_pecha/core/network/dio_client.dart';
+import 'package:flutter_pecha/core/config/router/app_router.dart'
+    show rootNavigatorKey;
+import 'package:flutter_pecha/features/auth/presentation/widgets/login_drawer.dart';
 import 'package:flutter_pecha/core/network/interceptors/interceptors.dart';
 import 'package:flutter_pecha/core/network/network_info.dart';
 import 'package:flutter_pecha/core/network/token_provider.dart';
@@ -107,12 +110,32 @@ void Function() _authExpiredHandler(Ref ref) {
   };
 }
 
+/// Callback invoked by a [RetryInterceptor] when the backend refuses a guest
+/// something kept for full accounts (403 `GUEST_NOT_ALLOWED`): the sign-in
+/// prompt opens over whatever screen is up, once however many requests were
+/// refused.
+void Function() _guestNotAllowedHandler(Ref ref) {
+  var showing = false;
+  return () {
+    if (showing) return;
+    final context = rootNavigatorKey.currentContext;
+    if (context == null || !ref.read(authProvider).isGuestAccount) return;
+    showing = true;
+    LoginDrawer.showOver(
+      context,
+      useRootNavigator: true,
+      feature: 'guest_not_allowed',
+    ).whenComplete(() => showing = false);
+  };
+}
+
 /// Provider for RetryInterceptor (main API Dio client)
 final retryInterceptorProvider = Provider<RetryInterceptor>((ref) {
   return RetryInterceptor(
     ref.watch(loggerProvider),
     ref.watch(authServiceProvider),
     _authExpiredHandler(ref),
+    _guestNotAllowedHandler(ref),
   );
 });
 

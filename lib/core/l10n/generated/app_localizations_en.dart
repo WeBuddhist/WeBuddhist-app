@@ -5527,4 +5527,24 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get calendar_try_again => 'Try again';
+
+  @override
+  String get guest_name_title => 'What should we call you?';
+
+  @override
+  String get guest_name_subtitle =>
+      'Enter your name to continue as a guest. Sign in any time to keep what you\'ve done.';
+
+  @override
+  String get guest_name_hint => 'Your name';
+
+  @override
+  String get guest_name_required => 'Enter your name to continue.';
+
+  @override
+  String get login_error_guest_too_many =>
+      'Too many guests joined from this network. Please try again later.';
+
+  @override
+  String get space_entry_event_missing => 'This event couldn\'t be found.';
 }

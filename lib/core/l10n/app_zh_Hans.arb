@@ -1783,5 +1783,11 @@
   "space_practices_drafts": "草稿",
   "space_practice_deleted": "已删除修持",
   "space_practice_delete_failed": "无法删除，请重试。",
-  "space_practices_drafts_load_failed": "无法加载持诵集草稿。"
+  "space_practices_drafts_load_failed": "无法加载持诵集草稿。",
+  "guest_name_title": "我们该怎么称呼您？",
+  "guest_name_subtitle": "输入您的名字以访客身份继续。随时登录即可保留您的所有记录。",
+  "guest_name_hint": "您的名字",
+  "guest_name_required": "请输入您的名字以继续。",
+  "login_error_guest_too_many": "来自此网络的访客过多，请稍后再试。",
+  "space_entry_event_missing": "找不到这个活动。"
 }

@@ -1510,5 +1510,11 @@
   "space_practices_drafts": "मस्यौदाहरू",
   "space_practice_deleted": "अभ्यास मेटाइयो",
   "space_practice_delete_failed": "मेटाउन सकिएन। कृपया फेरि प्रयास गर्नुहोस्।",
-  "space_practices_drafts_load_failed": "मस्यौदा जप पुस्तकहरू लोड गर्न सकिएन।"
+  "space_practices_drafts_load_failed": "मस्यौदा जप पुस्तकहरू लोड गर्न सकिएन।",
+  "guest_name_title": "हामी तपाईंलाई के भनेर बोलाऔं?",
+  "guest_name_subtitle": "अतिथिको रूपमा जारी राख्न आफ्नो नाम लेख्नुहोस्। तपाईंले गरेका कुरा राख्न जुनसुकै बेला साइन इन गर्नुहोस्।",
+  "guest_name_hint": "तपाईंको नाम",
+  "guest_name_required": "जारी राख्न आफ्नो नाम लेख्नुहोस्।",
+  "login_error_guest_too_many": "यो नेटवर्कबाट धेरै अतिथिहरू सामेल भइसके। कृपया पछि फेरि प्रयास गर्नुहोस्।",
+  "space_entry_event_missing": "यो कार्यक्रम भेटिएन।"
 }

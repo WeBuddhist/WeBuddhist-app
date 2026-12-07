@@ -12,6 +12,8 @@ class DeepLinkRouter {
 
   static final _logger = AppLogger('DeepLinkRouter');
 
+  /// Opens [uri]. With [openAsBase] the destination replaces the stack
+  /// instead of opening on top of the current screen.
   static bool route(
     Uri uri,
     GoRouter router, {
@@ -21,6 +23,7 @@ class DeepLinkRouter {
     void Function(int tabIndex)? tabSetter,
     void Function(String planId, int? dayNumber, String? planLanguage)?
         planNavigator,
+    bool openAsBase = false,
   }) {
     try {
       final destination = _resolveRoute(uri);
@@ -45,7 +48,12 @@ class DeepLinkRouter {
       }
 
       _logger.info('Deep link from $source -> ${destination.location} ($uri)');
-      if (destination.opensOnTop && baseLocation != null) {
+      if (openAsBase) {
+        // Replaces the stack, so the route guard sees this page itself, not
+        // the screen it would have opened on top of (a space entry link
+        // opened while signed out; see SpaceEntryCoordinator).
+        router.go(destination.location, extra: destination.extra);
+      } else if (destination.opensOnTop && baseLocation != null) {
         router.go(baseLocation);
         WidgetsBinding.instance.addPostFrameCallback((_) {
           _pushWithParent(router, destination);
@@ -132,7 +140,7 @@ class DeepLinkRouter {
     }
 
     if (uri.scheme.toLowerCase() == 'webuddhist') {
-      return _resolveWebuddhistSchemeLink(uri.host.toLowerCase());
+      return _resolveWebuddhistSchemeLink(uri);
     }
 
     if (isAirbridgeLink(uri)) {
@@ -264,16 +272,7 @@ class DeepLinkRouter {
     if (segments.length >= 3 &&
         segments[0] == 'open' &&
         segments[1] == 'events') {
-      final eventId = segments[2];
-      return _DeepLinkDestination(
-        AppRoutes.groupEventPath(
-          Uri.encodeComponent(eventId),
-          source: 'deep_link',
-        ),
-        routeKind: 'event',
-        targetId: eventId,
-        opensOnTop: true,
-      );
+      return _eventDestination(segments[2]);
     }
 
     if (segments.length >= 3 &&
@@ -335,7 +334,29 @@ class DeepLinkRouter {
     return const _DeepLinkDestination(AppRoutes.home);
   }
 
-  static _DeepLinkDestination _resolveWebuddhistSchemeLink(String host) {
+  /// The event screen, pushed on top. Shared by the website's
+  /// `/open/events/{id}` link and Airbridge's `webuddhist://events/{id}`.
+  static _DeepLinkDestination _eventDestination(String eventId) {
+    return _DeepLinkDestination(
+      AppRoutes.groupEventPath(
+        Uri.encodeComponent(eventId),
+        source: 'deep_link',
+      ),
+      routeKind: 'event',
+      targetId: eventId,
+      opensOnTop: true,
+    );
+  }
+
+  static _DeepLinkDestination _resolveWebuddhistSchemeLink(Uri uri) {
+    final host = uri.host.toLowerCase();
+    // webuddhist://events/{eventId}: the deep link an Airbridge tracking link
+    // carries, e.g. the website's button for a live event.
+    final segments = uri.pathSegments.where((s) => s.isNotEmpty).toList();
+    if (host == 'events' && segments.isNotEmpty) {
+      return _eventDestination(segments.first);
+    }
+
     switch (host) {
       case 'open':
       case 'home':

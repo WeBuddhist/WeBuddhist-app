@@ -1510,5 +1510,11 @@
   "space_practices_drafts": "ड्राफ़्ट",
   "space_practice_deleted": "अभ्यास हटाया गया",
   "space_practice_delete_failed": "हटाया नहीं जा सका। कृपया फिर से प्रयास करें।",
-  "space_practices_drafts_load_failed": "ड्राफ़्ट जप पुस्तकें लोड नहीं हो सकीं।"
+  "space_practices_drafts_load_failed": "ड्राफ़्ट जप पुस्तकें लोड नहीं हो सकीं।",
+  "guest_name_title": "हम आपको क्या कहें?",
+  "guest_name_subtitle": "अतिथि के रूप में जारी रखने के लिए अपना नाम दर्ज करें। जो आपने किया है उसे सहेजने के लिए कभी भी साइन इन करें।",
+  "guest_name_hint": "आपका नाम",
+  "guest_name_required": "जारी रखने के लिए अपना नाम दर्ज करें।",
+  "login_error_guest_too_many": "इस नेटवर्क से बहुत सारे अतिथि जुड़ चुके हैं। कृपया बाद में फिर से प्रयास करें।",
+  "space_entry_event_missing": "यह कार्यक्रम नहीं मिला।"
 }

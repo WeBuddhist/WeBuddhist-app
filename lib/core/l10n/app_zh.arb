@@ -1500,5 +1500,11 @@
   "space_practices_drafts": "草稿",
   "space_practice_deleted": "已刪除修持",
   "space_practice_delete_failed": "無法刪除，請再試一次。",
-  "space_practices_drafts_load_failed": "無法載入持誦集草稿。"
+  "space_practices_drafts_load_failed": "無法載入持誦集草稿。",
+  "guest_name_title": "我們該怎麼稱呼您？",
+  "guest_name_subtitle": "輸入您的名字以訪客身份繼續。隨時登入即可保留您的所有紀錄。",
+  "guest_name_hint": "您的名字",
+  "guest_name_required": "請輸入您的名字以繼續。",
+  "login_error_guest_too_many": "來自此網路的訪客過多，請稍後再試。",
+  "space_entry_event_missing": "找不到這個活動。"
 }

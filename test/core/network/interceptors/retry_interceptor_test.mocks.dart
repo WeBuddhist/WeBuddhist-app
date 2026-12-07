@@ -225,6 +225,14 @@ class MockAuthService extends _i1.Mock implements _i3.AuthService {
           as _i5.Future<bool>);
 
   @override
+  _i5.Future<bool> isGuestAccount() =>
+      (super.noSuchMethod(
+            Invocation.method(#isGuestAccount, []),
+            returnValue: _i5.Future<bool>.value(false),
+          )
+          as _i5.Future<bool>);
+
+  @override
   _i5.Future<void> clearGuestMode() =>
       (super.noSuchMethod(
             Invocation.method(#clearGuestMode, []),

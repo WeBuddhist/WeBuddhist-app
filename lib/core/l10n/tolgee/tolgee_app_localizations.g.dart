@@ -11067,4 +11067,46 @@ class TolgeeAppLocalizations extends AppLocalizations {
     'calendar_try_again',
     () => _fallback.calendar_try_again,
   );
+
+  @override
+  String get guest_name_title => TolgeeBridge.get(
+    localeName,
+    'guest_name_title',
+    () => _fallback.guest_name_title,
+  );
+
+  @override
+  String get guest_name_subtitle => TolgeeBridge.get(
+    localeName,
+    'guest_name_subtitle',
+    () => _fallback.guest_name_subtitle,
+  );
+
+  @override
+  String get guest_name_hint => TolgeeBridge.get(
+    localeName,
+    'guest_name_hint',
+    () => _fallback.guest_name_hint,
+  );
+
+  @override
+  String get guest_name_required => TolgeeBridge.get(
+    localeName,
+    'guest_name_required',
+    () => _fallback.guest_name_required,
+  );
+
+  @override
+  String get login_error_guest_too_many => TolgeeBridge.get(
+    localeName,
+    'login_error_guest_too_many',
+    () => _fallback.login_error_guest_too_many,
+  );
+
+  @override
+  String get space_entry_event_missing => TolgeeBridge.get(
+    localeName,
+    'space_entry_event_missing',
+    () => _fallback.space_entry_event_missing,
+  );
 }

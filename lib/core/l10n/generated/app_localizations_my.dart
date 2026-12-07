@@ -5590,4 +5590,24 @@ class AppLocalizationsMy extends AppLocalizations {
 
   @override
   String get calendar_try_again => 'Try again';
+
+  @override
+  String get guest_name_title => 'သင့်ကို ဘယ်လိုခေါ်ရမလဲ။';
+
+  @override
+  String get guest_name_subtitle =>
+      'ဧည့်သည်အဖြစ် ဆက်လုပ်ရန် သင့်အမည်ကို ထည့်ပါ။ သင်လုပ်ခဲ့သည်များကို သိမ်းထားရန် အချိန်မရွေး ဝင်ရောက်နိုင်ပါသည်။';
+
+  @override
+  String get guest_name_hint => 'သင့်အမည်';
+
+  @override
+  String get guest_name_required => 'ဆက်လုပ်ရန် သင့်အမည်ကို ထည့်ပါ။';
+
+  @override
+  String get login_error_guest_too_many =>
+      'ဤကွန်ရက်မှ ဧည့်သည်များ အလွန်များနေပါသည်။ နောက်မှ ထပ်စမ်းကြည့်ပါ။';
+
+  @override
+  String get space_entry_event_missing => 'ဤအစီအစဉ်ကို ရှာမတွေ့ပါ။';
 }

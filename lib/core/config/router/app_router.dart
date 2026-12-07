@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_pecha/core/config/router/app_routes.dart';
 import 'package:flutter_pecha/core/config/router/page_transitions.dart';
 import 'package:flutter_pecha/core/config/router/route_guard.dart';
+import 'package:flutter_pecha/core/deep_linking/space_entry_link.dart';
 import 'package:flutter_pecha/core/utils/app_logger.dart';
 import 'package:flutter_pecha/core/config/router/pending_route_provider.dart';
 import 'package:flutter_pecha/core/config/router/splash_exit_transition.dart';
@@ -149,6 +150,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         setPendingRoute:
             (route) => ref.read(pendingRouteProvider.notifier).state = route,
         holdSplash: ref.read(splashHoldProvider),
+        spaceEntryLocation: ref.read(pendingSpaceEntryProvider)?.location,
       );
     },
 

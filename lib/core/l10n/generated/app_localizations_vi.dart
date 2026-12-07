@@ -5547,4 +5547,24 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get calendar_try_again => 'Try again';
+
+  @override
+  String get guest_name_title => 'Chúng tôi nên gọi bạn là gì?';
+
+  @override
+  String get guest_name_subtitle =>
+      'Nhập tên của bạn để tiếp tục với tư cách khách. Đăng nhập bất cứ lúc nào để giữ lại những gì bạn đã làm.';
+
+  @override
+  String get guest_name_hint => 'Tên của bạn';
+
+  @override
+  String get guest_name_required => 'Nhập tên của bạn để tiếp tục.';
+
+  @override
+  String get login_error_guest_too_many =>
+      'Có quá nhiều khách tham gia từ mạng này. Vui lòng thử lại sau.';
+
+  @override
+  String get space_entry_event_missing => 'Không tìm thấy sự kiện này.';
 }

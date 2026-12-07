@@ -18,6 +18,13 @@ enum LoginFailureReason {
 
   /// Sign-in is not set up in this build.
   notConfigured,
+
+  /// Continuing as a guest: this device has no guest yet, so it needs a name.
+  guestNameRequired,
+
+  /// Continuing as a guest: too many guests were made from this network
+  /// lately.
+  tooManyGuestSignups,
   unknown,
 }
 

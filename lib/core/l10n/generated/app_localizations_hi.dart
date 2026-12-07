@@ -5550,4 +5550,24 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get calendar_try_again => 'Try again';
+
+  @override
+  String get guest_name_title => 'हम आपको क्या कहें?';
+
+  @override
+  String get guest_name_subtitle =>
+      'अतिथि के रूप में जारी रखने के लिए अपना नाम दर्ज करें। जो आपने किया है उसे सहेजने के लिए कभी भी साइन इन करें।';
+
+  @override
+  String get guest_name_hint => 'आपका नाम';
+
+  @override
+  String get guest_name_required => 'जारी रखने के लिए अपना नाम दर्ज करें।';
+
+  @override
+  String get login_error_guest_too_many =>
+      'इस नेटवर्क से बहुत सारे अतिथि जुड़ चुके हैं। कृपया बाद में फिर से प्रयास करें।';
+
+  @override
+  String get space_entry_event_missing => 'यह कार्यक्रम नहीं मिला।';
 }

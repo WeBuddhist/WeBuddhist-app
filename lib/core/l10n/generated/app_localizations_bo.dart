@@ -2282,7 +2282,7 @@ class AppLocalizationsBo extends AppLocalizations {
 
   @override
   String group_remove_member_message(String duration) {
-    return 'They\'ll be removed from this space and can\'t rejoin for $duration.';
+    return 'ཁོང་ཚོགས་པ་འདི་ནས་ཕུད་འགྲོ་ཞིང་། $duration རིང་ཡང་བསྐྱར་ཞུགས་མི་ཐུབ།';
   }
 
   @override
@@ -5560,4 +5560,24 @@ class AppLocalizationsBo extends AppLocalizations {
 
   @override
   String get calendar_try_again => 'Try again';
+
+  @override
+  String get guest_name_title => 'ཁྱེད་ལ་མིང་ག་རེ་ཟེར་དགོས།';
+
+  @override
+  String get guest_name_subtitle =>
+      'མགྲོན་པོའི་ངོ་བོར་མུ་མཐུད་པར་ཁྱེད་ཀྱི་མིང་འབྲི་རོགས། ཁྱེད་ཀྱིས་བྱས་པ་ཉར་ཚགས་བྱེད་པར་དུས་ནམ་ཡིན་རུང་ནང་འཛུལ་བྱེད་ཆོག';
+
+  @override
+  String get guest_name_hint => 'ཁྱེད་ཀྱི་མིང་།';
+
+  @override
+  String get guest_name_required => 'མུ་མཐུད་པར་ཁྱེད་ཀྱི་མིང་འབྲི་རོགས།';
+
+  @override
+  String get login_error_guest_too_many =>
+      'དྲ་བ་འདི་ནས་མགྲོན་པོ་མང་དྲགས་པ་ཞུགས་འདུག ཅུང་ཙམ་རྗེས་སུ་ཡང་བསྐྱར་ཚོད་ལྟ་བྱོས།';
+
+  @override
+  String get space_entry_event_missing => 'མཛད་སྒོ་འདི་རྙེད་མ་བྱུང་།';
 }

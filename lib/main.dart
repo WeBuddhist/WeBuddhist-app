@@ -22,6 +22,7 @@ import 'package:flutter_pecha/core/error/crash_reporting/crash_reporter.dart';
 import 'package:flutter_pecha/core/network/connectivity_service.dart';
 import 'package:flutter_pecha/core/l10n/l10n.dart';
 import 'package:flutter_pecha/core/services/airbridge_deep_link_service.dart';
+import 'package:flutter_pecha/core/deep_linking/space_entry_coordinator.dart';
 import 'package:flutter_pecha/core/services/service_providers.dart';
 import 'package:flutter_pecha/core/theme/theme_notifier.dart';
 import 'package:flutter_pecha/core/storage/server_switch_cleanup.dart';
@@ -465,6 +466,12 @@ class _MyAppState extends ConsumerState<MyApp> with WidgetsBindingObserver {
         final entryAnalytics = ref.read(entryAnalyticsProvider);
         AirbridgeDeepLinkService.setAnalytics(entryAnalytics);
         AppLinksDeepLinkService.instance.setAnalytics(entryAnalytics);
+        // Before setRouter too: a space's landing page link (#1274) that
+        // installed the app arrives during cold start.
+        final spaceEntry = SpaceEntryCoordinator(
+          ProviderScope.containerOf(context, listen: false),
+        )..attach();
+        AirbridgeDeepLinkService.setSpaceEntryHandler(spaceEntry.prepare);
         AirbridgeDeepLinkService.setRouter(router);
         AppLinksDeepLinkService.instance.setRouter(router);
         AppLinksDeepLinkService.instance.setTabSetter((int tabIndex) {
