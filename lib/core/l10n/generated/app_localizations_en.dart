@@ -2116,18 +2116,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get space_mala_pronunciation_hint => 'How it sounds in this language';
 
   @override
-  String get space_mala_added_title => 'Mala added';
-
-  @override
-  String get space_mala_added_body =>
-      'Members of this space can now find it and practice with it on their mala.';
-
-  @override
   String get space_mala_back_to_space => 'Back to space';
-
-  @override
-  String get space_mala_image_failed =>
-      'The mala was added, but its image didn\'t upload.';
 
   @override
   String get space_malas_heading => 'Malas';

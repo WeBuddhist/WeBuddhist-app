@@ -14,34 +14,36 @@ import 'package:flutter_pecha/features/group_profile/presentation/widgets/group_
 import 'package:flutter_pecha/features/group_profile/presentation/widgets/group_event_languages_sheet.dart';
 import 'package:flutter_pecha/features/mala/domain/entities/mala_skin.dart';
 import 'package:flutter_pecha/features/mala/domain/entities/space_mala_draft.dart';
-import 'package:flutter_pecha/features/mala/domain/repositories/space_mantra_repository.dart';
 import 'package:flutter_pecha/features/mala/presentation/providers/space_malas_providers.dart';
 import 'package:flutter_pecha/features/mala/presentation/widgets/mala_bead_tile.dart';
 import 'package:flutter_pecha/features/mala/presentation/widgets/mala_beads.dart';
 import 'package:flutter_pecha/features/mala/presentation/widgets/space_bead_style_picker.dart';
-import 'package:flutter_pecha/features/mala/presentation/widgets/space_mala_added_sheet.dart';
+import 'package:flutter_pecha/features/mala/presentation/widgets/space_mala_request_sent_sheet.dart';
 import 'package:flutter_pecha/shared/widgets/language_chips.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// The admin's Request a mala flow from the Practices + sheet: the form,
-/// then the sheet that follows a send.
+/// then Request sent once it went.
 Future<void> openAddSpaceMala(BuildContext context, String spaceId) async {
-  final created = await SpaceMalaFormScreen.show(context, spaceId);
-  if (created == null || !context.mounted) return;
-  await SpaceMalaAddedSheet.show(context, created);
+  final sent = await SpaceMalaFormScreen.show(context, spaceId);
+  if (sent == null || !context.mounted) return;
+  await SpaceMalaRequestSentSheet.show(context, sent);
 }
 
 /// The Request a mala form an admin opens from the Practices + sheet (Figma
 /// R4/R5). Until the request endpoint exists it still creates the mala in
-/// the space (`POST /v2/mantras`, owner_type space) and closes with what
-/// was created, or null when left.
+/// the space (`POST /v2/mantras`, owner_type space). It closes with what was
+/// sent, or null when left.
 class SpaceMalaFormScreen extends ConsumerStatefulWidget {
   const SpaceMalaFormScreen({super.key, required this.spaceId});
 
   final String spaceId;
 
-  static Future<SpaceMalaCreated?> show(BuildContext context, String spaceId) {
-    return Navigator.of(context, rootNavigator: true).push<SpaceMalaCreated>(
+  static Future<SpaceMalaRequestSent?> show(
+    BuildContext context,
+    String spaceId,
+  ) {
+    return Navigator.of(context, rootNavigator: true).push<SpaceMalaRequestSent>(
       MaterialPageRoute(
         fullscreenDialog: true,
         settings: const RouteSettings(name: 'space-mala-form'),
@@ -112,6 +114,14 @@ class _SpaceMalaFormScreenState extends ConsumerState<SpaceMalaFormScreen> {
     beadsPerRound: _beadsPerRound,
     notes: _notesController.text,
   );
+
+  /// The skin Default stands for: the backend's default, once loaded.
+  MalaSkin? get _defaultSkin => switch (ref
+      .read(spaceMalaSkinsProvider(widget.spaceId))
+      .valueOrNull) {
+    final skins? => backendDefaultSkin(skins),
+    null => null,
+  };
 
   bool get _hasInput {
     final draft = _draft;
@@ -209,9 +219,13 @@ class _SpaceMalaFormScreenState extends ConsumerState<SpaceMalaFormScreen> {
           ),
         );
       },
-      (created) {
+      (_) {
         ref.invalidate(spaceMalasProvider(widget.spaceId));
-        Navigator.of(context).pop(created);
+        Navigator.of(context).pop<SpaceMalaRequestSent>((
+          name: draft.name.trim(),
+          beadsPerRound: draft.beadsPerRound,
+          skin: _skin ?? _defaultSkin,
+        ));
       },
     );
   }

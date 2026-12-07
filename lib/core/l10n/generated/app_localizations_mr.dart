@@ -2129,18 +2129,7 @@ class AppLocalizationsMr extends AppLocalizations {
   String get space_mala_pronunciation_hint => 'या भाषेत तो कसा उच्चारला जातो';
 
   @override
-  String get space_mala_added_title => 'माळ जोडली';
-
-  @override
-  String get space_mala_added_body =>
-      'या स्पेसचे सदस्य आता ती शोधून आपल्या माळेवर तिचा सराव करू शकतात.';
-
-  @override
   String get space_mala_back_to_space => 'स्पेसवर परत';
-
-  @override
-  String get space_mala_image_failed =>
-      'माळ जोडली, पण तिची प्रतिमा अपलोड झाली नाही.';
 
   @override
   String get space_malas_heading => 'माळा';

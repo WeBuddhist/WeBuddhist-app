@@ -2038,16 +2038,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get space_mala_pronunciation_hint => '此語言的讀法';
 
   @override
-  String get space_mala_added_title => '已新增念珠';
-
-  @override
-  String get space_mala_added_body => '此社群的成員現在可以找到它，並用念珠修持。';
-
-  @override
   String get space_mala_back_to_space => '返回社群';
-
-  @override
-  String get space_mala_image_failed => '念珠已新增，但圖片未能上傳。';
 
   @override
   String get space_malas_heading => '念珠';
@@ -7433,16 +7424,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get space_mala_pronunciation_hint => '此语言的读法';
 
   @override
-  String get space_mala_added_title => '已添加念珠';
-
-  @override
-  String get space_mala_added_body => '此社群的成员现在可以找到它，并用念珠修持。';
-
-  @override
   String get space_mala_back_to_space => '返回社群';
-
-  @override
-  String get space_mala_image_failed => '念珠已添加，但图片未能上传。';
 
   @override
   String get space_malas_heading => '念珠';

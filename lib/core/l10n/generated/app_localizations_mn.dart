@@ -2137,17 +2137,7 @@ class AppLocalizationsMn extends AppLocalizations {
   String get space_mala_pronunciation_hint => 'Энэ хэлээр хэрхэн дуудагдах';
 
   @override
-  String get space_mala_added_title => 'Эрх нэмэгдлээ';
-
-  @override
-  String get space_mala_added_body =>
-      'Энэ орон зайн гишүүд одоо үүнийг олж, эрх дээрээ бясалгах боломжтой.';
-
-  @override
   String get space_mala_back_to_space => 'Орон зай руу буцах';
-
-  @override
-  String get space_mala_image_failed => 'Эрх нэмэгдсэн ч зураг нь байршсангүй.';
 
   @override
   String get space_malas_heading => 'Эрхи';

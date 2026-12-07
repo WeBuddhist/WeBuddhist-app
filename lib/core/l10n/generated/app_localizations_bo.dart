@@ -2136,18 +2136,7 @@ class AppLocalizationsBo extends AppLocalizations {
   String get space_mala_pronunciation_hint => 'སྐད་ཡིག་འདིའི་ནང་ཇི་ལྟར་འདོན་པ།';
 
   @override
-  String get space_mala_added_title => 'ཕྲེང་བ་བསྣན་ཟིན།';
-
-  @override
-  String get space_mala_added_body =>
-      'ཚོགས་པ་འདིའི་ཚོགས་མི་ཚོས་ད་ནི་འདི་རྙེད་ནས་ཕྲེང་བའི་ཐོག་ཉམས་ལེན་བྱེད་ཐུབ།';
-
-  @override
   String get space_mala_back_to_space => 'ཚོགས་པར་ཕྱིར་ལོག';
-
-  @override
-  String get space_mala_image_failed =>
-      'ཕྲེང་བ་བསྣན་ཟིན་ཡང་། པར་རིས་ཡར་འཇུག་མ་ཐུབ།';
 
   @override
   String get space_malas_heading => 'ཕྲེང་བ།';

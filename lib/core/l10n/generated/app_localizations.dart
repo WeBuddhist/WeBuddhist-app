@@ -3811,29 +3811,11 @@ abstract class AppLocalizations {
   /// **'How it sounds in this language'**
   String get space_mala_pronunciation_hint;
 
-  /// No description provided for @space_mala_added_title.
-  ///
-  /// In en, this message translates to:
-  /// **'Mala added'**
-  String get space_mala_added_title;
-
-  /// No description provided for @space_mala_added_body.
-  ///
-  /// In en, this message translates to:
-  /// **'Members of this space can now find it and practice with it on their mala.'**
-  String get space_mala_added_body;
-
   /// No description provided for @space_mala_back_to_space.
   ///
   /// In en, this message translates to:
   /// **'Back to space'**
   String get space_mala_back_to_space;
-
-  /// No description provided for @space_mala_image_failed.
-  ///
-  /// In en, this message translates to:
-  /// **'The mala was added, but its image didn\'t upload.'**
-  String get space_mala_image_failed;
 
   /// No description provided for @space_malas_heading.
   ///

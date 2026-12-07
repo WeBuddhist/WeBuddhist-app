@@ -2121,18 +2121,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get space_mala_pronunciation_hint => 'Cách đọc trong ngôn ngữ này';
 
   @override
-  String get space_mala_added_title => 'Đã thêm chuỗi hạt';
-
-  @override
-  String get space_mala_added_body =>
-      'Thành viên của nhóm này giờ có thể tìm và thực hành với chuỗi hạt này.';
-
-  @override
   String get space_mala_back_to_space => 'Quay lại nhóm';
-
-  @override
-  String get space_mala_image_failed =>
-      'Đã thêm chuỗi hạt, nhưng không tải được hình ảnh.';
 
   @override
   String get space_malas_heading => 'Chuỗi hạt';

@@ -2138,18 +2138,7 @@ class AppLocalizationsMy extends AppLocalizations {
   String get space_mala_pronunciation_hint => 'ဤဘာသာစကားဖြင့် အသံထွက်ပုံ';
 
   @override
-  String get space_mala_added_title => 'ပုတီး ထည့်ပြီးပါပြီ';
-
-  @override
-  String get space_mala_added_body =>
-      'ဤအဖွဲ့ဝင်များ ယခု ၎င်းကို ရှာ၍ ပုတီးဖြင့် ကျင့်နိုင်ပါပြီ။';
-
-  @override
   String get space_mala_back_to_space => 'အဖွဲ့သို့ ပြန်သွားရန်';
-
-  @override
-  String get space_mala_image_failed =>
-      'ပုတီး ထည့်ပြီးသော်လည်း ပုံ မတင်နိုင်ပါ။';
 
   @override
   String get space_malas_heading => 'ပုတီးများ';

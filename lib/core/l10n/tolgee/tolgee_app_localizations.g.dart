@@ -4170,31 +4170,10 @@ class TolgeeAppLocalizations extends AppLocalizations {
   );
 
   @override
-  String get space_mala_added_title => TolgeeBridge.get(
-    localeName,
-    'space_mala_added_title',
-    () => _fallback.space_mala_added_title,
-  );
-
-  @override
-  String get space_mala_added_body => TolgeeBridge.get(
-    localeName,
-    'space_mala_added_body',
-    () => _fallback.space_mala_added_body,
-  );
-
-  @override
   String get space_mala_back_to_space => TolgeeBridge.get(
     localeName,
     'space_mala_back_to_space',
     () => _fallback.space_mala_back_to_space,
-  );
-
-  @override
-  String get space_mala_image_failed => TolgeeBridge.get(
-    localeName,
-    'space_mala_image_failed',
-    () => _fallback.space_mala_image_failed,
   );
 
   @override

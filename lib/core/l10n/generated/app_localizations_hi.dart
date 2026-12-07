@@ -2130,18 +2130,7 @@ class AppLocalizationsHi extends AppLocalizations {
       'इस भाषा में यह कैसे बोला जाता है';
 
   @override
-  String get space_mala_added_title => 'माला जोड़ी गई';
-
-  @override
-  String get space_mala_added_body =>
-      'इस स्पेस के सदस्य अब इसे ढूँढकर अपनी माला पर इसका अभ्यास कर सकते हैं।';
-
-  @override
   String get space_mala_back_to_space => 'स्पेस पर लौटें';
-
-  @override
-  String get space_mala_image_failed =>
-      'माला जोड़ी गई, लेकिन उसका चित्र अपलोड नहीं हुआ।';
 
   @override
   String get space_malas_heading => 'मालाएँ';

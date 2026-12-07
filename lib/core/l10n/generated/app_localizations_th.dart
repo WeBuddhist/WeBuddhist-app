@@ -2105,18 +2105,7 @@ class AppLocalizationsTh extends AppLocalizations {
   String get space_mala_pronunciation_hint => 'ออกเสียงอย่างไรในภาษานี้';
 
   @override
-  String get space_mala_added_title => 'เพิ่มลูกประคำแล้ว';
-
-  @override
-  String get space_mala_added_body =>
-      'สมาชิกของกลุ่มนี้สามารถค้นหาและใช้ปฏิบัติบนลูกประคำได้แล้ว';
-
-  @override
   String get space_mala_back_to_space => 'กลับไปที่กลุ่ม';
-
-  @override
-  String get space_mala_image_failed =>
-      'เพิ่มลูกประคำแล้ว แต่อัปโหลดรูปภาพไม่สำเร็จ';
 
   @override
   String get space_malas_heading => 'ลูกประคำ';

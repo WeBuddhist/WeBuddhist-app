@@ -2141,17 +2141,7 @@ class AppLocalizationsNe extends AppLocalizations {
   String get space_mala_pronunciation_hint => 'यस भाषामा यो कसरी उच्चारण हुन्छ';
 
   @override
-  String get space_mala_added_title => 'माला थपियो';
-
-  @override
-  String get space_mala_added_body =>
-      'यस स्पेसका सदस्यहरूले अब यसलाई भेटेर आफ्नो मालामा अभ्यास गर्न सक्छन्।';
-
-  @override
   String get space_mala_back_to_space => 'स्पेसमा फर्कनुहोस्';
-
-  @override
-  String get space_mala_image_failed => 'माला थपियो, तर यसको तस्बिर अपलोड भएन।';
 
   @override
   String get space_malas_heading => 'मालाहरू';

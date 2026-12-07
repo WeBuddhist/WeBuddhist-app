@@ -15,7 +15,7 @@ import 'package:flutter_pecha/features/mala/presentation/providers/space_malas_p
 import 'package:flutter_pecha/features/mala/presentation/screens/space_mala_form_screen.dart';
 import 'package:flutter_pecha/features/mala/presentation/widgets/mala_bead_tile.dart';
 import 'package:flutter_pecha/features/mala/presentation/widgets/space_bead_style_picker.dart';
-import 'package:flutter_pecha/features/mala/presentation/widgets/space_mala_added_sheet.dart';
+import 'package:flutter_pecha/features/mala/presentation/widgets/space_mala_request_sent_sheet.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fpdart/fpdart.dart';
@@ -67,7 +67,7 @@ final _en = lookupAppLocalizations(const Locale('en'));
 Future<void> _pump(
   WidgetTester tester,
   _FakeRepository repository,
-  List<SpaceMalaCreated?> results, {
+  List<SpaceMalaRequestSent?> results, {
   bool wholeFlow = false,
   List<MalaSkin> skins = const [],
 }) async {
@@ -171,7 +171,7 @@ void main() {
     tester,
   ) async {
     final repository = _FakeRepository();
-    final results = <SpaceMalaCreated?>[];
+    final results = <SpaceMalaRequestSent?>[];
     await _pump(tester, repository, results);
 
     await tester.enterText(
@@ -206,7 +206,8 @@ void main() {
     expect(sent.draft.pronunciations, {'en': 'Om Tare'});
     expect(sent.draft.beadsPerRound, 54);
     expect(sent.draft.notes, 'Our monthly puja');
-    expect(results.single?.mala.id, 'm1');
+    expect(results.single?.name, 'Tara');
+    expect(results.single?.beadsPerRound, 54);
     expect(find.byType(SpaceMalaFormScreen), findsNothing);
   });
 
@@ -233,7 +234,7 @@ void main() {
   });
 
   testWidgets('back closes an empty form at once', (tester) async {
-    final results = <SpaceMalaCreated?>[];
+    final results = <SpaceMalaRequestSent?>[];
     await _pump(tester, _FakeRepository(), results);
 
     await tester.tap(find.byTooltip(_en.back));
@@ -319,6 +320,21 @@ void main() {
     expect(repository.created.single.draft.malaSkinId, isNull);
   });
 
+  testWidgets('Request sent shows the bead Default stands for', (tester) async {
+    const pearl = MalaSkin(
+      id: 'pearl',
+      name: 'ellipse',
+      url: 'https://x/pearl.webp',
+      isDefault: true,
+    );
+    final results = <SpaceMalaRequestSent?>[];
+    await _pump(tester, _FakeRepository(), results, skins: const [pearl]);
+
+    await _fillAndSend(tester);
+
+    expect(results.single?.skin, pearl);
+  });
+
   test('backendDefaultSkin is the skin the list marks default', () {
     const plain = MalaSkin(id: 'a', name: 'a', url: 'u');
     const marked = MalaSkin(id: 'b', name: 'b', url: 'u', isDefault: true);
@@ -359,35 +375,23 @@ void main() {
     expect(find.byType(SpaceMalaFormScreen), findsOneWidget);
   });
 
-  testWidgets('the whole flow ends on Mala added, and Back to space closes '
-      'it', (tester) async {
+  testWidgets('the whole flow ends on Request sent, and Back to space '
+      'closes it', (tester) async {
     await _pump(tester, _FakeRepository(), [], wholeFlow: true);
 
     await _fillAndSend(tester);
 
     expect(find.byType(SpaceMalaFormScreen), findsNothing);
-    expect(find.byType(SpaceMalaAddedSheet), findsOneWidget);
-    expect(find.text(_en.space_mala_added_title), findsOneWidget);
+    expect(find.byType(SpaceMalaRequestSentSheet), findsOneWidget);
+    expect(find.text(_en.space_mala_request_sent_title), findsOneWidget);
+    expect(find.text(_en.space_mala_request_sent_body), findsOneWidget);
     expect(find.text('Tara'), findsOneWidget);
-    expect(find.text(_en.space_mala_image_failed), findsNothing);
+    expect(find.text(_en.space_mala_beads_sent_now('108')), findsOneWidget);
+    expect(find.text(_en.space_mala_in_review), findsOneWidget);
 
     await tester.tap(find.text(_en.space_mala_back_to_space));
     await tester.pumpAndSettle();
-    expect(find.byType(SpaceMalaAddedSheet), findsNothing);
-  });
-
-  testWidgets('a lost image is said on the Mala added sheet', (tester) async {
-    await _pump(
-      tester,
-      _FakeRepository()..imageSaved = false,
-      [],
-      wholeFlow: true,
-    );
-
-    await _fillAndSend(tester);
-
-    expect(find.text(_en.space_mala_added_title), findsOneWidget);
-    expect(find.text(_en.space_mala_image_failed), findsOneWidget);
+    expect(find.byType(SpaceMalaRequestSentSheet), findsNothing);
   });
 
   testWidgets('leaving the form shows no sheet', (tester) async {
@@ -397,6 +401,6 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byType(SpaceMalaFormScreen), findsNothing);
-    expect(find.byType(SpaceMalaAddedSheet), findsNothing);
+    expect(find.byType(SpaceMalaRequestSentSheet), findsNothing);
   });
 }
