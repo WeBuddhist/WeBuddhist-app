@@ -5300,4 +5300,7 @@ class AppLocalizationsNe extends AppLocalizations {
 
   @override
   String get event_live_tab_text => 'पाठ';
+
+  @override
+  String get home_live_events => 'प्रत्यक्ष कार्यक्रम';
 }

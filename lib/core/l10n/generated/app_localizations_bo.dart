@@ -5291,4 +5291,7 @@ class AppLocalizationsBo extends AppLocalizations {
 
   @override
   String get event_live_tab_text => 'དཔེ་ཆ།';
+
+  @override
+  String get home_live_events => 'ཐད་གཏོང་བྱེད་སྒོ།';
 }

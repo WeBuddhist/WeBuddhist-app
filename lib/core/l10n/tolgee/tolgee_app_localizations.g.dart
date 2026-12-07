@@ -10480,4 +10480,11 @@ class TolgeeAppLocalizations extends AppLocalizations {
     'event_live_tab_text',
     () => _fallback.event_live_tab_text,
   );
+
+  @override
+  String get home_live_events => TolgeeBridge.get(
+    localeName,
+    'home_live_events',
+    () => _fallback.home_live_events,
+  );
 }

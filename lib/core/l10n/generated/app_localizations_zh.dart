@@ -5101,6 +5101,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get event_live_tab_text => '經文';
+
+  @override
+  String get home_live_events => '直播活動';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hans`).
@@ -9471,4 +9474,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get event_live_tab_text => '经文';
+
+  @override
+  String get home_live_events => '直播活动';
 }

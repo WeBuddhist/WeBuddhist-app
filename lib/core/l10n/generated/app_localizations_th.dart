@@ -5232,4 +5232,7 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get event_live_tab_text => 'บทสวด';
+
+  @override
+  String get home_live_events => 'กิจกรรมสด';
 }

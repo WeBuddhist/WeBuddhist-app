@@ -2350,5 +2350,6 @@
   "login_error_guest_too_many": "या नेटवर्कवरून खूप अतिथी सामील झाले आहेत. कृपया नंतर पुन्हा प्रयत्न करा.",
   "space_entry_event_missing": "हा कार्यक्रम सापडला नाही.",
   "event_prayer_sign_in_hint": "प्रार्थना विनंती जोडण्यासाठी आणि इतरांसाठी प्रार्थना करण्यासाठी साइन इन करा.",
-  "event_live_tab_text": "पाठ"
+  "event_live_tab_text": "पाठ",
+  "home_live_events": "लाइव्ह कार्यक्रम"
 }

@@ -5257,4 +5257,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get event_live_tab_text => 'Text';
+
+  @override
+  String get home_live_events => 'Live Events';
 }

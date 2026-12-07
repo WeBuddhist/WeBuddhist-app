@@ -475,6 +475,10 @@ class _LanguageMenu extends StatelessWidget {
                         padding: const EdgeInsets.symmetric(horizontal: 12),
                         child: Row(
                           children: [
+                            if (liveLanguages.contains(code)) ...[
+                              const LiveDot(),
+                              const SizedBox(width: 4),
+                            ],
                             Expanded(
                               child: _LanguageLabel(
                                 code: code,
@@ -483,10 +487,6 @@ class _LanguageMenu extends StatelessWidget {
                                 selected: code == selected,
                               ),
                             ),
-                            if (liveLanguages.contains(code)) ...[
-                              const SizedBox(width: 8),
-                              const LiveDot(),
-                            ],
                             if (code == selected) ...[
                               const SizedBox(width: 8),
                               Icon(AppAssets.check, size: 20, color: textColor),

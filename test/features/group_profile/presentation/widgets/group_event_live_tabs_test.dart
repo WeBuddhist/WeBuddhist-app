@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_pecha/core/l10n/generated/app_localizations.dart';
 import 'package:flutter_pecha/core/widgets/live_indicators.dart';
+import 'package:flutter_pecha/features/group_profile/presentation/utils/group_event_live_utils.dart';
 import 'package:flutter_pecha/features/auth/presentation/providers/auth_notifier.dart';
 import 'package:flutter_pecha/features/auth/presentation/providers/state_providers.dart';
 import 'package:flutter_pecha/features/auth/presentation/state/auth_state.dart';
@@ -93,5 +94,16 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 200));
     expect(find.byType(LiveDot), findsNWidgets(2));
+
+    // The dot comes before the language's name, as in the design.
+    final zh = find.text(GroupEventLiveUtils.menuLabel('zh'));
+    final zhDot = find.descendant(
+      of: find.ancestor(of: zh, matching: find.byType(Row)).first,
+      matching: find.byType(LiveDot),
+    );
+    expect(
+      tester.getTopRight(zhDot).dx,
+      lessThanOrEqualTo(tester.getTopLeft(zh).dx),
+    );
   });
 }

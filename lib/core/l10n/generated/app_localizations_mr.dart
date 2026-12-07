@@ -5298,4 +5298,7 @@ class AppLocalizationsMr extends AppLocalizations {
 
   @override
   String get event_live_tab_text => 'पाठ';
+
+  @override
+  String get home_live_events => 'लाइव्ह कार्यक्रम';
 }

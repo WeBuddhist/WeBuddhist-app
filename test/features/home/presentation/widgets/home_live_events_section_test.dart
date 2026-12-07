@@ -5,6 +5,7 @@ import 'package:flutter_pecha/features/group_profile/domain/entities/group_event
 import 'package:flutter_pecha/features/home/presentation/providers/home_live_events_provider.dart';
 import 'package:flutter_pecha/features/home/presentation/widgets/home_live_events_section.dart';
 import 'package:flutter_pecha/features/home/presentation/widgets/verse_of_day_carousel.dart';
+import 'package:flutter_pecha/shared/widgets/reusable_youtube_player.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -58,7 +59,9 @@ void main() {
       ]),
     );
     expect(find.byType(HomeLiveEventCard), findsOneWidget);
-    expect(find.text('Events'), findsOneWidget);
+    expect(find.text('Live Events'), findsOneWidget);
+    // The heading's blinking dot.
+    expect(find.byType(LiveDot), findsOneWidget);
     expect(find.bySemanticsLabel('LIVE, Morning prayers'), findsOneWidget);
     expect(find.byType(VerseOfDayPageDots), findsNothing);
   });
@@ -75,7 +78,79 @@ void main() {
     expect(find.bySemanticsLabel('LIVE, First'), findsOneWidget);
 
     await tester.drag(find.byType(PageView), const Offset(-500, 0));
-    await tester.pumpAndSettle();
+    // The live dot never settles.
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
     expect(find.bySemanticsLabel('LIVE, Second'), findsOneWidget);
+  });
+
+  group('HomeLiveEventCard', () {
+    const streamed = GroupEvent(
+      id: 'e1',
+      groupId: 'g1',
+      title: 'Morning prayers',
+      youtube: [
+        GroupEventLink(
+          id: 'l1',
+          type: 'youtube',
+          url: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ',
+          label: 'Live',
+        ),
+      ],
+    );
+
+    Future<void> pumpCard(WidgetTester tester, Widget card) {
+      return tester.pumpWidget(
+        MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Scaffold(
+            body: SizedBox(
+              height: HomeLiveEventsSection.cardHeight,
+              child: card,
+            ),
+          ),
+        ),
+      );
+    }
+
+    testWidgets('only the card in view starts its stream', (tester) async {
+      await pumpCard(tester, const HomeLiveEventCard(event: streamed));
+      expect(find.byType(ReusableYoutubePlayer), findsNothing);
+      expect(find.byIcon(Icons.play_arrow_rounded), findsOneWidget);
+    });
+
+    testWidgets('an event without a stream shows its picture only', (
+      tester,
+    ) async {
+      var taps = 0;
+      await pumpCard(
+        tester,
+        HomeLiveEventCard(
+          event: const GroupEvent(id: 'e2', groupId: 'g1', title: 'Puja'),
+          playing: true,
+          onTap: () => taps++,
+        ),
+      );
+      expect(find.byType(ReusableYoutubePlayer), findsNothing);
+      expect(find.byIcon(Icons.volume_off_rounded), findsNothing);
+
+      await tester.tap(find.byType(HomeLiveEventCard));
+      expect(taps, 1);
+    });
+  });
+
+  testWidgets('the live dot holds still when motion is reduced', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      const MediaQuery(
+        data: MediaQueryData(disableAnimations: true),
+        child: Center(child: LiveDot()),
+      ),
+    );
+    // Nothing left to animate.
+    await tester.pumpAndSettle();
+    expect(tester.getSize(find.byType(LiveDot)), const Size.square(20));
   });
 }

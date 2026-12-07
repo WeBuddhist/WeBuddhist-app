@@ -5298,4 +5298,7 @@ class AppLocalizationsMn extends AppLocalizations {
 
   @override
   String get event_live_tab_text => 'Судар';
+
+  @override
+  String get home_live_events => 'Шууд арга хэмжээ';
 }

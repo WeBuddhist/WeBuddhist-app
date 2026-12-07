@@ -9134,6 +9134,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Text'**
   String get event_live_tab_text;
+
+  /// Heading of the sessions live now at the top of Home
+  ///
+  /// In en, this message translates to:
+  /// **'Live Events'**
+  String get home_live_events;
 }
 
 class _AppLocalizationsDelegate

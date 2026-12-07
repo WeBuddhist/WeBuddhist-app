@@ -5279,4 +5279,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get event_live_tab_text => 'Kinh văn';
+
+  @override
+  String get home_live_events => 'Sự kiện trực tiếp';
 }

@@ -5321,4 +5321,7 @@ class AppLocalizationsMy extends AppLocalizations {
 
   @override
   String get event_live_tab_text => 'စာသား';
+
+  @override
+  String get home_live_events => 'တိုက်ရိုက်ပွဲများ';
 }

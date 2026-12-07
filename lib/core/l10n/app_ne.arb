@@ -1407,5 +1407,6 @@
   "login_error_guest_too_many": "यो नेटवर्कबाट धेरै अतिथिहरू सामेल भइसके। कृपया पछि फेरि प्रयास गर्नुहोस्।",
   "space_entry_event_missing": "यो कार्यक्रम भेटिएन।",
   "event_prayer_sign_in_hint": "प्रार्थना अनुरोध थप्न र अरूका लागि प्रार्थना गर्न साइन इन गर्नुहोस्।",
-  "event_live_tab_text": "पाठ"
+  "event_live_tab_text": "पाठ",
+  "home_live_events": "प्रत्यक्ष कार्यक्रम"
 }

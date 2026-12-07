@@ -1450,5 +1450,6 @@
   },
   "me_prayer_requests": "ངའི་སྐྱབས་ཞུ།",
   "event_prayer_sign_in_hint": "ཐུགས་སྨོན་སྐྱབས་འཇུག་ཞུ་བ་དང་གཞན་ལ་སྨོན་ལམ་འདེབས་པར་ནང་འཛུལ་གནང་།",
-  "event_live_tab_text": "དཔེ་ཆ།"
+  "event_live_tab_text": "དཔེ་ཆ།",
+  "home_live_events": "ཐད་གཏོང་བྱེད་སྒོ།"
 }

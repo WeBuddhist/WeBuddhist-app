@@ -1397,5 +1397,6 @@
   "login_error_guest_too_many": "來自此網路的訪客過多，請稍後再試。",
   "space_entry_event_missing": "找不到這個活動。",
   "event_prayer_sign_in_hint": "登錄後即可加入迴向名單，並為他人祈願。",
-  "event_live_tab_text": "經文"
+  "event_live_tab_text": "經文",
+  "home_live_events": "直播活動"
 }
