@@ -159,6 +159,7 @@ class _GroupProfileBodyState extends ConsumerState<GroupProfileBody>
       ref.read(groupReportsProvider(profile.id).notifier).loadInitial();
     }
     ref.invalidate(spaceMalasProvider(profile.id));
+    ref.invalidate(spaceMalaRequestsInReviewProvider(profile.id));
     return refreshGroupProfilePage(
       ref: ref,
       groupId: profile.id,
@@ -1419,21 +1420,31 @@ class _GroupProfileBodyState extends ConsumerState<GroupProfileBody>
     }
 
     // The space's own malas sit above its practices, and draw nothing
-    // until there are some.
+    // until there are some. Its admins also see the malas they asked the
+    // WeBuddhist team for, while those are in review.
     final showsMalas = _showsSpaceMalas(profile);
+    final showsRequests = showsMalas && canManage && _isCommunityGroup(profile);
     final malasSection = SliverToBoxAdapter(
       child:
           showsMalas
-              ? SpaceMalasSection(spaceId: profile.id)
+              ? SpaceMalasSection(
+                spaceId: profile.id,
+                showsRequests: showsRequests,
+              )
               : const SizedBox.shrink(),
     );
     final hasMalas =
         showsMalas &&
-        (ref
-                .watch(spaceMalasProvider(profile.id))
-                .valueOrNull
-                ?.fold((_) => false, (malas) => malas.isNotEmpty) ??
-            false);
+        ((ref
+                    .watch(spaceMalasProvider(profile.id))
+                    .valueOrNull
+                    ?.fold((_) => false, (malas) => malas.isNotEmpty) ??
+                false) ||
+            spaceMalaRequestsShown(
+              ref,
+              profile.id,
+              showsRequests: showsRequests,
+            ).isNotEmpty);
 
     if (practicesState.practices.isEmpty && !canManage) {
       return GroupProfileNestedTabScrollView(

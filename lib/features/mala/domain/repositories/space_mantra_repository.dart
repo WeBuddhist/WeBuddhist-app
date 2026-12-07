@@ -39,6 +39,11 @@ abstract class SpaceMantraRepository {
     File? image,
   });
 
+  /// The space's requests still waiting for the team, newest first.
+  Future<Either<Failure, List<MalaRequest>>> getSpaceMalaRequestsInReview(
+    String spaceId,
+  );
+
   /// Bead skins the space added itself.
   Future<Either<Failure, List<MalaSkin>>> getSpaceSkins(String spaceId);
 }

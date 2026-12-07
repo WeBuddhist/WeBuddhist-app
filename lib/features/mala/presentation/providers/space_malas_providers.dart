@@ -3,6 +3,7 @@ import 'package:flutter_pecha/core/di/core_providers.dart';
 import 'package:flutter_pecha/core/error/failures.dart';
 import 'package:flutter_pecha/features/mala/data/datasources/space_mantra_remote_datasource.dart';
 import 'package:flutter_pecha/features/mala/data/repositories/space_mantra_repository_impl.dart';
+import 'package:flutter_pecha/features/mala/domain/entities/mala_request.dart';
 import 'package:flutter_pecha/features/mala/domain/entities/mala_skin.dart';
 import 'package:flutter_pecha/features/mala/domain/entities/space_mala.dart';
 import 'package:flutter_pecha/features/mala/domain/repositories/space_mantra_repository.dart';
@@ -24,6 +25,16 @@ final spaceMalasProvider = FutureProvider.autoDispose
       return ref
           .watch(spaceMantraRepositoryProvider)
           .getSpaceMalas(spaceId, language: language);
+    });
+
+/// The space's mala requests still in the team's review, shown to its admins
+/// as "In review" tiles next to its malas (Figma: "Only space admins see it
+/// until it's live"). Refreshed after a request is sent.
+final spaceMalaRequestsInReviewProvider = FutureProvider.autoDispose
+    .family<Either<Failure, List<MalaRequest>>, String>((ref, spaceId) {
+      return ref
+          .watch(spaceMantraRepositoryProvider)
+          .getSpaceMalaRequestsInReview(spaceId);
     });
 
 /// Bead skins offered when adding a mala to the space [spaceId]: the

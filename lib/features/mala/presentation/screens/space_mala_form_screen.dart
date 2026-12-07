@@ -215,7 +215,9 @@ class _SpaceMalaFormScreenState extends ConsumerState<SpaceMalaFormScreen> {
         );
       },
       (request) {
-        // A request publishes nothing, so the space's malas stay as they are.
+        // A request publishes nothing, so the space's malas stay as they
+        // are; it joins the admins' In review tiles instead.
+        ref.invalidate(spaceMalaRequestsInReviewProvider(widget.spaceId));
         Navigator.of(context).pop<SpaceMalaRequestSent>((
           name: request.name,
           beadsPerRound: request.beadsPerRound,

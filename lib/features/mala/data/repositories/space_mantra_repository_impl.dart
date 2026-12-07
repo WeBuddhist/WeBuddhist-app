@@ -107,6 +107,26 @@ class SpaceMantraRepositoryImpl implements SpaceMantraRepository {
   }
 
   @override
+  Future<Either<Failure, List<MalaRequest>>> getSpaceMalaRequestsInReview(
+    String spaceId,
+  ) async {
+    try {
+      final models = await datasource.listRequests(
+        spaceId,
+        status: 'IN_REVIEW',
+      );
+      return Right([
+        for (final model in models)
+          if (model.id.isNotEmpty) model.toEntity(),
+      ]);
+    } catch (e) {
+      return Left(
+        ExceptionMapper.map(e, context: 'getSpaceMalaRequestsInReview'),
+      );
+    }
+  }
+
+  @override
   Future<Either<Failure, List<MalaSkin>>> getSpaceSkins(String spaceId) async {
     try {
       return Right(await datasource.skins(spaceId));

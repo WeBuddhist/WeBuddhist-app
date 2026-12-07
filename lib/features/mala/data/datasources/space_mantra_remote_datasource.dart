@@ -145,6 +145,26 @@ class SpaceMantraRemoteDatasource {
     return model;
   }
 
+  /// `GET /spaces/{id}/mala-requests?status=`: the space's requests, newest
+  /// first. One page of the API's largest size: a space has few open
+  /// requests at a time.
+  Future<List<MalaRequestModel>> listRequests(
+    String spaceId, {
+    required String status,
+  }) async {
+    final response = await dio.get<Object>(
+      _requestsPath(spaceId),
+      queryParameters: {'status': status, 'skip': 0, 'limit': 100},
+    );
+    final data = response.data;
+    final items = data is Map<String, dynamic> ? data['requests'] : null;
+    if (items is! List) return const [];
+    return [
+      for (final item in items)
+        if (item is Map<String, dynamic>) MalaRequestModel.fromJson(item),
+    ];
+  }
+
   /// `GET /mala-skins?owner_type=space&owner_id=`: bead skins the space
   /// added itself, offered next to the platform's.
   Future<List<MalaSkin>> skins(String spaceId) async {

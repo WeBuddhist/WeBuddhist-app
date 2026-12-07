@@ -6,6 +6,7 @@ import 'package:flutter_pecha/core/utils/tibetan_numerals.dart';
 import 'package:flutter_pecha/features/mala/domain/entities/mala_skin.dart';
 import 'package:flutter_pecha/features/mala/presentation/widgets/mala_bead_tile.dart';
 import 'package:flutter_pecha/features/mala/presentation/widgets/mala_beads.dart';
+import 'package:flutter_pecha/features/mala/presentation/widgets/mala_in_review_badge.dart';
 
 /// What the Request sent sheet shows of the mala that was just requested.
 typedef SpaceMalaRequestSent = ({
@@ -147,7 +148,7 @@ class SpaceMalaRequestSentSheet extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(width: 12),
-                    _InReviewBadge(color: tint, textColor: muted),
+                    const MalaInReviewBadge(),
                   ],
                 ),
               ),
@@ -179,31 +180,3 @@ class SpaceMalaRequestSentSheet extends StatelessWidget {
   }
 }
 
-/// "In review": the WeBuddhist team has the request and has not added the
-/// mala yet.
-class _InReviewBadge extends StatelessWidget {
-  const _InReviewBadge({required this.color, required this.textColor});
-
-  final Color color;
-  final Color textColor;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-      decoration: BoxDecoration(
-        color: color,
-        borderRadius: BorderRadius.circular(12),
-      ),
-      child: Text(
-        context.l10n.space_mala_in_review,
-        strutStyle: context.tibetanStrutStyle(12),
-        style: TextStyle(
-          fontSize: 12,
-          fontWeight: FontWeight.w500,
-          color: textColor,
-        ),
-      ),
-    );
-  }
-}

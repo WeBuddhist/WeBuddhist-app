@@ -53,6 +53,11 @@ class _FakeRepository implements SpaceMantraRepository {
       const Right([]);
 
   @override
+  Future<Either<Failure, List<MalaRequest>>> getSpaceMalaRequestsInReview(
+    String spaceId,
+  ) async => const Right([]);
+
+  @override
   Future<Either<Failure, MalaRequest>> requestSpaceMala(
     String spaceId,
     SpaceMalaDraft draft, {

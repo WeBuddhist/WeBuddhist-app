@@ -102,6 +102,19 @@ class _FakeDatasource implements SpaceMantraRemoteDatasource {
       beadsPerRound: body['beads_per_round'] as int,
     );
   }
+
+  List<MalaRequestModel> requests = const [];
+  Object? listRequestsError;
+
+  @override
+  Future<List<MalaRequestModel>> listRequests(
+    String spaceId, {
+    required String status,
+  }) async {
+    calls.add('requests $spaceId $status');
+    if (listRequestsError != null) throw listRequestsError!;
+    return requests;
+  }
 }
 
 /// Answers every request with [body] and records what was sent.
@@ -303,6 +316,37 @@ void main() {
         isA<AuthorizationFailure>(),
       );
     });
+
+    test('in-review requests are asked for by status, without blank ids', (
+    ) async {
+      datasource.requests = const [
+        MalaRequestModel(
+          id: 'r1',
+          spaceId: 'g1',
+          status: 'IN_REVIEW',
+          name: 'Tara',
+          beadsPerRound: 108,
+        ),
+        MalaRequestModel(
+          id: '',
+          spaceId: 'g1',
+          status: 'IN_REVIEW',
+          name: 'Broken',
+          beadsPerRound: 108,
+        ),
+      ];
+      final result = await repository.getSpaceMalaRequestsInReview('g1');
+      final requests = result.getOrElse((_) => throw StateError('failed'));
+      expect(requests.map((r) => r.name), ['Tara']);
+      expect(requests.single.status, MalaRequestStatus.inReview);
+      expect(datasource.calls, ['requests g1 IN_REVIEW']);
+    });
+
+    test('a failed request list is a Failure', () async {
+      datasource.listRequestsError = Exception('down');
+      final result = await repository.getSpaceMalaRequestsInReview('g1');
+      expect(result.isLeft(), isTrue);
+    });
   });
 
   group('SpaceMantraRemoteDatasource', () {
@@ -382,6 +426,39 @@ void main() {
       expect(request.method, 'POST');
       expect(request.uri.path, '/api/v2/spaces/g1/mala-requests');
       expect(request.data, {'name': 'Tara'});
+    });
+
+    test('listRequests asks by status on v2 and reads "requests"', () async {
+      final adapter = _Adapter({
+        'requests': [
+          {
+            'id': 'r1',
+            'space_id': 'g1',
+            'status': 'IN_REVIEW',
+            'name': 'Tara',
+            'beads_per_round': 108,
+          },
+        ],
+        'skip': 0,
+        'limit': 100,
+        'total': 1,
+      });
+      final models = await _source(
+        adapter,
+      ).listRequests('g1', status: 'IN_REVIEW');
+      expect(models.single.name, 'Tara');
+      final request = adapter.requests.single;
+      expect(request.method, 'GET');
+      expect(request.uri.path, '/api/v2/spaces/g1/mala-requests');
+      expect(request.uri.queryParameters['status'], 'IN_REVIEW');
+    });
+
+    test('listRequests without a list reads as none', () async {
+      final adapter = _Adapter({'requests': null});
+      expect(
+        await _source(adapter).listRequests('g1', status: 'IN_REVIEW'),
+        isEmpty,
+      );
     });
 
     test('createRequest needs an id back', () async {
