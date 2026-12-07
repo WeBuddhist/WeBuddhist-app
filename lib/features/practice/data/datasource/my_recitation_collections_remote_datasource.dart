@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:dio/dio.dart';
 import 'package:flutter_pecha/core/config/api_config.dart';
+import 'package:flutter_pecha/core/network/interceptors/retry_interceptor.dart';
 import 'package:flutter_pecha/core/utils/app_logger.dart';
 import 'package:flutter_pecha/features/practice/data/models/chant_book_owner.dart';
 import 'package:flutter_pecha/features/practice/data/models/my_recitation_collection_models.dart';
@@ -71,6 +72,8 @@ class MyRecitationCollectionsRemoteDatasource {
         if (owner is SpaceChantBookOwner) 'owner_id': owner.spaceId,
         ...request.toJson(),
       },
+      // A replay after the server saved it would create a second book.
+      options: Options(extra: {RetryInterceptor.noRetryKey: true}),
     );
     final data = response.data;
     if (data is! Map<String, dynamic>) {

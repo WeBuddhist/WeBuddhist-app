@@ -58,6 +58,9 @@ import 'package:share_plus/share_plus.dart';
 import 'package:flutter_pecha/core/utils/network_image_utils.dart';
 import 'package:flutter_pecha/core/config/router/app_routes.dart';
 import 'package:flutter_pecha/features/space_create/presentation/screens/space_settings_screen.dart';
+import 'package:flutter_pecha/features/space_practices/presentation/providers/space_practices_providers.dart';
+import 'package:flutter_pecha/features/space_practices/presentation/space_practice_actions.dart';
+import 'package:flutter_pecha/features/space_practices/presentation/widgets/space_practices_admin_tab.dart';
 
 class GroupProfileBody extends ConsumerStatefulWidget {
   final GroupProfile profile;
@@ -511,6 +514,10 @@ class _GroupProfileBodyState extends ConsumerState<GroupProfileBody>
         profile.id,
       ).select((state) => (state.practices.isNotEmpty, !state.hasLoaded)),
     );
+    // Admins keep the tab without practices, to add the first one.
+    final canManagePractices = ref.watch(
+      canManageSpacePracticesProvider(profile.id),
+    );
     // Posts and events refetch when the group's signal moves.
     ref.watch(groupSignalsProvider(profile.id));
     final eventsAsync = ref.watch(groupEventsProvider(profile.id));
@@ -555,7 +562,7 @@ class _GroupProfileBodyState extends ConsumerState<GroupProfileBody>
     final tabs = <_GroupProfileTab>[
       if (hasPosts || canPost) _GroupProfileTab.posts,
       if (hasEvents || canPost) _GroupProfileTab.events,
-      if (hasPractices) _GroupProfileTab.practices,
+      if (hasPractices || canManagePractices) _GroupProfileTab.practices,
       _GroupProfileTab.members,
     ];
     if (!isTabDataLoading) _syncTabController(tabs);
@@ -1367,6 +1374,7 @@ class _GroupProfileBodyState extends ConsumerState<GroupProfileBody>
     required String pageStorageKey,
   }) {
     final practicesState = ref.watch(groupPracticesProvider(profile.id));
+    final canManage = ref.watch(canManageSpacePracticesProvider(profile.id));
 
     if (practicesState.isLoading && practicesState.practices.isEmpty) {
       return GroupProfileTabSkeleton(
@@ -1375,7 +1383,7 @@ class _GroupProfileBodyState extends ConsumerState<GroupProfileBody>
       );
     }
 
-    if (practicesState.practices.isEmpty) {
+    if (practicesState.practices.isEmpty && !canManage) {
       return GroupProfileNestedTabScrollView(
         pageStorageKey: pageStorageKey,
         slivers: const [SliverToBoxAdapter(child: SizedBox.shrink())],
@@ -1386,48 +1394,65 @@ class _GroupProfileBodyState extends ConsumerState<GroupProfileBody>
         practicesState.practices.length +
         (practicesState.isLoadingMore ? 1 : 0);
 
+    final list = SliverPadding(
+      padding: const EdgeInsets.only(
+        top: ConnectFeedCardLayout.listItemGap,
+        bottom: 32,
+      ),
+      sliver: SliverList.separated(
+        itemCount: itemCount,
+        separatorBuilder: (context, _) => ColoredBox(
+          color: ConnectFeedCardLayout.listGapColor(isDark),
+          child: const SizedBox(
+            height: ConnectFeedCardLayout.listItemGap,
+          ),
+        ),
+        itemBuilder: (context, index) {
+          if (index >= practicesState.practices.length) {
+            return const Padding(
+              padding: EdgeInsets.symmetric(vertical: 16),
+              child: Center(child: CircularProgressIndicator()),
+            );
+          }
+
+          return _buildPracticeCard(
+            profile,
+            practicesState.practices[index],
+            canManage: canManage,
+          );
+        },
+      ),
+    );
+
     return NotificationListener<ScrollNotification>(
       onNotification: (notification) => _onTabScrollLoadMore(
         notification,
         () => ref.read(groupPracticesProvider(profile.id).notifier).loadMore(),
       ),
-      child: GroupProfileNestedTabScrollView(
-        pageStorageKey: pageStorageKey,
-        slivers: [
-          SliverPadding(
-            padding: const EdgeInsets.only(
-              top: ConnectFeedCardLayout.listItemGap,
-              bottom: 32,
+      child: canManage
+          ? SpacePracticesAdminTab(
+              spaceId: profile.id,
+              isDark: isDark,
+              pageStorageKey: pageStorageKey,
+              hasPractices: practicesState.practices.isNotEmpty,
+              practices: list,
+              practicesFailed:
+                  practicesState.error != null &&
+                  practicesState.practices.isEmpty,
+              onRetryPractices: () => refreshGroupPractices(ref, profile.id),
+            )
+          : GroupProfileNestedTabScrollView(
+              pageStorageKey: pageStorageKey,
+              slivers: [list],
             ),
-            sliver: SliverList.separated(
-              itemCount: itemCount,
-              separatorBuilder: (context, _) => ColoredBox(
-                color: ConnectFeedCardLayout.listGapColor(isDark),
-                child: const SizedBox(
-                  height: ConnectFeedCardLayout.listItemGap,
-                ),
-              ),
-              itemBuilder: (context, index) {
-                if (index >= practicesState.practices.length) {
-                  return const Padding(
-                    padding: EdgeInsets.symmetric(vertical: 16),
-                    child: Center(child: CircularProgressIndicator()),
-                  );
-                }
-
-                return _buildPracticeCard(
-                  profile,
-                  practicesState.practices[index],
-                );
-              },
-            ),
-          ),
-        ],
-      ),
     );
   }
 
-  Widget _buildPracticeCard(GroupProfile profile, GroupPractice practice) {
+  Widget _buildPracticeCard(
+    GroupProfile profile,
+    GroupPractice practice, {
+    bool canManage = false,
+  }) {
     final withGroup = practice.copyWith(
       groupId: profile.id,
       groupName: practice.groupName ?? profile.title,
@@ -1460,7 +1485,58 @@ class _GroupProfileBodyState extends ConsumerState<GroupProfileBody>
       onAccumulatorJoinTap: accumulator != null
           ? () => _onJoinAccumulatorTap(profile, accumulator)
           : null,
+      headerMenu: canManage ? _practiceMenu(profile, practice) : null,
     );
+  }
+
+  /// Edit and Delete for a space's accumulators and chant books; plans and
+  /// series are managed in Studio. Accumulators are only for the space's
+  /// owners and admins, as the backend allows; authors keep the menu on
+  /// chant books.
+  Widget? _practiceMenu(GroupProfile profile, GroupPractice practice) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final accumulator = practice.accumulator;
+    final collection = practice.collection;
+    if (practice.type == GroupPracticeType.accumulator && accumulator != null) {
+      if (!ref.watch(canEditSpaceAccumulatorsProvider(profile.id))) {
+        return null;
+      }
+      return SpacePracticeCardMenu(
+        isDark: isDark,
+        onEdit: () => editSpaceAccumulator(
+          context,
+          spaceId: profile.id,
+          accumulatorId: accumulator.id,
+        ),
+        onDelete: () => deleteSpaceAccumulator(
+          context,
+          ref,
+          spaceId: profile.id,
+          accumulatorId: accumulator.id,
+          name: accumulator.title,
+        ),
+      );
+    }
+    if (practice.type == GroupPracticeType.collection && collection != null) {
+      return SpacePracticeCardMenu(
+        isDark: isDark,
+        onEdit: () => openSpaceChantBookForEdit(
+          context,
+          ref,
+          spaceId: profile.id,
+          collectionId: collection.id,
+          name: collection.name,
+        ),
+        onDelete: () => deleteSpaceChantBook(
+          context,
+          ref,
+          spaceId: profile.id,
+          collectionId: collection.id,
+          name: collection.name,
+        ),
+      );
+    }
+    return null;
   }
 
   void _navigateToAccumulatorDetail(String accumulatorId) {

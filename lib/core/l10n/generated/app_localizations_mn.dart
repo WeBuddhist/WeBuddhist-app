@@ -5185,6 +5185,134 @@ class AppLocalizationsMn extends AppLocalizations {
   String get space_settings_deleted => 'Бүлэг устгагдлаа';
 
   @override
+  String get space_accumulator_create_title => 'Хуримтлал үүсгэх';
+
+  @override
+  String get space_accumulator_edit_title => 'Хуримтлал засах';
+
+  @override
+  String get space_accumulator_cover => 'Нүүр зураг';
+
+  @override
+  String get space_accumulator_change_image => 'Зураг солих';
+
+  @override
+  String get space_accumulator_cover_required => 'Нүүр зураг нэмнэ үү';
+
+  @override
+  String get space_accumulator_description_required => 'Тайлбар оруулна уу';
+
+  @override
+  String get space_accumulator_target => 'Зорилтот тоо';
+
+  @override
+  String get space_accumulator_target_hint => 'ж.нь 10000';
+
+  @override
+  String get space_accumulator_target_invalid =>
+      '1 буюу түүнээс их бүхэл тоо оруулна уу';
+
+  @override
+  String get space_accumulator_start_date => 'Эхлэх огноо';
+
+  @override
+  String get space_accumulator_end_date => 'Дуусах огноо';
+
+  @override
+  String get space_accumulator_choose_date => 'Огноо сонгох';
+
+  @override
+  String get space_accumulator_end_before_start =>
+      'Дуусах огноо эхлэх огнооноос өмнө байж болохгүй';
+
+  @override
+  String get space_accumulator_preset => 'Холбосон загвар';
+
+  @override
+  String get space_accumulator_preset_none => 'Байхгүй (заавал биш)';
+
+  @override
+  String get space_accumulator_preset_help =>
+      'Хэрэглэгчид тоолдог нийтийн загвар (тарни ба/эсвэл бичвэр)-т холбох нь заавал биш.';
+
+  @override
+  String get space_accumulator_mantra => 'Тарни';
+
+  @override
+  String get space_accumulator_mantra_search => 'Тарни хайх';
+
+  @override
+  String get space_accumulator_mantra_help =>
+      'Заавал биш. Загварын тарнийн оронд ашиглагдана. Нийтийн сан болон энэ бүлгийн өөрийн тарнийг харуулна.';
+
+  @override
+  String get space_accumulator_mantra_preset_conflict =>
+      'Энэ бүлгийн өөрийн тарнийг холбосон загвартай хамт ашиглах боломжгүй. Сангийн тарни сонгох эсвэл загварыг хасна уу.';
+
+  @override
+  String get space_accumulator_mantra_empty => 'Тарни олдсонгүй';
+
+  @override
+  String get space_accumulator_mantras_load_failed => 'Тарни ачаалж чадсангүй.';
+
+  @override
+  String get space_accumulator_bead => 'Эрхийн мөхлөг';
+
+  @override
+  String get space_accumulator_links_subtitle => 'Видео болон бусад холбоос';
+
+  @override
+  String get space_accumulator_link_invalid =>
+      'https://-ээр эхэлсэн вэб хаяг оруулна уу';
+
+  @override
+  String get space_accumulator_created => 'Хуримтлал үүсгэлээ';
+
+  @override
+  String get space_accumulator_save_failed =>
+      'Хуримтлалыг хадгалж чадсангүй. Дахин оролдоно уу.';
+
+  @override
+  String get space_accumulator_load_failed => 'Хуримтлалыг ачаалж чадсангүй.';
+
+  @override
+  String get space_accumulator_delete_message =>
+      'Энэ нь бүх гишүүдэд устгагдана. Үүнийг буцаах боломжгүй.';
+
+  @override
+  String get space_practices_title => 'Дадлага';
+
+  @override
+  String get space_practices_add_accumulator => 'Хуримтлал нэмэх';
+
+  @override
+  String get space_practices_new_chant_book => 'Шинэ магтаалын ном';
+
+  @override
+  String get space_practices_empty_title => 'Одоогоор дадлага алга';
+
+  @override
+  String get space_practices_empty_message =>
+      'Гишүүд хамтдаа дадлага хийх хуримтлал эсвэл магтаалын ном нэмнэ үү.';
+
+  @override
+  String get space_practices_add => 'Дадлага нэмэх';
+
+  @override
+  String get space_practices_drafts => 'Ноорог';
+
+  @override
+  String get space_practice_deleted => 'Дадлага устгагдлаа';
+
+  @override
+  String get space_practice_delete_failed =>
+      'Устгаж чадсангүй. Дахин оролдоно уу.';
+
+  @override
+  String get space_practices_drafts_load_failed =>
+      'Ноорог магтаалын номуудыг ачаалж чадсангүй.';
+
+  @override
   String get calendar_settings_title => 'Calendar settings';
 
   @override

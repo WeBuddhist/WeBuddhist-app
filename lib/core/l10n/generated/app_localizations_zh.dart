@@ -4982,6 +4982,124 @@ class AppLocalizationsZh extends AppLocalizations {
   String get space_settings_deleted => '社群已刪除';
 
   @override
+  String get space_accumulator_create_title => '建立累計';
+
+  @override
+  String get space_accumulator_edit_title => '編輯累計';
+
+  @override
+  String get space_accumulator_cover => '封面圖片';
+
+  @override
+  String get space_accumulator_change_image => '更換圖片';
+
+  @override
+  String get space_accumulator_cover_required => '請加入封面圖片';
+
+  @override
+  String get space_accumulator_description_required => '請輸入說明';
+
+  @override
+  String get space_accumulator_target => '目標數量';
+
+  @override
+  String get space_accumulator_target_hint => '例如 10000';
+
+  @override
+  String get space_accumulator_target_invalid => '請輸入 1 或以上的整數';
+
+  @override
+  String get space_accumulator_start_date => '開始日期';
+
+  @override
+  String get space_accumulator_end_date => '結束日期';
+
+  @override
+  String get space_accumulator_choose_date => '選擇日期';
+
+  @override
+  String get space_accumulator_end_before_start => '結束日期不能早於開始日期';
+
+  @override
+  String get space_accumulator_preset => '連結的預設';
+
+  @override
+  String get space_accumulator_preset_none => '無（選填）';
+
+  @override
+  String get space_accumulator_preset_help => '選填：連結到使用者據以計數的公開預設（咒語和／或文本）。';
+
+  @override
+  String get space_accumulator_mantra => '咒語';
+
+  @override
+  String get space_accumulator_mantra_search => '搜尋咒語';
+
+  @override
+  String get space_accumulator_mantra_help => '選填。取代預設的咒語。列出共享資料庫及本團體自有的咒語。';
+
+  @override
+  String get space_accumulator_mantra_preset_conflict =>
+      '本團體自有的咒語不能與連結的預設一起使用。請選擇資料庫中的咒語，或移除預設。';
+
+  @override
+  String get space_accumulator_mantra_empty => '找不到咒語';
+
+  @override
+  String get space_accumulator_mantras_load_failed => '無法載入咒語。';
+
+  @override
+  String get space_accumulator_bead => '念珠';
+
+  @override
+  String get space_accumulator_links_subtitle => '影片及其他連結';
+
+  @override
+  String get space_accumulator_link_invalid => '請輸入以 https:// 開頭的網址';
+
+  @override
+  String get space_accumulator_created => '已建立累計';
+
+  @override
+  String get space_accumulator_save_failed => '無法儲存累計，請再試一次。';
+
+  @override
+  String get space_accumulator_load_failed => '無法載入累計。';
+
+  @override
+  String get space_accumulator_delete_message => '將為所有成員移除，且無法復原。';
+
+  @override
+  String get space_practices_title => '修持';
+
+  @override
+  String get space_practices_add_accumulator => '新增累計';
+
+  @override
+  String get space_practices_new_chant_book => '新持誦集';
+
+  @override
+  String get space_practices_empty_title => '尚無修持';
+
+  @override
+  String get space_practices_empty_message => '新增累計或持誦集，讓成員一起修持。';
+
+  @override
+  String get space_practices_add => '新增修持';
+
+  @override
+  String get space_practices_drafts => '草稿';
+
+  @override
+  String get space_practice_deleted => '已刪除修持';
+
+  @override
+  String get space_practice_delete_failed => '無法刪除，請再試一次。';
+
+  @override
+  String get space_practices_drafts_load_failed => '無法載入持誦集草稿。';
+
+  @override
   String get calendar_settings_title => 'Calendar settings';
 
   @override
@@ -9738,6 +9856,124 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get space_settings_deleted => '社群已删除';
+
+  @override
+  String get space_accumulator_create_title => '创建累计';
+
+  @override
+  String get space_accumulator_edit_title => '编辑累计';
+
+  @override
+  String get space_accumulator_cover => '封面图片';
+
+  @override
+  String get space_accumulator_change_image => '更换图片';
+
+  @override
+  String get space_accumulator_cover_required => '请添加封面图片';
+
+  @override
+  String get space_accumulator_description_required => '请输入说明';
+
+  @override
+  String get space_accumulator_target => '目标数量';
+
+  @override
+  String get space_accumulator_target_hint => '例如 10000';
+
+  @override
+  String get space_accumulator_target_invalid => '请输入 1 或以上的整数';
+
+  @override
+  String get space_accumulator_start_date => '开始日期';
+
+  @override
+  String get space_accumulator_end_date => '结束日期';
+
+  @override
+  String get space_accumulator_choose_date => '选择日期';
+
+  @override
+  String get space_accumulator_end_before_start => '结束日期不能早于开始日期';
+
+  @override
+  String get space_accumulator_preset => '关联的预设';
+
+  @override
+  String get space_accumulator_preset_none => '无（可选）';
+
+  @override
+  String get space_accumulator_preset_help => '可选：关联到用户据以计数的公开预设（咒语和/或文本）。';
+
+  @override
+  String get space_accumulator_mantra => '咒语';
+
+  @override
+  String get space_accumulator_mantra_search => '搜索咒语';
+
+  @override
+  String get space_accumulator_mantra_help => '可选。替代预设的咒语。列出共享库及本团体自有的咒语。';
+
+  @override
+  String get space_accumulator_mantra_preset_conflict =>
+      '本团体自有的咒语不能与关联的预设一起使用。请选择库中的咒语，或移除预设。';
+
+  @override
+  String get space_accumulator_mantra_empty => '未找到咒语';
+
+  @override
+  String get space_accumulator_mantras_load_failed => '无法加载咒语。';
+
+  @override
+  String get space_accumulator_bead => '念珠';
+
+  @override
+  String get space_accumulator_links_subtitle => '视频及其他链接';
+
+  @override
+  String get space_accumulator_link_invalid => '请输入以 https:// 开头的网址';
+
+  @override
+  String get space_accumulator_created => '已创建累计';
+
+  @override
+  String get space_accumulator_save_failed => '无法保存累计，请重试。';
+
+  @override
+  String get space_accumulator_load_failed => '无法加载累计。';
+
+  @override
+  String get space_accumulator_delete_message => '将为所有成员移除，且无法撤销。';
+
+  @override
+  String get space_practices_title => '修持';
+
+  @override
+  String get space_practices_add_accumulator => '添加累计';
+
+  @override
+  String get space_practices_new_chant_book => '新持诵集';
+
+  @override
+  String get space_practices_empty_title => '暂无修持';
+
+  @override
+  String get space_practices_empty_message => '添加累计或持诵集，让成员一起修持。';
+
+  @override
+  String get space_practices_add => '添加修持';
+
+  @override
+  String get space_practices_drafts => '草稿';
+
+  @override
+  String get space_practice_deleted => '已删除修持';
+
+  @override
+  String get space_practice_delete_failed => '无法删除，请重试。';
+
+  @override
+  String get space_practices_drafts_load_failed => '无法加载持诵集草稿。';
 
   @override
   String get calendar_observance_uposatha_eve => '布萨前日';

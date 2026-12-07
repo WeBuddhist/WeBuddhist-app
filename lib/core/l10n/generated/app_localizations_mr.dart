@@ -5185,6 +5185,135 @@ class AppLocalizationsMr extends AppLocalizations {
   String get space_settings_deleted => 'ग्रुप हटवला';
 
   @override
+  String get space_accumulator_create_title => 'संचय तयार करा';
+
+  @override
+  String get space_accumulator_edit_title => 'संचय संपादित करा';
+
+  @override
+  String get space_accumulator_cover => 'मुखपृष्ठ प्रतिमा';
+
+  @override
+  String get space_accumulator_change_image => 'प्रतिमा बदला';
+
+  @override
+  String get space_accumulator_cover_required => 'मुखपृष्ठ प्रतिमा जोडा';
+
+  @override
+  String get space_accumulator_description_required => 'वर्णन लिहा';
+
+  @override
+  String get space_accumulator_target => 'लक्ष्य संख्या';
+
+  @override
+  String get space_accumulator_target_hint => 'उदा. 10000';
+
+  @override
+  String get space_accumulator_target_invalid =>
+      '1 किंवा त्याहून अधिक पूर्ण संख्या लिहा';
+
+  @override
+  String get space_accumulator_start_date => 'सुरुवातीची तारीख';
+
+  @override
+  String get space_accumulator_end_date => 'शेवटची तारीख';
+
+  @override
+  String get space_accumulator_choose_date => 'तारीख निवडा';
+
+  @override
+  String get space_accumulator_end_before_start =>
+      'शेवटची तारीख सुरुवातीच्या तारखेपूर्वी असू शकत नाही';
+
+  @override
+  String get space_accumulator_preset => 'जोडलेला प्रीसेट';
+
+  @override
+  String get space_accumulator_preset_none => 'काहीही नाही (ऐच्छिक)';
+
+  @override
+  String get space_accumulator_preset_help =>
+      'वापरकर्ते ज्यासोबत मोजणी करतात अशा सार्वजनिक प्रीसेटचा (मंत्र आणि/किंवा मजकूर) ऐच्छिक दुवा.';
+
+  @override
+  String get space_accumulator_mantra => 'मंत्र';
+
+  @override
+  String get space_accumulator_mantra_search => 'मंत्र शोधा';
+
+  @override
+  String get space_accumulator_mantra_help =>
+      'ऐच्छिक. प्रीसेटच्या मंत्राऐवजी वापरला जातो. सामायिक संग्रह आणि या गटाचे स्वतःचे मंत्र दाखवतो.';
+
+  @override
+  String get space_accumulator_mantra_preset_conflict =>
+      'या गटाचे स्वतःचे मंत्र जोडलेल्या प्रीसेटसोबत वापरता येत नाहीत. संग्रहातील मंत्र निवडा किंवा प्रीसेट काढा.';
+
+  @override
+  String get space_accumulator_mantra_empty => 'कोणतेही मंत्र सापडले नाहीत';
+
+  @override
+  String get space_accumulator_mantras_load_failed =>
+      'मंत्र लोड करता आले नाहीत.';
+
+  @override
+  String get space_accumulator_bead => 'माळेचा मणी';
+
+  @override
+  String get space_accumulator_links_subtitle => 'व्हिडिओ आणि इतर लिंक';
+
+  @override
+  String get space_accumulator_link_invalid =>
+      'https:// ने सुरू होणारा वेब पत्ता लिहा';
+
+  @override
+  String get space_accumulator_created => 'संचय तयार झाला';
+
+  @override
+  String get space_accumulator_save_failed =>
+      'संचय जतन करता आला नाही. कृपया पुन्हा प्रयत्न करा.';
+
+  @override
+  String get space_accumulator_load_failed => 'संचय लोड करता आला नाही.';
+
+  @override
+  String get space_accumulator_delete_message =>
+      'हे सर्व सदस्यांसाठी काढले जाईल. हे पूर्ववत करता येणार नाही.';
+
+  @override
+  String get space_practices_title => 'साधना';
+
+  @override
+  String get space_practices_add_accumulator => 'संचय जोडा';
+
+  @override
+  String get space_practices_new_chant_book => 'नवीन पठण पुस्तक';
+
+  @override
+  String get space_practices_empty_title => 'अद्याप कोणतीही साधना नाही';
+
+  @override
+  String get space_practices_empty_message =>
+      'सदस्यांनी एकत्र साधना करावी यासाठी संचय किंवा पठण पुस्तक जोडा.';
+
+  @override
+  String get space_practices_add => 'साधना जोडा';
+
+  @override
+  String get space_practices_drafts => 'मसुदे';
+
+  @override
+  String get space_practice_deleted => 'साधना हटवली';
+
+  @override
+  String get space_practice_delete_failed =>
+      'हटवता आले नाही. कृपया पुन्हा प्रयत्न करा.';
+
+  @override
+  String get space_practices_drafts_load_failed =>
+      'मसुदा पठण पुस्तके लोड करता आली नाहीत.';
+
+  @override
   String get calendar_settings_title => 'Calendar settings';
 
   @override

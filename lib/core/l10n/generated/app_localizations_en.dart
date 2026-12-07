@@ -5145,6 +5145,134 @@ class AppLocalizationsEn extends AppLocalizations {
   String get space_settings_deleted => 'Group deleted';
 
   @override
+  String get space_accumulator_create_title => 'Create accumulator';
+
+  @override
+  String get space_accumulator_edit_title => 'Edit accumulator';
+
+  @override
+  String get space_accumulator_cover => 'Cover image';
+
+  @override
+  String get space_accumulator_change_image => 'Change image';
+
+  @override
+  String get space_accumulator_cover_required => 'Add a cover image';
+
+  @override
+  String get space_accumulator_description_required => 'Enter a description';
+
+  @override
+  String get space_accumulator_target => 'Target count';
+
+  @override
+  String get space_accumulator_target_hint => 'e.g. 10000';
+
+  @override
+  String get space_accumulator_target_invalid =>
+      'Enter a whole number of 1 or more';
+
+  @override
+  String get space_accumulator_start_date => 'Start date';
+
+  @override
+  String get space_accumulator_end_date => 'End date';
+
+  @override
+  String get space_accumulator_choose_date => 'Choose date';
+
+  @override
+  String get space_accumulator_end_before_start =>
+      'The end date can\'t be before the start date';
+
+  @override
+  String get space_accumulator_preset => 'Linked preset';
+
+  @override
+  String get space_accumulator_preset_none => 'None (optional)';
+
+  @override
+  String get space_accumulator_preset_help =>
+      'Optional link to a public preset (mantra and/or text) users count with.';
+
+  @override
+  String get space_accumulator_mantra => 'Mantra';
+
+  @override
+  String get space_accumulator_mantra_search => 'Search mantras';
+
+  @override
+  String get space_accumulator_mantra_help =>
+      'Optional. Used instead of the preset\'s mantra. Lists the shared library and this group\'s own mantras.';
+
+  @override
+  String get space_accumulator_mantra_preset_conflict =>
+      'This group\'s own mantras can\'t be used with a linked preset. Choose a library mantra or remove the preset.';
+
+  @override
+  String get space_accumulator_mantra_empty => 'No mantras found';
+
+  @override
+  String get space_accumulator_mantras_load_failed => 'Couldn\'t load mantras.';
+
+  @override
+  String get space_accumulator_bead => 'Mala bead';
+
+  @override
+  String get space_accumulator_links_subtitle => 'Videos and other links';
+
+  @override
+  String get space_accumulator_link_invalid =>
+      'Enter a web address starting with https://';
+
+  @override
+  String get space_accumulator_created => 'Accumulator created';
+
+  @override
+  String get space_accumulator_save_failed =>
+      'Couldn\'t save the accumulator. Please try again.';
+
+  @override
+  String get space_accumulator_load_failed => 'Couldn\'t load the accumulator.';
+
+  @override
+  String get space_accumulator_delete_message =>
+      'It will be removed for all members. This can\'t be undone.';
+
+  @override
+  String get space_practices_title => 'Practices';
+
+  @override
+  String get space_practices_add_accumulator => 'Add accumulator';
+
+  @override
+  String get space_practices_new_chant_book => 'New chant book';
+
+  @override
+  String get space_practices_empty_title => 'No practices yet';
+
+  @override
+  String get space_practices_empty_message =>
+      'Add an accumulator or chant book for members to practise together.';
+
+  @override
+  String get space_practices_add => 'Add practice';
+
+  @override
+  String get space_practices_drafts => 'Drafts';
+
+  @override
+  String get space_practice_deleted => 'Practice deleted';
+
+  @override
+  String get space_practice_delete_failed =>
+      'Couldn\'t delete. Please try again.';
+
+  @override
+  String get space_practices_drafts_load_failed =>
+      'Couldn\'t load draft chant books.';
+
+  @override
   String get calendar_settings_title => 'Calendar settings';
 
   @override

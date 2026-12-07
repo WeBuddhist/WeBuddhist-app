@@ -5,6 +5,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter_pecha/core/config/api_config.dart';
 import 'package:flutter_pecha/core/config/protected_routes.dart';
 import 'package:flutter_pecha/core/error/exceptions.dart';
+import 'package:flutter_pecha/core/network/interceptors/retry_interceptor.dart';
 import 'package:flutter_pecha/features/space_create/data/space_create_remote_datasource.dart';
 import 'package:flutter_pecha/features/space_create/domain/space_create_draft.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -104,6 +105,8 @@ void main() {
       expect(sent.method, 'POST');
       expect(sent.path, ApiConfig.spacesV2Path);
       expect(sent.data, _request.toJson());
+      // A network retry could create a second space.
+      expect(sent.extra[RetryInterceptor.noRetryKey], isTrue);
     });
 
     test('publishSpace patches the status to PUBLISHED', () async {

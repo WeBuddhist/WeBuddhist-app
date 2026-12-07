@@ -1,24 +1,26 @@
 import 'package:dio/dio.dart';
+import 'package:flutter_pecha/core/config/api_config.dart';
 import 'package:flutter_pecha/features/practice/data/datasource/space_chant_books_remote_datasource.dart';
 import 'package:flutter_pecha/features/practice/data/repositories/chants_page_repository_impl.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-/// One collection card as `GET /author/groups/practices?types=collection`
-/// served it on 2026-11-11 (signed URLs left out).
+/// One collection card as v1's `GET /author/groups/practices?types=collection`
+/// served it on 2026-11-11 (signed URLs left out), with the `space` key
+/// names v2's `GET /spaces/practices` sends.
 const _liveCard = {
   'type': 'collection',
   'practice_at': '2026-11-01T00:00:00+00:00',
   'is_joined': false,
-  'group_id': '4cc9f2c0-da6c-41ab-85f3-4b569ff1a87d',
-  'group_name': 'Compassionate Youth Association',
-  'group_slug': null,
-  'group_avatar_url': null,
+  'space_id': '4cc9f2c0-da6c-41ab-85f3-4b569ff1a87d',
+  'space_name': 'Compassionate Youth Association',
+  'space_slug': null,
+  'space_avatar_url': null,
   'series': null,
   'accumulator': null,
   'plan': null,
   'collection': {
     'id': '09d7f6d9-c7ca-4e9d-a13d-45f2274c4de0',
-    'group_id': '4cc9f2c0-da6c-41ab-85f3-4b569ff1a87d',
+    'space_id': '4cc9f2c0-da6c-41ab-85f3-4b569ff1a87d',
     'name': 'TCV Morning Prayers',
     'img_url': null,
     'item_count': 3,
@@ -68,7 +70,7 @@ void main() {
       search: '  tara ',
     );
 
-    expect(recorder.last!.path, '/author/groups/practices');
+    expect(recorder.last!.path, ApiConfig.spacePracticesV2Path);
     expect(recorder.last!.queryParameters, {
       'types': 'collection',
       'membership': 'not_joined',
@@ -78,6 +80,12 @@ void main() {
       'search': 'tara',
     });
     expect(page.practices, hasLength(1));
+    // v2's `space_*` keys still reach the model's group fields.
+    expect(
+      page.practices.single.groupId,
+      '4cc9f2c0-da6c-41ab-85f3-4b569ff1a87d',
+    );
+    expect(page.practices.single.groupName, 'Compassionate Youth Association');
     expect(page.hasMore, isFalse);
     // The feed carries the caller's is_joined and must refresh on pull.
     expect(recorder.last!.extra['no_cache'], isTrue);

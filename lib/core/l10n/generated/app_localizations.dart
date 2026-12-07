@@ -8937,6 +8937,240 @@ abstract class AppLocalizations {
   /// **'Group deleted'**
   String get space_settings_deleted;
 
+  /// No description provided for @space_accumulator_create_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Create accumulator'**
+  String get space_accumulator_create_title;
+
+  /// No description provided for @space_accumulator_edit_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit accumulator'**
+  String get space_accumulator_edit_title;
+
+  /// No description provided for @space_accumulator_cover.
+  ///
+  /// In en, this message translates to:
+  /// **'Cover image'**
+  String get space_accumulator_cover;
+
+  /// No description provided for @space_accumulator_change_image.
+  ///
+  /// In en, this message translates to:
+  /// **'Change image'**
+  String get space_accumulator_change_image;
+
+  /// No description provided for @space_accumulator_cover_required.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a cover image'**
+  String get space_accumulator_cover_required;
+
+  /// No description provided for @space_accumulator_description_required.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a description'**
+  String get space_accumulator_description_required;
+
+  /// No description provided for @space_accumulator_target.
+  ///
+  /// In en, this message translates to:
+  /// **'Target count'**
+  String get space_accumulator_target;
+
+  /// No description provided for @space_accumulator_target_hint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. 10000'**
+  String get space_accumulator_target_hint;
+
+  /// No description provided for @space_accumulator_target_invalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a whole number of 1 or more'**
+  String get space_accumulator_target_invalid;
+
+  /// No description provided for @space_accumulator_start_date.
+  ///
+  /// In en, this message translates to:
+  /// **'Start date'**
+  String get space_accumulator_start_date;
+
+  /// No description provided for @space_accumulator_end_date.
+  ///
+  /// In en, this message translates to:
+  /// **'End date'**
+  String get space_accumulator_end_date;
+
+  /// No description provided for @space_accumulator_choose_date.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose date'**
+  String get space_accumulator_choose_date;
+
+  /// No description provided for @space_accumulator_end_before_start.
+  ///
+  /// In en, this message translates to:
+  /// **'The end date can\'t be before the start date'**
+  String get space_accumulator_end_before_start;
+
+  /// No description provided for @space_accumulator_preset.
+  ///
+  /// In en, this message translates to:
+  /// **'Linked preset'**
+  String get space_accumulator_preset;
+
+  /// No description provided for @space_accumulator_preset_none.
+  ///
+  /// In en, this message translates to:
+  /// **'None (optional)'**
+  String get space_accumulator_preset_none;
+
+  /// No description provided for @space_accumulator_preset_help.
+  ///
+  /// In en, this message translates to:
+  /// **'Optional link to a public preset (mantra and/or text) users count with.'**
+  String get space_accumulator_preset_help;
+
+  /// No description provided for @space_accumulator_mantra.
+  ///
+  /// In en, this message translates to:
+  /// **'Mantra'**
+  String get space_accumulator_mantra;
+
+  /// No description provided for @space_accumulator_mantra_search.
+  ///
+  /// In en, this message translates to:
+  /// **'Search mantras'**
+  String get space_accumulator_mantra_search;
+
+  /// No description provided for @space_accumulator_mantra_help.
+  ///
+  /// In en, this message translates to:
+  /// **'Optional. Used instead of the preset\'s mantra. Lists the shared library and this group\'s own mantras.'**
+  String get space_accumulator_mantra_help;
+
+  /// No description provided for @space_accumulator_mantra_preset_conflict.
+  ///
+  /// In en, this message translates to:
+  /// **'This group\'s own mantras can\'t be used with a linked preset. Choose a library mantra or remove the preset.'**
+  String get space_accumulator_mantra_preset_conflict;
+
+  /// No description provided for @space_accumulator_mantra_empty.
+  ///
+  /// In en, this message translates to:
+  /// **'No mantras found'**
+  String get space_accumulator_mantra_empty;
+
+  /// No description provided for @space_accumulator_mantras_load_failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load mantras.'**
+  String get space_accumulator_mantras_load_failed;
+
+  /// No description provided for @space_accumulator_bead.
+  ///
+  /// In en, this message translates to:
+  /// **'Mala bead'**
+  String get space_accumulator_bead;
+
+  /// No description provided for @space_accumulator_links_subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Videos and other links'**
+  String get space_accumulator_links_subtitle;
+
+  /// No description provided for @space_accumulator_link_invalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a web address starting with https://'**
+  String get space_accumulator_link_invalid;
+
+  /// No description provided for @space_accumulator_created.
+  ///
+  /// In en, this message translates to:
+  /// **'Accumulator created'**
+  String get space_accumulator_created;
+
+  /// No description provided for @space_accumulator_save_failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t save the accumulator. Please try again.'**
+  String get space_accumulator_save_failed;
+
+  /// No description provided for @space_accumulator_load_failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load the accumulator.'**
+  String get space_accumulator_load_failed;
+
+  /// No description provided for @space_accumulator_delete_message.
+  ///
+  /// In en, this message translates to:
+  /// **'It will be removed for all members. This can\'t be undone.'**
+  String get space_accumulator_delete_message;
+
+  /// No description provided for @space_practices_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Practices'**
+  String get space_practices_title;
+
+  /// No description provided for @space_practices_add_accumulator.
+  ///
+  /// In en, this message translates to:
+  /// **'Add accumulator'**
+  String get space_practices_add_accumulator;
+
+  /// No description provided for @space_practices_new_chant_book.
+  ///
+  /// In en, this message translates to:
+  /// **'New chant book'**
+  String get space_practices_new_chant_book;
+
+  /// No description provided for @space_practices_empty_title.
+  ///
+  /// In en, this message translates to:
+  /// **'No practices yet'**
+  String get space_practices_empty_title;
+
+  /// No description provided for @space_practices_empty_message.
+  ///
+  /// In en, this message translates to:
+  /// **'Add an accumulator or chant book for members to practise together.'**
+  String get space_practices_empty_message;
+
+  /// No description provided for @space_practices_add.
+  ///
+  /// In en, this message translates to:
+  /// **'Add practice'**
+  String get space_practices_add;
+
+  /// No description provided for @space_practices_drafts.
+  ///
+  /// In en, this message translates to:
+  /// **'Drafts'**
+  String get space_practices_drafts;
+
+  /// No description provided for @space_practice_deleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Practice deleted'**
+  String get space_practice_deleted;
+
+  /// No description provided for @space_practice_delete_failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t delete. Please try again.'**
+  String get space_practice_delete_failed;
+
+  /// No description provided for @space_practices_drafts_load_failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load draft chant books.'**
+  String get space_practices_drafts_load_failed;
+
   /// No description provided for @calendar_settings_title.
   ///
   /// In en, this message translates to:
