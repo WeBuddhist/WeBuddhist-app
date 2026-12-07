@@ -21,20 +21,24 @@ Future<bool> continueAsGuestAccount(
   bool fallBackToLocalGuest = false,
 }) async {
   final notifier = ref.read(authProvider.notifier);
+  // While the guest is being signed in, the login page swaps its buttons
+  // for a spinner, so [context] (the button's) is gone by the answer. The
+  // app's navigator stays, and the sheet opens on it anyway.
+  final host = Navigator.of(context, rootNavigator: true).context;
   final failure = await notifier.startGuestAccount(source: source);
   if (failure == null) return true;
-  if (!context.mounted) return false;
+  if (!host.mounted) return false;
   if (failure.reason == LoginFailureReason.guestNameRequired) {
-    return await GuestNameSheet.show(context, source: source) ?? false;
+    return await GuestNameSheet.show(host, source: source) ?? false;
   }
   if (fallBackToLocalGuest && failure.reason == LoginFailureReason.network) {
     await notifier.continueAsGuest(source: source);
     return true;
   }
-  final text = loginFailureText(context.l10n, failure.reason);
+  final text = loginFailureText(host.l10n, failure.reason);
   if (text != null) {
     ScaffoldMessenger.maybeOf(
-      context,
+      host,
     )?.showSnackBar(SnackBar(content: Text(text)));
   }
   return false;
