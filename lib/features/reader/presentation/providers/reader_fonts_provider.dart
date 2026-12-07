@@ -69,7 +69,9 @@ final readerFontPreloadProvider = FutureProvider.autoDispose
       final fonts = [
         for (final script in ReaderScript.values)
           for (final font in ReaderFonts.forScript(script))
-            if (font.isDownloaded && ids.contains(font.id)) font,
+            // The SC fonts are in no script's list: the text chooses them.
+            for (final file in {font, ReaderFonts.simplifiedFor(font)})
+              if (file.isDownloaded && ids.contains(file.id)) file,
       ];
       final latin = ReaderFonts.forScript(ReaderScript.latin);
       for (final font in {...fonts}) {

@@ -1482,6 +1482,48 @@ class TolgeeAppLocalizations extends AppLocalizations {
   );
 
   @override
+  String get onboarding_live_events_title => TolgeeBridge.get(
+    localeName,
+    'onboarding_live_events_title',
+    () => _fallback.onboarding_live_events_title,
+  );
+
+  @override
+  String get onboarding_live_events_subtitle => TolgeeBridge.get(
+    localeName,
+    'onboarding_live_events_subtitle',
+    () => _fallback.onboarding_live_events_subtitle,
+  );
+
+  @override
+  String get onboarding_live_events_live_now => TolgeeBridge.get(
+    localeName,
+    'onboarding_live_events_live_now',
+    () => _fallback.onboarding_live_events_live_now,
+  );
+
+  @override
+  String get onboarding_live_events_maybe_later => TolgeeBridge.get(
+    localeName,
+    'onboarding_live_events_maybe_later',
+    () => _fallback.onboarding_live_events_maybe_later,
+  );
+
+  @override
+  String get onboarding_live_events_empty => TolgeeBridge.get(
+    localeName,
+    'onboarding_live_events_empty',
+    () => _fallback.onboarding_live_events_empty,
+  );
+
+  @override
+  String get onboarding_live_events_join_failed => TolgeeBridge.get(
+    localeName,
+    'onboarding_live_events_join_failed',
+    () => _fallback.onboarding_live_events_join_failed,
+  );
+
+  @override
   String get plan_go_to_practice => TolgeeBridge.get(
     localeName,
     'plan_go_to_practice',
@@ -3709,6 +3751,20 @@ class TolgeeAppLocalizations extends AppLocalizations {
     localeName,
     'calendar_type_burmese',
     () => _fallback.calendar_type_burmese,
+  );
+
+  @override
+  String get calendar_type_mahanikaya => TolgeeBridge.get(
+    localeName,
+    'calendar_type_mahanikaya',
+    () => _fallback.calendar_type_mahanikaya,
+  );
+
+  @override
+  String get calendar_type_myanmar => TolgeeBridge.get(
+    localeName,
+    'calendar_type_myanmar',
+    () => _fallback.calendar_type_myanmar,
   );
 
   @override
@@ -9967,5 +10023,1181 @@ class TolgeeAppLocalizations extends AppLocalizations {
     'plan_day_opens_at',
     <String, Object>{'date': date},
     () => _fallback.plan_day_opens_at(date),
+  );
+
+  @override
+  String get connect_create_a_space => TolgeeBridge.get(
+    localeName,
+    'connect_create_a_space',
+    () => _fallback.connect_create_a_space,
+  );
+
+  @override
+  String get space_create_title => TolgeeBridge.get(
+    localeName,
+    'space_create_title',
+    () => _fallback.space_create_title,
+  );
+
+  @override
+  String get space_create_logo => TolgeeBridge.get(
+    localeName,
+    'space_create_logo',
+    () => _fallback.space_create_logo,
+  );
+
+  @override
+  String get space_create_banner => TolgeeBridge.get(
+    localeName,
+    'space_create_banner',
+    () => _fallback.space_create_banner,
+  );
+
+  @override
+  String get space_create_optional => TolgeeBridge.get(
+    localeName,
+    'space_create_optional',
+    () => _fallback.space_create_optional,
+  );
+
+  @override
+  String get space_create_change_logo => TolgeeBridge.get(
+    localeName,
+    'space_create_change_logo',
+    () => _fallback.space_create_change_logo,
+  );
+
+  @override
+  String get space_create_change_banner => TolgeeBridge.get(
+    localeName,
+    'space_create_change_banner',
+    () => _fallback.space_create_change_banner,
+  );
+
+  @override
+  String get space_create_upload_photo => TolgeeBridge.get(
+    localeName,
+    'space_create_upload_photo',
+    () => _fallback.space_create_upload_photo,
+  );
+
+  @override
+  String get space_create_choose_preset => TolgeeBridge.get(
+    localeName,
+    'space_create_choose_preset',
+    () => _fallback.space_create_choose_preset,
+  );
+
+  @override
+  String get space_create_use => TolgeeBridge.get(
+    localeName,
+    'space_create_use',
+    () => _fallback.space_create_use,
+  );
+
+  @override
+  String get space_create_title_and_about => TolgeeBridge.get(
+    localeName,
+    'space_create_title_and_about',
+    () => _fallback.space_create_title_and_about,
+  );
+
+  @override
+  String get space_create_add_language => TolgeeBridge.get(
+    localeName,
+    'space_create_add_language',
+    () => _fallback.space_create_add_language,
+  );
+
+  @override
+  String space_create_title_label(String language) => TolgeeBridge.format(
+    localeName,
+    'space_create_title_label',
+    <String, Object>{'language': language},
+    () => _fallback.space_create_title_label(language),
+  );
+
+  @override
+  String space_create_description_label(String language) => TolgeeBridge.format(
+    localeName,
+    'space_create_description_label',
+    <String, Object>{'language': language},
+    () => _fallback.space_create_description_label(language),
+  );
+
+  @override
+  String get space_create_description_hint => TolgeeBridge.get(
+    localeName,
+    'space_create_description_hint',
+    () => _fallback.space_create_description_hint,
+  );
+
+  @override
+  String get space_create_title_required => TolgeeBridge.get(
+    localeName,
+    'space_create_title_required',
+    () => _fallback.space_create_title_required,
+  );
+
+  @override
+  String get space_create_visibility => TolgeeBridge.get(
+    localeName,
+    'space_create_visibility',
+    () => _fallback.space_create_visibility,
+  );
+
+  @override
+  String get space_create_private => TolgeeBridge.get(
+    localeName,
+    'space_create_private',
+    () => _fallback.space_create_private,
+  );
+
+  @override
+  String get space_create_public => TolgeeBridge.get(
+    localeName,
+    'space_create_public',
+    () => _fallback.space_create_public,
+  );
+
+  @override
+  String get space_create_tradition => TolgeeBridge.get(
+    localeName,
+    'space_create_tradition',
+    () => _fallback.space_create_tradition,
+  );
+
+  @override
+  String get space_create_tradition_required => TolgeeBridge.get(
+    localeName,
+    'space_create_tradition_required',
+    () => _fallback.space_create_tradition_required,
+  );
+
+  @override
+  String space_create_terms_agree(String terms) => TolgeeBridge.format(
+    localeName,
+    'space_create_terms_agree',
+    <String, Object>{'terms': terms},
+    () => _fallback.space_create_terms_agree(terms),
+  );
+
+  @override
+  String get space_create_terms_link => TolgeeBridge.get(
+    localeName,
+    'space_create_terms_link',
+    () => _fallback.space_create_terms_link,
+  );
+
+  @override
+  String get space_create_success => TolgeeBridge.get(
+    localeName,
+    'space_create_success',
+    () => _fallback.space_create_success,
+  );
+
+  @override
+  String get space_create_failed => TolgeeBridge.get(
+    localeName,
+    'space_create_failed',
+    () => _fallback.space_create_failed,
+  );
+
+  @override
+  String get space_create_publish_failed => TolgeeBridge.get(
+    localeName,
+    'space_create_publish_failed',
+    () => _fallback.space_create_publish_failed,
+  );
+
+  @override
+  String get space_create_name_rejected => TolgeeBridge.get(
+    localeName,
+    'space_create_name_rejected',
+    () => _fallback.space_create_name_rejected,
+  );
+
+  @override
+  String get space_edit_title => TolgeeBridge.get(
+    localeName,
+    'space_edit_title',
+    () => _fallback.space_edit_title,
+  );
+
+  @override
+  String get space_edit_load_failed => TolgeeBridge.get(
+    localeName,
+    'space_edit_load_failed',
+    () => _fallback.space_edit_load_failed,
+  );
+
+  @override
+  String get space_edit_save => TolgeeBridge.get(
+    localeName,
+    'space_edit_save',
+    () => _fallback.space_edit_save,
+  );
+
+  @override
+  String get space_edit_saved => TolgeeBridge.get(
+    localeName,
+    'space_edit_saved',
+    () => _fallback.space_edit_saved,
+  );
+
+  @override
+  String get space_edit_save_failed => TolgeeBridge.get(
+    localeName,
+    'space_edit_save_failed',
+    () => _fallback.space_edit_save_failed,
+  );
+
+  @override
+  String get space_edit_markdown_hint => TolgeeBridge.get(
+    localeName,
+    'space_edit_markdown_hint',
+    () => _fallback.space_edit_markdown_hint,
+  );
+
+  @override
+  String get space_edit_links => TolgeeBridge.get(
+    localeName,
+    'space_edit_links',
+    () => _fallback.space_edit_links,
+  );
+
+  @override
+  String get space_edit_links_subtitle => TolgeeBridge.get(
+    localeName,
+    'space_edit_links_subtitle',
+    () => _fallback.space_edit_links_subtitle,
+  );
+
+  @override
+  String get space_edit_add_link => TolgeeBridge.get(
+    localeName,
+    'space_edit_add_link',
+    () => _fallback.space_edit_add_link,
+  );
+
+  @override
+  String get space_edit_link_type => TolgeeBridge.get(
+    localeName,
+    'space_edit_link_type',
+    () => _fallback.space_edit_link_type,
+  );
+
+  @override
+  String get space_edit_link_url => TolgeeBridge.get(
+    localeName,
+    'space_edit_link_url',
+    () => _fallback.space_edit_link_url,
+  );
+
+  @override
+  String get space_edit_link_invalid => TolgeeBridge.get(
+    localeName,
+    'space_edit_link_invalid',
+    () => _fallback.space_edit_link_invalid,
+  );
+
+  @override
+  String get space_edit_remove_link => TolgeeBridge.get(
+    localeName,
+    'space_edit_remove_link',
+    () => _fallback.space_edit_remove_link,
+  );
+
+  @override
+  String get about_social_email => TolgeeBridge.get(
+    localeName,
+    'about_social_email',
+    () => _fallback.about_social_email,
+  );
+
+  @override
+  String get space_settings_title => TolgeeBridge.get(
+    localeName,
+    'space_settings_title',
+    () => _fallback.space_settings_title,
+  );
+
+  @override
+  String get space_settings_profile => TolgeeBridge.get(
+    localeName,
+    'space_settings_profile',
+    () => _fallback.space_settings_profile,
+  );
+
+  @override
+  String get space_settings_edit_details => TolgeeBridge.get(
+    localeName,
+    'space_settings_edit_details',
+    () => _fallback.space_settings_edit_details,
+  );
+
+  @override
+  String get space_settings_edit_details_subtitle => TolgeeBridge.get(
+    localeName,
+    'space_settings_edit_details_subtitle',
+    () => _fallback.space_settings_edit_details_subtitle,
+  );
+
+  @override
+  String get space_settings_notifications => TolgeeBridge.get(
+    localeName,
+    'space_settings_notifications',
+    () => _fallback.space_settings_notifications,
+  );
+
+  @override
+  String get space_settings_delete => TolgeeBridge.get(
+    localeName,
+    'space_settings_delete',
+    () => _fallback.space_settings_delete,
+  );
+
+  @override
+  String get space_settings_delete_confirm_title => TolgeeBridge.get(
+    localeName,
+    'space_settings_delete_confirm_title',
+    () => _fallback.space_settings_delete_confirm_title,
+  );
+
+  @override
+  String get space_settings_delete_confirm_message => TolgeeBridge.get(
+    localeName,
+    'space_settings_delete_confirm_message',
+    () => _fallback.space_settings_delete_confirm_message,
+  );
+
+  @override
+  String get space_settings_delete_failed => TolgeeBridge.get(
+    localeName,
+    'space_settings_delete_failed',
+    () => _fallback.space_settings_delete_failed,
+  );
+
+  @override
+  String get space_settings_deleted => TolgeeBridge.get(
+    localeName,
+    'space_settings_deleted',
+    () => _fallback.space_settings_deleted,
+  );
+
+  @override
+  String get space_accumulator_create_title => TolgeeBridge.get(
+    localeName,
+    'space_accumulator_create_title',
+    () => _fallback.space_accumulator_create_title,
+  );
+
+  @override
+  String get space_accumulator_edit_title => TolgeeBridge.get(
+    localeName,
+    'space_accumulator_edit_title',
+    () => _fallback.space_accumulator_edit_title,
+  );
+
+  @override
+  String get space_accumulator_cover => TolgeeBridge.get(
+    localeName,
+    'space_accumulator_cover',
+    () => _fallback.space_accumulator_cover,
+  );
+
+  @override
+  String get space_accumulator_change_image => TolgeeBridge.get(
+    localeName,
+    'space_accumulator_change_image',
+    () => _fallback.space_accumulator_change_image,
+  );
+
+  @override
+  String get space_accumulator_cover_required => TolgeeBridge.get(
+    localeName,
+    'space_accumulator_cover_required',
+    () => _fallback.space_accumulator_cover_required,
+  );
+
+  @override
+  String get space_accumulator_description_required => TolgeeBridge.get(
+    localeName,
+    'space_accumulator_description_required',
+    () => _fallback.space_accumulator_description_required,
+  );
+
+  @override
+  String get space_accumulator_target => TolgeeBridge.get(
+    localeName,
+    'space_accumulator_target',
+    () => _fallback.space_accumulator_target,
+  );
+
+  @override
+  String get space_accumulator_target_hint => TolgeeBridge.get(
+    localeName,
+    'space_accumulator_target_hint',
+    () => _fallback.space_accumulator_target_hint,
+  );
+
+  @override
+  String get space_accumulator_target_invalid => TolgeeBridge.get(
+    localeName,
+    'space_accumulator_target_invalid',
+    () => _fallback.space_accumulator_target_invalid,
+  );
+
+  @override
+  String get space_accumulator_start_date => TolgeeBridge.get(
+    localeName,
+    'space_accumulator_start_date',
+    () => _fallback.space_accumulator_start_date,
+  );
+
+  @override
+  String get space_accumulator_end_date => TolgeeBridge.get(
+    localeName,
+    'space_accumulator_end_date',
+    () => _fallback.space_accumulator_end_date,
+  );
+
+  @override
+  String get space_accumulator_choose_date => TolgeeBridge.get(
+    localeName,
+    'space_accumulator_choose_date',
+    () => _fallback.space_accumulator_choose_date,
+  );
+
+  @override
+  String get space_accumulator_end_before_start => TolgeeBridge.get(
+    localeName,
+    'space_accumulator_end_before_start',
+    () => _fallback.space_accumulator_end_before_start,
+  );
+
+  @override
+  String get space_accumulator_preset => TolgeeBridge.get(
+    localeName,
+    'space_accumulator_preset',
+    () => _fallback.space_accumulator_preset,
+  );
+
+  @override
+  String get space_accumulator_preset_none => TolgeeBridge.get(
+    localeName,
+    'space_accumulator_preset_none',
+    () => _fallback.space_accumulator_preset_none,
+  );
+
+  @override
+  String get space_accumulator_preset_help => TolgeeBridge.get(
+    localeName,
+    'space_accumulator_preset_help',
+    () => _fallback.space_accumulator_preset_help,
+  );
+
+  @override
+  String get space_accumulator_mantra => TolgeeBridge.get(
+    localeName,
+    'space_accumulator_mantra',
+    () => _fallback.space_accumulator_mantra,
+  );
+
+  @override
+  String get space_accumulator_mantra_search => TolgeeBridge.get(
+    localeName,
+    'space_accumulator_mantra_search',
+    () => _fallback.space_accumulator_mantra_search,
+  );
+
+  @override
+  String get space_accumulator_mantra_help => TolgeeBridge.get(
+    localeName,
+    'space_accumulator_mantra_help',
+    () => _fallback.space_accumulator_mantra_help,
+  );
+
+  @override
+  String get space_accumulator_mantra_preset_conflict => TolgeeBridge.get(
+    localeName,
+    'space_accumulator_mantra_preset_conflict',
+    () => _fallback.space_accumulator_mantra_preset_conflict,
+  );
+
+  @override
+  String get space_accumulator_mantra_empty => TolgeeBridge.get(
+    localeName,
+    'space_accumulator_mantra_empty',
+    () => _fallback.space_accumulator_mantra_empty,
+  );
+
+  @override
+  String get space_accumulator_mantras_load_failed => TolgeeBridge.get(
+    localeName,
+    'space_accumulator_mantras_load_failed',
+    () => _fallback.space_accumulator_mantras_load_failed,
+  );
+
+  @override
+  String get space_accumulator_bead => TolgeeBridge.get(
+    localeName,
+    'space_accumulator_bead',
+    () => _fallback.space_accumulator_bead,
+  );
+
+  @override
+  String get space_accumulator_links_subtitle => TolgeeBridge.get(
+    localeName,
+    'space_accumulator_links_subtitle',
+    () => _fallback.space_accumulator_links_subtitle,
+  );
+
+  @override
+  String get space_accumulator_link_invalid => TolgeeBridge.get(
+    localeName,
+    'space_accumulator_link_invalid',
+    () => _fallback.space_accumulator_link_invalid,
+  );
+
+  @override
+  String get space_accumulator_created => TolgeeBridge.get(
+    localeName,
+    'space_accumulator_created',
+    () => _fallback.space_accumulator_created,
+  );
+
+  @override
+  String get space_accumulator_save_failed => TolgeeBridge.get(
+    localeName,
+    'space_accumulator_save_failed',
+    () => _fallback.space_accumulator_save_failed,
+  );
+
+  @override
+  String get space_accumulator_load_failed => TolgeeBridge.get(
+    localeName,
+    'space_accumulator_load_failed',
+    () => _fallback.space_accumulator_load_failed,
+  );
+
+  @override
+  String get space_accumulator_delete_message => TolgeeBridge.get(
+    localeName,
+    'space_accumulator_delete_message',
+    () => _fallback.space_accumulator_delete_message,
+  );
+
+  @override
+  String get space_practices_title => TolgeeBridge.get(
+    localeName,
+    'space_practices_title',
+    () => _fallback.space_practices_title,
+  );
+
+  @override
+  String get space_practices_add_accumulator => TolgeeBridge.get(
+    localeName,
+    'space_practices_add_accumulator',
+    () => _fallback.space_practices_add_accumulator,
+  );
+
+  @override
+  String get space_practices_new_chant_book => TolgeeBridge.get(
+    localeName,
+    'space_practices_new_chant_book',
+    () => _fallback.space_practices_new_chant_book,
+  );
+
+  @override
+  String get space_practices_empty_title => TolgeeBridge.get(
+    localeName,
+    'space_practices_empty_title',
+    () => _fallback.space_practices_empty_title,
+  );
+
+  @override
+  String get space_practices_empty_message => TolgeeBridge.get(
+    localeName,
+    'space_practices_empty_message',
+    () => _fallback.space_practices_empty_message,
+  );
+
+  @override
+  String get space_practices_add => TolgeeBridge.get(
+    localeName,
+    'space_practices_add',
+    () => _fallback.space_practices_add,
+  );
+
+  @override
+  String get space_practices_drafts => TolgeeBridge.get(
+    localeName,
+    'space_practices_drafts',
+    () => _fallback.space_practices_drafts,
+  );
+
+  @override
+  String get space_practice_deleted => TolgeeBridge.get(
+    localeName,
+    'space_practice_deleted',
+    () => _fallback.space_practice_deleted,
+  );
+
+  @override
+  String get space_practice_delete_failed => TolgeeBridge.get(
+    localeName,
+    'space_practice_delete_failed',
+    () => _fallback.space_practice_delete_failed,
+  );
+
+  @override
+  String get space_practices_drafts_load_failed => TolgeeBridge.get(
+    localeName,
+    'space_practices_drafts_load_failed',
+    () => _fallback.space_practices_drafts_load_failed,
+  );
+
+  @override
+  String get calendar_settings_title => TolgeeBridge.get(
+    localeName,
+    'calendar_settings_title',
+    () => _fallback.calendar_settings_title,
+  );
+
+  @override
+  String get calendar_menu_calendars => TolgeeBridge.get(
+    localeName,
+    'calendar_menu_calendars',
+    () => _fallback.calendar_menu_calendars,
+  );
+
+  @override
+  String get calendar_menu_birthday => TolgeeBridge.get(
+    localeName,
+    'calendar_menu_birthday',
+    () => _fallback.calendar_menu_birthday,
+  );
+
+  @override
+  String get calendar_choose_calendars => TolgeeBridge.get(
+    localeName,
+    'calendar_choose_calendars',
+    () => _fallback.calendar_choose_calendars,
+  );
+
+  @override
+  String calendar_default_label(String name) => TolgeeBridge.format(
+    localeName,
+    'calendar_default_label',
+    <String, Object>{'name': name},
+    () => _fallback.calendar_default_label(name),
+  );
+
+  @override
+  String get calendar_from_your_groups => TolgeeBridge.get(
+    localeName,
+    'calendar_from_your_groups',
+    () => _fallback.calendar_from_your_groups,
+  );
+
+  @override
+  String calendar_intro_calendars(String names, int count) =>
+      TolgeeBridge.format(
+        localeName,
+        'calendar_intro_calendars',
+        <String, Object>{'names': names, 'count': count},
+        () => _fallback.calendar_intro_calendars(names, count),
+      );
+
+  @override
+  String calendar_list_and(String first, String last) => TolgeeBridge.format(
+    localeName,
+    'calendar_list_and',
+    <String, Object>{'first': first, 'last': last},
+    () => _fallback.calendar_list_and(first, last),
+  );
+
+  @override
+  String get calendar_change => TolgeeBridge.get(
+    localeName,
+    'calendar_change',
+    () => _fallback.calendar_change,
+  );
+
+  @override
+  String get calendar_more_options => TolgeeBridge.get(
+    localeName,
+    'calendar_more_options',
+    () => _fallback.calendar_more_options,
+  );
+
+  @override
+  String get calendar_todays_astrology => TolgeeBridge.get(
+    localeName,
+    'calendar_todays_astrology',
+    () => _fallback.calendar_todays_astrology,
+  );
+
+  @override
+  String get calendar_astrology => TolgeeBridge.get(
+    localeName,
+    'calendar_astrology',
+    () => _fallback.calendar_astrology,
+  );
+
+  @override
+  String calendar_day_repeated(String day) => TolgeeBridge.format(
+    localeName,
+    'calendar_day_repeated',
+    <String, Object>{'day': day},
+    () => _fallback.calendar_day_repeated(day),
+  );
+
+  @override
+  String calendar_day_number(String day) => TolgeeBridge.format(
+    localeName,
+    'calendar_day_number',
+    <String, Object>{'day': day},
+    () => _fallback.calendar_day_number(day),
+  );
+
+  @override
+  String calendar_tibetan_year(String year) => TolgeeBridge.format(
+    localeName,
+    'calendar_tibetan_year',
+    <String, Object>{'year': year},
+    () => _fallback.calendar_tibetan_year(year),
+  );
+
+  @override
+  String calendar_show_more_count(int count) => TolgeeBridge.format(
+    localeName,
+    'calendar_show_more_count',
+    <String, Object>{'count': count},
+    () => _fallback.calendar_show_more_count(count),
+  );
+
+  @override
+  String get calendar_observance_medicine_buddha => TolgeeBridge.get(
+    localeName,
+    'calendar_observance_medicine_buddha',
+    () => _fallback.calendar_observance_medicine_buddha,
+  );
+
+  @override
+  String get calendar_observance_guru_rinpoche => TolgeeBridge.get(
+    localeName,
+    'calendar_observance_guru_rinpoche',
+    () => _fallback.calendar_observance_guru_rinpoche,
+  );
+
+  @override
+  String get calendar_observance_dakini => TolgeeBridge.get(
+    localeName,
+    'calendar_observance_dakini',
+    () => _fallback.calendar_observance_dakini,
+  );
+
+  @override
+  String get calendar_observance_losar => TolgeeBridge.get(
+    localeName,
+    'calendar_observance_losar',
+    () => _fallback.calendar_observance_losar,
+  );
+
+  @override
+  String get calendar_observance_uposatha_eve => TolgeeBridge.get(
+    localeName,
+    'calendar_observance_uposatha_eve',
+    () => _fallback.calendar_observance_uposatha_eve,
+  );
+
+  @override
+  String get calendar_astrology_yours => TolgeeBridge.get(
+    localeName,
+    'calendar_astrology_yours',
+    () => _fallback.calendar_astrology_yours,
+  );
+
+  @override
+  String get calendar_astrology_general => TolgeeBridge.get(
+    localeName,
+    'calendar_astrology_general',
+    () => _fallback.calendar_astrology_general,
+  );
+
+  @override
+  String calendar_astrology_month(String designation) => TolgeeBridge.format(
+    localeName,
+    'calendar_astrology_month',
+    <String, Object>{'designation': designation},
+    () => _fallback.calendar_astrology_month(designation),
+  );
+
+  @override
+  String get calendar_birth_sign => TolgeeBridge.get(
+    localeName,
+    'calendar_birth_sign',
+    () => _fallback.calendar_birth_sign,
+  );
+
+  @override
+  String get calendar_tibetan_age => TolgeeBridge.get(
+    localeName,
+    'calendar_tibetan_age',
+    () => _fallback.calendar_tibetan_age,
+  );
+
+  @override
+  String get calendar_birth_mewa => TolgeeBridge.get(
+    localeName,
+    'calendar_birth_mewa',
+    () => _fallback.calendar_birth_mewa,
+  );
+
+  @override
+  String get calendar_la_rests_at => TolgeeBridge.get(
+    localeName,
+    'calendar_la_rests_at',
+    () => _fallback.calendar_la_rests_at,
+  );
+
+  @override
+  String get calendar_gu_mig_title => TolgeeBridge.get(
+    localeName,
+    'calendar_gu_mig_title',
+    () => _fallback.calendar_gu_mig_title,
+  );
+
+  @override
+  String get calendar_gu_mig_body => TolgeeBridge.get(
+    localeName,
+    'calendar_gu_mig_body',
+    () => _fallback.calendar_gu_mig_body,
+  );
+
+  @override
+  String get calendar_five_energies => TolgeeBridge.get(
+    localeName,
+    'calendar_five_energies',
+    () => _fallback.calendar_five_energies,
+  );
+
+  @override
+  String get calendar_energy => TolgeeBridge.get(
+    localeName,
+    'calendar_energy',
+    () => _fallback.calendar_energy,
+  );
+
+  @override
+  String get calendar_this_year => TolgeeBridge.get(
+    localeName,
+    'calendar_this_year',
+    () => _fallback.calendar_this_year,
+  );
+
+  @override
+  String get calendar_energy_life_force => TolgeeBridge.get(
+    localeName,
+    'calendar_energy_life_force',
+    () => _fallback.calendar_energy_life_force,
+  );
+
+  @override
+  String get calendar_energy_body => TolgeeBridge.get(
+    localeName,
+    'calendar_energy_body',
+    () => _fallback.calendar_energy_body,
+  );
+
+  @override
+  String get calendar_energy_power => TolgeeBridge.get(
+    localeName,
+    'calendar_energy_power',
+    () => _fallback.calendar_energy_power,
+  );
+
+  @override
+  String get calendar_energy_wind_horse => TolgeeBridge.get(
+    localeName,
+    'calendar_energy_wind_horse',
+    () => _fallback.calendar_energy_wind_horse,
+  );
+
+  @override
+  String get calendar_energy_soul => TolgeeBridge.get(
+    localeName,
+    'calendar_energy_soul',
+    () => _fallback.calendar_energy_soul,
+  );
+
+  @override
+  String get calendar_rating_very_good => TolgeeBridge.get(
+    localeName,
+    'calendar_rating_very_good',
+    () => _fallback.calendar_rating_very_good,
+  );
+
+  @override
+  String get calendar_rating_good => TolgeeBridge.get(
+    localeName,
+    'calendar_rating_good',
+    () => _fallback.calendar_rating_good,
+  );
+
+  @override
+  String get calendar_rating_neutral => TolgeeBridge.get(
+    localeName,
+    'calendar_rating_neutral',
+    () => _fallback.calendar_rating_neutral,
+  );
+
+  @override
+  String get calendar_rating_bad => TolgeeBridge.get(
+    localeName,
+    'calendar_rating_bad',
+    () => _fallback.calendar_rating_bad,
+  );
+
+  @override
+  String get calendar_rating_very_bad => TolgeeBridge.get(
+    localeName,
+    'calendar_rating_very_bad',
+    () => _fallback.calendar_rating_very_bad,
+  );
+
+  @override
+  String get calendar_days_of_week => TolgeeBridge.get(
+    localeName,
+    'calendar_days_of_week',
+    () => _fallback.calendar_days_of_week,
+  );
+
+  @override
+  String get calendar_soul_day => TolgeeBridge.get(
+    localeName,
+    'calendar_soul_day',
+    () => _fallback.calendar_soul_day,
+  );
+
+  @override
+  String get calendar_life_force_day => TolgeeBridge.get(
+    localeName,
+    'calendar_life_force_day',
+    () => _fallback.calendar_life_force_day,
+  );
+
+  @override
+  String get calendar_obstacle_day => TolgeeBridge.get(
+    localeName,
+    'calendar_obstacle_day',
+    () => _fallback.calendar_obstacle_day,
+  );
+
+  @override
+  String get calendar_add_birthday_prompt => TolgeeBridge.get(
+    localeName,
+    'calendar_add_birthday_prompt',
+    () => _fallback.calendar_add_birthday_prompt,
+  );
+
+  @override
+  String get calendar_add_birthday => TolgeeBridge.get(
+    localeName,
+    'calendar_add_birthday',
+    () => _fallback.calendar_add_birthday,
+  );
+
+  @override
+  String get calendar_daily_guidance => TolgeeBridge.get(
+    localeName,
+    'calendar_daily_guidance',
+    () => _fallback.calendar_daily_guidance,
+  );
+
+  @override
+  String get calendar_lunar_mansion => TolgeeBridge.get(
+    localeName,
+    'calendar_lunar_mansion',
+    () => _fallback.calendar_lunar_mansion,
+  );
+
+  @override
+  String get calendar_solar_term => TolgeeBridge.get(
+    localeName,
+    'calendar_solar_term',
+    () => _fallback.calendar_solar_term,
+  );
+
+  @override
+  String get calendar_auspicious_times => TolgeeBridge.get(
+    localeName,
+    'calendar_auspicious_times',
+    () => _fallback.calendar_auspicious_times,
+  );
+
+  @override
+  String get calendar_torma_offering => TolgeeBridge.get(
+    localeName,
+    'calendar_torma_offering',
+    () => _fallback.calendar_torma_offering,
+  );
+
+  @override
+  String get calendar_empty_vase => TolgeeBridge.get(
+    localeName,
+    'calendar_empty_vase',
+    () => _fallback.calendar_empty_vase,
+  );
+
+  @override
+  String get calendar_avoid => TolgeeBridge.get(
+    localeName,
+    'calendar_avoid',
+    () => _fallback.calendar_avoid,
+  );
+
+  @override
+  String get calendar_guidance_naga_day => TolgeeBridge.get(
+    localeName,
+    'calendar_guidance_naga_day',
+    () => _fallback.calendar_guidance_naga_day,
+  );
+
+  @override
+  String get calendar_guidance_flag_day => TolgeeBridge.get(
+    localeName,
+    'calendar_guidance_flag_day',
+    () => _fallback.calendar_guidance_flag_day,
+  );
+
+  @override
+  String get calendar_guidance_fire_ritual => TolgeeBridge.get(
+    localeName,
+    'calendar_guidance_fire_ritual',
+    () => _fallback.calendar_guidance_fire_ritual,
+  );
+
+  @override
+  String get calendar_guidance_hair_cutting => TolgeeBridge.get(
+    localeName,
+    'calendar_guidance_hair_cutting',
+    () => _fallback.calendar_guidance_hair_cutting,
+  );
+
+  @override
+  String get calendar_guidance_inauspicious_day => TolgeeBridge.get(
+    localeName,
+    'calendar_guidance_inauspicious_day',
+    () => _fallback.calendar_guidance_inauspicious_day,
+  );
+
+  @override
+  String get calendar_status_very_auspicious => TolgeeBridge.get(
+    localeName,
+    'calendar_status_very_auspicious',
+    () => _fallback.calendar_status_very_auspicious,
+  );
+
+  @override
+  String get calendar_status_auspicious => TolgeeBridge.get(
+    localeName,
+    'calendar_status_auspicious',
+    () => _fallback.calendar_status_auspicious,
+  );
+
+  @override
+  String get calendar_status_neutral => TolgeeBridge.get(
+    localeName,
+    'calendar_status_neutral',
+    () => _fallback.calendar_status_neutral,
+  );
+
+  @override
+  String get calendar_status_avoid => TolgeeBridge.get(
+    localeName,
+    'calendar_status_avoid',
+    () => _fallback.calendar_status_avoid,
+  );
+
+  @override
+  String get calendar_status_caution => TolgeeBridge.get(
+    localeName,
+    'calendar_status_caution',
+    () => _fallback.calendar_status_caution,
+  );
+
+  @override
+  String get calendar_status_not_recommended => TolgeeBridge.get(
+    localeName,
+    'calendar_status_not_recommended',
+    () => _fallback.calendar_status_not_recommended,
+  );
+
+  @override
+  String calendar_guidance_tag(String type, String status) =>
+      TolgeeBridge.format(
+        localeName,
+        'calendar_guidance_tag',
+        <String, Object>{'type': type, 'status': status},
+        () => _fallback.calendar_guidance_tag(type, status),
+      );
+
+  @override
+  String get calendar_astrology_unavailable => TolgeeBridge.get(
+    localeName,
+    'calendar_astrology_unavailable',
+    () => _fallback.calendar_astrology_unavailable,
+  );
+
+  @override
+  String get calendar_birthday_title => TolgeeBridge.get(
+    localeName,
+    'calendar_birthday_title',
+    () => _fallback.calendar_birthday_title,
+  );
+
+  @override
+  String get calendar_birthday_privacy => TolgeeBridge.get(
+    localeName,
+    'calendar_birthday_privacy',
+    () => _fallback.calendar_birthday_privacy,
+  );
+
+  @override
+  String get calendar_remove_birthday => TolgeeBridge.get(
+    localeName,
+    'calendar_remove_birthday',
+    () => _fallback.calendar_remove_birthday,
+  );
+
+  @override
+  String get calendar_birthday_removed => TolgeeBridge.get(
+    localeName,
+    'calendar_birthday_removed',
+    () => _fallback.calendar_birthday_removed,
+  );
+
+  @override
+  String get calendar_offline_toast => TolgeeBridge.get(
+    localeName,
+    'calendar_offline_toast',
+    () => _fallback.calendar_offline_toast,
+  );
+
+  @override
+  String get calendar_load_failed_toast => TolgeeBridge.get(
+    localeName,
+    'calendar_load_failed_toast',
+    () => _fallback.calendar_load_failed_toast,
+  );
+
+  @override
+  String get calendar_try_again => TolgeeBridge.get(
+    localeName,
+    'calendar_try_again',
+    () => _fallback.calendar_try_again,
   );
 }

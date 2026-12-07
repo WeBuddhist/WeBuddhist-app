@@ -53,14 +53,26 @@ class GroupChatFirstPages {
     );
   }
 
-  ScreenCacheSource<List<ChatPrayerIntentionDTO>> intentions() {
+  /// Keyed per event or space: each may offer a different list.
+  ScreenCacheSource<List<ChatPrayerIntentionDTO>> intentions({
+    String? eventId,
+    String? spaceId,
+  }) {
     return ScreenCacheSource(
       store: store,
-      key: ScreenCacheKey.public('prayer_intentions', language: 'all'),
+      key: ScreenCacheKey.public(
+        'prayer_intentions',
+        language: 'all',
+        version: 2,
+        params: [
+          if (eventId != null) ...['event', eventId],
+          if (spaceId != null) ...['space', spaceId],
+        ],
+      ),
       fetchJson:
           () async =>
               (await _unwrap(
-                repository.listIntentions(),
+                repository.listIntentions(eventId: eventId, spaceId: spaceId),
               )).map((intention) => intention.toJson()).toList(),
       fromJson:
           (json) =>

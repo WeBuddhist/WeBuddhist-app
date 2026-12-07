@@ -1,6 +1,7 @@
 import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
+import 'package:flutter_pecha/core/config/api_config.dart';
 import 'package:flutter_pecha/core/error/exceptions.dart';
 import 'package:flutter_pecha/features/group_profile/data/datasource/group_profile_remote_datasource.dart';
 import 'package:flutter_pecha/features/group_profile/domain/entities/group_event.dart';
@@ -32,13 +33,47 @@ GroupProfileRemoteDatasource _datasource(
 }
 
 void main() {
+  group('GroupProfileRemoteDatasource fetchLiveEvents', () {
+    test("asks v2 for today's events with the agreed params", () async {
+      late RequestOptions request;
+      final ds = _datasource((options) async {
+        request = options;
+        return ResponseBody.fromString(
+          '{"events":[{"id":"e1","start_time":"07:00",'
+          '"space_avatar_url":"https://a.test/s.png"}],'
+          '"total":1,"skip":0,"limit":100}',
+          200,
+          headers: {
+            Headers.contentTypeHeader: [Headers.jsonContentType],
+          },
+        );
+      });
+
+      final page = await ds.fetchLiveEvents(language: 'bo');
+
+      expect(request.method, 'GET');
+      expect(request.path, ApiConfig.eventsV2Path);
+      expect(request.queryParameters, {
+        'date': 'today',
+        'view': 'public',
+        'language': 'bo',
+        'limit': 100,
+        'include_unjoined': true,
+        'skip': 0,
+        'include_unfollowed': true,
+      });
+      expect(page.events.single.startTime, '07:00');
+      expect(page.events.single.groupAvatarUrl, 'https://a.test/s.png');
+    });
+  });
+
   group('GroupProfileRemoteDatasource joinGroupEvent', () {
     test('sends the participation type when one is chosen', () async {
       Object? sent;
       final ds = _datasource((options) async {
         sent = options.data;
         expect(options.method, 'POST');
-        expect(options.path, '/events/e1/participants');
+        expect(options.path, '${ApiConfig.eventsV2Path}/e1/participants');
         return ResponseBody.fromString('', 204);
       });
 

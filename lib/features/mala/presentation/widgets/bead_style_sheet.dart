@@ -17,13 +17,48 @@ class BeadStyleSheet extends ConsumerStatefulWidget {
     super.key,
     required this.mantraId,
     required this.ownBeadBytes,
-  });
+  }) : pickOnly = false,
+       initialSkinId = null;
 
-  /// The mantra whose bead is changed.
-  final String mantraId;
+  /// Pick mode, for a form that saves the bead itself (a space
+  /// accumulator's): nothing is saved here, and "Use this style" closes the
+  /// sheet with the picked skin, null for Default.
+  const BeadStyleSheet._pick({this.initialSkinId})
+    : mantraId = null,
+      ownBeadBytes = null,
+      pickOnly = true;
+
+  /// The mantra whose bead is changed; null in pick mode.
+  final String? mantraId;
 
   /// The bead the accumulation shows without a pick, for the Default tile.
   final Uint8List? ownBeadBytes;
+
+  final bool pickOnly;
+
+  /// Pick mode's current skin; null is Default.
+  final String? initialSkinId;
+
+  /// Opens the grid in pick mode. Completes with the chosen skin (`id` null
+  /// for Default), or null when closed without "Use this style".
+  static Future<({String? id})?> pick(
+    BuildContext context, {
+    String? selectedId,
+  }) {
+    return showModalBottomSheet<({String? id})>(
+      context: context,
+      backgroundColor: Colors.transparent,
+      isScrollControlled: true,
+      useRootNavigator: true,
+      builder:
+          (_) => FractionallySizedBox(
+            heightFactor: 0.62,
+            child: MalaSheetToastHost(
+              child: BeadStyleSheet._pick(initialSkinId: selectedId),
+            ),
+          ),
+    );
+  }
 
   static Future<bool?> show(
     BuildContext context, {
@@ -59,18 +94,22 @@ class _BeadStyleSheetState extends ConsumerState<BeadStyleSheet> {
 
   /// The saved pick; null is Default.
   String? get _current =>
-      ref.read(malaAppearanceProvider(widget.mantraId)).valueOrNull?.malaSkinId;
+      ref.read(malaAppearanceProvider(widget.mantraId!)).valueOrNull?.malaSkinId;
 
   Future<void> _use() async {
     final navigator = Navigator.of(context);
     final picked = _picked;
+    if (widget.pickOnly) {
+      navigator.pop((id: (picked ?? (id: widget.initialSkinId)).id));
+      return;
+    }
     if (picked == null || picked.id == _current) {
       navigator.pop(false);
       return;
     }
     setState(() => _saving = true);
     final saved = await ref
-        .read(malaAppearanceProvider(widget.mantraId).notifier)
+        .read(malaAppearanceProvider(widget.mantraId!).notifier)
         .setMalaSkin(picked.id);
     if (!mounted) return;
     if (saved) {
@@ -89,10 +128,16 @@ class _BeadStyleSheetState extends ConsumerState<BeadStyleSheet> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final appearance = ref.watch(malaAppearanceProvider(widget.mantraId));
+    final mantraId = widget.mantraId;
+    final appearance =
+        mantraId == null ? null : ref.watch(malaAppearanceProvider(mantraId));
     final skinsAsync = ref.watch(malaSkinsProvider);
     final skins = skinsAsync.valueOrNull;
-    final selected = (_picked ?? (id: appearance.valueOrNull?.malaSkinId)).id;
+    final saved =
+        widget.pickOnly
+            ? widget.initialSkinId
+            : appearance?.valueOrNull?.malaSkinId;
+    final selected = (_picked ?? (id: saved)).id;
 
     final Widget body;
     if (skins != null) {
@@ -144,7 +189,10 @@ class _BeadStyleSheetState extends ConsumerState<BeadStyleSheet> {
         label: l10n.mala_use_this_style,
         busy: _saving,
         // Wait for the saved pick, so an unchanged pick is never re-sent.
-        onPressed: appearance.hasValue || appearance.hasError ? _use : null,
+        onPressed:
+            appearance == null || appearance.hasValue || appearance.hasError
+                ? _use
+                : null,
       ),
       child: body,
     );

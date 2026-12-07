@@ -782,6 +782,26 @@ class AppLocalizationsTh extends AppLocalizations {
   String get onboarding_tradition_show_all_title => 'แสดงทั้งหมด';
 
   @override
+  String get onboarding_live_events_title => 'Ongoing Events:';
+
+  @override
+  String get onboarding_live_events_subtitle => 'Tap an event to join.';
+
+  @override
+  String get onboarding_live_events_live_now => 'Live now';
+
+  @override
+  String get onboarding_live_events_maybe_later => 'Maybe later';
+
+  @override
+  String get onboarding_live_events_empty =>
+      'No events are live right now. You can find events later in Connect.';
+
+  @override
+  String get onboarding_live_events_join_failed =>
+      'Couldn\'t join this event. Please try again.';
+
+  @override
   String get plan_go_to_practice => 'ไปที่การปฏิบัติ';
 
   @override
@@ -1891,6 +1911,12 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get calendar_type_burmese => 'พม่า';
+
+  @override
+  String get calendar_type_mahanikaya => 'มหานิกาย';
+
+  @override
+  String get calendar_type_myanmar => 'เมียนมา';
 
   @override
   String get calendar_type_lao => 'ลาว';
@@ -4983,4 +5009,550 @@ class AppLocalizationsTh extends AppLocalizations {
   String plan_day_opens_at(String date) {
     return 'เปิด $date';
   }
+
+  @override
+  String get connect_create_a_space => 'สร้างกลุ่ม';
+
+  @override
+  String get space_create_title => 'สร้างกลุ่มปฏิบัติ';
+
+  @override
+  String get space_create_logo => 'โลโก้';
+
+  @override
+  String get space_create_banner => 'แบนเนอร์';
+
+  @override
+  String get space_create_optional => '(ไม่บังคับ)';
+
+  @override
+  String get space_create_change_logo => 'เปลี่ยนโลโก้';
+
+  @override
+  String get space_create_change_banner => 'เปลี่ยนแบนเนอร์';
+
+  @override
+  String get space_create_upload_photo => 'อัปโหลดจากรูปภาพของคุณ';
+
+  @override
+  String get space_create_choose_preset => 'เลือกจากรูปภาพสำเร็จรูป';
+
+  @override
+  String get space_create_use => 'ใช้';
+
+  @override
+  String get space_create_title_and_about => 'ชื่อและคำอธิบาย';
+
+  @override
+  String get space_create_add_language => 'เพิ่มภาษา';
+
+  @override
+  String space_create_title_label(String language) {
+    return 'ชื่อ ($language)';
+  }
+
+  @override
+  String space_create_description_label(String language) {
+    return 'คำอธิบาย ($language)';
+  }
+
+  @override
+  String get space_create_description_hint => 'คำอธิบายสั้น ๆ เกี่ยวกับกลุ่ม';
+
+  @override
+  String get space_create_title_required => 'กรอกชื่อ';
+
+  @override
+  String get space_create_visibility => 'ตั้งกลุ่มนี้เป็น';
+
+  @override
+  String get space_create_private => 'ส่วนตัว';
+
+  @override
+  String get space_create_public => 'สาธารณะ';
+
+  @override
+  String get space_create_tradition => 'สายการปฏิบัติ';
+
+  @override
+  String get space_create_tradition_required => 'เลือกสายการปฏิบัติ';
+
+  @override
+  String space_create_terms_agree(String terms) {
+    return 'ฉันได้อ่านและยอมรับ$terms';
+  }
+
+  @override
+  String get space_create_terms_link => 'ข้อกำหนดและเงื่อนไข';
+
+  @override
+  String get space_create_success => 'กลุ่มปฏิบัติของคุณพร้อมแล้ว';
+
+  @override
+  String get space_create_failed => 'สร้างกลุ่มไม่สำเร็จ โปรดลองอีกครั้ง';
+
+  @override
+  String get space_create_publish_failed =>
+      'บันทึกกลุ่มแล้วแต่ยังเผยแพร่ไม่ได้ โปรดลองอีกครั้ง';
+
+  @override
+  String get space_create_name_rejected =>
+      'ชื่อกลุ่มมีคำที่ไม่เหมาะสม โปรดแก้ไขแล้วลองอีกครั้ง';
+
+  @override
+  String get space_edit_title => 'แก้ไขกลุ่ม';
+
+  @override
+  String get space_edit_load_failed => 'โหลดกลุ่มนี้ไม่สำเร็จ โปรดลองอีกครั้ง';
+
+  @override
+  String get space_edit_save => 'บันทึกการเปลี่ยนแปลง';
+
+  @override
+  String get space_edit_saved => 'บันทึกการเปลี่ยนแปลงแล้ว';
+
+  @override
+  String get space_edit_save_failed =>
+      'บันทึกการเปลี่ยนแปลงไม่สำเร็จ โปรดลองอีกครั้ง';
+
+  @override
+  String get space_edit_markdown_hint =>
+      'รองรับ Markdown แตะที่รูปตาเพื่อดูตัวอย่าง';
+
+  @override
+  String get space_edit_links => 'ลิงก์';
+
+  @override
+  String get space_edit_links_subtitle => 'เว็บไซต์และโซเชียล';
+
+  @override
+  String get space_edit_add_link => '+ เพิ่มลิงก์';
+
+  @override
+  String get space_edit_link_type => 'ประเภท';
+
+  @override
+  String get space_edit_link_url => 'URL';
+
+  @override
+  String get space_edit_link_invalid => 'ใส่ลิงก์ที่ถูกต้องสำหรับประเภทนี้';
+
+  @override
+  String get space_edit_remove_link => 'ลบลิงก์';
+
+  @override
+  String get about_social_email => 'อีเมล';
+
+  @override
+  String get space_settings_title => 'การตั้งค่ากลุ่ม';
+
+  @override
+  String get space_settings_profile => 'โปรไฟล์';
+
+  @override
+  String get space_settings_edit_details => 'แก้ไขรายละเอียด';
+
+  @override
+  String get space_settings_edit_details_subtitle =>
+      'ชื่อ คำอธิบาย ภาพปก สายการปฏิบัติ';
+
+  @override
+  String get space_settings_notifications => 'การแจ้งเตือน';
+
+  @override
+  String get space_settings_delete => 'ลบกลุ่ม';
+
+  @override
+  String get space_settings_delete_confirm_title => 'ลบกลุ่มนี้หรือไม่';
+
+  @override
+  String get space_settings_delete_confirm_message =>
+      'กลุ่มและทุกอย่างในกลุ่มจะถูกลบสำหรับสมาชิกทุกคน การดำเนินการนี้ไม่สามารถย้อนกลับได้';
+
+  @override
+  String get space_settings_delete_failed => 'ลบกลุ่มไม่สำเร็จ โปรดลองอีกครั้ง';
+
+  @override
+  String get space_settings_deleted => 'ลบกลุ่มแล้ว';
+
+  @override
+  String get space_accumulator_create_title => 'สร้างยอดสะสม';
+
+  @override
+  String get space_accumulator_edit_title => 'แก้ไขยอดสะสม';
+
+  @override
+  String get space_accumulator_cover => 'ภาพปก';
+
+  @override
+  String get space_accumulator_change_image => 'เปลี่ยนภาพ';
+
+  @override
+  String get space_accumulator_cover_required => 'เพิ่มภาพปก';
+
+  @override
+  String get space_accumulator_description_required => 'ใส่คำอธิบาย';
+
+  @override
+  String get space_accumulator_target => 'จำนวนเป้าหมาย';
+
+  @override
+  String get space_accumulator_target_hint => 'เช่น 10000';
+
+  @override
+  String get space_accumulator_target_invalid => 'ใส่จำนวนเต็มตั้งแต่ 1 ขึ้นไป';
+
+  @override
+  String get space_accumulator_start_date => 'วันที่เริ่ม';
+
+  @override
+  String get space_accumulator_end_date => 'วันที่สิ้นสุด';
+
+  @override
+  String get space_accumulator_choose_date => 'เลือกวันที่';
+
+  @override
+  String get space_accumulator_end_before_start =>
+      'วันที่สิ้นสุดต้องไม่อยู่ก่อนวันที่เริ่ม';
+
+  @override
+  String get space_accumulator_preset => 'ค่าที่ตั้งไว้ที่เชื่อมโยง';
+
+  @override
+  String get space_accumulator_preset_none => 'ไม่มี (ไม่บังคับ)';
+
+  @override
+  String get space_accumulator_preset_help =>
+      'ลิงก์ไปยังค่าที่ตั้งไว้สาธารณะ (บทมนต์และ/หรือข้อความ) ที่ผู้ใช้นับด้วย ไม่บังคับ';
+
+  @override
+  String get space_accumulator_mantra => 'บทมนต์';
+
+  @override
+  String get space_accumulator_mantra_search => 'ค้นหาบทมนต์';
+
+  @override
+  String get space_accumulator_mantra_help =>
+      'ไม่บังคับ ใช้แทนบทมนต์ของค่าที่ตั้งไว้ แสดงคลังที่ใช้ร่วมกันและบทมนต์ของกลุ่มนี้เอง';
+
+  @override
+  String get space_accumulator_mantra_preset_conflict =>
+      'ใช้บทมนต์ของกลุ่มนี้เองกับค่าที่ตั้งไว้ที่เชื่อมโยงไม่ได้ เลือกบทมนต์จากคลังหรือนำค่าที่ตั้งไว้ออก';
+
+  @override
+  String get space_accumulator_mantra_empty => 'ไม่พบบทมนต์';
+
+  @override
+  String get space_accumulator_mantras_load_failed => 'โหลดบทมนต์ไม่ได้';
+
+  @override
+  String get space_accumulator_bead => 'เม็ดลูกประคำ';
+
+  @override
+  String get space_accumulator_links_subtitle => 'วิดีโอและลิงก์อื่นๆ';
+
+  @override
+  String get space_accumulator_link_invalid =>
+      'ใส่ที่อยู่เว็บที่ขึ้นต้นด้วย https://';
+
+  @override
+  String get space_accumulator_created => 'สร้างยอดสะสมแล้ว';
+
+  @override
+  String get space_accumulator_save_failed =>
+      'บันทึกยอดสะสมไม่ได้ โปรดลองอีกครั้ง';
+
+  @override
+  String get space_accumulator_load_failed => 'โหลดยอดสะสมไม่ได้';
+
+  @override
+  String get space_accumulator_delete_message =>
+      'รายการนี้จะถูกลบสำหรับสมาชิกทุกคน และไม่สามารถย้อนกลับได้';
+
+  @override
+  String get space_practices_title => 'การปฏิบัติ';
+
+  @override
+  String get space_practices_add_accumulator => 'เพิ่มยอดสะสม';
+
+  @override
+  String get space_practices_new_chant_book => 'ชุดบทสวดใหม่';
+
+  @override
+  String get space_practices_empty_title => 'ยังไม่มีการปฏิบัติ';
+
+  @override
+  String get space_practices_empty_message =>
+      'เพิ่มยอดสะสมหรือชุดบทสวดเพื่อให้สมาชิกปฏิบัติร่วมกัน';
+
+  @override
+  String get space_practices_add => 'เพิ่มการปฏิบัติ';
+
+  @override
+  String get space_practices_drafts => 'ฉบับร่าง';
+
+  @override
+  String get space_practice_deleted => 'ลบการปฏิบัติแล้ว';
+
+  @override
+  String get space_practice_delete_failed => 'ลบไม่ได้ โปรดลองอีกครั้ง';
+
+  @override
+  String get space_practices_drafts_load_failed => 'โหลดชุดบทสวดฉบับร่างไม่ได้';
+
+  @override
+  String get calendar_settings_title => 'Calendar settings';
+
+  @override
+  String get calendar_menu_calendars => 'Calendars';
+
+  @override
+  String get calendar_menu_birthday => 'Birthday';
+
+  @override
+  String get calendar_choose_calendars => 'Choose calendars';
+
+  @override
+  String calendar_default_label(String name) {
+    return '$name (default)';
+  }
+
+  @override
+  String get calendar_from_your_groups => 'From your groups';
+
+  @override
+  String calendar_intro_calendars(String names, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$names calendars',
+      one: '$names calendar',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String calendar_list_and(String first, String last) {
+    return '$first and $last';
+  }
+
+  @override
+  String get calendar_change => 'Change';
+
+  @override
+  String get calendar_more_options => 'More options';
+
+  @override
+  String get calendar_todays_astrology => 'Today’s astrology';
+
+  @override
+  String get calendar_astrology => 'Astrology';
+
+  @override
+  String calendar_day_repeated(String day) {
+    return 'Day $day (repeated)';
+  }
+
+  @override
+  String calendar_day_number(String day) {
+    return 'Day $day';
+  }
+
+  @override
+  String calendar_tibetan_year(String year) {
+    return 'Tibetan year $year';
+  }
+
+  @override
+  String calendar_show_more_count(int count) {
+    return 'Show $count more';
+  }
+
+  @override
+  String get calendar_observance_medicine_buddha => 'Medicine Buddha Day';
+
+  @override
+  String get calendar_observance_guru_rinpoche => 'Guru Rinpoche Day';
+
+  @override
+  String get calendar_observance_dakini => 'Dakini Day';
+
+  @override
+  String get calendar_observance_losar => 'Losar · Tibetan New Year';
+
+  @override
+  String get calendar_observance_uposatha_eve => 'วันโกน';
+
+  @override
+  String get calendar_astrology_yours => 'Your astrology';
+
+  @override
+  String get calendar_astrology_general => 'General astrology';
+
+  @override
+  String calendar_astrology_month(String designation) {
+    return 'Month: $designation';
+  }
+
+  @override
+  String get calendar_birth_sign => 'Birth sign';
+
+  @override
+  String get calendar_tibetan_age => 'Tibetan age';
+
+  @override
+  String get calendar_birth_mewa => 'Birth mewa';
+
+  @override
+  String get calendar_la_rests_at => 'La rests at';
+
+  @override
+  String get calendar_gu_mig_title => 'Gu-mig year';
+
+  @override
+  String get calendar_gu_mig_body =>
+      ' — a year traditionally met with extra care and protective practice.';
+
+  @override
+  String get calendar_five_energies => 'Your five energies';
+
+  @override
+  String get calendar_energy => 'Energy';
+
+  @override
+  String get calendar_this_year => 'This year';
+
+  @override
+  String get calendar_energy_life_force => 'Life force (sog)';
+
+  @override
+  String get calendar_energy_body => 'Body (lü)';
+
+  @override
+  String get calendar_energy_power => 'Power (wangthang)';
+
+  @override
+  String get calendar_energy_wind_horse => 'Wind horse (lungta)';
+
+  @override
+  String get calendar_energy_soul => 'Soul (la)';
+
+  @override
+  String get calendar_rating_very_good => 'Very good';
+
+  @override
+  String get calendar_rating_good => 'Good';
+
+  @override
+  String get calendar_rating_neutral => 'Neutral';
+
+  @override
+  String get calendar_rating_bad => 'Bad';
+
+  @override
+  String get calendar_rating_very_bad => 'Very bad';
+
+  @override
+  String get calendar_days_of_week => 'Your days of the week';
+
+  @override
+  String get calendar_soul_day => 'Soul day';
+
+  @override
+  String get calendar_life_force_day => 'Life-force day';
+
+  @override
+  String get calendar_obstacle_day => 'Obstacle day';
+
+  @override
+  String get calendar_add_birthday_prompt =>
+      'Add your birthday to see your birth sign, five energies and days of the week.';
+
+  @override
+  String get calendar_add_birthday => 'Add birthday';
+
+  @override
+  String get calendar_daily_guidance => 'Daily guidance';
+
+  @override
+  String get calendar_lunar_mansion => 'Lunar mansion';
+
+  @override
+  String get calendar_solar_term => 'Solar term';
+
+  @override
+  String get calendar_auspicious_times => 'Auspicious times';
+
+  @override
+  String get calendar_torma_offering => 'Torma offering';
+
+  @override
+  String get calendar_empty_vase => 'Empty vase';
+
+  @override
+  String get calendar_avoid => 'Avoid';
+
+  @override
+  String get calendar_guidance_naga_day => 'Naga day';
+
+  @override
+  String get calendar_guidance_flag_day => 'Prayer flags';
+
+  @override
+  String get calendar_guidance_fire_ritual => 'Fire ritual';
+
+  @override
+  String get calendar_guidance_hair_cutting => 'Hair cutting';
+
+  @override
+  String get calendar_guidance_inauspicious_day => 'Inauspicious day';
+
+  @override
+  String get calendar_status_very_auspicious => 'very auspicious';
+
+  @override
+  String get calendar_status_auspicious => 'auspicious';
+
+  @override
+  String get calendar_status_neutral => 'neutral';
+
+  @override
+  String get calendar_status_avoid => 'avoid';
+
+  @override
+  String get calendar_status_caution => 'caution';
+
+  @override
+  String get calendar_status_not_recommended => 'not recommended';
+
+  @override
+  String calendar_guidance_tag(String type, String status) {
+    return '$type: $status';
+  }
+
+  @override
+  String get calendar_astrology_unavailable =>
+      'Astrology isn’t available for this day yet.';
+
+  @override
+  String get calendar_birthday_title => 'Birthday';
+
+  @override
+  String get calendar_birthday_privacy =>
+      'Only you can see your birthday. It’s used for your astrology.';
+
+  @override
+  String get calendar_remove_birthday => 'Remove birthday';
+
+  @override
+  String get calendar_birthday_removed => 'Birthday removed';
+
+  @override
+  String get calendar_offline_toast => 'You’re offline. Showing saved dates.';
+
+  @override
+  String get calendar_load_failed_toast => 'Couldn’t load the calendar.';
+
+  @override
+  String get calendar_try_again => 'Try again';
 }

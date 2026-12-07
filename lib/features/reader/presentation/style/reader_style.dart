@@ -26,10 +26,14 @@ class ReaderStyle {
     );
   }
 
-  /// The style at [context], following the reader's settings via [ref].
+  /// The style at [context], following the reader's settings via [ref],
+  /// for the text [ReaderChineseScope] says [context] is in.
   static ReaderStyle of(BuildContext context, WidgetRef ref) => ReaderStyle(
     palette: ReaderPalette.resolve(Theme.of(context), ref),
-    type: ReaderTypography.resolve(ref),
+    type: ReaderTypography.resolve(
+      ref,
+      chinese: ReaderChineseScope.of(context),
+    ),
   );
 
   /// The app theme at [context] with the reader's page background, for a
@@ -42,4 +46,29 @@ class ReaderStyle {
       appBarTheme: theme.appBarTheme.copyWith(backgroundColor: background),
     );
   }
+}
+
+/// Tells the reader's lines below it whether the text they belong to is
+/// Simplified Chinese, so a line with only characters both scripts share
+/// takes its text's font rather than guessing from itself.
+class ReaderChineseScope extends InheritedWidget {
+  const ReaderChineseScope({
+    super.key,
+    required this.scripts,
+    required super.child,
+  });
+
+  final ReaderChineseScripts scripts;
+
+  /// The scripts of the text at [context]; [ReaderChineseScripts.none]
+  /// outside any text.
+  static ReaderChineseScripts of(BuildContext context) =>
+      context
+          .dependOnInheritedWidgetOfExactType<ReaderChineseScope>()
+          ?.scripts ??
+      ReaderChineseScripts.none;
+
+  @override
+  bool updateShouldNotify(ReaderChineseScope oldWidget) =>
+      scripts != oldWidget.scripts;
 }

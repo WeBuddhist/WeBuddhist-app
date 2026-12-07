@@ -735,8 +735,7 @@ class AppLocalizationsBo extends AppLocalizations {
   String get notification_row_group_chats => 'ཚོགས་པའི་གླེང་མོལ།';
 
   @override
-  String get notification_row_my_prayer_requests =>
-      'ངའི་ཐུགས་སྨོན་སྐྱབས་འཇུག་ཞུ་བ།';
+  String get notification_row_my_prayer_requests => 'ངའི་སྐྱབས་ཞུ།';
 
   @override
   String get notification_row_others_prayer_requests =>
@@ -790,6 +789,26 @@ class AppLocalizationsBo extends AppLocalizations {
 
   @override
   String get onboarding_tradition_show_all_title => 'ཡོངས་རྫོགས་སྟོན་རོགས།';
+
+  @override
+  String get onboarding_live_events_title => 'Ongoing Events:';
+
+  @override
+  String get onboarding_live_events_subtitle => 'Tap an event to join.';
+
+  @override
+  String get onboarding_live_events_live_now => 'Live now';
+
+  @override
+  String get onboarding_live_events_maybe_later => 'Maybe later';
+
+  @override
+  String get onboarding_live_events_empty =>
+      'No events are live right now. You can find events later in Connect.';
+
+  @override
+  String get onboarding_live_events_join_failed =>
+      'Couldn\'t join this event. Please try again.';
 
   @override
   String get plan_go_to_practice => 'ཉམས་ལེན་ཚན་པར་ཕེབས།';
@@ -987,7 +1006,7 @@ class AppLocalizationsBo extends AppLocalizations {
   String get home_group_events => 'གདམ་བསྒྲིགས་བྱེད་སྒོ།';
 
   @override
-  String get home_community_feed => 'From the community';
+  String get home_community_feed => 'ཚོགས་སྡེ་ཁག་ནས་སྤེལ་བ།';
 
   @override
   String get home_poems => 'སྙན་ངག';
@@ -1044,7 +1063,7 @@ class AppLocalizationsBo extends AppLocalizations {
   String get connect_event_accumulation_online => 'Online';
 
   @override
-  String get connect_event_accumulation_in_person => 'In-person';
+  String get connect_event_accumulation_in_person => 'ངོ་བཅར།';
 
   @override
   String get connect_event_has_ended => 'This event has ended';
@@ -1066,7 +1085,7 @@ class AppLocalizationsBo extends AppLocalizations {
 
   @override
   String connect_event_participants_attending(int count) {
-    return 'མཉམ་ཞུགས་མཁན། $count';
+    return 'མཉམ་ཞུགས་མཁན་ $count །';
   }
 
   @override
@@ -1891,7 +1910,7 @@ class AppLocalizationsBo extends AppLocalizations {
   String get calendar_choose_calendar => 'ལོ་ཐོ་འདེམས།';
 
   @override
-  String get settings_calendar_row => 'Calendar';
+  String get settings_calendar_row => 'ལོ་ཐོ།';
 
   @override
   String get calendar_tradition_vajrayana => 'རྡོ་རྗེ་ཐེག་པ།';
@@ -1919,6 +1938,12 @@ class AppLocalizationsBo extends AppLocalizations {
 
   @override
   String get calendar_type_burmese => 'འབར་མ།';
+
+  @override
+  String get calendar_type_mahanikaya => 'མ་ཧཱ་ནི་ཀཱ་ཡ།';
+
+  @override
+  String get calendar_type_myanmar => 'མྱན་མར།';
 
   @override
   String get calendar_type_lao => 'ལའོ།';
@@ -2870,7 +2895,7 @@ class AppLocalizationsBo extends AppLocalizations {
   }
 
   @override
-  String get plan_shorts_title => 'སྤྱི་ཚོགས་ཀྱི་བརྙན་ཐུང་།';
+  String get plan_shorts_title => 'ཚོགས་སྡེས་སྤེལ་བའི་བརྙན་ཐུང་།';
 
   @override
   String get author_details_load_error =>
@@ -3532,7 +3557,8 @@ class AppLocalizationsBo extends AppLocalizations {
       'The prayer request couldn\'t be deleted';
 
   @override
-  String get event_prayer_choose_intention => 'སྨོན་ལམ་གྱི་དམིགས་ཡུལ་ཞིག་འདེམས';
+  String get event_prayer_choose_intention =>
+      'སྨོན་ལམ་གྱི་དམིགས་ཡུལ་ཞིག་འདེམས།';
 
   @override
   String get event_prayer_intentions_failed =>
@@ -3587,7 +3613,7 @@ class AppLocalizationsBo extends AppLocalizations {
   String get event_prayer_sort_most_prayed => 'ཐུགས་སྨོན་རག་མང་ཤོས་ནས་སྟོན།';
 
   @override
-  String get event_prayer_sort_newest => 'སྐྱབས་ཞུ་གསར་ཤོས་ནས་སྟོན།';
+  String get event_prayer_sort_newest => 'གསར་ཤོས་ནས་སྟོན།';
 
   @override
   String get event_prayer_sort_oldest => 'སྐྱབས་ཞུ་རྙིང་ཤོས་ནས་སྟོན།';
@@ -3608,18 +3634,18 @@ class AppLocalizationsBo extends AppLocalizations {
   String get event_prayer_see_translation => 'See translation';
 
   @override
-  String get event_prayer_see_original => 'See original';
+  String get event_prayer_see_original => 'མ་ཡིག་སྟོན།';
 
   @override
   String event_prayer_translated_from(String language) {
-    return 'Translated from $language';
+    return '$language ནས་འགྱུར།';
   }
 
   @override
   String get event_prayer_translated => 'Translated';
 
   @override
-  String get event_prayer_sort_mine => 'My prayers';
+  String get event_prayer_sort_mine => 'ངའི་སྐྱབས་ཞུ།';
 
   @override
   String get event_prayer_section_active => 'Active';
@@ -3648,32 +3674,32 @@ class AppLocalizationsBo extends AppLocalizations {
   String get event_prayer_find => 'Find a prayer for you';
 
   @override
-  String get event_prayer_random => 'Random';
+  String get event_prayer_random => 'གོ་རིམ་ངེས་མེད།';
 
   @override
-  String get event_prayer_finding => 'Finding a prayer...';
+  String get event_prayer_finding => 'སྐྱབས་ཞུ་ཞིག་འཚོལ་བཞིན་པ་་་་';
 
   @override
-  String get event_prayer_found => 'A prayer for you';
+  String get event_prayer_found => 'མི་འདི་ལ་ཐུགས་སྨོན་ཞིག་གནང་དགོས་འདུག';
 
   @override
   String get event_prayer_skip => 'Skip';
 
   @override
-  String get event_prayer_next => 'Next prayer';
+  String get event_prayer_next => 'སྐྱབས་ཞུ་རྗེས་མ།';
 
   @override
   String get event_prayer_be_first => 'Be the first to pray';
 
   @override
-  String get event_prayer_random_empty_title => 'No prayers to find yet';
+  String get event_prayer_random_empty_title => 'བཙལ་བྱའི་སྐྱབས་ཞུ་མི་འདུག';
 
   @override
   String get event_prayer_random_empty_body =>
-      'No one else has posted a request here yet';
+      'ད་བར་སུས་ཀྱང་སྐྱབས་འཇུག་ཞུས་མི་འདུག';
 
   @override
-  String get event_prayer_random_failed => 'Couldn\'t find a prayer';
+  String get event_prayer_random_failed => 'སྐྱབས་ཞུ་རྙེད་ཀྱི་མི་འདུག';
 
   @override
   String event_prayer_people_count(int count) {
@@ -3691,14 +3717,14 @@ class AppLocalizationsBo extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count prayers',
-      one: '1 prayer',
+      one: 'སྐྱབས་ཞུ་ $count །',
+      other: 'སྐྱབས་ཞུ་ $count །',
     );
     return '$_temp0';
   }
 
   @override
-  String get me_prayer_requests => 'My prayer requests';
+  String get me_prayer_requests => 'ངའི་སྐྱབས་ཞུ།';
 
   @override
   String get me_prayer_requests_empty_title => 'No prayer requests yet';
@@ -5043,4 +5069,556 @@ class AppLocalizationsBo extends AppLocalizations {
   String plan_day_opens_at(String date) {
     return '$date ལ་སྒོ་འབྱེད།';
   }
+
+  @override
+  String get connect_create_a_space => 'ཚོགས་པ་གསར་བཟོ།';
+
+  @override
+  String get space_create_title => 'ཉམས་ལེན་ཚོགས་པ་གསར་བཟོ།';
+
+  @override
+  String get space_create_logo => 'མཚོན་རྟགས།';
+
+  @override
+  String get space_create_banner => 'ཁ་བྱང་པར་རིས།';
+
+  @override
+  String get space_create_optional => '(གདམ་ཀ)';
+
+  @override
+  String get space_create_change_logo => 'མཚོན་རྟགས་བརྗེ།';
+
+  @override
+  String get space_create_change_banner => 'ཁ་བྱང་པར་རིས་བརྗེ།';
+
+  @override
+  String get space_create_upload_photo => 'ཁྱེད་ཀྱི་པར་ནས་ཡར་འཇུག';
+
+  @override
+  String get space_create_choose_preset => 'སྔོན་སྒྲིག་པར་རིས་ནས་འདེམས།';
+
+  @override
+  String get space_create_use => 'བེད་སྤྱོད།';
+
+  @override
+  String get space_create_title_and_about => 'ཁ་བྱང་དང་ངོ་སྤྲོད།';
+
+  @override
+  String get space_create_add_language => 'སྐད་ཡིག་སྣོན།';
+
+  @override
+  String space_create_title_label(String language) {
+    return '$language ཁ་བྱང་།';
+  }
+
+  @override
+  String space_create_description_label(String language) {
+    return '$language ངོ་སྤྲོད།';
+  }
+
+  @override
+  String get space_create_description_hint => 'ཚོགས་པའི་ངོ་སྤྲོད་མདོར་བསྡུས།';
+
+  @override
+  String get space_create_title_required => 'ཁ་བྱང་འབྲི་རོགས།';
+
+  @override
+  String get space_create_visibility => 'ཚོགས་པ་འདི་';
+
+  @override
+  String get space_create_private => 'སྒེར་གྱི།';
+
+  @override
+  String get space_create_public => 'སྤྱི་ཡོངས།';
+
+  @override
+  String get space_create_tradition => 'ལུགས་སྲོལ།';
+
+  @override
+  String get space_create_tradition_required => 'Choose a tradition';
+
+  @override
+  String space_create_terms_agree(String terms) {
+    return 'ངས་$termsབཀླགས་ནས་ཁས་ལེན་བྱས།';
+  }
+
+  @override
+  String get space_create_terms_link => 'ཆ་རྐྱེན་དང་སྒྲིག་གཞི།';
+
+  @override
+  String get space_create_success => 'ཁྱེད་ཀྱི་ཉམས་ལེན་ཚོགས་པ་གྲ་སྒྲིག་ཡོད།';
+
+  @override
+  String get space_create_failed =>
+      'ཚོགས་པ་གསར་བཟོ་མ་ཐུབ། བསྐྱར་དུ་ཚོད་ལྟ་བྱོས།';
+
+  @override
+  String get space_create_publish_failed =>
+      'ཚོགས་པ་ཉར་ཚགས་བྱས་ཡོད་ཀྱང་འགྲེམས་སྟོན་བྱེད་མ་ཐུབ། བསྐྱར་དུ་ཚོད་ལྟ་བྱོས།';
+
+  @override
+  String get space_create_name_rejected =>
+      'ཚོགས་པའི་མིང་ནང་མི་འོས་པའི་ཚིག་ཡོད། བསྒྱུར་ནས་བསྐྱར་དུ་ཚོད་ལྟ་བྱོས།';
+
+  @override
+  String get space_edit_title => 'ཚོགས་པ་བཟོ་བཅོས།';
+
+  @override
+  String get space_edit_load_failed =>
+      'ཚོགས་པ་འདི་ཕབ་ལེན་མ་ཐུབ། བསྐྱར་དུ་ཚོད་ལྟ་བྱོས།';
+
+  @override
+  String get space_edit_save => 'བཟོ་བཅོས་ཉར་ཚགས།';
+
+  @override
+  String get space_edit_saved => 'བཟོ་བཅོས་ཉར་ཚགས་བྱས་ཟིན།';
+
+  @override
+  String get space_edit_save_failed =>
+      'བཟོ་བཅོས་ཉར་ཚགས་མ་ཐུབ། བསྐྱར་དུ་ཚོད་ལྟ་བྱོས།';
+
+  @override
+  String get space_edit_markdown_hint =>
+      'Markdown བེད་སྤྱོད་ཆོག མིག་ལ་མནན་ནས་སྔོན་ལྟ་བྱོས།';
+
+  @override
+  String get space_edit_links => 'སྦྲེལ་ཐག';
+
+  @override
+  String get space_edit_links_subtitle => 'དྲ་ཚིགས་དང་སྤྱི་ཚོགས་དྲ་བ།';
+
+  @override
+  String get space_edit_add_link => '+ སྦྲེལ་ཐག་སྣོན།';
+
+  @override
+  String get space_edit_link_type => 'རིགས།';
+
+  @override
+  String get space_edit_link_url => 'URL';
+
+  @override
+  String get space_edit_link_invalid => 'རིགས་འདིའི་སྦྲེལ་ཐག་ཏག་ཏག་འཇུག་རོགས།';
+
+  @override
+  String get space_edit_remove_link => 'སྦྲེལ་ཐག་སུབ།';
+
+  @override
+  String get about_social_email => 'གློག་འཕྲིན།';
+
+  @override
+  String get space_settings_title => 'ཚོགས་པའི་སྒྲིག་འགོད།';
+
+  @override
+  String get space_settings_profile => 'ངོ་སྤྲོད།';
+
+  @override
+  String get space_settings_edit_details => 'ཞིབ་ཕྲ་བཟོ་བཅོས།';
+
+  @override
+  String get space_settings_edit_details_subtitle =>
+      'མིང་། འགྲེལ་བཤད། ཁེབས་རི་མོ། ཆོས་ལུགས།';
+
+  @override
+  String get space_settings_notifications => 'གསར་བརྡ།';
+
+  @override
+  String get space_settings_delete => 'ཚོགས་པ་སུབ།';
+
+  @override
+  String get space_settings_delete_confirm_title => 'ཚོགས་པ་འདི་སུབ་དགོས་སམ།';
+
+  @override
+  String get space_settings_delete_confirm_message =>
+      'ཚོགས་པ་དང་དེའི་ནང་གི་ཡོད་ཚད་ཚོགས་མི་ཡོངས་ལས་སུབ་འགྲོ། འདི་ཕྱིར་ལྡོག་བྱེད་མི་ཐུབ།';
+
+  @override
+  String get space_settings_delete_failed =>
+      'ཚོགས་པ་སུབ་མ་ཐུབ། བསྐྱར་དུ་ཚོད་ལྟ་བྱོས།';
+
+  @override
+  String get space_settings_deleted => 'ཚོགས་པ་སུབ་ཟིན།';
+
+  @override
+  String get space_accumulator_create_title => 'བསགས་གྲངས་གསར་བཟོ།';
+
+  @override
+  String get space_accumulator_edit_title => 'བསགས་གྲངས་བཟོ་བཅོས།';
+
+  @override
+  String get space_accumulator_cover => 'ཁ་ཤོག་གི་པར།';
+
+  @override
+  String get space_accumulator_change_image => 'པར་བརྗེ།';
+
+  @override
+  String get space_accumulator_cover_required => 'ཁ་ཤོག་གི་པར་ཞིག་ཁ་སྣོན་གནང་།';
+
+  @override
+  String get space_accumulator_description_required => 'འགྲེལ་བཤད་འབྲི་རོགས།';
+
+  @override
+  String get space_accumulator_target => 'དམིགས་ཚད་གྲངས་ཀ';
+
+  @override
+  String get space_accumulator_target_hint => 'དཔེར་ན། ༡༠༠༠༠';
+
+  @override
+  String get space_accumulator_target_invalid =>
+      '༡ ཡན་གྱི་གྲངས་ཆ་ཚང་ཞིག་འབྲི་རོགས།';
+
+  @override
+  String get space_accumulator_start_date => 'འགོ་འཛུགས་ཚེས་གྲངས།';
+
+  @override
+  String get space_accumulator_end_date => 'མཇུག་སྒྲིལ་ཚེས་གྲངས།';
+
+  @override
+  String get space_accumulator_choose_date => 'ཚེས་གྲངས་འདེམས།';
+
+  @override
+  String get space_accumulator_end_before_start =>
+      'མཇུག་སྒྲིལ་ཚེས་གྲངས་དེ་འགོ་འཛུགས་ཚེས་གྲངས་ཀྱི་སྔོན་ལ་ཡོང་མི་ཆོག';
+
+  @override
+  String get space_accumulator_preset => 'སྦྲེལ་ཡོད་སྔོན་སྒྲིག';
+
+  @override
+  String get space_accumulator_preset_none => 'མེད། (གདམ་ཀ)';
+
+  @override
+  String get space_accumulator_preset_help =>
+      'བེད་སྤྱོད་པས་གྲངས་འདྲེན་བྱེད་པའི་སྤྱི་སྤྱོད་སྔོན་སྒྲིག་ (སྔགས་དང་/ཡང་ན་ཡིག་ཆ།) ཞིག་ལ་སྦྲེལ་ཆོག';
+
+  @override
+  String get space_accumulator_mantra => 'སྔགས།';
+
+  @override
+  String get space_accumulator_mantra_search => 'སྔགས་འཚོལ།';
+
+  @override
+  String get space_accumulator_mantra_help =>
+      'གདམ་ཀ སྔོན་སྒྲིག་གི་སྔགས་ཀྱི་ཚབ་ཏུ་སྤྱོད། མཉམ་སྤྱོད་དཔེ་མཛོད་དང་ཚོགས་པ་འདིའི་རང་གི་སྔགས་རྣམས་སྟོན།';
+
+  @override
+  String get space_accumulator_mantra_preset_conflict =>
+      'ཚོགས་པ་འདིའི་རང་གི་སྔགས་དེ་སྦྲེལ་ཡོད་སྔོན་སྒྲིག་དང་མཉམ་དུ་སྤྱོད་མི་ཐུབ། དཔེ་མཛོད་ཀྱི་སྔགས་ཤིག་འདེམས་པའམ་སྔོན་སྒྲིག་དེ་མེད་པ་བཟོ་རོགས།';
+
+  @override
+  String get space_accumulator_mantra_empty => 'སྔགས་མ་རྙེད།';
+
+  @override
+  String get space_accumulator_mantras_load_failed => 'སྔགས་ཕབ་ལེན་བྱེད་མ་ཐུབ།';
+
+  @override
+  String get space_accumulator_bead => 'ཕྲེང་རྡོག';
+
+  @override
+  String get space_accumulator_links_subtitle => 'བརྙན་ཟློས་དང་སྦྲེལ་ཐག་གཞན།';
+
+  @override
+  String get space_accumulator_link_invalid =>
+      'https:// ནས་འགོ་འཛུགས་པའི་དྲ་ཚིགས་ཁ་བྱང་ཞིག་འབྲི་རོགས།';
+
+  @override
+  String get space_accumulator_created => 'བསགས་གྲངས་གསར་བཟོ་བྱས་ཟིན།';
+
+  @override
+  String get space_accumulator_save_failed =>
+      'བསགས་གྲངས་ཉར་ཚགས་བྱེད་མ་ཐུབ། ཡང་བསྐྱར་ཚོད་ལྟ་གནང་རོགས།';
+
+  @override
+  String get space_accumulator_load_failed => 'བསགས་གྲངས་ཕབ་ལེན་བྱེད་མ་ཐུབ།';
+
+  @override
+  String get space_accumulator_delete_message =>
+      'ཚོགས་མི་ཡོངས་ལས་མེད་པ་བཟོ་ངེས། འདི་ཕྱིར་ལྡོག་མི་ཐུབ།';
+
+  @override
+  String get space_practices_title => 'ཉམས་ལེན།';
+
+  @override
+  String get space_practices_add_accumulator => 'བསགས་གྲངས་ཁ་སྣོན།';
+
+  @override
+  String get space_practices_new_chant_book => 'ཞལ་འདོན་དེབ་གསར་པ།';
+
+  @override
+  String get space_practices_empty_title => 'ད་དུང་ཉམས་ལེན་མེད།';
+
+  @override
+  String get space_practices_empty_message =>
+      'ཚོགས་མི་རྣམས་ཀྱིས་མཉམ་དུ་ཉམས་ལེན་བྱེད་པར་བསགས་གྲངས་སམ་ཞལ་འདོན་དེབ་ཅིག་ཁ་སྣོན་གནང་།';
+
+  @override
+  String get space_practices_add => 'ཉམས་ལེན་ཁ་སྣོན།';
+
+  @override
+  String get space_practices_drafts => 'ཟིན་བྲིས།';
+
+  @override
+  String get space_practice_deleted => 'ཉམས་ལེན་བསུབས་ཟིན།';
+
+  @override
+  String get space_practice_delete_failed =>
+      'བསུབ་མ་ཐུབ། ཡང་བསྐྱར་ཚོད་ལྟ་གནང་རོགས།';
+
+  @override
+  String get space_practices_drafts_load_failed =>
+      'ཟིན་བྲིས་ཀྱི་ཞལ་འདོན་དེབ་ཕབ་ལེན་བྱེད་མ་ཐུབ།';
+
+  @override
+  String get calendar_settings_title => 'Calendar settings';
+
+  @override
+  String get calendar_menu_calendars => 'Calendars';
+
+  @override
+  String get calendar_menu_birthday => 'Birthday';
+
+  @override
+  String get calendar_choose_calendars => 'Choose calendars';
+
+  @override
+  String calendar_default_label(String name) {
+    return '$name (default)';
+  }
+
+  @override
+  String get calendar_from_your_groups => 'From your groups';
+
+  @override
+  String calendar_intro_calendars(String names, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$names calendars',
+      one: '$names calendar',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String calendar_list_and(String first, String last) {
+    return '$first and $last';
+  }
+
+  @override
+  String get calendar_change => 'Change';
+
+  @override
+  String get calendar_more_options => 'More options';
+
+  @override
+  String get calendar_todays_astrology => 'Today’s astrology';
+
+  @override
+  String get calendar_astrology => 'Astrology';
+
+  @override
+  String calendar_day_repeated(String day) {
+    return 'Day $day (repeated)';
+  }
+
+  @override
+  String calendar_day_number(String day) {
+    return 'Day $day';
+  }
+
+  @override
+  String calendar_tibetan_year(String year) {
+    return 'Tibetan year $year';
+  }
+
+  @override
+  String calendar_show_more_count(int count) {
+    return 'Show $count more';
+  }
+
+  @override
+  String get calendar_observance_medicine_buddha => 'Medicine Buddha Day';
+
+  @override
+  String get calendar_observance_guru_rinpoche => 'Guru Rinpoche Day';
+
+  @override
+  String get calendar_observance_dakini => 'Dakini Day';
+
+  @override
+  String get calendar_observance_losar => 'Losar · Tibetan New Year';
+
+  @override
+  String get calendar_observance_uposatha_eve => 'གསོ་སྦྱོང་གི་སྔ་ཉིན།';
+
+  @override
+  String get calendar_astrology_yours => 'Your astrology';
+
+  @override
+  String get calendar_astrology_general => 'General astrology';
+
+  @override
+  String calendar_astrology_month(String designation) {
+    return 'Month: $designation';
+  }
+
+  @override
+  String get calendar_birth_sign => 'Birth sign';
+
+  @override
+  String get calendar_tibetan_age => 'Tibetan age';
+
+  @override
+  String get calendar_birth_mewa => 'Birth mewa';
+
+  @override
+  String get calendar_la_rests_at => 'La rests at';
+
+  @override
+  String get calendar_gu_mig_title => 'Gu-mig year';
+
+  @override
+  String get calendar_gu_mig_body =>
+      ' — a year traditionally met with extra care and protective practice.';
+
+  @override
+  String get calendar_five_energies => 'Your five energies';
+
+  @override
+  String get calendar_energy => 'Energy';
+
+  @override
+  String get calendar_this_year => 'This year';
+
+  @override
+  String get calendar_energy_life_force => 'Life force (sog)';
+
+  @override
+  String get calendar_energy_body => 'Body (lü)';
+
+  @override
+  String get calendar_energy_power => 'Power (wangthang)';
+
+  @override
+  String get calendar_energy_wind_horse => 'Wind horse (lungta)';
+
+  @override
+  String get calendar_energy_soul => 'Soul (la)';
+
+  @override
+  String get calendar_rating_very_good => 'Very good';
+
+  @override
+  String get calendar_rating_good => 'Good';
+
+  @override
+  String get calendar_rating_neutral => 'Neutral';
+
+  @override
+  String get calendar_rating_bad => 'Bad';
+
+  @override
+  String get calendar_rating_very_bad => 'Very bad';
+
+  @override
+  String get calendar_days_of_week => 'Your days of the week';
+
+  @override
+  String get calendar_soul_day => 'Soul day';
+
+  @override
+  String get calendar_life_force_day => 'Life-force day';
+
+  @override
+  String get calendar_obstacle_day => 'Obstacle day';
+
+  @override
+  String get calendar_add_birthday_prompt =>
+      'Add your birthday to see your birth sign, five energies and days of the week.';
+
+  @override
+  String get calendar_add_birthday => 'Add birthday';
+
+  @override
+  String get calendar_daily_guidance => 'Daily guidance';
+
+  @override
+  String get calendar_lunar_mansion => 'Lunar mansion';
+
+  @override
+  String get calendar_solar_term => 'Solar term';
+
+  @override
+  String get calendar_auspicious_times => 'Auspicious times';
+
+  @override
+  String get calendar_torma_offering => 'Torma offering';
+
+  @override
+  String get calendar_empty_vase => 'Empty vase';
+
+  @override
+  String get calendar_avoid => 'Avoid';
+
+  @override
+  String get calendar_guidance_naga_day => 'Naga day';
+
+  @override
+  String get calendar_guidance_flag_day => 'Prayer flags';
+
+  @override
+  String get calendar_guidance_fire_ritual => 'Fire ritual';
+
+  @override
+  String get calendar_guidance_hair_cutting => 'Hair cutting';
+
+  @override
+  String get calendar_guidance_inauspicious_day => 'Inauspicious day';
+
+  @override
+  String get calendar_status_very_auspicious => 'very auspicious';
+
+  @override
+  String get calendar_status_auspicious => 'auspicious';
+
+  @override
+  String get calendar_status_neutral => 'neutral';
+
+  @override
+  String get calendar_status_avoid => 'avoid';
+
+  @override
+  String get calendar_status_caution => 'caution';
+
+  @override
+  String get calendar_status_not_recommended => 'not recommended';
+
+  @override
+  String calendar_guidance_tag(String type, String status) {
+    return '$type: $status';
+  }
+
+  @override
+  String get calendar_astrology_unavailable =>
+      'Astrology isn’t available for this day yet.';
+
+  @override
+  String get calendar_birthday_title => 'Birthday';
+
+  @override
+  String get calendar_birthday_privacy =>
+      'Only you can see your birthday. It’s used for your astrology.';
+
+  @override
+  String get calendar_remove_birthday => 'Remove birthday';
+
+  @override
+  String get calendar_birthday_removed => 'Birthday removed';
+
+  @override
+  String get calendar_offline_toast => 'You’re offline. Showing saved dates.';
+
+  @override
+  String get calendar_load_failed_toast => 'Couldn’t load the calendar.';
+
+  @override
+  String get calendar_try_again => 'Try again';
 }

@@ -97,9 +97,9 @@ class _SegmentContent extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final language = Localizations.localeOf(context).languageCode;
+    final language = Localizations.localeOf(context).toLanguageTag();
     final lineHeight = getLineHeight(language) ?? 1.6;
-    final fontFamily = getSystemFontFamily(language);
+    final fontFamily = getSystemFontFamily(language, text: content);
 
     return SingleChildScrollView(
       controller: scrollController,

@@ -189,6 +189,7 @@ class AppAssets {
   static const IconData instagram = PhosphorIconsRegular.instagramLogo;
   static const IconData facebook = PhosphorIconsRegular.facebookLogo;
   static const IconData twitter = PhosphorIconsRegular.xLogo;
+  static const IconData envelope = PhosphorIconsRegular.envelopeSimple;
   static const IconData youtube = PhosphorIconsRegular.youtubeLogo;
   static const IconData tiktok = PhosphorIconsRegular.tiktokLogo;
   static const IconData linkedin = PhosphorIconsRegular.linkedinLogo;
@@ -207,6 +208,8 @@ class AppAssets {
   static const IconData bookOpen = PhosphorIconsRegular.bookOpen;
   static const IconData calendarDots = PhosphorIconsRegular.calendarDots;
   static const IconData calendarBlank = PhosphorIconsRegular.calendarBlank;
+  static const IconData cake = PhosphorIconsRegular.cake;
+  static const IconData checkCircleFill = PhosphorIconsFill.checkCircle;
   static const IconData hourglass = PhosphorIconsRegular.hourglass;
   static const IconData mapPinFill = PhosphorIconsFill.mapPin;
   static const IconData mapPin = PhosphorIconsRegular.mapPin;

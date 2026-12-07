@@ -261,7 +261,7 @@
   "@chant_book_status_everyone_note": {
     "description": "Line under Everyone on a space chant book."
   },
-  "chant_book_add_chants_count": "{count, plural, =0 {Add chants} =1 {Add 1 chant} other {Add {count} chants}}",
+  "chant_book_add_chants_count": "{count, plural,\n=0 {Add chants}\n=1 {Add 1 chant}\nother {Add {count} chants}\n}",
   "@chant_book_add_chants_count": {
     "description": "Button on Add chants for a space chant book: how many new chants it adds.",
     "placeholders": {
@@ -571,6 +571,12 @@
   "onboarding_tradition_title": "How do you follow the Buddha’s teachings?",
   "onboarding_tradition_subtitle": "Choose one or more traditions for your content. You can change this anytime in Settings.",
   "onboarding_tradition_show_all_title": "Show me everything",
+  "onboarding_live_events_title": "Ongoing Events:",
+  "onboarding_live_events_subtitle": "Tap an event to join.",
+  "onboarding_live_events_live_now": "Live now",
+  "onboarding_live_events_maybe_later": "Maybe later",
+  "onboarding_live_events_empty": "No events are live right now. You can find events later in Connect.",
+  "onboarding_live_events_join_failed": "Couldn't join this event. Please try again.",
   "plan_go_to_practice": "Go to practice",
   "plan_starts_soon_title": "Starts soon",
   "plan_joining_late_title": "Joining after start date",
@@ -1119,6 +1125,8 @@
   "calendar_type_sinhalese": "Sinhalese",
   "calendar_type_thai": "Thai",
   "calendar_type_burmese": "Burmese",
+  "calendar_type_mahanikaya": "Maha Nikaya",
+  "calendar_type_myanmar": "Myanmar",
   "calendar_type_lao": "Lao",
   "calendar_type_chinese": "Chinese",
   "calendar_type_vietnamese": "Vietnamese",
@@ -1803,7 +1811,7 @@
   "group_chat_tap_to_remove": "Tap to remove",
   "group_chat_reply_parent_gone": "That message is no longer available, so the quote was removed. Send again to post your message",
   "group_chat_preview_photo": "Photo",
-  "group_chat_preview_photos": "{count, plural, =1 {1 photo} other {{count} photos}}",
+  "group_chat_preview_photos": "{count, plural,\n=1 {1 photo}\nother {{count} photos}\n}",
   "@group_chat_preview_photos": {
     "placeholders": {
       "count": {
@@ -1812,7 +1820,7 @@
     }
   },
   "group_chat_preview_video": "Video",
-  "group_chat_preview_videos": "{count, plural, =1 {1 video} other {{count} videos}}",
+  "group_chat_preview_videos": "{count, plural,\n=1 {1 video}\nother {{count} videos}\n}",
   "@group_chat_preview_videos": {
     "placeholders": {
       "count": {
@@ -2015,7 +2023,7 @@
   "event_replays_empty": "No recordings yet",
   "event_puja_starts_in": "Puja starts in",
   "event_puja_not_started": "Puja not started yet",
-  "event_prayer_requests": "Prayer requests",
+  "event_prayer_requests": "Blessing request",
   "event_prayer_request_count": "{count, plural,\n=1 {1 request}\nother {{count} requests}\none {1 request}\n}",
   "@event_prayer_request_count": {
     "placeholders": {
@@ -2024,10 +2032,10 @@
       }
     }
   },
-  "event_prayer_empty_title": "No prayer requests yet",
+  "event_prayer_empty_title": "No blessing requests yet",
   "event_prayer_empty_body": "Your request and your space's requests will appear here",
-  "event_prayer_add": "Add a prayer request",
-  "event_prayer_hint": "Share a prayer request",
+  "event_prayer_add": "Add a blessing request",
+  "event_prayer_hint": "Share a blessing request",
   "event_prayer_hint_intention": "Request a prayer for: {topics}",
   "@event_prayer_hint_intention": {
     "placeholders": {
@@ -2036,11 +2044,11 @@
       }
     }
   },
-  "event_prayer_load_failed": "Prayer requests couldn't be loaded",
-  "event_prayer_closed": "Prayer requests are closed for this event",
+  "event_prayer_load_failed": "Blessing requests couldn't be loaded",
+  "event_prayer_closed": "Blessing requests are closed for this event",
   "group_prayer_closed": "Prayer requests are closed for this space",
   "group_prayer_delete_body": "It will be removed for everyone in this space.",
-  "event_prayer_pray": "Pray",
+  "event_prayer_pray": "Blessing",
   "event_prayer_my_count": "+{count}",
   "@event_prayer_my_count": {
     "placeholders": {
@@ -2049,17 +2057,17 @@
       }
     }
   },
-  "event_prayer_new_request": "New prayer request",
+  "event_prayer_new_request": "New blessing request",
   "event_prayer_edit_request": "Edit prayer request",
   "event_prayer_delete_title": "Delete prayer request?",
   "event_prayer_delete_body": "It will be removed for everyone in this event.",
   "event_prayer_delete_failed": "The prayer request couldn't be deleted",
   "event_prayer_choose_intention": "Choose an intention",
   "event_prayer_intentions_failed": "Intentions couldn't be loaded",
-  "event_prayer_request_button": "Request prayer",
+  "event_prayer_request_button": "Request blessing",
   "event_prayer_you": "You",
-  "event_prayer_waiting_first": "Waiting for the first prayer...",
-  "event_prayer_more_praying": "+{count} more prayed",
+  "event_prayer_waiting_first": "Waiting for the first blessing...",
+  "event_prayer_more_praying": "+{count} more blessing",
   "@event_prayer_more_praying": {
     "placeholders": {
       "count": {
@@ -2067,7 +2075,7 @@
       }
     }
   },
-  "event_prayer_people_praying": "{count, plural,\n=1 {{count} person prayed}\nother {{count} people prayed}\n}",
+  "event_prayer_people_praying": "{count, plural,\n=1 {{count} blessing}\nother {{count} more blessing}\n}",
   "@event_prayer_people_praying": {
     "placeholders": {
       "count": {
@@ -2075,10 +2083,10 @@
       }
     }
   },
-  "event_prayer_praying_for_you": "Prayed for you",
+  "event_prayer_praying_for_you": "You received blessing",
   "event_prayer_your_request": "Your request",
   "event_prayer_supporters_failed": "Couldn't load who is praying.",
-  "event_prayer_no_supporters": "No one is praying yet",
+  "event_prayer_no_supporters": "No blessing yet",
   "event_prayer_sort_by": "Pray for",
   "event_prayer_sort_needs_prayers": "Needs prayers",
   "event_prayer_sort_most_prayed": "Most prayed",
@@ -2109,10 +2117,10 @@
   "event_prayer_update_failed": "The prayer request couldn't be updated",
   "event_prayer_find": "Find a prayer for you",
   "event_prayer_random": "Random",
-  "event_prayer_finding": "Finding a prayer...",
-  "event_prayer_found": "A prayer for you",
+  "event_prayer_finding": "Finding a blessing request...",
+  "event_prayer_found": "This person needs your prayer",
   "event_prayer_skip": "Skip",
-  "event_prayer_next": "Next prayer",
+  "event_prayer_next": "Next prayer request",
   "event_prayer_be_first": "Be the first to pray",
   "event_prayer_random_empty_title": "No prayers to find yet",
   "event_prayer_random_empty_body": "No one else has posted a request here yet",
@@ -2833,5 +2841,267 @@
         "type": "String"
       }
     }
-  }
+  },
+  "connect_create_a_space": "Create a space",
+  "space_create_title": "Create practice space",
+  "space_create_logo": "Logo",
+  "space_create_banner": "Banner",
+  "space_create_optional": "(Optional)",
+  "space_create_change_logo": "Change logo",
+  "space_create_change_banner": "Change banner",
+  "space_create_upload_photo": "Upload from your photos",
+  "space_create_choose_preset": "Choose from preset images",
+  "space_create_use": "Use",
+  "space_create_title_and_about": "Title & About",
+  "space_create_add_language": "Add language",
+  "space_create_title_label": "{language} title",
+  "@space_create_title_label": {
+    "description": "Label above a language's title field, e.g. 'English title'",
+    "placeholders": {
+      "language": {
+        "type": "String"
+      }
+    }
+  },
+  "space_create_description_label": "{language} description",
+  "@space_create_description_label": {
+    "description": "Label above a language's description field, e.g. 'English description'",
+    "placeholders": {
+      "language": {
+        "type": "String"
+      }
+    }
+  },
+  "space_create_description_hint": "A brief description about the space",
+  "space_create_title_required": "Enter a title",
+  "space_create_visibility": "Make this space",
+  "space_create_private": "Private",
+  "space_create_public": "Public",
+  "space_create_tradition": "Tradition",
+  "space_create_tradition_required": "Choose a tradition",
+  "space_create_terms_agree": "I have read and agree to the {terms}",
+  "@space_create_terms_agree": {
+    "description": "Checkbox sentence on the create-space form; {terms} is the tappable space_create_terms_link",
+    "placeholders": {
+      "terms": {
+        "type": "String"
+      }
+    }
+  },
+  "space_create_terms_link": "Terms and Conditions",
+  "space_create_success": "Your practice space is ready",
+  "space_create_failed": "Couldn't create the space. Please try again.",
+  "space_create_publish_failed": "Your space was saved but couldn't go live. Please try again.",
+  "space_create_name_rejected": "The space name contains inappropriate language. Please change it and try again.",
+  "space_edit_title": "Edit space",
+  "space_edit_load_failed": "Couldn't load this space. Please try again.",
+  "space_edit_save": "Save changes",
+  "space_edit_saved": "Changes saved",
+  "space_edit_save_failed": "Couldn't save your changes. Please try again.",
+  "space_edit_markdown_hint": "Markdown supported. Tap the eye to preview.",
+  "space_edit_links": "Links",
+  "space_edit_links_subtitle": "Website & socials",
+  "space_edit_add_link": "+ Add link",
+  "space_edit_link_type": "Type",
+  "space_edit_link_url": "URL",
+  "space_edit_link_invalid": "Enter a valid link for this type",
+  "space_edit_remove_link": "Remove link",
+  "about_social_email": "Email",
+  "space_settings_title": "Group settings",
+  "space_settings_profile": "Profile",
+  "space_settings_edit_details": "Edit details",
+  "space_settings_edit_details_subtitle": "Name, description, cover, tradition",
+  "space_settings_notifications": "Notifications",
+  "space_settings_delete": "Delete group",
+  "space_settings_delete_confirm_title": "Delete this group?",
+  "space_settings_delete_confirm_message": "The group and everything in it will be removed for all members. This can't be undone.",
+  "space_settings_delete_failed": "Couldn't delete the group. Please try again.",
+  "space_settings_deleted": "Group deleted",
+  "space_accumulator_create_title": "Create accumulator",
+  "space_accumulator_edit_title": "Edit accumulator",
+  "space_accumulator_cover": "Cover image",
+  "space_accumulator_change_image": "Change image",
+  "space_accumulator_cover_required": "Add a cover image",
+  "space_accumulator_description_required": "Enter a description",
+  "space_accumulator_target": "Target count",
+  "space_accumulator_target_hint": "e.g. 10000",
+  "space_accumulator_target_invalid": "Enter a whole number of 1 or more",
+  "space_accumulator_start_date": "Start date",
+  "space_accumulator_end_date": "End date",
+  "space_accumulator_choose_date": "Choose date",
+  "space_accumulator_end_before_start": "The end date can't be before the start date",
+  "space_accumulator_preset": "Linked preset",
+  "space_accumulator_preset_none": "None (optional)",
+  "space_accumulator_preset_help": "Optional link to a public preset (mantra and/or text) users count with.",
+  "space_accumulator_mantra": "Mantra",
+  "space_accumulator_mantra_search": "Search mantras",
+  "space_accumulator_mantra_help": "Optional. Used instead of the preset's mantra. Lists the shared library and this group's own mantras.",
+  "space_accumulator_mantra_preset_conflict": "This group's own mantras can't be used with a linked preset. Choose a library mantra or remove the preset.",
+  "space_accumulator_mantra_empty": "No mantras found",
+  "space_accumulator_mantras_load_failed": "Couldn't load mantras.",
+  "space_accumulator_bead": "Mala bead",
+  "space_accumulator_links_subtitle": "Videos and other links",
+  "space_accumulator_link_invalid": "Enter a web address starting with https://",
+  "space_accumulator_created": "Accumulator created",
+  "space_accumulator_save_failed": "Couldn't save the accumulator. Please try again.",
+  "space_accumulator_load_failed": "Couldn't load the accumulator.",
+  "space_accumulator_delete_message": "It will be removed for all members. This can't be undone.",
+  "space_practices_title": "Practices",
+  "space_practices_add_accumulator": "Add accumulator",
+  "space_practices_new_chant_book": "New chant book",
+  "space_practices_empty_title": "No practices yet",
+  "space_practices_empty_message": "Add an accumulator or chant book for members to practise together.",
+  "space_practices_add": "Add practice",
+  "space_practices_drafts": "Drafts",
+  "space_practice_deleted": "Practice deleted",
+  "space_practice_delete_failed": "Couldn't delete. Please try again.",
+  "space_practices_drafts_load_failed": "Couldn't load draft chant books.",
+  "calendar_settings_title": "Calendar settings",
+  "calendar_menu_calendars": "Calendars",
+  "calendar_menu_birthday": "Birthday",
+  "calendar_choose_calendars": "Choose calendars",
+  "calendar_default_label": "{name} (default)",
+  "@calendar_default_label": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "calendar_from_your_groups": "From your groups",
+  "calendar_intro_calendars": "{count, plural,\n=1 {{names} calendar}\nother {{names} calendars}\n}",
+  "@calendar_intro_calendars": {
+    "placeholders": {
+      "names": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "calendar_list_and": "{first} and {last}",
+  "@calendar_list_and": {
+    "placeholders": {
+      "first": {
+        "type": "String"
+      },
+      "last": {
+        "type": "String"
+      }
+    }
+  },
+  "calendar_change": "Change",
+  "calendar_more_options": "More options",
+  "calendar_todays_astrology": "Today’s astrology",
+  "calendar_astrology": "Astrology",
+  "calendar_day_repeated": "Day {day} (repeated)",
+  "@calendar_day_repeated": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "calendar_day_number": "Day {day}",
+  "@calendar_day_number": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "calendar_tibetan_year": "Tibetan year {year}",
+  "@calendar_tibetan_year": {
+    "placeholders": {
+      "year": {
+        "type": "String"
+      }
+    }
+  },
+  "calendar_show_more_count": "Show {count} more",
+  "@calendar_show_more_count": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "calendar_observance_medicine_buddha": "Medicine Buddha Day",
+  "calendar_observance_guru_rinpoche": "Guru Rinpoche Day",
+  "calendar_observance_dakini": "Dakini Day",
+  "calendar_observance_losar": "Losar · Tibetan New Year",
+  "calendar_observance_uposatha_eve": "Uposatha eve",
+  "calendar_astrology_yours": "Your astrology",
+  "calendar_astrology_general": "General astrology",
+  "calendar_astrology_month": "Month: {designation}",
+  "@calendar_astrology_month": {
+    "placeholders": {
+      "designation": {
+        "type": "String"
+      }
+    }
+  },
+  "calendar_birth_sign": "Birth sign",
+  "calendar_tibetan_age": "Tibetan age",
+  "calendar_birth_mewa": "Birth mewa",
+  "calendar_la_rests_at": "La rests at",
+  "calendar_gu_mig_title": "Gu-mig year",
+  "calendar_gu_mig_body": " — a year traditionally met with extra care and protective practice.",
+  "calendar_five_energies": "Your five energies",
+  "calendar_energy": "Energy",
+  "calendar_this_year": "This year",
+  "calendar_energy_life_force": "Life force (sog)",
+  "calendar_energy_body": "Body (lü)",
+  "calendar_energy_power": "Power (wangthang)",
+  "calendar_energy_wind_horse": "Wind horse (lungta)",
+  "calendar_energy_soul": "Soul (la)",
+  "calendar_rating_very_good": "Very good",
+  "calendar_rating_good": "Good",
+  "calendar_rating_neutral": "Neutral",
+  "calendar_rating_bad": "Bad",
+  "calendar_rating_very_bad": "Very bad",
+  "calendar_days_of_week": "Your days of the week",
+  "calendar_soul_day": "Soul day",
+  "calendar_life_force_day": "Life-force day",
+  "calendar_obstacle_day": "Obstacle day",
+  "calendar_add_birthday_prompt": "Add your birthday to see your birth sign, five energies and days of the week.",
+  "calendar_add_birthday": "Add birthday",
+  "calendar_daily_guidance": "Daily guidance",
+  "calendar_lunar_mansion": "Lunar mansion",
+  "calendar_solar_term": "Solar term",
+  "calendar_auspicious_times": "Auspicious times",
+  "calendar_torma_offering": "Torma offering",
+  "calendar_empty_vase": "Empty vase",
+  "calendar_avoid": "Avoid",
+  "calendar_guidance_naga_day": "Naga day",
+  "calendar_guidance_flag_day": "Prayer flags",
+  "calendar_guidance_fire_ritual": "Fire ritual",
+  "calendar_guidance_hair_cutting": "Hair cutting",
+  "calendar_guidance_inauspicious_day": "Inauspicious day",
+  "calendar_status_very_auspicious": "very auspicious",
+  "calendar_status_auspicious": "auspicious",
+  "calendar_status_neutral": "neutral",
+  "calendar_status_avoid": "avoid",
+  "calendar_status_caution": "caution",
+  "calendar_status_not_recommended": "not recommended",
+  "calendar_guidance_tag": "{type}: {status}",
+  "@calendar_guidance_tag": {
+    "placeholders": {
+      "type": {
+        "type": "String"
+      },
+      "status": {
+        "type": "String"
+      }
+    }
+  },
+  "calendar_astrology_unavailable": "Astrology isn’t available for this day yet.",
+  "calendar_birthday_title": "Birthday",
+  "calendar_birthday_privacy": "Only you can see your birthday. It’s used for your astrology.",
+  "calendar_remove_birthday": "Remove birthday",
+  "calendar_birthday_removed": "Birthday removed",
+  "calendar_offline_toast": "You’re offline. Showing saved dates.",
+  "calendar_load_failed_toast": "Couldn’t load the calendar.",
+  "calendar_try_again": "Try again"
 }

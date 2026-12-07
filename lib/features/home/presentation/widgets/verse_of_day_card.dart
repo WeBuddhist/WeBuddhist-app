@@ -59,7 +59,7 @@ class _VerseOfDayCardState extends ConsumerState<VerseOfDayCard> {
   @override
   Widget build(BuildContext context) {
     final verse = widget.verseOfDay;
-    final languageCode = ref.watch(localeProvider).languageCode;
+    final languageCode = ref.watch(localeProvider).toLanguageTag();
     final isTibetan = AppFontConfig.isTibetanLanguage(languageCode);
     final typography = VerseOfDayTypography.forCard(
       languageCode,

@@ -145,8 +145,12 @@ class _AboutLinkTile extends StatelessWidget {
   const _AboutLinkTile({required this.link, required this.isDark});
 
   Future<void> _launchUrl(BuildContext context) async {
-    final uri = Uri.tryParse(link.url.trim());
-    if (uri == null || (uri.scheme != 'http' && uri.scheme != 'https')) {
+    // An Email link opens as mailto:, everything else must be http(s).
+    final uri = Uri.tryParse(GroupProfileLinkUtils.launchUrl(link));
+    if (uri == null ||
+        (uri.scheme != 'http' &&
+            uri.scheme != 'https' &&
+            uri.scheme != 'mailto')) {
       _logger.warning('Blocked invalid group link URL: ${link.url}');
       if (context.mounted) {
         _showSnackBar(context, context.l10n.link_invalid);

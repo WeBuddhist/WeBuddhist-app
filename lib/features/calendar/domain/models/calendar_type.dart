@@ -38,39 +38,100 @@ class CalendarTradition {
 /// The calendar used until the viewer picks another; also the backend default.
 const defaultCalendarType = 'phugpa';
 
-/// Calendar types the backend computes days for (its `CalendarType` enum).
-/// `GET /calendar/types` already lists Theravada and Mahayana calendars, but
-/// `/calendar/{year}/{month}` rejects them, so they stay hidden until the
-/// backend serves them; add their codes here when it does.
-const supportedCalendarTypes = <String>{'phugpa', 'tsurphu', 'nyingmapa'};
+/// Calendars whose days follow the Tibetan lunar calendar: the Vajrayana
+/// calendars. Only these get practice days, Losar and astrology.
+const vajrayanaCalendarTypes = <String>{'phugpa', 'tsurphu', 'nyingmapa'};
 
-/// What the picker offers when `GET /calendar/types` cannot be reached.
+bool isVajrayanaCalendar(String code) => vajrayanaCalendarTypes.contains(code);
+
+/// Astrology is one per tradition: every Vajrayana viewer gets it from the
+/// Nyingma calendar, whichever calendars they added.
+const astrologyCalendarType = 'nyingmapa';
+
+/// The calendar tradition of the Tibetan calendars (`GET /calendar/types`).
+const vajrayanaTradition = 'vajrayana';
+
+/// Each tradition's default calendar: the first `GET /calendar/types` lists.
+const defaultCalendarByTradition = <String, String>{
+  vajrayanaTradition: 'phugpa',
+  'theravada': 'mahanikaya',
+  'mahayana': 'chinese',
+};
+
+/// The default calendar of [tradition]: its listed default, else its first
+/// supported calendar.
+String? defaultCalendarOf(CalendarTradition tradition) {
+  final listed = defaultCalendarByTradition[tradition.code];
+  if (listed != null && tradition.types.contains(listed)) return listed;
+  for (final type in tradition.types) {
+    if (supportedCalendarTypes.contains(type)) return type;
+  }
+  return null;
+}
+
+/// Calendar types the backend computes days for (its `CalendarType` enum).
+/// A code `GET /calendar/types` lists beyond these stays hidden until it is
+/// added here.
+const supportedCalendarTypes = <String>{
+  'phugpa',
+  'tsurphu',
+  'nyingmapa',
+  'mahanikaya',
+  'myanmar',
+  'chinese',
+};
+
+/// Every supported calendar by tradition, as `GET /calendar/types` serves
+/// them. What the picker offers when that can't be reached, and how the app
+/// knows a calendar's tradition without it.
 const fallbackCalendarTraditions = <CalendarTradition>[
   CalendarTradition(
-    code: 'vajrayana',
+    code: vajrayanaTradition,
     types: ['phugpa', 'tsurphu', 'nyingmapa'],
   ),
+  CalendarTradition(code: 'theravada', types: ['mahanikaya', 'myanmar']),
+  CalendarTradition(code: 'mahayana', types: ['chinese']),
 ];
+
+/// The tradition [calendarType] belongs to, e.g. `myanmar` → `theravada`.
+String? calendarTraditionOfType(String calendarType) {
+  for (final tradition in fallbackCalendarTraditions) {
+    if (tradition.types.contains(calendarType)) return tradition.code;
+  }
+  return null;
+}
 
 /// User traditions (`GET /users/me/traditions`, codes from `GET /traditions`)
 /// → the matching calendar tradition.
 const calendarTraditionByUserTradition = <String, String>{
-  'tibetan': 'vajrayana',
+  'tibetan': vajrayanaTradition,
   'pali': 'theravada',
   'chinese': 'mahayana',
 };
 
-/// The traditions and calendars the "Choose calendar" sheet lists.
+/// The calendar traditions of [userTraditions] (codes from `GET /traditions`),
+/// in the order given. Codes without a calendar tradition are skipped.
+List<String> calendarTraditionsOf(Iterable<String> userTraditions) {
+  final seen = <String>{};
+  return [
+    for (final code in userTraditions)
+      if (calendarTraditionByUserTradition[code] case final mapped?)
+        if (seen.add(mapped)) mapped,
+  ];
+}
+
+/// The traditions and calendars the "Choose calendars" sheet lists, one
+/// section per tradition.
 ///
 /// Only [supportedCalendarTypes] are offered, and traditions left with none
 /// are dropped. With [userTraditions] (codes from `GET /traditions`), only the
-/// viewer's traditions are listed, plus the one holding [selected] so the
-/// current choice is always visible. If that leaves nothing, every supported
-/// calendar is listed.
+/// viewer's traditions are listed, plus any holding a calendar in [added], so
+/// a calendar they have can always be removed. If that leaves nothing, every
+/// supported calendar is listed.
 List<CalendarTradition> calendarChoices(
   List<CalendarTradition> all, {
-  required String selected,
-  Set<String>? userTraditions,
+  required Set<String> added,
+  Iterable<String>? userTraditions,
 }) {
   final supported = [
     for (final tradition in all)
@@ -84,12 +145,9 @@ List<CalendarTradition> calendarChoices(
 
   if (userTraditions == null || userTraditions.isEmpty) return supported;
 
-  final wanted = {
-    for (final code in userTraditions)
-      if (calendarTraditionByUserTradition[code] case final mapped?) mapped,
-  };
+  final wanted = calendarTraditionsOf(userTraditions).toSet();
   final mine = supported
-      .where((t) => wanted.contains(t.code) || t.types.contains(selected))
+      .where((t) => wanted.contains(t.code) || t.types.any(added.contains))
       .toList(growable: false);
   return mine.isEmpty ? supported : mine;
 }

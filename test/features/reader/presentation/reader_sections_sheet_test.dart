@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_pecha/core/constants/app_assets.dart';
 import 'package:flutter_pecha/core/l10n/generated/app_localizations.dart';
 import 'package:flutter_pecha/core/utils/local_storage_service.dart';
+import 'package:flutter_pecha/features/reader/presentation/style/reader_style.dart';
 import 'package:flutter_pecha/features/reader/presentation/widgets/reader_content/reader_page_toc.dart';
 import 'package:flutter_pecha/features/reader/presentation/widgets/reader_content/reader_sections_sheet.dart';
 import 'package:flutter_pecha/features/reader/presentation/widgets/reader_settings/reader_sheet.dart';
@@ -19,6 +20,7 @@ ReaderSheetSection _row(
   int source = 0,
   String? text,
   bool isText = false,
+  ReaderChineseScripts chinese = ReaderChineseScripts.none,
 }) => ReaderSheetSection(
   section: ReaderPageSection(
     source: source,
@@ -33,6 +35,7 @@ ReaderSheetSection _row(
   text: text,
   textLanguage: text == null ? null : language,
   isText: isText,
+  chinese: chinese,
 );
 
 /// Opens the sheet over a page whose section on screen is [current], and
@@ -229,6 +232,34 @@ void main() {
       current: 'a',
     );
     expect(find.text('Live'), findsOneWidget);
+  });
+
+  testWidgets('a Simplified text\'s titles all take the SC font', (
+    tester,
+  ) async {
+    const simplified = ReaderChineseScripts(original: true);
+    await _open(
+      tester,
+      ReaderSectionsSnapshot(
+        sections: [
+          // Only the first title has a character only Simplified uses.
+          _row('a', '观自在菩萨', language: 'zh', chinese: simplified),
+          _row('b', '色不异空', language: 'zh', chinese: simplified),
+          // A Traditional text's title of shared characters stays in TC.
+          _row('c', '色不异空', language: 'zh', source: 1, isText: true),
+        ],
+        pendingSources: 0,
+        severalTexts: true,
+      ),
+      current: 'a',
+    );
+
+    String? family(Finder finder) =>
+        tester.widget<Text>(finder).style?.fontFamily;
+    final shared = find.text('色不异空');
+    expect(family(find.text('观自在菩萨')), ReaderFonts.notoSerifSc.family());
+    expect(family(shared.first), ReaderFonts.notoSerifSc.family());
+    expect(family(shared.last), ReaderFonts.notoSerifTc.family());
   });
 
   testWidgets('one text is not ruled', (tester) async {

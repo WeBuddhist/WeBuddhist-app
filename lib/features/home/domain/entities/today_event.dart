@@ -1,4 +1,4 @@
-import 'package:timezone/timezone.dart' as tz;
+import 'package:flutter_pecha/core/utils/event_live_window.dart';
 
 /// A Buddhist observance or festival happening today.
 class TodayEvent {
@@ -31,40 +31,12 @@ class TodayEvent {
   });
 
   /// True while [now] is inside the event's dates and its daily window.
-  bool isActiveAt(DateTime now) {
-    final instant = now.toUtc();
-    if (startDate != null && instant.isBefore(startDate!.toUtc())) return false;
-    if (endDate != null && instant.isAfter(endDate!.toUtc())) return false;
-
-    final start = _minutesOfDay(startTime);
-    final end = _minutesOfDay(endTime);
-    if (start == null || end == null || start == end) return true;
-
-    final zoned = _inEventZone(now);
-    final current = zoned.hour * 60 + zoned.minute;
-    if (start < end) return current >= start && current < end;
-    return current >= start || current < end;
-  }
-
-  DateTime _inEventZone(DateTime now) {
-    final zone = timezone;
-    if (zone != null && zone.isNotEmpty) {
-      try {
-        return tz.TZDateTime.from(now, tz.getLocation(zone));
-      } catch (_) {
-        // Unknown zone or tz database not loaded; use device time.
-      }
-    }
-    return now.toLocal();
-  }
-
-  static int? _minutesOfDay(String? value) {
-    if (value == null) return null;
-    final parts = value.split(':');
-    if (parts.length < 2) return null;
-    final hour = int.tryParse(parts[0]);
-    final minute = int.tryParse(parts[1]);
-    if (hour == null || minute == null) return null;
-    return hour * 60 + minute;
-  }
+  bool isActiveAt(DateTime now) => isEventLiveAt(
+    now: now,
+    startDate: startDate,
+    endDate: endDate,
+    timezone: timezone,
+    startTime: startTime,
+    endTime: endTime,
+  );
 }

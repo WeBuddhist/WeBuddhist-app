@@ -46,6 +46,10 @@ class ApiConfig {
   static const String v2Prefix = '/../v2';
   static const String spacesV2Path = '$v2Prefix/spaces';
 
+  /// v2 practices feed of spaces (v1's `/author/groups/practices`), one
+  /// space's with `space_id`. Keys say `space` where v1's said `group`.
+  static const String spacePracticesV2Path = '$v2Prefix/spaces/practices';
+
   /// v2 public posts-and-events feed of spaces; Home's feed for guests.
   static const String spacesFeedV2Path = '$v2Prefix/spaces/feed';
 
@@ -62,6 +66,10 @@ class ApiConfig {
   /// message type (`unread: {"TEXT": n, "PRAYER": n}`).
   static const String chatV2Path = '$v2Prefix/chat';
 
+  /// v2 prayer intentions (`GET /intentions`), narrowed by `event` or
+  /// `space` query to what that room offers.
+  static const String intentionsV2Path = '$v2Prefix/intentions';
+
   /// v2 per-user mantra routes: `/{id}/appearance` holds the user's deity
   /// image and bead skin for that mantra.
   static const String userMantrasV2Path = '$v2Prefix/users/me/mantras';
@@ -73,6 +81,20 @@ class ApiConfig {
   /// v2 accumulation list. With `owner_type=platform` it is the preset
   /// catalogue, and with the token each row carries the user's `last_used_at`.
   static const String accumulationsV2Path = '$v2Prefix/accumulations';
+
+  /// v2 media upload (`POST /media/uploads`, v1's `/cms/media/upload`):
+  /// returns the uploaded image's `key`.
+  static const String mediaUploadsV2Path = '$v2Prefix/media/uploads';
+
+  /// v2 per-space push settings (`/{space_id}`), v1's
+  /// `/users/me/notification-preferences/groups/{group_id}`.
+  static const String spaceNotificationPreferencesV2Path =
+      '$v2Prefix/users/me/notification-preferences/spaces';
+
+  /// v2 events: list, detail and participants. Responses say `space_*` where
+  /// v1 says `group_*`, and the list filters by `space_id`. `/events/today`
+  /// and the recitation routes have no v2 version and stay on v1.
+  static const String eventsV2Path = '$v2Prefix/events';
 
   /// Full URL for a given path
   String urlFor(String path) => '$baseUrl$path';

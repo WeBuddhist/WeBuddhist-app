@@ -2,20 +2,17 @@ import 'package:flutter/material.dart';
 import 'package:flutter_pecha/core/constants/app_assets.dart';
 import 'package:flutter_pecha/core/extensions/context_ext.dart';
 import 'package:flutter_pecha/core/theme/app_colors.dart';
-import 'package:flutter_pecha/features/calendar/presentation/calendar_type_l10n.dart';
-import 'package:flutter_pecha/features/calendar/presentation/providers/calendar_type_providers.dart';
 import 'package:flutter_pecha/features/calendar/presentation/widgets/choose_calendar_sheet.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-/// Settings row "Calendar   Tibetan (Phugpa) ›" that opens the calendar picker.
-class CalendarTypeSettingsRow extends ConsumerWidget {
+/// Settings row "Calendar ›" that opens "Choose calendars". It shows no
+/// value: a viewer may have several calendars.
+class CalendarTypeSettingsRow extends StatelessWidget {
   const CalendarTypeSettingsRow({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final l10n = context.l10n;
-    final selected = ref.watch(selectedCalendarTypeProvider);
 
     return InkWell(
       onTap: () => ChooseCalendarSheet.show(context),
@@ -30,17 +27,10 @@ class CalendarTypeSettingsRow extends ConsumerWidget {
               color: theme.iconTheme.color,
             ),
             const SizedBox(width: 12),
-            Text(l10n.settings_calendar_row, style: theme.textTheme.bodyLarge),
-            const SizedBox(width: 12),
             Expanded(
               child: Text(
-                calendarTypeLabel(l10n, selected),
-                textAlign: TextAlign.end,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: theme.textTheme.bodyMedium?.copyWith(
-                  color: AppColors.grey600,
-                ),
+                l10n.settings_calendar_row,
+                style: theme.textTheme.bodyLarge,
               ),
             ),
             const SizedBox(width: 4),

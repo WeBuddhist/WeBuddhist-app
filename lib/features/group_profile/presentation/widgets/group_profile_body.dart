@@ -49,7 +49,6 @@ import 'package:flutter_pecha/features/group_profile/presentation/widgets/group_
 import 'package:flutter_pecha/features/group_profile/presentation/widgets/group_removed_notice_card.dart';
 import 'package:flutter_pecha/features/home/presentation/providers/series_enrollment_provider.dart';
 import 'package:flutter_pecha/features/mala/presentation/providers/space_malas_providers.dart';
-import 'package:flutter_pecha/features/mala/presentation/screens/space_mala_form_screen.dart';
 import 'package:flutter_pecha/features/mala/presentation/widgets/space_malas_section.dart';
 import 'package:flutter_pecha/features/plans/presentation/widgets/plan_inline_markdown_view.dart';
 import 'package:flutter_pecha/shared/utils/helper_functions.dart';
@@ -60,6 +59,10 @@ import 'package:intl/intl.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:flutter_pecha/core/utils/network_image_utils.dart';
 import 'package:flutter_pecha/core/config/router/app_routes.dart';
+import 'package:flutter_pecha/features/space_create/presentation/screens/space_settings_screen.dart';
+import 'package:flutter_pecha/features/space_practices/presentation/providers/space_practices_providers.dart';
+import 'package:flutter_pecha/features/space_practices/presentation/space_practice_actions.dart';
+import 'package:flutter_pecha/features/space_practices/presentation/widgets/space_practices_admin_tab.dart';
 
 class GroupProfileBody extends ConsumerStatefulWidget {
   final GroupProfile profile;
@@ -541,6 +544,10 @@ class _GroupProfileBodyState extends ConsumerState<GroupProfileBody>
         malasAsync.isLoading &&
         !malasAsync.hasValue &&
         !malasAsync.hasError;
+    // Admins keep the tab without practices, to add the first one.
+    final canManagePractices = ref.watch(
+      canManageSpacePracticesProvider(profile.id),
+    );
     // Posts and events refetch when the group's signal moves.
     ref.watch(groupSignalsProvider(profile.id));
     final eventsAsync = ref.watch(groupEventsProvider(profile.id));
@@ -588,7 +595,8 @@ class _GroupProfileBodyState extends ConsumerState<GroupProfileBody>
     final tabs = <_GroupProfileTab>[
       if (hasPosts || canPost) _GroupProfileTab.posts,
       if (hasEvents || canPost) _GroupProfileTab.events,
-      if (hasPractices || hasMalas) _GroupProfileTab.practices,
+      if (hasPractices || hasMalas || canManagePractices)
+        _GroupProfileTab.practices,
       _GroupProfileTab.members,
     ];
     if (!isTabDataLoading) _syncTabController(tabs);
@@ -1316,7 +1324,7 @@ class _GroupProfileBodyState extends ConsumerState<GroupProfileBody>
         if (moreCount > 0) {
           GroupProfileLinksDrawer.show(context, links);
         } else {
-          _launchUrl(primaryLink.url);
+          _launchUrl(GroupProfileLinkUtils.launchUrl(primaryLink));
         }
       },
       behavior: HitTestBehavior.opaque,
@@ -1400,6 +1408,7 @@ class _GroupProfileBodyState extends ConsumerState<GroupProfileBody>
     required String pageStorageKey,
   }) {
     final practicesState = ref.watch(groupPracticesProvider(profile.id));
+    final canManage = ref.watch(canManageSpacePracticesProvider(profile.id));
 
     if (practicesState.isLoading && practicesState.practices.isEmpty) {
       return GroupProfileTabSkeleton(
@@ -1410,14 +1419,22 @@ class _GroupProfileBodyState extends ConsumerState<GroupProfileBody>
 
     // The space's own malas sit above its practices, and draw nothing
     // until there are some.
+    final showsMalas = _showsSpaceMalas(profile);
     final malasSection = SliverToBoxAdapter(
       child:
-          _showsSpaceMalas(profile)
+          showsMalas
               ? SpaceMalasSection(spaceId: profile.id)
               : const SizedBox.shrink(),
     );
+    final hasMalas =
+        showsMalas &&
+        (ref
+                .watch(spaceMalasProvider(profile.id))
+                .valueOrNull
+                ?.fold((_) => false, (malas) => malas.isNotEmpty) ??
+            false);
 
-    if (practicesState.practices.isEmpty) {
+    if (practicesState.practices.isEmpty && !canManage) {
       return GroupProfileNestedTabScrollView(
         pageStorageKey: pageStorageKey,
         slivers: [malasSection],
@@ -1428,49 +1445,66 @@ class _GroupProfileBodyState extends ConsumerState<GroupProfileBody>
         practicesState.practices.length +
         (practicesState.isLoadingMore ? 1 : 0);
 
+    final list = SliverPadding(
+      padding: const EdgeInsets.only(
+        top: ConnectFeedCardLayout.listItemGap,
+        bottom: 32,
+      ),
+      sliver: SliverList.separated(
+        itemCount: itemCount,
+        separatorBuilder: (context, _) => ColoredBox(
+          color: ConnectFeedCardLayout.listGapColor(isDark),
+          child: const SizedBox(
+            height: ConnectFeedCardLayout.listItemGap,
+          ),
+        ),
+        itemBuilder: (context, index) {
+          if (index >= practicesState.practices.length) {
+            return const Padding(
+              padding: EdgeInsets.symmetric(vertical: 16),
+              child: Center(child: CircularProgressIndicator()),
+            );
+          }
+
+          return _buildPracticeCard(
+            profile,
+            practicesState.practices[index],
+            canManage: canManage,
+          );
+        },
+      ),
+    );
+
     return NotificationListener<ScrollNotification>(
       onNotification: (notification) => _onTabScrollLoadMore(
         notification,
         () => ref.read(groupPracticesProvider(profile.id).notifier).loadMore(),
       ),
-      child: GroupProfileNestedTabScrollView(
-        pageStorageKey: pageStorageKey,
-        slivers: [
-          malasSection,
-          SliverPadding(
-            padding: const EdgeInsets.only(
-              top: ConnectFeedCardLayout.listItemGap,
-              bottom: 32,
+      child: canManage
+          ? SpacePracticesAdminTab(
+              spaceId: profile.id,
+              isDark: isDark,
+              pageStorageKey: pageStorageKey,
+              hasPractices: practicesState.practices.isNotEmpty,
+              practices: list,
+              practicesFailed:
+                  practicesState.error != null &&
+                  practicesState.practices.isEmpty,
+              onRetryPractices: () => refreshGroupPractices(ref, profile.id),
+              header: hasMalas ? malasSection : null,
+            )
+          : GroupProfileNestedTabScrollView(
+              pageStorageKey: pageStorageKey,
+              slivers: [malasSection, list],
             ),
-            sliver: SliverList.separated(
-              itemCount: itemCount,
-              separatorBuilder: (context, _) => ColoredBox(
-                color: ConnectFeedCardLayout.listGapColor(isDark),
-                child: const SizedBox(
-                  height: ConnectFeedCardLayout.listItemGap,
-                ),
-              ),
-              itemBuilder: (context, index) {
-                if (index >= practicesState.practices.length) {
-                  return const Padding(
-                    padding: EdgeInsets.symmetric(vertical: 16),
-                    child: Center(child: CircularProgressIndicator()),
-                  );
-                }
-
-                return _buildPracticeCard(
-                  profile,
-                  practicesState.practices[index],
-                );
-              },
-            ),
-          ),
-        ],
-      ),
     );
   }
 
-  Widget _buildPracticeCard(GroupProfile profile, GroupPractice practice) {
+  Widget _buildPracticeCard(
+    GroupProfile profile,
+    GroupPractice practice, {
+    bool canManage = false,
+  }) {
     final withGroup = practice.copyWith(
       groupId: profile.id,
       groupName: practice.groupName ?? profile.title,
@@ -1503,7 +1537,58 @@ class _GroupProfileBodyState extends ConsumerState<GroupProfileBody>
       onAccumulatorJoinTap: accumulator != null
           ? () => _onJoinAccumulatorTap(profile, accumulator)
           : null,
+      headerMenu: canManage ? _practiceMenu(profile, practice) : null,
     );
+  }
+
+  /// Edit and Delete for a space's accumulators and chant books; plans and
+  /// series are managed in Studio. Accumulators are only for the space's
+  /// owners and admins, as the backend allows; authors keep the menu on
+  /// chant books.
+  Widget? _practiceMenu(GroupProfile profile, GroupPractice practice) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final accumulator = practice.accumulator;
+    final collection = practice.collection;
+    if (practice.type == GroupPracticeType.accumulator && accumulator != null) {
+      if (!ref.watch(canEditSpaceAccumulatorsProvider(profile.id))) {
+        return null;
+      }
+      return SpacePracticeCardMenu(
+        isDark: isDark,
+        onEdit: () => editSpaceAccumulator(
+          context,
+          spaceId: profile.id,
+          accumulatorId: accumulator.id,
+        ),
+        onDelete: () => deleteSpaceAccumulator(
+          context,
+          ref,
+          spaceId: profile.id,
+          accumulatorId: accumulator.id,
+          name: accumulator.title,
+        ),
+      );
+    }
+    if (practice.type == GroupPracticeType.collection && collection != null) {
+      return SpacePracticeCardMenu(
+        isDark: isDark,
+        onEdit: () => openSpaceChantBookForEdit(
+          context,
+          ref,
+          spaceId: profile.id,
+          collectionId: collection.id,
+          name: collection.name,
+        ),
+        onDelete: () => deleteSpaceChantBook(
+          context,
+          ref,
+          spaceId: profile.id,
+          collectionId: collection.id,
+          name: collection.name,
+        ),
+      );
+    }
+    return null;
   }
 
   void _navigateToAccumulatorDetail(String accumulatorId) {
@@ -1883,30 +1968,46 @@ class _GroupFollowButton extends ConsumerWidget {
                 style: TextStyle(
                   fontSize: fontSize,
                   fontWeight: FontWeight.w600,
-                  fontFamily: getSystemFontFamily(locale.languageCode),
+                  fontFamily: getSystemFontFamily(locale.toLanguageTag()),
                 ),
               ),
             ),
           ),
-          if (showMenu) ...[
+          // Owners and admins get the gear even when they haven't joined
+          // (added from Studio, or left): it is their way to edit the space.
+          if (showMenu || isAdmin) ...[
             const SizedBox(width: 12),
-            _RoundActionButton(
-              icon: AppAssets.dotsThreeVerticalBold,
-              tooltip: MaterialLocalizations.of(context).showMenuTooltip,
-              size: buttonHeight,
-              isDark: isDark,
-              // Not while a join or leave is still in flight.
-              onTap: followState is GroupFollowLoading
-                  ? null
-                  : () => openGroupMemberMenu(
-                      context,
-                      profile,
-                      followKey: followKey,
-                      onAddMala: isAdmin
-                          ? () => openAddSpaceMala(context, profile.id)
-                          : null,
-                    ),
-            ),
+            // Owners and admins get the gear to Group settings, which holds
+            // the member menu's toggles and way out as well.
+            if (isAdmin)
+              _RoundActionButton(
+                icon: AppAssets.settings,
+                tooltip: context.l10n.space_settings_title,
+                size: buttonHeight,
+                isDark: isDark,
+                onTap: followState is GroupFollowLoading
+                    ? null
+                    : () => SpaceSettingsScreen.open(
+                        context,
+                        profile: profile,
+                        followKey: followKey,
+                      ),
+              )
+            else
+              _RoundActionButton(
+                icon: AppAssets.dotsThreeVerticalBold,
+                tooltip: MaterialLocalizations.of(context).showMenuTooltip,
+                size: buttonHeight,
+                isDark: isDark,
+                // Not while a join or leave is still in flight.
+                onTap: followState is GroupFollowLoading
+                    ? null
+                    : () => openGroupMemberMenu(
+                        context,
+                        profile,
+                        followKey: followKey,
+                      ),
+              ),
           ],
         ],
       ),
@@ -1979,7 +2080,7 @@ class _GroupFollowButton extends ConsumerWidget {
             style: TextStyle(
               fontSize: fontSize,
               fontWeight: FontWeight.w600,
-              fontFamily: getSystemFontFamily(locale.languageCode),
+              fontFamily: getSystemFontFamily(locale.toLanguageTag()),
             ),
           ),
         ),
@@ -2042,7 +2143,7 @@ class _GroupFollowButton extends ConsumerWidget {
                   style: TextStyle(
                     fontSize: fontSize,
                     fontWeight: FontWeight.w600,
-                    fontFamily: getSystemFontFamily(locale.languageCode),
+                    fontFamily: getSystemFontFamily(locale.toLanguageTag()),
                   ),
                 ),
         ),
@@ -2105,7 +2206,7 @@ class _GroupFollowButton extends ConsumerWidget {
                   style: TextStyle(
                     fontSize: fontSize,
                     fontWeight: FontWeight.w600,
-                    fontFamily: getSystemFontFamily(locale.languageCode),
+                    fontFamily: getSystemFontFamily(locale.toLanguageTag()),
                   ),
                 ),
         ),

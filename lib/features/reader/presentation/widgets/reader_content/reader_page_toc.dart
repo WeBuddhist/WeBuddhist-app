@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart' show listEquals;
+import 'package:flutter_pecha/features/reader/presentation/style/reader_chinese_scripts.dart';
 
 /// A section of the page's table of contents: the innermost titled heading
 /// over a run of verses, or a text's title when it has none.
@@ -121,6 +122,9 @@ class ReaderSheetSection {
   final String? textLanguage;
   final bool isText;
 
+  /// Whether the text the row belongs to is Simplified Chinese.
+  final ReaderChineseScripts chinese;
+
   const ReaderSheetSection({
     required this.section,
     required this.numeralLanguage,
@@ -129,11 +133,13 @@ class ReaderSheetSection {
     this.text,
     this.textLanguage,
     this.isText = false,
+    this.chinese = ReaderChineseScripts.none,
   });
 
   @override
   bool operator ==(Object other) =>
       other is ReaderSheetSection &&
+      other.chinese == chinese &&
       other.section == section &&
       other.numeralLanguage == numeralLanguage &&
       other.group == group &&
@@ -151,6 +157,7 @@ class ReaderSheetSection {
     text,
     textLanguage,
     isText,
+    chinese,
   );
 }
 

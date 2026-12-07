@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
+import 'package:flutter_pecha/core/config/api_config.dart';
 import 'package:flutter_pecha/features/group_chat/data/datasource/group_chat_remote_datasource.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -222,7 +223,8 @@ void main() {
     test('listIntentions reads the catalog in display order', () async {
       final ds = _datasource((options) async {
         expect(options.method, 'GET');
-        expect(options.path, '/intentions');
+        expect(options.path, ApiConfig.intentionsV2Path);
+        expect(options.queryParameters, isEmpty);
         return _status(200, [
           {
             'slug': 'protection',
@@ -244,6 +246,21 @@ void main() {
       final intentions = await ds.listIntentions();
       expect(intentions.map((i) => i.slug), ['healing', 'protection']);
       expect(intentions.first.color, '#4A78C2');
+    });
+
+    test('listIntentions asks for an event\'s or a space\'s own', () async {
+      final queries = <Map<String, dynamic>>[];
+      final ds = _datasource((options) async {
+        queries.add(options.queryParameters);
+        return _status(200, {'source': 'tradition', 'intentions': []});
+      });
+
+      await ds.listIntentions(eventId: 'e1');
+      await ds.listIntentions(spaceId: 's1');
+      expect(queries, [
+        {'event': 'e1'},
+        {'space': 's1'},
+      ]);
     });
 
     test('listPrayers pages the who-prayed roster', () async {
