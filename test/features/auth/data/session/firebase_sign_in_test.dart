@@ -225,6 +225,26 @@ void main() {
       },
     );
 
+    test('a reauth failure that happens again is an error, not a cancel',
+        () async {
+      final reauth = _googleError(
+        GoogleSignInExceptionCode.canceled,
+        '[16] Account reauth failed.',
+      );
+      final google = _Google()..failures.addAll([reauth, reauth]);
+      final signIn = FirebaseSignInImpl(auth: _Auth(), googleSignIn: google);
+
+      await expectLater(
+        signIn.signInWithGoogle(),
+        throwsA(
+          isA<FirebaseSignInException>()
+              .having((e) => e.code, 'code', 'google-reauth-failed')
+              .having((e) => e.message, 'message', contains('[16]')),
+        ),
+      );
+      expect(google.authenticates, 2);
+    });
+
     test('a real cancel is not asked again', () async {
       final google =
           _Google()

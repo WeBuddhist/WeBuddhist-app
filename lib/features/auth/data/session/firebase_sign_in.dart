@@ -93,11 +93,16 @@ bool isRetryableGoogleFailure(
   return switch (e.code) {
     GoogleSignInExceptionCode.interrupted ||
     GoogleSignInExceptionCode.unknownError => true,
-    GoogleSignInExceptionCode.canceled =>
-      e.description?.contains('[16]') ?? false,
+    GoogleSignInExceptionCode.canceled => isGoogleReauthFailure(e),
     _ => false,
   };
 }
+
+/// Android's "[16] Account reauth failed": reported as a cancel, but the
+/// person did not cancel; Google failed.
+bool isGoogleReauthFailure(GoogleSignInException e) =>
+    e.code == GoogleSignInExceptionCode.canceled &&
+    (e.description?.contains('[16]') ?? false);
 
 /// Google, Apple and phone sign-in through Firebase Authentication.
 ///
@@ -194,7 +199,11 @@ class FirebaseSignInImpl implements FirebaseSignIn {
       );
     } on GoogleSignInException catch (e) {
       throw FirebaseSignInException(
-        e.code == GoogleSignInExceptionCode.canceled
+        isGoogleReauthFailure(e)
+            // Still failing after the retry: an error to show and log, not
+            // a cancel to stay quiet about.
+            ? 'google-reauth-failed'
+            : e.code == GoogleSignInExceptionCode.canceled
             ? FirebaseSignInException.cancelled
             : 'google-${e.code.name}',
         e.description,
