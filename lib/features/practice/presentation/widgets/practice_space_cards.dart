@@ -342,8 +342,7 @@ class PracticeSpaceAccumulatorCard extends StatelessWidget {
       intlFormatLocaleOf(context),
     );
     final target = accumulator.targetCount;
-    final progress =
-        target > 0 ? (accumulator.totalCount / target).clamp(0.0, 1.0) : 0.0;
+    final progress = target > 0 ? accumulator.progressFraction : 0.0;
     final groupName = practice.groupName?.trim() ?? '';
 
     return GestureDetector(
@@ -433,7 +432,7 @@ class PracticeSpaceAccumulatorCard extends StatelessWidget {
                       children: [
                         Expanded(
                           child: Text(
-                            '${numberFormat.format(accumulator.totalCount)} / '
+                            '${numberFormat.format(accumulator.totalCount ?? 0)} / '
                             '${numberFormat.format(target)}',
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
