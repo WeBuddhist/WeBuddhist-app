@@ -403,9 +403,11 @@ class AuthService {
     // Only then: a guest whose token could not be sent still exists there,
     // and the key brings them back.
     if (guestToken != null) await _forgetDeviceKey();
+    // Only when both ids were read: an id that cannot be read shows nothing.
     final guestId = guestToken == null ? null : _jwtSubject(guestToken);
+    final accountId = _jwtSubject(tokens.accessToken);
     _guestMergedIntoAccount =
-        guestId != null && guestId != _jwtSubject(tokens.accessToken);
+        guestId != null && accountId != null && guestId != accountId;
     await _saveSignInMethod(method);
     _logger.info('Signed in with $method; session tokens stored');
     return tokens;

@@ -1230,6 +1230,19 @@ void main() {
       expect(auth.takeGuestMergedIntoAccount(), isFalse);
     });
 
+    test('an account token whose id cannot be read tells nothing',
+        () async {
+      api.guestResults.add(guest());
+      await auth.loginAsGuest(name: 'Tashi');
+      api.exchangeResults.add(
+        const SessionTokens(accessToken: 'not-a-jwt', refreshToken: 'r-2'),
+      );
+
+      await auth.loginWithGoogle();
+
+      expect(auth.takeGuestMergedIntoAccount(), isFalse);
+    });
+
     test('a sign-in without a guest is told nothing', () async {
       api.exchangeResults.add(
         SessionTokens(accessToken: _jwt(sub: 'u-2'), refreshToken: 'r-2'),
