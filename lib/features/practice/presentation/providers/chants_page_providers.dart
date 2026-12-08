@@ -135,19 +135,22 @@ final spaceDraftChantBooksProvider =
     });
 
 /// One space's published chant books, newest first, for the rail and
-/// See all on its Practices tab. Its other practices come from
-/// `groupPracticesProvider`, and the two are read again together
-/// ([spacePracticesEpochProvider]).
+/// See all on its Practices tab ([SpaceChantBooks.all]: one space is
+/// either joined or not, so its books are all in one of the two lists).
+/// [SpaceChantBooks.isPartial] says a later page failed, for See all to
+/// say so.
+///
+/// Its other practices come from `groupPracticesProvider`, and the two are
+/// read again together ([spacePracticesEpochProvider]). Opening a book
+/// reads this again on return (`openChantBook`).
 final chantBooksOfSpaceProvider = FutureProvider.autoDispose
-    .family<Either<Failure, List<ChantBook>>, String>((ref, spaceId) async {
+    .family<Either<Failure, SpaceChantBooks>, String>((ref, spaceId) async {
       ref.watch(authProvider.select((auth) => auth.isLoggedIn));
       ref.watch(spacePracticesEpochProvider(spaceId));
       final language = ref.watch(contentLanguageProvider);
-      final result = await ref
+      return ref
           .watch(chantsPageRepositoryProvider)
           .getSpaceChantBooks(language: language, spaceId: spaceId);
-      // One space is either joined or not, so this is one of the two.
-      return result.map((books) => [...books.yours, ...books.others]);
     });
 
 /// Space chant books, split into the user's spaces and the rest, with the

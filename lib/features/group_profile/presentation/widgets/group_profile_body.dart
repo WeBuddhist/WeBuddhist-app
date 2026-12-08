@@ -543,7 +543,7 @@ class _GroupProfileBodyState extends ConsumerState<GroupProfileBody>
         hasFeedPractices ||
         (chantBooksAsync.valueOrNull?.fold(
               (_) => false,
-              (books) => books.isNotEmpty,
+              (books) => books.all.isNotEmpty,
             ) ??
             false);
     final isPracticesLoading =
@@ -1435,7 +1435,7 @@ class _GroupProfileBodyState extends ConsumerState<GroupProfileBody>
     final chantBooks =
         chantBooksAsync.valueOrNull?.fold(
           (_) => const <ChantBook>[],
-          (books) => books,
+          (books) => books.all,
         ) ??
         const <ChantBook>[];
     final chantBooksFailed =

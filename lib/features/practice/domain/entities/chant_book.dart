@@ -103,6 +103,9 @@ class SpaceChantBooks extends Equatable {
   /// chant books: no Your / Other split, no toggle.
   bool get hasYourSpaces => yours.isNotEmpty;
 
+  /// Every book, the user's spaces first.
+  List<ChantBook> get all => [...yours, ...others];
+
   /// [drafts] (books only their space's editors see) at the front of
   /// [yours], each book once.
   SpaceChantBooks withDraftsFirst(List<ChantBook> drafts) {

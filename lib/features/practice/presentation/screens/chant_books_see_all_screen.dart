@@ -160,23 +160,36 @@ class _ChantBooksSeeAllScreenState
         error: failure.message,
         onRetry: () => ref.invalidate(provider),
       ),
-      (books) => RefreshIndicator(
-        onRefresh: () => ref.refresh(provider.future),
-        child:
-            books.isEmpty
-                ? ListView(
-                  physics: const AlwaysScrollableScrollPhysics(),
-                  children: [
-                    const SizedBox(height: 120),
-                    Center(child: Text(context.l10n.noContentAvailable)),
-                  ],
+      (spaceBooks) {
+        final books = spaceBooks.all;
+        // A later page failed: said above the grid, as for all spaces.
+        final notice =
+            spaceBooks.isPartial
+                ? ChantLoadNotice(
+                  message: context.l10n.unableToLoad,
+                  onRetry: () => ref.invalidate(provider),
                 )
-                : _ChantBookGrid(
-                  books: books,
-                  controller: _scrollController,
-                  onTap: (book) => openChantBook(context, ref, book),
-                ),
-      ),
+                : null;
+        return RefreshIndicator(
+          onRefresh: () => ref.refresh(provider.future),
+          child:
+              books.isEmpty
+                  ? ListView(
+                    physics: const AlwaysScrollableScrollPhysics(),
+                    children: [
+                      if (notice != null) notice,
+                      const SizedBox(height: 120),
+                      Center(child: Text(context.l10n.noContentAvailable)),
+                    ],
+                  )
+                  : _ChantBookGrid(
+                    books: books,
+                    controller: _scrollController,
+                    header: notice,
+                    onTap: (book) => openChantBook(context, ref, book),
+                  ),
+        );
+      },
     );
   }
 
