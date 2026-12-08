@@ -549,7 +549,7 @@ class _ConnectPracticeCardState extends ConsumerState<ConnectPracticeCard> {
             groupId: groupId,
           ),
       icon: Icon(
-        AppAssets.readerShare,
+        AppAssets.share,
         size: 20,
         color: isDark ? AppColors.textTertiaryDark : AppColors.textSecondary,
       ),

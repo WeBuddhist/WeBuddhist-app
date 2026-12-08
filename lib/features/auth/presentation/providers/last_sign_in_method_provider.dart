@@ -9,7 +9,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 ///
 /// Read again whenever someone signs in or out, since that is when it changes.
 final lastSignInMethodProvider = Provider.autoDispose<String?>((ref) {
-  ref.watch(authProvider.select((s) => s.isLoggedIn && !s.isGuest));
+  ref.watch(authProvider.select((s) => s.hasFullAccount));
   return SharedPreferencesService.instance.getSync<String>(
     StorageKeys.lastSignInMethod,
   );

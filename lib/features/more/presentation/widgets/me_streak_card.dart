@@ -77,7 +77,7 @@ class _MeStreakCardState extends State<MeStreakCard> {
                               ),
                             )
                             : Icon(
-                              AppAssets.readerShare,
+                              AppAssets.share,
                               size: 20,
                               color: isDark ? Colors.white : Colors.black,
                             ),

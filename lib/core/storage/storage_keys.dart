@@ -15,6 +15,10 @@ class StorageKeys {
   /// Guest mode flag
   static const String isGuestMode = 'is_guest_mode';
 
+  /// With [isGuestMode]: the guest has an account on the backend (`POST
+  /// /auth/guest`), and the stored session tokens are its own.
+  static const String isGuestAccount = 'is_guest_account';
+
   // ========== AUTH TOKENS (Secure Storage) ==========
   /// Access token for API calls
   static const String accessToken = 'access_token';

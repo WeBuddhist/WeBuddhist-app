@@ -282,7 +282,7 @@ class _ConnectPostCardState extends ConsumerState<ConnectPostCard> {
               onCountTap: null,
             ),
             (
-              icon: AppAssets.readerShare,
+              icon: AppAssets.share,
               iconColor: null,
               count: watchShareCount(
                 ref,

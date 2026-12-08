@@ -180,7 +180,7 @@ class PoemPreviewCard extends ConsumerWidget {
                         IconButton(
                           onPressed: () => sharePoem(context, poem),
                           icon: Icon(
-                            AppAssets.readerShare,
+                            AppAssets.share,
                             size: 20,
                             color: secondaryColor,
                           ),

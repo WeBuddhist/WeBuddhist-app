@@ -1398,5 +1398,14 @@
   "space_practices_drafts": "ฉบับร่าง",
   "space_practice_deleted": "ลบการปฏิบัติแล้ว",
   "space_practice_delete_failed": "ลบไม่ได้ โปรดลองอีกครั้ง",
-  "space_practices_drafts_load_failed": "โหลดชุดบทสวดฉบับร่างไม่ได้"
+  "space_practices_drafts_load_failed": "โหลดชุดบทสวดฉบับร่างไม่ได้",
+  "guest_name_title": "เราควรเรียกคุณว่าอะไร",
+  "guest_name_subtitle": "ใส่ชื่อของคุณเพื่อใช้งานต่อในฐานะผู้เยี่ยมชม ลงชื่อเข้าใช้ได้ทุกเมื่อเพื่อเก็บสิ่งที่คุณทำไว้",
+  "guest_name_hint": "ชื่อของคุณ",
+  "guest_name_required": "ใส่ชื่อของคุณเพื่อดำเนินการต่อ",
+  "login_error_guest_too_many": "มีผู้เยี่ยมชมเข้าร่วมจากเครือข่ายนี้มากเกินไป โปรดลองอีกครั้งภายหลัง",
+  "space_entry_event_missing": "ไม่พบกิจกรรมนี้",
+  "event_prayer_sign_in_hint": "เข้าสู่ระบบเพื่อเพิ่มคำขอให้ร่วมอธิษฐานและอธิษฐานให้ผู้อื่น",
+  "event_live_tab_text": "บทสวด",
+  "home_live_events": "กิจกรรมสด"
 }

@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_pecha/features/auth/presentation/providers/state_providers.dart';
 import 'package:flutter_pecha/features/auth/presentation/utils/auth_analytics.dart';
 import 'package:go_router/go_router.dart';
+import 'guest_name_sheet.dart';
 import 'login_form_widgets.dart';
 import 'social_login_button.dart';
 
@@ -20,6 +21,13 @@ class LoginDrawer extends ConsumerStatefulWidget {
   static Future<void> show(
     BuildContext context,
     WidgetRef ref, {
+    bool useRootNavigator = false,
+    String? feature,
+  }) => showOver(context, useRootNavigator: useRootNavigator, feature: feature);
+
+  /// [show] for code without a [WidgetRef], such as a network callback.
+  static Future<void> showOver(
+    BuildContext context, {
     bool useRootNavigator = false,
     String? feature,
   }) {
@@ -61,6 +69,18 @@ class _LoginDrawerState extends ConsumerState<LoginDrawer>
 
   void _markLoginAttempted() => _loginAttempted = true;
 
+  Future<void> _continueAsGuest() async {
+    _markLoginAttempted();
+    final signedIn = await continueAsGuestAccount(
+      context,
+      ref,
+      source: AuthSource.loginDrawer,
+    );
+    if (!signedIn || !mounted) return;
+    _loggedIn = true;
+    Navigator.of(context).pop();
+  }
+
   @override
   void initState() {
     super.initState();
@@ -98,8 +118,9 @@ class _LoginDrawerState extends ConsumerState<LoginDrawer>
     final isIOS = Platform.isIOS;
     final l10n = context.l10n;
 
-    // Auto-close when user successfully authenticates
-    if (!authState.isGuest && authState.isLoggedIn) {
+    // Auto-close when user successfully authenticates. A guest account is
+    // not enough: such a guest opens this drawer to sign in.
+    if (authState.hasFullAccount) {
       _loggedIn = true;
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted) {
@@ -245,6 +266,15 @@ class _LoginDrawerState extends ConsumerState<LoginDrawer>
                               onStarted: _markLoginAttempted,
                             ),
                           ),
+                          // Signed out, or a guest without an account: a
+                          // guest account does what was asked, no sign-in.
+                          if (!authState.hasSession) ...[
+                            const SizedBox(height: 16),
+                            TextButton(
+                              onPressed: _continueAsGuest,
+                              child: Text(l10n.exploreAsGuest),
+                            ),
+                          ],
                         ],
                       ),
                     SizedBox(height: MediaQuery.of(context).viewInsets.bottom),

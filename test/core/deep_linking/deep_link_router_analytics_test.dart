@@ -80,6 +80,48 @@ void main() {
     });
   });
 
+  testWidgets('an Airbridge event link counts as an event with its UTMs', (
+    tester,
+  ) async {
+    final router = GoRouter(
+      initialLocation: '/home',
+      routes: [
+        GoRoute(
+          path: '/home',
+          builder: (_, __) => const Text('home'),
+          routes: [
+            GoRoute(
+              path: 'events/:eventId',
+              builder:
+                  (_, state) =>
+                      Text('event:${state.pathParameters['eventId']}'),
+            ),
+          ],
+        ),
+      ],
+    );
+    await tester.pumpWidget(MaterialApp.router(routerConfig: router));
+
+    DeepLinkRouter.route(
+      Uri.parse(
+        'webuddhist://events/ev-1?utm_source=website&utm_campaign=live_event',
+      ),
+      router,
+      source: 'airbridge',
+      analytics: analytics,
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('event:ev-1'), findsOneWidget);
+    expect(service.events.single.properties, {
+      'source': 'airbridge',
+      'route_kind': 'event',
+      'target_id': 'ev-1',
+      'utm_source': 'website',
+      'utm_campaign': 'live_event',
+    });
+  });
+
   testWidgets('an unhandled link fires nothing', (tester) async {
     final router = _buildTestRouter();
     await tester.pumpWidget(MaterialApp.router(routerConfig: router));

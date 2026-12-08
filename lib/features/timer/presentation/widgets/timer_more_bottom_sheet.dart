@@ -238,7 +238,7 @@ class _TimerMoreBottomSheetState extends ConsumerState<TimerMoreBottomSheet> {
                       ),
                     )
                     : Icon(
-                      AppAssets.readerShare,
+                      AppAssets.share,
                       color: theme.colorScheme.onSurface,
                     ),
             title: Text(l10n.share, style: theme.textTheme.bodyLarge),

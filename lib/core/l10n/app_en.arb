@@ -3119,5 +3119,23 @@
   "calendar_birthday_removed": "Birthday removed",
   "calendar_offline_toast": "You’re offline. Showing saved dates.",
   "calendar_load_failed_toast": "Couldn’t load the calendar.",
-  "calendar_try_again": "Try again"
+  "calendar_try_again": "Try again",
+  "guest_name_title": "What should we call you?",
+  "guest_name_subtitle": "Enter your name to continue as a guest. Sign in any time to keep what you've done.",
+  "guest_name_hint": "Your name",
+  "guest_name_required": "Enter your name to continue.",
+  "login_error_guest_too_many": "Too many guests joined from this network. Please try again later.",
+  "space_entry_event_missing": "This event couldn't be found.",
+  "@space_entry_event_missing": {
+    "description": "Shown when a link from a space's web page points to an event the app cannot find"
+  },
+  "event_prayer_sign_in_hint": "Sign in to add blessing requests and pray for others.",
+  "event_live_tab_text": "Text",
+  "@event_live_tab_text": {
+    "description": "Tab under a live collection event's stream that shows the text being recited"
+  },
+  "home_live_events": "Live Events",
+  "@home_live_events": {
+    "description": "Heading of the sessions live now at the top of Home"
+  }
 }

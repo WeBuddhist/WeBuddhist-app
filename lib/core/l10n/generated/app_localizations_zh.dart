@@ -5438,6 +5438,33 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get calendar_try_again => 'Try again';
+
+  @override
+  String get guest_name_title => '我們該怎麼稱呼您？';
+
+  @override
+  String get guest_name_subtitle => '輸入您的名字以訪客身份繼續。隨時登入即可保留您的所有紀錄。';
+
+  @override
+  String get guest_name_hint => '您的名字';
+
+  @override
+  String get guest_name_required => '請輸入您的名字以繼續。';
+
+  @override
+  String get login_error_guest_too_many => '來自此網路的訪客過多，請稍後再試。';
+
+  @override
+  String get space_entry_event_missing => '找不到這個活動。';
+
+  @override
+  String get event_prayer_sign_in_hint => '登錄後即可加入迴向名單，並為他人祈願。';
+
+  @override
+  String get event_live_tab_text => '經文';
+
+  @override
+  String get home_live_events => '直播活動';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hans`).
@@ -10145,4 +10172,31 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get calendar_observance_uposatha_eve => '布萨前日';
+
+  @override
+  String get guest_name_title => '我们该怎么称呼您？';
+
+  @override
+  String get guest_name_subtitle => '输入您的名字以访客身份继续。随时登录即可保留您的所有记录。';
+
+  @override
+  String get guest_name_hint => '您的名字';
+
+  @override
+  String get guest_name_required => '请输入您的名字以继续。';
+
+  @override
+  String get login_error_guest_too_many => '来自此网络的访客过多，请稍后再试。';
+
+  @override
+  String get space_entry_event_missing => '找不到这个活动。';
+
+  @override
+  String get event_prayer_sign_in_hint => '登录后即可加入回向名单，并为他人祈愿。';
+
+  @override
+  String get event_live_tab_text => '经文';
+
+  @override
+  String get home_live_events => '直播活动';
 }

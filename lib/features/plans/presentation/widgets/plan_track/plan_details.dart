@@ -27,6 +27,7 @@ import 'package:flutter_pecha/features/group_profile/presentation/utils/group_ev
 import 'package:flutter_pecha/features/group_profile/presentation/utils/group_event_live_utils.dart';
 import 'package:flutter_pecha/features/group_profile/presentation/widgets/group_event_live_player.dart';
 import 'package:flutter_pecha/features/group_profile/presentation/widgets/group_event_live_toggles.dart';
+import 'package:flutter_pecha/features/group_profile/presentation/widgets/group_event_live_tabs.dart';
 import 'package:flutter_pecha/features/group_profile/presentation/widgets/group_event_replays_menu.dart';
 import 'package:flutter_pecha/features/home/presentation/providers/routine_info_provider.dart';
 import 'package:flutter_pecha/features/plans/presentation/providers/plan_days_providers.dart';
@@ -134,6 +135,9 @@ class _PlanDetailsState extends ConsumerState<PlanDetails>
   /// Recording picked from the Replays menu; null plays the live stream.
   /// It keeps playing across day changes until another is picked.
   EventReplay? _replay;
+
+  /// Which tab of the live layout shows: prayer requests come first.
+  int _liveTab = GroupEventLiveTabBar.prayerRequests;
 
   /// The day's own first session, played once the stream is over. Kept while
   /// the next day loads so tapping through days does not swap the layout.
@@ -445,6 +449,19 @@ class _PlanDetailsState extends ConsumerState<PlanDetails>
     return status;
   }
 
+  /// Languages streaming now, for the dots in the language menu.
+  Set<String> _liveLanguages() {
+    final event = ref
+        .watch(groupEventAllLanguagesProvider(widget.eventId!))
+        .valueOrNull
+        ?.fold((_) => null, (event) => event);
+    return GroupEventLiveUtils.menuLiveLanguages(
+      event,
+      DateTime.now(),
+      _liveStreams.keys,
+    );
+  }
+
   /// Whether the event's languages are being asked for, as opposed to having
   /// failed.
   bool get _languagesLoading =>
@@ -592,7 +609,36 @@ class _PlanDetailsState extends ConsumerState<PlanDetails>
             ),
             if (_embedded.isOpen)
               Expanded(child: PlanEmbeddedPanel(controller: _embedded))
-            else ...[
+            else if (_prayerTabEventId() case final eventId?) ...[
+              // The days stay on top: they pick what the Plans tab shows.
+              const SizedBox(height: 12),
+              _buildDayCarouselSection(language),
+              GroupEventLiveTabBar(
+                otherLabel: localizations.home_shortcut_plans,
+                index: _liveTab,
+                onChanged: (index) => setState(() => _liveTab = index),
+              ),
+              // Both stay mounted, so switching keeps each one's scroll.
+              Expanded(
+                child: IndexedStack(
+                  index: _liveTab,
+                  sizing: StackFit.expand,
+                  children: [
+                    GroupEventPrayerRequestsTab(
+                      eventId: eventId,
+                      // Shown on opening the page, unlike the old button:
+                      // kept apart from the 'plan' taps.
+                      source: 'plan_live_tab',
+                    ),
+                    SingleChildScrollView(
+                      child: _buildDayContentSection(context, language),
+                    ),
+                  ],
+                ),
+              ),
+              if (_liveTab == GroupEventLiveTabBar.other)
+                _buildStartReadingButton(context, localizations),
+            ] else ...[
               Expanded(
                 child: SingleChildScrollView(
                   child: Column(
@@ -776,6 +822,7 @@ class _PlanDetailsState extends ConsumerState<PlanDetails>
                   ? GroupEventLanguageDropdown(
                     language: _liveLanguage,
                     languages: languages,
+                    liveLanguages: _liveLanguages(),
                     onChanged:
                         (language) =>
                             setState(() => _preferredLanguage = language),
@@ -795,8 +842,9 @@ class _PlanDetailsState extends ConsumerState<PlanDetails>
           !isEvent
               ? Text(widget.plan.title, style: TextStyle(fontSize: 20))
               : replaysMenu,
+      // The live layout has them in a tab instead.
       actions:
-          isEvent
+          isEvent && primary
               ? [
                 _buildPrayerRequestsButton(padding: EdgeInsets.zero),
                 const SizedBox(width: 12),
@@ -849,27 +897,29 @@ class _PlanDetailsState extends ConsumerState<PlanDetails>
   /// recording plays over a live stream, and is empty otherwise. The chip
   /// scales down rather than overflowing when a long label meets a narrow
   /// phone. Nothing at all until the event says its chat is on.
+  /// Prayer requests have their own tab below, so only the way back to the
+  /// stream is left here.
   Widget _buildUnderStreamRow({required bool showBackToLive}) {
-    final hasChip = !widget.readOnly && (_liveEvent()?.chatEnabled ?? false);
-    if (!hasChip && !showBackToLive) return const SizedBox.shrink();
+    if (!showBackToLive) return const SizedBox.shrink();
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-      child: Row(
-        children: [
-          if (showBackToLive) ...[
-            GroupEventBackToLivePill(onTap: _backToLive),
-            const SizedBox(width: 12),
-          ],
-          Expanded(
-            child: FittedBox(
-              fit: BoxFit.scaleDown,
-              alignment: AlignmentDirectional.centerEnd,
-              child: _buildPrayerRequestsButton(padding: EdgeInsets.zero),
-            ),
-          ),
-        ],
+      child: Align(
+        alignment: AlignmentDirectional.centerStart,
+        child: GroupEventBackToLivePill(onTap: _backToLive),
       ),
     );
+  }
+
+  /// The event whose prayer requests get a tab on the live layout: as for
+  /// the button, once its chat room is on, and only for attendees.
+  String? _prayerTabEventId() {
+    final eventId = widget.eventId;
+    if (eventId == null || widget.readOnly) return null;
+    final event = ref
+        .watch(groupEventInLanguageProvider(_liveKey))
+        .valueOrNull
+        ?.fold((_) => null, (event) => event);
+    return event != null && event.chatEnabled ? eventId : null;
   }
 
   /// Only once the event says its chat room is on, and only for attendees.
@@ -1650,7 +1700,7 @@ class _PlanDetailsState extends ConsumerState<PlanDetails>
                                 ).colorScheme.surface.withValues(alpha: 0.85),
                               ),
                             )
-                            : const Icon(AppAssets.readerShare, size: 22),
+                            : const Icon(AppAssets.share, size: 22),
                     label: Text(
                       localizations.share,
                       style: const TextStyle(

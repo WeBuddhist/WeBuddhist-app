@@ -522,7 +522,7 @@ class _ConnectPostMediaViewerActionsState
         ],
         const SizedBox(width: 4),
         _FooterCountButton(
-          icon: AppAssets.readerShare,
+          icon: AppAssets.share,
           count:
               watchShareCount(
                 ref,

@@ -1398,5 +1398,14 @@
   "space_practices_drafts": "Bản nháp",
   "space_practice_deleted": "Đã xóa pháp tu",
   "space_practice_delete_failed": "Không xóa được. Vui lòng thử lại.",
-  "space_practices_drafts_load_failed": "Không tải được các tuyển tập nháp."
+  "space_practices_drafts_load_failed": "Không tải được các tuyển tập nháp.",
+  "guest_name_title": "Chúng tôi nên gọi bạn là gì?",
+  "guest_name_subtitle": "Nhập tên của bạn để tiếp tục với tư cách khách. Đăng nhập bất cứ lúc nào để giữ lại những gì bạn đã làm.",
+  "guest_name_hint": "Tên của bạn",
+  "guest_name_required": "Nhập tên của bạn để tiếp tục.",
+  "login_error_guest_too_many": "Có quá nhiều khách tham gia từ mạng này. Vui lòng thử lại sau.",
+  "space_entry_event_missing": "Không tìm thấy sự kiện này.",
+  "event_prayer_sign_in_hint": "Đăng nhập để thêm lời nhờ cầu nguyện và cầu nguyện cho người khác.",
+  "event_live_tab_text": "Kinh văn",
+  "home_live_events": "Sự kiện trực tiếp"
 }

@@ -11257,4 +11257,67 @@ class TolgeeAppLocalizations extends AppLocalizations {
     'calendar_try_again',
     () => _fallback.calendar_try_again,
   );
+
+  @override
+  String get guest_name_title => TolgeeBridge.get(
+    localeName,
+    'guest_name_title',
+    () => _fallback.guest_name_title,
+  );
+
+  @override
+  String get guest_name_subtitle => TolgeeBridge.get(
+    localeName,
+    'guest_name_subtitle',
+    () => _fallback.guest_name_subtitle,
+  );
+
+  @override
+  String get guest_name_hint => TolgeeBridge.get(
+    localeName,
+    'guest_name_hint',
+    () => _fallback.guest_name_hint,
+  );
+
+  @override
+  String get guest_name_required => TolgeeBridge.get(
+    localeName,
+    'guest_name_required',
+    () => _fallback.guest_name_required,
+  );
+
+  @override
+  String get login_error_guest_too_many => TolgeeBridge.get(
+    localeName,
+    'login_error_guest_too_many',
+    () => _fallback.login_error_guest_too_many,
+  );
+
+  @override
+  String get space_entry_event_missing => TolgeeBridge.get(
+    localeName,
+    'space_entry_event_missing',
+    () => _fallback.space_entry_event_missing,
+  );
+
+  @override
+  String get event_prayer_sign_in_hint => TolgeeBridge.get(
+    localeName,
+    'event_prayer_sign_in_hint',
+    () => _fallback.event_prayer_sign_in_hint,
+  );
+
+  @override
+  String get event_live_tab_text => TolgeeBridge.get(
+    localeName,
+    'event_live_tab_text',
+    () => _fallback.event_live_tab_text,
+  );
+
+  @override
+  String get home_live_events => TolgeeBridge.get(
+    localeName,
+    'home_live_events',
+    () => _fallback.home_live_events,
+  );
 }

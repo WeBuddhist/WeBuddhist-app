@@ -9788,6 +9788,60 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Try again'**
   String get calendar_try_again;
+
+  /// No description provided for @guest_name_title.
+  ///
+  /// In en, this message translates to:
+  /// **'What should we call you?'**
+  String get guest_name_title;
+
+  /// No description provided for @guest_name_subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your name to continue as a guest. Sign in any time to keep what you\'ve done.'**
+  String get guest_name_subtitle;
+
+  /// No description provided for @guest_name_hint.
+  ///
+  /// In en, this message translates to:
+  /// **'Your name'**
+  String get guest_name_hint;
+
+  /// No description provided for @guest_name_required.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your name to continue.'**
+  String get guest_name_required;
+
+  /// No description provided for @login_error_guest_too_many.
+  ///
+  /// In en, this message translates to:
+  /// **'Too many guests joined from this network. Please try again later.'**
+  String get login_error_guest_too_many;
+
+  /// Shown when a link from a space's web page points to an event the app cannot find
+  ///
+  /// In en, this message translates to:
+  /// **'This event couldn\'t be found.'**
+  String get space_entry_event_missing;
+
+  /// No description provided for @event_prayer_sign_in_hint.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to add blessing requests and pray for others.'**
+  String get event_prayer_sign_in_hint;
+
+  /// Tab under a live collection event's stream that shows the text being recited
+  ///
+  /// In en, this message translates to:
+  /// **'Text'**
+  String get event_live_tab_text;
+
+  /// Heading of the sessions live now at the top of Home
+  ///
+  /// In en, this message translates to:
+  /// **'Live Events'**
+  String get home_live_events;
 }
 
 class _AppLocalizationsDelegate

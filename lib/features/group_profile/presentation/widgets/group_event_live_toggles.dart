@@ -5,6 +5,7 @@ import 'package:flutter_pecha/core/constants/app_assets.dart';
 import 'package:flutter_pecha/core/constants/app_config.dart';
 import 'package:flutter_pecha/core/extensions/context_ext.dart';
 import 'package:flutter_pecha/core/theme/app_colors.dart';
+import 'package:flutter_pecha/core/widgets/live_indicators.dart';
 import 'package:flutter_pecha/core/theme/font_config.dart';
 import 'package:flutter_pecha/features/group_profile/presentation/utils/group_event_live_utils.dart';
 import 'package:flutter_pecha/features/reader/presentation/style/reader_fonts.dart';
@@ -165,11 +166,15 @@ class GroupEventLanguageDropdown extends StatefulWidget {
   final List<String> languages;
   final ValueChanged<String> onChanged;
 
+  /// Those of [languages] streaming live now, marked with a live dot.
+  final Set<String> liveLanguages;
+
   const GroupEventLanguageDropdown({
     super.key,
     required this.language,
     required this.languages,
     required this.onChanged,
+    this.liveLanguages = const {},
   });
 
   @override
@@ -230,6 +235,7 @@ class _GroupEventLanguageDropdownState
       scrimTop: scrimTop,
       overlaySize: overlay.size,
       languages: widget.languages,
+      liveLanguages: widget.liveLanguages,
       selected: widget.language,
       barrierLabel: MaterialLocalizations.of(context).modalBarrierDismissLabel,
     );
@@ -349,6 +355,7 @@ class _LanguageMenuRoute extends PopupRoute<String> {
   final double scrimTop;
   final Size overlaySize;
   final List<String> languages;
+  final Set<String> liveLanguages;
   final String selected;
   @override
   final String barrierLabel;
@@ -358,6 +365,7 @@ class _LanguageMenuRoute extends PopupRoute<String> {
     required this.scrimTop,
     required this.overlaySize,
     required this.languages,
+    required this.liveLanguages,
     required this.selected,
     required this.barrierLabel,
   });
@@ -396,6 +404,7 @@ class _LanguageMenuRoute extends PopupRoute<String> {
             right: overlaySize.width - anchor.right,
             child: _LanguageMenu(
               languages: languages,
+              liveLanguages: liveLanguages,
               selected: selected,
               maxHeight: maxHeight,
               onSelected: (code) => Navigator.of(context).pop(code),
@@ -408,15 +417,18 @@ class _LanguageMenuRoute extends PopupRoute<String> {
 }
 
 /// Surface fill, strong stroke, 12px radius and no shadow; 48px rows with a
-/// check on the current language. Scrolls past [maxHeight].
+/// check on the current language and a live dot on each one streaming now.
+/// Scrolls past [maxHeight].
 class _LanguageMenu extends StatelessWidget {
   final List<String> languages;
+  final Set<String> liveLanguages;
   final String selected;
   final double maxHeight;
   final ValueChanged<String> onSelected;
 
   const _LanguageMenu({
     required this.languages,
+    required this.liveLanguages,
     required this.selected,
     required this.maxHeight,
     required this.onSelected,
@@ -450,6 +462,10 @@ class _LanguageMenu extends StatelessWidget {
               for (final code in languages)
                 Semantics(
                   selected: code == selected,
+                  value:
+                      liveLanguages.contains(code)
+                          ? context.l10n.event_live_badge
+                          : null,
                   child: InkWell(
                     borderRadius: BorderRadius.circular(8),
                     onTap: () => onSelected(code),
@@ -459,6 +475,10 @@ class _LanguageMenu extends StatelessWidget {
                         padding: const EdgeInsets.symmetric(horizontal: 12),
                         child: Row(
                           children: [
+                            if (liveLanguages.contains(code)) ...[
+                              const LiveDot(),
+                              const SizedBox(width: 4),
+                            ],
                             Expanded(
                               child: _LanguageLabel(
                                 code: code,

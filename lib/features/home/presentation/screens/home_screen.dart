@@ -18,9 +18,14 @@ import 'package:flutter_pecha/features/home/presentation/utils/home_analytics.da
 import 'package:flutter_pecha/features/home/presentation/utils/home_live_event_navigation.dart';
 import 'package:flutter_pecha/features/home/presentation/widgets/home_header.dart';
 import 'package:flutter_pecha/features/home/presentation/widgets/home_feed_sliver.dart';
+import 'package:flutter_pecha/features/home/presentation/widgets/home_live_events_section.dart';
+import 'package:flutter_pecha/features/home/presentation/widgets/home_my_events_section.dart';
 import 'package:flutter_pecha/features/home/presentation/widgets/home_shortcuts_row.dart';
 import 'package:flutter_pecha/features/home/presentation/providers/home_feed_provider.dart';
 import 'package:flutter_pecha/features/home/presentation/providers/home_poems_preview_provider.dart';
+import 'package:flutter_pecha/features/home/presentation/providers/home_live_events_provider.dart';
+import 'package:flutter_pecha/features/connect/presentation/providers/connect_events_providers.dart';
+import 'package:flutter_pecha/features/connect/presentation/utils/connect_event_filter_utils.dart';
 import 'package:flutter_pecha/features/home/presentation/widgets/my_practices_stats_card.dart';
 import 'package:flutter_pecha/features/home/presentation/widgets/my_practices_stats_card_skeleton.dart';
 import 'package:flutter_pecha/features/home/presentation/widgets/verse_of_day_carousel.dart';
@@ -267,9 +272,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               tradition: ref.read(verseOfDayTraditionProvider),
             );
       }(),
+      ref.refresh(todayLiveEventsProvider.future),
       ref
-          .read(todayEventsDomainRepositoryProvider)
-          .refreshTodayEvents(language: language),
+          .read(myConnectEventsProvider(ConnectEventFormatFilter.all).notifier)
+          .refresh(),
       ref.read(routineInfoDomainRepositoryProvider).refreshRoutineInfo(),
       ref.read(streakDomainRepositoryProvider).refreshStreak(),
     ]);
@@ -312,18 +318,19 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       ),
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [const HomeEventBanner(), _buildBody(context, l10n)],
+        children: [_buildBody(context, l10n)],
       ),
     );
   }
 
-  /// Always shown to members, 0 included; a failed read leaves the count
-  /// out. Guests have no practices to count.
+  /// Always shown to anyone with a session (a guest with an account too),
+  /// 0 included; a failed read leaves the count out. A guest without an
+  /// account has no practices to count.
   Widget _buildMyPracticesSection() {
-    final isGuest = ref.watch(
-      authProvider.select((auth) => !auth.isLoggedIn || auth.isGuest),
+    final hasSession = ref.watch(
+      authProvider.select((auth) => auth.hasSession),
     );
-    if (isGuest) return const SizedBox.shrink();
+    if (!hasSession) return const SizedBox.shrink();
 
     final routineInfoAsync = ref.watch(routineInfoFutureProvider);
     if (routineInfoAsync.isLoading && !routineInfoAsync.hasValue) {
@@ -398,8 +405,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    _buildVerseOfDaySection(),
-                    const SizedBox(height: HomeScreenConstants.cardSpacing),
+                    const SizedBox(height: 8),
+                    // Shows only when something is live, with its own
+                    // spacing below.
+                    const HomeLiveEventsSection(),
                     HomeShortcutsRow(
                       onTimerTap:
                           () => _openGatedFeature(
@@ -416,6 +425,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                     const SizedBox(height: HomeScreenConstants.cardSpacing),
                     _buildMyPracticesSection(),
                     const SizedBox(height: HomeScreenConstants.cardSpacing),
+                    _buildVerseOfDaySection(),
+                    const SizedBox(height: HomeScreenConstants.cardSpacing),
+                    const HomeMyEventsSection(),
                   ],
                 ),
               ),

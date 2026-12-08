@@ -113,7 +113,7 @@ class _GroupAccumulatorMoreSheetState
           _SectionDivider(theme: theme),
           ListTile(
             leading: Icon(
-              AppAssets.readerShare,
+              AppAssets.share,
               color: theme.colorScheme.onSurface,
             ),
             title: Text(l10n.share, style: theme.textTheme.bodyLarge),

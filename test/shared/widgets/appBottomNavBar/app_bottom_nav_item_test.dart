@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_pecha/core/theme/app_colors.dart';
+import 'package:flutter_pecha/core/widgets/meditation_icon.dart';
 import 'package:flutter_pecha/shared/widgets/appBottomNavBar/app_bottom_nav_item.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -23,11 +24,25 @@ Finder _dot() => find.byWidgetPredicate((widget) {
       decoration.color == AppColors.unreadBadge;
 });
 
-Future<void> _pump(WidgetTester tester, AppBottomBarItemModel<int> item) {
+AppBottomBarItemModel<int> _drawnItem() {
+  return AppBottomBarItemModel(
+    type: 1,
+    label: 'Practice',
+    selectedWidget: null,
+    selectedIcon: const MeditationIcon(fill: true),
+    unSelectedIcon: const MeditationIcon(),
+  );
+}
+
+Future<void> _pump(
+  WidgetTester tester,
+  AppBottomBarItemModel<int> item, {
+  int selectedType = 0,
+}) {
   return tester.pumpWidget(
     MaterialApp(
       home: Scaffold(
-        body: AppBottomNavItem<int>(model: item, selectedType: 0),
+        body: AppBottomNavItem<int>(model: item, selectedType: selectedType),
       ),
     ),
   );
@@ -45,5 +60,34 @@ void main() {
     await _pump(tester, _item());
 
     expect(_dot(), findsNothing);
+  });
+
+  group('a tab with a drawn icon', () {
+    MeditationIcon icon(WidgetTester tester) =>
+        tester.widget<MeditationIcon>(find.byType(MeditationIcon));
+
+    testWidgets('shows the outline, sized like the other tabs, when not '
+        'selected', (tester) async {
+      await _pump(tester, _drawnItem());
+
+      expect(icon(tester).fill, isFalse);
+      expect(tester.getSize(find.byType(MeditationIcon)), const Size(24, 24));
+      expect(
+        IconTheme.of(tester.element(find.byType(MeditationIcon))).color,
+        Colors.grey.shade600,
+      );
+    });
+
+    testWidgets('shows the filled icon in the active colour when selected', (
+      tester,
+    ) async {
+      await _pump(tester, _drawnItem(), selectedType: 1);
+
+      expect(icon(tester).fill, isTrue);
+      expect(
+        IconTheme.of(tester.element(find.byType(MeditationIcon))).color,
+        Colors.black,
+      );
+    });
   });
 }
