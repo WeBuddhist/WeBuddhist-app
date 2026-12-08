@@ -419,7 +419,9 @@ class _GroupPostAddInAppContentSheetState
           accumulator.startDate,
           accumulator.endDate,
         );
-        progress = accumulator.targetCount > 0
+        // Lists send no total; no bar is better than an empty one.
+        progress =
+            accumulator.targetCount > 0 && accumulator.totalCount != null
             ? accumulator.progressFraction
             : null;
         count = accumulator.memberCount;
