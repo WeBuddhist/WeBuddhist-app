@@ -1,4 +1,5 @@
 import 'package:dio/dio.dart';
+import 'package:flutter_pecha/core/network/token_provider.dart';
 import 'package:flutter_pecha/core/utils/app_logger.dart';
 
 /// Why a recording came back without text.
@@ -15,15 +16,27 @@ class SpeechToTextException implements Exception {
 }
 
 /// The worker's speech-to-text endpoint: one recording in, its text out.
-/// Called directly, outside the app's API client, which adds auth headers
-/// meant for our backend; the worker takes none.
+/// Called on its own client, outside the app's API client, whose base URL,
+/// cache and retries belong to our backend.
+///
+/// With the viewer's backend access token (a signed-in user's or a guest's),
+/// the worker keeps the clip for that user and counts its limits per user;
+/// without one it transcribes the clip and drops it. A token that can't be
+/// had doesn't cost the transcript: the clip goes without it.
 class SpeechToTextRemoteDatasource {
-  SpeechToTextRemoteDatasource({required this.dio, required this.baseUrl});
+  SpeechToTextRemoteDatasource({
+    required this.dio,
+    required this.baseUrl,
+    this.tokenProvider,
+  });
 
   final Dio dio;
 
   /// The worker host, without the path.
   final String baseUrl;
+
+  /// The backend access token sent as `Authorization: Bearer`.
+  final TokenProvider? tokenProvider;
 
   final _logger = AppLogger('SpeechToTextRemoteDatasource');
 
@@ -42,8 +55,15 @@ class SpeechToTextRemoteDatasource {
       ),
       if (language != null && language.isNotEmpty) 'language': language,
     });
+    final token = await _token();
     try {
-      final response = await dio.postUri<Object?>(uri, data: form);
+      final response = await dio.postUri<Object?>(
+        uri,
+        data: form,
+        options: Options(
+          headers: {if (token != null) 'Authorization': 'Bearer $token'},
+        ),
+      );
       final data = response.data;
       if (data is Map && data['text'] is String) {
         return (data['text'] as String).trim();
@@ -63,6 +83,16 @@ class SpeechToTextRemoteDatasource {
       throw SpeechToTextException(
         detail: detail == null || detail.isEmpty ? null : detail,
       );
+    }
+  }
+
+  Future<String?> _token() async {
+    try {
+      final token = await tokenProvider?.getToken();
+      return token == null || token.isEmpty ? null : token;
+    } catch (e) {
+      _logger.warning('No access token for the recording; sending without', e);
+      return null;
     }
   }
 }

@@ -3,6 +3,7 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
+import 'package:flutter_pecha/core/network/token_provider.dart';
 import 'package:flutter_pecha/features/group_chat/data/datasource/speech_to_text_remote_datasource.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -20,6 +21,15 @@ class _FakeAdapter implements HttpClientAdapter {
 
   @override
   void close({bool force = false}) {}
+}
+
+class _Token implements TokenProvider {
+  _Token(this._get);
+
+  final Future<String?> Function() _get;
+
+  @override
+  Future<String?> getToken() => _get();
 }
 
 ResponseBody _json(int statusCode, Object body) {
@@ -45,14 +55,45 @@ void main() {
   tearDown(() => dir.delete(recursive: true));
 
   SpeechToTextRemoteDatasource datasource(
-    Future<ResponseBody> Function(RequestOptions) onFetch,
-  ) {
+    Future<ResponseBody> Function(RequestOptions) onFetch, {
+    TokenProvider? token,
+  }) {
     final dio = Dio()..httpClientAdapter = _FakeAdapter(onFetch);
     return SpeechToTextRemoteDatasource(
       dio: dio,
       baseUrl: 'https://stt.example.test',
+      tokenProvider: token,
     );
   }
+
+  Future<Object?> authorizationSent(TokenProvider? token) async {
+    late RequestOptions sent;
+    final stt = datasource((options) async {
+      sent = options;
+      return _json(200, {'text': 'hello', 'language': 'en'});
+    }, token: token);
+    await stt.transcribe(audioPath);
+    return sent.headers['Authorization'];
+  }
+
+  test('sends the backend access token', () async {
+    expect(
+      await authorizationSent(_Token(() async => 'access-1')),
+      'Bearer access-1',
+    );
+  });
+
+  test('without a token the clip goes anonymously', () async {
+    expect(await authorizationSent(_Token(() async => null)), isNull);
+    expect(await authorizationSent(null), isNull);
+  });
+
+  test('a token that cannot be had does not cost the transcript', () async {
+    expect(
+      await authorizationSent(_Token(() async => throw StateError('expired'))),
+      isNull,
+    );
+  });
 
   test('posts the recording and language, returns the text', () async {
     late RequestOptions sent;
