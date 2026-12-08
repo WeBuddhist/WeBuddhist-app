@@ -56,12 +56,14 @@ class _FakeSpaces extends Fake implements SpaceChantBooksRemoteDatasource {
     required int skip,
     required int limit,
     String? search,
+    String? spaceId,
   }) async {
     calls.add({
       'membership': membership,
       'language': language,
       'skip': skip,
       'limit': limit,
+      if (spaceId != null) 'spaceId': spaceId,
     });
     final page = pages[calls.length - 1];
     if (page is Exception) throw page;
@@ -229,6 +231,31 @@ void main() {
           'limit': 100,
         },
       ]);
+    });
+
+    test('asks for one space\'s books when given a space', () async {
+      final spaces = _FakeSpaces([
+        GroupPracticesPage(
+          practices: [_collection('b1', joined: true)],
+          total: 1,
+          skip: 0,
+          limit: 100,
+        ),
+      ]);
+      final repo = ChantsPageRepositoryImpl(
+        collections: _FakeCollections(Exception('unused')),
+        spaces: spaces,
+        textRequests: _FakeTextRequests(),
+      );
+
+      final result = await repo.getSpaceChantBooks(
+        language: 'en',
+        spaceId: 'space-1',
+      );
+
+      final books = result.getOrElse((_) => SpaceChantBooks.empty);
+      expect(books.yours.single.id, 'b1');
+      expect(spaces.calls.single['spaceId'], 'space-1');
     });
 
     test('fails when the first page fails', () async {

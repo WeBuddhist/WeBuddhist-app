@@ -75,6 +75,7 @@ abstract class GroupProfileRepositoryInterface {
   GroupPracticesPage? readStoredGroupPractices(
     String groupId, {
     required String language,
+    List<GroupPracticeType>? types,
   });
 
   GroupMembersPage? readStoredGroupMembers(String groupId);
@@ -125,11 +126,14 @@ abstract class GroupProfileRepositoryInterface {
     bool? content,
   });
 
+  /// A space's practices, newest first; [types] keeps only those types,
+  /// null all of them.
   Future<Either<Failure, GroupPracticesPage>> getGroupPractices(
     String groupId, {
     required String language,
     required int skip,
     required int limit,
+    List<GroupPracticeType>? types,
   });
 
   Future<Either<Failure, GroupPracticesPage>> getConnectPractices({

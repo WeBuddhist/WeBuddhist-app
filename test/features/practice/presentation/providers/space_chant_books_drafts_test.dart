@@ -34,6 +34,7 @@ class _Repository implements ChantsPageRepository {
   @override
   Future<Either<Failure, SpaceChantBooks>> getSpaceChantBooks({
     required String language,
+    String? spaceId,
   }) async {
     feedReads++;
     return const Right(

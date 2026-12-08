@@ -23,13 +23,24 @@ enum ChantBooksSeeAll {
 
   /// Space books with the toggle, opened on other spaces.
   otherSpaces,
+
+  /// One space's books, from its Practices tab: no toggle, no language
+  /// choice and no button to make a book of one's own.
+  space,
 }
 
 /// See all for chant books: a two-column grid of [ChantBookCard]s.
 class ChantBooksSeeAllScreen extends ConsumerStatefulWidget {
-  const ChantBooksSeeAllScreen({super.key, required this.list});
+  const ChantBooksSeeAllScreen({super.key, required this.list, this.spaceId})
+    : assert(
+        (list == ChantBooksSeeAll.space) == (spaceId != null),
+        'spaceId is for, and only for, ChantBooksSeeAll.space',
+      );
 
   final ChantBooksSeeAll list;
+
+  /// The space whose books [ChantBooksSeeAll.space] lists.
+  final String? spaceId;
 
   @override
   ConsumerState<ChantBooksSeeAllScreen> createState() =>
@@ -43,6 +54,7 @@ class _ChantBooksSeeAllScreenState
   bool _isCreateFlowOpen = false;
 
   bool get _isMine => widget.list == ChantBooksSeeAll.mine;
+  bool get _isOneSpace => widget.list == ChantBooksSeeAll.space;
 
   @override
   void initState() {
@@ -105,22 +117,66 @@ class _ChantBooksSeeAllScreenState
         centerTitle: true,
         scrolledUnderElevation: 0,
         actions: [
-          IconButton(
-            icon: const Icon(AppAssets.language),
-            tooltip: l10n.language,
-            onPressed: _openLanguagePicker,
-          ),
-          const SizedBox(width: 4),
+          if (!_isOneSpace) ...[
+            IconButton(
+              icon: const Icon(AppAssets.language),
+              tooltip: l10n.language,
+              onPressed: _openLanguagePicker,
+            ),
+            const SizedBox(width: 4),
+          ],
         ],
       ),
-      body: _isMine ? _buildMine(context) : _buildSpaces(context),
+      body: switch (widget.list) {
+        ChantBooksSeeAll.mine => _buildMine(context),
+        ChantBooksSeeAll.space => _buildOneSpace(context, widget.spaceId!),
+        _ => _buildSpaces(context),
+      },
       floatingActionButton:
-          _isCreateFlowOpen
+          _isCreateFlowOpen || _isOneSpace
               ? null
               : ChantBookCreateButton(
                 label: l10n.chants_create_chant_book,
                 onPressed: _create,
               ),
+    );
+  }
+
+  Widget _buildOneSpace(BuildContext context, String spaceId) {
+    final provider = chantBooksOfSpaceProvider(spaceId);
+    final async = ref.watch(provider);
+    final result = async.valueOrNull;
+    if (result == null) {
+      if (async.hasError) {
+        return ErrorStateWidget(
+          error: async.error.toString(),
+          onRetry: () => ref.invalidate(provider),
+        );
+      }
+      return const Center(child: CircularProgressIndicator());
+    }
+    return result.fold(
+      (failure) => ErrorStateWidget(
+        error: failure.message,
+        onRetry: () => ref.invalidate(provider),
+      ),
+      (books) => RefreshIndicator(
+        onRefresh: () => ref.refresh(provider.future),
+        child:
+            books.isEmpty
+                ? ListView(
+                  physics: const AlwaysScrollableScrollPhysics(),
+                  children: [
+                    const SizedBox(height: 120),
+                    Center(child: Text(context.l10n.noContentAvailable)),
+                  ],
+                )
+                : _ChantBookGrid(
+                  books: books,
+                  controller: _scrollController,
+                  onTap: (book) => openChantBook(context, ref, book),
+                ),
+      ),
     );
   }
 

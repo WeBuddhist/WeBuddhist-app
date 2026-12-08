@@ -14,9 +14,10 @@ abstract class ChantsPageRepository {
   });
 
   /// Chant books of public spaces, split by whether the user joined them.
-  /// [language] renders space names.
+  /// [language] renders space names; [spaceId] keeps one space's books.
   Future<Either<Failure, SpaceChantBooks>> getSpaceChantBooks({
     required String language,
+    String? spaceId,
   });
 
   /// The chants inside [books], read from each book's detail and split by

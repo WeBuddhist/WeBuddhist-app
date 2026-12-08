@@ -70,6 +70,7 @@ class ChantsPageRepositoryImpl implements ChantsPageRepository {
   @override
   Future<Either<Failure, SpaceChantBooks>> getSpaceChantBooks({
     required String language,
+    String? spaceId,
   }) async {
     final practices = <GroupPractice>[];
     var skip = 0;
@@ -82,6 +83,7 @@ class ChantsPageRepositoryImpl implements ChantsPageRepository {
           language: language,
           skip: skip,
           limit: feedPageSize,
+          spaceId: spaceId,
         );
       } catch (e) {
         // A later page failing still shows what was read, marked as cut
