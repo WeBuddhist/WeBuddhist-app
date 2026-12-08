@@ -1536,5 +1536,24 @@
   "space_entry_event_missing": "找不到這個活動。",
   "event_prayer_sign_in_hint": "登錄後即可加入迴向名單，並為他人祈願。",
   "event_live_tab_text": "經文",
-  "home_live_events": "直播活動"
+  "home_live_events": "直播活動",
+  "event_prayer_voice_hint": "或用語音輸入",
+  "event_prayer_voice_add_more": "用語音繼續補充",
+  "event_prayer_voice_start": "以語音提出迴向祈願",
+  "event_prayer_voice_listening": "正在聆聽…",
+  "event_prayer_voice_cancel": "捨棄錄音",
+  "event_prayer_voice_done": "說完了",
+  "event_prayer_voice_transcribing": "正在將您的話轉成文字…",
+  "event_prayer_voice_seconds_left": "剩下 {seconds} 秒",
+  "@event_prayer_voice_seconds_left": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "event_prayer_voice_nothing_heard": "沒有聽到聲音，請再試一次。",
+  "event_prayer_voice_failed": "無法將語音轉成文字，請再試一次或直接輸入。",
+  "event_prayer_voice_mic_off": "麥克風已關閉，請到「設定」開啟",
+  "event_prayer_too_long": "內容太長，請縮短您的祈願"
 }

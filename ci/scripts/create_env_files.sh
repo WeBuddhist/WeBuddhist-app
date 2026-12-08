@@ -33,12 +33,15 @@ case "$server" in
     environment="development"
     base_api_url="https://dev.api.webuddhist.com/api/v1"
     library_api_url="https://dev.library.webuddhist.com/api"
+    # Speech-to-text worker host; empty hides the voice prayer mic.
+    stt_api_url="https://webuddhist-worker-dev.onrender.com"
     ;;
   staging)
     prefix="STAGING_"
     environment="staging"
     base_api_url="https://test.api.webuddhist.com/api/v1"
     library_api_url="https://testing.library.webuddhist.com/api"
+    stt_api_url=""
     ;;
   prod)
     prefix=""
@@ -46,6 +49,7 @@ case "$server" in
     base_api_url="https://api.webuddhist.com/api/v1"
     # The prod library does not serve /api yet (/api/v2/texts answers 404).
     library_api_url="https://library-prod.webuddhist.com"
+    stt_api_url=""
     ;;
   *)
     echo "::error::Usage: create_env_files.sh <dev|staging|prod> (got '${server}')"
@@ -98,6 +102,8 @@ fi
   echo "CLARITY_ENABLED=$(secret CLARITY_ENABLED)"
   # Venue search; it is hidden while the key is empty.
   echo "LOCATIONIQ_TOKEN=${LOCATIONIQ_TOKEN:-}"
+  # Voice prayer requests; the mic is hidden while this is empty.
+  echo "STT_API_URL=${stt_api_url}"
 } > ".env.${server}"
 
 # --- Placeholders for the other two servers ----------------------------------
@@ -116,6 +122,7 @@ summary="$(cat <<EOF
 | Entry file | \`lib/main_${server}.dart\` |
 | WeBuddhist API | ${base_api_url} |
 | Library API | ${library_api_url} |
+| Speech-to-text worker | ${stt_api_url:-empty (mic hidden)} |
 | Library key (\`${prefix}LIBRARY_API_KEY\`) | set |
 | PostHog key (\`${prefix}POSTHOG_API_KEY\`) | $(set_or_empty "$(secret POSTHOG_API_KEY)") |
 EOF

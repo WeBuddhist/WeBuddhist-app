@@ -5613,4 +5613,45 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get home_live_events => 'กิจกรรมสด';
+
+  @override
+  String get event_prayer_voice_hint => 'หรือพูดคำขอของคุณ';
+
+  @override
+  String get event_prayer_voice_add_more => 'พูดเพิ่มเติม';
+
+  @override
+  String get event_prayer_voice_start => 'พูดคำขอให้ร่วมอธิษฐาน';
+
+  @override
+  String get event_prayer_voice_listening => 'กำลังฟัง…';
+
+  @override
+  String get event_prayer_voice_cancel => 'ทิ้งการบันทึก';
+
+  @override
+  String get event_prayer_voice_done => 'พูดเสร็จแล้ว';
+
+  @override
+  String get event_prayer_voice_transcribing => 'กำลังเขียนคำพูดของคุณ…';
+
+  @override
+  String event_prayer_voice_seconds_left(int seconds) {
+    return 'เหลืออีก $seconds วินาที';
+  }
+
+  @override
+  String get event_prayer_voice_nothing_heard =>
+      'ไม่ได้ยินเสียงใดเลย โปรดลองอีกครั้ง';
+
+  @override
+  String get event_prayer_voice_failed =>
+      'ไม่สามารถแปลงเสียงเป็นข้อความได้ โปรดลองอีกครั้งหรือพิมพ์คำขอของคุณ';
+
+  @override
+  String get event_prayer_voice_mic_off =>
+      'ไมโครโฟนปิดอยู่ — เปิดได้ในการตั้งค่า';
+
+  @override
+  String get event_prayer_too_long => 'ยาวเกินไป — โปรดย่อคำขอของคุณ';
 }

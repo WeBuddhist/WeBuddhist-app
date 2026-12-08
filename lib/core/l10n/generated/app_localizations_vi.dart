@@ -5667,4 +5667,46 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get home_live_events => 'Sự kiện trực tiếp';
+
+  @override
+  String get event_prayer_voice_hint => 'Hoặc nói lời nhờ của bạn';
+
+  @override
+  String get event_prayer_voice_add_more => 'Nói thêm bằng giọng';
+
+  @override
+  String get event_prayer_voice_start => 'Nói lời nhờ cầu nguyện';
+
+  @override
+  String get event_prayer_voice_listening => 'Đang nghe…';
+
+  @override
+  String get event_prayer_voice_cancel => 'Bỏ bản ghi âm';
+
+  @override
+  String get event_prayer_voice_done => 'Nói xong';
+
+  @override
+  String get event_prayer_voice_transcribing => 'Đang ghi lại lời bạn nói…';
+
+  @override
+  String event_prayer_voice_seconds_left(int seconds) {
+    return 'Còn $seconds giây';
+  }
+
+  @override
+  String get event_prayer_voice_nothing_heard =>
+      'Không nghe thấy gì. Vui lòng thử lại.';
+
+  @override
+  String get event_prayer_voice_failed =>
+      'Không thể chuyển giọng nói thành chữ. Vui lòng thử lại hoặc gõ lời nhờ của bạn.';
+
+  @override
+  String get event_prayer_voice_mic_off =>
+      'Micrô đang tắt — hãy bật trong Cài đặt';
+
+  @override
+  String get event_prayer_too_long =>
+      'Quá dài — vui lòng rút ngắn lời nhờ của bạn';
 }

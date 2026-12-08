@@ -5712,4 +5712,48 @@ class AppLocalizationsMy extends AppLocalizations {
 
   @override
   String get home_live_events => 'တိုက်ရိုက်ပွဲများ';
+
+  @override
+  String get event_prayer_voice_hint => 'သို့မဟုတ် သင့်တောင်းဆိုချက်ကို ပြောပါ';
+
+  @override
+  String get event_prayer_voice_add_more => 'အသံဖြင့် ထပ်ထည့်ရန်';
+
+  @override
+  String get event_prayer_voice_start =>
+      'ဆုတောင်းပေးရန် တောင်းဆိုချက်ကို ပြောပါ';
+
+  @override
+  String get event_prayer_voice_listening => 'နားထောင်နေသည်…';
+
+  @override
+  String get event_prayer_voice_cancel => 'အသံသွင်းမှုကို ဖျက်ရန်';
+
+  @override
+  String get event_prayer_voice_done => 'ပြောပြီးပါပြီ';
+
+  @override
+  String get event_prayer_voice_transcribing =>
+      'သင့်စကားများကို စာအဖြစ် ရေးနေသည်…';
+
+  @override
+  String event_prayer_voice_seconds_left(int seconds) {
+    return '$seconds စက္ကန့် ကျန်သည်';
+  }
+
+  @override
+  String get event_prayer_voice_nothing_heard =>
+      'ဘာမှ မကြားရပါ။ ထပ်မံကြိုးစားပါ။';
+
+  @override
+  String get event_prayer_voice_failed =>
+      'အသံကို စာအဖြစ် မပြောင်းနိုင်ပါ။ ထပ်မံကြိုးစားပါ သို့မဟုတ် တောင်းဆိုချက်ကို ရိုက်ထည့်ပါ။';
+
+  @override
+  String get event_prayer_voice_mic_off =>
+      'မိုက်ခရိုဖုန်း ပိတ်ထားသည် — ဆက်တင်များတွင် ဖွင့်ပါ';
+
+  @override
+  String get event_prayer_too_long =>
+      'ရှည်လွန်းသည် — တောင်းဆိုချက်ကို တိုအောင်လုပ်ပါ';
 }

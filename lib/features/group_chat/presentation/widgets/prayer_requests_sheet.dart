@@ -9,6 +9,7 @@ import 'package:flutter_pecha/features/group_chat/data/models/chat_message_dto.d
 import 'package:flutter_pecha/features/group_chat/data/models/chat_prayer_user_dto.dart';
 import 'package:flutter_pecha/features/group_chat/domain/prayer_requests_filter.dart';
 import 'package:flutter_pecha/features/group_chat/domain/prayer_room_scope.dart';
+import 'package:flutter_pecha/features/group_chat/presentation/providers/speech_to_text_providers.dart';
 import 'package:flutter_pecha/features/group_chat/presentation/providers/chat_rooms_providers.dart';
 import 'package:flutter_pecha/features/group_chat/presentation/providers/group_chat_providers.dart';
 import 'package:flutter_pecha/features/group_chat/presentation/providers/prayer_requests_providers.dart';
@@ -221,7 +222,10 @@ class _PrayerRequestsSheetState extends ConsumerState<PrayerRequestsSheet> {
 
   /// Opens the composer sheet; the notifier already holds the new or edited
   /// request when it pops, so only a new one has room bookkeeping left.
-  Future<void> _openComposer({ChatMessageDTO? editing}) async {
+  Future<void> _openComposer({
+    ChatMessageDTO? editing,
+    bool startListening = false,
+  }) async {
     if (_composing) return;
     _composing = true;
     try {
@@ -229,6 +233,7 @@ class _PrayerRequestsSheetState extends ConsumerState<PrayerRequestsSheet> {
         context,
         scope: widget.scope,
         editing: editing,
+        startListening: startListening,
       );
       if (!mounted || result == null || editing != null) return;
       unawaited(_markRoomRead());
@@ -340,7 +345,9 @@ class _PrayerRequestsSheetState extends ConsumerState<PrayerRequestsSheet> {
     if (liveRoomId != null &&
         liveRoomId.isNotEmpty &&
         state.roomStatus != PrayerRoomStatus.closed) {
-      ref.watch(prayerRoomLiveProvider((scope: widget.scope, roomId: liveRoomId)));
+      ref.watch(
+        prayerRoomLiveProvider((scope: widget.scope, roomId: liveRoomId)),
+      );
     }
 
     // After the event the board takes no new requests, but people can still
@@ -370,6 +377,10 @@ class _PrayerRequestsSheetState extends ConsumerState<PrayerRequestsSheet> {
           child: PrayerRequestPrompt(
             hintText: context.l10n.event_prayer_add,
             onTap: () => unawaited(_openComposer()),
+            onMic:
+                ref.watch(speechToTextDatasourceProvider) == null
+                    ? null
+                    : () => unawaited(_openComposer(startListening: true)),
           ),
         )
       else if (roomReady)

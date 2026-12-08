@@ -1546,5 +1546,24 @@
   "space_entry_event_missing": "यो कार्यक्रम भेटिएन।",
   "event_prayer_sign_in_hint": "प्रार्थना अनुरोध थप्न र अरूका लागि प्रार्थना गर्न साइन इन गर्नुहोस्।",
   "event_live_tab_text": "पाठ",
-  "home_live_events": "प्रत्यक्ष कार्यक्रम"
+  "home_live_events": "प्रत्यक्ष कार्यक्रम",
+  "event_prayer_voice_hint": "वा आफ्नो अनुरोध बोल्नुहोस्",
+  "event_prayer_voice_add_more": "आवाजबाट थप्नुहोस्",
+  "event_prayer_voice_start": "आफ्नो प्रार्थना अनुरोध बोल्नुहोस्",
+  "event_prayer_voice_listening": "सुनिँदैछ…",
+  "event_prayer_voice_cancel": "रेकर्डिङ हटाउनुहोस्",
+  "event_prayer_voice_done": "बोल्न सकियो",
+  "event_prayer_voice_transcribing": "तपाईंका शब्दहरू लेखिँदैछन्…",
+  "event_prayer_voice_seconds_left": "{seconds} सेकेन्ड बाँकी",
+  "@event_prayer_voice_seconds_left": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "event_prayer_voice_nothing_heard": "केही सुनिएन। कृपया फेरि प्रयास गर्नुहोस्।",
+  "event_prayer_voice_failed": "तपाईंको आवाजलाई पाठमा बदल्न सकिएन। कृपया फेरि प्रयास गर्नुहोस् वा आफ्नो अनुरोध टाइप गर्नुहोस्।",
+  "event_prayer_voice_mic_off": "माइक्रोफोन बन्द छ — सेटिङ्समा गएर खोल्नुहोस्",
+  "event_prayer_too_long": "धेरै लामो भयो — कृपया आफ्नो अनुरोध छोटो बनाउनुहोस्"
 }

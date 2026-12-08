@@ -106,6 +106,8 @@ class AppAssets {
   static const IconData chatCircleDots = PhosphorIconsRegular.chatCircleDots;
   static const IconData rows = PhosphorIconsRegular.rows;
   static const IconData x = PhosphorIconsRegular.x;
+  static const IconData microphone = PhosphorIconsFill.microphone;
+  static const IconData microphoneSlash = PhosphorIconsFill.microphoneSlash;
   static const IconData dotsThree = PhosphorIconsRegular.dotsThree;
   static const IconData dotsThreeVertical =
       PhosphorIconsRegular.dotsThreeVertical;

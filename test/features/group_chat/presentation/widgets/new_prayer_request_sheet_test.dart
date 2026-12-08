@@ -1,12 +1,17 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_pecha/core/l10n/generated/app_localizations.dart';
 import 'package:flutter_pecha/features/group_chat/data/models/chat_message_dto.dart';
 import 'package:flutter_pecha/features/group_chat/data/models/chat_prayer_intention_dto.dart';
 import 'package:flutter_pecha/features/group_chat/data/models/chat_prayer_request_source_dto.dart';
 import 'package:flutter_pecha/features/group_chat/domain/prayer_room_scope.dart';
+import 'package:dio/dio.dart';
+import 'package:flutter_pecha/features/group_chat/data/datasource/speech_to_text_remote_datasource.dart';
 import 'package:flutter_pecha/features/group_chat/presentation/providers/prayer_requests_providers.dart';
+import 'package:flutter_pecha/features/group_chat/presentation/providers/speech_to_text_providers.dart';
+import 'package:flutter_pecha/features/group_chat/presentation/widgets/prayer_voice_controls.dart';
 import 'package:flutter_pecha/features/group_chat/presentation/widgets/new_prayer_request_sheet.dart';
 import 'package:fpdart/fpdart.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -67,6 +72,7 @@ Future<void> _pump(
   ChatMessageDTO? editing,
   PrayerRoomScope? scope = const PrayerRoomScope.event('event-1'),
   List<PrayerRoomScope?>? asked,
+  bool voice = false,
 }) {
   return tester.pumpWidget(
     ProviderScope(
@@ -78,6 +84,14 @@ Future<void> _pump(
           }),
         ),
         screenCacheStoreProvider.overrideWithValue(FakeScreenCacheStore()),
+        speechToTextDatasourceProvider.overrideWithValue(
+          voice
+              ? SpeechToTextRemoteDatasource(
+                dio: Dio(),
+                baseUrl: 'https://stt.example.test',
+              )
+              : null,
+        ),
       ],
       child: MaterialApp(
         locale: const Locale('en'),
@@ -157,11 +171,7 @@ void main() {
 
   testWidgets('offers what the server gives for the event', (tester) async {
     final asked = <PrayerRoomScope?>[];
-    await _pump(
-      tester,
-      intentions: Future.value([_overcome]),
-      asked: asked,
-    );
+    await _pump(tester, intentions: Future.value([_overcome]), asked: asked);
     await tester.pumpAndSettle();
 
     expect(asked.toSet(), {const PrayerRoomScope.event('event-1')});
@@ -213,13 +223,66 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    // Saved before the limit: shown in red and Save stays off.
+    // Saved before the limit: shown in red, says why, and Save stays off.
     expect(find.text('300/280'), findsOneWidget);
+    expect(find.text(_en.event_prayer_too_long), findsOneWidget);
     expect(_sendEnabled(tester), isFalse);
 
     await tester.enterText(find.byType(TextField), 'a' * 280);
     await tester.pump();
     expect(find.text('280/280'), findsOneWidget);
+    expect(find.text(_en.event_prayer_too_long), findsNothing);
     expect(_sendEnabled(tester), isTrue);
+  });
+
+  testWidgets('no speech-to-text worker: no mic', (tester) async {
+    await _pump(tester, intentions: Future.value([_calm]));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(PrayerMicButton), findsNothing);
+    expect(find.text(_en.event_prayer_voice_hint), findsNothing);
+  });
+
+  testWidgets('with a worker the mic invites speaking, then adding more', (
+    tester,
+  ) async {
+    await _pump(tester, intentions: Future.value([_calm]), voice: true);
+    await tester.pumpAndSettle();
+
+    expect(find.byType(PrayerMicButton), findsOneWidget);
+    expect(find.text(_en.event_prayer_voice_hint), findsOneWidget);
+
+    await tester.enterText(find.byType(TextField), 'May all be well');
+    await tester.pump();
+    expect(find.text(_en.event_prayer_voice_add_more), findsOneWidget);
+  });
+
+  testWidgets('a recording that cannot start says so beside the mic', (
+    tester,
+  ) async {
+    // The recorder's native side answers, but refuses to record.
+    const channel = MethodChannel('com.llfbandit.record/messages');
+    final messenger = tester.binding.defaultBinaryMessenger;
+    messenger.setMockMethodCallHandler(channel, (call) async {
+      if (call.method == 'hasPermission') {
+        throw PlatformException(code: 'record', message: 'unavailable');
+      }
+      return null;
+    });
+    addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
+
+    await _pump(tester, intentions: Future.value([_calm]), voice: true);
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byType(PrayerMicButton));
+    await tester.pumpAndSettle();
+
+    expect(find.text(_en.event_prayer_voice_failed), findsOneWidget);
+    expect(find.byType(SnackBar), findsNothing);
+
+    // Typing clears it.
+    await tester.enterText(find.byType(TextField), 'May all be well');
+    await tester.pump();
+    expect(find.text(_en.event_prayer_voice_failed), findsNothing);
   });
 }
