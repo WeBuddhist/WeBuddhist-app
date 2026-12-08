@@ -13,6 +13,10 @@ abstract class GuestDeviceKeyStore {
 
   /// Replaces the key with a new one, for a key the backend refused.
   Future<String> replace();
+
+  /// Forgets the key once the guest has become an account: the backend
+  /// deleted it then, and the next guest gets a new one.
+  Future<void> clear();
 }
 
 class SecureGuestDeviceKeyStore implements GuestDeviceKeyStore {
@@ -60,5 +64,11 @@ class SecureGuestDeviceKeyStore implements GuestDeviceKeyStore {
     await _storage.write(key: storageKey, value: key);
     _cached = key;
     return key;
+  }
+
+  @override
+  Future<void> clear() async {
+    _cached = null;
+    await _storage.delete(key: storageKey);
   }
 }

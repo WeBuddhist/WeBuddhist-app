@@ -1098,6 +1098,25 @@ class AuthNotifier extends StateNotifier<AuthState> {
     }
   }
 
+  /// What this phone still holds for a guest account and has not sent: mala
+  /// counts, and reader settings changed moments ago. Run by [AuthService]
+  /// before a guest's sign-in is exchanged, while the guest's session still
+  /// works; the exchange revokes it, and signing in to an account that
+  /// already exists changes the user id these are kept under.
+  Future<void> sendGuestDataBeforeSignIn() async {
+    await Future.wait([_flushReaderSettings(), _flushMalaBeforeSignIn()]);
+  }
+
+  Future<void> _flushMalaBeforeSignIn() async {
+    try {
+      await ref
+          .read(malaSyncManagerProvider)
+          .flushAfterIdle(SyncReason.guestSignIn);
+    } catch (e) {
+      _logger.warning('Mala flush before sign-in failed (ignored): $e');
+    }
+  }
+
   /// Best-effort save of reader settings changed moments before sign-out.
   Future<void> _flushReaderSettings() async {
     try {

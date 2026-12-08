@@ -66,6 +66,18 @@ class AuthService {
   /// Ceiling for one refresh call.
   static const Duration _kRefreshTimeout = Duration(seconds: 20);
 
+  /// Runs before a guest's sign-in is exchanged, while the guest's session
+  /// still works. The exchange revokes that session, and an account that
+  /// already exists has another user id, so what this phone still holds for
+  /// the guest (mala counts not yet sent) must go out first. Set by
+  /// AuthNotifier; best effort, and never stops the sign-in.
+  Future<void> Function()? beforeGuestSignIn;
+
+  /// Ceiling for [beforeGuestSignIn], so a slow network does not hold up
+  /// the sign-in.
+  @visibleForTesting
+  Duration beforeGuestSignInTimeout = const Duration(seconds: 5);
+
   // SharedPreferences keys for guest mode
   static const String _guestModeKey = StorageKeys.isGuestMode;
   static const String _guestAccountKey = StorageKeys.isGuestAccount;
@@ -327,6 +339,10 @@ class AuthService {
     required int attempt,
   }) async {
     // A guest signing in keeps what they did as a guest.
+    if (await isGuestAccount()) {
+      await _runBeforeGuestSignIn();
+      _throwIfLeft(attempt);
+    }
     final guestToken = await _guestTokenForSignIn();
     _throwIfLeft(attempt);
     SessionTokens tokens;
@@ -363,9 +379,31 @@ class AuthService {
     // flag beside the account's tokens would renew them as a guest's, fail,
     // and sign the account out.
     await _clearGuestAccountFlag();
+    // The backend deleted the guest's device key when it took the guest in.
+    // Only then: a guest whose token could not be sent still exists there,
+    // and the key brings them back.
+    if (guestToken != null) await _forgetDeviceKey();
     await _saveSignInMethod(method);
     _logger.info('Signed in with $method; session tokens stored');
     return tokens;
+  }
+
+  Future<void> _runBeforeGuestSignIn() async {
+    final before = beforeGuestSignIn;
+    if (before == null) return;
+    try {
+      await before().timeout(beforeGuestSignInTimeout);
+    } catch (e) {
+      _logger.warning('Sending guest data before sign-in failed: $e');
+    }
+  }
+
+  Future<void> _forgetDeviceKey() async {
+    try {
+      await _deviceKeys.clear();
+    } catch (e) {
+      _logger.warning('Failed to forget the guest device key: $e');
+    }
   }
 
   /// One exchange, asked again once when the backend answers 409

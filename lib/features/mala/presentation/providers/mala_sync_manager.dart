@@ -16,6 +16,7 @@ enum SyncReason {
   reconnect,
   screenLeave,
   logout,
+  guestSignIn,
 }
 
 /// App-scoped background sync for mala counts.
@@ -158,6 +159,18 @@ class MalaSyncManager with WidgetsBindingObserver {
         unawaited(flush(reason)); // sweep taps that landed mid-flush
       }
     }
+  }
+
+  /// [flush], once any sync already running is done. [flush] returns at once
+  /// while one runs, which a caller about to lose the session (a guest
+  /// signing in) cannot rely on: what that sync missed would stay unsent.
+  Future<void> flushAfterIdle(SyncReason reason) async {
+    try {
+      await _awaitSyncIdle();
+    } on TimeoutException {
+      return;
+    }
+    await flush(reason);
   }
 
   /// Resets the on-screen session by soft-deleting the active user accumulator

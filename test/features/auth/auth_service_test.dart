@@ -165,6 +165,8 @@ class _Cleanup implements LegacyAuth0Cleanup {
 class _Keys implements GuestDeviceKeyStore {
   String key = 'k' * 40;
   int replaced = 0;
+  int clears = 0;
+  Object? clearError;
 
   @override
   Future<String> readOrCreate() async => key;
@@ -173,6 +175,12 @@ class _Keys implements GuestDeviceKeyStore {
   Future<String> replace() async {
     replaced++;
     return key = 'r' * 40;
+  }
+
+  @override
+  Future<void> clear() async {
+    clears++;
+    if (clearError != null) throw clearError!;
   }
 }
 
@@ -1065,6 +1073,110 @@ void main() {
       await auth.loginWithGoogle();
 
       expect(api.exchangeGuestTokens.single, isNull);
+    });
+
+    test('a guest who signs in forgets the device key', () async {
+      api.guestResults.add(guest());
+      await auth.loginAsGuest(name: 'Tashi');
+      api.exchangeResults.add(session);
+
+      await auth.loginWithPhoneCode(verificationId: 'v-1', smsCode: '123456');
+
+      expect(api.exchangeGuestTokens.single, guestTokens.accessToken);
+      expect(keys.clears, 1);
+    });
+
+    test('a sign-in without a guest keeps the device key', () async {
+      api.exchangeResults.add(session);
+
+      await auth.loginWithGoogle();
+
+      expect(keys.clears, 0);
+    });
+
+    test('a guest whose token could not be sent keeps the device key',
+        () async {
+      api.guestResults.add(
+        GuestSession(
+          userId: 'g-1',
+          isNew: true,
+          tokens: SessionTokens(
+            accessToken: _jwt(expiresIn: const Duration(hours: -1)),
+            refreshToken: 'guest-refresh',
+          ),
+        ),
+      );
+      await auth.loginAsGuest(name: 'Tashi');
+      api.refreshResults.add(const AuthApiException(500, 'unwell'));
+      api.exchangeResults.add(session);
+
+      await auth.loginWithGoogle();
+
+      // Nothing moved, so the guest still exists on the backend.
+      expect(api.exchangeGuestTokens.single, isNull);
+      expect(keys.clears, 0);
+      expect(store.tokens?.accessToken, session.accessToken);
+    });
+
+    test('a device key that cannot be forgotten does not stop the sign-in',
+        () async {
+      api.guestResults.add(guest());
+      await auth.loginAsGuest(name: 'Tashi');
+      keys.clearError = Exception('keychain locked');
+      api.exchangeResults.add(session);
+
+      final tokens = await auth.loginWithGoogle();
+
+      expect(tokens.accessToken, session.accessToken);
+      expect(store.tokens?.accessToken, session.accessToken);
+    });
+
+    test('a guest sends what the phone holds before the exchange', () async {
+      api.guestResults.add(guest());
+      await auth.loginAsGuest(name: 'Tashi');
+      api.exchangeResults.add(session);
+      final seen = <String?>[];
+      auth.beforeGuestSignIn = () async {
+        // Still the guest's session, and nothing exchanged yet.
+        seen.add(store.tokens?.accessToken);
+        expect(api.exchanges, isEmpty);
+      };
+
+      await auth.loginWithGoogle();
+
+      expect(seen, [guestTokens.accessToken]);
+      expect(api.exchanges, hasLength(1));
+    });
+
+    test('a sign-in without a guest sends nothing first', () async {
+      api.exchangeResults.add(session);
+      var runs = 0;
+      auth.beforeGuestSignIn = () async => runs++;
+
+      await auth.loginWithGoogle();
+
+      expect(runs, 0);
+    });
+
+    test('sending guest data that fails or hangs does not stop the sign-in',
+        () async {
+      api.guestResults.add(guest());
+      await auth.loginAsGuest(name: 'Tashi');
+      api.exchangeResults.addAll([session, session]);
+
+      auth.beforeGuestSignIn = () async => throw Exception('offline');
+      await auth.loginWithGoogle();
+      expect(store.tokens?.accessToken, session.accessToken);
+
+      // A guest again, whose send never answers.
+      api.guestResults.add(guest());
+      await auth.loginAsGuest(name: 'Tashi');
+      auth
+        ..beforeGuestSignInTimeout = const Duration(milliseconds: 50)
+        ..beforeGuestSignIn = () => Completer<void>().future;
+      await auth.loginWithGoogle();
+      expect(store.tokens?.accessToken, session.accessToken);
+      expect(api.exchanges, hasLength(2));
     });
 
     test('an account taken during sign-in is exchanged once more', () async {
