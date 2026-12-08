@@ -14,12 +14,16 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// An unsigned JWT that expires [expiresIn] from now.
-String _jwt({Duration expiresIn = const Duration(hours: 1), String tag = ''}) {
+String _jwt({
+  Duration expiresIn = const Duration(hours: 1),
+  String tag = '',
+  String sub = 'u-1',
+}) {
   String seg(Map<String, dynamic> m) =>
       base64Url.encode(utf8.encode(jsonEncode(m))).replaceAll('=', '');
   final exp =
       DateTime.now().add(expiresIn).millisecondsSinceEpoch ~/ 1000;
-  return '${seg({'alg': 'HS256'})}.${seg({'sub': 'u-1', 'exp': exp, 'tag': tag})}.sig';
+  return '${seg({'alg': 'HS256'})}.${seg({'sub': sub, 'exp': exp, 'tag': tag})}.sig';
 }
 
 class _Store implements SessionTokenStore {
@@ -1199,6 +1203,41 @@ void main() {
       await auth.endGuestAccount();
 
       expect(store.tokens?.accessToken, session.accessToken);
+    });
+
+    test('a guest signing in to an existing account is told once', () async {
+      api.guestResults.add(guest());
+      await auth.loginAsGuest(name: 'Tashi');
+      // The backend merged the guest (u-1) into the account u-2.
+      api.exchangeResults.add(
+        SessionTokens(accessToken: _jwt(sub: 'u-2'), refreshToken: 'r-2'),
+      );
+
+      await auth.loginWithGoogle();
+
+      expect(auth.takeGuestMergedIntoAccount(), isTrue);
+      expect(auth.takeGuestMergedIntoAccount(), isFalse);
+    });
+
+    test('a guest who became a new account is told nothing', () async {
+      api.guestResults.add(guest());
+      await auth.loginAsGuest(name: 'Tashi');
+      // A new account is the guest's own row: same user id.
+      api.exchangeResults.add(session);
+
+      await auth.loginWithGoogle();
+
+      expect(auth.takeGuestMergedIntoAccount(), isFalse);
+    });
+
+    test('a sign-in without a guest is told nothing', () async {
+      api.exchangeResults.add(
+        SessionTokens(accessToken: _jwt(sub: 'u-2'), refreshToken: 'r-2'),
+      );
+
+      await auth.loginWithGoogle();
+
+      expect(auth.takeGuestMergedIntoAccount(), isFalse);
     });
 
     test('a sign-in without a guest sends nothing first', () async {

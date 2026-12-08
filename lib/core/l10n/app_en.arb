@@ -3125,6 +3125,10 @@
   "guest_name_hint": "Your name",
   "guest_name_required": "Enter your name to continue.",
   "login_error_guest_too_many": "Too many guests joined from this network. Please try again later.",
+  "guest_activity_added_to_account": "What you did as a guest was added to your account.",
+  "@guest_activity_added_to_account": {
+    "description": "Shown after a guest signs in to an account they already had: what they did as a guest (spaces, events, mala counts) was merged into it"
+  },
   "space_entry_event_missing": "This event couldn't be found.",
   "@space_entry_event_missing": {
     "description": "Shown when a link from a space's web page points to an event the app cannot find"

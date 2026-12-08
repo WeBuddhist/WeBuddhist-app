@@ -5678,6 +5678,10 @@ class AppLocalizationsNe extends AppLocalizations {
       'यो नेटवर्कबाट धेरै अतिथिहरू सामेल भइसके। कृपया पछि फेरि प्रयास गर्नुहोस्।';
 
   @override
+  String get guest_activity_added_to_account =>
+      'अतिथिको रूपमा तपाईंले गरेका कुरा तपाईंको खातामा थपिएका छन्।';
+
+  @override
   String get space_entry_event_missing => 'यो कार्यक्रम भेटिएन।';
 
   @override

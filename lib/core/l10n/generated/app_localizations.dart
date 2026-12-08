@@ -9819,6 +9819,12 @@ abstract class AppLocalizations {
   /// **'Too many guests joined from this network. Please try again later.'**
   String get login_error_guest_too_many;
 
+  /// Shown after a guest signs in to an account they already had: what they did as a guest (spaces, events, mala counts) was merged into it
+  ///
+  /// In en, this message translates to:
+  /// **'What you did as a guest was added to your account.'**
+  String get guest_activity_added_to_account;
+
   /// Shown when a link from a space's web page points to an event the app cannot find
   ///
   /// In en, this message translates to:

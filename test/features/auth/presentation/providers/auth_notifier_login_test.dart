@@ -84,6 +84,14 @@ class _Repository implements AuthRepository {
     return removed;
   }
 
+  int guestMergedReads = 0;
+
+  @override
+  bool takeGuestMergedIntoAccount() {
+    guestMergedReads++;
+    return false;
+  }
+
   @override
   Future<Either<Failure, bool>> hasValidCredentials() async =>
       Right(storedSession);
@@ -296,6 +304,16 @@ void main() {
       await notifier.stream.firstWhere((s) => s.isLoggedIn);
 
       expect(notifier.state.isSigningIn, isFalse);
+    });
+
+    test('a sign-in reads whether a guest was merged, once', () async {
+      repository.google = Right(_credentials('backend-user-1'));
+      final notifier = await start();
+
+      await notifier.login(connection: 'google');
+      await notifier.stream.firstWhere((s) => s.isLoggedIn);
+
+      expect(repository.guestMergedReads, 1);
     });
 
     test('a guest stays a guest, on their screen, until signed in', () async {

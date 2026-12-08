@@ -5637,6 +5637,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Too many guests joined from this network. Please try again later.';
 
   @override
+  String get guest_activity_added_to_account =>
+      'What you did as a guest was added to your account.';
+
+  @override
   String get space_entry_event_missing => 'This event couldn\'t be found.';
 
   @override

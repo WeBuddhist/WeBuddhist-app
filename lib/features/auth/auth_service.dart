@@ -135,6 +135,10 @@ class AuthService {
   /// build. See [takeLegacySessionRemoved].
   bool _legacySessionRemoved = false;
 
+  /// True once, after a guest signed in to an account that already existed.
+  /// See [takeGuestMergedIntoAccount].
+  bool _guestMergedIntoAccount = false;
+
   /// In-flight [initialize], shared so concurrent callers run it once.
   Future<void>? _initializing;
 
@@ -176,6 +180,16 @@ class AuthService {
           ),
         ),
       );
+
+  /// Whether the last sign-in was a guest's into an account that already
+  /// existed, so the backend added what the guest did to it. Reads true once,
+  /// for the note that says so. A guest who became a new account keeps their
+  /// user id, and there is nothing to say.
+  bool takeGuestMergedIntoAccount() {
+    final merged = _guestMergedIntoAccount;
+    _guestMergedIntoAccount = false;
+    return merged;
+  }
 
   /// Whether [initialize] signed out an Auth0 session left by an earlier
   /// build. Reads true once, so the caller can drop that account's identity.
@@ -389,6 +403,9 @@ class AuthService {
     // Only then: a guest whose token could not be sent still exists there,
     // and the key brings them back.
     if (guestToken != null) await _forgetDeviceKey();
+    final guestId = guestToken == null ? null : _jwtSubject(guestToken);
+    _guestMergedIntoAccount =
+        guestId != null && guestId != _jwtSubject(tokens.accessToken);
     await _saveSignInMethod(method);
     _logger.info('Signed in with $method; session tokens stored');
     return tokens;
@@ -709,6 +726,22 @@ class AuthService {
     } catch (e) {
       _logger.warning('Failed to parse jwt exp: $e');
       return true;
+    }
+  }
+
+  /// The `sub` claim of [jwt] (the backend user id), or null when it cannot
+  /// be read. Unverified: only compared, never trusted.
+  String? _jwtSubject(String jwt) {
+    try {
+      final parts = jwt.split('.');
+      if (parts.length != 3) return null;
+      final payload = utf8.decode(
+        base64Url.decode(base64Url.normalize(parts[1])),
+      );
+      final sub = (jsonDecode(payload) as Map<String, dynamic>)['sub'];
+      return sub is String && sub.isNotEmpty ? sub : null;
+    } catch (_) {
+      return null;
     }
   }
 

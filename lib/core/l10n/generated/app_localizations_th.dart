@@ -5602,6 +5602,10 @@ class AppLocalizationsTh extends AppLocalizations {
       'มีผู้เยี่ยมชมเข้าร่วมจากเครือข่ายนี้มากเกินไป โปรดลองอีกครั้งภายหลัง';
 
   @override
+  String get guest_activity_added_to_account =>
+      'สิ่งที่คุณทำในฐานะผู้เยี่ยมชมถูกเพิ่มลงในบัญชีของคุณแล้ว';
+
+  @override
   String get space_entry_event_missing => 'ไม่พบกิจกรรมนี้';
 
   @override

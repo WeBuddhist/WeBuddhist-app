@@ -55,6 +55,10 @@ class AuthRepositoryImpl implements AuthRepository {
   @override
   bool takeLegacySessionRemoved() => _authService.takeLegacySessionRemoved();
 
+  @override
+  bool takeGuestMergedIntoAccount() =>
+      _authService.takeGuestMergedIntoAccount();
+
   // ========== Authentication Operations ==========
 
   @override
