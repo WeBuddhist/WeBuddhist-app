@@ -85,6 +85,9 @@ class StorageKeys {
   /// The viewer's birthday (`yyyy-MM-dd`), suffixed with their user id.
   static const String calendarBirthday = 'calendar_birthday';
 
+  /// The viewer's country code (e.g. `IN`), suffixed with their user id.
+  static const String profileCountry = 'profile_country';
+
   /// Onboarding data JSON
   static const String onboardingData = 'onboarding_data';
 
