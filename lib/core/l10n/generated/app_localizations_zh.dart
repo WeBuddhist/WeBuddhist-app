@@ -5455,6 +5455,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get login_error_guest_too_many => '來自此網路的訪客過多，請稍後再試。';
 
   @override
+  String get guest_activity_added_to_account => '您以訪客身份的紀錄已加入您的帳號。';
+
+  @override
   String get space_entry_event_missing => '找不到這個活動。';
 
   @override
@@ -10187,6 +10190,9 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get login_error_guest_too_many => '来自此网络的访客过多，请稍后再试。';
+
+  @override
+  String get guest_activity_added_to_account => '您以访客身份的记录已添加到您的帐号。';
 
   @override
   String get space_entry_event_missing => '找不到这个活动。';

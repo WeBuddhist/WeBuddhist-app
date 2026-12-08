@@ -5678,6 +5678,10 @@ class AppLocalizationsMn extends AppLocalizations {
       'Энэ сүлжээнээс хэт олон зочин нэгдсэн байна. Дараа дахин оролдоно уу.';
 
   @override
+  String get guest_activity_added_to_account =>
+      'Зочноор хийсэн зүйлс тань бүртгэлд тань нэмэгдлээ.';
+
+  @override
   String get space_entry_event_missing => 'Энэ арга хэмжээ олдсонгүй.';
 
   @override

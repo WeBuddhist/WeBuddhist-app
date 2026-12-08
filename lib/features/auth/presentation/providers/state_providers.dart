@@ -1,4 +1,5 @@
 import 'package:flutter_pecha/core/utils/local_storage_service.dart';
+import 'package:flutter_pecha/features/auth/presentation/providers/auth_providers.dart';
 import 'package:flutter_pecha/features/auth/presentation/providers/use_case_providers.dart';
 import 'package:flutter_pecha/features/auth/presentation/providers/auth_notifier.dart';
 import 'package:flutter_pecha/features/auth/presentation/providers/user_notifier.dart';
@@ -8,7 +9,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// Provider for Auth State Management
 final authProvider = StateNotifierProvider<AuthNotifier, AuthState>((ref) {
-  return AuthNotifier(
+  final notifier = AuthNotifier(
     loginUseCase: ref.watch(loginUseCaseProvider),
     initializeAuthUseCase: ref.watch(initializeAuthUseCaseProvider),
     hasValidCredentialsUseCase: ref.watch(hasValidCredentialsUseCaseProvider),
@@ -20,6 +21,16 @@ final authProvider = StateNotifierProvider<AuthNotifier, AuthState>((ref) {
     clearGuestModeAndOnboardingUseCase: ref.watch(clearGuestModeAndOnboardingUseCaseProvider),
     ref: ref,
   );
+  // A guest signing in sends what only this phone holds first.
+  final authService = ref.watch(authServiceProvider);
+  final beforeGuestSignIn = notifier.sendGuestDataBeforeSignIn;
+  authService.beforeGuestSignIn = beforeGuestSignIn;
+  ref.onDispose(() {
+    if (authService.beforeGuestSignIn == beforeGuestSignIn) {
+      authService.beforeGuestSignIn = null;
+    }
+  });
+  return notifier;
 });
 
 /// Provider for User State Management

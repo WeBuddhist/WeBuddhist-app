@@ -22,6 +22,7 @@ import 'package:flutter_pecha/features/auth/domain/usecases/start_guest_account_
 import 'package:flutter_pecha/features/auth/presentation/providers/auth_providers.dart';
 import 'package:flutter_pecha/features/auth/presentation/providers/use_case_providers.dart';
 import 'package:flutter_pecha/features/auth/presentation/utils/auth_analytics.dart';
+import 'package:flutter_pecha/features/auth/presentation/utils/guest_merged_note.dart';
 import 'package:flutter_pecha/features/auth/domain/usecases/get_credentials_usecase.dart';
 import 'package:flutter_pecha/features/auth/domain/usecases/has_valid_credentials_usecase.dart';
 import 'package:flutter_pecha/features/auth/domain/usecases/initialize_auth_usecase.dart';
@@ -763,6 +764,9 @@ class AuthNotifier extends StateNotifier<AuthState> {
     AuthSource? source,
   }) async {
     final epoch = _authEpoch;
+    // Read at once: it describes this sign-in, not a later one.
+    final guestMerged =
+        ref.read(authRepositoryProvider).takeGuestMergedIntoAccount();
 
     // 1. Clear the guest mode flag from storage before the router fires.
     await _clearGuestMode();
@@ -816,6 +820,9 @@ class AuthNotifier extends StateNotifier<AuthState> {
       onboardingStatus: onboardingStatus,
       logMessage: 'User authenticated',
     );
+    // A guest who signed in to an account they already had: say that what
+    // they did as a guest is on it now.
+    if (guestMerged && _isAuthEpochCurrent(epoch)) showGuestMergedNote();
     if (onboardingStatus == null) {
       unawaited(_refreshOnboardingStatus(skipDebounce: true));
     }
@@ -1095,6 +1102,25 @@ class AuthNotifier extends StateNotifier<AuthState> {
     } catch (e) {
       _logger.warning('Push unregister on logout skipped: $e');
       return Future.value();
+    }
+  }
+
+  /// What this phone still holds for a guest account and has not sent: mala
+  /// counts, and reader settings changed moments ago. Run by [AuthService]
+  /// before a guest's sign-in is exchanged, while the guest's session still
+  /// works; the exchange revokes it, and signing in to an account that
+  /// already exists changes the user id these are kept under.
+  Future<void> sendGuestDataBeforeSignIn() async {
+    await Future.wait([_flushReaderSettings(), _flushMalaBeforeSignIn()]);
+  }
+
+  Future<void> _flushMalaBeforeSignIn() async {
+    try {
+      await ref
+          .read(malaSyncManagerProvider)
+          .flushAfterIdle(SyncReason.guestSignIn);
+    } catch (e) {
+      _logger.warning('Mala flush before sign-in failed (ignored): $e');
     }
   }
 

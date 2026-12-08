@@ -66,6 +66,18 @@ class AuthService {
   /// Ceiling for one refresh call.
   static const Duration _kRefreshTimeout = Duration(seconds: 20);
 
+  /// Runs before a guest's sign-in is exchanged, while the guest's session
+  /// still works. The exchange revokes that session, and an account that
+  /// already exists has another user id, so what this phone still holds for
+  /// the guest (mala counts not yet sent) must go out first. Set by
+  /// AuthNotifier; best effort, and never stops the sign-in.
+  Future<void> Function()? beforeGuestSignIn;
+
+  /// Ceiling for [beforeGuestSignIn], so a slow network does not hold up
+  /// the sign-in.
+  @visibleForTesting
+  Duration beforeGuestSignInTimeout = const Duration(seconds: 5);
+
   // SharedPreferences keys for guest mode
   static const String _guestModeKey = StorageKeys.isGuestMode;
   static const String _guestAccountKey = StorageKeys.isGuestAccount;
@@ -123,6 +135,10 @@ class AuthService {
   /// build. See [takeLegacySessionRemoved].
   bool _legacySessionRemoved = false;
 
+  /// True once, after a guest signed in to an account that already existed.
+  /// See [takeGuestMergedIntoAccount].
+  bool _guestMergedIntoAccount = false;
+
   /// In-flight [initialize], shared so concurrent callers run it once.
   Future<void>? _initializing;
 
@@ -164,6 +180,16 @@ class AuthService {
           ),
         ),
       );
+
+  /// Whether the last sign-in was a guest's into an account that already
+  /// existed, so the backend added what the guest did to it. Reads true once,
+  /// for the note that says so. A guest who became a new account keeps their
+  /// user id, and there is nothing to say.
+  bool takeGuestMergedIntoAccount() {
+    final merged = _guestMergedIntoAccount;
+    _guestMergedIntoAccount = false;
+    return merged;
+  }
 
   /// Whether [initialize] signed out an Auth0 session left by an earlier
   /// build. Reads true once, so the caller can drop that account's identity.
@@ -326,9 +352,19 @@ class AuthService {
     FirebaseProof proof, {
     required int attempt,
   }) async {
-    // A guest signing in keeps what they did as a guest.
-    final guestToken = await _guestTokenForSignIn();
+    // A guest signing in keeps what they did as a guest. The token is had
+    // first, renewed if need be, so what is sent before the exchange goes
+    // out on a session that works; without one there is nothing to send.
+    var guestToken = await _guestTokenForSignIn();
     _throwIfLeft(attempt);
+    if (guestToken != null) {
+      await _runBeforeGuestSignIn();
+      _throwIfLeft(attempt);
+      // A request of the send may have renewed the guest's session, or found
+      // the guest gone; the exchange carries the token as it is now.
+      guestToken = await _guestTokenForSignIn();
+      _throwIfLeft(attempt);
+    }
     SessionTokens tokens;
     try {
       tokens = await _exchangeOnce(
@@ -363,9 +399,36 @@ class AuthService {
     // flag beside the account's tokens would renew them as a guest's, fail,
     // and sign the account out.
     await _clearGuestAccountFlag();
+    // The backend deleted the guest's device key when it took the guest in.
+    // Only then: a guest whose token could not be sent still exists there,
+    // and the key brings them back.
+    if (guestToken != null) await _forgetDeviceKey();
+    // Only when both ids were read: an id that cannot be read shows nothing.
+    final guestId = guestToken == null ? null : _jwtSubject(guestToken);
+    final accountId = _jwtSubject(tokens.accessToken);
+    _guestMergedIntoAccount =
+        guestId != null && accountId != null && guestId != accountId;
     await _saveSignInMethod(method);
     _logger.info('Signed in with $method; session tokens stored');
     return tokens;
+  }
+
+  Future<void> _runBeforeGuestSignIn() async {
+    final before = beforeGuestSignIn;
+    if (before == null) return;
+    try {
+      await before().timeout(beforeGuestSignInTimeout);
+    } catch (e) {
+      _logger.warning('Sending guest data before sign-in failed: $e');
+    }
+  }
+
+  Future<void> _forgetDeviceKey() async {
+    try {
+      await _deviceKeys.clear();
+    } catch (e) {
+      _logger.warning('Failed to forget the guest device key: $e');
+    }
   }
 
   /// One exchange, asked again once when the backend answers 409
@@ -668,6 +731,22 @@ class AuthService {
     }
   }
 
+  /// The `sub` claim of [jwt] (the backend user id), or null when it cannot
+  /// be read. Unverified: only compared, never trusted.
+  String? _jwtSubject(String jwt) {
+    try {
+      final parts = jwt.split('.');
+      if (parts.length != 3) return null;
+      final payload = utf8.decode(
+        base64Url.decode(base64Url.normalize(parts[1])),
+      );
+      final sub = (jsonDecode(payload) as Map<String, dynamic>)['sub'];
+      return sub is String && sub.isNotEmpty ? sub : null;
+    } catch (_) {
+      return null;
+    }
+  }
+
   /// Seconds of remaining lifetime for [jwt]; 0 if expired/unparseable.
   int jwtRemainingTtlSeconds(String jwt) {
     try {
@@ -835,9 +914,14 @@ class AuthService {
   /// Ends the guest's backend session but keeps guest mode: the guest goes
   /// on as a guest without an account, and can get one again from the
   /// device key or with a name.
+  ///
+  /// It leaves a sign-in under way alone: the guest's session can end while
+  /// what they did is being sent before the exchange, and the sign-in still
+  /// goes ahead (the backend ignores the dead guest token). Once that sign-in
+  /// has stored its session the guest is gone, so nothing is cleared.
   Future<void> endGuestAccount() async {
+    if (!await isGuestAccount()) return;
     _sessionGeneration++;
-    _loginAttempt++;
     try {
       await _tokens.clear();
     } catch (e) {

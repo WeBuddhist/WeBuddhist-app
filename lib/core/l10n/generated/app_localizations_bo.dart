@@ -5669,6 +5669,10 @@ class AppLocalizationsBo extends AppLocalizations {
       'དྲ་བ་འདི་ནས་མགྲོན་པོ་མང་དྲགས་པ་ཞུགས་འདུག ཅུང་ཙམ་རྗེས་སུ་ཡང་བསྐྱར་ཚོད་ལྟ་བྱོས།';
 
   @override
+  String get guest_activity_added_to_account =>
+      'ཁྱེད་ཀྱིས་མགྲོན་པོའི་ངོ་བོར་བྱས་པ་དེ་ཁྱེད་ཀྱི་རྩིས་ཐོར་བསྣན་ཟིན།';
+
+  @override
   String get space_entry_event_missing => 'མཛད་སྒོ་འདི་རྙེད་མ་བྱུང་།';
 
   @override

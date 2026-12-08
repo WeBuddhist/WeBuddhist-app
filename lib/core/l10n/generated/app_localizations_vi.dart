@@ -5656,6 +5656,10 @@ class AppLocalizationsVi extends AppLocalizations {
       'Có quá nhiều khách tham gia từ mạng này. Vui lòng thử lại sau.';
 
   @override
+  String get guest_activity_added_to_account =>
+      'Những gì bạn đã làm với tư cách khách đã được thêm vào tài khoản của bạn.';
+
+  @override
   String get space_entry_event_missing => 'Không tìm thấy sự kiện này.';
 
   @override

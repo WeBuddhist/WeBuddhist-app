@@ -37,6 +37,17 @@ class _FailingOnceStorage implements FlutterSecureStorage {
   }
 
   @override
+  Future<void> delete({
+    required String key,
+    AppleOptions? iOptions,
+    AndroidOptions? aOptions,
+    LinuxOptions? lOptions,
+    WebOptions? webOptions,
+    AppleOptions? mOptions,
+    WindowsOptions? wOptions,
+  }) async => values.remove(key);
+
+  @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
@@ -54,5 +65,16 @@ void main() {
       await SecureGuestDeviceKeyStore(storage: storage).readOrCreate(),
       key,
     );
+  });
+
+  test('a forgotten key is gone, and the next guest gets a new one', () async {
+    final storage = _FailingOnceStorage()..failNextWrite = false;
+    final keys = SecureGuestDeviceKeyStore(storage: storage);
+    final first = await keys.readOrCreate();
+
+    await keys.clear();
+
+    expect(storage.values, isEmpty);
+    expect(await keys.readOrCreate(), isNot(first));
   });
 }

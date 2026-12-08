@@ -5676,6 +5676,10 @@ class AppLocalizationsMr extends AppLocalizations {
       'या नेटवर्कवरून खूप अतिथी सामील झाले आहेत. कृपया नंतर पुन्हा प्रयत्न करा.';
 
   @override
+  String get guest_activity_added_to_account =>
+      'अतिथी म्हणून तुम्ही केलेले तुमच्या खात्यात जोडले गेले आहे.';
+
+  @override
   String get space_entry_event_missing => 'हा कार्यक्रम सापडला नाही.';
 
   @override

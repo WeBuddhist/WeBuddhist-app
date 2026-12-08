@@ -5701,6 +5701,10 @@ class AppLocalizationsMy extends AppLocalizations {
       'ဤကွန်ရက်မှ ဧည့်သည်များ အလွန်များနေပါသည်။ နောက်မှ ထပ်စမ်းကြည့်ပါ။';
 
   @override
+  String get guest_activity_added_to_account =>
+      'ဧည့်သည်အဖြစ် သင်လုပ်ခဲ့သည်များကို သင့်အကောင့်ထဲသို့ ထည့်ပြီးပါပြီ။';
+
+  @override
   String get space_entry_event_missing => 'ဤအစီအစဉ်ကို ရှာမတွေ့ပါ။';
 
   @override

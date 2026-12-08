@@ -11294,6 +11294,13 @@ class TolgeeAppLocalizations extends AppLocalizations {
   );
 
   @override
+  String get guest_activity_added_to_account => TolgeeBridge.get(
+    localeName,
+    'guest_activity_added_to_account',
+    () => _fallback.guest_activity_added_to_account,
+  );
+
+  @override
   String get space_entry_event_missing => TolgeeBridge.get(
     localeName,
     'space_entry_event_missing',

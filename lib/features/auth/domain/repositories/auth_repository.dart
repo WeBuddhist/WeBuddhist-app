@@ -22,6 +22,10 @@ abstract class AuthRepository {
   /// Whether [initialize] signed out such a session. Reads true once.
   bool takeLegacySessionRemoved();
 
+  /// Whether the last sign-in was a guest's into an account that already
+  /// existed, which the backend added what the guest did to. Reads true once.
+  bool takeGuestMergedIntoAccount();
+
   // ========== Authentication Operations ==========
 
   /// Login with Google
