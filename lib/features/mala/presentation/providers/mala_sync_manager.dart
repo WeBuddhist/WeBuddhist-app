@@ -118,13 +118,19 @@ class MalaSyncManager with WidgetsBindingObserver {
   /// One guarded flush for all triggers. Idempotent: re-sending the same
   /// absolute total is a no-op on the server, so retries are always safe.
   Future<void> flush(SyncReason reason) async {
-    if (!_isLoggedIn()) return;
+    await _flush(reason);
+  }
+
+  /// [flush]; false when a sync was already running, so this one only asked
+  /// it to sweep again and sent nothing itself.
+  Future<bool> _flush(SyncReason reason) async {
+    if (!_isLoggedIn()) return true;
     final userId = await _currentUserId();
-    if (userId == null || userId.isEmpty) return;
+    if (userId == null || userId.isEmpty) return true;
 
     if (_isSyncing) {
       _dirty = true; // collapse concurrent triggers
-      return;
+      return false;
     }
     _isSyncing = true;
     _debounce?.cancel();
@@ -159,6 +165,7 @@ class MalaSyncManager with WidgetsBindingObserver {
         unawaited(flush(reason)); // sweep taps that landed mid-flush
       }
     }
+    return true;
   }
 
   /// [flush], once any sync already running is done. [flush] returns at once
@@ -166,11 +173,16 @@ class MalaSyncManager with WidgetsBindingObserver {
   /// signing in) cannot rely on: what that sync missed would stay unsent.
   Future<void> flushAfterIdle(SyncReason reason) async {
     try {
-      await _awaitSyncIdle();
+      // Another sync can start between the wait and the flush ([flush] first
+      // reads the user id), and then this flush sends nothing itself. Wait
+      // again until one of its own has run.
+      for (var tries = 0; tries < 3; tries++) {
+        await _awaitSyncIdle();
+        if (await _flush(reason)) return;
+      }
     } on TimeoutException {
-      return;
+      // Best effort.
     }
-    await flush(reason);
   }
 
   /// Resets the on-screen session by soft-deleting the active user accumulator

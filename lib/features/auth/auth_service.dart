@@ -338,13 +338,15 @@ class AuthService {
     FirebaseProof proof, {
     required int attempt,
   }) async {
-    // A guest signing in keeps what they did as a guest.
-    if (await isGuestAccount()) {
+    // A guest signing in keeps what they did as a guest. The token is had
+    // first, renewed if need be, so what is sent before the exchange goes
+    // out on a session that works; without one there is nothing to send.
+    final guestToken = await _guestTokenForSignIn();
+    _throwIfLeft(attempt);
+    if (guestToken != null) {
       await _runBeforeGuestSignIn();
       _throwIfLeft(attempt);
     }
-    final guestToken = await _guestTokenForSignIn();
-    _throwIfLeft(attempt);
     SessionTokens tokens;
     try {
       tokens = await _exchangeOnce(
@@ -873,9 +875,14 @@ class AuthService {
   /// Ends the guest's backend session but keeps guest mode: the guest goes
   /// on as a guest without an account, and can get one again from the
   /// device key or with a name.
+  ///
+  /// It leaves a sign-in under way alone: the guest's session can end while
+  /// what they did is being sent before the exchange, and the sign-in still
+  /// goes ahead (the backend ignores the dead guest token). Once that sign-in
+  /// has stored its session the guest is gone, so nothing is cleared.
   Future<void> endGuestAccount() async {
+    if (!await isGuestAccount()) return;
     _sessionGeneration++;
-    _loginAttempt++;
     try {
       await _tokens.clear();
     } catch (e) {

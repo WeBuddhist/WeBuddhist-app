@@ -1110,11 +1110,16 @@ void main() {
       api.refreshResults.add(const AuthApiException(500, 'unwell'));
       api.exchangeResults.add(session);
 
+      var sends = 0;
+      auth.beforeGuestSignIn = () async => sends++;
+
       await auth.loginWithGoogle();
 
-      // Nothing moved, so the guest still exists on the backend.
+      // Nothing moved, so the guest still exists on the backend; and with
+      // no working guest session there was nothing to send first.
       expect(api.exchangeGuestTokens.single, isNull);
       expect(keys.clears, 0);
+      expect(sends, 0);
       expect(store.tokens?.accessToken, session.accessToken);
     });
 
@@ -1146,6 +1151,33 @@ void main() {
 
       expect(seen, [guestTokens.accessToken]);
       expect(api.exchanges, hasLength(1));
+    });
+
+    test('the guest session ending during the send does not cancel the '
+        'sign-in', () async {
+      api.guestResults.add(guest());
+      await auth.loginAsGuest(name: 'Tashi');
+      api.exchangeResults.add(session);
+      // A request of the send found the guest gone (handleSessionExpired).
+      auth.beforeGuestSignIn = auth.endGuestAccount;
+
+      final tokens = await auth.loginWithGoogle();
+
+      expect(tokens.accessToken, session.accessToken);
+      expect(store.tokens?.accessToken, session.accessToken);
+    });
+
+    test('a guest session ending after the sign-in keeps the account',
+        () async {
+      api.guestResults.add(guest());
+      await auth.loginAsGuest(name: 'Tashi');
+      api.exchangeResults.add(session);
+      await auth.loginWithGoogle();
+
+      // A late answer to one of the guest's requests.
+      await auth.endGuestAccount();
+
+      expect(store.tokens?.accessToken, session.accessToken);
     });
 
     test('a sign-in without a guest sends nothing first', () async {
