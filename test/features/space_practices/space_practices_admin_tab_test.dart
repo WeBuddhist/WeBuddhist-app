@@ -17,6 +17,7 @@ Future<void> _pump(
   bool practicesFailed = false,
   VoidCallback? onRetryPractices,
   VoidCallback? onRequestMala,
+  Widget? header,
 }) async {
   var reads = 0;
   await tester.pumpWidget(
@@ -51,6 +52,7 @@ Future<void> _pump(
               practicesFailed: practicesFailed,
               onRetryPractices: onRetryPractices,
               onRequestMala: onRequestMala,
+              header: header,
             ),
           ),
         ),
@@ -108,6 +110,34 @@ void main() {
     await tester.tap(find.text('Retry'));
     await tester.pumpAndSettle();
     expect(reads, 2);
+  });
+
+  testWidgets('a failed drafts read keeps the header, such as the malas', (
+    tester,
+  ) async {
+    await _pump(
+      tester,
+      books: _failed,
+      hasPractices: false,
+      header: const SliverToBoxAdapter(child: Text('malas')),
+    );
+
+    expect(find.text('malas'), findsOneWidget);
+    expect(find.text("Couldn't load draft chant books."), findsOneWidget);
+  });
+
+  testWidgets('no practices and no drafts keeps the header above empty', (
+    tester,
+  ) async {
+    await _pump(
+      tester,
+      books: const Right([]),
+      hasPractices: false,
+      header: const SliverToBoxAdapter(child: Text('malas')),
+    );
+
+    expect(find.text('malas'), findsOneWidget);
+    expect(find.text('No practices yet'), findsOneWidget);
   });
 
   testWidgets('with published practices the error sits above them', (

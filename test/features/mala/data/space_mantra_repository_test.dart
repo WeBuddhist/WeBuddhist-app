@@ -5,6 +5,7 @@ import 'dart:typed_data';
 import 'package:dio/dio.dart';
 import 'package:flutter_pecha/core/error/exceptions.dart';
 import 'package:flutter_pecha/core/error/failures.dart';
+import 'package:flutter_pecha/core/network/interceptors/retry_interceptor.dart';
 import 'package:flutter_pecha/features/mala/data/datasources/space_mantra_remote_datasource.dart';
 import 'package:flutter_pecha/features/mala/data/models/mala_request_model.dart';
 import 'package:flutter_pecha/features/mala/data/models/space_mantra_model.dart';
@@ -384,6 +385,11 @@ void main() {
       await expectLater(_source(adapter).create({}), throwsA(anything));
       expect(adapter.requests.single.method, 'POST');
       expect(adapter.requests.single.uri.path, '/api/v2/mantras');
+      // A network retry could create it twice.
+      expect(
+        adapter.requests.single.extra[RetryInterceptor.noRetryKey],
+        isTrue,
+      );
     });
 
     test('setDeityImage replaces the gallery with one default image', () async {
@@ -426,6 +432,8 @@ void main() {
       expect(request.method, 'POST');
       expect(request.uri.path, '/api/v2/spaces/g1/mala-requests');
       expect(request.data, {'name': 'Tara'});
+      // A network retry could send the team the request twice.
+      expect(request.extra[RetryInterceptor.noRetryKey], isTrue);
     });
 
     test('listRequests asks by status on v2 and reads "requests"', () async {

@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:dio/dio.dart';
 import 'package:flutter_pecha/core/config/api_config.dart';
 import 'package:flutter_pecha/core/error/exceptions.dart';
+import 'package:flutter_pecha/core/network/interceptors/retry_interceptor.dart';
 import 'package:flutter_pecha/features/mala/data/datasources/mala_appearance_remote_datasource.dart';
 import 'package:flutter_pecha/features/mala/data/models/mala_request_model.dart';
 import 'package:flutter_pecha/features/mala/data/models/space_mantra_model.dart';
@@ -55,6 +56,8 @@ class SpaceMantraRemoteDatasource {
     final response = await dio.post<Object>(
       ApiConfig.mantrasV2Path,
       data: body,
+      // A network retry after the server stored it would make two malas.
+      options: Options(extra: {RetryInterceptor.noRetryKey: true}),
     );
     final data = response.data;
     if (data is! Map<String, dynamic>) {
@@ -133,6 +136,9 @@ class SpaceMantraRemoteDatasource {
     final response = await dio.post<Object>(
       _requestsPath(spaceId),
       data: body,
+      // A network retry after the server stored it would send the team two
+      // requests.
+      options: Options(extra: {RetryInterceptor.noRetryKey: true}),
     );
     final data = response.data;
     if (data is! Map<String, dynamic>) {

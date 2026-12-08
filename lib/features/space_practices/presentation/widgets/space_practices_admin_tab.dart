@@ -80,19 +80,31 @@ class SpacePracticesAdminTab extends ConsumerWidget {
     void retry() => ref.invalidate(spaceChantBooksForEditorsProvider(spaceId));
 
     if (!hasPractices && drafts.isEmpty) {
+      // [header] (the space's malas) loads on its own: keep it above the
+      // spinner, the error and the empty state alike.
+      final header = this.header;
+      Widget centered(Widget child) =>
+          header == null
+              ? GroupProfileNestedTabScrollView.centered(
+                pageStorageKey: pageStorageKey,
+                child: child,
+              )
+              : GroupProfileNestedTabScrollView(
+                pageStorageKey: pageStorageKey,
+                slivers: [
+                  header,
+                  SliverFillRemaining(hasScrollBody: false, child: child),
+                ],
+              );
       // Wait for the drafts before saying there are no practices.
       if (books.isLoading && !books.hasValue) {
-        return GroupProfileNestedTabScrollView.centered(
-          pageStorageKey: pageStorageKey,
-          child: const Center(child: CircularProgressIndicator()),
-        );
+        return centered(const Center(child: CircularProgressIndicator()));
       }
       if (draftsFailed || practicesFailed) {
         return Stack(
           children: [
-            GroupProfileNestedTabScrollView.centered(
-              pageStorageKey: pageStorageKey,
-              child: Center(
+            centered(
+              Center(
                 child: _LoadError(
                   isDark: isDark,
                   message:
@@ -114,27 +126,8 @@ class SpacePracticesAdminTab extends ConsumerWidget {
           ],
         );
       }
-      final empty = SpacePracticesEmpty(
-        isDark: isDark,
-        lineHeight: lineHeight,
-        onAdd: add,
-      );
-      final header = this.header;
-      if (header != null) {
-        return GroupProfileNestedTabScrollView(
-          pageStorageKey: pageStorageKey,
-          slivers: [
-            header,
-            SliverFillRemaining(
-              hasScrollBody: false,
-              child: Center(child: empty),
-            ),
-          ],
-        );
-      }
-      return GroupProfileNestedTabScrollView.centered(
-        pageStorageKey: pageStorageKey,
-        child: empty,
+      return centered(
+        SpacePracticesEmpty(isDark: isDark, lineHeight: lineHeight, onAdd: add),
       );
     }
 
