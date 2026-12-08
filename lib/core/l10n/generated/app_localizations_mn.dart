@@ -2119,6 +2119,98 @@ class AppLocalizationsMn extends AppLocalizations {
       'Та энэ орон зайгаас зурвас, мэдээ авахаа болино';
 
   @override
+  String get space_mala_name_label => 'Эрхийн нэр';
+
+  @override
+  String get space_mala_name_hint => 'ж.нь Оточ Манла';
+
+  @override
+  String get space_mala_mantra => 'Тарни';
+
+  @override
+  String get space_mala_script_label => 'Эх бичиг';
+
+  @override
+  String get space_mala_script_hint => 'ж.нь Төвд эсвэл Санскрит';
+
+  @override
+  String get space_mala_pronunciation_hint => 'Энэ хэлээр хэрхэн дуудагдах';
+
+  @override
+  String get space_mala_back_to_space => 'Орон зай руу буцах';
+
+  @override
+  String get space_malas_heading => 'Эрхи';
+
+  @override
+  String get space_mala_request_title => 'Эрх хүсэх';
+
+  @override
+  String get space_mala_request_row => 'Шинэ эрх хүсэх';
+
+  @override
+  String get space_mala_request_banner_title =>
+      'Таны хүсэлт WeBuddhist багт очно';
+
+  @override
+  String get space_mala_request_banner_body =>
+      'Бид хүсэлт бүрийг хянаж, эрхийг нэмнэ. Бэлэн болоход танд мэдэгдэл ирнэ.';
+
+  @override
+  String get space_mala_mantra_add_one =>
+      'Эх бичиг шаардлагатай, дуудлага заавал биш';
+
+  @override
+  String get space_mala_pronunciation => 'Дуудлага';
+
+  @override
+  String get space_mala_beads_per_round => 'Нэг тойрогт ногдох сувд';
+
+  @override
+  String get space_mala_reference_image => 'Жишиг зураг (заавал биш)';
+
+  @override
+  String get space_mala_notes_label =>
+      'Манай багт зориулсан тэмдэглэл (заавал биш)';
+
+  @override
+  String get space_mala_notes_hint =>
+      'Уламжлал, багш, эх сурвалж эсвэл манай багийн мэдэх ёстой бусад зүйл';
+
+  @override
+  String get space_mala_send_request => 'Хүсэлт илгээх';
+
+  @override
+  String get space_mala_send_helper =>
+      'Илгээхийн тулд нэр болон эх бичгийг нэмнэ үү';
+
+  @override
+  String get space_mala_request_discard_title => 'Энэ хүсэлтийг устгах уу?';
+
+  @override
+  String get space_mala_request_failed =>
+      'Хүсэлт илгээж чадсангүй. Дахин оролдоно уу.';
+
+  @override
+  String get space_mala_request_forbidden =>
+      'Зөвхөн орон зайн админ эрх хүсэх боломжтой.';
+
+  @override
+  String get space_mala_request_sent_title => 'Хүсэлт илгээгдлээ';
+
+  @override
+  String get space_mala_request_sent_body =>
+      'Баярлалаа. Бид таны хүсэлтийг хянаж, эрхийг санд нэмнэ. Бэлэн болоход танд мэдэгдэл ирнэ.';
+
+  @override
+  String get space_mala_in_review => 'Хянагдаж байна';
+
+  @override
+  String space_mala_beads_sent_now(String count) {
+    return '$count сувд · Дөнгөж сая илгээсэн';
+  }
+
+  @override
   String get group_leave_space => 'Орон зайнаас гарах';
 
   @override

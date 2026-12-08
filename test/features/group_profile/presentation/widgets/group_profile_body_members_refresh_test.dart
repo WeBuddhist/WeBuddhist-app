@@ -19,8 +19,12 @@ import 'package:flutter_pecha/features/group_profile/domain/repositories/group_p
 import 'package:flutter_pecha/features/group_profile/presentation/providers/group_post_providers.dart';
 import 'package:flutter_pecha/features/group_profile/presentation/providers/group_profile_providers.dart';
 import 'package:flutter_pecha/features/group_profile/presentation/widgets/group_profile_body.dart';
+import 'package:flutter_pecha/features/mala/domain/entities/space_mala.dart';
+import 'package:flutter_pecha/features/mala/presentation/providers/space_malas_providers.dart';
+import 'package:flutter_pecha/features/mala/presentation/widgets/space_malas_section.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:fpdart/fpdart.dart';
 
 import '../../../../helpers/fake_screen_cache_store.dart';
 
@@ -132,11 +136,14 @@ const _followKey = GroupFollowKey(
 void main() {
   late _FakeRemote remote;
   late ProviderContainer container;
+  late List<SpaceMala> malas;
 
   setUp(() {
     remote = _FakeRemote();
+    malas = const [];
     container = ProviderContainer(
       overrides: [
+        spaceMalasProvider.overrideWith((ref, groupId) async => Right(malas)),
         authProvider.overrideWith((ref) => _SignedInAuth()),
         userProvider.overrideWith((ref) => _NoUser()),
         contentLanguageProvider.overrideWith((ref) => _FixedContentLanguage()),
@@ -202,6 +209,29 @@ void main() {
 
     expect(container.read(groupMembersTabActiveProvider('g1')), isTrue);
     expect(find.text('Tenzin Delek'), findsOneWidget);
+    await unmount(tester);
+  });
+
+  testWidgets('a space with malas and no practices still gets Practices', (
+    tester,
+  ) async {
+    malas = const [SpaceMala(id: 'm1', title: 'Green Tara', text: 'x')];
+    await pump(tester);
+
+    final l10n = lookupAppLocalizations(const Locale('en'));
+    expect(find.text(l10n.tab_practices), findsOneWidget);
+    expect(find.byType(SpaceMalasSection), findsOneWidget);
+    expect(find.text('Green Tara'), findsOneWidget);
+    await unmount(tester);
+  });
+
+  testWidgets('a space with no malas and no practices has no Practices', (
+    tester,
+  ) async {
+    await pump(tester);
+
+    final l10n = lookupAppLocalizations(const Locale('en'));
+    expect(find.text(l10n.tab_practices), findsNothing);
     await unmount(tester);
   });
 

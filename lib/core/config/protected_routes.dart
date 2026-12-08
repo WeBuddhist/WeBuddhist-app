@@ -119,6 +119,10 @@ class ProtectedRoutes {
     // token as an optional path.
     ApiConfig.mediaUploadsV2Path,
     '${ApiConfig.spacesV2Path}/{spaceId}/status',
+    // v2 mala requests a space sends the WeBuddhist team: the list, one
+    // request, sending and resending, and the reference image upload. The
+    // server checks the caller's role in the space, so all need the token.
+    '${ApiConfig.spacesV2Path}/{spaceId}/mala-requests/',
     // v2 per-space push settings (member sheet, Group settings).
     '${ApiConfig.spaceNotificationPreferencesV2Path}/{spaceId}',
 

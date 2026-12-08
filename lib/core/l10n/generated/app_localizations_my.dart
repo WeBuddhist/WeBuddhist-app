@@ -2120,6 +2120,98 @@ class AppLocalizationsMy extends AppLocalizations {
       'ဤအဖွဲ့ထံမှ မက်ဆေ့ချ်များနှင့် အပ်ဒိတ်များ ရရှိတော့မည် မဟုတ်ပါ';
 
   @override
+  String get space_mala_name_label => 'ပုတီးအမည်';
+
+  @override
+  String get space_mala_name_hint => 'ဥပမာ ဆေးဘုရား';
+
+  @override
+  String get space_mala_mantra => 'မန္တန်';
+
+  @override
+  String get space_mala_script_label => 'မူရင်းအက္ခရာ';
+
+  @override
+  String get space_mala_script_hint => 'ဥပမာ တိဗက် သို့မဟုတ် သက္ကတ';
+
+  @override
+  String get space_mala_pronunciation_hint => 'ဤဘာသာစကားဖြင့် အသံထွက်ပုံ';
+
+  @override
+  String get space_mala_back_to_space => 'အဖွဲ့သို့ ပြန်သွားရန်';
+
+  @override
+  String get space_malas_heading => 'ပုတီးများ';
+
+  @override
+  String get space_mala_request_title => 'ပုတီး တောင်းဆိုရန်';
+
+  @override
+  String get space_mala_request_row => 'ပုတီးအသစ် တောင်းဆိုရန်';
+
+  @override
+  String get space_mala_request_banner_title =>
+      'သင့်တောင်းဆိုချက်သည် WeBuddhist အဖွဲ့ထံ ရောက်သွားမည်';
+
+  @override
+  String get space_mala_request_banner_body =>
+      'တောင်းဆိုချက်တိုင်းကို စစ်ဆေးပြီး ပုတီးကို ထည့်ပေးပါသည်။ အသင့်ဖြစ်သောအခါ အသိပေးချက် ရရှိပါမည်။';
+
+  @override
+  String get space_mala_mantra_add_one =>
+      'မူရင်းအက္ခရာ လိုအပ်ပါသည်၊ အသံထွက် ရွေးချယ်နိုင်';
+
+  @override
+  String get space_mala_pronunciation => 'အသံထွက်';
+
+  @override
+  String get space_mala_beads_per_round => 'တစ်ပတ်လျှင် ပုတီးစေ့';
+
+  @override
+  String get space_mala_reference_image => 'ကိုးကားပုံ (ရွေးချယ်နိုင်)';
+
+  @override
+  String get space_mala_notes_label =>
+      'ကျွန်ုပ်တို့အဖွဲ့အတွက် မှတ်ချက် (ရွေးချယ်နိုင်)';
+
+  @override
+  String get space_mala_notes_hint =>
+      'ဆက်ခံမှုအစဉ်၊ ဆရာ၊ ရင်းမြစ် သို့မဟုတ် ကျွန်ုပ်တို့အဖွဲ့ သိသင့်သည့် အခြားအရာ';
+
+  @override
+  String get space_mala_send_request => 'တောင်းဆိုချက် ပို့ရန်';
+
+  @override
+  String get space_mala_send_helper => 'ပို့ရန် အမည်နှင့် မူရင်းအက္ခရာ ထည့်ပါ';
+
+  @override
+  String get space_mala_request_discard_title =>
+      'ဤတောင်းဆိုချက်ကို စွန့်ပစ်မလား။';
+
+  @override
+  String get space_mala_request_failed =>
+      'တောင်းဆိုချက် ပို့၍ မရပါ။ ထပ်စမ်းကြည့်ပါ။';
+
+  @override
+  String get space_mala_request_forbidden =>
+      'အဖွဲ့ စီမံသူများသာ ပုတီး တောင်းဆိုနိုင်သည်။';
+
+  @override
+  String get space_mala_request_sent_title => 'တောင်းဆိုချက် ပို့ပြီးပါပြီ';
+
+  @override
+  String get space_mala_request_sent_body =>
+      'ကျေးဇူးတင်ပါသည်။ သင့်တောင်းဆိုချက်ကို စစ်ဆေးပြီး ပုတီးကို စာကြည့်တိုက်သို့ ထည့်ပေးပါမည်။ အသင့်ဖြစ်သောအခါ အသိပေးချက် ရရှိပါမည်။';
+
+  @override
+  String get space_mala_in_review => 'စစ်ဆေးနေဆဲ';
+
+  @override
+  String space_mala_beads_sent_now(String count) {
+    return 'ပုတီးစေ့ $count · ယခုလေးတင် ပို့ခဲ့သည်';
+  }
+
+  @override
   String get group_leave_space => 'အဖွဲ့မှ ထွက်ရန်';
 
   @override

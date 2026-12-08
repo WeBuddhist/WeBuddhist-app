@@ -48,6 +48,9 @@ import 'package:flutter_pecha/features/group_profile/presentation/widgets/group_
 import 'package:flutter_pecha/features/group_profile/presentation/widgets/group_profile_tab_skeleton.dart';
 import 'package:flutter_pecha/features/group_profile/presentation/widgets/group_removed_notice_card.dart';
 import 'package:flutter_pecha/features/home/presentation/providers/series_enrollment_provider.dart';
+import 'package:flutter_pecha/features/mala/presentation/providers/space_malas_providers.dart';
+import 'package:flutter_pecha/features/mala/presentation/screens/space_mala_form_screen.dart';
+import 'package:flutter_pecha/features/mala/presentation/widgets/space_malas_section.dart';
 import 'package:flutter_pecha/features/plans/presentation/widgets/plan_inline_markdown_view.dart';
 import 'package:flutter_pecha/shared/utils/helper_functions.dart';
 import 'package:flutter_pecha/features/group_profile/presentation/utils/group_event_analytics.dart';
@@ -155,10 +158,26 @@ class _GroupProfileBodyState extends ConsumerState<GroupProfileBody>
     if (ref.exists(groupReportsProvider(profile.id))) {
       ref.read(groupReportsProvider(profile.id).notifier).loadInitial();
     }
+    ref.invalidate(spaceMalasProvider(profile.id));
+    ref.invalidate(spaceMalaRequestsInReviewProvider(profile.id));
     return refreshGroupProfilePage(
       ref: ref,
       groupId: profile.id,
       groupType: profile.groupType,
+    );
+  }
+
+  /// Whether the space's own malas are asked for. They are for members, so
+  /// only a signed-in member the server confirmed asks (the ⋮ menu's rule).
+  bool _showsSpaceMalas(GroupProfile profile) {
+    final authState = ref.watch(authProvider);
+    return showsGroupMemberMenu(
+      followState: ref.watch(
+        groupFollowProvider(
+          GroupFollowKey(groupId: profile.id, groupType: profile.groupType),
+        ),
+      ),
+      signedIn: authState.isLoggedIn && !authState.isGuest,
     );
   }
 
@@ -514,6 +533,19 @@ class _GroupProfileBodyState extends ConsumerState<GroupProfileBody>
         profile.id,
       ).select((state) => (state.practices.isNotEmpty, !state.hasLoaded)),
     );
+    // The space's malas live in the Practices tab too, so a space with malas
+    // and no practices still gets the tab. A failed list counts as none.
+    final showsMalas = _showsSpaceMalas(profile);
+    final malasAsync =
+        showsMalas ? ref.watch(spaceMalasProvider(profile.id)) : null;
+    final hasMalas =
+        malasAsync?.valueOrNull?.fold((_) => false, (m) => m.isNotEmpty) ??
+        false;
+    final isMalasLoading =
+        malasAsync != null &&
+        malasAsync.isLoading &&
+        !malasAsync.hasValue &&
+        !malasAsync.hasError;
     // Admins keep the tab without practices, to add the first one.
     final canManagePractices = ref.watch(
       canManageSpacePracticesProvider(profile.id),
@@ -558,11 +590,15 @@ class _GroupProfileBodyState extends ConsumerState<GroupProfileBody>
     // Wait for every section before laying out the tabs, otherwise tabs would
     // pop in and out as each request settles.
     final isTabDataLoading =
-        isPracticesLoading || isEventsLoading || isPostsLoading;
+        isPracticesLoading ||
+        isEventsLoading ||
+        isPostsLoading ||
+        isMalasLoading;
     final tabs = <_GroupProfileTab>[
       if (hasPosts || canPost) _GroupProfileTab.posts,
       if (hasEvents || canPost) _GroupProfileTab.events,
-      if (hasPractices || canManagePractices) _GroupProfileTab.practices,
+      if (hasPractices || hasMalas || canManagePractices)
+        _GroupProfileTab.practices,
       _GroupProfileTab.members,
     ];
     if (!isTabDataLoading) _syncTabController(tabs);
@@ -1383,10 +1419,37 @@ class _GroupProfileBodyState extends ConsumerState<GroupProfileBody>
       );
     }
 
+    // The space's own malas sit above its practices, and draw nothing
+    // until there are some. Its admins also see the malas they asked the
+    // WeBuddhist team for, while those are in review.
+    final showsMalas = _showsSpaceMalas(profile);
+    final showsRequests = showsMalas && canManage && _isCommunityGroup(profile);
+    final malasSection = SliverToBoxAdapter(
+      child:
+          showsMalas
+              ? SpaceMalasSection(
+                spaceId: profile.id,
+                showsRequests: showsRequests,
+              )
+              : const SizedBox.shrink(),
+    );
+    final hasMalas =
+        showsMalas &&
+        ((ref
+                    .watch(spaceMalasProvider(profile.id))
+                    .valueOrNull
+                    ?.fold((_) => false, (malas) => malas.isNotEmpty) ??
+                false) ||
+            spaceMalaRequestsShown(
+              ref,
+              profile.id,
+              showsRequests: showsRequests,
+            ).isNotEmpty);
+
     if (practicesState.practices.isEmpty && !canManage) {
       return GroupProfileNestedTabScrollView(
         pageStorageKey: pageStorageKey,
-        slivers: const [SliverToBoxAdapter(child: SizedBox.shrink())],
+        slivers: [malasSection],
       );
     }
 
@@ -1440,10 +1503,14 @@ class _GroupProfileBodyState extends ConsumerState<GroupProfileBody>
                   practicesState.error != null &&
                   practicesState.practices.isEmpty,
               onRetryPractices: () => refreshGroupPractices(ref, profile.id),
+              header: hasMalas ? malasSection : null,
+              onRequestMala: _isCommunityGroup(profile)
+                  ? () => openAddSpaceMala(context, profile.id)
+                  : null,
             )
           : GroupProfileNestedTabScrollView(
               pageStorageKey: pageStorageKey,
-              slivers: [list],
+              slivers: [malasSection, list],
             ),
     );
   }

@@ -7,6 +7,7 @@ import 'package:flutter_pecha/core/widgets/cached_network_image_widget.dart';
 import 'package:flutter_pecha/core/widgets/dashed_rounded_border_painter.dart';
 import 'package:flutter_pecha/features/group_profile/domain/entities/group_event_draft.dart';
 import 'package:flutter_pecha/features/group_profile/presentation/widgets/group_event_markdown_editor.dart';
+import 'package:flutter_pecha/shared/widgets/language_chips.dart';
 
 /// Step 1 of the event composer: cover, languages, name and description.
 class GroupEventAboutStep extends StatelessWidget {
@@ -59,7 +60,7 @@ class GroupEventAboutStep extends StatelessWidget {
           const SizedBox(height: 20),
           _SectionLabel(l10n.group_event_name_and_description, isDark: isDark),
           const SizedBox(height: 10),
-          _LanguageChips(
+          LanguageChips(
             languages: languages,
             selected: selectedLanguages,
             active: activeLanguage,
@@ -253,103 +254,6 @@ class _EmptyCover extends StatelessWidget {
           ),
         ),
       ),
-    );
-  }
-}
-
-class _LanguageChips extends StatelessWidget {
-  const _LanguageChips({
-    required this.languages,
-    required this.selected,
-    required this.active,
-    required this.isDark,
-    required this.onTap,
-    required this.onAdd,
-  });
-
-  final List<AppLanguage> languages;
-  final List<String> selected;
-  final String active;
-  final bool isDark;
-  final ValueChanged<String>? onTap;
-  final VoidCallback? onAdd;
-
-  String _labelFor(String code) {
-    return languages
-            .where((language) => language.code == code)
-            .firstOrNull
-            ?.nativeName ??
-        code;
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final activeBackground = isDark
-        ? AppColors.surfaceWhite
-        : AppColors.textPrimary;
-    final activeForeground = isDark
-        ? AppColors.textPrimary
-        : AppColors.surfaceWhite;
-    final idleBackground = isDark
-        ? AppColors.surfaceVariantDark
-        : AppColors.grey100;
-    final idleForeground = isDark
-        ? AppColors.textPrimaryDark
-        : AppColors.textPrimary;
-
-    Widget chip({
-      required Widget child,
-      required bool isActive,
-      required VoidCallback? onPressed,
-      String? tooltip,
-    }) {
-      final button = Material(
-        color: isActive ? activeBackground : idleBackground,
-        shape: const StadiumBorder(),
-        clipBehavior: Clip.antiAlias,
-        child: InkWell(
-          onTap: onPressed,
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-            child: DefaultTextStyle.merge(
-              style: TextStyle(
-                fontSize: 14,
-                fontWeight: FontWeight.w600,
-                color: isActive ? activeForeground : idleForeground,
-              ),
-              child: IconTheme.merge(
-                data: IconThemeData(color: idleForeground, size: 16),
-                child: child,
-              ),
-            ),
-          ),
-        ),
-      );
-      return tooltip == null
-          ? button
-          : Tooltip(message: tooltip, child: button);
-    }
-
-    return Wrap(
-      spacing: 8,
-      runSpacing: 8,
-      children: [
-        for (final code in selected)
-          chip(
-            isActive: code == active,
-            onPressed: onTap == null ? null : () => onTap!(code),
-            child: Text(_labelFor(code)),
-          ),
-        chip(
-          isActive: false,
-          onPressed: onAdd,
-          tooltip: context.l10n.group_event_languages_add,
-          child: const Padding(
-            padding: EdgeInsets.symmetric(vertical: 2),
-            child: Icon(AppAssets.plus),
-          ),
-        ),
-      ],
     );
   }
 }

@@ -2,10 +2,8 @@ import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_pecha/core/extensions/context_ext.dart';
-import 'package:flutter_pecha/core/theme/app_colors.dart';
-import 'package:flutter_pecha/features/mala/domain/entities/mala_skin.dart';
 import 'package:flutter_pecha/features/mala/presentation/providers/mala_appearance_provider.dart';
-import 'package:flutter_pecha/features/mala/presentation/providers/mala_providers.dart';
+import 'package:flutter_pecha/features/mala/presentation/widgets/mala_bead_tile.dart';
 import 'package:flutter_pecha/features/mala/presentation/widgets/mala_beads.dart';
 import 'package:flutter_pecha/features/mala/presentation/widgets/mala_sheet_frame.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -149,7 +147,7 @@ class _BeadStyleSheetState extends ConsumerState<BeadStyleSheet> {
         mainAxisSpacing: 12,
         crossAxisSpacing: 12,
         children: [
-          _BeadTile(
+          MalaBeadTile(
             key: const ValueKey('mala-skin-default'),
             label: l10n.mala_bead_default,
             selected: selected == null,
@@ -157,12 +155,12 @@ class _BeadStyleSheetState extends ConsumerState<BeadStyleSheet> {
             bead: MalaBeadPreview(imageBytes: widget.ownBeadBytes),
           ),
           for (final skin in skins)
-            _BeadTile(
+            MalaBeadTile(
               key: ValueKey('mala-skin-${skin.id}'),
               label: skin.displayName,
               selected: selected == skin.id,
               onTap: () => setState(() => _picked = (id: skin.id)),
-              bead: _SkinPreview(skin: skin),
+              bead: MalaSkinPreview(skin: skin),
             ),
         ],
       );
@@ -197,66 +195,6 @@ class _BeadStyleSheetState extends ConsumerState<BeadStyleSheet> {
                 : null,
       ),
       child: body,
-    );
-  }
-}
-
-/// A server skin drawn like a bead on the strand.
-class _SkinPreview extends ConsumerWidget {
-  const _SkinPreview({required this.skin});
-
-  final MalaSkin skin;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    return MalaBeadPreview(
-      imageBytes: ref.watch(malaBeadImageBytesProvider(skin.url)).valueOrNull,
-    );
-  }
-}
-
-class _BeadTile extends StatelessWidget {
-  const _BeadTile({
-    super.key,
-    required this.label,
-    required this.selected,
-    required this.onTap,
-    required this.bead,
-  });
-
-  final String label;
-  final bool selected;
-  final VoidCallback onTap;
-  final Widget bead;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final isDark = theme.brightness == Brightness.dark;
-    final fill = isDark ? AppColors.surfaceDark : AppColors.surfaceWhite;
-    final border =
-        selected
-            ? BorderSide(color: theme.colorScheme.onSurface, width: 2)
-            : BorderSide(
-              color: isDark ? AppColors.cardBorderDark : AppColors.grey300,
-            );
-
-    return Semantics(
-      button: true,
-      selected: selected,
-      label: label,
-      child: Material(
-        color: fill,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(12),
-          side: border,
-        ),
-        clipBehavior: Clip.antiAlias,
-        child: InkWell(
-          onTap: onTap,
-          child: Center(child: ExcludeSemantics(child: bead)),
-        ),
-      ),
     );
   }
 }

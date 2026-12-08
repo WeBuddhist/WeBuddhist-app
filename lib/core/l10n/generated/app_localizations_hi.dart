@@ -2111,6 +2111,96 @@ class AppLocalizationsHi extends AppLocalizations {
       'आपको इस स्पेस से संदेश और अपडेट मिलने बंद हो जाएँगे';
 
   @override
+  String get space_mala_name_label => 'माला का नाम';
+
+  @override
+  String get space_mala_name_hint => 'जैसे, भैषज्य गुरु';
+
+  @override
+  String get space_mala_mantra => 'मंत्र';
+
+  @override
+  String get space_mala_script_label => 'मूल लिपि';
+
+  @override
+  String get space_mala_script_hint => 'जैसे, तिब्बती या संस्कृत';
+
+  @override
+  String get space_mala_pronunciation_hint =>
+      'इस भाषा में यह कैसे बोला जाता है';
+
+  @override
+  String get space_mala_back_to_space => 'स्पेस पर लौटें';
+
+  @override
+  String get space_malas_heading => 'मालाएँ';
+
+  @override
+  String get space_mala_request_title => 'माला का अनुरोध करें';
+
+  @override
+  String get space_mala_request_row => 'नई माला का अनुरोध करें';
+
+  @override
+  String get space_mala_request_banner_title =>
+      'आपका अनुरोध WeBuddhist टीम को जाता है';
+
+  @override
+  String get space_mala_request_banner_body =>
+      'हम हर अनुरोध की समीक्षा करके माला जोड़ते हैं। तैयार होने पर आपको सूचना मिलेगी।';
+
+  @override
+  String get space_mala_mantra_add_one => 'मूल लिपि आवश्यक, उच्चारण वैकल्पिक';
+
+  @override
+  String get space_mala_pronunciation => 'उच्चारण';
+
+  @override
+  String get space_mala_beads_per_round => 'प्रति चक्र मनके';
+
+  @override
+  String get space_mala_reference_image => 'संदर्भ चित्र (वैकल्पिक)';
+
+  @override
+  String get space_mala_notes_label => 'हमारी टीम के लिए नोट्स (वैकल्पिक)';
+
+  @override
+  String get space_mala_notes_hint =>
+      'परंपरा, गुरु, स्रोत, या कुछ भी जो हमारी टीम को जानना चाहिए';
+
+  @override
+  String get space_mala_send_request => 'अनुरोध भेजें';
+
+  @override
+  String get space_mala_send_helper => 'भेजने के लिए नाम और मूल लिपि जोड़ें';
+
+  @override
+  String get space_mala_request_discard_title => 'यह अनुरोध छोड़ें?';
+
+  @override
+  String get space_mala_request_failed =>
+      'अनुरोध नहीं भेजा जा सका। फिर से कोशिश करें।';
+
+  @override
+  String get space_mala_request_forbidden =>
+      'केवल स्पेस एडमिन माला का अनुरोध कर सकते हैं।';
+
+  @override
+  String get space_mala_request_sent_title => 'अनुरोध भेजा गया';
+
+  @override
+  String get space_mala_request_sent_body =>
+      'धन्यवाद। हम आपके अनुरोध की समीक्षा करेंगे और माला को लाइब्रेरी में जोड़ देंगे। तैयार होने पर आपको सूचना मिलेगी।';
+
+  @override
+  String get space_mala_in_review => 'समीक्षा में';
+
+  @override
+  String space_mala_beads_sent_now(String count) {
+    return '$count मनके · अभी भेजा गया';
+  }
+
+  @override
   String get group_leave_space => 'स्पेस छोड़ें';
 
   @override

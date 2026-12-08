@@ -1,4 +1,5 @@
 import 'package:flutter_pecha/features/mala/data/models/accumulator_model.dart';
+import 'package:flutter_pecha/features/mala/domain/entities/mantra.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -91,5 +92,46 @@ void main() {
       PresetAccumulatorsResponseModel.fromJson({'accumulators': []}).lastUsedId,
       isNull,
     );
+  });
+
+  group('beads per round', () {
+    Mantra parse(Object? beads) =>
+        PresetAccumulatorModel.fromJson({
+          ...preset(),
+          'mantra': {
+            ...preset()['mantra'] as Map<String, dynamic>,
+            'beads_per_round': beads,
+          },
+        }).toEntity();
+
+    test('a mala counts to the round size it sets', () {
+      expect(parse(54).beadsPerRound, 54);
+      expect(parse(21).mantra?.beadsPerRound, 21);
+    });
+
+    test('a mala that sets none counts to 108', () {
+      expect(parse(null).beadsPerRound, kBeadsPerRound);
+      expect(
+        PresetAccumulatorModel.fromJson(preset()).toEntity().beadsPerRound,
+        kBeadsPerRound,
+      );
+      expect(const Mantra(presetId: 'p').beadsPerRound, kBeadsPerRound);
+    });
+
+    test('a round of zero or less falls back to 108', () {
+      expect(parse(0).beadsPerRound, kBeadsPerRound);
+      expect(parse(-3).beadsPerRound, kBeadsPerRound);
+    });
+
+    test('the round size survives the local cache', () {
+      final model = PresetMantraModel.fromJson({
+        'id': 'm1',
+        'mantra': 'om',
+        'beads_per_round': 54,
+      });
+      final restored = PresetMantraModel.fromJson(model.toJson());
+      expect(restored.beadsPerRound, 54);
+      expect(restored.toEntity().roundSize, 54);
+    });
   });
 }

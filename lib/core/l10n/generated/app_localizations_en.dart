@@ -2098,6 +2098,97 @@ class AppLocalizationsEn extends AppLocalizations {
       'You\'ll stop getting messages and updates from this space';
 
   @override
+  String get space_mala_name_label => 'Mala name';
+
+  @override
+  String get space_mala_name_hint => 'e.g. Medicine Buddha';
+
+  @override
+  String get space_mala_mantra => 'Mantra';
+
+  @override
+  String get space_mala_script_label => 'Original script';
+
+  @override
+  String get space_mala_script_hint => 'e.g. Tibetan or Sanskrit';
+
+  @override
+  String get space_mala_pronunciation_hint => 'How it sounds in this language';
+
+  @override
+  String get space_mala_back_to_space => 'Back to space';
+
+  @override
+  String get space_malas_heading => 'Malas';
+
+  @override
+  String get space_mala_request_title => 'Request a mala';
+
+  @override
+  String get space_mala_request_row => 'Request a new mala';
+
+  @override
+  String get space_mala_request_banner_title =>
+      'Your request goes to the WeBuddhist team';
+
+  @override
+  String get space_mala_request_banner_body =>
+      'We review every request and add the mala. You\'ll get a notification when it\'s ready.';
+
+  @override
+  String get space_mala_mantra_add_one =>
+      'Original script required, pronunciation optional';
+
+  @override
+  String get space_mala_pronunciation => 'Pronunciation';
+
+  @override
+  String get space_mala_beads_per_round => 'Beads per round';
+
+  @override
+  String get space_mala_reference_image => 'Reference image (optional)';
+
+  @override
+  String get space_mala_notes_label => 'Notes for our team (optional)';
+
+  @override
+  String get space_mala_notes_hint =>
+      'Lineage, teacher, sources, or anything else our team should know';
+
+  @override
+  String get space_mala_send_request => 'Send request';
+
+  @override
+  String get space_mala_send_helper =>
+      'Add a name and the original script to send';
+
+  @override
+  String get space_mala_request_discard_title => 'Discard this request?';
+
+  @override
+  String get space_mala_request_failed =>
+      'Couldn\'t send the request. Try again.';
+
+  @override
+  String get space_mala_request_forbidden =>
+      'Only space admins can request a mala.';
+
+  @override
+  String get space_mala_request_sent_title => 'Request sent';
+
+  @override
+  String get space_mala_request_sent_body =>
+      'Thank you. We\'ll review your request and add the mala to the library. You\'ll receive a notification when it\'s ready.';
+
+  @override
+  String get space_mala_in_review => 'In review';
+
+  @override
+  String space_mala_beads_sent_now(String count) {
+    return '$count beads · Sent just now';
+  }
+
+  @override
   String get group_leave_space => 'Leave space';
 
   @override

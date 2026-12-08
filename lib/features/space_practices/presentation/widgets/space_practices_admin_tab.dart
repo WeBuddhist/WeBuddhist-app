@@ -29,6 +29,8 @@ class SpacePracticesAdminTab extends ConsumerWidget {
     this.lineHeight,
     this.practicesFailed = false,
     this.onRetryPractices,
+    this.header,
+    this.onRequestMala,
   });
 
   final String spaceId;
@@ -44,6 +46,13 @@ class SpacePracticesAdminTab extends ConsumerWidget {
   /// tab says so, with [onRetryPractices].
   final bool practicesFailed;
   final VoidCallback? onRetryPractices;
+
+  /// A sliver drawn above the drafts and practices, such as the space's
+  /// malas. With no practices it sits above "No practices yet".
+  final Widget? header;
+
+  /// Adds "Request a new mala" to the + sheet. Null for a Page.
+  final VoidCallback? onRequestMala;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -62,23 +71,40 @@ class SpacePracticesAdminTab extends ConsumerWidget {
     final draftsFailed =
         !books.isLoading &&
         (books.hasError || (books.valueOrNull?.isLeft() ?? false));
-    void add() => showAddSpacePracticeSheet(context, ref, spaceId: spaceId);
+    void add() => showAddSpacePracticeSheet(
+      context,
+      ref,
+      spaceId: spaceId,
+      onRequestMala: onRequestMala,
+    );
     void retry() => ref.invalidate(spaceChantBooksForEditorsProvider(spaceId));
 
     if (!hasPractices && drafts.isEmpty) {
+      // [header] (the space's malas) loads on its own: keep it above the
+      // spinner, the error and the empty state alike.
+      final header = this.header;
+      Widget centered(Widget child) =>
+          header == null
+              ? GroupProfileNestedTabScrollView.centered(
+                pageStorageKey: pageStorageKey,
+                child: child,
+              )
+              : GroupProfileNestedTabScrollView(
+                pageStorageKey: pageStorageKey,
+                slivers: [
+                  header,
+                  SliverFillRemaining(hasScrollBody: false, child: child),
+                ],
+              );
       // Wait for the drafts before saying there are no practices.
       if (books.isLoading && !books.hasValue) {
-        return GroupProfileNestedTabScrollView.centered(
-          pageStorageKey: pageStorageKey,
-          child: const Center(child: CircularProgressIndicator()),
-        );
+        return centered(const Center(child: CircularProgressIndicator()));
       }
       if (draftsFailed || practicesFailed) {
         return Stack(
           children: [
-            GroupProfileNestedTabScrollView.centered(
-              pageStorageKey: pageStorageKey,
-              child: Center(
+            centered(
+              Center(
                 child: _LoadError(
                   isDark: isDark,
                   message:
@@ -100,13 +126,8 @@ class SpacePracticesAdminTab extends ConsumerWidget {
           ],
         );
       }
-      return GroupProfileNestedTabScrollView.centered(
-        pageStorageKey: pageStorageKey,
-        child: SpacePracticesEmpty(
-          isDark: isDark,
-          lineHeight: lineHeight,
-          onAdd: add,
-        ),
+      return centered(
+        SpacePracticesEmpty(isDark: isDark, lineHeight: lineHeight, onAdd: add),
       );
     }
 
@@ -117,6 +138,7 @@ class SpacePracticesAdminTab extends ConsumerWidget {
         GroupProfileNestedTabScrollView(
           pageStorageKey: pageStorageKey,
           slivers: [
+            if (header case final sliver?) sliver,
             if (draftsFailed)
               SliverPadding(
                 padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),

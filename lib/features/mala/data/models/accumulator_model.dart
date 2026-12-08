@@ -52,6 +52,7 @@ class PresetMantraModel {
     this.audioUrl,
     this.beadImageUrl,
     this.deityImage,
+    this.beadsPerRound,
   });
 
   final String id;
@@ -63,6 +64,9 @@ class PresetMantraModel {
 
   /// Optional `deity_image` (`{thumbnail, medium, original}`).
   final ResponsiveImage? deityImage;
+
+  /// Beads in one round of this mala; null when the server sends none.
+  final int? beadsPerRound;
 
   factory PresetMantraModel.fromJson(Map<String, dynamic> json) {
     final deityJson = json['deity_image'];
@@ -77,6 +81,7 @@ class PresetMantraModel {
           deityJson is Map<String, dynamic>
               ? ResponsiveImage.fromJson(deityJson)
               : null,
+      beadsPerRound: (json['beads_per_round'] as num?)?.toInt(),
     );
   }
 
@@ -88,6 +93,7 @@ class PresetMantraModel {
     'audio_url': audioUrl,
     'mala_image_url': beadImageUrl,
     'deity_image': deityImage?.toJson(),
+    'beads_per_round': beadsPerRound,
   };
 
   MantraText toEntity() => MantraText(
@@ -98,6 +104,7 @@ class PresetMantraModel {
     audioUrl: audioUrl,
     beadImageUrl: beadImageUrl,
     deityImage: deityImage,
+    beadsPerRound: beadsPerRound,
   );
 }
 

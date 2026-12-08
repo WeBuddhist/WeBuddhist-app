@@ -2103,6 +2103,96 @@ class AppLocalizationsVi extends AppLocalizations {
       'Bạn sẽ không còn nhận tin nhắn và cập nhật từ nhóm này';
 
   @override
+  String get space_mala_name_label => 'Tên chuỗi hạt';
+
+  @override
+  String get space_mala_name_hint => 'VD: Phật Dược Sư';
+
+  @override
+  String get space_mala_mantra => 'Thần chú';
+
+  @override
+  String get space_mala_script_label => 'Chữ gốc';
+
+  @override
+  String get space_mala_script_hint => 'VD: Tạng hoặc Phạn';
+
+  @override
+  String get space_mala_pronunciation_hint => 'Cách đọc trong ngôn ngữ này';
+
+  @override
+  String get space_mala_back_to_space => 'Quay lại nhóm';
+
+  @override
+  String get space_malas_heading => 'Chuỗi hạt';
+
+  @override
+  String get space_mala_request_title => 'Yêu cầu chuỗi hạt';
+
+  @override
+  String get space_mala_request_row => 'Yêu cầu chuỗi hạt mới';
+
+  @override
+  String get space_mala_request_banner_title =>
+      'Yêu cầu của bạn sẽ được gửi đến đội ngũ WeBuddhist';
+
+  @override
+  String get space_mala_request_banner_body =>
+      'Chúng tôi xem xét mọi yêu cầu và thêm chuỗi hạt. Bạn sẽ nhận được thông báo khi chuỗi hạt sẵn sàng.';
+
+  @override
+  String get space_mala_mantra_add_one =>
+      'Bắt buộc có chữ gốc, cách đọc không bắt buộc';
+
+  @override
+  String get space_mala_pronunciation => 'Cách đọc';
+
+  @override
+  String get space_mala_beads_per_round => 'Số hạt mỗi vòng';
+
+  @override
+  String get space_mala_reference_image =>
+      'Hình ảnh tham khảo (không bắt buộc)';
+
+  @override
+  String get space_mala_notes_label => 'Ghi chú cho đội ngũ (không bắt buộc)';
+
+  @override
+  String get space_mala_notes_hint =>
+      'Dòng truyền thừa, thầy, nguồn tham khảo hoặc bất cứ điều gì đội ngũ nên biết';
+
+  @override
+  String get space_mala_send_request => 'Gửi yêu cầu';
+
+  @override
+  String get space_mala_send_helper => 'Thêm tên và chữ gốc để gửi';
+
+  @override
+  String get space_mala_request_discard_title => 'Bỏ yêu cầu này?';
+
+  @override
+  String get space_mala_request_failed => 'Không thể gửi yêu cầu. Hãy thử lại.';
+
+  @override
+  String get space_mala_request_forbidden =>
+      'Chỉ quản trị viên nhóm mới có thể yêu cầu chuỗi hạt.';
+
+  @override
+  String get space_mala_request_sent_title => 'Đã gửi yêu cầu';
+
+  @override
+  String get space_mala_request_sent_body =>
+      'Cảm ơn bạn. Chúng tôi sẽ xem xét yêu cầu và thêm chuỗi hạt vào thư viện. Bạn sẽ nhận được thông báo khi chuỗi hạt sẵn sàng.';
+
+  @override
+  String get space_mala_in_review => 'Đang xem xét';
+
+  @override
+  String space_mala_beads_sent_now(String count) {
+    return '$count hạt · Vừa gửi';
+  }
+
+  @override
   String get group_leave_space => 'Rời nhóm';
 
   @override

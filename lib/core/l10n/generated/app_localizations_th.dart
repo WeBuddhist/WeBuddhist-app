@@ -2087,6 +2087,94 @@ class AppLocalizationsTh extends AppLocalizations {
       'คุณจะไม่ได้รับข้อความและอัปเดตจากกลุ่มนี้อีก';
 
   @override
+  String get space_mala_name_label => 'ชื่อลูกประคำ';
+
+  @override
+  String get space_mala_name_hint => 'เช่น พระไภษัชยคุรุ';
+
+  @override
+  String get space_mala_mantra => 'มนตร์';
+
+  @override
+  String get space_mala_script_label => 'อักษรต้นฉบับ';
+
+  @override
+  String get space_mala_script_hint => 'เช่น ทิเบตหรือสันสกฤต';
+
+  @override
+  String get space_mala_pronunciation_hint => 'ออกเสียงอย่างไรในภาษานี้';
+
+  @override
+  String get space_mala_back_to_space => 'กลับไปที่กลุ่ม';
+
+  @override
+  String get space_malas_heading => 'ลูกประคำ';
+
+  @override
+  String get space_mala_request_title => 'ขอลูกประคำ';
+
+  @override
+  String get space_mala_request_row => 'ขอลูกประคำใหม่';
+
+  @override
+  String get space_mala_request_banner_title =>
+      'คำขอของคุณจะส่งถึงทีม WeBuddhist';
+
+  @override
+  String get space_mala_request_banner_body =>
+      'เราตรวจสอบทุกคำขอและเพิ่มลูกประคำให้ คุณจะได้รับการแจ้งเตือนเมื่อพร้อม';
+
+  @override
+  String get space_mala_mantra_add_one => 'ต้องใส่อักษรต้นฉบับ คำอ่านไม่บังคับ';
+
+  @override
+  String get space_mala_pronunciation => 'คำอ่าน';
+
+  @override
+  String get space_mala_beads_per_round => 'จำนวนเม็ดต่อรอบ';
+
+  @override
+  String get space_mala_reference_image => 'รูปภาพอ้างอิง (ไม่บังคับ)';
+
+  @override
+  String get space_mala_notes_label => 'หมายเหตุถึงทีมของเรา (ไม่บังคับ)';
+
+  @override
+  String get space_mala_notes_hint =>
+      'สายการสืบทอด ครูบาอาจารย์ แหล่งที่มา หรือสิ่งอื่นที่ทีมของเราควรรู้';
+
+  @override
+  String get space_mala_send_request => 'ส่งคำขอ';
+
+  @override
+  String get space_mala_send_helper => 'ใส่ชื่อและอักษรต้นฉบับเพื่อส่ง';
+
+  @override
+  String get space_mala_request_discard_title => 'ละทิ้งคำขอนี้ไหม';
+
+  @override
+  String get space_mala_request_failed => 'ส่งคำขอไม่ได้ ลองอีกครั้ง';
+
+  @override
+  String get space_mala_request_forbidden =>
+      'เฉพาะผู้ดูแลกลุ่มเท่านั้นที่ขอลูกประคำได้';
+
+  @override
+  String get space_mala_request_sent_title => 'ส่งคำขอแล้ว';
+
+  @override
+  String get space_mala_request_sent_body =>
+      'ขอบคุณ เราจะตรวจสอบคำขอของคุณและเพิ่มลูกประคำเข้าคลัง คุณจะได้รับการแจ้งเตือนเมื่อพร้อม';
+
+  @override
+  String get space_mala_in_review => 'กำลังตรวจสอบ';
+
+  @override
+  String space_mala_beads_sent_now(String count) {
+    return '$count เม็ด · เพิ่งส่ง';
+  }
+
+  @override
   String get group_leave_space => 'ออกจากกลุ่ม';
 
   @override
