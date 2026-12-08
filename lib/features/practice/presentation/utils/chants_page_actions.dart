@@ -46,11 +46,19 @@ Future<void> openChantBook(
     case ChantBookSource.space:
       final groupId = book.groupId;
       if (groupId != null) {
+        // Read before the push: the screen that opened the book may be
+        // gone by the time the user comes back.
+        final container = ProviderScope.containerOf(context, listen: false);
         await context.pushNamed(
           'home-group-recitation-collection',
           pathParameters: {'groupId': groupId, 'collectionId': book.id},
           extra: extra,
         );
+        // Its editors may have renamed, re-covered, unpublished or deleted
+        // it there, which only refreshes their own list of the space's
+        // books. The space's Practices tab and See all read their own, so
+        // read it again; nothing is fetched when neither is open.
+        container.invalidate(chantBooksOfSpaceProvider(groupId));
       } else {
         await context.pushNamed(
           'recitation-collection',

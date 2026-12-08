@@ -16,6 +16,7 @@ import 'package:flutter_pecha/features/group_profile/domain/entities/group_event
 import 'package:flutter_pecha/features/group_profile/presentation/providers/group_accumulator_providers.dart';
 import 'package:flutter_pecha/features/group_profile/presentation/providers/group_profile_providers.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_pecha/features/group_profile/domain/entities/group_practice.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fpdart/fpdart.dart';
 
@@ -62,6 +63,7 @@ class _FakeProfileRemote extends GroupProfileRemoteDatasource {
     required String language,
     required int skip,
     required int limit,
+    List<GroupPracticeType>? types,
   }) async {
     practiceCalls++;
     if (error != null) throw error!;
@@ -219,7 +221,8 @@ void main() {
       'group_practices',
       userId: 'user-1',
       language: 'en',
-      params: ['g1'],
+      // The tab's feed leaves chant books out, and its key says so.
+      params: ['g1', spaceFeedPracticeTypes.map((t) => t.name).join('+')],
     );
     store.entries[key] = jsonEncode(_practicesPage(['p1']));
     profileRemote.practiceIds = ['p1', 'p2'];
@@ -245,7 +248,8 @@ void main() {
       'group_practices',
       userId: 'user-1',
       language: 'en',
-      params: ['g1'],
+      // The tab's feed leaves chant books out, and its key says so.
+      params: ['g1', spaceFeedPracticeTypes.map((t) => t.name).join('+')],
     );
     store.entries[key] = jsonEncode(_practicesPage(['p1']));
     profileRemote.error = const NetworkException('offline');

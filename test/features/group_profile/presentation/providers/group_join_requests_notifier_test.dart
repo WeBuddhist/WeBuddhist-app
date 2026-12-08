@@ -18,6 +18,7 @@ class _FakeRepository extends Fake implements GroupProfileRepositoryInterface {
   GroupPracticesPage? readStoredGroupPractices(
     String groupId, {
     required String language,
+    List<GroupPracticeType>? types,
   }) => null;
 
   @override

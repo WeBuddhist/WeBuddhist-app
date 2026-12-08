@@ -63,6 +63,9 @@ import 'package:flutter_pecha/core/config/router/app_routes.dart';
 import 'package:flutter_pecha/features/space_create/presentation/screens/space_settings_screen.dart';
 import 'package:flutter_pecha/features/space_practices/presentation/providers/space_practices_providers.dart';
 import 'package:flutter_pecha/features/space_practices/presentation/space_practice_actions.dart';
+import 'package:flutter_pecha/features/practice/domain/entities/chant_book.dart';
+import 'package:flutter_pecha/features/practice/presentation/providers/chants_page_providers.dart';
+import 'package:flutter_pecha/features/space_practices/presentation/widgets/space_chant_books_section.dart';
 import 'package:flutter_pecha/features/space_practices/presentation/widgets/space_practices_admin_tab.dart';
 
 class GroupProfileBody extends ConsumerStatefulWidget {
@@ -528,11 +531,26 @@ class _GroupProfileBodyState extends ConsumerState<GroupProfileBody>
       );
     }
 
-    final (hasPractices, isPracticesLoading) = ref.watch(
+    final (hasFeedPractices, isFeedLoading) = ref.watch(
       groupPracticesProvider(
         profile.id,
       ).select((state) => (state.practices.isNotEmpty, !state.hasLoaded)),
     );
+    // The space's chant books are read apart from its other practices; a
+    // failed list counts as none.
+    final chantBooksAsync = ref.watch(chantBooksOfSpaceProvider(profile.id));
+    final hasPractices =
+        hasFeedPractices ||
+        (chantBooksAsync.valueOrNull?.fold(
+              (_) => false,
+              (books) => books.all.isNotEmpty,
+            ) ??
+            false);
+    final isPracticesLoading =
+        isFeedLoading ||
+        (chantBooksAsync.isLoading &&
+            !chantBooksAsync.hasValue &&
+            !chantBooksAsync.hasError);
     // The space's malas live in the Practices tab too, so a space with malas
     // and no practices still gets the tab. A failed list counts as none.
     final showsMalas = _showsSpaceMalas(profile);
@@ -1411,8 +1429,26 @@ class _GroupProfileBodyState extends ConsumerState<GroupProfileBody>
   }) {
     final practicesState = ref.watch(groupPracticesProvider(profile.id));
     final canManage = ref.watch(canManageSpacePracticesProvider(profile.id));
+    // Chant books get a rail of their own above the other practices, which
+    // the practices feed no longer carries.
+    final chantBooksAsync = ref.watch(chantBooksOfSpaceProvider(profile.id));
+    final chantBooks =
+        chantBooksAsync.valueOrNull?.fold(
+          (_) => const <ChantBook>[],
+          (books) => books.all,
+        ) ??
+        const <ChantBook>[];
+    final chantBooksFailed =
+        !chantBooksAsync.isLoading &&
+        (chantBooksAsync.hasError ||
+            (chantBooksAsync.valueOrNull?.isLeft() ?? false));
+    final chantBooksLoading =
+        chantBooksAsync.isLoading &&
+        !chantBooksAsync.hasValue &&
+        !chantBooksAsync.hasError;
+    final practices = practicesState.practices;
 
-    if (practicesState.isLoading && practicesState.practices.isEmpty) {
+    if ((practicesState.isLoading || chantBooksLoading) && practices.isEmpty) {
       return GroupProfileTabSkeleton(
         pageStorageKey: pageStorageKey,
         variant: GroupProfileTabSkeletonVariant.feed,
@@ -1446,7 +1482,10 @@ class _GroupProfileBodyState extends ConsumerState<GroupProfileBody>
               showsRequests: showsRequests,
             ).isNotEmpty);
 
-    if (practicesState.practices.isEmpty && !canManage) {
+    if (practices.isEmpty &&
+        chantBooks.isEmpty &&
+        !chantBooksFailed &&
+        !canManage) {
       return GroupProfileNestedTabScrollView(
         pageStorageKey: pageStorageKey,
         slivers: [malasSection],
@@ -1487,6 +1526,24 @@ class _GroupProfileBodyState extends ConsumerState<GroupProfileBody>
       ),
     );
 
+    // Chant books first, in a rail, then every other practice (Figma
+    // "space chantbook view").
+    final sections = SliverMainAxisGroup(
+      slivers: [
+        if (chantBooks.isNotEmpty || chantBooksFailed)
+          SliverToBoxAdapter(
+            child: SpaceChantBooksSection(
+              spaceId: profile.id,
+              books: chantBooks,
+              onRetry: chantBooksFailed
+                  ? () => ref.invalidate(chantBooksOfSpaceProvider(profile.id))
+                  : null,
+            ),
+          ),
+        if (practices.isNotEmpty) list,
+      ],
+    );
+
     return NotificationListener<ScrollNotification>(
       onNotification: (notification) => _onTabScrollLoadMore(
         notification,
@@ -1497,8 +1554,8 @@ class _GroupProfileBodyState extends ConsumerState<GroupProfileBody>
               spaceId: profile.id,
               isDark: isDark,
               pageStorageKey: pageStorageKey,
-              hasPractices: practicesState.practices.isNotEmpty,
-              practices: list,
+              hasPractices: practices.isNotEmpty || chantBooks.isNotEmpty,
+              practices: sections,
               practicesFailed:
                   practicesState.error != null &&
                   practicesState.practices.isEmpty,
@@ -1510,7 +1567,7 @@ class _GroupProfileBodyState extends ConsumerState<GroupProfileBody>
             )
           : GroupProfileNestedTabScrollView(
               pageStorageKey: pageStorageKey,
-              slivers: [malasSection, list],
+              slivers: [malasSection, sections],
             ),
     );
   }

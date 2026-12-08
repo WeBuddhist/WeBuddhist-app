@@ -17,6 +17,7 @@ class _FakeRepository extends Fake implements GroupProfileRepositoryInterface {
     required String language,
     required int skip,
     required int limit,
+    List<GroupPracticeType>? types,
   }) => page.future;
 }
 

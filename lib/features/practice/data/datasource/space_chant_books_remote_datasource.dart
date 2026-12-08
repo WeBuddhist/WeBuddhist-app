@@ -37,14 +37,15 @@ class SpaceChantBooksRemoteDatasource {
 
   /// GET /spaces/practices?types=collection (v2)
   ///
-  /// [search] matches chant-book names; errors propagate for the
-  /// repository to map.
+  /// [search] matches chant-book names; [spaceId] keeps one space's
+  /// books. Errors propagate for the repository to map.
   Future<GroupPracticesPage> fetchChantBooks({
     required SpaceMembership membership,
     required String language,
     required int skip,
     required int limit,
     String? search,
+    String? spaceId,
   }) {
     return fetchPractices(
       type: GroupPracticeType.collection,
@@ -53,6 +54,7 @@ class SpaceChantBooksRemoteDatasource {
       skip: skip,
       limit: limit,
       search: search,
+      spaceId: spaceId,
     );
   }
 
@@ -67,6 +69,7 @@ class SpaceChantBooksRemoteDatasource {
     required int skip,
     required int limit,
     String? search,
+    String? spaceId,
   }) async {
     final query = search?.trim() ?? '';
     final response = await dio.get(
@@ -78,6 +81,7 @@ class SpaceChantBooksRemoteDatasource {
         'skip': skip,
         'limit': limit,
         if (query.isNotEmpty) 'search': query,
+        if (spaceId != null) 'space_id': spaceId,
       },
       options: _noCache,
     );

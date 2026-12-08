@@ -6,6 +6,14 @@ import 'package:flutter_pecha/shared/domain/value_objects/responsive_image.dart'
 
 enum GroupPracticeType { accumulator, series, collection, plan }
 
+/// Every practice type but chant books. A space's Practices tab shows its
+/// chant books in a rail of their own, above the rest.
+const spaceFeedPracticeTypes = [
+  GroupPracticeType.accumulator,
+  GroupPracticeType.series,
+  GroupPracticeType.plan,
+];
+
 /// A recording a space offers for one chant of its book.
 class GroupRecitationCollectionItemAudio extends Equatable {
   final String id;

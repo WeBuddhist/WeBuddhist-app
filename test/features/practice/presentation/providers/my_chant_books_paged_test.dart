@@ -28,6 +28,7 @@ class _FakeRepo implements ChantsPageRepository {
   @override
   Future<Either<Failure, SpaceChantBooks>> getSpaceChantBooks({
     required String language,
+    String? spaceId,
   }) => throw UnimplementedError();
 
   @override

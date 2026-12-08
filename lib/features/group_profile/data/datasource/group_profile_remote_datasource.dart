@@ -11,6 +11,7 @@ import 'package:flutter_pecha/features/group_profile/data/models/group_practice_
 import 'package:flutter_pecha/features/group_profile/data/models/group_profile_model.dart';
 import 'package:flutter_pecha/features/group_profile/data/models/group_report_model.dart';
 import 'package:flutter_pecha/features/group_profile/domain/entities/group_event.dart';
+import 'package:flutter_pecha/features/group_profile/domain/entities/group_practice.dart';
 import 'package:flutter_pecha/features/group_profile/domain/entities/group_profile.dart';
 import 'package:flutter_pecha/features/group_profile/domain/entities/group_report.dart';
 
@@ -185,6 +186,7 @@ class GroupProfileRemoteDatasource {
     required String language,
     required int skip,
     required int limit,
+    List<GroupPracticeType>? types,
   }) async {
     return GroupPracticesPageModel.fromJson(
       await fetchPracticesJson(
@@ -193,6 +195,7 @@ class GroupProfileRemoteDatasource {
         language: language,
         skip: skip,
         limit: limit,
+        types: types,
       ),
     );
   }
@@ -200,12 +203,17 @@ class GroupProfileRemoteDatasource {
   /// Raw page from v2 `/spaces/practices`, in v1 key names
   /// ([v1KeysFromV2]) so the models and the screen cache, which may hold
   /// pages read before the move, see one shape.
+  ///
+  /// [types] keeps only those practice types; null sends every type. The
+  /// API wants the parameter repeated (`types=a&types=b`) and refuses a
+  /// comma list.
   Future<Map<String, dynamic>> fetchPracticesJson({
     String? groupId,
     required bool includeUnfollowed,
     required String language,
     required int skip,
     required int limit,
+    List<GroupPracticeType>? types,
   }) async {
     try {
       final queryParameters = <String, dynamic>{
@@ -219,11 +227,17 @@ class GroupProfileRemoteDatasource {
       if (includeUnfollowed) {
         queryParameters['include_unfollowed'] = true;
       }
+      if (types != null) {
+        queryParameters['types'] = [for (final type in types) type.name];
+      }
 
       final response = await dio.get(
         ApiConfig.spacePracticesV2Path,
         queryParameters: queryParameters,
-        options: Options(extra: {'no_cache': true}),
+        options: Options(
+          extra: {'no_cache': true},
+          listFormat: ListFormat.multi,
+        ),
       );
 
       if (response.statusCode == 200) {

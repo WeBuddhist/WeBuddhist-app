@@ -205,17 +205,23 @@ class GroupProfileRepositoryImpl implements GroupProfileRepositoryInterface {
     String groupId, {
     required String language,
     required int limit,
+    List<GroupPracticeType>? types,
   }) {
     return _userSource(
       'group_practices',
       language: language,
-      params: [groupId],
+      // A page of some types is not a page of all of them.
+      params: [
+        groupId,
+        if (types != null) types.map((type) => type.name).join('+'),
+      ],
       fetchJson: () => remote.fetchPracticesJson(
         groupId: groupId,
         includeUnfollowed: true,
         language: language,
         skip: 0,
         limit: limit,
+        types: types,
       ),
       parse: (json) => GroupPracticesPageModel.fromJson(json).toEntity(),
       failureMessage: 'Failed to load group practices',
@@ -292,11 +298,13 @@ class GroupProfileRepositoryImpl implements GroupProfileRepositoryInterface {
   GroupPracticesPage? readStoredGroupPractices(
     String groupId, {
     required String language,
+    List<GroupPracticeType>? types,
   }) {
     final source = _practicesSource(
       groupId,
       language: language,
       limit: _firstPageLimit,
+      types: types,
     );
     return source.read();
   }
@@ -417,12 +425,14 @@ class GroupProfileRepositoryImpl implements GroupProfileRepositoryInterface {
     required String language,
     required int skip,
     required int limit,
+    List<GroupPracticeType>? types,
   }) async {
     if (skip == 0) {
       final source = _practicesSource(
         groupId,
         language: language,
         limit: limit,
+        types: types,
       );
       return source.refresh();
     }
@@ -432,6 +442,7 @@ class GroupProfileRepositoryImpl implements GroupProfileRepositoryInterface {
       language: language,
       skip: skip,
       limit: limit,
+      types: types,
     );
   }
 
@@ -532,6 +543,7 @@ class GroupProfileRepositoryImpl implements GroupProfileRepositoryInterface {
     required String language,
     required int skip,
     required int limit,
+    List<GroupPracticeType>? types,
   }) async {
     try {
       final model = await remote.fetchPractices(
@@ -540,6 +552,7 @@ class GroupProfileRepositoryImpl implements GroupProfileRepositoryInterface {
         language: language,
         skip: skip,
         limit: limit,
+        types: types,
       );
       return Right(model.toEntity());
     } on ServerException catch (e) {
