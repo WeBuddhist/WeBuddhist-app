@@ -1,8 +1,9 @@
 import 'package:flutter_pecha/features/reader/data/datasource/user_settings_remote_datasource.dart';
 
 /// The calendar's part of `/users/me/settings` `preferences`: the viewer's
-/// calendars and birthday. The server merges `preferences` by top-level key,
-/// so writing one key leaves the reader's and others' keys alone.
+/// calendars, birthday and country. The server merges `preferences` by
+/// top-level key, so writing one key leaves the reader's and others' keys
+/// alone.
 class CalendarPreferencesRemote {
   CalendarPreferencesRemote(this._settings);
 
@@ -13,6 +14,10 @@ class CalendarPreferencesRemote {
 
   /// `yyyy-MM-dd`; absent when no birthday is saved.
   static const birthDateKey = 'birth_date';
+
+  /// Upper-case country code, e.g. `IN`; absent when no country is saved.
+  /// Used to personalize calendars, traditions and content.
+  static const countryKey = 'country';
 
   Future<Map<String, dynamic>> read() async =>
       (await _settings.fetch()).preferences;
