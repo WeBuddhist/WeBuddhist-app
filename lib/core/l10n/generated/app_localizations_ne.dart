@@ -2161,7 +2161,7 @@ class AppLocalizationsNe extends AppLocalizations {
       'हामी हरेक अनुरोधको समीक्षा गरी माला थप्छौं। तयार भएपछि तपाईंलाई सूचना आउनेछ।';
 
   @override
-  String get space_mala_mantra_add_one => 'कम्तीमा एउटा थप्नुहोस्';
+  String get space_mala_mantra_add_one => 'मूल लिपि आवश्यक, उच्चारण ऐच्छिक';
 
   @override
   String get space_mala_pronunciation => 'उच्चारण';
@@ -2183,8 +2183,7 @@ class AppLocalizationsNe extends AppLocalizations {
   String get space_mala_send_request => 'अनुरोध पठाउनुहोस्';
 
   @override
-  String get space_mala_send_helper =>
-      'पठाउन नाम र कम्तीमा एउटा मन्त्र थप्नुहोस्';
+  String get space_mala_send_helper => 'पठाउन नाम र मूल लिपि थप्नुहोस्';
 
   @override
   String get space_mala_request_discard_title => 'यो अनुरोध रद्द गर्ने?';

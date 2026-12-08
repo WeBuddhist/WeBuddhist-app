@@ -2056,7 +2056,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get space_mala_request_banner_body => '我們會審核每一份申請並新增念珠。完成後你會收到通知。';
 
   @override
-  String get space_mala_mantra_add_one => '至少新增一項';
+  String get space_mala_mantra_add_one => '原文必填，讀音選填';
 
   @override
   String get space_mala_pronunciation => '讀音';
@@ -2077,7 +2077,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get space_mala_send_request => '送出申請';
 
   @override
-  String get space_mala_send_helper => '輸入名稱和至少一段咒語即可送出';
+  String get space_mala_send_helper => '輸入名稱和原文即可送出';
 
   @override
   String get space_mala_request_discard_title => '要捨棄此申請嗎？';
@@ -7469,7 +7469,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get space_mala_request_banner_body => '我们会审核每一份申请并添加念珠。完成后你会收到通知。';
 
   @override
-  String get space_mala_mantra_add_one => '至少添加一项';
+  String get space_mala_mantra_add_one => '原文必填，读音选填';
 
   @override
   String get space_mala_pronunciation => '读音';
@@ -7490,7 +7490,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get space_mala_send_request => '提交申请';
 
   @override
-  String get space_mala_send_helper => '输入名称和至少一段咒语即可提交';
+  String get space_mala_send_helper => '输入名称和原文即可提交';
 
   @override
   String get space_mala_request_discard_title => '要舍弃此申请吗？';

@@ -2157,7 +2157,8 @@ class AppLocalizationsMn extends AppLocalizations {
       'Бид хүсэлт бүрийг хянаж, эрхийг нэмнэ. Бэлэн болоход танд мэдэгдэл ирнэ.';
 
   @override
-  String get space_mala_mantra_add_one => 'Дор хаяж нэгийг нэмнэ үү';
+  String get space_mala_mantra_add_one =>
+      'Эх бичиг шаардлагатай, дуудлага заавал биш';
 
   @override
   String get space_mala_pronunciation => 'Дуудлага';
@@ -2181,7 +2182,7 @@ class AppLocalizationsMn extends AppLocalizations {
 
   @override
   String get space_mala_send_helper =>
-      'Илгээхийн тулд нэр болон дор хаяж нэг тарни нэмнэ үү';
+      'Илгээхийн тулд нэр болон эх бичгийг нэмнэ үү';
 
   @override
   String get space_mala_request_discard_title => 'Энэ хүсэлтийг устгах уу?';

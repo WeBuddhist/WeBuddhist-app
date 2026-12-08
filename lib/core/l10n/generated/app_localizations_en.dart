@@ -2136,7 +2136,8 @@ class AppLocalizationsEn extends AppLocalizations {
       'We review every request and add the mala. You\'ll get a notification when it\'s ready.';
 
   @override
-  String get space_mala_mantra_add_one => 'Add at least one';
+  String get space_mala_mantra_add_one =>
+      'Original script required, pronunciation optional';
 
   @override
   String get space_mala_pronunciation => 'Pronunciation';
@@ -2159,7 +2160,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get space_mala_send_helper =>
-      'Add a name and at least one mantra to send';
+      'Add a name and the original script to send';
 
   @override
   String get space_mala_request_discard_title => 'Discard this request?';

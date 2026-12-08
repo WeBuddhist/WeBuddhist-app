@@ -2125,7 +2125,7 @@ class AppLocalizationsTh extends AppLocalizations {
       'เราตรวจสอบทุกคำขอและเพิ่มลูกประคำให้ คุณจะได้รับการแจ้งเตือนเมื่อพร้อม';
 
   @override
-  String get space_mala_mantra_add_one => 'เพิ่มอย่างน้อยหนึ่งรายการ';
+  String get space_mala_mantra_add_one => 'ต้องใส่อักษรต้นฉบับ คำอ่านไม่บังคับ';
 
   @override
   String get space_mala_pronunciation => 'คำอ่าน';
@@ -2147,8 +2147,7 @@ class AppLocalizationsTh extends AppLocalizations {
   String get space_mala_send_request => 'ส่งคำขอ';
 
   @override
-  String get space_mala_send_helper =>
-      'ใส่ชื่อและมนตร์อย่างน้อยหนึ่งบทเพื่อส่ง';
+  String get space_mala_send_helper => 'ใส่ชื่อและอักษรต้นฉบับเพื่อส่ง';
 
   @override
   String get space_mala_request_discard_title => 'ละทิ้งคำขอนี้ไหม';

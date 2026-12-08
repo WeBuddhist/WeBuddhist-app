@@ -9,8 +9,8 @@ import 'package:flutter_pecha/features/mala/data/models/mala_request_model.dart'
 import 'package:flutter_pecha/features/mala/data/models/space_mantra_model.dart';
 import 'package:flutter_pecha/features/mala/domain/entities/mala_skin.dart';
 
-/// A space's own mantras on the v2 API. Creating one needs an author of
-/// that space. Errors are Dio's, unwrapped, for the repository to map.
+/// A space's own mantras and its mala requests on the v2 API. Errors are
+/// Dio's, unwrapped, for the repository to map.
 class SpaceMantraRemoteDatasource {
   SpaceMantraRemoteDatasource({required this.dio});
 
@@ -49,58 +49,6 @@ class SpaceMantraRemoteDatasource {
       for (final item in items)
         if (item is Map<String, dynamic>) SpaceMantraModel.fromJson(item),
     ];
-  }
-
-  /// `POST /mantras` with [body] from `buildCreateSpaceMantraBody`.
-  Future<SpaceMantraModel> create(Map<String, dynamic> body) async {
-    final response = await dio.post<Object>(
-      ApiConfig.mantrasV2Path,
-      data: body,
-      // A network retry after the server stored it would make two malas.
-      options: Options(extra: {RetryInterceptor.noRetryKey: true}),
-    );
-    final data = response.data;
-    if (data is! Map<String, dynamic>) {
-      throw const ServerException('Unexpected create mantra payload');
-    }
-    final model = SpaceMantraModel.fromJson(data);
-    if (model.id.isEmpty) {
-      throw const ServerException('Create mantra returned no id');
-    }
-    return model;
-  }
-
-  /// `POST /mantras/images?mantra_id=`: uploads [file] and returns its S3
-  /// key ('original' size), for [setDeityImage].
-  Future<String> uploadImage(String mantraId, File file) async {
-    final formData = FormData.fromMap({
-      'file': await MultipartFile.fromFile(
-        file.path,
-        filename: file.path.split(Platform.pathSeparator).last,
-      ),
-    });
-    final response = await dio.post<Object>(
-      '${ApiConfig.mantrasV2Path}/images',
-      queryParameters: {'mantra_id': mantraId},
-      data: formData,
-    );
-    final data = response.data;
-    final key = data is Map<String, dynamic> ? data['key'] : null;
-    if (key is! String || key.isEmpty) {
-      throw const ServerException('Mantra image upload returned no key');
-    }
-    return key;
-  }
-
-  /// `PUT /mantras/{id}/deity-images`: makes the uploaded [imageKey] the
-  /// mantra's only, and so default, image.
-  Future<void> setDeityImage(String mantraId, String imageKey) async {
-    await dio.put<Object>(
-      '${ApiConfig.mantrasV2Path}/$mantraId/deity-images',
-      data: [
-        {'image_key': imageKey, 'is_default': true, 'display_order': 0},
-      ],
-    );
   }
 
   static String _requestsPath(String spaceId) =>

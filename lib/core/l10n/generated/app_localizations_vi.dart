@@ -2141,7 +2141,8 @@ class AppLocalizationsVi extends AppLocalizations {
       'Chúng tôi xem xét mọi yêu cầu và thêm chuỗi hạt. Bạn sẽ nhận được thông báo khi chuỗi hạt sẵn sàng.';
 
   @override
-  String get space_mala_mantra_add_one => 'Thêm ít nhất một';
+  String get space_mala_mantra_add_one =>
+      'Bắt buộc có chữ gốc, cách đọc không bắt buộc';
 
   @override
   String get space_mala_pronunciation => 'Cách đọc';
@@ -2164,8 +2165,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get space_mala_send_request => 'Gửi yêu cầu';
 
   @override
-  String get space_mala_send_helper =>
-      'Thêm tên và ít nhất một câu thần chú để gửi';
+  String get space_mala_send_helper => 'Thêm tên và chữ gốc để gửi';
 
   @override
   String get space_mala_request_discard_title => 'Bỏ yêu cầu này?';

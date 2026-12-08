@@ -2149,7 +2149,7 @@ class AppLocalizationsMr extends AppLocalizations {
       'आम्ही प्रत्येक विनंतीचे पुनरावलोकन करून माळ जोडतो. ती तयार झाल्यावर तुम्हाला सूचना मिळेल.';
 
   @override
-  String get space_mala_mantra_add_one => 'किमान एक जोडा';
+  String get space_mala_mantra_add_one => 'मूळ लिपी आवश्यक, उच्चार ऐच्छिक';
 
   @override
   String get space_mala_pronunciation => 'उच्चार';
@@ -2171,8 +2171,7 @@ class AppLocalizationsMr extends AppLocalizations {
   String get space_mala_send_request => 'विनंती पाठवा';
 
   @override
-  String get space_mala_send_helper =>
-      'पाठवण्यासाठी नाव आणि किमान एक मंत्र जोडा';
+  String get space_mala_send_helper => 'पाठवण्यासाठी नाव आणि मूळ लिपी जोडा';
 
   @override
   String get space_mala_request_discard_title => 'ही विनंती रद्द करायची?';

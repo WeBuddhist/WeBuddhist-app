@@ -32,9 +32,6 @@ class _FakeDatasource implements SpaceMantraRemoteDatasource {
   Set<String> platform = const {};
   Object? platformError;
   Object? listError;
-  Object? createError;
-  Object? uploadError;
-  Map<String, dynamic>? createdBody;
   final calls = <String>[];
 
   @override
@@ -51,26 +48,6 @@ class _FakeDatasource implements SpaceMantraRemoteDatasource {
   Future<Set<String>> platformIds() async {
     if (platformError != null) throw platformError!;
     return platform;
-  }
-
-  @override
-  Future<SpaceMantraModel> create(Map<String, dynamic> body) async {
-    calls.add('create');
-    createdBody = body;
-    if (createError != null) throw createError!;
-    return _model('new');
-  }
-
-  @override
-  Future<String> uploadImage(String mantraId, File file) async {
-    calls.add('upload $mantraId');
-    if (uploadError != null) throw uploadError!;
-    return 'images/key.webp';
-  }
-
-  @override
-  Future<void> setDeityImage(String mantraId, String imageKey) async {
-    calls.add('deity $mantraId $imageKey');
   }
 
   @override
@@ -197,70 +174,6 @@ void main() {
       );
     });
 
-    test('createSpaceMala sends the built body and skips the image', () async {
-      final result = await repository.createSpaceMala(
-        'g1',
-        _draft,
-        language: 'bo',
-      );
-      final created = result.getOrElse((_) => throw StateError('failed'));
-      expect(created.mala.id, 'new');
-      expect(created.imageSaved, isTrue);
-      expect(datasource.calls, ['create']);
-      expect(datasource.createdBody?['owner_id'], 'g1');
-      expect(
-        (datasource.createdBody?['metadata'] as List).single['language'],
-        'BO',
-      );
-    });
-
-    test('createSpaceMala uploads the image after creating', () async {
-      final result = await repository.createSpaceMala(
-        'g1',
-        _draft,
-        language: 'en',
-        image: File('cover.jpg'),
-      );
-      expect(result.isRight(), isTrue);
-      expect(datasource.calls, [
-        'create',
-        'upload new',
-        'deity new images/key.webp',
-      ]);
-    });
-
-    test('a failed image keeps the mala', () async {
-      datasource.uploadError = Exception('S3 down');
-      final result = await repository.createSpaceMala(
-        'g1',
-        _draft,
-        language: 'en',
-        image: File('cover.jpg'),
-      );
-      final created = result.getOrElse((_) => throw StateError('failed'));
-      expect(created.mala.id, 'new');
-      expect(created.imageSaved, isFalse);
-    });
-
-    test('a failed create is a Failure and uploads nothing', () async {
-      datasource.createError = DioException(
-        requestOptions: RequestOptions(path: '/mantras'),
-        response: Response(
-          requestOptions: RequestOptions(path: '/mantras'),
-          statusCode: 403,
-        ),
-        type: DioExceptionType.badResponse,
-      );
-      final result = await repository.createSpaceMala(
-        'g1',
-        _draft,
-        language: 'en',
-        image: File('cover.jpg'),
-      );
-      expect(result.getLeft().toNullable(), isA<Failure>());
-      expect(datasource.calls, ['create']);
-    });
-
     test('requestSpaceMala sends the built body and returns the request', (
     ) async {
       final result = await repository.requestSpaceMala(
@@ -378,29 +291,6 @@ void main() {
     test('list also reads a bare list', () async {
       final adapter = _Adapter([_model('a').toJson()]);
       expect((await _source(adapter).list('g1')).single.id, 'a');
-    });
-
-    test('create posts to v2 and needs an id back', () async {
-      final adapter = _Adapter({'id': ''});
-      await expectLater(_source(adapter).create({}), throwsA(anything));
-      expect(adapter.requests.single.method, 'POST');
-      expect(adapter.requests.single.uri.path, '/api/v2/mantras');
-      // A network retry could create it twice.
-      expect(
-        adapter.requests.single.extra[RetryInterceptor.noRetryKey],
-        isTrue,
-      );
-    });
-
-    test('setDeityImage replaces the gallery with one default image', () async {
-      final adapter = _Adapter({});
-      await _source(adapter).setDeityImage('m1', 'k');
-      final request = adapter.requests.single;
-      expect(request.method, 'PUT');
-      expect(request.uri.path, '/api/v2/mantras/m1/deity-images');
-      expect(request.data, [
-        {'image_key': 'k', 'is_default': true, 'display_order': 0},
-      ]);
     });
 
     test('skins asks for the space on v2', () async {

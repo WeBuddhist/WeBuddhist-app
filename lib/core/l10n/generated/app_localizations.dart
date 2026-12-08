@@ -3850,7 +3850,7 @@ abstract class AppLocalizations {
   /// No description provided for @space_mala_mantra_add_one.
   ///
   /// In en, this message translates to:
-  /// **'Add at least one'**
+  /// **'Original script required, pronunciation optional'**
   String get space_mala_mantra_add_one;
 
   /// No description provided for @space_mala_pronunciation.
@@ -3892,7 +3892,7 @@ abstract class AppLocalizations {
   /// No description provided for @space_mala_send_helper.
   ///
   /// In en, this message translates to:
-  /// **'Add a name and at least one mantra to send'**
+  /// **'Add a name and the original script to send'**
   String get space_mala_send_helper;
 
   /// No description provided for @space_mala_request_discard_title.

@@ -16,15 +16,14 @@ class SpaceMalaDraft extends Equatable {
 
   static const int defaultBeadsPerRound = 108;
 
-  /// The mala's name, sent as the `title` of every language.
+  /// The mala's name, sent as the request's `name`.
   final String name;
 
-  /// The mantra in its original script, sent as the `mantra` of every
-  /// language.
+  /// The mantra in its original script, sent as `original_script`.
   final String script;
 
   /// How the mantra sounds, by app language code (`en`, `bo`, `zh-hans` ...).
-  /// Each language becomes one metadata entry.
+  /// Each typed one is sent as a pronunciation of the mantra.
   final Map<String, String> pronunciations;
 
   /// The bead skin picked in Bead style; null keeps the server's default.

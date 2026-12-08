@@ -33,15 +33,6 @@ class _FakeRepository implements SpaceMantraRepository {
   Failure? requestFailure;
   final sent = <({String spaceId, SpaceMalaDraft draft, File? image})>[];
 
-  /// The form only requests; publishing a mala directly is not its job.
-  @override
-  Future<Either<Failure, SpaceMalaCreated>> createSpaceMala(
-    String spaceId,
-    SpaceMalaDraft draft, {
-    required String language,
-    File? image,
-  }) => throw StateError('The form must not create a mala directly');
-
   @override
   Future<Either<Failure, List<SpaceMala>>> getSpaceMalas(
     String spaceId, {

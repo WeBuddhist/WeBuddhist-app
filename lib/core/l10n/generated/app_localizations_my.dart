@@ -2158,7 +2158,8 @@ class AppLocalizationsMy extends AppLocalizations {
       'တောင်းဆိုချက်တိုင်းကို စစ်ဆေးပြီး ပုတီးကို ထည့်ပေးပါသည်။ အသင့်ဖြစ်သောအခါ အသိပေးချက် ရရှိပါမည်။';
 
   @override
-  String get space_mala_mantra_add_one => 'အနည်းဆုံး တစ်ခု ထည့်ပါ';
+  String get space_mala_mantra_add_one =>
+      'မူရင်းအက္ခရာ လိုအပ်ပါသည်၊ အသံထွက် ရွေးချယ်နိုင်';
 
   @override
   String get space_mala_pronunciation => 'အသံထွက်';
@@ -2181,8 +2182,7 @@ class AppLocalizationsMy extends AppLocalizations {
   String get space_mala_send_request => 'တောင်းဆိုချက် ပို့ရန်';
 
   @override
-  String get space_mala_send_helper =>
-      'ပို့ရန် အမည်နှင့် အနည်းဆုံး မန္တန်တစ်ခု ထည့်ပါ';
+  String get space_mala_send_helper => 'ပို့ရန် အမည်နှင့် မူရင်းအက္ခရာ ထည့်ပါ';
 
   @override
   String get space_mala_request_discard_title =>

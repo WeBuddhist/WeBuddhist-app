@@ -1,6 +1,5 @@
 import 'package:equatable/equatable.dart';
 import 'package:flutter_pecha/features/mala/domain/entities/space_mala.dart';
-import 'package:flutter_pecha/features/mala/domain/entities/space_mala_draft.dart';
 import 'package:flutter_pecha/shared/domain/value_objects/responsive_image.dart';
 
 /// The API's language code for an app language code: `en` → `EN`,
@@ -130,50 +129,4 @@ class SpaceMantraModel extends Equatable {
     deityImage,
     ownerGroupId,
   ];
-}
-
-/// The `POST /v2/mantras` body for [draft] in the space [spaceId].
-///
-/// Every language repeats the name as `title` and the script as `mantra`,
-/// as platform mantras do; only the pronunciation differs. With no
-/// pronunciation typed, one entry in [fallbackLanguage] carries the name and
-/// script. Blank pronunciations are left out.
-Map<String, dynamic> buildCreateSpaceMantraBody({
-  required String spaceId,
-  required SpaceMalaDraft draft,
-  required String fallbackLanguage,
-}) {
-  final title = draft.name.trim();
-  final mantra = draft.script.trim();
-  final metadata = <SpaceMantraMetadataModel>[];
-  final seen = <String>{};
-  for (final entry in draft.pronunciations.entries) {
-    final pronunciation = entry.value.trim();
-    if (pronunciation.isEmpty) continue;
-    final language = mantraLanguageCode(entry.key);
-    if (language.isEmpty || !seen.add(language)) continue;
-    metadata.add(
-      SpaceMantraMetadataModel(
-        language: language,
-        title: title,
-        mantra: mantra,
-        pronunciation: pronunciation,
-      ),
-    );
-  }
-  if (metadata.isEmpty) {
-    metadata.add(
-      SpaceMantraMetadataModel(
-        language: mantraLanguageCode(fallbackLanguage),
-        title: title,
-        mantra: mantra,
-      ),
-    );
-  }
-  return {
-    'owner_type': 'space',
-    'owner_id': spaceId,
-    'metadata': [for (final m in metadata) m.toJson()],
-    if (draft.malaSkinId != null) 'mala_image_id': draft.malaSkinId,
-  };
 }

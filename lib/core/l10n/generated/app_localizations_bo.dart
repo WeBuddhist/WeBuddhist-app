@@ -2156,7 +2156,8 @@ class AppLocalizationsBo extends AppLocalizations {
       'ང་ཚོས་རེ་ཞུ་ཚང་མར་ཞིབ་བཤེར་བྱས་ནས་ཕྲེང་བ་སྣོན། གྲ་སྒྲིག་ཚར་དུས་བརྡ་ཐོ་འབྱོར་ངེས།';
 
   @override
-  String get space_mala_mantra_add_one => 'ཉུང་མཐར་གཅིག་སྣོན།';
+  String get space_mala_mantra_add_one =>
+      'ཡིག་གཟུགས་ཐོག་མ་དགོས། བཀླག་སྟངས་འདེམས་རུང་།';
 
   @override
   String get space_mala_pronunciation => 'བཀླག་སྟངས།';
@@ -2178,7 +2179,7 @@ class AppLocalizationsBo extends AppLocalizations {
   String get space_mala_send_request => 'རེ་ཞུ་གཏོང་།';
 
   @override
-  String get space_mala_send_helper => 'གཏོང་བར་མིང་དང་ཉུང་མཐར་སྔགས་གཅིག་སྣོན།';
+  String get space_mala_send_helper => 'གཏོང་བར་མིང་དང་ཡིག་གཟུགས་ཐོག་མ་སྣོན།';
 
   @override
   String get space_mala_request_discard_title => 'རེ་ཞུ་འདི་དོར་རམ།';
