@@ -458,7 +458,7 @@ class PracticeSpaceAccumulatorCard extends ConsumerWidget {
                         ),
                         if (total != null)
                           Text(
-                            '${(progress * 100).floor()}%',
+                            '${GroupAccumulator.percentOf(total, target)}%',
                             style: TextStyle(fontSize: 11, color: secondary),
                           ),
                       ],

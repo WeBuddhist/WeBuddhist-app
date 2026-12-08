@@ -116,6 +116,17 @@ void main() {
       expect(_barValue(tester), 0);
     });
 
+    testWidgets('an exact ratio keeps its percent', (tester) async {
+      await _pump(
+        tester,
+        accumulator: _listed(targetCount: 100),
+        detail: () => GroupAccumulatorDetailNotifier.fixed(Right(_detail(29))),
+      );
+
+      expect(find.text('29 / 100'), findsOneWidget);
+      expect(find.text('29%'), findsOneWidget);
+    });
+
     testWidgets('a real zero from the detail is shown as zero', (tester) async {
       await _pump(
         tester,

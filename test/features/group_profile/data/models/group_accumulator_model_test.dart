@@ -133,6 +133,13 @@ void main() {
       expect(of(109, 1220).progressPercent, 8);
     });
 
+    test('exact ratios keep their percent', () {
+      // As doubles, 0.29 * 100 is 28.999999999999996.
+      expect(of(29, 100).progressPercent, 29);
+      expect(of(57, 100).progressPercent, 57);
+      expect(of(290, 1000).progressPercent, 29);
+    });
+
     test('shows 100 only at the target', () {
       expect(of(1219, 1220).progressPercent, 99);
       expect(of(1220, 1220).progressPercent, 100);
