@@ -12,6 +12,7 @@ import 'package:flutter_pecha/features/connect/presentation/utils/connect_event_
 import 'package:flutter_pecha/features/connect/presentation/utils/connect_post_link_utils.dart';
 import 'package:flutter_pecha/features/group_profile/domain/entities/group_event.dart';
 import 'package:flutter_pecha/features/group_profile/domain/entities/group_practice.dart';
+import 'package:flutter_pecha/features/group_profile/presentation/providers/group_accumulator_providers.dart';
 import 'package:flutter_pecha/features/group_profile/presentation/utils/group_post_in_app_content.dart';
 import 'package:flutter_pecha/features/group_profile/presentation/widgets/group_event_list_tile.dart';
 import 'package:flutter_pecha/features/group_profile/presentation/widgets/group_post_add_link_sheet.dart';
@@ -401,7 +402,6 @@ class _GroupPostAddInAppContentSheetState
   ) {
     Widget? thumbnail;
     String? subtitle;
-    double? progress;
     int? count;
     switch (practice.type) {
       case GroupPracticeType.series:
@@ -419,12 +419,34 @@ class _GroupPostAddInAppContentSheetState
           accumulator.startDate,
           accumulator.endDate,
         );
-        // Lists send no total; no bar is better than an empty one.
-        progress =
-            accumulator.targetCount > 0 && accumulator.totalCount != null
-            ? accumulator.progressFraction
-            : null;
-        count = accumulator.memberCount;
+        final dates = subtitle;
+        final members = accumulator.memberCount;
+        // The list sends no total, so each tile on screen reads it from the
+        // accumulator's detail, as the Practice card does. The dates show
+        // until it is known; the bar then takes their place.
+        return Consumer(
+          builder: (context, ref, _) {
+            final target = accumulator.targetCount;
+            final total = target <= 0
+                ? null
+                : ref.watch(
+                        groupAccumulatorTotalCountProvider(accumulator.id),
+                      ) ??
+                      accumulator.totalCount;
+            return _ContentTile(
+              title: content.title,
+              thumbnail: thumbnail,
+              fallbackIcon: AppAssets.handsPraying,
+              subtitle: dates,
+              progress: total == null
+                  ? null
+                  : (total / target).clamp(0.0, 1.0),
+              count: members,
+              isSelected: _selected?.id == content.id,
+              onTap: () => _select(content),
+            );
+          },
+        );
       case GroupPracticeType.plan:
         final plan = practice.plan!;
         thumbnail = _urlThumbnail(plan.imageUrl);
@@ -443,7 +465,6 @@ class _GroupPostAddInAppContentSheetState
       thumbnail: thumbnail,
       fallbackIcon: AppAssets.handsPraying,
       subtitle: subtitle,
-      progress: progress,
       count: count,
       isSelected: _selected?.id == content.id,
       onTap: () => _select(content),
