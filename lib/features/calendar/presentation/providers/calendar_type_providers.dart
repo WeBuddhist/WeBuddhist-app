@@ -13,6 +13,7 @@ import 'package:flutter_pecha/features/calendar/data/models/personal_calendar_mo
     show formatApiDate;
 import 'package:flutter_pecha/features/calendar/domain/models/calendar_space.dart';
 import 'package:flutter_pecha/features/calendar/domain/models/calendar_type.dart';
+import 'package:flutter_pecha/features/calendar/presentation/providers/account_preference_notifier.dart';
 import 'package:flutter_pecha/features/calendar/presentation/providers/calendar_event_sources_providers.dart';
 import 'package:flutter_pecha/features/calendar/presentation/providers/tibetan_calendar_providers.dart';
 import 'package:flutter_pecha/features/onboarding/presentation/providers/user_tradition_codes_provider.dart';
@@ -694,9 +695,49 @@ final birthdayProvider = StateNotifierProvider<BirthdayNotifier, BirthdayState>(
   },
 );
 
-/// Reads the viewer's calendars and birthday from their account once per
-/// screen visit (and when "Choose calendars" opens before that) and applies
-/// them. Does nothing for guests.
+// ============ Country ============
+
+/// The viewer's country, as an upper-case code (`IN`, `NP`, …), for calendar,
+/// tradition and content personalization. Kept on this device per account
+/// and in the account (`preferences.country`).
+class CountryNotifier extends AccountPreferenceNotifier<String> {
+  CountryNotifier(super.storage, {required super.userId, super.remote});
+
+  /// Two or three letters: ISO 3166 codes, plus room for a code agreed with
+  /// the backend for a region ISO doesn't list.
+  static final _code = RegExp(r'^[A-Z]{2,3}$');
+
+  @override
+  String get preferenceKey => CalendarPreferencesRemote.countryKey;
+
+  @override
+  String get storageKey => StorageKeys.profileCountry;
+
+  @override
+  String? decode(Object? raw) {
+    if (raw is! String) return null;
+    final code = raw.trim().toUpperCase();
+    return _code.hasMatch(code) ? code : null;
+  }
+
+  @override
+  String encode(String value) => value;
+}
+
+final countryProvider =
+    StateNotifierProvider<CountryNotifier, AccountPreferenceState<String>>((
+      ref,
+    ) {
+      return CountryNotifier(
+        ref.watch(storageServiceProvider),
+        userId: ref.watch(calendarViewerProvider.select((v) => v.id)),
+        remote: ref.watch(calendarPreferencesRemoteProvider),
+      );
+    });
+
+/// Reads the viewer's calendars, birthday and country from their account once
+/// per screen visit (and when "Choose calendars" opens before that) and
+/// applies them. Does nothing for guests.
 ///
 /// The notifiers are taken before the read: the answer belongs to the account
 /// that asked, and [ref] may be gone by the time it lands.
@@ -705,10 +746,12 @@ Future<void> syncCalendarPreferences(WidgetRef ref) async {
   if (remote == null) return;
   final calendars = ref.read(calendarSelectionProvider.notifier);
   final birthday = ref.read(birthdayProvider.notifier);
+  final country = ref.read(countryProvider.notifier);
   try {
     final preferences = await remote.read();
     calendars.adoptRemote(preferences[CalendarPreferencesRemote.calendarsKey]);
     birthday.adoptRemote(preferences[CalendarPreferencesRemote.birthDateKey]);
+    country.adoptRemote(preferences[CalendarPreferencesRemote.countryKey]);
   } catch (e, stackTrace) {
     _logger.error('Failed to read calendar preferences', e, stackTrace);
   }
