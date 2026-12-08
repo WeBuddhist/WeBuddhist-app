@@ -341,10 +341,14 @@ class AuthService {
     // A guest signing in keeps what they did as a guest. The token is had
     // first, renewed if need be, so what is sent before the exchange goes
     // out on a session that works; without one there is nothing to send.
-    final guestToken = await _guestTokenForSignIn();
+    var guestToken = await _guestTokenForSignIn();
     _throwIfLeft(attempt);
     if (guestToken != null) {
       await _runBeforeGuestSignIn();
+      _throwIfLeft(attempt);
+      // A request of the send may have renewed the guest's session, or found
+      // the guest gone; the exchange carries the token as it is now.
+      guestToken = await _guestTokenForSignIn();
       _throwIfLeft(attempt);
     }
     SessionTokens tokens;

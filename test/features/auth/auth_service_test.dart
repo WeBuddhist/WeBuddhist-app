@@ -1165,6 +1165,27 @@ void main() {
 
       expect(tokens.accessToken, session.accessToken);
       expect(store.tokens?.accessToken, session.accessToken);
+      // The guest is gone: nothing to carry over, and no key to forget.
+      expect(api.exchangeGuestTokens.single, isNull);
+      expect(keys.clears, 0);
+    });
+
+    test('a guest session renewed during the send carries the new token',
+        () async {
+      api.guestResults.add(guest());
+      await auth.loginAsGuest(name: 'Tashi');
+      api.exchangeResults.add(session);
+      final renewed = SessionTokens(
+        accessToken: _jwt(tag: 'renewed'),
+        refreshToken: 'guest-refresh-2',
+      );
+      // A request of the send got a 401 and the guest was renewed.
+      auth.beforeGuestSignIn = () async => store.tokens = renewed;
+
+      await auth.loginWithGoogle();
+
+      expect(api.exchangeGuestTokens.single, renewed.accessToken);
+      expect(keys.clears, 1);
     });
 
     test('a guest session ending after the sign-in keeps the account',
