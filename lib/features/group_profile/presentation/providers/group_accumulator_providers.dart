@@ -87,6 +87,23 @@ final groupAccumulatorDetailProvider = AsyncNotifierProvider.autoDispose
       });
     });
 
+/// Everyone's count on an accumulator, for a list card.
+///
+/// The practices feed and the other public lists send no `total_count`,
+/// so a card reads it here, from the same detail the accumulator's page
+/// shows; the two then always agree. Null while the detail loads and when
+/// it fails: unknown, never zero.
+///
+/// autoDispose: a card that scrolls away stops listening, so only the
+/// cards on screen keep a detail loaded.
+final groupAccumulatorTotalCountProvider = Provider.autoDispose
+    .family<int?, String>((ref, accumulatorId) {
+      return ref
+          .watch(groupAccumulatorDetailProvider(accumulatorId))
+          .valueOrNull
+          ?.fold((_) => null, (detail) => detail.totalCount);
+    });
+
 /// The server's detail, for anything that hands the user's count on (the
 /// reader mirrors it exactly). The stored copy can be behind chants made
 /// elsewhere, so it is only used, with [allowStored], when the fetch fails.
