@@ -118,6 +118,42 @@ void main() {
     });
   });
 
+  group('GroupAccumulator.progressPercent', () {
+    GroupAccumulator of(int total, int target) => GroupAccumulator(
+      id: 'acc-1',
+      presetAccumulatorId: '',
+      groupId: 'group-1',
+      title: 'Accumulate merit',
+      targetCount: target,
+      totalCount: total,
+    );
+
+    test('rounds down, matching the Practice card', () {
+      // 8.93%: the page said 9% while the card said 8%.
+      expect(of(109, 1220).progressPercent, 8);
+    });
+
+    test('shows 100 only at the target', () {
+      expect(of(1219, 1220).progressPercent, 99);
+      expect(of(1220, 1220).progressPercent, 100);
+      expect(of(5000, 1220).progressPercent, 100);
+    });
+
+    test('is 0 without a target or a total', () {
+      expect(of(109, 0).progressPercent, 0);
+      expect(
+        const GroupAccumulator(
+          id: 'acc-1',
+          presetAccumulatorId: '',
+          groupId: 'group-1',
+          title: 'Accumulate merit',
+          targetCount: 1220,
+        ).progressPercent,
+        0,
+      );
+    });
+  });
+
   group('GroupAccumulatorModel.fromJson', () {
     test('parses the space mantra and the resolved mala skin', () {
       final detail =

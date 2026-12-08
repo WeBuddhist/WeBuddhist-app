@@ -59,7 +59,9 @@ class GroupAccumulator extends Equatable {
     return ((totalCount ?? 0) / targetCount).clamp(0.0, 1.0);
   }
 
-  int get progressPercent => (progressFraction * 100).round();
+  /// Whole percent, rounded down, as the Practice cards show it: 109 of
+  /// 1,220 is 8%, and 100% only shows once the target is reached.
+  int get progressPercent => (progressFraction * 100).floor();
 
   @override
   List<Object?> get props => [
