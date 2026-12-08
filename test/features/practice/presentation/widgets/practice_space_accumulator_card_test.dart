@@ -138,19 +138,33 @@ void main() {
       expect(find.text('0%'), findsOneWidget);
     });
 
-    testWidgets("uses the list's total when sent, without the detail", (
+    testWidgets("shows the list's total while the detail loads", (
       tester,
     ) async {
-      final detailReads = await _pump(
+      await _pump(
         tester,
         accumulator: _listed(listTotal: 54),
-        detail:
-            () => GroupAccumulatorDetailNotifier.fixed(Right(_detail(3188))),
+        detail: GroupAccumulatorDetailNotifier.pending,
       );
 
       expect(find.text('54 / 108'), findsOneWidget);
       expect(find.text('50%'), findsOneWidget);
-      expect(detailReads(), 0);
+    });
+
+    testWidgets("prefers the detail's total over an older list total", (
+      tester,
+    ) async {
+      // The page shows the detail, which a chant refreshes; the list can
+      // be minutes old.
+      await _pump(
+        tester,
+        accumulator: _listed(listTotal: 54),
+        detail: () => GroupAccumulatorDetailNotifier.fixed(Right(_detail(81))),
+      );
+
+      expect(find.text('81 / 108'), findsOneWidget);
+      expect(find.text('75%'), findsOneWidget);
+      expect(find.text('54 / 108'), findsNothing);
     });
 
     testWidgets('without a target shows no bar and asks for nothing', (

@@ -300,8 +300,9 @@ class PracticeSpacePlanListTile extends StatelessWidget {
 ///
 /// The feed that lists accumulations sends no total, so the card reads it
 /// from the accumulator's detail ([groupAccumulatorTotalCountProvider]),
-/// as its page does. Until that arrives, and if it fails, the bar is empty
-/// and no numbers show: an unknown total is never drawn as 0.
+/// as its page does. Until that arrives, and if it fails, the card shows
+/// the list's total if it sent one; else the bar is empty and no numbers
+/// show: an unknown total is never drawn as 0.
 class PracticeSpaceAccumulatorCard extends ConsumerWidget {
   const PracticeSpaceAccumulatorCard({
     super.key,
@@ -349,13 +350,14 @@ class PracticeSpaceAccumulatorCard extends ConsumerWidget {
       intlFormatLocaleOf(context),
     );
     final target = accumulator.targetCount;
-    // The list's own total when it sends one; else the detail's. A card
-    // without a target shows no progress, so it asks for nothing.
+    // The detail's total, as the accumulator's page shows; a total the list
+    // sent stands in until it loads. A card without a target shows no
+    // progress, so it asks for nothing.
     final total =
         target <= 0
             ? null
-            : accumulator.totalCount ??
-                ref.watch(groupAccumulatorTotalCountProvider(accumulator.id));
+            : ref.watch(groupAccumulatorTotalCountProvider(accumulator.id)) ??
+                accumulator.totalCount;
     final progress =
         total != null && target > 0 ? (total / target).clamp(0.0, 1.0) : 0.0;
     final groupName = practice.groupName?.trim() ?? '';
