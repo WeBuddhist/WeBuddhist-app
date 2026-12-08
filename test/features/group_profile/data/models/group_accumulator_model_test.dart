@@ -28,7 +28,96 @@ const _mantraJson = {
   },
 };
 
+/// An accumulator as `GET /v2/spaces/practices?types=accumulator` sends it
+/// (dev API, 2026-12-08), after `v1KeysFromV2` renamed `space_id`. The
+/// signed image URLs are shortened.
+const _feedAccumulatorJson = <String, dynamic>{
+  'id': 'f56aeaee-befb-4716-b211-5dc05503d9e9',
+  'preset_accumulator_id': '906c2855-a58d-4857-9f9d-2b7acd3bed44',
+  'text_id': null,
+  'mantra_id': 'fe99a463-0ff4-4588-9791-d938aaebc73c',
+  'mantra': null,
+  'mala_image': null,
+  'own_mantra_id': null,
+  'own_mala_image_id': null,
+  'group_id': 'b9ef4385-28e1-413e-9666-6783e86560e9',
+  'title':
+      "10,000,000 Mani Mantras for His Holiness The Dalai Lama's 91st Birthday",
+  'image': {
+    'thumbnail': 'https://example.com/thumbnail/hq720.webp',
+    'medium': 'https://example.com/medium/hq720.webp',
+    'original': 'https://example.com/original/hq720.webp',
+  },
+  'image_key': 'images/plan_images/original/hq720.webp',
+  'target_count': 10000000,
+  'start_date': '2026-07-01T00:00:00Z',
+  'end_date': '2026-09-30T00:00:00Z',
+  'description': null,
+  'metadata': null,
+  'links': <dynamic>[],
+  'is_joined': false,
+  'member_count': 61,
+  'total_count': null,
+  'created_at': '2026-07-01T06:35:54.676614Z',
+  'updated_at': '2026-07-06T01:19:25.015862Z',
+};
+
 void main() {
+  group('GroupAccumulatorModel total_count', () {
+    test('the feed sends null, which stays null rather than 0', () {
+      final item =
+          GroupAccumulatorModel.fromJson(_feedAccumulatorJson).toEntity();
+
+      expect(item.totalCount, isNull);
+      expect(item.targetCount, 10000000);
+      expect(item.memberCount, 61);
+      expect(item.groupId, 'b9ef4385-28e1-413e-9666-6783e86560e9');
+      // The bar still has a value to draw.
+      expect(item.progressFraction, 0);
+    });
+
+    test('the detail sends the number, which is kept', () {
+      final detail =
+          GroupAccumulatorModel.fromJson({
+            ..._feedAccumulatorJson,
+            'total_count': 314988,
+            'total_today_count': 0,
+          }).toDetailEntity();
+
+      expect(detail.totalCount, 314988);
+      expect(detail.progressFraction, closeTo(0.0314988, 1e-9));
+    });
+
+    test('a real zero stays zero', () {
+      final detail =
+          GroupAccumulatorModel.fromJson({
+            ..._feedAccumulatorJson,
+            'total_count': 0,
+          }).toDetailEntity();
+
+      expect(detail.totalCount, 0);
+    });
+
+    test('a missing key gives null', () {
+      final item = GroupAccumulatorModel.fromJson(_json()).toEntity();
+
+      expect(item.totalCount, isNull);
+    });
+
+    test('a total past the target caps the bar at full', () {
+      final detail =
+          GroupAccumulatorModel.fromJson({
+            ..._json(),
+            'target_count': 108,
+            'total_count': 3188,
+          }).toDetailEntity();
+
+      expect(detail.totalCount, 3188);
+      expect(detail.progressFraction, 1);
+      expect(detail.progressPercent, 100);
+    });
+  });
+
   group('GroupAccumulatorModel.fromJson', () {
     test('parses the space mantra and the resolved mala skin', () {
       final detail =

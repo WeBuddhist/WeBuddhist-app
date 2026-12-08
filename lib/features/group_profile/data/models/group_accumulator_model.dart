@@ -21,7 +21,10 @@ class GroupAccumulatorModel {
   final DateTime? endDate;
   final bool? isJoined;
   final int memberCount;
-  final int totalCount;
+
+  /// `total_count`. Null on the public lists and feeds, which do not send
+  /// it; the accumulator's own detail does.
+  final int? totalCount;
   final int totalTodayCount;
   final Map<String, dynamic>? userJson;
   final String? description;
@@ -42,7 +45,7 @@ class GroupAccumulatorModel {
     this.endDate,
     this.isJoined,
     this.memberCount = 0,
-    this.totalCount = 0,
+    this.totalCount,
     this.totalTodayCount = 0,
     this.userJson,
     this.description,
@@ -74,7 +77,7 @@ class GroupAccumulatorModel {
       endDate: _parseDate(json['end_date']),
       isJoined: json['is_joined'] as bool?,
       memberCount: (json['member_count'] as num?)?.toInt() ?? 0,
-      totalCount: (json['total_count'] as num?)?.toInt() ?? 0,
+      totalCount: (json['total_count'] as num?)?.toInt(),
       totalTodayCount: (json['total_today_count'] as num?)?.toInt() ?? 0,
       userJson: json['user'] as Map<String, dynamic>?,
       description: json['description'] as String?,
