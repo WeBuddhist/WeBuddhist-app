@@ -48,7 +48,10 @@ class PrayerVoiceRecorder extends ChangeNotifier {
   PrayerVoiceStatus _status = PrayerVoiceStatus.idle;
   PrayerVoiceStatus get status => _status;
 
-  bool get isBusy => _status != PrayerVoiceStatus.idle;
+  /// Also true while a start is waiting on permission or the recorder, so a
+  /// second tap can't begin another.
+  bool get isBusy => _status != PrayerVoiceStatus.idle || _starting;
+  bool _starting = false;
 
   Duration _elapsed = Duration.zero;
   Duration get elapsed => _elapsed;
@@ -75,7 +78,9 @@ class PrayerVoiceRecorder extends ChangeNotifier {
   bool _disposed = false;
 
   Future<PrayerVoiceStart> start() async {
-    if (_status != PrayerVoiceStatus.idle) return PrayerVoiceStart.failed;
+    if (isBusy) return PrayerVoiceStart.failed;
+    _starting = true;
+    _notify();
     try {
       if (!await _recorder.hasPermission()) {
         _permissionDenied = true;
@@ -108,6 +113,9 @@ class PrayerVoiceRecorder extends ChangeNotifier {
       _logger.error('Could not start recording', e, st);
       await _reset();
       return PrayerVoiceStart.failed;
+    } finally {
+      _starting = false;
+      _notify();
     }
   }
 

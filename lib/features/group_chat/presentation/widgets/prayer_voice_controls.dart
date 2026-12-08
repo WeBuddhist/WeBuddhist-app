@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_pecha/core/constants/app_assets.dart';
 import 'package:flutter_pecha/core/extensions/context_ext.dart';
@@ -28,9 +30,13 @@ class PrayerMicButton extends StatelessWidget {
   Widget build(BuildContext context) {
     return Tooltip(
       message: tooltip,
+      // One node for the button: its label, and the tap the hidden InkWell
+      // would have offered to VoiceOver and TalkBack.
       child: Semantics(
         button: true,
+        enabled: onPressed != null,
         label: tooltip,
+        onTap: onPressed,
         excludeSemantics: true,
         child: Material(
           color:
@@ -138,38 +144,62 @@ class PrayerVoiceRecordingBar extends StatelessWidget {
             : _clock(recorder.elapsed);
     return SizedBox(
       height: 36,
-      child: Row(
-        children: [
-          Text(
-            timeText,
-            style: TextStyle(
-              fontSize: 12,
-              fontFeatures: const [FontFeature.tabularFigures()],
-              color: countingDown ? AppColors.error : muted,
-            ),
-          ),
-          const Spacer(),
-          _Waveform(levels: recorder.levels, color: muted),
-          const SizedBox(width: 10),
-          _SquareButton(
-            icon: AppAssets.x,
-            tooltip: context.l10n.event_prayer_voice_cancel,
-            background: isDark ? AppColors.grey900 : AppColors.grey100,
-            foreground: isDark ? AppColors.textPrimaryDark : AppColors.grey900,
-            onPressed: onCancel,
-          ),
-          const SizedBox(width: 10),
-          _SquareButton(
-            icon: AppAssets.check,
-            tooltip: context.l10n.event_prayer_voice_done,
-            background: prayerVoiceAccent,
-            foreground: AppColors.onPrimary,
-            onPressed: onDone,
-          ),
-        ],
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          // The two buttons and their gaps never shrink. The time takes what
+          // it needs up to most of the rest, so a long translation or large
+          // text ellipsizes instead of pushing done off the row; the
+          // waveform drops bars to fit what is left.
+          final free = math.max(0.0, constraints.maxWidth - _buttonsWidth);
+          return Row(
+            children: [
+              ConstrainedBox(
+                constraints: BoxConstraints(maxWidth: free * 0.7),
+                child: Text(
+                  timeText,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 12,
+                    fontFeatures: const [FontFeature.tabularFigures()],
+                    color: countingDown ? AppColors.error : muted,
+                  ),
+                ),
+              ),
+              Expanded(
+                child: Align(
+                  alignment: AlignmentDirectional.centerEnd,
+                  child: _Waveform(levels: recorder.levels, color: muted),
+                ),
+              ),
+              const SizedBox(width: _gap),
+              _SquareButton(
+                icon: AppAssets.x,
+                tooltip: context.l10n.event_prayer_voice_cancel,
+                background: isDark ? AppColors.grey900 : AppColors.grey100,
+                foreground:
+                    isDark ? AppColors.textPrimaryDark : AppColors.grey900,
+                onPressed: onCancel,
+              ),
+              const SizedBox(width: _gap),
+              _SquareButton(
+                icon: AppAssets.check,
+                tooltip: context.l10n.event_prayer_voice_done,
+                background: prayerVoiceAccent,
+                foreground: AppColors.onPrimary,
+                onPressed: onDone,
+              ),
+            ],
+          );
+        },
       ),
     );
   }
+
+  static const double _gap = 10;
+
+  /// Waveform gap, discard, gap, done.
+  static const double _buttonsWidth = _gap * 3 + _SquareButton.size * 2;
 
   static String _clock(Duration d) {
     final seconds = d.inSeconds.remainder(60).toString().padLeft(2, '0');
@@ -197,10 +227,14 @@ class PrayerVoiceTranscribing extends StatelessWidget {
             child: CircularProgressIndicator(strokeWidth: 2, color: muted),
           ),
           const SizedBox(width: 8),
-          Text(
-            context.l10n.event_prayer_voice_transcribing,
-            strutStyle: context.tibetanStrutStyle(12, compact: true),
-            style: TextStyle(fontSize: 12, color: muted),
+          Flexible(
+            child: Text(
+              context.l10n.event_prayer_voice_transcribing,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              strutStyle: context.tibetanStrutStyle(12, compact: true),
+              style: TextStyle(fontSize: 12, color: muted),
+            ),
           ),
         ],
       ),
@@ -215,28 +249,41 @@ class _Waveform extends StatelessWidget {
   final Color color;
 
   static const double _height = 24;
+  static const double _barWidth = 2;
+  static const double _barGap = 4;
 
   @override
   Widget build(BuildContext context) {
     return ExcludeSemantics(
       child: SizedBox(
         height: _height,
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            for (var i = 0; i < levels.length; i++) ...[
-              if (i > 0) const SizedBox(width: 4),
-              AnimatedContainer(
-                duration: const Duration(milliseconds: 90),
-                width: 2,
-                height: 2 + (_height - 2) * levels[i],
-                decoration: BoxDecoration(
-                  color: color,
-                  borderRadius: BorderRadius.circular(1),
-                ),
-              ),
-            ],
-          ],
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            // The newest levels that fit; none on a very narrow row.
+            final fit =
+                ((constraints.maxWidth + _barGap) / (_barWidth + _barGap))
+                    .floor();
+            final shown = levels.sublist(
+              levels.length - fit.clamp(0, levels.length),
+            );
+            return Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                for (var i = 0; i < shown.length; i++) ...[
+                  if (i > 0) const SizedBox(width: _barGap),
+                  AnimatedContainer(
+                    duration: const Duration(milliseconds: 90),
+                    width: _barWidth,
+                    height: 2 + (_height - 2) * shown[i],
+                    decoration: BoxDecoration(
+                      color: color,
+                      borderRadius: BorderRadius.circular(1),
+                    ),
+                  ),
+                ],
+              ],
+            );
+          },
         ),
       ),
     );
@@ -258,6 +305,8 @@ class _SquareButton extends StatelessWidget {
   final Color foreground;
   final VoidCallback onPressed;
 
+  static const double size = 36;
+
   @override
   Widget build(BuildContext context) {
     return Tooltip(
@@ -265,6 +314,7 @@ class _SquareButton extends StatelessWidget {
       child: Semantics(
         button: true,
         label: tooltip,
+        onTap: onPressed,
         excludeSemantics: true,
         child: Material(
           color: background,
@@ -273,8 +323,8 @@ class _SquareButton extends StatelessWidget {
           child: InkWell(
             onTap: onPressed,
             child: SizedBox(
-              width: 36,
-              height: 36,
+              width: size,
+              height: size,
               child: Icon(icon, size: 18, color: foreground),
             ),
           ),
