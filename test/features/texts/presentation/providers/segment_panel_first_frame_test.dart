@@ -33,6 +33,7 @@ void main() {
     final key = ScreenCacheKey.public(
       'segment_commentaries',
       language: 'all',
+      version: segmentPanelCacheVersion,
       params: ['s1'],
     );
     store.entries[key] = jsonEncode(_response('stored'));
@@ -49,6 +50,41 @@ void main() {
     expect(first.isLoading, isFalse);
     expect(first.requireValue.parentSegment.segmentId, 'stored');
 
+    await pumpEventQueue();
+    expect(
+      container
+          .read(segmentCommentaryFutureProvider('s1'))
+          .requireValue
+          .parentSegment
+          .segmentId,
+      'fresh',
+    );
+  });
+
+  test('a panel stored before the license filter is never shown', () async {
+    final store = FakeScreenCacheStore();
+    // Keys older builds stored panels under: v1 commentaries, v2 translations.
+    for (final version in [1, 2]) {
+      store.entries[ScreenCacheKey.public(
+        'segment_commentaries',
+        language: 'all',
+        version: version,
+        params: ['s1'],
+      )] = jsonEncode(_response('copyrighted'));
+    }
+    final container = ProviderContainer(
+      overrides: [
+        screenCacheStoreProvider.overrideWithValue(store),
+        getSegmentCommentariesUseCaseProvider.overrideWithValue(_FakeUseCase()),
+      ],
+    );
+    addTearDown(container.dispose);
+    container.listen(segmentCommentaryFutureProvider('s1'), (_, __) {});
+
+    expect(
+      container.read(segmentCommentaryFutureProvider('s1')).isLoading,
+      isTrue,
+    );
     await pumpEventQueue();
     expect(
       container

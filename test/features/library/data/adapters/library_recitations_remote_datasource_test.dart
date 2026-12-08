@@ -1,9 +1,15 @@
+import 'dart:convert';
+
+import 'package:flutter_pecha/core/cache/screen_cache/screen_cache_key.dart';
 import 'package:flutter_pecha/features/library/data/adapters/library_recitations_remote_datasource.dart';
 import 'package:flutter_pecha/features/practice/data/datasource/my_recitation_collections_remote_datasource.dart';
+import 'package:flutter_pecha/features/practice/presentation/providers/practice_recitations_paginated_provider.dart';
 import 'package:flutter_pecha/features/recitation/data/datasource/recitations_remote_datasource.dart';
+import 'package:flutter_pecha/features/recitation/data/models/recitation_model.dart';
 import 'package:flutter_pecha/features/recitation/data/models/recitations_page_response.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../../../helpers/fake_screen_cache_store.dart';
 import '../../library_test_server.dart';
 
 Map<String, dynamic> _collection(String id, String name, int count) => {
@@ -89,6 +95,18 @@ LibraryRecitationsRemoteDatasource _datasource(
   );
 }
 
+String _storedPage(List<String> ids) => jsonEncode(
+  RecitationsPageResponse(
+    recitations: [
+      for (final id in ids)
+        RecitationModel(textId: id, title: 'Chant $id', language: 'en'),
+    ],
+    skip: 0,
+    limit: 20,
+    total: ids.length,
+  ).toJson(),
+);
+
 List<String> _ids(RecitationsPageResponse page) =>
     page.recitations.map((r) => r.textId).toList();
 
@@ -113,11 +131,12 @@ void main() {
       queryParams: RecitationsQueryParams(language: 'en', skip: 0, limit: 20),
     );
 
-    expect(seen.single.queryParameters, {
-      'language': 'en',
-      'tag_id': 'TAG',
-      'limit': '20',
-      'offset': '0',
+    expect(seen.single.queryParametersAll, {
+      'language': ['en'],
+      'tag_id': ['TAG'],
+      'license': ['cc0', 'public'],
+      'limit': ['20'],
+      'offset': ['0'],
     });
     // The list is one call: no per-chant preview fetches.
     expect(server.requests.map((u) => u.path), ['/v2/texts']);
@@ -224,21 +243,24 @@ void main() {
     await Future<void>.delayed(Duration.zero);
   });
 
-  test('no tradition filter: only the chants tag, no cache params', () async {
-    final seen = <Uri>[];
-    final ds = _datasource(_server(seen: seen));
-    expect(ds.cacheKeyParams, isEmpty);
-    await ds.fetchRecitationsPage(
-      queryParams: RecitationsQueryParams(language: 'en'),
-    );
-    expect(seen.single.queryParametersAll['tag_id'], ['TAG']);
-    expect(seen.single.queryParameters.containsKey('tag_id_match'), isFalse);
-  });
+  test(
+    'no tradition filter: only the chants tag, only the license cache param',
+    () async {
+      final seen = <Uri>[];
+      final ds = _datasource(_server(seen: seen));
+      expect(ds.cacheKeyParams, ['license-cc0-public']);
+      await ds.fetchRecitationsPage(
+        queryParams: RecitationsQueryParams(language: 'en'),
+      );
+      expect(seen.single.queryParametersAll['tag_id'], ['TAG']);
+      expect(seen.single.queryParameters.containsKey('tag_id_match'), isFalse);
+    },
+  );
 
   test('one tradition is a second tag_id: chants AND tradition', () async {
     final seen = <Uri>[];
     final ds = _datasource(_server(seen: seen), traditionTagIds: ['TI']);
-    expect(ds.cacheKeyParams, ['chants-and-TI']);
+    expect(ds.cacheKeyParams, ['license-cc0-public', 'chants-and-TI']);
 
     final page = await ds.fetchRecitationsPage(
       queryParams: RecitationsQueryParams(language: 'en', skip: 0, limit: 20),
@@ -250,29 +272,26 @@ void main() {
     expect(page.nextSkip, 3);
   });
 
-  test(
-    'several traditions are one OR group: chants AND (TI OR PA)',
-    () async {
-      final seen = <Uri>[];
-      final ds = _datasource(
-        _server(seen: seen),
-        traditionTagIds: ['TI', 'PA', 'TI'],
-      );
-      expect(ds.cacheKeyParams, ['chants-and-TI-PA']);
+  test('several traditions are one OR group: chants AND (TI OR PA)', () async {
+    final seen = <Uri>[];
+    final ds = _datasource(
+      _server(seen: seen),
+      traditionTagIds: ['TI', 'PA', 'TI'],
+    );
+    expect(ds.cacheKeyParams, ['license-cc0-public', 'chants-and-TI-PA']);
 
-      final page = await ds.fetchRecitationsPage(
-        queryParams: RecitationsQueryParams(language: 'en', skip: 0, limit: 20),
-      );
+    final page = await ds.fetchRecitationsPage(
+      queryParams: RecitationsQueryParams(language: 'en', skip: 0, limit: 20),
+    );
 
-      // One request, filtered by the library; duplicates are dropped.
-      expect(seen.single.queryParametersAll['tag_id'], ['TAG', 'TI,PA']);
-      expect(seen.single.queryParameters['offset'], '0');
-      expect(seen.single.queryParameters['limit'], '20');
-      expect(_ids(page), ['E1', 'E2']);
-      expect(page.nextSkip, 3);
-      expect(page.hasMore, isTrue);
-    },
-  );
+    // One request, filtered by the library; duplicates are dropped.
+    expect(seen.single.queryParametersAll['tag_id'], ['TAG', 'TI,PA']);
+    expect(seen.single.queryParameters['offset'], '0');
+    expect(seen.single.queryParameters['limit'], '20');
+    expect(_ids(page), ['E1', 'E2']);
+    expect(page.nextSkip, 3);
+    expect(page.hasMore, isTrue);
+  });
 
   test('collections stop when the server ignores skip', () async {
     final server = LibraryTestServer({
@@ -297,5 +316,50 @@ void main() {
 
     expect(page.collections.map((c) => c.collectionId), ['c0']);
     expect(server.count('/v2/chant-collections'), 2);
+  });
+
+  group('stored chant pages (issue #1128)', () {
+    PracticeRecitationsNotifier notifier(
+      FakeScreenCacheStore store,
+      LibraryTestServer server,
+    ) {
+      final n = PracticeRecitationsNotifier(
+        datasource: _datasource(server),
+        store: store,
+        languageCode: 'en',
+        includeCollections: false,
+      );
+      addTearDown(n.dispose);
+      return n;
+    }
+
+    test('a page stored before the license filter is never shown', () async {
+      final store = FakeScreenCacheStore();
+      // The key older builds stored the unfiltered first page under.
+      store.entries[ScreenCacheKey.public(
+        'chants_page1',
+        language: 'en',
+      )] = _storedPage(['COPYRIGHTED']);
+      // Offline: every request fails, so only stored pages could show.
+      final n = notifier(store, LibraryTestServer({}));
+      await pumpEventQueue();
+
+      expect(n.state.recitations, isEmpty);
+      expect(n.state.error, isNotNull);
+    });
+
+    test('a page stored with the license filter still shows offline', () async {
+      final store = FakeScreenCacheStore();
+      store.entries[ScreenCacheKey.public(
+        'chants_page1',
+        language: 'en',
+        params: ['license-cc0-public'],
+      )] = _storedPage(['FREE']);
+      final n = notifier(store, LibraryTestServer({}));
+      await pumpEventQueue();
+
+      expect(n.state.recitations.map((r) => r.textId), ['FREE']);
+      expect(n.state.error, isNull);
+    });
   });
 }
