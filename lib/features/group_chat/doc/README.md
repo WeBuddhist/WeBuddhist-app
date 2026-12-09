@@ -16,6 +16,7 @@ Real-time chat for community groups, one-to-one direct chats (in practice with t
 - Link previews in bubbles and in the composer draft; inline formatting (bold, italic, strike, code) via `ChatComposerController` / `chat_inline_format.dart`
 - Per-group notification bell in the header
 - **Prayer requests** (event sheet) — post/edit/delete a request with an intention, pray (batched taps), filter/sort, supporters list, translation
+- **Voice prayer requests** — speak a request (up to 60 s) and the speech-to-text worker types it in. Shown only when `STT_API_URL` is set; see [Voice prayer requests](#voice-prayer-requests)
 
 ## Architecture
 
@@ -44,6 +45,7 @@ group_chat/
 | Live signals | `providers/chat_room_live_providers.dart` (`chatRoomLiveProvider`), `prayerRoomLiveProvider`, `chatRoomsSignalsProvider`; Firestore seam in `lib/core/realtime/` |
 | Room lookup | `domain/usecases/resolve_group_chat_room.dart`, `data/datasource/group_chat_room_cache.dart` |
 | Prayer requests | `providers/prayer_requests_providers.dart`, `widgets/prayer_requests_sheet.dart`, `new_prayer_request_sheet.dart` |
+| Voice prayer requests | `utils/prayer_voice_recorder.dart`, `widgets/prayer_voice_controls.dart`, `data/datasource/speech_to_text_remote_datasource.dart`, `providers/speech_to_text_providers.dart`; `lib/core/services/audio/microphone_in_use.dart` |
 | DI | `providers/group_chat_providers.dart` |
 | Analytics | `utils/chat_analytics.dart` (`groupChatAnalyticsProvider`), covering group chat and prayer requests. Prayer text and intentions are never sent |
 
@@ -82,6 +84,25 @@ group_chat/
 - **Container reads**: screens capture `ProviderScope.containerOf` in `initState` so push callbacks never `ref.read` through a deactivated element
 - **Prayers**: taps batched per message and paced (server limit 10/s); a closed sheet drains what it still owes; a refetch never lowers a count a pending batch already shows
 - **Prayer mantra** (the text that floats up on Pray): the backend resolves it and sends it as the room's `mantra`, in this order: the event's own mantra → its space's (group's) mantra → the space tradition's default mantra (`room_mantra_service.py` in the backend). Only when the room has no mantra does the app fall back to `prayerMantraForLocale` (`widgets/floating_prayer_text.dart`): Om Mani Padme Hum in the app language (bo, zh, hi, ne, mn scripts; English romanization for every other language). The fallback ignores tradition; tradition defaults belong on the backend, not in the app
+
+## Voice prayer requests
+
+The mic beside "Add a prayer request" opens the composer already recording; the mic inside the composer adds more by voice. The `.m4a` clip goes to the worker's `POST /api/v1/stt/transcribe` with the app language and the viewer's backend access token, and the text that comes back is added after what is already typed.
+
+- **Switch**: `STT_API_URL` (worker host, no path). Empty hides every mic. Set per server in `ci/scripts/create_env_files.sh`: dev only for now
+- **Microphone permission** goes through `permission_handler` (`MicrophonePermission`, a seam for tests). The iOS Podfile must keep `PERMISSION_MICROPHONE=1`, or iOS always reads `denied`. A "no" in the system prompt shows "microphone is off" beside the mic; when the system won't ask any more (iOS after one refusal, Android after two or "Don't ask again"), the mic says so as the sheet opens, and the next tap opens Settings. The sheet re-reads the permission when the app resumes, so coming back from Settings turns the mic back on
+- **Audio**: while recording, `microphoneInUse` is true and the live event player mutes, so a stream behind the sheet isn't recorded. On iOS the recorder sets the audio session itself through `audio_session` (the record plugin's own handling is off) and restores the setup it found, the timer's or the live player's, when the recording ends. It records at 48 kHz because the plugin leaves the sample rate as the app's preferred rate
+- **Leaving**: closing the sheet discards a recording and cancels an upload still in flight. A clip the worker already received stays with the worker
+- **Worker**: needs `STT_ENABLED=true` and `GEMINI_API_KEY`, else it answers 503. With a token it keeps the clip for that user and counts limits per user
+
+### Before setting `STT_API_URL` for staging or prod
+
+The app then records the user's voice and sends it to our worker, which keeps the clip and has Gemini transcribe it. The store privacy answers are not in the repo; update them before the release that turns the mic on:
+
+- [ ] **App Store Connect → App Privacy**: add *User Content → Audio Data*, collected, linked to the user (the clip goes with their token), not used for tracking, purpose *App Functionality*
+- [ ] **Play Console → App content → Data safety**: add *Audio → Voice or sound recordings*, collected, optional, purpose *App functionality*, encrypted in transit. Gemini transcribes on our behalf as a service provider, which Google does not count as sharing
+- [ ] **Privacy policy**: say that voice recordings are collected for prayer requests, how long the worker keeps them, and how a user can have them deleted (confirm both with the backend team)
+- [ ] Check the worker is ready on that server (`STT_ENABLED`, `GEMINI_API_KEY`)
 
 ---
 

@@ -41,6 +41,8 @@ case "$server" in
     environment="staging"
     base_api_url="https://test.api.webuddhist.com/api/v1"
     library_api_url="https://testing.library.webuddhist.com/api"
+    # Off until the store privacy answers declare voice recordings; see
+    # "Before setting STT_API_URL" in lib/features/group_chat/doc/README.md.
     stt_api_url=""
     ;;
   prod)
@@ -49,6 +51,8 @@ case "$server" in
     base_api_url="https://api.webuddhist.com/api/v1"
     # The prod library does not serve /api yet (/api/v2/texts answers 404).
     library_api_url="https://library-prod.webuddhist.com"
+    # Off until the store privacy answers declare voice recordings; see
+    # "Before setting STT_API_URL" in lib/features/group_chat/doc/README.md.
     stt_api_url=""
     ;;
   *)
