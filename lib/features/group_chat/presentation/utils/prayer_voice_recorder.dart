@@ -1,7 +1,10 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:audio_session/audio_session.dart';
+import 'package:dio/dio.dart' show CancelToken;
 import 'package:flutter/foundation.dart';
+import 'package:flutter_pecha/core/services/audio/microphone_in_use.dart';
 import 'package:flutter_pecha/core/utils/app_logger.dart';
 import 'package:flutter_pecha/features/group_chat/data/datasource/speech_to_text_remote_datasource.dart';
 import 'package:path_provider/path_provider.dart';
@@ -37,12 +40,27 @@ class PrayerVoiceRecorder extends ChangeNotifier {
   static const _levelInterval = Duration(milliseconds: 90);
 
   // AAC mono at a speech bitrate keeps a full minute near 250 KB, far under
-  // the worker's 2 MB cap.
+  // the worker's 2 MB cap; the size follows the bitrate, not the sample
+  // rate. On iOS the plugin makes the sample rate the whole app's preferred
+  // rate and never takes it back, so it is the iPhone's own 48 kHz: a
+  // lower one would linger and dull every sound played afterwards.
   static const _config = RecordConfig(
     encoder: AudioEncoder.aacLc,
     bitRate: 32000,
-    sampleRate: 16000,
+    sampleRate: 48000,
     numChannels: 1,
+  );
+
+  /// The iOS audio session while recording. The app sets it here, through
+  /// audio_session like the timer and the live player, rather than let the
+  /// record plugin set it and leave it behind.
+  static final _recordingSession = AudioSessionConfiguration(
+    avAudioSessionCategory: AVAudioSessionCategory.playAndRecord,
+    avAudioSessionCategoryOptions:
+        AVAudioSessionCategoryOptions.defaultToSpeaker |
+        AVAudioSessionCategoryOptions.allowBluetooth |
+        AVAudioSessionCategoryOptions.allowBluetoothA2dp,
+    avAudioSessionMode: AVAudioSessionMode.defaultMode,
   );
 
   PrayerVoiceStatus _status = PrayerVoiceStatus.idle;
@@ -72,6 +90,17 @@ class PrayerVoiceRecorder extends ChangeNotifier {
   VoidCallback? onLimitReached;
 
   String? _path;
+
+  /// Whether this recorder raised [microphoneInUse] and changed the iOS
+  /// audio session, and the session's setup before it did.
+  bool _holdingMic = false;
+  bool _sessionSwitched = false;
+  AudioSessionConfiguration? _sessionBefore;
+
+  /// The recording on its way to the worker; cancelled when the screen
+  /// goes away, so a clip the user left behind isn't sent.
+  CancelToken? _upload;
+
   Timer? _ticker;
   StreamSubscription<Amplitude>? _amplitude;
   DateTime? _startedAt;
@@ -91,9 +120,13 @@ class PrayerVoiceRecorder extends ChangeNotifier {
       final dir = await getTemporaryDirectory();
       final path =
           '${dir.path}/prayer_${DateTime.now().millisecondsSinceEpoch}.m4a';
+      if (_disposed) return PrayerVoiceStart.failed;
+      // Quiets other players first, so none of their sound is recorded.
+      await _holdAudio();
       await _recorder.start(_config, path: path);
       if (_disposed) {
         await _recorder.cancel();
+        await _releaseAudio();
         return PrayerVoiceStart.failed;
       }
       _path = path;
@@ -128,10 +161,20 @@ class PrayerVoiceRecorder extends ChangeNotifier {
     _notify();
     String? path;
     try {
-      path = await _recorder.stop() ?? _path;
+      try {
+        path = await _recorder.stop() ?? _path;
+      } finally {
+        await _releaseAudio();
+      }
       if (path == null) throw const SpeechToTextException();
-      return await datasource.transcribe(path, language: language);
+      final upload = _upload = CancelToken();
+      return await datasource.transcribe(
+        path,
+        language: language,
+        cancelToken: upload,
+      );
     } finally {
+      _upload = null;
       _deleteFile(path ?? _path);
       _path = null;
       _status = PrayerVoiceStatus.idle;
@@ -181,11 +224,54 @@ class PrayerVoiceRecorder extends ChangeNotifier {
     } catch (e) {
       _logger.warning('Could not cancel recording', e);
     }
+    await _releaseAudio();
     _deleteFile(_path);
     _path = null;
     _elapsed = Duration.zero;
     _status = PrayerVoiceStatus.idle;
     _notify();
+  }
+
+  /// Raises [microphoneInUse] and, on iOS, takes the audio session over from
+  /// the record plugin, remembering the setup it replaces.
+  Future<void> _holdAudio() async {
+    _holdingMic = true;
+    microphoneInUse.value = true;
+    if (kIsWeb || !Platform.isIOS) return;
+    try {
+      await _recorder.ios?.manageAudioSession(false);
+      final session = await AudioSession.instance;
+      _sessionBefore = session.configuration;
+      _sessionSwitched = true;
+      await session.configure(_recordingSession);
+      await session.setActive(true);
+    } catch (e) {
+      _logger.warning('Could not set the audio session for recording', e);
+    }
+  }
+
+  /// Undoes [_holdAudio]: lowers [microphoneInUse] and puts the audio
+  /// session's setup back, the timer's or the live player's or the app's
+  /// usual one. The session stays active: deactivating it would stop the
+  /// app's own players, such as a live stream still playing. Safe to call
+  /// more than once.
+  Future<void> _releaseAudio() async {
+    if (_holdingMic) {
+      _holdingMic = false;
+      microphoneInUse.value = false;
+    }
+    if (!_sessionSwitched) return;
+    _sessionSwitched = false;
+    final before = _sessionBefore;
+    _sessionBefore = null;
+    try {
+      final session = await AudioSession.instance;
+      await session.configure(
+        before ?? const AudioSessionConfiguration.music(),
+      );
+    } catch (e) {
+      _logger.warning('Could not restore the audio session', e);
+    }
   }
 
   void _deleteFile(String? path) {
@@ -209,15 +295,22 @@ class PrayerVoiceRecorder extends ChangeNotifier {
   void dispose() {
     _disposed = true;
     _stopListening();
+    _upload?.cancel('The prayer request screen closed');
+    _upload = null;
     final path = _path;
     final recorder = _recorderOrNull;
     if (recorder != null) {
-      unawaited(
-        recorder
-            .cancel()
-            .catchError((Object _) {})
-            .whenComplete(recorder.dispose),
-      );
+      unawaited(() async {
+        try {
+          await recorder.cancel();
+        } catch (_) {}
+        await _releaseAudio();
+        try {
+          await recorder.dispose();
+        } catch (_) {}
+      }());
+    } else {
+      unawaited(_releaseAudio());
     }
     _deleteFile(path);
     super.dispose();

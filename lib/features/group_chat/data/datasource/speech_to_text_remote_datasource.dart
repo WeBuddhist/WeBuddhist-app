@@ -44,8 +44,12 @@ class SpeechToTextRemoteDatasource {
 
   /// The text spoken in the `.m4a` recording at [filePath]; empty when no
   /// speech was heard. [language] is a hint, the app's UI language code
-  /// (`bo`, `en`, `zh`, ...).
-  Future<String> transcribe(String filePath, {String? language}) async {
+  /// (`bo`, `en`, `zh`, ...). Cancelling [cancelToken] stops the upload.
+  Future<String> transcribe(
+    String filePath, {
+    String? language,
+    CancelToken? cancelToken,
+  }) async {
     final uri = Uri.parse(baseUrl).resolve(_path);
     final form = FormData.fromMap({
       'audio': await MultipartFile.fromFile(
@@ -60,6 +64,7 @@ class SpeechToTextRemoteDatasource {
       final response = await dio.postUri<Object?>(
         uri,
         data: form,
+        cancelToken: cancelToken,
         options: Options(
           headers: {if (token != null) 'Authorization': 'Bearer $token'},
         ),
@@ -71,6 +76,11 @@ class SpeechToTextRemoteDatasource {
       _logger.error('Unexpected transcribe response: $data');
       throw const SpeechToTextException();
     } on DioException catch (e) {
+      if (CancelToken.isCancel(e)) {
+        // The user left the screen; not a failure worth reporting.
+        _logger.info('Transcribe cancelled');
+        throw const SpeechToTextException();
+      }
       final data = e.response?.data;
       final detail =
           data is Map && data['detail'] is String
