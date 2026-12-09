@@ -89,13 +89,15 @@ group_chat/
 
 The mic beside "Add a prayer request" opens the composer already recording; the mic inside the composer adds more by voice. The `.m4a` clip goes to the worker's `POST /api/v1/stt/transcribe` with the app language and the viewer's backend access token, and the text that comes back is added after what is already typed.
 
-- **Switch**: `STT_API_URL` (worker host, no path). Empty hides every mic. Set per server in `ci/scripts/create_env_files.sh`: dev only for now
+- **Switch**: `STT_API_URL` (worker host, no path, `https://`). Empty hides every mic. In CI (`ci/scripts/create_env_files.sh`) dev uses the dev worker written in the script; testing and prod both read the `STT_API_URL` GitHub secret, so the mic appears in those builds once it is set
 - **Microphone permission** goes through `permission_handler` (`MicrophonePermission`, a seam for tests). The iOS Podfile must keep `PERMISSION_MICROPHONE=1`, or iOS always reads `denied`. A "no" in the system prompt shows "microphone is off" beside the mic; when the system won't ask any more (iOS after one refusal, Android after two or "Don't ask again"), the mic says so as the sheet opens, and the next tap opens Settings. The sheet re-reads the permission when the app resumes, so coming back from Settings turns the mic back on
 - **Audio**: while recording, `microphoneInUse` is true and the live event player mutes, so a stream behind the sheet isn't recorded. On iOS the recorder sets the audio session itself through `audio_session` (the record plugin's own handling is off) and restores the setup it found, the timer's or the live player's, when the recording ends. It records at 48 kHz because the plugin leaves the sample rate as the app's preferred rate
 - **Leaving**: closing the sheet discards a recording and cancels an upload still in flight. A clip the worker already received stays with the worker
 - **Worker**: needs `STT_ENABLED=true` and `GEMINI_API_KEY`, else it answers 503. With a token it keeps the clip for that user and counts limits per user
 
 ### Before setting `STT_API_URL` for staging or prod
+
+The `STT_API_URL` secret is set (2026-12-08), so the next testing build (push to `main`) and the next prod release (`vX.Y.Z` tag) after this branch lands will show the mic.
 
 The app then records the user's voice and sends it to our worker, which keeps the clip and has Gemini transcribe it. The store privacy answers are not in the repo; update them before the release that turns the mic on:
 
