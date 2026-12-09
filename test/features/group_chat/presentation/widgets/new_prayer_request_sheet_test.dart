@@ -64,6 +64,35 @@ ChatMessageDTO _editing(
   );
 }
 
+/// Answers permission_handler for the microphone with [status] (its
+/// platform codes: 0 denied, 1 granted, 4 permanently denied), and
+/// [onRequest] when asked. Returns the calls it got.
+List<String> _mockMicrophonePermission(
+  WidgetTester tester, {
+  required int status,
+  int? onRequest,
+}) {
+  const channel = MethodChannel('flutter.baseflow.com/permissions/methods');
+  final messenger = tester.binding.defaultBinaryMessenger;
+  final calls = <String>[];
+  var current = status;
+  messenger.setMockMethodCallHandler(channel, (call) async {
+    calls.add(call.method);
+    switch (call.method) {
+      case 'checkPermissionStatus':
+        return current;
+      case 'requestPermissions':
+        current = onRequest ?? current;
+        return {7: current};
+      case 'openAppSettings':
+        return true;
+    }
+    return null;
+  });
+  addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
+  return calls;
+}
+
 /// [intentions] is what the server offers in the room the sheet asks
 /// about; every scope it asks for is added to [asked].
 Future<void> _pump(
@@ -260,19 +289,22 @@ void main() {
   testWidgets('a recording that cannot start says so beside the mic', (
     tester,
   ) async {
-    // The recorder's native side answers, but refuses to record.
-    const channel = MethodChannel('com.llfbandit.record/messages');
+    // The device can't say whether the microphone is allowed.
+    const channel = MethodChannel('flutter.baseflow.com/permissions/methods');
     final messenger = tester.binding.defaultBinaryMessenger;
     messenger.setMockMethodCallHandler(channel, (call) async {
-      if (call.method == 'hasPermission') {
-        throw PlatformException(code: 'record', message: 'unavailable');
-      }
-      return null;
+      throw PlatformException(code: 'permission', message: 'unavailable');
     });
     addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
+    // The recorder's native side, which the failed start cleans up.
+    const record = MethodChannel('com.llfbandit.record/messages');
+    messenger.setMockMethodCallHandler(record, (call) async => null);
+    addTearDown(() => messenger.setMockMethodCallHandler(record, null));
 
     await _pump(tester, intentions: Future.value([_calm]), voice: true);
     await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField), 'May all be well');
+    await tester.pump();
 
     await tester.tap(find.byType(PrayerMicButton));
     await tester.pumpAndSettle();
@@ -280,9 +312,51 @@ void main() {
     expect(find.text(_en.event_prayer_voice_failed), findsOneWidget);
     expect(find.byType(SnackBar), findsNothing);
 
+    // Moving the cursor, as a tap into the text does, leaves it.
+    tester
+        .widget<TextField>(find.byType(TextField))
+        .controller!
+        .selection = const TextSelection.collapsed(offset: 3);
+    await tester.pump();
+    expect(find.text(_en.event_prayer_voice_failed), findsOneWidget);
+
     // Typing clears it.
-    await tester.enterText(find.byType(TextField), 'May all be well');
+    await tester.enterText(find.byType(TextField), 'May all beings be well');
     await tester.pump();
     expect(find.text(_en.event_prayer_voice_failed), findsNothing);
+  });
+
+  testWidgets('a microphone the system no longer asks about leads to '
+      'Settings once the sheet has said so', (tester) async {
+    final calls = _mockMicrophonePermission(tester, status: 4);
+
+    await _pump(tester, intentions: Future.value([_calm]), voice: true);
+    await tester.pumpAndSettle();
+
+    // Said before any tap.
+    expect(find.text(_en.event_prayer_voice_mic_off), findsOneWidget);
+
+    await tester.tap(find.byType(PrayerMicButton));
+    await tester.pumpAndSettle();
+
+    expect(calls, contains('openAppSettings'));
+    expect(calls, isNot(contains('requestPermissions')));
+  });
+
+  testWidgets('a "no" in the system prompt does not open Settings', (
+    tester,
+  ) async {
+    final calls = _mockMicrophonePermission(tester, status: 0, onRequest: 0);
+
+    await _pump(tester, intentions: Future.value([_calm]), voice: true);
+    await tester.pumpAndSettle();
+    expect(find.text(_en.event_prayer_voice_hint), findsOneWidget);
+
+    await tester.tap(find.byType(PrayerMicButton));
+    await tester.pumpAndSettle();
+
+    expect(calls, contains('requestPermissions'));
+    expect(calls, isNot(contains('openAppSettings')));
+    expect(find.text(_en.event_prayer_voice_mic_off), findsOneWidget);
   });
 }

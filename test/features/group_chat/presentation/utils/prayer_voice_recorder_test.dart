@@ -7,6 +7,28 @@ import 'package:flutter_pecha/core/services/audio/microphone_in_use.dart';
 import 'package:flutter_pecha/features/group_chat/data/datasource/speech_to_text_remote_datasource.dart';
 import 'package:flutter_pecha/features/group_chat/presentation/utils/prayer_voice_recorder.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:permission_handler/permission_handler.dart';
+
+/// The microphone permission, answered by the test.
+class _FakePermission implements MicrophonePermission {
+  _FakePermission(this.current, {PermissionStatus? onRequest})
+    : onRequest = onRequest ?? current;
+
+  PermissionStatus current;
+  final PermissionStatus onRequest;
+  Completer<PermissionStatus>? holdStatus;
+  var requested = 0;
+
+  @override
+  Future<PermissionStatus> status() async =>
+      holdStatus != null ? holdStatus!.future : current;
+
+  @override
+  Future<PermissionStatus> request() async {
+    requested++;
+    return current = onRequest;
+  }
+}
 
 /// Answers only once the request is cancelled, as a slow worker would.
 class _HangingAdapter implements HttpClientAdapter {
@@ -74,8 +96,6 @@ void main() {
             MockStreamHandler.inline(onListen: (_, _) {}),
           );
           return null;
-        case 'hasPermission':
-          return true;
         case 'start':
           path = (args as Map)['path'] as String;
           await File(path!).writeAsBytes([0, 1, 2, 3]);
@@ -96,16 +116,14 @@ void main() {
   test(
     'a second tap while the first waits on permission starts nothing',
     () async {
-      final permission = Completer<bool>();
-      var asked = 0;
-      messenger.setMockMethodCallHandler(channel, (call) async {
-        if (call.method == 'hasPermission') {
-          asked++;
-          return permission.future;
-        }
-        return null;
-      });
-      final recorder = PrayerVoiceRecorder(datasource: datasource());
+      final permission = _FakePermission(
+        PermissionStatus.denied,
+        onRequest: PermissionStatus.denied,
+      )..holdStatus = Completer<PermissionStatus>();
+      final recorder = PrayerVoiceRecorder(
+        datasource: datasource(),
+        permission: permission,
+      );
       addTearDown(recorder.dispose);
 
       final first = recorder.start();
@@ -114,9 +132,9 @@ void main() {
 
       expect(await recorder.start(), PrayerVoiceStart.failed);
 
-      permission.complete(false);
+      permission.holdStatus!.complete(PermissionStatus.denied);
       expect(await first, PrayerVoiceStart.denied);
-      expect(asked, 1);
+      expect(permission.requested, 1);
       expect(recorder.isBusy, isFalse);
       expect(recorder.status, PrayerVoiceStatus.idle);
       expect(microphoneInUse.value, isFalse);
@@ -125,7 +143,10 @@ void main() {
 
   test('the microphone counts as in use only while recording', () async {
     await fakeMicrophone();
-    final recorder = PrayerVoiceRecorder(datasource: datasource());
+    final recorder = PrayerVoiceRecorder(
+      datasource: datasource(),
+      permission: _FakePermission(PermissionStatus.granted),
+    );
     addTearDown(recorder.dispose);
 
     expect(await recorder.start(), PrayerVoiceStart.started);
@@ -138,7 +159,10 @@ void main() {
   test('a recording being sent stops when the screen closes', () async {
     await fakeMicrophone();
     final adapter = _HangingAdapter();
-    final recorder = PrayerVoiceRecorder(datasource: datasource(adapter));
+    final recorder = PrayerVoiceRecorder(
+      datasource: datasource(adapter),
+      permission: _FakePermission(PermissionStatus.granted),
+    );
 
     expect(await recorder.start(), PrayerVoiceStart.started);
     final sent = recorder.finish(language: 'en');
@@ -153,5 +177,58 @@ void main() {
       sent.timeout(const Duration(seconds: 5)),
       throwsA(isA<SpeechToTextException>()),
     );
+  });
+
+  test('a refusal the system will not ask again about is not asked', () async {
+    final permission = _FakePermission(PermissionStatus.permanentlyDenied);
+    final recorder = PrayerVoiceRecorder(
+      datasource: datasource(),
+      permission: permission,
+    );
+    addTearDown(recorder.dispose);
+
+    expect(await recorder.start(), PrayerVoiceStart.blocked);
+    expect(permission.requested, 0);
+    expect(recorder.permissionDenied, isTrue);
+    expect(microphoneInUse.value, isFalse);
+  });
+
+  test('a "no" in the system prompt is a refusal, not a block', () async {
+    // Android after the first "Don't allow": it can still ask once more.
+    final permission = _FakePermission(
+      PermissionStatus.denied,
+      onRequest: PermissionStatus.permanentlyDenied,
+    );
+    final recorder = PrayerVoiceRecorder(
+      datasource: datasource(),
+      permission: permission,
+    );
+    addTearDown(recorder.dispose);
+
+    expect(await recorder.start(), PrayerVoiceStart.denied);
+    expect(permission.requested, 1);
+    expect(recorder.permissionDenied, isTrue);
+
+    // The prompt won't show again: the next tap is a block.
+    expect(await recorder.start(), PrayerVoiceStart.blocked);
+    expect(permission.requested, 1);
+  });
+
+  test('the permission is read without asking', () async {
+    final permission = _FakePermission(PermissionStatus.permanentlyDenied);
+    final recorder = PrayerVoiceRecorder(
+      datasource: datasource(),
+      permission: permission,
+    );
+    addTearDown(recorder.dispose);
+
+    await recorder.refreshPermission();
+    expect(recorder.permissionDenied, isTrue);
+
+    // Turned on in Settings, then back in the app.
+    permission.current = PermissionStatus.granted;
+    await recorder.refreshPermission();
+    expect(recorder.permissionDenied, isFalse);
+    expect(permission.requested, 0);
   });
 }

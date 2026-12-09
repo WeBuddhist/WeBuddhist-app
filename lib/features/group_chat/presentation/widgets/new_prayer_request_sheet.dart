@@ -102,6 +102,14 @@ class _NewPrayerRequestSheetState extends ConsumerState<NewPrayerRequestSheet> {
   /// in a snackbar, which this sheet would cover.
   String? _voiceNotice;
 
+  /// The text as last seen, so only an edit clears [_voiceNotice], not a
+  /// tap that just moves the cursor.
+  String _lastBody = '';
+
+  /// Re-reads the microphone permission when the app comes back, such as
+  /// from Settings.
+  AppLifecycleListener? _lifecycle;
+
   bool get _isEditing => widget.editing != null;
 
   @override
@@ -112,19 +120,26 @@ class _NewPrayerRequestSheetState extends ConsumerState<NewPrayerRequestSheet> {
       _bodyController.text = editing.body;
       _intention = editing.intention;
     }
+    _lastBody = _bodyController.text;
     _bodyController.addListener(_onBodyChanged);
     final stt = ref.read(speechToTextDatasourceProvider);
     if (stt != null) {
-      _voice =
-          PrayerVoiceRecorder(datasource: stt)
-            ..addListener(_onVoiceChanged)
-            ..onLimitReached = () => unawaited(_finishVoice());
+      final voice =
+          _voice =
+              PrayerVoiceRecorder(datasource: stt)
+                ..addListener(_onVoiceChanged)
+                ..onLimitReached = () => unawaited(_finishVoice());
+      _lifecycle = AppLifecycleListener(
+        onResume: () => unawaited(voice.refreshPermission()),
+      );
     }
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       if (widget.startListening && _voice != null) {
         unawaited(_startVoice());
       } else {
+        // Shows the mic as off from the start when only Settings can help.
+        unawaited(_voice?.refreshPermission());
         _bodyFocusNode.requestFocus();
       }
     });
@@ -132,6 +147,7 @@ class _NewPrayerRequestSheetState extends ConsumerState<NewPrayerRequestSheet> {
 
   @override
   void dispose() {
+    _lifecycle?.dispose();
     _voice
       ?..removeListener(_onVoiceChanged)
       ..dispose();
@@ -141,7 +157,14 @@ class _NewPrayerRequestSheetState extends ConsumerState<NewPrayerRequestSheet> {
     super.dispose();
   }
 
-  void _onBodyChanged() => setState(() => _voiceNotice = null);
+  void _onBodyChanged() {
+    final text = _bodyController.text;
+    final edited = text != _lastBody;
+    _lastBody = text;
+    setState(() {
+      if (edited) _voiceNotice = null;
+    });
+  }
 
   void _onVoiceChanged() {
     if (mounted) setState(() {});
@@ -151,7 +174,8 @@ class _NewPrayerRequestSheetState extends ConsumerState<NewPrayerRequestSheet> {
     final voice = _voice;
     if (voice == null || _sending || voice.isBusy) return;
     final l10n = context.l10n;
-    final askedBefore = voice.permissionDenied;
+    // The "microphone is off" hint was already on screen.
+    final toldMicOff = voice.permissionDenied;
     _bodyFocusNode.unfocus();
     setState(() => _voiceNotice = null);
     final result = await voice.start();
@@ -160,10 +184,13 @@ class _NewPrayerRequestSheetState extends ConsumerState<NewPrayerRequestSheet> {
       case PrayerVoiceStart.started:
         break;
       case PrayerVoiceStart.denied:
-        // The system asks only once; after that only Settings can turn the
-        // microphone back on. The first refusal shows "mic off" beside the
-        // mic, and the next tap goes to Settings.
-        if (askedBefore) unawaited(openAppSettings());
+        // The user just refused in the system prompt: the hint beside the
+        // mic now says it is off. Not Settings, right after a "no".
+        break;
+      case PrayerVoiceStart.blocked:
+        // No prompt can be shown any more. Once the hint has said why,
+        // the mic opens Settings; before that, the tap shows the hint.
+        if (toldMicOff) unawaited(openAppSettings());
       case PrayerVoiceStart.failed:
         setState(() => _voiceNotice = l10n.event_prayer_voice_failed);
     }

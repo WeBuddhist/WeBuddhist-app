@@ -8,21 +8,59 @@ import 'package:flutter_pecha/core/services/audio/microphone_in_use.dart';
 import 'package:flutter_pecha/core/utils/app_logger.dart';
 import 'package:flutter_pecha/features/group_chat/data/datasource/speech_to_text_remote_datasource.dart';
 import 'package:path_provider/path_provider.dart';
+import 'package:permission_handler/permission_handler.dart';
 import 'package:record/record.dart';
 
 enum PrayerVoiceStatus { idle, recording, transcribing }
 
 /// What a mic tap led to.
-enum PrayerVoiceStart { started, denied, failed }
+enum PrayerVoiceStart {
+  started,
+
+  /// The system asked and the user said no.
+  denied,
+
+  /// The system won't ask any more; only Settings can turn the microphone
+  /// back on. Nothing was shown to the user.
+  blocked,
+
+  failed,
+}
+
+/// The app's microphone permission. A seam for tests; the app uses the
+/// real one.
+class MicrophonePermission {
+  const MicrophonePermission();
+
+  /// Where the permission stands, without asking.
+  Future<PermissionStatus> status() => Permission.microphone.status;
+
+  /// Asks for the permission when the system still can.
+  Future<PermissionStatus> request() => Permission.microphone.request();
+}
+
+extension on PermissionStatus {
+  bool get allowsRecording => isGranted || isLimited;
+
+  /// The system shows no prompt any more: iOS after one refusal, Android
+  /// after "Don't allow" twice or "Don't ask again", and anything a device
+  /// policy restricts.
+  bool get blocksPrompt => isPermanentlyDenied || isRestricted;
+}
 
 /// Records a spoken prayer request and turns it into text through the
 /// speech-to-text worker. One recording at a time; the recording is deleted
 /// once it has been sent or discarded.
 class PrayerVoiceRecorder extends ChangeNotifier {
-  PrayerVoiceRecorder({required this.datasource, AudioRecorder? recorder})
-    : _recorderOrNull = recorder;
+  PrayerVoiceRecorder({
+    required this.datasource,
+    AudioRecorder? recorder,
+    MicrophonePermission permission = const MicrophonePermission(),
+  }) : _recorderOrNull = recorder,
+       _permission = permission;
 
   final SpeechToTextRemoteDatasource datasource;
+  final MicrophonePermission _permission;
   // Made on the first mic tap: opening the sheet to type touches no audio.
   AudioRecorder? _recorderOrNull;
   AudioRecorder get _recorder => _recorderOrNull ??= AudioRecorder();
@@ -80,10 +118,30 @@ class PrayerVoiceRecorder extends ChangeNotifier {
   List<double> get levels => List.unmodifiable(_levels);
   final List<double> _levels = List.filled(levelCount, 0, growable: true);
 
-  /// Whether the user has refused the microphone once; the mic then points
-  /// to Settings.
+  /// Whether the microphone is off for the app: the user refused it, or
+  /// the system no longer asks. The mic then says so and points to Settings.
   bool get permissionDenied => _permissionDenied;
   bool _permissionDenied = false;
+
+  /// Reads the permission without asking, so the mic shows as off before
+  /// it is tapped, and on again when the user comes back from Settings.
+  Future<void> refreshPermission() async {
+    try {
+      final status = await _permission.status();
+      final off =
+          status.allowsRecording
+              ? false
+              : status.blocksPrompt
+              ? true
+              // Still askable: the next tap asks; keep what was shown.
+              : _permissionDenied;
+      if (off == _permissionDenied) return;
+      _permissionDenied = off;
+      _notify();
+    } catch (e) {
+      _logger.warning('Could not read the microphone permission', e);
+    }
+  }
 
   /// Called when a recording reaches [maxDuration] and stops by itself, so
   /// the screen can transcribe it as if the user had tapped done.
@@ -111,10 +169,16 @@ class PrayerVoiceRecorder extends ChangeNotifier {
     _starting = true;
     _notify();
     try {
-      if (!await _recorder.hasPermission()) {
-        _permissionDenied = true;
-        _notify();
-        return PrayerVoiceStart.denied;
+      final before = await _permission.status();
+      if (!before.allowsRecording) {
+        if (before.blocksPrompt) {
+          _permissionDenied = true;
+          return PrayerVoiceStart.blocked;
+        }
+        if (!(await _permission.request()).allowsRecording) {
+          _permissionDenied = true;
+          return PrayerVoiceStart.denied;
+        }
       }
       _permissionDenied = false;
       final dir = await getTemporaryDirectory();
