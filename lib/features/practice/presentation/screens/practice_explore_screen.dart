@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_pecha/core/config/locale/locale_notifier.dart';
 import 'package:flutter_pecha/core/constants/app_assets.dart';
 import 'package:flutter_pecha/core/extensions/context_ext.dart';
+import 'package:flutter_pecha/features/group_profile/presentation/providers/group_accumulator_providers.dart';
 import 'package:flutter_pecha/features/auth/presentation/providers/state_providers.dart';
 import 'package:flutter_pecha/features/auth/presentation/widgets/login_drawer.dart';
 import 'package:flutter_pecha/features/practice/presentation/providers/chants_page_providers.dart';
@@ -57,6 +58,10 @@ class _PracticeExploreScreenState extends ConsumerState<PracticeExploreScreen> {
     final language = ref.read(contentLanguageProvider);
     final auth = ref.read(authProvider);
     ref.invalidate(practiceSpacePracticesProvider);
+    // The accumulation cards take their totals from each accumulator's
+    // detail, not from the feed, so those are read again too. A card keeps
+    // showing its total until the new one arrives.
+    ref.invalidate(groupAccumulatorDetailProvider);
     ref.invalidate(spaceChantBooksProvider);
     await Future.wait([
       repo.refreshSeries(language),

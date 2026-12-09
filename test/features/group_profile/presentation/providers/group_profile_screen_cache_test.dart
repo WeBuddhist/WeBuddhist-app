@@ -190,6 +190,26 @@ void main() {
     expect(_eventIds(container.read(groupEventsProvider('g1'))), ['e1']);
   });
 
+  test('card total: a pull-to-refresh reads it again, without a blank', () async {
+    final container = build();
+    final seen = <int?>[];
+    container.listen(
+      groupAccumulatorTotalCountProvider('a1'),
+      (_, next) => seen.add(next),
+      fireImmediately: true,
+    );
+    await pumpEventQueue();
+    expect(seen.last, 10);
+
+    // Someone else chants; the user pulls to refresh the Practice tab.
+    accumulatorRemote.total = 12;
+    seen.clear();
+    container.invalidate(groupAccumulatorDetailProvider);
+    await pumpEventQueue();
+
+    expect(seen, [12]);
+  });
+
   test('accumulator detail: refresh pushes the server copy to the stream',
       () async {
     final container = build();
