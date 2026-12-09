@@ -9920,6 +9920,228 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Too long — please shorten your request'**
   String get event_prayer_too_long;
+
+  /// Learn feed tab: ranked reels from all spaces
+  ///
+  /// In en, this message translates to:
+  /// **'For you'**
+  String get learn_tab_for_you;
+
+  /// Learn feed tab: reels from spaces the user joined
+  ///
+  /// In en, this message translates to:
+  /// **'Following'**
+  String get learn_tab_following;
+
+  /// Learn reel rail: like button label for screen readers
+  ///
+  /// In en, this message translates to:
+  /// **'Like'**
+  String get learn_like;
+
+  /// Learn reel rail and comments sheet title
+  ///
+  /// In en, this message translates to:
+  /// **'Comments'**
+  String get learn_comments;
+
+  /// Learn reel rail: save button label
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get learn_save;
+
+  /// Learn reel rail: save button label once saved
+  ///
+  /// In en, this message translates to:
+  /// **'Saved'**
+  String get learn_saved;
+
+  /// Learn reel rail: share button label
+  ///
+  /// In en, this message translates to:
+  /// **'Share'**
+  String get learn_share;
+
+  /// Learn reel rail: the ••• button, for screen readers
+  ///
+  /// In en, this message translates to:
+  /// **'More options'**
+  String get learn_more_options;
+
+  /// Learn reel caption: expands a clipped caption, after an ellipsis
+  ///
+  /// In en, this message translates to:
+  /// **'more'**
+  String get learn_caption_more;
+
+  /// Learn reel: button that opens the full talk the reel was cut from
+  ///
+  /// In en, this message translates to:
+  /// **'Full teaching'**
+  String get learn_full_teaching;
+
+  /// Learn reel: join the space that posted the reel
+  ///
+  /// In en, this message translates to:
+  /// **'Join'**
+  String get learn_join;
+
+  /// Learn reel: screen-reader label for the space avatar and name
+  ///
+  /// In en, this message translates to:
+  /// **'Open {space}'**
+  String learn_open_space(String space);
+
+  /// Learn Following tab: empty state title
+  ///
+  /// In en, this message translates to:
+  /// **'Join practice spaces'**
+  String get learn_following_empty_title;
+
+  /// Learn Following tab: empty state text
+  ///
+  /// In en, this message translates to:
+  /// **'Posts from spaces you join show here, newest first.'**
+  String get learn_following_empty_body;
+
+  /// Learn Following tab: button to the space list
+  ///
+  /// In en, this message translates to:
+  /// **'Discover spaces'**
+  String get learn_discover_spaces;
+
+  /// Learn Following tab for guests: title
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to follow spaces'**
+  String get learn_following_guest_title;
+
+  /// Learn Following tab for guests: text
+  ///
+  /// In en, this message translates to:
+  /// **'Reels from the spaces you join show here.'**
+  String get learn_following_guest_body;
+
+  /// Learn Following tab for guests: button
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in'**
+  String get learn_sign_in;
+
+  /// Learn For you tab: no reels at all
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing to watch yet'**
+  String get learn_feed_empty_title;
+
+  /// Learn For you tab: no reels at all, text
+  ///
+  /// In en, this message translates to:
+  /// **'Short teachings from practice spaces will show here.'**
+  String get learn_feed_empty_body;
+
+  /// Learn feed: the first page failed
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load teachings'**
+  String get learn_feed_error;
+
+  /// Learn feed: retry button
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get learn_retry;
+
+  /// Learn comments sheet: no comments
+  ///
+  /// In en, this message translates to:
+  /// **'No comments yet. Start the conversation.'**
+  String get learn_comments_empty;
+
+  /// Learn comments sheet: load failed
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load comments'**
+  String get learn_comments_error;
+
+  /// Learn comments sheet: delete your own comment
+  ///
+  /// In en, this message translates to:
+  /// **'Delete comment'**
+  String get learn_comment_delete;
+
+  /// Learn more sheet: hide this reel and show fewer like it
+  ///
+  /// In en, this message translates to:
+  /// **'Not interested'**
+  String get learn_not_interested;
+
+  /// Learn: snackbar after Not interested
+  ///
+  /// In en, this message translates to:
+  /// **'You\'ll see fewer posts like this'**
+  String get learn_not_interested_done;
+
+  /// Learn: undo button in a snackbar
+  ///
+  /// In en, this message translates to:
+  /// **'Undo'**
+  String get learn_undo;
+
+  /// Learn more sheet: report the reel
+  ///
+  /// In en, this message translates to:
+  /// **'Report'**
+  String get learn_report;
+
+  /// Learn: snackbar after a report is sent
+  ///
+  /// In en, this message translates to:
+  /// **'Thanks. The space\'s moderators will review it.'**
+  String get learn_report_sent;
+
+  /// Learn more sheet: setting title
+  ///
+  /// In en, this message translates to:
+  /// **'Auto-advance'**
+  String get learn_auto_advance;
+
+  /// Learn more sheet: setting subtitle
+  ///
+  /// In en, this message translates to:
+  /// **'Go to the next post when one ends'**
+  String get learn_auto_advance_body;
+
+  /// Learn: an action (like, save, join, comment) failed
+  ///
+  /// In en, this message translates to:
+  /// **'Something went wrong. Please try again.'**
+  String get learn_action_failed;
+
+  /// Learn carousel: screen-reader label for an image with no alt text
+  ///
+  /// In en, this message translates to:
+  /// **'Image {index} of {total}'**
+  String learn_image_label(int index, int total);
+
+  /// Learn video: screen-reader label of the play button
+  ///
+  /// In en, this message translates to:
+  /// **'Play'**
+  String get learn_play;
+
+  /// Learn video, paused: how to seek and speed up
+  ///
+  /// In en, this message translates to:
+  /// **'Drag to seek · hold right edge for 2x'**
+  String get learn_scrub_hint;
+
+  /// Learn video: badge while the right edge is held for double speed
+  ///
+  /// In en, this message translates to:
+  /// **'2x'**
+  String get learn_speed_2x;
 }
 
 class _AppLocalizationsDelegate

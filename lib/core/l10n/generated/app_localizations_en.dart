@@ -5693,4 +5693,123 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get event_prayer_too_long => 'Too long — please shorten your request';
+
+  @override
+  String get learn_tab_for_you => 'For you';
+
+  @override
+  String get learn_tab_following => 'Following';
+
+  @override
+  String get learn_like => 'Like';
+
+  @override
+  String get learn_comments => 'Comments';
+
+  @override
+  String get learn_save => 'Save';
+
+  @override
+  String get learn_saved => 'Saved';
+
+  @override
+  String get learn_share => 'Share';
+
+  @override
+  String get learn_more_options => 'More options';
+
+  @override
+  String get learn_caption_more => 'more';
+
+  @override
+  String get learn_full_teaching => 'Full teaching';
+
+  @override
+  String get learn_join => 'Join';
+
+  @override
+  String learn_open_space(String space) {
+    return 'Open $space';
+  }
+
+  @override
+  String get learn_following_empty_title => 'Join practice spaces';
+
+  @override
+  String get learn_following_empty_body =>
+      'Posts from spaces you join show here, newest first.';
+
+  @override
+  String get learn_discover_spaces => 'Discover spaces';
+
+  @override
+  String get learn_following_guest_title => 'Sign in to follow spaces';
+
+  @override
+  String get learn_following_guest_body =>
+      'Reels from the spaces you join show here.';
+
+  @override
+  String get learn_sign_in => 'Sign in';
+
+  @override
+  String get learn_feed_empty_title => 'Nothing to watch yet';
+
+  @override
+  String get learn_feed_empty_body =>
+      'Short teachings from practice spaces will show here.';
+
+  @override
+  String get learn_feed_error => 'Couldn\'t load teachings';
+
+  @override
+  String get learn_retry => 'Try again';
+
+  @override
+  String get learn_comments_empty => 'No comments yet. Start the conversation.';
+
+  @override
+  String get learn_comments_error => 'Couldn\'t load comments';
+
+  @override
+  String get learn_comment_delete => 'Delete comment';
+
+  @override
+  String get learn_not_interested => 'Not interested';
+
+  @override
+  String get learn_not_interested_done => 'You\'ll see fewer posts like this';
+
+  @override
+  String get learn_undo => 'Undo';
+
+  @override
+  String get learn_report => 'Report';
+
+  @override
+  String get learn_report_sent =>
+      'Thanks. The space\'s moderators will review it.';
+
+  @override
+  String get learn_auto_advance => 'Auto-advance';
+
+  @override
+  String get learn_auto_advance_body => 'Go to the next post when one ends';
+
+  @override
+  String get learn_action_failed => 'Something went wrong. Please try again.';
+
+  @override
+  String learn_image_label(int index, int total) {
+    return 'Image $index of $total';
+  }
+
+  @override
+  String get learn_play => 'Play';
+
+  @override
+  String get learn_scrub_hint => 'Drag to seek · hold right edge for 2x';
+
+  @override
+  String get learn_speed_2x => '2x';
 }

@@ -1,0 +1,166 @@
+import 'dart:async';
+
+import 'package:dio/dio.dart';
+import 'package:flutter_pecha/features/learn/data/datasource/reels_remote_datasource.dart';
+import 'package:flutter_pecha/features/learn/domain/entities/reel.dart';
+import 'package:flutter_pecha/features/learn/presentation/providers/reels_providers.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+Reel _reel(String id) => Reel(
+  id: id,
+  type: ReelType.carousel,
+  space: const ReelSpace(id: 's', name: 'S'),
+  caption: '',
+  language: 'EN',
+  images: const [ReelImage(url: 'https://x/1.webp')],
+  counts: const ReelCounts(),
+  viewer: const ReelViewer(),
+);
+
+/// Serves [pages] in order, keyed by the cursor that asks for them.
+class _FakeDatasource extends ReelsRemoteDatasource {
+  _FakeDatasource(this.pages) : super(dio: Dio());
+
+  final Map<String?, ReelFeedPage> pages;
+  final requests = <String?>[];
+  Object? failWith;
+
+  /// When set, a request for this cursor waits for it.
+  Completer<void>? hold;
+  String? holdCursor;
+
+  @override
+  Future<ReelFeedPage> fetchFeed({
+    required ReelFeedTab tab,
+    String? cursor,
+    int limit = 10,
+    String? startPostId,
+    List<String>? languages,
+    String? translationLanguage,
+  }) async {
+    requests.add(cursor);
+    if (cursor == holdCursor) await hold?.future;
+    if (failWith case final error?) throw error;
+    return pages[cursor]!;
+  }
+}
+
+ReelFeedNotifier _notifier(_FakeDatasource ds) => ReelFeedNotifier(
+  tab: ReelFeedTab.forYou,
+  datasource: ds,
+  translationLanguage: () => 'en',
+);
+
+void main() {
+  test('loads, pages when three are left, and shows a repeat once', () async {
+    final ds = _FakeDatasource({
+      null: ReelFeedPage(
+        reels: [for (var i = 0; i < 5; i++) _reel('r$i')],
+        nextCursor: 'c1',
+      ),
+      'c1': ReelFeedPage(reels: [_reel('r4'), _reel('r5')]),
+    });
+    final feed = _notifier(ds);
+
+    await feed.ensureLoaded();
+    expect(feed.state.hasLoaded, isTrue);
+    expect(feed.state.reels, hasLength(5));
+
+    feed.setCurrentIndex(1); // 4 left: no request yet
+    expect(ds.requests, [null]);
+
+    feed.setCurrentIndex(2); // 3 left: next page
+    await Future<void>.delayed(Duration.zero);
+    expect(ds.requests, [null, 'c1']);
+    expect(feed.state.reels.map((r) => r.id), [
+      'r0',
+      'r1',
+      'r2',
+      'r3',
+      'r4',
+      'r5',
+    ]);
+    expect(feed.state.hasMore, isFalse);
+  });
+
+  test('a failed first load leaves an error to retry', () async {
+    final ds = _FakeDatasource({})..failWith = Exception('offline');
+    final feed = _notifier(ds);
+    await feed.ensureLoaded();
+    expect(feed.state.hasLoaded, isTrue);
+    expect(feed.state.reels, isEmpty);
+    expect(feed.state.error, isNotNull);
+  });
+
+  test('removing and restoring a reel keeps its place', () async {
+    final ds = _FakeDatasource({
+      null: ReelFeedPage(reels: [_reel('a'), _reel('b'), _reel('c')]),
+    });
+    final feed = _notifier(ds);
+    await feed.ensureLoaded();
+
+    final b = feed.state.reels[1];
+    final at = feed.removeReel('b');
+    expect(at, 1);
+    expect(feed.state.reels.map((r) => r.id), ['a', 'c']);
+
+    feed.restoreReel(b, at);
+    expect(feed.state.reels.map((r) => r.id), ['a', 'b', 'c']);
+  });
+
+  test('updateReel changes only that reel', () async {
+    final ds = _FakeDatasource({
+      null: ReelFeedPage(reels: [_reel('a'), _reel('b')]),
+    });
+    final feed = _notifier(ds);
+    await feed.ensureLoaded();
+    feed.updateReel(
+      'b',
+      (r) => r.copyWith(viewer: r.viewer.copyWith(liked: true)),
+    );
+    expect(feed.state.reels[0].viewer.liked, isFalse);
+    expect(feed.state.reels[1].viewer.liked, isTrue);
+  });
+
+  test('a page asked for before a refresh is dropped', () async {
+    final ds =
+        _FakeDatasource({
+            null: ReelFeedPage(
+              reels: [for (var i = 0; i < 4; i++) _reel('r$i')],
+              nextCursor: 'old',
+            ),
+            'old': ReelFeedPage(reels: [_reel('stale')], nextCursor: 'old2'),
+          })
+          ..hold = Completer<void>()
+          ..holdCursor = 'old';
+    final feed = _notifier(ds);
+    await feed.ensureLoaded();
+
+    final more = feed.loadMore();
+    await feed.refresh();
+    ds.hold!.complete();
+    await more;
+
+    expect(feed.state.reels.map((r) => r.id), ['r0', 'r1', 'r2', 'r3']);
+    expect(feed.state.nextCursor, 'old');
+    expect(feed.state.isLoadingMore, isFalse);
+  });
+
+  test('removing a reel above the one on screen keeps it on screen', () async {
+    final ds = _FakeDatasource({
+      null: ReelFeedPage(
+        reels: [for (final id in 'abcde'.split('')) _reel(id)],
+      ),
+    });
+    final feed = _notifier(ds);
+    await feed.ensureLoaded();
+    feed.setCurrentIndex(3); // 'd'
+
+    final b = feed.state.reels[1];
+    final at = feed.removeReel('b');
+    expect(feed.state.reels[feed.state.currentIndex].id, 'd');
+
+    feed.restoreReel(b, at);
+    expect(feed.state.reels[feed.state.currentIndex].id, 'd');
+  });
+}

@@ -1,0 +1,117 @@
+import 'package:flutter_pecha/features/learn/domain/entities/reel.dart';
+
+/// Parses the backend's `ReelDTO` (RFC #1313, section 4.5). Unknown or
+/// missing fields fall back to safe defaults; a reel whose type isn't known,
+/// or that has nothing to show yet, parses to null and is skipped.
+class ReelModel {
+  ReelModel._();
+
+  static Reel? fromJson(Map<String, dynamic> json) {
+    final id = json['id'] as String?;
+    final type = ReelType.tryParse(json['type']);
+    if (id == null || id.isEmpty || type == null) return null;
+
+    final video = _video(json['video']);
+    final images = _images(json['images']);
+    if (type == ReelType.video && video == null) return null;
+    if (type == ReelType.carousel && images.isEmpty) return null;
+
+    final space = json['space'];
+    final spaceJson = space is Map<String, dynamic> ? space : const {};
+    final counts = json['counts'];
+    final countsJson = counts is Map<String, dynamic> ? counts : const {};
+    final viewer = json['viewer'];
+    final viewerJson = viewer is Map<String, dynamic> ? viewer : const {};
+
+    return Reel(
+      id: id,
+      type: type,
+      space: ReelSpace(
+        id: spaceJson['id'] as String? ?? '',
+        name: spaceJson['name'] as String? ?? '',
+        avatarUrl: _nonEmpty(spaceJson['avatar_url']),
+        isFollowing: spaceJson['is_following'] as bool? ?? false,
+      ),
+      caption: json['caption'] as String? ?? '',
+      language: (json['language'] as String? ?? '').toUpperCase(),
+      publishedAt: DateTime.tryParse(json['published_at'] as String? ?? ''),
+      video: video,
+      images: images,
+      fullTeaching: _fullTeaching(json['full_teaching']),
+      counts: ReelCounts(
+        likes: _int(countsJson['likes']),
+        comments: _int(countsJson['comments']),
+        shares: _int(countsJson['shares']),
+      ),
+      viewer: ReelViewer(
+        liked: viewerJson['liked'] as bool? ?? false,
+        saved: viewerJson['saved'] as bool? ?? false,
+      ),
+    );
+  }
+
+  /// `{ "reels": [...], "next_cursor": "…" | null }`
+  static ReelFeedPage pageFromJson(Map<String, dynamic> json) {
+    final list = json['reels'];
+    return ReelFeedPage(
+      reels: [
+        if (list is List)
+          for (final item in list.whereType<Map<String, dynamic>>())
+            if (fromJson(item) case final reel?) reel,
+      ],
+      nextCursor: _nonEmpty(json['next_cursor']),
+    );
+  }
+
+  static ReelVideo? _video(Object? value) {
+    if (value is! Map<String, dynamic>) return null;
+    final hls = _nonEmpty(value['hls_url']);
+    final mp4 = _nonEmpty(value['mp4_url']);
+    if (hls == null && mp4 == null) return null;
+    return ReelVideo(
+      hlsUrl: hls,
+      mp4Url: mp4,
+      duration: Duration(milliseconds: _int(value['duration_ms'])),
+      width: (value['width'] as num?)?.toInt(),
+      height: (value['height'] as num?)?.toInt(),
+      coverUrl: _nonEmpty(value['cover_url']),
+    );
+  }
+
+  static List<ReelImage> _images(Object? value) {
+    if (value is! List) return const [];
+    return [
+      for (final image in value.whereType<Map<String, dynamic>>())
+        if (_nonEmpty(image['url']) case final url?)
+          ReelImage(
+            url: url,
+            thumbnailUrl: _nonEmpty(image['thumbnail_url']),
+            width: (image['width'] as num?)?.toInt(),
+            height: (image['height'] as num?)?.toInt(),
+            altText: _nonEmpty(image['alt_text']),
+          ),
+    ];
+  }
+
+  static ReelFullTeaching? _fullTeaching(Object? value) {
+    if (value is! Map<String, dynamic>) return null;
+    final type = ReelFullTeachingType.tryParse(value['type']);
+    final title = _nonEmpty(value['title']);
+    if (type == null || title == null) return null;
+    final url = _nonEmpty(value['url']);
+    final targetId = _nonEmpty(value['target_id']);
+    if (type == ReelFullTeachingType.url && url == null) return null;
+    if (type != ReelFullTeachingType.url && targetId == null) return null;
+    return ReelFullTeaching(
+      type: type,
+      title: title,
+      url: url,
+      targetId: targetId,
+    );
+  }
+
+  static int _int(Object? value) => (value as num?)?.toInt() ?? 0;
+
+  static String? _nonEmpty(Object? value) =>
+      value is String && value.trim().isNotEmpty ? value : null;
+}

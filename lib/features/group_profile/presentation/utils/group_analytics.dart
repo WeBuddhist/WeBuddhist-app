@@ -31,6 +31,9 @@ abstract final class GroupViewSource {
   /// The author row on a series info page.
   static const String seriesInfo = 'series_info';
 
+  /// The publisher row on a reel in the Learn tab.
+  static const String learn = 'learn';
+
   /// Back from a group chat that was opened without its space underneath.
   static const String groupChat = 'group_chat';
 

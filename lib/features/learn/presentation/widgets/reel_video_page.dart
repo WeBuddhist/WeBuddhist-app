@@ -1,0 +1,374 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_pecha/core/constants/app_assets.dart';
+import 'package:flutter_pecha/core/extensions/context_ext.dart';
+import 'package:flutter_pecha/core/utils/app_logger.dart';
+import 'package:flutter_pecha/core/widgets/cached_network_image_widget.dart';
+import 'package:flutter_pecha/features/learn/domain/entities/reel.dart';
+import 'package:flutter_pecha/features/learn/presentation/providers/reel_events.dart';
+import 'package:flutter_pecha/features/learn/presentation/widgets/learn_style.dart';
+import 'package:flutter_pecha/features/learn/presentation/widgets/reel_chrome.dart';
+import 'package:flutter_pecha/features/learn/presentation/widgets/reel_media_fit.dart';
+import 'package:flutter_pecha/features/learn/presentation/widgets/reel_progress_bar.dart';
+import 'package:video_player/video_player.dart';
+
+/// A video reel. Plays only while it is the visible reel and the feed is on
+/// screen ([active]); loops unless [autoAdvance] is on. HLS first, the MP4
+/// if HLS won't open. The feed keeps at most three of these alive (the
+/// visible one and its neighbours), so at most three players exist.
+class ReelVideoPage extends StatefulWidget {
+  const ReelVideoPage({
+    super.key,
+    required this.reel,
+    required this.active,
+    required this.visible,
+    required this.autoAdvance,
+    required this.handlers,
+    required this.events,
+    required this.onFinished,
+  });
+
+  final Reel reel;
+
+  /// The reel the feed is on.
+  final bool active;
+
+  /// Nothing covers the tab (a pushed page or the sign-in sheet pauses the
+  /// reel but keeps its place and its view going).
+  final bool visible;
+  final bool autoAdvance;
+  final ReelHandlers handlers;
+  final ReelEventsQueue events;
+
+  /// The video ended with [autoAdvance] on.
+  final VoidCallback onFinished;
+
+  @override
+  State<ReelVideoPage> createState() => _ReelVideoPageState();
+}
+
+class _ReelVideoPageState extends State<ReelVideoPage> {
+  final _logger = AppLogger('ReelVideoPage');
+  VideoPlayerController? _controller;
+  bool _failed = false;
+
+  /// The viewer tapped pause; cleared when the reel leaves the screen.
+  bool _userPaused = false;
+  bool _scrubbing = false;
+  bool _wasPlayingBeforeScrub = false;
+  bool _fast = false;
+  Duration _lastPosition = Duration.zero;
+  bool _finishedReported = false;
+  ReelViewSession? _session;
+
+  ReelVideo get _video => widget.reel.video!;
+
+  @override
+  void initState() {
+    super.initState();
+    _open();
+  }
+
+  Future<void> _open() async {
+    final sources = [
+      if (_video.hlsUrl case final hls?) (hls, VideoFormat.hls),
+      if (_video.mp4Url case final mp4?) (mp4, null),
+    ];
+    for (final (url, format) in sources) {
+      final controller = VideoPlayerController.networkUrl(
+        Uri.parse(url),
+        formatHint: format,
+      );
+      try {
+        await controller.initialize();
+      } catch (e) {
+        _logger.warning('Could not open ${widget.reel.id} from $url: $e');
+        await controller.dispose();
+        continue;
+      }
+      if (!mounted) {
+        await controller.dispose();
+        return;
+      }
+      await controller.setLooping(!widget.autoAdvance);
+      controller.addListener(_onTick);
+      setState(() => _controller = controller);
+      _sync();
+      return;
+    }
+    if (mounted) setState(() => _failed = true);
+  }
+
+  @override
+  void didUpdateWidget(covariant ReelVideoPage oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.autoAdvance != widget.autoAdvance) {
+      _controller?.setLooping(!widget.autoAdvance);
+    }
+    if (oldWidget.active != widget.active) {
+      if (!widget.active) _userPaused = false;
+    }
+    if (oldWidget.active != widget.active ||
+        oldWidget.visible != widget.visible) {
+      if (!widget.active || !widget.visible) _setFast(false);
+      _sync();
+    }
+  }
+
+  bool get _shouldPlay =>
+      widget.active && widget.visible && !_userPaused && !_scrubbing;
+
+  /// Starts or stops playback and the view session to match [_shouldPlay].
+  void _sync() {
+    final controller = _controller;
+    if (widget.active) {
+      _session ??= ReelViewSession(
+        reelId: widget.reel.id,
+        queue: widget.events,
+      );
+    } else {
+      _session?.end();
+      _session = null;
+    }
+    if (controller == null) return;
+    if (_shouldPlay) {
+      if (!controller.value.isPlaying) controller.play();
+      _session?.resume();
+    } else {
+      if (controller.value.isPlaying) controller.pause();
+      _session?.pause();
+      if (!widget.active) {
+        // Coming back to a reel starts it over.
+        controller.seekTo(Duration.zero);
+        _finishedReported = false;
+      }
+    }
+  }
+
+  void _onTick() {
+    final controller = _controller;
+    if (controller == null || !mounted) return;
+    final value = controller.value;
+    final duration = value.duration;
+    final position = value.position;
+
+    // A loop wrapping back to the start counts as watching to the end.
+    final wrapped =
+        duration > Duration.zero &&
+        _lastPosition > duration - const Duration(milliseconds: 700) &&
+        position < const Duration(seconds: 1);
+    if (wrapped || value.isCompleted) _session?.markCompleted();
+    _session?.tick();
+    _lastPosition = position;
+
+    if (value.isCompleted &&
+        widget.autoAdvance &&
+        widget.active &&
+        widget.visible &&
+        !_finishedReported) {
+      _finishedReported = true;
+      widget.onFinished();
+    }
+    setState(() {});
+  }
+
+  void _togglePause() {
+    setState(() => _userPaused = !_userPaused);
+    _sync();
+  }
+
+  void _setFast(bool fast) {
+    if (_fast == fast) return;
+    _fast = fast;
+    _controller?.setPlaybackSpeed(fast ? 2 : 1);
+    if (mounted) setState(() {});
+  }
+
+  @override
+  void dispose() {
+    _session?.end();
+    _controller
+      ?..removeListener(_onTick)
+      ..dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final controller = _controller;
+    final ready = controller != null && controller.value.isInitialized;
+    final paused = ready && _userPaused && !_scrubbing;
+    final motion = LearnMotion.of(context);
+    final l10n = context.l10n;
+
+    final media = Stack(
+      fit: StackFit.expand,
+      children: [
+        if (_video.coverUrl case final cover?)
+          ReelMediaFit(
+            aspectRatio: _aspectRatio(controller),
+            child: CachedNetworkImageWidget(imageUrl: cover),
+          ),
+        if (ready)
+          ReelMediaFit(
+            aspectRatio: controller.value.aspectRatio,
+            child: VideoPlayer(controller),
+          ),
+        if (_failed)
+          const Center(
+            child: Icon(
+              AppAssets.monitorPlay,
+              size: 48,
+              color: LearnStyle.hintText,
+            ),
+          ),
+      ],
+    );
+
+    return ReelChrome(
+      reel: widget.reel,
+      handlers: _handlersWithEvents,
+      media: media,
+      hideInfo: _scrubbing,
+      onTap: ready ? _togglePause : null,
+      onLongPressStart: ready ? (rightEdge) => _setFast(rightEdge) : null,
+      onLongPressEnd: ready ? () => _setFast(false) : null,
+      progress:
+          ready
+              ? ReelProgressBar(
+                position: controller.value.position,
+                duration: controller.value.duration,
+                expanded: paused,
+                onScrubStart: () {
+                  _wasPlayingBeforeScrub = !_userPaused;
+                  setState(() => _scrubbing = true);
+                  _sync();
+                },
+                onScrub: (to) => controller.seekTo(to),
+                onScrubEnd: (to) async {
+                  await controller.seekTo(to);
+                  if (!mounted) return;
+                  setState(() {
+                    _scrubbing = false;
+                    _userPaused = !_wasPlayingBeforeScrub;
+                  });
+                  _sync();
+                },
+              )
+              : null,
+      overlays: [
+        // Paused: dim, play button and the gesture hint (Figma L2).
+        IgnorePointer(
+          child: AnimatedOpacity(
+            opacity: paused ? 1 : 0,
+            duration: motion(paused ? LearnMotion.appear : LearnMotion.leave),
+            curve: paused ? LearnMotion.enter : LearnMotion.exit,
+            child: const ColoredBox(color: LearnStyle.pauseDim),
+          ),
+        ),
+        Center(
+          child: IgnorePointer(
+            ignoring: !paused,
+            child: AnimatedScale(
+              scale: paused ? 1 : 0.95,
+              duration: motion(paused ? LearnMotion.appear : LearnMotion.leave),
+              curve: paused ? LearnMotion.enter : LearnMotion.exit,
+              child: AnimatedOpacity(
+                opacity: paused ? 1 : 0,
+                duration: motion(
+                  paused ? LearnMotion.appear : LearnMotion.leave,
+                ),
+                child: Semantics(
+                  button: true,
+                  label: l10n.learn_play,
+                  child: GestureDetector(
+                    onTap: _togglePause,
+                    child: const SizedBox.square(
+                      dimension: 76,
+                      child: DecoratedBox(
+                        decoration: BoxDecoration(
+                          color: LearnStyle.scrim,
+                          shape: BoxShape.circle,
+                        ),
+                        child: Padding(
+                          // The play glyph sits 3pt right of centre, as drawn.
+                          padding: EdgeInsets.only(left: 6),
+                          child: Icon(
+                            AppAssets.play,
+                            size: 36,
+                            color: Colors.white,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+        Positioned(
+          left: 16,
+          right: 16,
+          bottom: 64,
+          child: IgnorePointer(
+            child: AnimatedOpacity(
+              opacity: paused ? 1 : 0,
+              duration: motion(paused ? LearnMotion.appear : LearnMotion.leave),
+              child: Text(
+                l10n.learn_scrub_hint,
+                textAlign: TextAlign.center,
+                style: LearnStyle.railLabel(
+                  context,
+                ).copyWith(color: LearnStyle.hintText),
+              ),
+            ),
+          ),
+        ),
+        // Held on the right edge: 2x.
+        Positioned(
+          top: MediaQuery.paddingOf(context).top + ReelChrome.topBarHeight + 12,
+          left: 0,
+          right: 0,
+          child: IgnorePointer(
+            child: Center(
+              child: AnimatedOpacity(
+                opacity: _fast ? 1 : 0,
+                duration: motion(
+                  _fast ? LearnMotion.appear : LearnMotion.leave,
+                ),
+                child: LearnPill(label: l10n.learn_speed_2x),
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  ReelHandlers get _handlersWithEvents {
+    final h = widget.handlers;
+    return ReelHandlers(
+      onToggleLike: h.onToggleLike,
+      onDoubleTapLike: h.onDoubleTapLike,
+      onComments: h.onComments,
+      onToggleSave: h.onToggleSave,
+      onShare: h.onShare,
+      onMore: h.onMore,
+      onOpenSpace: h.onOpenSpace,
+      onJoin: h.onJoin,
+      onFullTeaching: (reel) {
+        _session?.fullTeachingTapped();
+        h.onFullTeaching(reel);
+      },
+    );
+  }
+
+  double? _aspectRatio(VideoPlayerController? controller) {
+    if (controller != null && controller.value.isInitialized) {
+      return controller.value.aspectRatio;
+    }
+    final w = _video.width;
+    final h = _video.height;
+    return (w != null && h != null && h > 0) ? w / h : null;
+  }
+}

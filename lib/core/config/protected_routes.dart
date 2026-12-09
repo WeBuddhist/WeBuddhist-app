@@ -130,6 +130,19 @@ class ProtectedRoutes {
     // rate-limits per user).
     '/text-requests',
 
+    // Learn tab (reels, RFC #1313): likes, saves, shares, reports, not
+    // interested, comment deletion, the saved list and joining a reel's space
+    // are the signed-in user's own actions.
+    '${ApiConfig.postsV2Path}/{postId}/likes',
+    '${ApiConfig.postsV2Path}/{postId}/saved',
+    '${ApiConfig.postsV2Path}/{postId}/shares',
+    '${ApiConfig.postsV2Path}/{postId}/reports',
+    '${ApiConfig.postsV2Path}/{postId}/not-interested',
+    '${ApiConfig.commentsV2Path}/{commentId}',
+    '${ApiConfig.commentsV2Path}/{commentId}/reports',
+    ApiConfig.savedReelsV2Path,
+    '${ApiConfig.spacesV2Path}/{spaceId}/join',
+
     // Plans (public endpoints but may need auth for user-specific data)
     '/plans/{planId}',
     '/plans/{planId}/days/{dayNumber}',
@@ -191,6 +204,13 @@ class ProtectedRoutes {
     // v2 spaces feed (Home's guest feed): same `liked_by_me` / `is_joined`
     // enrichment when a token is present.
     ApiConfig.spacesFeedV2Path,
+    // Learn tab (reels): guests watch; with a token `viewer.liked` /
+    // `viewer.saved` and `space.is_following` are the user's, Following
+    // works, comments can be posted and view events count per user.
+    ApiConfig.reelsFeedV2Path,
+    ApiConfig.postsV2Path,
+    '${ApiConfig.postsV2Path}/{postId}',
+    '${ApiConfig.postsV2Path}/{postId}/comments',
   ];
 
   /// Check if a given path is protected (requires authentication).
