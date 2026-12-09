@@ -981,6 +981,9 @@ class AppLocalizationsMr extends AppLocalizations {
       'अद्याप कोणत्याही टिप्पण्या नाहीत. संवाद सुरू करा';
 
   @override
+  String get connect_post_unavailable => 'ही पोस्ट आता उपलब्ध नाही';
+
+  @override
   String get connect_post_media_viewer_hint =>
       'झूम करण्यासाठी पिंच करा किंवा दोनदा टॅप करा · पुढील प्रतिमेसाठी स्वाइप करा';
 

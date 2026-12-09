@@ -977,6 +977,9 @@ class AppLocalizationsTh extends AppLocalizations {
       'ยังไม่มีความคิดเห็น มาเริ่มการสนทนากัน';
 
   @override
+  String get connect_post_unavailable => 'โพสต์นี้ไม่มีให้ใช้งานแล้ว';
+
+  @override
   String get connect_post_media_viewer_hint =>
       'จีบนิ้วหรือแตะสองครั้งเพื่อซูม · ปัดเพื่อดูรูปถัดไป';
 

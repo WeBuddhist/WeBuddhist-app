@@ -988,6 +988,9 @@ class AppLocalizationsBo extends AppLocalizations {
       'ད་དུང་བསམ་ཚུལ་མི་འདུག གླེང་མོལ་འགོ་བཙུགས།';
 
   @override
+  String get connect_post_unavailable => 'འགྲེམས་སྟོན་འདི་ད་ལྟ་མི་འདུག';
+
+  @override
   String get connect_post_media_viewer_hint =>
       'ཆེ་རུ་གཏོང་བར་མཛུབ་མོས་བསྐྱེད་པའམ་ཐེངས་གཉིས་རྡེབ། · པར་རྗེས་མར་སྤོ་བར་འདྲུད།';
 
