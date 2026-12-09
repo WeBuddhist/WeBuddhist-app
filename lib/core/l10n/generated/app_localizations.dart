@@ -12,6 +12,7 @@ import 'app_localizations_mn.dart';
 import 'app_localizations_mr.dart';
 import 'app_localizations_my.dart';
 import 'app_localizations_ne.dart';
+import 'app_localizations_si.dart';
 import 'app_localizations_th.dart';
 import 'app_localizations_vi.dart';
 import 'app_localizations_zh.dart';
@@ -109,6 +110,7 @@ abstract class AppLocalizations {
     Locale('mr'),
     Locale('my'),
     Locale('ne'),
+    Locale('si'),
     Locale('th'),
     Locale('vi'),
     Locale('zh'),
@@ -9940,6 +9942,7 @@ class _AppLocalizationsDelegate
     'mr',
     'my',
     'ne',
+    'si',
     'th',
     'vi',
     'zh',
@@ -9978,6 +9981,8 @@ AppLocalizations lookupAppLocalizations(Locale locale) {
       return AppLocalizationsMy();
     case 'ne':
       return AppLocalizationsNe();
+    case 'si':
+      return AppLocalizationsSi();
     case 'th':
       return AppLocalizationsTh();
     case 'vi':
