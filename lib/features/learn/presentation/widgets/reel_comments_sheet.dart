@@ -17,21 +17,28 @@ import 'package:flutter_pecha/features/learn/presentation/widgets/reel_rail.dart
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// The comments sheet for a reel: newest first, paged by 20, with the app's
-/// comment composer at the bottom. The video keeps playing behind it.
-Future<void> showReelComments(BuildContext context, Reel reel) {
+/// comment composer at the bottom. The video keeps playing behind it, but
+/// not behind the sign-in drawer a guest gets from it: [onCovered] says when
+/// that is open.
+Future<void> showReelComments(
+  BuildContext context,
+  Reel reel, {
+  ValueChanged<bool>? onCovered,
+}) {
   return showModalBottomSheet<void>(
     context: context,
     isScrollControlled: true,
     useSafeArea: true,
     showDragHandle: true,
-    builder: (_) => _ReelCommentsSheet(reel: reel),
+    builder: (_) => _ReelCommentsSheet(reel: reel, onCovered: onCovered),
   );
 }
 
 class _ReelCommentsSheet extends ConsumerStatefulWidget {
-  const _ReelCommentsSheet({required this.reel});
+  const _ReelCommentsSheet({required this.reel, this.onCovered});
 
   final Reel reel;
+  final ValueChanged<bool>? onCovered;
 
   @override
   ConsumerState<_ReelCommentsSheet> createState() => _ReelCommentsSheetState();
@@ -61,7 +68,16 @@ class _ReelCommentsSheetState extends ConsumerState<_ReelCommentsSheet> {
   void _guardGuest() {
     if (!_focus.hasFocus || ref.read(reelViewerSignedInProvider)) return;
     _focus.unfocus();
-    LoginDrawer.show(context, ref, feature: 'learn_comment');
+    _askSignIn();
+  }
+
+  Future<void> _askSignIn() async {
+    widget.onCovered?.call(true);
+    try {
+      await LoginDrawer.show(context, ref, feature: 'learn_comment');
+    } finally {
+      widget.onCovered?.call(false);
+    }
   }
 
   Future<void> _load() async {
@@ -75,10 +91,14 @@ class _ReelCommentsSheetState extends ConsumerState<_ReelCommentsSheet> {
           .fetchComments(widget.reel.id, limit: _pageSize);
       if (!mounted) return;
       setState(() {
+        // Comments sent while this was loading may be newer than the page.
+        final fetched = {for (final c in page.comments) c.id};
+        final sent = _comments.where((c) => !fetched.contains(c.id)).toList();
         _comments
           ..clear()
+          ..addAll(sent)
           ..addAll(page.comments);
-        _total = page.total;
+        _total = page.total + sent.length;
         _loading = false;
       });
       ref.read(reelActionsProvider).setCommentCount(widget.reel.id, _total);
@@ -120,7 +140,7 @@ class _ReelCommentsSheetState extends ConsumerState<_ReelCommentsSheet> {
     final text = _controller.text.trim();
     if (text.isEmpty || _submitting) return;
     if (!ref.read(reelViewerSignedInProvider)) {
-      LoginDrawer.show(context, ref, feature: 'learn_comment');
+      _askSignIn();
       return;
     }
     setState(() => _submitting = true);

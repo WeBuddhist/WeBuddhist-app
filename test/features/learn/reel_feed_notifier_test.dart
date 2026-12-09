@@ -92,6 +92,26 @@ void main() {
     expect(feed.state.error, isNotNull);
   });
 
+  test('a failed next page is marked so it can be retried', () async {
+    final ds = _FakeDatasource({
+      null: ReelFeedPage(reels: [_reel('a')], nextCursor: 'p2'),
+      'p2': ReelFeedPage(reels: [_reel('b')]),
+    });
+    final feed = _notifier(ds);
+    await feed.ensureLoaded();
+
+    ds.failWith = Exception('offline');
+    await feed.loadMore();
+    expect(feed.state.loadMoreFailed, isTrue);
+    expect(feed.state.isLoadingMore, isFalse);
+    expect(feed.state.hasMore, isTrue);
+
+    ds.failWith = null;
+    await feed.loadMore();
+    expect(feed.state.loadMoreFailed, isFalse);
+    expect(feed.state.reels.map((r) => r.id), ['a', 'b']);
+  });
+
   test('removing and restoring a reel keeps its place', () async {
     final ds = _FakeDatasource({
       null: ReelFeedPage(reels: [_reel('a'), _reel('b'), _reel('c')]),

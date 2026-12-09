@@ -45,6 +45,7 @@ class ReelFeedState {
     this.isLoadingMore = false,
     this.hasLoaded = false,
     this.error,
+    this.loadMoreFailed = false,
     this.currentIndex = 0,
   });
 
@@ -58,6 +59,9 @@ class ReelFeedState {
 
   /// The last load's failure message, for the error view.
   final String? error;
+
+  /// The last next-page request failed; the end of the feed offers a retry.
+  final bool loadMoreFailed;
 
   /// The reel on screen, kept so returning to the tab resumes there.
   final int currentIndex;
@@ -73,6 +77,7 @@ class ReelFeedState {
     bool? hasLoaded,
     String? error,
     bool clearError = false,
+    bool? loadMoreFailed,
     int? currentIndex,
   }) {
     return ReelFeedState(
@@ -82,6 +87,7 @@ class ReelFeedState {
       isLoadingMore: isLoadingMore ?? this.isLoadingMore,
       hasLoaded: hasLoaded ?? this.hasLoaded,
       error: clearError ? null : (error ?? this.error),
+      loadMoreFailed: loadMoreFailed ?? this.loadMoreFailed,
       currentIndex: currentIndex ?? this.currentIndex,
     );
   }
@@ -162,7 +168,7 @@ class ReelFeedNotifier extends StateNotifier<ReelFeedState> {
     final cursor = state.nextCursor;
     if (cursor == null || state.isLoadingMore || state.isLoading) return;
     final generation = _generation;
-    state = state.copyWith(isLoadingMore: true);
+    state = state.copyWith(isLoadingMore: true, loadMoreFailed: false);
     try {
       final page = await _datasource.fetchFeed(
         tab: tab,
@@ -181,7 +187,7 @@ class ReelFeedNotifier extends StateNotifier<ReelFeedState> {
     } catch (e) {
       _logger.error('Failed to load more of the ${tab.apiValue} feed', e);
       if (mounted && generation == _generation) {
-        state = state.copyWith(isLoadingMore: false);
+        state = state.copyWith(isLoadingMore: false, loadMoreFailed: true);
       }
     }
   }

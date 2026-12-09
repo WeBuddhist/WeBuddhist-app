@@ -40,6 +40,16 @@ class _LearnScreenState extends ConsumerState<LearnScreen> {
   /// pauses it.
   bool _sheetOpen = false;
 
+  /// Something opened from one of those sheets (the sign-in drawer) covers
+  /// it, so playback pauses after all.
+  bool _sheetCovered = false;
+
+  void _onSheetCovered(bool covered) {
+    if (mounted && covered != _sheetCovered) {
+      setState(() => _sheetCovered = covered);
+    }
+  }
+
   /// The root-navigator route that hosts the tab shell. Space pages and
   /// other full-screen routes open on the root navigator, above the shell,
   /// so the shell's own route stays current under them; this one doesn't.
@@ -98,7 +108,12 @@ class _LearnScreenState extends ConsumerState<LearnScreen> {
     try {
       return await show();
     } finally {
-      if (mounted) setState(() => _sheetOpen = false);
+      if (mounted) {
+        setState(() {
+          _sheetOpen = false;
+          _sheetCovered = false;
+        });
+      }
     }
   }
 
@@ -116,7 +131,10 @@ class _LearnScreenState extends ConsumerState<LearnScreen> {
       });
       return true;
     },
-    onComments: (reel) => _withSheet(() => showReelComments(context, reel)),
+    onComments:
+        (reel) => _withSheet(
+          () => showReelComments(context, reel, onCovered: _onSheetCovered),
+        ),
     onToggleSave: (reel) async {
       if (!_requireSignIn('save')) return;
       if (!await _actions.toggleSave(reel)) _failed();
@@ -203,7 +221,8 @@ class _LearnScreenState extends ConsumerState<LearnScreen> {
     // covers the whole shell, so it pauses even with one of those open.
     final hostCovered = !(_shellHost?.isCurrent ?? true);
     final onScreen = ModalRoute.isCurrentOf(context) ?? true;
-    final visible = !hostCovered && (onScreen || _sheetOpen);
+    final visible =
+        !hostCovered && (onScreen || (_sheetOpen && !_sheetCovered));
 
     final Widget body;
     if (tab == ReelFeedTab.following && !signedIn) {
@@ -444,6 +463,14 @@ class _ReelFeedState extends ConsumerState<_ReelFeed> {
         onPageChanged: notifier.setCurrentIndex,
         itemBuilder: (context, i) {
           if (i >= reels.length) {
+            if (state.loadMoreFailed && !state.isLoadingMore) {
+              return _Message(
+                icon: AppAssets.monitorPlay,
+                title: l10n.learn_feed_error,
+                action: l10n.learn_retry,
+                onAction: notifier.loadMore,
+              );
+            }
             return const Center(
               child: CircularProgressIndicator(color: Colors.white),
             );
