@@ -24,7 +24,10 @@ def reel_id(key: str) -> str:
 
 
 def run(cmd):
-    subprocess.run(cmd, check=True, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
+    try:
+        subprocess.run(cmd, check=True, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, text=True)
+    except subprocess.CalledProcessError as e:
+        sys.exit(f"{cmd[0]} failed ({e.returncode}):\n{e.stderr}")
 
 
 def probe(src):
@@ -41,7 +44,8 @@ def probe(src):
 def build(clip):
     rid = reel_id(clip["key"])
     dest = OUT / rid
-    if (dest / "hls" / "master.m3u8").exists():
+    # probe.json is written last, so it marks a reel that finished building.
+    if (dest / "probe.json").exists():
         return rid, json.loads((dest / "probe.json").read_text())
     (dest / "hls").mkdir(parents=True, exist_ok=True)
     src = str(CLIPS_DIR / clip["src"])

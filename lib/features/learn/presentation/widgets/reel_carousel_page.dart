@@ -46,7 +46,8 @@ class ReelCarouselPage extends StatefulWidget {
   State<ReelCarouselPage> createState() => _ReelCarouselPageState();
 }
 
-class _ReelCarouselPageState extends State<ReelCarouselPage> {
+class _ReelCarouselPageState extends State<ReelCarouselPage>
+    with WidgetsBindingObserver {
   final _pages = PageController();
   int _index = 0;
   ReelViewSession? _session;
@@ -58,9 +59,21 @@ class _ReelCarouselPageState extends State<ReelCarouselPage> {
 
   List<ReelImage> get _images => widget.reel.images;
 
+  /// The app is in the foreground; background time isn't viewing time.
+  bool _appActive = true;
+
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    _sync();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    final active = state == AppLifecycleState.resumed;
+    if (active == _appActive) return;
+    _appActive = active;
     _sync();
   }
 
@@ -74,7 +87,7 @@ class _ReelCarouselPageState extends State<ReelCarouselPage> {
     }
   }
 
-  bool get _watching => widget.active && widget.visible;
+  bool get _watching => widget.active && widget.visible && _appActive;
 
   void _sync() {
     if (widget.active) {
@@ -113,6 +126,7 @@ class _ReelCarouselPageState extends State<ReelCarouselPage> {
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _advance?.cancel();
     _dwell?.cancel();
     _session?.end();

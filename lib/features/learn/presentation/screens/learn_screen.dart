@@ -40,6 +40,43 @@ class _LearnScreenState extends ConsumerState<LearnScreen> {
   /// pauses it.
   bool _sheetOpen = false;
 
+  /// The root-navigator route that hosts the tab shell. Space pages and
+  /// other full-screen routes open on the root navigator, above the shell,
+  /// so the shell's own route stays current under them; this one doesn't.
+  ModalRoute<Object?>? _shellHost;
+  GoRouterDelegate? _router;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final shell = Navigator.maybeOf(context);
+    final host = shell == null ? null : ModalRoute.of(shell.context);
+    if (!identical(host, _shellHost)) {
+      _shellHost?.secondaryAnimation?.removeStatusListener(_onCoverChange);
+      _shellHost = host;
+      host?.secondaryAnimation?.addStatusListener(_onCoverChange);
+    }
+    final router = GoRouter.maybeOf(context)?.routerDelegate;
+    if (!identical(router, _router)) {
+      _router?.removeListener(_onRouteChange);
+      _router = router;
+      router?.addListener(_onRouteChange);
+    }
+  }
+
+  void _onCoverChange(AnimationStatus _) => _onRouteChange();
+
+  void _onRouteChange() {
+    if (mounted) setState(() {});
+  }
+
+  @override
+  void dispose() {
+    _shellHost?.secondaryAnimation?.removeStatusListener(_onCoverChange);
+    _router?.removeListener(_onRouteChange);
+    super.dispose();
+  }
+
   bool get _signedIn => ref.read(reelViewerSignedInProvider);
 
   /// Asks a guest to sign in; true when already signed in.
@@ -162,9 +199,11 @@ class _LearnScreenState extends ConsumerState<LearnScreen> {
     final tab = ref.watch(reelFeedTabProvider);
     final signedIn = ref.watch(reelViewerSignedInProvider);
     // Something pushed over the tab (a space page, the sign-in sheet) pauses
-    // playback; the feed's own sheets don't.
+    // playback; the feed's own sheets don't. A page on the root navigator
+    // covers the whole shell, so it pauses even with one of those open.
+    final hostCovered = !(_shellHost?.isCurrent ?? true);
     final onScreen = ModalRoute.isCurrentOf(context) ?? true;
-    final visible = onScreen || _sheetOpen;
+    final visible = !hostCovered && (onScreen || _sheetOpen);
 
     final Widget body;
     if (tab == ReelFeedTab.following && !signedIn) {
@@ -301,9 +340,17 @@ class _ReelFeedState extends ConsumerState<_ReelFeed> {
   @override
   void initState() {
     super.initState();
-    Future.microtask(
-      () => ref.read(reelFeedProvider(widget.tab).notifier).ensureLoaded(),
-    );
+    _ensureLoaded();
+  }
+
+  /// Loads the first page; also when the feed is made afresh while this
+  /// stays on screen (signing in or out rebuilds it).
+  void _ensureLoaded() {
+    Future.microtask(() {
+      if (mounted) {
+        ref.read(reelFeedProvider(widget.tab).notifier).ensureLoaded();
+      }
+    });
   }
 
   @override
@@ -340,6 +387,7 @@ class _ReelFeedState extends ConsumerState<_ReelFeed> {
     final autoAdvance = ref.watch(reelAutoAdvanceProvider);
     final l10n = context.l10n;
 
+    if (!state.hasLoaded && !state.isLoading) _ensureLoaded();
     if (!state.hasLoaded || (state.isLoading && state.reels.isEmpty)) {
       return const Center(
         child: CircularProgressIndicator(color: Colors.white),
@@ -377,7 +425,9 @@ class _ReelFeedState extends ConsumerState<_ReelFeed> {
     }
 
     final reels = state.reels;
-    final current = state.currentIndex.clamp(0, reels.length - 1);
+    final pageCount = reels.length + (state.hasMore ? 1 : 0);
+    // Not clamped to the reels: on the "loading more" page no reel plays.
+    final current = state.currentIndex.clamp(0, pageCount - 1);
     _keepPagerOnCurrent(current);
     return RefreshIndicator(
       onRefresh: () async {
@@ -390,7 +440,7 @@ class _ReelFeedState extends ConsumerState<_ReelFeed> {
         // Builds the next and previous reel, so they're ready when swiped
         // to; with the visible one, at most three players exist.
         allowImplicitScrolling: true,
-        itemCount: reels.length + (state.hasMore ? 1 : 0),
+        itemCount: pageCount,
         onPageChanged: notifier.setCurrentIndex,
         itemBuilder: (context, i) {
           if (i >= reels.length) {

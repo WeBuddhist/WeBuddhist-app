@@ -111,6 +111,24 @@ void main() {
     });
   });
 
+  test('a wrongly typed field does not drop the page', () {
+    final page = ReelModel.pageFromJson({
+      'reels': [
+        _video(
+          overrides: {
+            'caption': 42,
+            'counts': {'likes': '1.2K'},
+          },
+        ),
+        {'id': 7, 'type': 'video'},
+        _video(overrides: {'id': 'r2'}),
+      ],
+    });
+    expect(page.reels.map((r) => r.id), ['r1', 'r2']);
+    expect(page.reels.first.caption, '');
+    expect(page.reels.first.counts.likes, 0);
+  });
+
   test('pageFromJson keeps the cursor and skips bad reels', () {
     final page = ReelModel.pageFromJson({
       'reels': [

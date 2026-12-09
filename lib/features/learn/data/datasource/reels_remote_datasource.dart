@@ -1,4 +1,5 @@
 import 'package:dio/dio.dart';
+import 'package:flutter_pecha/core/network/interceptors/retry_interceptor.dart';
 import 'package:flutter_pecha/core/config/api_config.dart';
 import 'package:flutter_pecha/features/connect/data/models/connect_post_comment_model.dart';
 import 'package:flutter_pecha/features/connect/domain/entities/connect_post_comment.dart';
@@ -16,6 +17,10 @@ class ReelsRemoteDatasource {
   final Dio dio;
 
   static const _noCache = {'no_cache': true};
+
+  /// For POSTs that would repeat their effect if replayed after a lost
+  /// reply (a second comment, share, report or batch of view events).
+  static final _noRetry = Options(extra: {RetryInterceptor.noRetryKey: true});
 
   /// `GET /feed/reels`. Omit [cursor] for the first page; [startPostId] puts
   /// that reel first (deep links, For you only). [languages] limits the feed
@@ -73,6 +78,7 @@ class ReelsRemoteDatasource {
     final response = await dio.post<Map<String, dynamic>>(
       '${ApiConfig.postsV2Path}/$reelId/shares',
       data: {if (channel != null) 'channel': channel, 'platform': _platform},
+      options: _noRetry,
     );
     final url = response.data?['url'];
     return url is String && url.isNotEmpty ? url : null;
@@ -89,6 +95,7 @@ class ReelsRemoteDatasource {
       dio.post<void>(
         '${ApiConfig.postsV2Path}/$reelId/reports',
         data: {'reason': reason, if (note != null) 'description': note},
+        options: _noRetry,
       );
 
   Future<ConnectPostCommentsPage> fetchComments(
@@ -110,6 +117,7 @@ class ReelsRemoteDatasource {
     final response = await dio.post<Map<String, dynamic>>(
       '${ApiConfig.postsV2Path}/$reelId/comments',
       data: {'text': text},
+      options: _noRetry,
     );
     return ConnectPostCommentModel.fromJson(
       response.data ?? const {},
@@ -125,6 +133,7 @@ class ReelsRemoteDatasource {
     data: {
       'events': [for (final event in events) event.toJson()],
     },
+    options: _noRetry,
   );
 
   Future<void> joinSpace(String spaceId) =>

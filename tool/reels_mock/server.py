@@ -306,7 +306,8 @@ def h_saved_list(ctx):
     q = ctx["q"]
     limit = max(1, min(30, int(q.get("limit", 20))))
     off = dec_cursor(q["cursor"])["o"] if q.get("cursor") else 0
-    ids = [i for i, _ in sorted(SAVES.items(), key=lambda kv: kv[1], reverse=True) if visible(REELS[i])]
+    ids = [i for i, _ in sorted(SAVES.items(), key=lambda kv: kv[1], reverse=True)
+           if i in REELS and visible(REELS[i])]
     page = ids[off: off + limit]
     nxt = enc_cursor({"o": off + limit}) if off + limit < len(ids) else None
     return 200, {"reels": [reel_dto(REELS[i], ctx["host"], True) for i in page], "next_cursor": nxt}
@@ -535,6 +536,11 @@ def h_delete_post(ctx, rid):
     require_auth(ctx)
     get_reel(rid, manage=True)
     del REELS[rid]
+    # Drop what pointed at it, so the saved list and likes don't hit a gone reel.
+    SAVES.pop(rid, None)
+    LIKES.pop(rid, None)
+    COMMENTS.pop(rid, None)
+    NOT_INTERESTED.discard(rid)
     return 204, None
 
 

@@ -58,6 +58,7 @@ abstract final class GroupViewSource {
     feed,
     eventPage,
     seriesInfo,
+    learn,
     groupChat,
     myPrayerRequests,
     push,

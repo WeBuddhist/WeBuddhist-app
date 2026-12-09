@@ -185,6 +185,7 @@ class _ReelCaptionState extends State<ReelCaption> {
           textScaler: MediaQuery.textScalerOf(context),
         )..layout(maxWidth: constraints.maxWidth);
         final clipped = painter.didExceedMaxLines;
+        painter.dispose();
 
         final Widget text;
         if (!clipped || _expanded) {

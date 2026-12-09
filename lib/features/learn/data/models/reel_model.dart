@@ -1,15 +1,15 @@
 import 'package:flutter_pecha/features/learn/domain/entities/reel.dart';
 
-/// Parses the backend's `ReelDTO` (RFC #1313, section 4.5). Unknown or
-/// missing fields fall back to safe defaults; a reel whose type isn't known,
+/// Parses the backend's `ReelDTO` (RFC #1313, section 4.5). Unknown, missing
+/// or wrongly typed fields fall back to safe defaults; a reel whose type isn't known,
 /// or that has nothing to show yet, parses to null and is skipped.
 class ReelModel {
   ReelModel._();
 
   static Reel? fromJson(Map<String, dynamic> json) {
-    final id = json['id'] as String?;
+    final id = _nonEmpty(json['id']);
     final type = ReelType.tryParse(json['type']);
-    if (id == null || id.isEmpty || type == null) return null;
+    if (id == null || type == null) return null;
 
     final video = _video(json['video']);
     final images = _images(json['images']);
@@ -27,14 +27,14 @@ class ReelModel {
       id: id,
       type: type,
       space: ReelSpace(
-        id: spaceJson['id'] as String? ?? '',
-        name: spaceJson['name'] as String? ?? '',
+        id: _str(spaceJson['id']),
+        name: _str(spaceJson['name']),
         avatarUrl: _nonEmpty(spaceJson['avatar_url']),
-        isFollowing: spaceJson['is_following'] as bool? ?? false,
+        isFollowing: spaceJson['is_following'] == true,
       ),
-      caption: json['caption'] as String? ?? '',
-      language: (json['language'] as String? ?? '').toUpperCase(),
-      publishedAt: DateTime.tryParse(json['published_at'] as String? ?? ''),
+      caption: _str(json['caption']),
+      language: (_str(json['language'])).toUpperCase(),
+      publishedAt: DateTime.tryParse(_str(json['published_at'])),
       video: video,
       images: images,
       fullTeaching: _fullTeaching(json['full_teaching']),
@@ -44,8 +44,8 @@ class ReelModel {
         shares: _int(countsJson['shares']),
       ),
       viewer: ReelViewer(
-        liked: viewerJson['liked'] as bool? ?? false,
-        saved: viewerJson['saved'] as bool? ?? false,
+        liked: viewerJson['liked'] == true,
+        saved: viewerJson['saved'] == true,
       ),
     );
   }
@@ -57,7 +57,7 @@ class ReelModel {
       reels: [
         if (list is List)
           for (final item in list.whereType<Map<String, dynamic>>())
-            if (fromJson(item) case final reel?) reel,
+            if (_tryParse(item) case final reel?) reel,
       ],
       nextCursor: _nonEmpty(json['next_cursor']),
     );
@@ -72,8 +72,8 @@ class ReelModel {
       hlsUrl: hls,
       mp4Url: mp4,
       duration: Duration(milliseconds: _int(value['duration_ms'])),
-      width: (value['width'] as num?)?.toInt(),
-      height: (value['height'] as num?)?.toInt(),
+      width: _intOrNull(value['width']),
+      height: _intOrNull(value['height']),
       coverUrl: _nonEmpty(value['cover_url']),
     );
   }
@@ -86,8 +86,8 @@ class ReelModel {
           ReelImage(
             url: url,
             thumbnailUrl: _nonEmpty(image['thumbnail_url']),
-            width: (image['width'] as num?)?.toInt(),
-            height: (image['height'] as num?)?.toInt(),
+            width: _intOrNull(image['width']),
+            height: _intOrNull(image['height']),
             altText: _nonEmpty(image['alt_text']),
           ),
     ];
@@ -110,7 +110,20 @@ class ReelModel {
     );
   }
 
-  static int _int(Object? value) => (value as num?)?.toInt() ?? 0;
+  /// One malformed reel is skipped instead of failing the whole page.
+  static Reel? _tryParse(Map<String, dynamic> json) {
+    try {
+      return fromJson(json);
+    } catch (_) {
+      return null;
+    }
+  }
+
+  static int _int(Object? value) => _intOrNull(value) ?? 0;
+
+  static int? _intOrNull(Object? value) => value is num ? value.toInt() : null;
+
+  static String _str(Object? value) => value is String ? value : '';
 
   static String? _nonEmpty(Object? value) =>
       value is String && value.trim().isNotEmpty ? value : null;

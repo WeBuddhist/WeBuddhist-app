@@ -249,9 +249,12 @@ final reelFeedProvider =
       ref,
       tab,
     ) {
-      // A new user (or a guest) gets a fresh feed: their own likes, saves
-      // and Following.
-      ref.watch(reelViewerSignedInProvider);
+      // Another account gets a fresh feed: its own likes, saves and
+      // Following. A guest account signing in to an existing account stays
+      // signed in, so the guest-account flag is part of the identity too.
+      ref.watch(
+        authProvider.select((a) => (a.isLoggedIn, a.isGuest, a.isGuestAccount)),
+      );
       return ReelFeedNotifier(
         tab: tab,
         datasource: ref.watch(reelsRemoteDatasourceProvider),

@@ -31,19 +31,20 @@ class ReelActions {
     }
   }
 
-  /// Likes or unlikes; returns false when the server refused (rolled back).
-  /// Likes or unlikes; returns false when the server refused (rolled back
-  /// to what it showed before). A tap while a request is out is ignored.
+  /// Likes or unlikes; returns false when the server refused, and puts back
+  /// only the like state and count. A tap while a request is out is ignored,
+  /// so nothing else can change those two meanwhile.
   Future<bool> toggleLike(Reel reel) async {
     if (!_pendingLike.add(reel.id)) return true;
-    final before = (reel.viewer, reel.counts);
-    final liked = !reel.viewer.liked;
+    final wasLiked = reel.viewer.liked;
+    final likesBefore = reel.counts.likes;
+    final liked = !wasLiked;
     _updateEverywhere(
       reel.id,
       (r) => r.copyWith(
         viewer: r.viewer.copyWith(liked: liked),
         counts: r.counts.copyWith(
-          likes: (before.$2.likes + (liked ? 1 : -1)).clamp(0, 1 << 31),
+          likes: (likesBefore + (liked ? 1 : -1)).clamp(0, 1 << 31),
         ),
       ),
     );
@@ -54,7 +55,10 @@ class ReelActions {
       _logger.error('Failed to ${liked ? 'like' : 'unlike'} ${reel.id}', e);
       _updateEverywhere(
         reel.id,
-        (r) => r.copyWith(viewer: before.$1, counts: before.$2),
+        (r) => r.copyWith(
+          viewer: r.viewer.copyWith(liked: wasLiked),
+          counts: r.counts.copyWith(likes: likesBefore),
+        ),
       );
       return false;
     } finally {
@@ -70,8 +74,8 @@ class ReelActions {
 
   Future<bool> toggleSave(Reel reel) async {
     if (!_pendingSave.add(reel.id)) return true;
-    final before = reel.viewer;
-    final saved = !reel.viewer.saved;
+    final wasSaved = reel.viewer.saved;
+    final saved = !wasSaved;
     _updateEverywhere(
       reel.id,
       (r) => r.copyWith(viewer: r.viewer.copyWith(saved: saved)),
@@ -81,7 +85,11 @@ class ReelActions {
       return true;
     } catch (e) {
       _logger.error('Failed to ${saved ? 'save' : 'unsave'} ${reel.id}', e);
-      _updateEverywhere(reel.id, (r) => r.copyWith(viewer: before));
+      // Only the save flag: a like that landed meanwhile stays.
+      _updateEverywhere(
+        reel.id,
+        (r) => r.copyWith(viewer: r.viewer.copyWith(saved: wasSaved)),
+      );
       return false;
     } finally {
       _pendingSave.remove(reel.id);

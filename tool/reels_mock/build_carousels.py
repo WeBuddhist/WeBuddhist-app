@@ -9,7 +9,7 @@ plus carousels.json (read by server.py) and the space avatars in media/spaces/.
 
 Usage: python3 build_carousels.py   (needs ImageMagick 7 `magick` and `cwebp`)
 """
-import json, subprocess, uuid
+import json, subprocess, sys, uuid
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -83,7 +83,11 @@ def reel_id(key):
 
 
 def run(cmd):
-    subprocess.run(cmd, check=True, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
+    try:
+        subprocess.run(cmd, check=True, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, text=True)
+    except subprocess.CalledProcessError as e:
+        # The tool's own message (a missing font, a bad path) is the useful part.
+        sys.exit(f"{cmd[0]} failed ({e.returncode}):\n{e.stderr}")
 
 
 def background(name, w, h, out):

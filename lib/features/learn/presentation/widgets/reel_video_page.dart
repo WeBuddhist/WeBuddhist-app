@@ -46,7 +46,8 @@ class ReelVideoPage extends StatefulWidget {
   State<ReelVideoPage> createState() => _ReelVideoPageState();
 }
 
-class _ReelVideoPageState extends State<ReelVideoPage> {
+class _ReelVideoPageState extends State<ReelVideoPage>
+    with WidgetsBindingObserver {
   final _logger = AppLogger('ReelVideoPage');
   VideoPlayerController? _controller;
   bool _failed = false;
@@ -62,10 +63,23 @@ class _ReelVideoPageState extends State<ReelVideoPage> {
 
   ReelVideo get _video => widget.reel.video!;
 
+  /// The app is in the foreground. In the background the player pauses
+  /// itself; the view session pauses too, so that time isn't watch time.
+  bool _appActive = true;
+
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     _open();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    final active = state == AppLifecycleState.resumed;
+    if (active == _appActive) return;
+    _appActive = active;
+    _sync();
   }
 
   Future<void> _open() async {
@@ -90,6 +104,11 @@ class _ReelVideoPageState extends State<ReelVideoPage> {
         return;
       }
       await controller.setLooping(!widget.autoAdvance);
+      // A fast swipe can close the page during that await too.
+      if (!mounted) {
+        await controller.dispose();
+        return;
+      }
       controller.addListener(_onTick);
       setState(() => _controller = controller);
       _sync();
@@ -115,7 +134,11 @@ class _ReelVideoPageState extends State<ReelVideoPage> {
   }
 
   bool get _shouldPlay =>
-      widget.active && widget.visible && !_userPaused && !_scrubbing;
+      widget.active &&
+      widget.visible &&
+      _appActive &&
+      !_userPaused &&
+      !_scrubbing;
 
   /// Starts or stops playback and the view session to match [_shouldPlay].
   void _sync() {
@@ -185,6 +208,7 @@ class _ReelVideoPageState extends State<ReelVideoPage> {
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _session?.end();
     _controller
       ?..removeListener(_onTick)
