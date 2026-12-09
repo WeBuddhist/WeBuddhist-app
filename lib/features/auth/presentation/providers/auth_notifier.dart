@@ -18,9 +18,11 @@ import 'package:flutter_pecha/features/auth/domain/usecases/request_phone_code_u
 import 'package:flutter_pecha/features/auth/domain/usecases/clear_guest_mode_and_onboarding_usecase.dart';
 import 'package:flutter_pecha/features/auth/domain/usecases/clear_guest_mode_usecase.dart';
 import 'package:flutter_pecha/features/auth/domain/usecases/continue_as_guest_usecase.dart';
+import 'package:flutter_pecha/features/auth/domain/usecases/start_guest_account_usecase.dart';
 import 'package:flutter_pecha/features/auth/presentation/providers/auth_providers.dart';
 import 'package:flutter_pecha/features/auth/presentation/providers/use_case_providers.dart';
 import 'package:flutter_pecha/features/auth/presentation/utils/auth_analytics.dart';
+import 'package:flutter_pecha/features/auth/presentation/utils/guest_merged_note.dart';
 import 'package:flutter_pecha/features/auth/domain/usecases/get_credentials_usecase.dart';
 import 'package:flutter_pecha/features/auth/domain/usecases/has_valid_credentials_usecase.dart';
 import 'package:flutter_pecha/features/auth/domain/usecases/initialize_auth_usecase.dart';
@@ -74,6 +76,10 @@ class AuthNotifier extends StateNotifier<AuthState> {
   /// await and discard their result if the epoch changed — prevents a stale
   /// onboarding prefetch from re-applying `isLoggedIn: true` after logout.
   int _authEpoch = 0;
+
+  /// The SMS code Android signed in with by reading the message itself. A
+  /// code typed in for it afterwards has nothing left to do.
+  String? _autoSignedInVerificationId;
 
   /// Epoch of the auth attempt analytics is identified as, or null once
   /// reset. See [_resetAnalyticsIdentity].
@@ -242,7 +248,9 @@ class AuthNotifier extends StateNotifier<AuthState> {
       }, (hasCredentials) => hasCredentials);
       _logger.debug('Credentials valid: $hasCredentials');
 
-      if (hasCredentials) {
+      if (hasCredentials && await _isGuestAccount()) {
+        await _restoreGuestAccount();
+      } else if (hasCredentials) {
         await _restoreCredentials();
       } else {
         await _checkGuestMode();
@@ -378,6 +386,150 @@ class AuthNotifier extends StateNotifier<AuthState> {
     }
   }
 
+  /// Whether the stored session is a guest's account. False when that
+  /// cannot be read: the session is then restored as an account's, which the
+  /// next refresh corrects.
+  Future<bool> _isGuestAccount() async {
+    try {
+      final result = await ref.read(authRepositoryProvider).isGuestAccount();
+      return result.getOrElse((_) => false);
+    } catch (e) {
+      _logger.warning('Could not check for a guest account: $e');
+      return false;
+    }
+  }
+
+  /// A guest with a backend account. The backend asks apps for fresh tokens
+  /// at each launch, from the device key; offline, the stored ones are kept.
+  /// A guest the backend no longer knows (they signed in on another device)
+  /// goes on as a guest without an account.
+  Future<void> _restoreGuestAccount() async {
+    final epoch = _authEpoch;
+    final repository = ref.read(authRepositoryProvider);
+    final renewed = await repository.renewGuestSession().timeout(
+      _restoreStepBudget,
+      onTimeout: () => const Right(true),
+    );
+    if (!_isAuthEpochCurrent(epoch)) return;
+    if (renewed.getOrElse((_) => true) == false) {
+      _logger.info('The backend no longer knows this guest');
+      await repository.endGuestAccount();
+      if (!_isAuthEpochCurrent(epoch)) return;
+      _applyLocalGuestState();
+      return;
+    }
+    // Offline, the stored token still names the guest.
+    final credentials = (await _getCredentialsUseCase(
+      const NoParams(),
+    )).fold<AuthCredentials?>((_) => null, (c) => c);
+    if (!_isAuthEpochCurrent(epoch)) return;
+    await _applyGuestAccountState(
+      credentials?.accessToken,
+      epoch: epoch,
+      logMessage: 'Guest account restored',
+    );
+  }
+
+  /// Signs the guest in with their backend account, making it with [name]
+  /// when this device has none. Returns null once signed in, or the failure:
+  /// [LoginFailureReason.guestNameRequired] means a name is needed.
+  Future<LoginFailure?> startGuestAccount({
+    String? name,
+    required AuthSource source,
+  }) async {
+    final epoch = _bumpAuthEpoch();
+    // The login page and drawer show their spinner meanwhile.
+    state = state.copyWith(isSigningIn: true);
+    final result = await ref.read(startGuestAccountUseCaseProvider)(
+      StartGuestAccountParams(name: name),
+    );
+    final failure = result.fold((f) => f, (_) => null);
+    if (failure != null) {
+      if (_isAuthEpochCurrent(epoch)) {
+        state = state.copyWith(isSigningIn: false);
+      }
+      final loginFailure =
+          failure is LoginFailure
+              ? failure
+              : LoginFailure(failure.message, LoginFailureReason.unknown);
+      // Asking for a name is the usual first step, not a failure.
+      if (loginFailure.reason != LoginFailureReason.guestNameRequired) {
+        _logger.warning('Guest sign-in failed: ${failure.message}');
+      }
+      return loginFailure;
+    }
+    if (!_isAuthEpochCurrent(epoch)) return null;
+    final guest = result.getOrElse((_) => throw StateError('unreachable'));
+    _authAnalytics.guestStarted(source: source);
+    ref.read(cacheInterceptorProvider).clearUserScoped();
+    await _applyGuestAccountState(
+      guest.credentials.accessToken,
+      epoch: epoch,
+      isLogin: true,
+      logMessage: guest.isNew ? 'Guest account made' : 'Guest account back',
+    );
+    return null;
+  }
+
+  /// Flips to a guest with an account: their id is stored and the profile
+  /// loaded first, as for a sign-in.
+  Future<void> _applyGuestAccountState(
+    String? accessToken, {
+    required int epoch,
+    required String logMessage,
+    bool isLogin = false,
+  }) async {
+    try {
+      final userId =
+          accessToken == null ? null : await _localUserIdFor(accessToken);
+      if (userId != null) {
+        await ref
+            .read(localStorageServiceProvider)
+            .set(StorageKeys.currentUserId, userId);
+        if (!_isAuthEpochCurrent(epoch)) return;
+        await _identifyAuthenticatedUser(
+          userId: userId,
+          isGuest: true,
+          epoch: epoch,
+          isLogin: isLogin,
+        );
+        if (!_isAuthEpochCurrent(epoch)) return;
+      }
+      await ref
+          .read(userProvider.notifier)
+          .initializeUser()
+          .timeout(_restoreStepBudget, onTimeout: () {});
+    } catch (e, st) {
+      _logger.error('Guest account step failed — keeping the session', e, st);
+    }
+    if (!_isAuthEpochCurrent(epoch) || !mounted) return;
+    state = state.copyWith(
+      isLoggedIn: true,
+      isLoading: false,
+      isSigningIn: false,
+      isGuest: false,
+      isGuestAccount: true,
+      // Guests skip onboarding; see RouteGuard.
+      hasCompletedOnboarding: null,
+      errorMessage: null,
+    );
+    _logger.info(logMessage);
+  }
+
+  /// A guest without a backend account.
+  void _applyLocalGuestState() {
+    state = state.copyWith(
+      isLoggedIn: true,
+      isLoading: false,
+      isSigningIn: false,
+      isGuest: true,
+      isGuestAccount: false,
+      hasCompletedOnboarding: null,
+      errorMessage: null,
+    );
+    unawaited(_markGuestSession());
+  }
+
   Future<void> _checkGuestMode() async {
     _logger.debug('No valid credentials found, checking guest mode');
 
@@ -389,15 +541,9 @@ class AuthNotifier extends StateNotifier<AuthState> {
       },
       (isGuest) {
         if (isGuest) {
-          // Restore guest mode
-          state = state.copyWith(
-            isLoggedIn: true,
-            isLoading: false,
-            isGuest: true,
-            errorMessage: null,
-          );
+          // A guest without a backend account (or whose session is gone).
+          _applyLocalGuestState();
           _logger.info('Guest mode restored from preferences');
-          unawaited(_markGuestSession());
         } else {
           // No credentials and not guest mode, user needs to log in
           _setLoggedOutState();
@@ -420,6 +566,15 @@ class AuthNotifier extends StateNotifier<AuthState> {
   /// guard preserves the intended route, so after re-login the user returns
   /// where they were. No additional navigation here.
   Future<void> handleSessionExpired() async {
+    if (state.isGuestAccount) {
+      // Even the device key did not bring the guest back. They stay a guest,
+      // without an account, and can make one again by giving a name.
+      _logger.info('Guest session ended — going on as a guest');
+      _bumpAuthEpoch();
+      await ref.read(authRepositoryProvider).endGuestAccount();
+      _applyLocalGuestState();
+      return;
+    }
     _logger.info('Session permanently expired — routing to login');
     _invalidateAuthSession();
     await _localLogoutUseCase(const NoParams());
@@ -511,6 +666,7 @@ class AuthNotifier extends StateNotifier<AuthState> {
     unawaited(
       start.autoSignIn?.then((autoCredentials) async {
         if (autoCredentials == null || !mounted) return;
+        _autoSignedInVerificationId = start.verificationId;
         _bumpAuthEpoch();
         await _handleSuccessfulLogin(
           autoCredentials,
@@ -535,6 +691,10 @@ class AuthNotifier extends StateNotifier<AuthState> {
     required String smsCode,
     AuthSource? source,
   }) async {
+    // Android already signed in with this code by reading the SMS, and that
+    // sign-in is finishing; the screen closes when it does. Finishing it a
+    // second time would cancel the first.
+    if (verificationId == _autoSignedInVerificationId) return null;
     _bumpAuthEpoch();
     final result = await ref.read(loginWithPhoneCodeUseCaseProvider)(
       LoginWithPhoneCodeParams(
@@ -604,6 +764,9 @@ class AuthNotifier extends StateNotifier<AuthState> {
     AuthSource? source,
   }) async {
     final epoch = _authEpoch;
+    // Read at once: it describes this sign-in, not a later one.
+    final guestMerged =
+        ref.read(authRepositoryProvider).takeGuestMergedIntoAccount();
 
     // 1. Clear the guest mode flag from storage before the router fires.
     await _clearGuestMode();
@@ -657,6 +820,9 @@ class AuthNotifier extends StateNotifier<AuthState> {
       onboardingStatus: onboardingStatus,
       logMessage: 'User authenticated',
     );
+    // A guest who signed in to an account they already had: say that what
+    // they did as a guest is on it now.
+    if (guestMerged && _isAuthEpochCurrent(epoch)) showGuestMergedNote();
     if (onboardingStatus == null) {
       unawaited(_refreshOnboardingStatus(skipDebounce: true));
     }
@@ -768,6 +934,7 @@ class AuthNotifier extends StateNotifier<AuthState> {
           isLoading: false,
           isLoggedIn: true,
           isGuest: true,
+          isGuestAccount: false,
         );
         _logger.info('Guest mode activated and persisted');
         _authAnalytics.guestStarted(source: source);
@@ -917,7 +1084,7 @@ class AuthNotifier extends StateNotifier<AuthState> {
   /// Called synchronously from the router redirect (fire-and-forget) so
   /// endpoint failures retry on later navigations without blocking transitions.
   void refreshOnboardingStatusIfNeeded() {
-    if (!state.isLoggedIn || state.isGuest) return;
+    if (!state.hasSession || state.isGuestAccount) return;
     if (state.hasCompletedOnboarding != null) return;
     unawaited(_refreshOnboardingStatus());
   }
@@ -938,6 +1105,25 @@ class AuthNotifier extends StateNotifier<AuthState> {
     }
   }
 
+  /// What this phone still holds for a guest account and has not sent: mala
+  /// counts, and reader settings changed moments ago. Run by [AuthService]
+  /// before a guest's sign-in is exchanged, while the guest's session still
+  /// works; the exchange revokes it, and signing in to an account that
+  /// already exists changes the user id these are kept under.
+  Future<void> sendGuestDataBeforeSignIn() async {
+    await Future.wait([_flushReaderSettings(), _flushMalaBeforeSignIn()]);
+  }
+
+  Future<void> _flushMalaBeforeSignIn() async {
+    try {
+      await ref
+          .read(malaSyncManagerProvider)
+          .flushAfterIdle(SyncReason.guestSignIn);
+    } catch (e) {
+      _logger.warning('Mala flush before sign-in failed (ignored): $e');
+    }
+  }
+
   /// Best-effort save of reader settings changed moments before sign-out.
   Future<void> _flushReaderSettings() async {
     try {
@@ -954,6 +1140,7 @@ class AuthNotifier extends StateNotifier<AuthState> {
       isLoading: false,
       isSigningIn: false,
       isGuest: false,
+      isGuestAccount: false,
       hasCompletedOnboarding: null,
     );
   }
@@ -974,6 +1161,8 @@ class AuthNotifier extends StateNotifier<AuthState> {
       isLoading: false,
       isSigningIn: false,
       isGuest: false,
+      // A guest who signed in: the account has what they did.
+      isGuestAccount: false,
       hasCompletedOnboarding: onboardingStatus,
       errorMessage: null,
     );
@@ -981,7 +1170,7 @@ class AuthNotifier extends StateNotifier<AuthState> {
   }
 
   Future<void> _refreshOnboardingStatus({bool skipDebounce = false}) async {
-    if (!state.isLoggedIn || state.isGuest) return;
+    if (!state.hasSession || state.isGuestAccount) return;
     if (state.hasCompletedOnboarding != null) return;
     if (_onboardingFetchInFlight) return;
 

@@ -2111,6 +2111,95 @@ class AppLocalizationsMr extends AppLocalizations {
       'तुम्हाला या स्पेसकडून संदेश आणि अपडेट्स मिळणे बंद होईल';
 
   @override
+  String get space_mala_name_label => 'माळेचे नाव';
+
+  @override
+  String get space_mala_name_hint => 'उदा. भैषज्य गुरू';
+
+  @override
+  String get space_mala_mantra => 'मंत्र';
+
+  @override
+  String get space_mala_script_label => 'मूळ लिपी';
+
+  @override
+  String get space_mala_script_hint => 'उदा. तिबेटी किंवा संस्कृत';
+
+  @override
+  String get space_mala_pronunciation_hint => 'या भाषेत तो कसा उच्चारला जातो';
+
+  @override
+  String get space_mala_back_to_space => 'स्पेसवर परत';
+
+  @override
+  String get space_malas_heading => 'माळा';
+
+  @override
+  String get space_mala_request_title => 'माळेची विनंती करा';
+
+  @override
+  String get space_mala_request_row => 'नवीन माळेची विनंती करा';
+
+  @override
+  String get space_mala_request_banner_title =>
+      'तुमची विनंती WeBuddhist टीमकडे जाते';
+
+  @override
+  String get space_mala_request_banner_body =>
+      'आम्ही प्रत्येक विनंतीचे पुनरावलोकन करून माळ जोडतो. ती तयार झाल्यावर तुम्हाला सूचना मिळेल.';
+
+  @override
+  String get space_mala_mantra_add_one => 'मूळ लिपी आवश्यक, उच्चार ऐच्छिक';
+
+  @override
+  String get space_mala_pronunciation => 'उच्चार';
+
+  @override
+  String get space_mala_beads_per_round => 'प्रति फेरी मणी';
+
+  @override
+  String get space_mala_reference_image => 'संदर्भ प्रतिमा (ऐच्छिक)';
+
+  @override
+  String get space_mala_notes_label => 'आमच्या टीमसाठी टिपा (ऐच्छिक)';
+
+  @override
+  String get space_mala_notes_hint =>
+      'परंपरा, गुरू, स्रोत किंवा आमच्या टीमला माहीत असावे असे काहीही';
+
+  @override
+  String get space_mala_send_request => 'विनंती पाठवा';
+
+  @override
+  String get space_mala_send_helper => 'पाठवण्यासाठी नाव आणि मूळ लिपी जोडा';
+
+  @override
+  String get space_mala_request_discard_title => 'ही विनंती रद्द करायची?';
+
+  @override
+  String get space_mala_request_failed =>
+      'विनंती पाठवता आली नाही. पुन्हा प्रयत्न करा.';
+
+  @override
+  String get space_mala_request_forbidden =>
+      'फक्त स्पेस ॲडमिन माळेची विनंती करू शकतात.';
+
+  @override
+  String get space_mala_request_sent_title => 'विनंती पाठवली';
+
+  @override
+  String get space_mala_request_sent_body =>
+      'धन्यवाद. आम्ही तुमच्या विनंतीचे पुनरावलोकन करून माळ लायब्ररीत जोडू. ती तयार झाल्यावर तुम्हाला सूचना मिळेल.';
+
+  @override
+  String get space_mala_in_review => 'पुनरावलोकनात';
+
+  @override
+  String space_mala_beads_sent_now(String count) {
+    return '$count मणी · आत्ताच पाठवली';
+  }
+
+  @override
   String get group_leave_space => 'स्पेस सोडा';
 
   @override
@@ -5568,4 +5657,80 @@ class AppLocalizationsMr extends AppLocalizations {
 
   @override
   String get calendar_try_again => 'Try again';
+
+  @override
+  String get guest_name_title => 'आम्ही तुम्हाला काय म्हणावे?';
+
+  @override
+  String get guest_name_subtitle =>
+      'अतिथी म्हणून पुढे जाण्यासाठी तुमचे नाव टाका. तुम्ही केलेले जतन करण्यासाठी कधीही साइन इन करा.';
+
+  @override
+  String get guest_name_hint => 'तुमचे नाव';
+
+  @override
+  String get guest_name_required => 'पुढे जाण्यासाठी तुमचे नाव टाका.';
+
+  @override
+  String get login_error_guest_too_many =>
+      'या नेटवर्कवरून खूप अतिथी सामील झाले आहेत. कृपया नंतर पुन्हा प्रयत्न करा.';
+
+  @override
+  String get guest_activity_added_to_account =>
+      'अतिथी म्हणून तुम्ही केलेले तुमच्या खात्यात जोडले गेले आहे.';
+
+  @override
+  String get space_entry_event_missing => 'हा कार्यक्रम सापडला नाही.';
+
+  @override
+  String get event_prayer_sign_in_hint =>
+      'प्रार्थना विनंती जोडण्यासाठी आणि इतरांसाठी प्रार्थना करण्यासाठी साइन इन करा.';
+
+  @override
+  String get event_live_tab_text => 'पाठ';
+
+  @override
+  String get home_live_events => 'लाइव्ह कार्यक्रम';
+
+  @override
+  String get event_prayer_voice_hint => 'किंवा तुमची विनंती बोला';
+
+  @override
+  String get event_prayer_voice_add_more => 'आवाजाने आणखी जोडा';
+
+  @override
+  String get event_prayer_voice_start => 'तुमची प्रार्थना विनंती बोला';
+
+  @override
+  String get event_prayer_voice_listening => 'ऐकत आहोत…';
+
+  @override
+  String get event_prayer_voice_cancel => 'रेकॉर्डिंग काढून टाका';
+
+  @override
+  String get event_prayer_voice_done => 'बोलणे पूर्ण झाले';
+
+  @override
+  String get event_prayer_voice_transcribing => 'तुमचे शब्द लिहिले जात आहेत…';
+
+  @override
+  String event_prayer_voice_seconds_left(int seconds) {
+    return '$seconds सेकंद शिल्लक';
+  }
+
+  @override
+  String get event_prayer_voice_nothing_heard =>
+      'काहीच ऐकू आले नाही. कृपया पुन्हा प्रयत्न करा.';
+
+  @override
+  String get event_prayer_voice_failed =>
+      'तुमचा आवाज मजकुरात बदलता आला नाही. कृपया पुन्हा प्रयत्न करा किंवा तुमची विनंती टाइप करा.';
+
+  @override
+  String get event_prayer_voice_mic_off =>
+      'मायक्रोफोन बंद आहे — सेटिंग्जमध्ये तो सुरू करा';
+
+  @override
+  String get event_prayer_too_long =>
+      'खूप मोठे आहे — कृपया तुमची विनंती लहान करा';
 }

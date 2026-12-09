@@ -19,6 +19,10 @@
 # stale URL secret goes unnoticed. Only the keys come from secrets, named with
 # the server's prefix: DEV_*, STAGING_*, or no prefix for prod.
 #
+# One exception: STT_API_URL, the speech-to-text worker for voice prayer
+# requests, comes from the secret of that name for both testing and prod (one
+# worker serves both); dev uses the dev worker written below.
+#
 # pubspec.yaml lists all three .env files as assets, so all three must exist,
 # but only the chosen server's file gets values. The other two are placeholders,
 # so a build never carries another server's keys.
@@ -33,12 +37,16 @@ case "$server" in
     environment="development"
     base_api_url="https://dev.api.webuddhist.com/api/v1"
     library_api_url="https://dev.library.webuddhist.com/api"
+    # Speech-to-text worker host; empty hides the voice prayer mic.
+    stt_api_url="https://webuddhist-worker-dev.onrender.com"
     ;;
   staging)
     prefix="STAGING_"
     environment="staging"
     base_api_url="https://test.api.webuddhist.com/api/v1"
     library_api_url="https://testing.library.webuddhist.com/api"
+    # From the STT_API_URL secret, shared with prod.
+    stt_api_url="${STT_API_URL:-}"
     ;;
   prod)
     prefix=""
@@ -46,6 +54,10 @@ case "$server" in
     base_api_url="https://api.webuddhist.com/api/v1"
     # The prod library does not serve /api yet (/api/v2/texts answers 404).
     library_api_url="https://library-prod.webuddhist.com"
+    # From the STT_API_URL secret, shared with testing. The store privacy
+    # answers must declare voice recordings; see "Before setting STT_API_URL"
+    # in lib/features/group_chat/doc/README.md.
+    stt_api_url="${STT_API_URL:-}"
     ;;
   *)
     echo "::error::Usage: create_env_files.sh <dev|staging|prod> (got '${server}')"
@@ -79,6 +91,15 @@ if (( ${#missing[@]} > 0 )); then
   exit 1
 fi
 
+# Optional: without a worker the app hides the mic, so the build goes on.
+stt_api_url="$(printf '%s' "$stt_api_url" | tr -d '[:space:]')"
+if [[ -z "$stt_api_url" ]]; then
+  echo "::notice::STT_API_URL is empty for the ${server} server; voice prayer requests are hidden."
+elif [[ "$stt_api_url" != https://* ]]; then
+  echo "::error::STT_API_URL must be an https:// worker host (no path)."
+  exit 1
+fi
+
 # --- The chosen server's file ------------------------------------------------
 {
   echo "BASE_API_URL=${base_api_url}"
@@ -98,6 +119,8 @@ fi
   echo "CLARITY_ENABLED=$(secret CLARITY_ENABLED)"
   # Venue search; it is hidden while the key is empty.
   echo "LOCATIONIQ_TOKEN=${LOCATIONIQ_TOKEN:-}"
+  # Voice prayer requests; the mic is hidden while this is empty.
+  echo "STT_API_URL=${stt_api_url}"
 } > ".env.${server}"
 
 # --- Placeholders for the other two servers ----------------------------------
@@ -116,6 +139,7 @@ summary="$(cat <<EOF
 | Entry file | \`lib/main_${server}.dart\` |
 | WeBuddhist API | ${base_api_url} |
 | Library API | ${library_api_url} |
+| Speech-to-text worker (\`STT_API_URL\`) | $( [[ -n "$stt_api_url" ]] && echo "set" || echo "empty (mic hidden)") |
 | Library key (\`${prefix}LIBRARY_API_KEY\`) | set |
 | PostHog key (\`${prefix}POSTHOG_API_KEY\`) | $(set_or_empty "$(secret POSTHOG_API_KEY)") |
 EOF

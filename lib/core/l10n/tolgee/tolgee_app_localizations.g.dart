@@ -4128,6 +4128,196 @@ class TolgeeAppLocalizations extends AppLocalizations {
   );
 
   @override
+  String get space_mala_name_label => TolgeeBridge.get(
+    localeName,
+    'space_mala_name_label',
+    () => _fallback.space_mala_name_label,
+  );
+
+  @override
+  String get space_mala_name_hint => TolgeeBridge.get(
+    localeName,
+    'space_mala_name_hint',
+    () => _fallback.space_mala_name_hint,
+  );
+
+  @override
+  String get space_mala_mantra => TolgeeBridge.get(
+    localeName,
+    'space_mala_mantra',
+    () => _fallback.space_mala_mantra,
+  );
+
+  @override
+  String get space_mala_script_label => TolgeeBridge.get(
+    localeName,
+    'space_mala_script_label',
+    () => _fallback.space_mala_script_label,
+  );
+
+  @override
+  String get space_mala_script_hint => TolgeeBridge.get(
+    localeName,
+    'space_mala_script_hint',
+    () => _fallback.space_mala_script_hint,
+  );
+
+  @override
+  String get space_mala_pronunciation_hint => TolgeeBridge.get(
+    localeName,
+    'space_mala_pronunciation_hint',
+    () => _fallback.space_mala_pronunciation_hint,
+  );
+
+  @override
+  String get space_mala_back_to_space => TolgeeBridge.get(
+    localeName,
+    'space_mala_back_to_space',
+    () => _fallback.space_mala_back_to_space,
+  );
+
+  @override
+  String get space_malas_heading => TolgeeBridge.get(
+    localeName,
+    'space_malas_heading',
+    () => _fallback.space_malas_heading,
+  );
+
+  @override
+  String get space_mala_request_title => TolgeeBridge.get(
+    localeName,
+    'space_mala_request_title',
+    () => _fallback.space_mala_request_title,
+  );
+
+  @override
+  String get space_mala_request_row => TolgeeBridge.get(
+    localeName,
+    'space_mala_request_row',
+    () => _fallback.space_mala_request_row,
+  );
+
+  @override
+  String get space_mala_request_banner_title => TolgeeBridge.get(
+    localeName,
+    'space_mala_request_banner_title',
+    () => _fallback.space_mala_request_banner_title,
+  );
+
+  @override
+  String get space_mala_request_banner_body => TolgeeBridge.get(
+    localeName,
+    'space_mala_request_banner_body',
+    () => _fallback.space_mala_request_banner_body,
+  );
+
+  @override
+  String get space_mala_mantra_add_one => TolgeeBridge.get(
+    localeName,
+    'space_mala_mantra_add_one',
+    () => _fallback.space_mala_mantra_add_one,
+  );
+
+  @override
+  String get space_mala_pronunciation => TolgeeBridge.get(
+    localeName,
+    'space_mala_pronunciation',
+    () => _fallback.space_mala_pronunciation,
+  );
+
+  @override
+  String get space_mala_beads_per_round => TolgeeBridge.get(
+    localeName,
+    'space_mala_beads_per_round',
+    () => _fallback.space_mala_beads_per_round,
+  );
+
+  @override
+  String get space_mala_reference_image => TolgeeBridge.get(
+    localeName,
+    'space_mala_reference_image',
+    () => _fallback.space_mala_reference_image,
+  );
+
+  @override
+  String get space_mala_notes_label => TolgeeBridge.get(
+    localeName,
+    'space_mala_notes_label',
+    () => _fallback.space_mala_notes_label,
+  );
+
+  @override
+  String get space_mala_notes_hint => TolgeeBridge.get(
+    localeName,
+    'space_mala_notes_hint',
+    () => _fallback.space_mala_notes_hint,
+  );
+
+  @override
+  String get space_mala_send_request => TolgeeBridge.get(
+    localeName,
+    'space_mala_send_request',
+    () => _fallback.space_mala_send_request,
+  );
+
+  @override
+  String get space_mala_send_helper => TolgeeBridge.get(
+    localeName,
+    'space_mala_send_helper',
+    () => _fallback.space_mala_send_helper,
+  );
+
+  @override
+  String get space_mala_request_discard_title => TolgeeBridge.get(
+    localeName,
+    'space_mala_request_discard_title',
+    () => _fallback.space_mala_request_discard_title,
+  );
+
+  @override
+  String get space_mala_request_failed => TolgeeBridge.get(
+    localeName,
+    'space_mala_request_failed',
+    () => _fallback.space_mala_request_failed,
+  );
+
+  @override
+  String get space_mala_request_forbidden => TolgeeBridge.get(
+    localeName,
+    'space_mala_request_forbidden',
+    () => _fallback.space_mala_request_forbidden,
+  );
+
+  @override
+  String get space_mala_request_sent_title => TolgeeBridge.get(
+    localeName,
+    'space_mala_request_sent_title',
+    () => _fallback.space_mala_request_sent_title,
+  );
+
+  @override
+  String get space_mala_request_sent_body => TolgeeBridge.get(
+    localeName,
+    'space_mala_request_sent_body',
+    () => _fallback.space_mala_request_sent_body,
+  );
+
+  @override
+  String get space_mala_in_review => TolgeeBridge.get(
+    localeName,
+    'space_mala_in_review',
+    () => _fallback.space_mala_in_review,
+  );
+
+  @override
+  String space_mala_beads_sent_now(String count) => TolgeeBridge.format(
+    localeName,
+    'space_mala_beads_sent_now',
+    <String, Object>{'count': count},
+    () => _fallback.space_mala_beads_sent_now(count),
+  );
+
+  @override
   String get group_leave_space => TolgeeBridge.get(
     localeName,
     'group_leave_space',
@@ -11066,5 +11256,160 @@ class TolgeeAppLocalizations extends AppLocalizations {
     localeName,
     'calendar_try_again',
     () => _fallback.calendar_try_again,
+  );
+
+  @override
+  String get guest_name_title => TolgeeBridge.get(
+    localeName,
+    'guest_name_title',
+    () => _fallback.guest_name_title,
+  );
+
+  @override
+  String get guest_name_subtitle => TolgeeBridge.get(
+    localeName,
+    'guest_name_subtitle',
+    () => _fallback.guest_name_subtitle,
+  );
+
+  @override
+  String get guest_name_hint => TolgeeBridge.get(
+    localeName,
+    'guest_name_hint',
+    () => _fallback.guest_name_hint,
+  );
+
+  @override
+  String get guest_name_required => TolgeeBridge.get(
+    localeName,
+    'guest_name_required',
+    () => _fallback.guest_name_required,
+  );
+
+  @override
+  String get login_error_guest_too_many => TolgeeBridge.get(
+    localeName,
+    'login_error_guest_too_many',
+    () => _fallback.login_error_guest_too_many,
+  );
+
+  @override
+  String get guest_activity_added_to_account => TolgeeBridge.get(
+    localeName,
+    'guest_activity_added_to_account',
+    () => _fallback.guest_activity_added_to_account,
+  );
+
+  @override
+  String get space_entry_event_missing => TolgeeBridge.get(
+    localeName,
+    'space_entry_event_missing',
+    () => _fallback.space_entry_event_missing,
+  );
+
+  @override
+  String get event_prayer_sign_in_hint => TolgeeBridge.get(
+    localeName,
+    'event_prayer_sign_in_hint',
+    () => _fallback.event_prayer_sign_in_hint,
+  );
+
+  @override
+  String get event_live_tab_text => TolgeeBridge.get(
+    localeName,
+    'event_live_tab_text',
+    () => _fallback.event_live_tab_text,
+  );
+
+  @override
+  String get home_live_events => TolgeeBridge.get(
+    localeName,
+    'home_live_events',
+    () => _fallback.home_live_events,
+  );
+
+  @override
+  String get event_prayer_voice_hint => TolgeeBridge.get(
+    localeName,
+    'event_prayer_voice_hint',
+    () => _fallback.event_prayer_voice_hint,
+  );
+
+  @override
+  String get event_prayer_voice_add_more => TolgeeBridge.get(
+    localeName,
+    'event_prayer_voice_add_more',
+    () => _fallback.event_prayer_voice_add_more,
+  );
+
+  @override
+  String get event_prayer_voice_start => TolgeeBridge.get(
+    localeName,
+    'event_prayer_voice_start',
+    () => _fallback.event_prayer_voice_start,
+  );
+
+  @override
+  String get event_prayer_voice_listening => TolgeeBridge.get(
+    localeName,
+    'event_prayer_voice_listening',
+    () => _fallback.event_prayer_voice_listening,
+  );
+
+  @override
+  String get event_prayer_voice_cancel => TolgeeBridge.get(
+    localeName,
+    'event_prayer_voice_cancel',
+    () => _fallback.event_prayer_voice_cancel,
+  );
+
+  @override
+  String get event_prayer_voice_done => TolgeeBridge.get(
+    localeName,
+    'event_prayer_voice_done',
+    () => _fallback.event_prayer_voice_done,
+  );
+
+  @override
+  String get event_prayer_voice_transcribing => TolgeeBridge.get(
+    localeName,
+    'event_prayer_voice_transcribing',
+    () => _fallback.event_prayer_voice_transcribing,
+  );
+
+  @override
+  String event_prayer_voice_seconds_left(int seconds) => TolgeeBridge.format(
+    localeName,
+    'event_prayer_voice_seconds_left',
+    <String, Object>{'seconds': seconds},
+    () => _fallback.event_prayer_voice_seconds_left(seconds),
+  );
+
+  @override
+  String get event_prayer_voice_nothing_heard => TolgeeBridge.get(
+    localeName,
+    'event_prayer_voice_nothing_heard',
+    () => _fallback.event_prayer_voice_nothing_heard,
+  );
+
+  @override
+  String get event_prayer_voice_failed => TolgeeBridge.get(
+    localeName,
+    'event_prayer_voice_failed',
+    () => _fallback.event_prayer_voice_failed,
+  );
+
+  @override
+  String get event_prayer_voice_mic_off => TolgeeBridge.get(
+    localeName,
+    'event_prayer_voice_mic_off',
+    () => _fallback.event_prayer_voice_mic_off,
+  );
+
+  @override
+  String get event_prayer_too_long => TolgeeBridge.get(
+    localeName,
+    'event_prayer_too_long',
+    () => _fallback.event_prayer_too_long,
   );
 }

@@ -3775,6 +3775,168 @@ abstract class AppLocalizations {
   /// **'You\'ll stop getting messages and updates from this space'**
   String get group_leave_confirm_message;
 
+  /// No description provided for @space_mala_name_label.
+  ///
+  /// In en, this message translates to:
+  /// **'Mala name'**
+  String get space_mala_name_label;
+
+  /// No description provided for @space_mala_name_hint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. Medicine Buddha'**
+  String get space_mala_name_hint;
+
+  /// No description provided for @space_mala_mantra.
+  ///
+  /// In en, this message translates to:
+  /// **'Mantra'**
+  String get space_mala_mantra;
+
+  /// No description provided for @space_mala_script_label.
+  ///
+  /// In en, this message translates to:
+  /// **'Original script'**
+  String get space_mala_script_label;
+
+  /// No description provided for @space_mala_script_hint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. Tibetan or Sanskrit'**
+  String get space_mala_script_hint;
+
+  /// No description provided for @space_mala_pronunciation_hint.
+  ///
+  /// In en, this message translates to:
+  /// **'How it sounds in this language'**
+  String get space_mala_pronunciation_hint;
+
+  /// No description provided for @space_mala_back_to_space.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to space'**
+  String get space_mala_back_to_space;
+
+  /// No description provided for @space_malas_heading.
+  ///
+  /// In en, this message translates to:
+  /// **'Malas'**
+  String get space_malas_heading;
+
+  /// No description provided for @space_mala_request_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Request a mala'**
+  String get space_mala_request_title;
+
+  /// No description provided for @space_mala_request_row.
+  ///
+  /// In en, this message translates to:
+  /// **'Request a new mala'**
+  String get space_mala_request_row;
+
+  /// No description provided for @space_mala_request_banner_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Your request goes to the WeBuddhist team'**
+  String get space_mala_request_banner_title;
+
+  /// No description provided for @space_mala_request_banner_body.
+  ///
+  /// In en, this message translates to:
+  /// **'We review every request and add the mala. You\'ll get a notification when it\'s ready.'**
+  String get space_mala_request_banner_body;
+
+  /// No description provided for @space_mala_mantra_add_one.
+  ///
+  /// In en, this message translates to:
+  /// **'Original script required, pronunciation optional'**
+  String get space_mala_mantra_add_one;
+
+  /// No description provided for @space_mala_pronunciation.
+  ///
+  /// In en, this message translates to:
+  /// **'Pronunciation'**
+  String get space_mala_pronunciation;
+
+  /// No description provided for @space_mala_beads_per_round.
+  ///
+  /// In en, this message translates to:
+  /// **'Beads per round'**
+  String get space_mala_beads_per_round;
+
+  /// No description provided for @space_mala_reference_image.
+  ///
+  /// In en, this message translates to:
+  /// **'Reference image (optional)'**
+  String get space_mala_reference_image;
+
+  /// No description provided for @space_mala_notes_label.
+  ///
+  /// In en, this message translates to:
+  /// **'Notes for our team (optional)'**
+  String get space_mala_notes_label;
+
+  /// No description provided for @space_mala_notes_hint.
+  ///
+  /// In en, this message translates to:
+  /// **'Lineage, teacher, sources, or anything else our team should know'**
+  String get space_mala_notes_hint;
+
+  /// No description provided for @space_mala_send_request.
+  ///
+  /// In en, this message translates to:
+  /// **'Send request'**
+  String get space_mala_send_request;
+
+  /// No description provided for @space_mala_send_helper.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a name and the original script to send'**
+  String get space_mala_send_helper;
+
+  /// No description provided for @space_mala_request_discard_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard this request?'**
+  String get space_mala_request_discard_title;
+
+  /// No description provided for @space_mala_request_failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t send the request. Try again.'**
+  String get space_mala_request_failed;
+
+  /// No description provided for @space_mala_request_forbidden.
+  ///
+  /// In en, this message translates to:
+  /// **'Only space admins can request a mala.'**
+  String get space_mala_request_forbidden;
+
+  /// No description provided for @space_mala_request_sent_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Request sent'**
+  String get space_mala_request_sent_title;
+
+  /// No description provided for @space_mala_request_sent_body.
+  ///
+  /// In en, this message translates to:
+  /// **'Thank you. We\'ll review your request and add the mala to the library. You\'ll receive a notification when it\'s ready.'**
+  String get space_mala_request_sent_body;
+
+  /// No description provided for @space_mala_in_review.
+  ///
+  /// In en, this message translates to:
+  /// **'In review'**
+  String get space_mala_in_review;
+
+  /// Under a requested mala's name on the Request sent sheet. count is already formatted for the locale.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} beads · Sent just now'**
+  String space_mala_beads_sent_now(String count);
+
   /// No description provided for @group_leave_space.
   ///
   /// In en, this message translates to:
@@ -9626,6 +9788,138 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Try again'**
   String get calendar_try_again;
+
+  /// No description provided for @guest_name_title.
+  ///
+  /// In en, this message translates to:
+  /// **'What should we call you?'**
+  String get guest_name_title;
+
+  /// No description provided for @guest_name_subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your name to continue as a guest. Sign in any time to keep what you\'ve done.'**
+  String get guest_name_subtitle;
+
+  /// No description provided for @guest_name_hint.
+  ///
+  /// In en, this message translates to:
+  /// **'Your name'**
+  String get guest_name_hint;
+
+  /// No description provided for @guest_name_required.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your name to continue.'**
+  String get guest_name_required;
+
+  /// No description provided for @login_error_guest_too_many.
+  ///
+  /// In en, this message translates to:
+  /// **'Too many guests joined from this network. Please try again later.'**
+  String get login_error_guest_too_many;
+
+  /// Shown after a guest signs in to an account they already had: what they did as a guest (spaces, events, mala counts) was merged into it
+  ///
+  /// In en, this message translates to:
+  /// **'What you did as a guest was added to your account.'**
+  String get guest_activity_added_to_account;
+
+  /// Shown when a link from a space's web page points to an event the app cannot find
+  ///
+  /// In en, this message translates to:
+  /// **'This event couldn\'t be found.'**
+  String get space_entry_event_missing;
+
+  /// No description provided for @event_prayer_sign_in_hint.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to add blessing requests and pray for others.'**
+  String get event_prayer_sign_in_hint;
+
+  /// Tab under a live collection event's stream that shows the text being recited
+  ///
+  /// In en, this message translates to:
+  /// **'Text'**
+  String get event_live_tab_text;
+
+  /// Heading of the sessions live now at the top of Home
+  ///
+  /// In en, this message translates to:
+  /// **'Live Events'**
+  String get home_live_events;
+
+  /// Beside the mic in an empty blessing request box
+  ///
+  /// In en, this message translates to:
+  /// **'Or speak your request'**
+  String get event_prayer_voice_hint;
+
+  /// Beside the mic once the request box has text
+  ///
+  /// In en, this message translates to:
+  /// **'Add more by voice'**
+  String get event_prayer_voice_add_more;
+
+  /// Mic button label: records the blessing request and writes it as text
+  ///
+  /// In en, this message translates to:
+  /// **'Speak your blessing request'**
+  String get event_prayer_voice_start;
+
+  /// Placeholder in the request box while recording
+  ///
+  /// In en, this message translates to:
+  /// **'Listening…'**
+  String get event_prayer_voice_listening;
+
+  /// Button that throws the voice recording away
+  ///
+  /// In en, this message translates to:
+  /// **'Discard recording'**
+  String get event_prayer_voice_cancel;
+
+  /// Button that stops recording and writes the speech as text
+  ///
+  /// In en, this message translates to:
+  /// **'Done speaking'**
+  String get event_prayer_voice_done;
+
+  /// Shown while the recording is turned into text
+  ///
+  /// In en, this message translates to:
+  /// **'Writing down your words…'**
+  String get event_prayer_voice_transcribing;
+
+  /// Countdown in the last seconds before recording stops by itself
+  ///
+  /// In en, this message translates to:
+  /// **'{seconds}s left'**
+  String event_prayer_voice_seconds_left(int seconds);
+
+  /// The recording had no speech
+  ///
+  /// In en, this message translates to:
+  /// **'We didn\'t hear anything. Please try again.'**
+  String get event_prayer_voice_nothing_heard;
+
+  /// Recording or speech-to-text failed
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t turn your voice into text. Please try again or type your request.'**
+  String get event_prayer_voice_failed;
+
+  /// The user refused microphone access
+  ///
+  /// In en, this message translates to:
+  /// **'Microphone is off — enable it in Settings'**
+  String get event_prayer_voice_mic_off;
+
+  /// Under the request box when the text is over the length limit
+  ///
+  /// In en, this message translates to:
+  /// **'Too long — please shorten your request'**
+  String get event_prayer_too_long;
 }
 
 class _AppLocalizationsDelegate

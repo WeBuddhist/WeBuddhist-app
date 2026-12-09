@@ -2,12 +2,16 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:fpdart/fpdart.dart' show Either;
 import 'package:flutter_pecha/core/analytics/media_analytics.dart';
 import 'package:flutter_pecha/core/analytics/share_analytics.dart';
 import 'package:flutter_pecha/core/config/locale/locale_notifier.dart';
 import 'package:flutter_pecha/core/config/router/app_routes.dart';
 import 'package:flutter_pecha/core/constants/app_assets.dart';
 import 'package:flutter_pecha/core/deep_linking/deep_link_url_builder.dart';
+import 'package:flutter_pecha/core/deep_linking/space_entry_coordinator.dart';
+import 'package:flutter_pecha/core/deep_linking/space_entry_link.dart';
+import 'package:flutter_pecha/core/error/failures.dart';
 import 'package:flutter_pecha/core/extensions/context_ext.dart';
 import 'package:flutter_pecha/core/services/share_url/share_url_service.dart';
 import 'package:flutter_pecha/core/l10n/intl_format_locale.dart';
@@ -18,6 +22,8 @@ import 'package:flutter_pecha/core/widgets/destructive_confirmation_dialog.dart'
 import 'package:flutter_pecha/core/widgets/error_state_widget.dart';
 import 'package:flutter_pecha/core/widgets/responsive_cover_image.dart';
 import 'package:flutter_pecha/features/auth/presentation/providers/state_providers.dart';
+import 'package:flutter_pecha/features/auth/presentation/utils/auth_analytics.dart';
+import 'package:flutter_pecha/features/auth/presentation/widgets/guest_name_sheet.dart';
 import 'package:flutter_pecha/features/auth/presentation/widgets/login_drawer.dart';
 import 'package:flutter_pecha/features/connect/presentation/utils/connect_event_attendance_utils.dart';
 import 'package:flutter_pecha/features/connect/presentation/utils/connect_event_filter_utils.dart';
@@ -135,6 +141,7 @@ class _GroupEventDetailScreenState
   bool _viewTracked = false;
   bool _didOpenPrayerRequests = false;
   bool _didOpenInitialEntry = false;
+  bool _spaceEntryPrompted = false;
 
   /// Keeps the opened collection's completion state alive while its reader
   /// sits above this page, so the chants it finishes are recorded and
@@ -153,6 +160,8 @@ class _GroupEventDetailScreenState
         unawaited(_openInitialEntry(entry));
       });
     }
+    _awaitSpaceEntryEvent();
+    _awaitSpaceEntryJoin();
     if (!widget.openPrayerRequests) return;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted || _didOpenPrayerRequests) return;
@@ -161,6 +170,84 @@ class _GroupEventDetailScreenState
       // the helper sends guests to login like the chip does.
       _openPrayerRequests(widget.eventId);
     });
+  }
+
+  /// Opened from a space's landing page link (#1274) by someone without a
+  /// session: once the event has loaded, [_promptSignInForSpaceEntry]. An
+  /// event the backend does not have is no reason to sign in: the link is
+  /// dropped and the user goes to login, with a message.
+  void _awaitSpaceEntryEvent() {
+    if (!_isPendingSpaceEntry()) return;
+    ref.listenManual<AsyncValue<Either<Failure, GroupEvent>>>(
+      groupEventDetailProvider(widget.eventId),
+      (_, next) {
+        if (_spaceEntryPrompted || (next.isLoading && !next.hasValue)) return;
+        _spaceEntryPrompted = true;
+        final missing =
+            next.valueOrNull?.fold(
+              (failure) => failure is NotFoundFailure,
+              (_) => false,
+            ) ??
+            false;
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (!mounted || !_isPendingSpaceEntry()) return;
+          if (missing) {
+            ref.read(pendingSpaceEntryProvider.notifier).state = null;
+            leaveMissingSpaceEntryEvent(context, AppRoutes.login);
+          } else {
+            _promptSignInForSpaceEntry();
+          }
+        });
+      },
+      fireImmediately: true,
+    );
+  }
+
+  /// Once a space entry link has made the user part of this event, the live
+  /// session opens over the page, as from Home's live card: the stream on
+  /// top, the event's content below (#1274). Only while the event is live
+  /// and can be followed online; otherwise the page stays.
+  void _awaitSpaceEntryJoin() {
+    ref.listenManual<String?>(spaceEntryJoinedProvider, (_, eventId) {
+      if (eventId != widget.eventId) return;
+      // Not while the tree builds, which this can run in.
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        ref.read(spaceEntryJoinedProvider.notifier).state = null;
+        unawaited(_openLiveAfterSpaceEntry());
+      });
+    }, fireImmediately: true);
+  }
+
+  Future<void> _openLiveAfterSpaceEntry() async {
+    final event = await _loadInitialEvent();
+    if (event == null || !event.isJoined || !mounted) return;
+    // The user moved on, or a sign-in sheet is still closing over it.
+    if (ModalRoute.of(context)?.isCurrent != true) return;
+    if (!event.isLiveAt(DateTime.now())) return;
+    if (!isGroupEventHybrid(event) && !isGroupEventOnline(event)) return;
+    await _enterPuja(event);
+  }
+
+  /// This page is the event of a space entry link and the user has no
+  /// session yet.
+  bool _isPendingSpaceEntry() =>
+      ref.read(pendingSpaceEntryProvider)?.eventId == widget.eventId &&
+      !ref.read(authProvider).hasSession;
+
+  /// Signed out, the sign-in prompt ("Continue as guest" or sign in) shows
+  /// over the event; a guest without an account is asked for their name.
+  /// Either can be closed; every action on the page asks again, as it does
+  /// for anyone without a session.
+  void _promptSignInForSpaceEntry() {
+    final auth = ref.read(authProvider);
+    if (auth.isGuest) {
+      unawaited(
+        continueAsGuestAccount(context, ref, source: AuthSource.spaceEntry),
+      );
+      return;
+    }
+    LoginDrawer.show(context, ref, feature: 'space_entry');
   }
 
   @override
@@ -178,6 +265,32 @@ class _GroupEventDetailScreenState
       (event) => event,
     );
 
+    return PopScope(
+      // Signed out, this page is open only from a space's landing page link
+      // (#1274). The screen beneath is Home, which needs a session: Back goes
+      // to login instead. A pop does not run the route guard, so it is done
+      // here.
+      canPop:
+          !ref.watch(
+            authProvider.select((auth) => !auth.isLoggedIn && !auth.isGuest),
+          ),
+      onPopInvokedWithResult: (didPop, _) {
+        if (didPop) return;
+        // Leaving the event says no to it: signing in from login afterwards
+        // does not join it.
+        ref.read(pendingSpaceEntryProvider.notifier).state = null;
+        context.go(AppRoutes.login);
+      },
+      child: _buildScaffold(context, isDark, eventAsync, loadedEvent),
+    );
+  }
+
+  Widget _buildScaffold(
+    BuildContext context,
+    bool isDark,
+    AsyncValue<Either<Failure, GroupEvent>> eventAsync,
+    GroupEvent? loadedEvent,
+  ) {
     return Scaffold(
       backgroundColor: isDark
           ? AppColors.scaffoldBackgroundDark
@@ -231,7 +344,12 @@ class _GroupEventDetailScreenState
           leading: IconButton(
             icon: const Icon(AppAssets.arrowLeft),
             onPressed: () {
-              if (context.canPop()) {
+              final auth = ref.read(authProvider);
+              if (!auth.isLoggedIn && !auth.isGuest) {
+                // As system Back: leaving says no to the event.
+                ref.read(pendingSpaceEntryProvider.notifier).state = null;
+                context.go(AppRoutes.login);
+              } else if (context.canPop()) {
                 context.pop();
               } else {
                 context.go(AppRoutes.home);
@@ -248,7 +366,7 @@ class _GroupEventDetailScreenState
             mainAxisSize: MainAxisSize.min,
             children: [
               IconButton(
-                icon: const Icon(AppAssets.readerShare),
+                icon: const Icon(AppAssets.share),
                 onPressed: _shareEvent,
                 iconSize: 22,
               ),
@@ -1261,12 +1379,15 @@ class _AttendeesRow extends StatelessWidget {
 
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
-      onTap: () => GroupEventParticipantsDrawer.show(
-        context,
-        eventId: eventId,
-        totalAttending: totalAttending,
-        isPast: isPast,
-      ),
+      onTap: () {
+        if (_promptSignedOutSignIn(context, feature: 'event_attendees')) return;
+        GroupEventParticipantsDrawer.show(
+          context,
+          eventId: eventId,
+          totalAttending: totalAttending,
+          isPast: isPast,
+        );
+      },
       child: Row(
         children: [
           for (var i = 0; i < stacked.length; i++)
@@ -1374,12 +1495,15 @@ class _EventGroupRow extends ConsumerWidget {
       borderRadius: BorderRadius.circular(14),
       child: InkWell(
         borderRadius: BorderRadius.circular(14),
-        onTap: () => context.push(
-          AppRoutes.groupProfilePath(
-            event.groupId,
-            source: GroupViewSource.eventPage,
-          ),
-        ),
+        onTap: () {
+          if (_promptSignedOutSignIn(context, feature: 'event_space')) return;
+          context.push(
+            AppRoutes.groupProfilePath(
+              event.groupId,
+              source: GroupViewSource.eventPage,
+            ),
+          );
+        },
         child: Padding(
           padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
           child: Row(
@@ -2592,4 +2716,15 @@ class _AboutPanel extends StatelessWidget {
       ],
     );
   }
+}
+
+/// Signed out, this page is open only from a space's landing page link
+/// (#1274), and every other page needs a session: instead of being sent to
+/// login, the user gets the sign-in prompt again. True when it showed.
+bool _promptSignedOutSignIn(BuildContext context, {required String feature}) {
+  final container = ProviderScope.containerOf(context, listen: false);
+  final auth = container.read(authProvider);
+  if (auth.isLoggedIn || auth.isGuest) return false;
+  LoginDrawer.showOver(context, feature: feature);
+  return true;
 }

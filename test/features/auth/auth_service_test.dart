@@ -6,6 +6,7 @@ import 'package:flutter_pecha/core/storage/storage_keys.dart';
 import 'package:flutter_pecha/features/auth/auth_service.dart';
 import 'package:flutter_pecha/features/auth/data/session/auth_token_api.dart';
 import 'package:flutter_pecha/features/auth/data/session/firebase_sign_in.dart';
+import 'package:flutter_pecha/features/auth/data/session/guest_device_key_store.dart';
 import 'package:flutter_pecha/features/auth/data/session/legacy_auth0_cleanup.dart';
 import 'package:flutter_pecha/features/auth/data/session/session_token_store.dart';
 import 'package:flutter_pecha/features/auth/domain/entities/account_names.dart';
@@ -13,12 +14,16 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// An unsigned JWT that expires [expiresIn] from now.
-String _jwt({Duration expiresIn = const Duration(hours: 1), String tag = ''}) {
+String _jwt({
+  Duration expiresIn = const Duration(hours: 1),
+  String tag = '',
+  String sub = 'u-1',
+}) {
   String seg(Map<String, dynamic> m) =>
       base64Url.encode(utf8.encode(jsonEncode(m))).replaceAll('=', '');
   final exp =
       DateTime.now().add(expiresIn).millisecondsSinceEpoch ~/ 1000;
-  return '${seg({'alg': 'HS256'})}.${seg({'sub': 'u-1', 'exp': exp, 'tag': tag})}.sig';
+  return '${seg({'alg': 'HS256'})}.${seg({'sub': sub, 'exp': exp, 'tag': tag})}.sig';
 }
 
 class _Store implements SessionTokenStore {
@@ -53,16 +58,36 @@ class _Api implements AuthTokenApi {
   final List<Object> refreshResults = [];
   final List<String> refreshes = [];
 
+  /// The guest token sent with each exchange.
+  final List<String?> exchangeGuestTokens = [];
+
+  /// Each guest call takes the next: a [GuestSession] or an error.
+  final List<Object> guestResults = [];
+  final List<({String key, String? name})> guestCalls = [];
+
   @override
   Future<SessionTokens> exchangeFirebaseToken({
     required String firebaseToken,
     String? firstName,
     String? lastName,
+    String? guestToken,
   }) async {
     exchanges.add((token: firebaseToken, first: firstName, last: lastName));
+    exchangeGuestTokens.add(guestToken);
     final result = exchangeResults.removeAt(0);
     if (result is SessionTokens) return result;
     if (result is Completer<SessionTokens>) return result.future;
+    throw result;
+  }
+
+  @override
+  Future<GuestSession> loginGuest({
+    required String deviceKey,
+    String? name,
+  }) async {
+    guestCalls.add((key: deviceKey, name: name));
+    final result = guestResults.removeAt(0);
+    if (result is GuestSession) return result;
     throw result;
   }
 
@@ -88,6 +113,7 @@ class _SignIn implements FirebaseSignIn {
     resendToken: 7,
   );
   Object smsCode = const FirebaseProof(idToken: 'firebase-phone');
+  int smsCodeSignIns = 0;
 
   final List<String> verified = [];
   int? lastResendToken;
@@ -118,7 +144,10 @@ class _SignIn implements FirebaseSignIn {
   Future<FirebaseProof> signInWithSmsCode({
     required String verificationId,
     required String smsCode,
-  }) => _answer(this.smsCode);
+  }) {
+    smsCodeSignIns++;
+    return _answer(this.smsCode);
+  }
 
   @override
   Future<void> signOutProviders() async => providerSignOuts++;
@@ -137,6 +166,28 @@ class _Cleanup implements LegacyAuth0Cleanup {
   }
 }
 
+class _Keys implements GuestDeviceKeyStore {
+  String key = 'k' * 40;
+  int replaced = 0;
+  int clears = 0;
+  Object? clearError;
+
+  @override
+  Future<String> readOrCreate() async => key;
+
+  @override
+  Future<String> replace() async {
+    replaced++;
+    return key = 'r' * 40;
+  }
+
+  @override
+  Future<void> clear() async {
+    clears++;
+    if (clearError != null) throw clearError!;
+  }
+}
+
 Matcher _authException(String code) =>
     isA<AuthException>().having((e) => e.code, 'code', code);
 
@@ -144,6 +195,7 @@ void main() {
   late _Store store;
   late _Api api;
   late _SignIn signIn;
+  late _Keys keys;
   late AuthService auth;
 
   AuthService build({bool legacyRemoved = false}) => AuthService.forTesting(
@@ -151,6 +203,7 @@ void main() {
     api: api,
     signIn: signIn,
     legacyCleanup: _Cleanup(legacyRemoved),
+    guestKeys: keys,
   );
 
   setUp(() {
@@ -158,6 +211,7 @@ void main() {
     store = _Store();
     api = _Api();
     signIn = _SignIn();
+    keys = _Keys();
     auth = build();
   });
 
@@ -217,6 +271,26 @@ void main() {
       await expectLater(
         auth.loginWithPhoneCode(verificationId: 'v-1', smsCode: '000000'),
         throwsA(_authException('invalid-verification-code')),
+      );
+    });
+
+    test("the provider's own words are kept for the logs", () async {
+      signIn.google = const FirebaseSignInException(
+        'google-unknownError',
+        '[16] Account reauth failed.',
+      );
+
+      await expectLater(
+        auth.loginWithGoogle(),
+        throwsA(
+          isA<AuthException>()
+              .having((e) => e.code, 'code', 'google-unknownError')
+              .having(
+                (e) => e.message,
+                'message',
+                contains('[16] Account reauth failed.'),
+              ),
+        ),
       );
     });
 
@@ -454,6 +528,55 @@ void main() {
       expect(await start.autoSignIn, isNull);
       // Only the typed code's exchange was ever stored.
       expect(store.tokens?.accessToken, session.accessToken);
+    });
+
+    test('a code typed while Android is signing in with it joins that '
+        'sign-in: one exchange, handed to the code screen', () async {
+      final sms = Completer<FirebaseProof?>();
+      signIn.phoneStart = PhoneVerificationCodeSent(
+        verificationId: 'v-1',
+        autoVerified: sms.future,
+      );
+      final start = await auth.requestPhoneCode('+919876543210');
+
+      // Android read the SMS; its exchange is on the wire.
+      final held = Completer<SessionTokens>();
+      api.exchangeResults.add(held);
+      sms.complete(const FirebaseProof(idToken: 'firebase-auto'));
+      await pumpEventQueue();
+      // The keyboard filled the same code in.
+      final typed = auth.loginWithPhoneCode(
+        verificationId: 'v-1',
+        smsCode: '123456',
+      );
+      held.complete(session);
+
+      expect((await typed).accessToken, session.accessToken);
+      expect(await start.autoSignIn, isNull);
+      expect(api.exchanges.single.token, 'firebase-auto');
+      expect(signIn.smsCodeSignIns, 0);
+      expect(store.tokens?.accessToken, session.accessToken);
+    });
+
+    test('a mistyped code is forgotten, so the right one is tried', () async {
+      await auth.requestPhoneCode('+919876543210');
+      signIn.smsCode = const FirebaseSignInException(
+        'invalid-verification-code',
+      );
+      await expectLater(
+        auth.loginWithPhoneCode(verificationId: 'v-1', smsCode: '000000'),
+        throwsA(_authException('invalid-verification-code')),
+      );
+
+      signIn.smsCode = const FirebaseProof(idToken: 'firebase-phone');
+      api.exchangeResults.add(session);
+      final tokens = await auth.loginWithPhoneCode(
+        verificationId: 'v-1',
+        smsCode: '123456',
+      );
+
+      expect(tokens.accessToken, session.accessToken);
+      expect(signIn.smsCodeSignIns, 2);
     });
 
     test('leaving the code screen drops a late automatic sign-in', () async {
@@ -779,5 +902,412 @@ void main() {
       await auth.initialize();
       expect(auth.takeLegacySessionRemoved(), isFalse);
     });
+  });
+
+  group('guest accounts', () {
+    final guestTokens = SessionTokens(
+      accessToken: _jwt(tag: 'guest'),
+      refreshToken: 'guest-refresh',
+    );
+    GuestSession guest({bool isNew = true}) =>
+        GuestSession(userId: 'g-1', isNew: isNew, tokens: guestTokens);
+
+    Future<bool?> prefsFlag(String key) async =>
+        (await SharedPreferences.getInstance()).getBool(key);
+
+    test(
+      'a guest with a name gets an account whose tokens are the session',
+      () async {
+        api.guestResults.add(guest());
+
+        final result = await auth.loginAsGuest(name: 'Tashi');
+
+        expect(result.isNew, isTrue);
+        expect(api.guestCalls.single, (key: keys.key, name: 'Tashi'));
+        expect(store.tokens?.accessToken, guestTokens.accessToken);
+        expect(await prefsFlag(StorageKeys.isGuestMode), isTrue);
+        expect(await auth.isGuestAccount(), isTrue);
+      },
+    );
+
+    test('a new guest without a name is asked for one', () async {
+      api.guestResults.add(
+        const AuthApiException(400, AuthTokenApi.guestNameRequired),
+      );
+
+      await expectLater(
+        auth.loginAsGuest(),
+        throwsA(_authException(AuthService.guestNameRequiredCode)),
+      );
+      expect(store.tokens, isNull);
+      expect(await auth.isGuestAccount(), isFalse);
+    });
+
+    test('too many guests from one network says when to try again', () async {
+      api.guestResults.add(
+        const AuthApiException(
+          429,
+          AuthTokenApi.tooManyGuestSignups,
+          retryAfter: Duration(hours: 1),
+        ),
+      );
+
+      await expectLater(
+        auth.loginAsGuest(name: 'Tashi'),
+        throwsA(
+          isA<AuthException>()
+              .having(
+                (e) => e.code,
+                'code',
+                AuthService.tooManyGuestSignupsCode,
+              )
+              .having((e) => e.retryAfter, 'retryAfter', Duration(hours: 1)),
+        ),
+      );
+    });
+
+    test('a device key the backend refuses is replaced once', () async {
+      api.guestResults.addAll([const AuthApiException(422, null), guest()]);
+
+      await auth.loginAsGuest(name: 'Tashi');
+
+      expect(keys.replaced, 1);
+      expect(api.guestCalls.map((c) => c.key), ['k' * 40, 'r' * 40]);
+    });
+
+    test(
+      'a refused refresh brings the guest back from the device key',
+      () async {
+        api.guestResults.addAll([guest(), guest(isNew: false)]);
+        await auth.loginAsGuest(name: 'Tashi');
+        final renewed = SessionTokens(
+          accessToken: _jwt(tag: 'renewed'),
+          refreshToken: 'guest-refresh-2',
+        );
+        api.guestResults
+          ..clear()
+          ..add(GuestSession(userId: 'g-1', isNew: false, tokens: renewed));
+        api.refreshResults.add(const AuthApiException(401, 'expired'));
+
+        final token = await auth.forceRefreshAccessToken();
+
+        expect(token, renewed.accessToken);
+        expect(store.tokens?.refreshToken, 'guest-refresh-2');
+        expect(api.guestCalls.last, (key: keys.key, name: null));
+      },
+    );
+
+    test('a guest the backend no longer knows ends like any session', () async {
+      api.guestResults.add(guest());
+      await auth.loginAsGuest(name: 'Tashi');
+      api.guestResults.add(
+        const AuthApiException(400, AuthTokenApi.guestNameRequired),
+      );
+      api.refreshResults.add(const AuthApiException(401, 'expired'));
+
+      await expectLater(
+        auth.forceRefreshAccessToken(),
+        throwsA(_authException(AuthService.refreshRejectedCode)),
+      );
+      expect(store.tokens, isNull);
+    });
+
+    for (final status in [500, 429]) {
+      test('a guest renewal answered $status keeps the session', () async {
+        api.guestResults.add(guest());
+        await auth.loginAsGuest(name: 'Tashi');
+        api.guestResults.add(AuthApiException(status, 'unwell'));
+
+        await expectLater(
+          auth.renewGuestSession(),
+          throwsA(isA<AuthApiException>()),
+        );
+        expect(store.tokens?.accessToken, guestTokens.accessToken);
+        expect(await auth.isGuestAccount(), isTrue);
+      });
+
+      test(
+        'a refused refresh whose renewal gets $status keeps the session',
+        () async {
+          api.guestResults.add(guest());
+          await auth.loginAsGuest(name: 'Tashi');
+          api.guestResults.add(AuthApiException(status, 'unwell'));
+          api.refreshResults.add(const AuthApiException(401, 'expired'));
+
+          await expectLater(
+            auth.forceRefreshAccessToken(),
+            throwsA(isNot(_authException(AuthService.refreshRejectedCode))),
+          );
+          expect(store.tokens, isNotNull);
+        },
+      );
+    }
+
+    test(
+      'a guest renewal is lost only when the backend asks for a name',
+      () async {
+        api.guestResults.add(guest());
+        await auth.loginAsGuest(name: 'Tashi');
+        api.guestResults.add(
+          const AuthApiException(400, AuthTokenApi.guestNameRequired),
+        );
+
+        expect(await auth.renewGuestSession(), isNull);
+      },
+    );
+
+    test('signing in sends the guest token, and the guest flags go', () async {
+      api.guestResults.add(guest());
+      await auth.loginAsGuest(name: 'Tashi');
+      api.exchangeResults.add(session);
+
+      await auth.loginWithGoogle();
+
+      expect(api.exchangeGuestTokens.single, guestTokens.accessToken);
+      expect(store.tokens?.accessToken, session.accessToken);
+      // AuthNotifier clears guest mode once signed in.
+      await auth.clearGuestMode();
+      expect(await auth.isGuestAccount(), isFalse);
+      expect(await prefsFlag(StorageKeys.isGuestMode), isNull);
+    });
+
+    test('a sign-in without a guest sends no guest token', () async {
+      api.exchangeResults.add(session);
+
+      await auth.loginWithGoogle();
+
+      expect(api.exchangeGuestTokens.single, isNull);
+    });
+
+    test('a guest who signs in forgets the device key', () async {
+      api.guestResults.add(guest());
+      await auth.loginAsGuest(name: 'Tashi');
+      api.exchangeResults.add(session);
+
+      await auth.loginWithPhoneCode(verificationId: 'v-1', smsCode: '123456');
+
+      expect(api.exchangeGuestTokens.single, guestTokens.accessToken);
+      expect(keys.clears, 1);
+    });
+
+    test('a sign-in without a guest keeps the device key', () async {
+      api.exchangeResults.add(session);
+
+      await auth.loginWithGoogle();
+
+      expect(keys.clears, 0);
+    });
+
+    test('a guest whose token could not be sent keeps the device key',
+        () async {
+      api.guestResults.add(
+        GuestSession(
+          userId: 'g-1',
+          isNew: true,
+          tokens: SessionTokens(
+            accessToken: _jwt(expiresIn: const Duration(hours: -1)),
+            refreshToken: 'guest-refresh',
+          ),
+        ),
+      );
+      await auth.loginAsGuest(name: 'Tashi');
+      api.refreshResults.add(const AuthApiException(500, 'unwell'));
+      api.exchangeResults.add(session);
+
+      var sends = 0;
+      auth.beforeGuestSignIn = () async => sends++;
+
+      await auth.loginWithGoogle();
+
+      // Nothing moved, so the guest still exists on the backend; and with
+      // no working guest session there was nothing to send first.
+      expect(api.exchangeGuestTokens.single, isNull);
+      expect(keys.clears, 0);
+      expect(sends, 0);
+      expect(store.tokens?.accessToken, session.accessToken);
+    });
+
+    test('a device key that cannot be forgotten does not stop the sign-in',
+        () async {
+      api.guestResults.add(guest());
+      await auth.loginAsGuest(name: 'Tashi');
+      keys.clearError = Exception('keychain locked');
+      api.exchangeResults.add(session);
+
+      final tokens = await auth.loginWithGoogle();
+
+      expect(tokens.accessToken, session.accessToken);
+      expect(store.tokens?.accessToken, session.accessToken);
+    });
+
+    test('a guest sends what the phone holds before the exchange', () async {
+      api.guestResults.add(guest());
+      await auth.loginAsGuest(name: 'Tashi');
+      api.exchangeResults.add(session);
+      final seen = <String?>[];
+      auth.beforeGuestSignIn = () async {
+        // Still the guest's session, and nothing exchanged yet.
+        seen.add(store.tokens?.accessToken);
+        expect(api.exchanges, isEmpty);
+      };
+
+      await auth.loginWithGoogle();
+
+      expect(seen, [guestTokens.accessToken]);
+      expect(api.exchanges, hasLength(1));
+    });
+
+    test('the guest session ending during the send does not cancel the '
+        'sign-in', () async {
+      api.guestResults.add(guest());
+      await auth.loginAsGuest(name: 'Tashi');
+      api.exchangeResults.add(session);
+      // A request of the send found the guest gone (handleSessionExpired).
+      auth.beforeGuestSignIn = auth.endGuestAccount;
+
+      final tokens = await auth.loginWithGoogle();
+
+      expect(tokens.accessToken, session.accessToken);
+      expect(store.tokens?.accessToken, session.accessToken);
+      // The guest is gone: nothing to carry over, and no key to forget.
+      expect(api.exchangeGuestTokens.single, isNull);
+      expect(keys.clears, 0);
+    });
+
+    test('a guest session renewed during the send carries the new token',
+        () async {
+      api.guestResults.add(guest());
+      await auth.loginAsGuest(name: 'Tashi');
+      api.exchangeResults.add(session);
+      final renewed = SessionTokens(
+        accessToken: _jwt(tag: 'renewed'),
+        refreshToken: 'guest-refresh-2',
+      );
+      // A request of the send got a 401 and the guest was renewed.
+      auth.beforeGuestSignIn = () async => store.tokens = renewed;
+
+      await auth.loginWithGoogle();
+
+      expect(api.exchangeGuestTokens.single, renewed.accessToken);
+      expect(keys.clears, 1);
+    });
+
+    test('a guest session ending after the sign-in keeps the account',
+        () async {
+      api.guestResults.add(guest());
+      await auth.loginAsGuest(name: 'Tashi');
+      api.exchangeResults.add(session);
+      await auth.loginWithGoogle();
+
+      // A late answer to one of the guest's requests.
+      await auth.endGuestAccount();
+
+      expect(store.tokens?.accessToken, session.accessToken);
+    });
+
+    test('a guest signing in to an existing account is told once', () async {
+      api.guestResults.add(guest());
+      await auth.loginAsGuest(name: 'Tashi');
+      // The backend merged the guest (u-1) into the account u-2.
+      api.exchangeResults.add(
+        SessionTokens(accessToken: _jwt(sub: 'u-2'), refreshToken: 'r-2'),
+      );
+
+      await auth.loginWithGoogle();
+
+      expect(auth.takeGuestMergedIntoAccount(), isTrue);
+      expect(auth.takeGuestMergedIntoAccount(), isFalse);
+    });
+
+    test('a guest who became a new account is told nothing', () async {
+      api.guestResults.add(guest());
+      await auth.loginAsGuest(name: 'Tashi');
+      // A new account is the guest's own row: same user id.
+      api.exchangeResults.add(session);
+
+      await auth.loginWithGoogle();
+
+      expect(auth.takeGuestMergedIntoAccount(), isFalse);
+    });
+
+    test('an account token whose id cannot be read tells nothing',
+        () async {
+      api.guestResults.add(guest());
+      await auth.loginAsGuest(name: 'Tashi');
+      api.exchangeResults.add(
+        const SessionTokens(accessToken: 'not-a-jwt', refreshToken: 'r-2'),
+      );
+
+      await auth.loginWithGoogle();
+
+      expect(auth.takeGuestMergedIntoAccount(), isFalse);
+    });
+
+    test('a sign-in without a guest is told nothing', () async {
+      api.exchangeResults.add(
+        SessionTokens(accessToken: _jwt(sub: 'u-2'), refreshToken: 'r-2'),
+      );
+
+      await auth.loginWithGoogle();
+
+      expect(auth.takeGuestMergedIntoAccount(), isFalse);
+    });
+
+    test('a sign-in without a guest sends nothing first', () async {
+      api.exchangeResults.add(session);
+      var runs = 0;
+      auth.beforeGuestSignIn = () async => runs++;
+
+      await auth.loginWithGoogle();
+
+      expect(runs, 0);
+    });
+
+    test('sending guest data that fails or hangs does not stop the sign-in',
+        () async {
+      api.guestResults.add(guest());
+      await auth.loginAsGuest(name: 'Tashi');
+      api.exchangeResults.addAll([session, session]);
+
+      auth.beforeGuestSignIn = () async => throw Exception('offline');
+      await auth.loginWithGoogle();
+      expect(store.tokens?.accessToken, session.accessToken);
+
+      // A guest again, whose send never answers.
+      api.guestResults.add(guest());
+      await auth.loginAsGuest(name: 'Tashi');
+      auth
+        ..beforeGuestSignInTimeout = const Duration(milliseconds: 50)
+        ..beforeGuestSignIn = () => Completer<void>().future;
+      await auth.loginWithGoogle();
+      expect(store.tokens?.accessToken, session.accessToken);
+      expect(api.exchanges, hasLength(2));
+    });
+
+    test('an account taken during sign-in is exchanged once more', () async {
+      api.exchangeResults.addAll([
+        const AuthApiException(409, AuthTokenApi.accountTakenDuringSignIn),
+        session,
+      ]);
+
+      await auth.loginWithGoogle();
+
+      expect(api.exchanges, hasLength(2));
+      expect(store.tokens?.accessToken, session.accessToken);
+    });
+
+    test(
+      'ending the guest account keeps guest mode, drops the session',
+      () async {
+        api.guestResults.add(guest());
+        await auth.loginAsGuest(name: 'Tashi');
+
+        await auth.endGuestAccount();
+
+        expect(store.tokens, isNull);
+        expect(await auth.isGuestAccount(), isFalse);
+        expect(await auth.isGuestMode(), isTrue);
+      },
+    );
   });
 }

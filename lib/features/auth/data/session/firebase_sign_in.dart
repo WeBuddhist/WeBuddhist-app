@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter_pecha/core/utils/app_logger.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 
 /// What a Firebase sign-in proves to the backend: a fresh ID token, plus the
@@ -79,6 +80,30 @@ class PhoneVerificationAutoVerified extends PhoneVerificationStart {
   return (first: name.substring(0, space), last: last.isEmpty ? null : last);
 }
 
+/// Whether Google sign-in on [platform] failed in a way a second try usually
+/// gets past. Android's Credential Manager sometimes fails the first sign-in
+/// and lets the next one through: an interrupted request, an unknown error,
+/// or "[16] Account reauth failed", which it reports as a cancel although
+/// nobody cancelled. A real cancel, and setup errors, are not retried.
+bool isRetryableGoogleFailure(
+  GoogleSignInException e,
+  TargetPlatform platform,
+) {
+  if (platform != TargetPlatform.android) return false;
+  return switch (e.code) {
+    GoogleSignInExceptionCode.interrupted ||
+    GoogleSignInExceptionCode.unknownError => true,
+    GoogleSignInExceptionCode.canceled => isGoogleReauthFailure(e),
+    _ => false,
+  };
+}
+
+/// Android's "[16] Account reauth failed": reported as a cancel, but the
+/// person did not cancel; Google failed.
+bool isGoogleReauthFailure(GoogleSignInException e) =>
+    e.code == GoogleSignInExceptionCode.canceled &&
+    (e.description?.contains('[16]') ?? false);
+
 /// Google, Apple and phone sign-in through Firebase Authentication.
 ///
 /// Firebase only proves who the person is. Each method signs in, takes the ID
@@ -112,8 +137,16 @@ class FirebaseSignInImpl implements FirebaseSignIn {
 
   final FirebaseAuth? _authOverride;
   final GoogleSignIn _googleSignIn;
+  final _logger = AppLogger('FirebaseSignIn');
 
   Future<void>? _googleInitialized;
+
+  /// Firebase sign-ins with an SMS code, by verification id. A code works
+  /// once, and on Android two tries can come at the same moment: Firebase
+  /// reading the SMS itself, and the code the keyboard fills in from it. The
+  /// second joins the first; trying the code again would fail as
+  /// `session-expired` ("the SMS code has expired"), so neither would sign in.
+  final _phoneSignIns = <String, Future<FirebaseProof>>{};
 
   FirebaseAuth get _auth {
     final override = _authOverride;
@@ -149,7 +182,7 @@ class FirebaseSignInImpl implements FirebaseSignIn {
     final auth = _auth;
     try {
       await _ensureGoogleInitialized();
-      final account = await _googleSignIn.authenticate();
+      final account = await _authenticateWithGoogle();
       final googleIdToken = account.authentication.idToken;
       if (googleIdToken == null || googleIdToken.isEmpty) {
         throw const FirebaseSignInException(
@@ -166,13 +199,33 @@ class FirebaseSignInImpl implements FirebaseSignIn {
       );
     } on GoogleSignInException catch (e) {
       throw FirebaseSignInException(
-        e.code == GoogleSignInExceptionCode.canceled
+        isGoogleReauthFailure(e)
+            // Still failing after the retry: an error to show and log, not
+            // a cancel to stay quiet about.
+            ? 'google-reauth-failed'
+            : e.code == GoogleSignInExceptionCode.canceled
             ? FirebaseSignInException.cancelled
             : 'google-${e.code.name}',
         e.description,
       );
     } finally {
       unawaited(signOutProviders());
+    }
+  }
+
+  /// Google's account picker, asked a second time when Android fails the
+  /// first in a way the next try usually gets past, so the person does not
+  /// have to tap the button again.
+  Future<GoogleSignInAccount> _authenticateWithGoogle() async {
+    try {
+      return await _googleSignIn.authenticate();
+    } on GoogleSignInException catch (e) {
+      if (!isRetryableGoogleFailure(e, defaultTargetPlatform)) rethrow;
+      _logger.warning(
+        'Google sign-in failed (${e.code.name}: ${e.description}); '
+        'trying once more',
+      );
+      return _googleSignIn.authenticate();
     }
   }
 
@@ -192,8 +245,11 @@ class FirebaseSignInImpl implements FirebaseSignIn {
     int? resendToken,
   }) async {
     final auth = _auth;
+    // A new code replaces any earlier one.
+    _phoneSignIns.clear();
     final started = Completer<PhoneVerificationStart>();
     final autoVerified = Completer<FirebaseProof?>();
+    String? sentVerificationId;
     void fail(Object error) {
       if (!started.isCompleted) started.completeError(error);
     }
@@ -207,11 +263,14 @@ class FirebaseSignInImpl implements FirebaseSignIn {
           // verified without an SMS. After: Android read the SMS itself.
           final instant = !started.isCompleted;
           if (!instant && autoVerified.isCompleted) return;
+          final sentId = sentVerificationId;
+          Future<FirebaseProof> signIn() =>
+              _proofFor(auth, () => auth.signInWithCredential(credential));
           try {
-            final proof = await _proofFor(
-              auth,
-              () => auth.signInWithCredential(credential),
-            );
+            final proof =
+                instant || sentId == null
+                    ? await signIn()
+                    : await _phoneSignIn(sentId, signIn);
             if (instant && !started.isCompleted) {
               started.complete(PhoneVerificationAutoVerified(proof));
             } else if (!autoVerified.isCompleted) {
@@ -229,6 +288,7 @@ class FirebaseSignInImpl implements FirebaseSignIn {
         verificationFailed: (e) => fail(_fromFirebase(e)),
         codeSent: (verificationId, resendToken) {
           if (started.isCompleted) return;
+          sentVerificationId = verificationId;
           started.complete(
             PhoneVerificationCodeSent(
               verificationId: verificationId,
@@ -253,15 +313,42 @@ class FirebaseSignInImpl implements FirebaseSignIn {
     required String smsCode,
   }) {
     final auth = _auth;
-    return _proofFor(
-      auth,
-      () => auth.signInWithCredential(
-        PhoneAuthProvider.credential(
-          verificationId: verificationId,
-          smsCode: smsCode,
+    return _phoneSignIn(
+      verificationId,
+      () => _proofFor(
+        auth,
+        () => auth.signInWithCredential(
+          PhoneAuthProvider.credential(
+            verificationId: verificationId,
+            smsCode: smsCode,
+          ),
         ),
       ),
     );
+  }
+
+  /// The sign-in already running (or done) for [verificationId], or a new
+  /// one from [signIn]. A failed one is forgotten, so a mistyped code can be
+  /// followed by the right one.
+  Future<FirebaseProof> _phoneSignIn(
+    String verificationId,
+    Future<FirebaseProof> Function() signIn,
+  ) {
+    final running = _phoneSignIns[verificationId];
+    if (running != null) return running;
+    final proof = signIn();
+    _phoneSignIns[verificationId] = proof;
+    unawaited(
+      proof.then<void>(
+        (_) {},
+        onError: (Object _) {
+          if (identical(_phoneSignIns[verificationId], proof)) {
+            _phoneSignIns.remove(verificationId);
+          }
+        },
+      ),
+    );
+    return proof;
   }
 
   @override

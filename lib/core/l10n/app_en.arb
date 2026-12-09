@@ -1223,6 +1223,41 @@
   "group_chat_notifications_muted": "Chat notifications muted",
   "group_chat_notifications_unmuted": "Chat notifications on",
   "group_leave_confirm_message": "You'll stop getting messages and updates from this space",
+  "space_mala_name_label": "Mala name",
+  "space_mala_name_hint": "e.g. Medicine Buddha",
+  "space_mala_mantra": "Mantra",
+  "space_mala_script_label": "Original script",
+  "space_mala_script_hint": "e.g. Tibetan or Sanskrit",
+  "space_mala_pronunciation_hint": "How it sounds in this language",
+  "space_mala_back_to_space": "Back to space",
+  "space_malas_heading": "Malas",
+  "space_mala_request_title": "Request a mala",
+  "space_mala_request_row": "Request a new mala",
+  "space_mala_request_banner_title": "Your request goes to the WeBuddhist team",
+  "space_mala_request_banner_body": "We review every request and add the mala. You'll get a notification when it's ready.",
+  "space_mala_mantra_add_one": "Original script required, pronunciation optional",
+  "space_mala_pronunciation": "Pronunciation",
+  "space_mala_beads_per_round": "Beads per round",
+  "space_mala_reference_image": "Reference image (optional)",
+  "space_mala_notes_label": "Notes for our team (optional)",
+  "space_mala_notes_hint": "Lineage, teacher, sources, or anything else our team should know",
+  "space_mala_send_request": "Send request",
+  "space_mala_send_helper": "Add a name and the original script to send",
+  "space_mala_request_discard_title": "Discard this request?",
+  "space_mala_request_failed": "Couldn't send the request. Try again.",
+  "space_mala_request_forbidden": "Only space admins can request a mala.",
+  "space_mala_request_sent_title": "Request sent",
+  "space_mala_request_sent_body": "Thank you. We'll review your request and add the mala to the library. You'll receive a notification when it's ready.",
+  "space_mala_in_review": "In review",
+  "space_mala_beads_sent_now": "{count} beads · Sent just now",
+  "@space_mala_beads_sent_now": {
+    "description": "Under a requested mala's name on the Request sent sheet. count is already formatted for the locale.",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
   "group_leave_space": "Leave space",
   "group_leave_space_confirm_title": "Leave this space?",
   "group_leave_space_failed": "Couldn't leave the space. Try again",
@@ -3084,5 +3119,80 @@
   "calendar_birthday_removed": "Birthday removed",
   "calendar_offline_toast": "You’re offline. Showing saved dates.",
   "calendar_load_failed_toast": "Couldn’t load the calendar.",
-  "calendar_try_again": "Try again"
+  "calendar_try_again": "Try again",
+  "guest_name_title": "What should we call you?",
+  "guest_name_subtitle": "Enter your name to continue as a guest. Sign in any time to keep what you've done.",
+  "guest_name_hint": "Your name",
+  "guest_name_required": "Enter your name to continue.",
+  "login_error_guest_too_many": "Too many guests joined from this network. Please try again later.",
+  "guest_activity_added_to_account": "What you did as a guest was added to your account.",
+  "@guest_activity_added_to_account": {
+    "description": "Shown after a guest signs in to an account they already had: what they did as a guest (spaces, events, mala counts) was merged into it"
+  },
+  "space_entry_event_missing": "This event couldn't be found.",
+  "@space_entry_event_missing": {
+    "description": "Shown when a link from a space's web page points to an event the app cannot find"
+  },
+  "event_prayer_sign_in_hint": "Sign in to add blessing requests and pray for others.",
+  "event_live_tab_text": "Text",
+  "@event_live_tab_text": {
+    "description": "Tab under a live collection event's stream that shows the text being recited"
+  },
+  "home_live_events": "Live Events",
+  "@home_live_events": {
+    "description": "Heading of the sessions live now at the top of Home"
+  },
+  "event_prayer_voice_hint": "Or speak your request",
+  "@event_prayer_voice_hint": {
+    "description": "Beside the mic in an empty blessing request box"
+  },
+  "event_prayer_voice_add_more": "Add more by voice",
+  "@event_prayer_voice_add_more": {
+    "description": "Beside the mic once the request box has text"
+  },
+  "event_prayer_voice_start": "Speak your blessing request",
+  "@event_prayer_voice_start": {
+    "description": "Mic button label: records the blessing request and writes it as text"
+  },
+  "event_prayer_voice_listening": "Listening…",
+  "@event_prayer_voice_listening": {
+    "description": "Placeholder in the request box while recording"
+  },
+  "event_prayer_voice_cancel": "Discard recording",
+  "@event_prayer_voice_cancel": {
+    "description": "Button that throws the voice recording away"
+  },
+  "event_prayer_voice_done": "Done speaking",
+  "@event_prayer_voice_done": {
+    "description": "Button that stops recording and writes the speech as text"
+  },
+  "event_prayer_voice_transcribing": "Writing down your words…",
+  "@event_prayer_voice_transcribing": {
+    "description": "Shown while the recording is turned into text"
+  },
+  "event_prayer_voice_seconds_left": "{seconds}s left",
+  "@event_prayer_voice_seconds_left": {
+    "description": "Countdown in the last seconds before recording stops by itself",
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "event_prayer_voice_nothing_heard": "We didn't hear anything. Please try again.",
+  "@event_prayer_voice_nothing_heard": {
+    "description": "The recording had no speech"
+  },
+  "event_prayer_voice_failed": "Couldn't turn your voice into text. Please try again or type your request.",
+  "@event_prayer_voice_failed": {
+    "description": "Recording or speech-to-text failed"
+  },
+  "event_prayer_voice_mic_off": "Microphone is off — enable it in Settings",
+  "@event_prayer_voice_mic_off": {
+    "description": "The user refused microphone access"
+  },
+  "event_prayer_too_long": "Too long — please shorten your request",
+  "@event_prayer_too_long": {
+    "description": "Under the request box when the text is over the length limit"
+  }
 }

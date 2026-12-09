@@ -164,6 +164,7 @@ class GroupPracticesNotifier extends StateNotifier<GroupPracticesState> {
         language: language,
         skip: 0,
         limit: _limit,
+        types: spaceFeedPracticeTypes,
       );
     } finally {
       _firstPageInFlight = false;
@@ -207,6 +208,7 @@ class GroupPracticesNotifier extends StateNotifier<GroupPracticesState> {
       language: _ref.read(contentLanguageProvider),
       skip: state.skip,
       limit: _limit,
+      types: spaceFeedPracticeTypes,
     );
 
     if (!mounted || generation != _requestGeneration) return;
@@ -257,18 +259,31 @@ final groupPracticesProvider = StateNotifierProvider.autoDispose
         stored: repository.readStoredGroupPractices(
           groupId,
           language: language,
+          types: spaceFeedPracticeTypes,
         ),
       );
       notifier.loadInitial();
       return notifier;
     });
 
+/// Moves when a space's practices are read again. The space's chant
+/// books, listed apart from its other practices, watch it to be read again
+/// with them.
+final spacePracticesEpochProvider = StateProvider.autoDispose
+    .family<int, String>((ref, groupId) => 0);
+
 void refreshGroupPractices(WidgetRef ref, String groupId) {
+  if (ref.exists(spacePracticesEpochProvider(groupId))) {
+    ref.read(spacePracticesEpochProvider(groupId).notifier).state++;
+  }
   if (!ref.exists(groupPracticesProvider(groupId))) return;
   ref.read(groupPracticesProvider(groupId).notifier).loadInitial();
 }
 
 void refreshGroupPracticesFromRef(Ref ref, String groupId) {
+  if (ref.exists(spacePracticesEpochProvider(groupId))) {
+    ref.read(spacePracticesEpochProvider(groupId).notifier).state++;
+  }
   if (!ref.exists(groupPracticesProvider(groupId))) return;
   ref.read(groupPracticesProvider(groupId).notifier).loadInitial();
 }
@@ -276,6 +291,9 @@ void refreshGroupPracticesFromRef(Ref ref, String groupId) {
 /// For work that can outlive the screen that started it, where a [WidgetRef]
 /// would already be disposed.
 void refreshGroupPracticesIn(ProviderContainer container, String groupId) {
+  if (container.exists(spacePracticesEpochProvider(groupId))) {
+    container.read(spacePracticesEpochProvider(groupId).notifier).state++;
+  }
   if (!container.exists(groupPracticesProvider(groupId))) return;
   container.read(groupPracticesProvider(groupId).notifier).loadInitial();
 }

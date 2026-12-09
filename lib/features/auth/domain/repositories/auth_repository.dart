@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:fpdart/fpdart.dart';
 import 'package:flutter_pecha/core/error/failures.dart';
 import 'package:flutter_pecha/features/auth/domain/entities/auth_credentials.dart';
+import 'package:flutter_pecha/features/auth/domain/entities/guest_sign_in.dart';
 import 'package:flutter_pecha/features/auth/domain/entities/phone_code_start.dart';
 import 'package:flutter_pecha/features/auth/domain/entities/user.dart';
 import 'package:flutter_pecha/features/auth/domain/entities/username_update_result.dart';
@@ -20,6 +21,10 @@ abstract class AuthRepository {
 
   /// Whether [initialize] signed out such a session. Reads true once.
   bool takeLegacySessionRemoved();
+
+  /// Whether the last sign-in was a guest's into an account that already
+  /// existed, which the backend added what the guest did to. Reads true once.
+  bool takeGuestMergedIntoAccount();
 
   // ========== Authentication Operations ==========
 
@@ -71,6 +76,20 @@ abstract class AuthRepository {
 
   /// Clear guest mode
   Future<Either<Failure, void>> clearGuestMode();
+
+  /// Signs this device's guest in with their backend account, making it
+  /// first (with [name]) when there is none.
+  Future<Either<Failure, GuestSignIn>> loginAsGuest({String? name});
+
+  /// Whether the guest has a backend account (see `AuthService`).
+  Future<Either<Failure, bool>> isGuestAccount();
+
+  /// New tokens for the signed-in guest from the device key. Right(false)
+  /// when the backend no longer knows the guest; Left on a network failure.
+  Future<Either<Failure, bool>> renewGuestSession();
+
+  /// Ends the guest's backend session; guest mode stays.
+  Future<Either<Failure, void>> endGuestAccount();
 
   // ========== User Data Operations ==========
 

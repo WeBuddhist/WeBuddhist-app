@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_pecha/core/analytics/share_analytics.dart';
 import 'package:flutter_pecha/core/constants/app_assets.dart';
@@ -19,6 +21,7 @@ import 'package:flutter_pecha/features/group_profile/domain/entities/group_profi
 import 'package:flutter_pecha/features/group_profile/presentation/providers/group_accumulator_providers.dart';
 import 'package:flutter_pecha/features/group_profile/presentation/providers/group_profile_providers.dart';
 import 'package:flutter_pecha/features/plans/data/utils/plan_date_format.dart';
+import 'package:flutter_pecha/features/practice/presentation/widgets/chants/chant_book_card.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:go_router/go_router.dart';
@@ -55,6 +58,10 @@ class ConnectPracticeCard extends ConsumerStatefulWidget {
   final bool? isJoiningAccumulator;
   final VoidCallback? onAccumulatorTap;
   final VoidCallback? onAccumulatorJoinTap;
+
+  /// Cover size of a chant book in a feed or a space's Practices tab:
+  /// a little larger than the Chants rail's, as it has the row to itself.
+  static const double chantBookCoverWidth = 200;
 
   @override
   ConsumerState<ConnectPracticeCard> createState() =>
@@ -93,12 +100,7 @@ class _ConnectPracticeCardState extends ConsumerState<ConnectPracticeCard> {
         lineHeight,
       ),
       GroupPracticeType.collection when practice.collection != null =>
-        _buildCollectionCard(
-          practice,
-          practice.collection!,
-          isDark,
-          lineHeight,
-        ),
+        _buildCollectionCard(practice, practice.collection!, isDark),
       _ => const SizedBox.shrink(),
     };
   }
@@ -437,19 +439,11 @@ class _ConnectPracticeCardState extends ConsumerState<ConnectPracticeCard> {
     GroupPractice practice,
     GroupRecitationCollection collection,
     bool isDark,
-    double? lineHeight,
   ) {
     final groupId =
         practice.groupId?.trim().isNotEmpty == true
             ? practice.groupId!
             : collection.groupId;
-    final itemCountLabel =
-        collection.itemCount > 0
-            ? context.l10n.my_recitation_collection_chant_count(
-              collection.itemCount,
-            )
-            : null;
-
     return Material(
       type: MaterialType.transparency,
       child: InkWell(
@@ -475,54 +469,30 @@ class _ConnectPracticeCardState extends ConsumerState<ConnectPracticeCard> {
                 groupId: groupId,
               ),
             ),
+            // The Chants page's card, so a chant book looks the same here
+            // as in the Chants collection and stands apart from the
+            // full-width banners of other practices. The InkWell above
+            // takes the tap.
             Padding(
               padding: const EdgeInsets.fromLTRB(
                 ConnectFeedCardLayout.horizontalPadding,
                 ConnectFeedCardLayout.bodyTopSpacing,
                 ConnectFeedCardLayout.horizontalPadding,
-                ConnectFeedCardLayout.bodyToMediaSpacing,
+                ConnectFeedCardLayout.mediaBottomSpacing,
               ),
-              child: Text(
-                collection.name,
-                style: TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.w600,
-                  height: lineHeight,
-                ),
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-              ),
-            ),
-            ConnectFeedCardMediaFrame(
-              child: AspectRatio(
-                aspectRatio: 16 / 9,
-                child: Stack(
-                  fit: StackFit.expand,
-                  children: [
-                    collection.imageUrl != null &&
-                            collection.imageUrl!.isNotEmpty
-                        ? CachedNetworkImageWidget(
-                          imageUrl: collection.imageUrl!,
-                          fit: BoxFit.cover,
-                        )
-                        : ColoredBox(
-                          color:
-                              isDark
-                                  ? AppColors.surfaceVariantDark
-                                  : AppColors.grey100,
-                          child: Icon(
-                            AppAssets.bookOpenText,
-                            size: 40,
-                            color:
-                                isDark ? AppColors.grey500 : AppColors.grey600,
-                          ),
-                        ),
-                    if (itemCountLabel != null)
-                      _PracticeImageOverlayBar(
-                        trailing: _PracticeImageBadge(label: itemCountLabel),
+              child: LayoutBuilder(
+                builder:
+                    (context, constraints) => ChantBookCard(
+                      name: collection.name,
+                      chantCount: collection.itemCount,
+                      subtitle: practice.groupName,
+                      imageUrl: collection.imageUrl,
+                      hasAudio: collection.hasAudio,
+                      width: math.min(
+                        ConnectPracticeCard.chantBookCoverWidth,
+                        constraints.maxWidth,
                       ),
-                  ],
-                ),
+                    ),
               ),
             ),
           ],
@@ -549,7 +519,7 @@ class _ConnectPracticeCardState extends ConsumerState<ConnectPracticeCard> {
             groupId: groupId,
           ),
       icon: Icon(
-        AppAssets.readerShare,
+        AppAssets.share,
         size: 20,
         color: isDark ? AppColors.textTertiaryDark : AppColors.textSecondary,
       ),

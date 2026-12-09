@@ -2087,6 +2087,94 @@ class AppLocalizationsTh extends AppLocalizations {
       'คุณจะไม่ได้รับข้อความและอัปเดตจากกลุ่มนี้อีก';
 
   @override
+  String get space_mala_name_label => 'ชื่อลูกประคำ';
+
+  @override
+  String get space_mala_name_hint => 'เช่น พระไภษัชยคุรุ';
+
+  @override
+  String get space_mala_mantra => 'มนตร์';
+
+  @override
+  String get space_mala_script_label => 'อักษรต้นฉบับ';
+
+  @override
+  String get space_mala_script_hint => 'เช่น ทิเบตหรือสันสกฤต';
+
+  @override
+  String get space_mala_pronunciation_hint => 'ออกเสียงอย่างไรในภาษานี้';
+
+  @override
+  String get space_mala_back_to_space => 'กลับไปที่กลุ่ม';
+
+  @override
+  String get space_malas_heading => 'ลูกประคำ';
+
+  @override
+  String get space_mala_request_title => 'ขอลูกประคำ';
+
+  @override
+  String get space_mala_request_row => 'ขอลูกประคำใหม่';
+
+  @override
+  String get space_mala_request_banner_title =>
+      'คำขอของคุณจะส่งถึงทีม WeBuddhist';
+
+  @override
+  String get space_mala_request_banner_body =>
+      'เราตรวจสอบทุกคำขอและเพิ่มลูกประคำให้ คุณจะได้รับการแจ้งเตือนเมื่อพร้อม';
+
+  @override
+  String get space_mala_mantra_add_one => 'ต้องใส่อักษรต้นฉบับ คำอ่านไม่บังคับ';
+
+  @override
+  String get space_mala_pronunciation => 'คำอ่าน';
+
+  @override
+  String get space_mala_beads_per_round => 'จำนวนเม็ดต่อรอบ';
+
+  @override
+  String get space_mala_reference_image => 'รูปภาพอ้างอิง (ไม่บังคับ)';
+
+  @override
+  String get space_mala_notes_label => 'หมายเหตุถึงทีมของเรา (ไม่บังคับ)';
+
+  @override
+  String get space_mala_notes_hint =>
+      'สายการสืบทอด ครูบาอาจารย์ แหล่งที่มา หรือสิ่งอื่นที่ทีมของเราควรรู้';
+
+  @override
+  String get space_mala_send_request => 'ส่งคำขอ';
+
+  @override
+  String get space_mala_send_helper => 'ใส่ชื่อและอักษรต้นฉบับเพื่อส่ง';
+
+  @override
+  String get space_mala_request_discard_title => 'ละทิ้งคำขอนี้ไหม';
+
+  @override
+  String get space_mala_request_failed => 'ส่งคำขอไม่ได้ ลองอีกครั้ง';
+
+  @override
+  String get space_mala_request_forbidden =>
+      'เฉพาะผู้ดูแลกลุ่มเท่านั้นที่ขอลูกประคำได้';
+
+  @override
+  String get space_mala_request_sent_title => 'ส่งคำขอแล้ว';
+
+  @override
+  String get space_mala_request_sent_body =>
+      'ขอบคุณ เราจะตรวจสอบคำขอของคุณและเพิ่มลูกประคำเข้าคลัง คุณจะได้รับการแจ้งเตือนเมื่อพร้อม';
+
+  @override
+  String get space_mala_in_review => 'กำลังตรวจสอบ';
+
+  @override
+  String space_mala_beads_sent_now(String count) {
+    return '$count เม็ด · เพิ่งส่ง';
+  }
+
+  @override
   String get group_leave_space => 'ออกจากกลุ่ม';
 
   @override
@@ -5495,4 +5583,79 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get calendar_try_again => 'Try again';
+
+  @override
+  String get guest_name_title => 'เราควรเรียกคุณว่าอะไร';
+
+  @override
+  String get guest_name_subtitle =>
+      'ใส่ชื่อของคุณเพื่อใช้งานต่อในฐานะผู้เยี่ยมชม ลงชื่อเข้าใช้ได้ทุกเมื่อเพื่อเก็บสิ่งที่คุณทำไว้';
+
+  @override
+  String get guest_name_hint => 'ชื่อของคุณ';
+
+  @override
+  String get guest_name_required => 'ใส่ชื่อของคุณเพื่อดำเนินการต่อ';
+
+  @override
+  String get login_error_guest_too_many =>
+      'มีผู้เยี่ยมชมเข้าร่วมจากเครือข่ายนี้มากเกินไป โปรดลองอีกครั้งภายหลัง';
+
+  @override
+  String get guest_activity_added_to_account =>
+      'สิ่งที่คุณทำในฐานะผู้เยี่ยมชมถูกเพิ่มลงในบัญชีของคุณแล้ว';
+
+  @override
+  String get space_entry_event_missing => 'ไม่พบกิจกรรมนี้';
+
+  @override
+  String get event_prayer_sign_in_hint =>
+      'เข้าสู่ระบบเพื่อเพิ่มคำขอให้ร่วมอธิษฐานและอธิษฐานให้ผู้อื่น';
+
+  @override
+  String get event_live_tab_text => 'บทสวด';
+
+  @override
+  String get home_live_events => 'กิจกรรมสด';
+
+  @override
+  String get event_prayer_voice_hint => 'หรือพูดคำขอของคุณ';
+
+  @override
+  String get event_prayer_voice_add_more => 'พูดเพิ่มเติม';
+
+  @override
+  String get event_prayer_voice_start => 'พูดคำขอให้ร่วมอธิษฐาน';
+
+  @override
+  String get event_prayer_voice_listening => 'กำลังฟัง…';
+
+  @override
+  String get event_prayer_voice_cancel => 'ทิ้งการบันทึก';
+
+  @override
+  String get event_prayer_voice_done => 'พูดเสร็จแล้ว';
+
+  @override
+  String get event_prayer_voice_transcribing => 'กำลังเขียนคำพูดของคุณ…';
+
+  @override
+  String event_prayer_voice_seconds_left(int seconds) {
+    return 'เหลืออีก $seconds วินาที';
+  }
+
+  @override
+  String get event_prayer_voice_nothing_heard =>
+      'ไม่ได้ยินเสียงใดเลย โปรดลองอีกครั้ง';
+
+  @override
+  String get event_prayer_voice_failed =>
+      'ไม่สามารถแปลงเสียงเป็นข้อความได้ โปรดลองอีกครั้งหรือพิมพ์คำขอของคุณ';
+
+  @override
+  String get event_prayer_voice_mic_off =>
+      'ไมโครโฟนปิดอยู่ — เปิดได้ในการตั้งค่า';
+
+  @override
+  String get event_prayer_too_long => 'ยาวเกินไป — โปรดย่อคำขอของคุณ';
 }

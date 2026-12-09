@@ -9,6 +9,7 @@ import 'package:flutter_pecha/core/utils/app_logger.dart';
 import 'package:flutter_pecha/env.dart';
 import 'package:flutter_pecha/features/auth/data/session/auth_token_api.dart';
 import 'package:flutter_pecha/features/auth/data/session/firebase_sign_in.dart';
+import 'package:flutter_pecha/features/auth/data/session/guest_device_key_store.dart';
 import 'package:flutter_pecha/features/auth/data/session/legacy_auth0_cleanup.dart';
 import 'package:flutter_pecha/features/auth/data/session/session_token_store.dart';
 import 'package:flutter_pecha/features/auth/domain/entities/account_names.dart';
@@ -22,6 +23,13 @@ import 'package:shared_preferences/shared_preferences.dart';
 /// then on: the access token is the API bearer, and the refresh token gets a
 /// new one from `POST /auth/refresh-token`. Firebase is not asked again until
 /// the next sign-in.
+///
+/// A guest has an account too (`POST /auth/guest`, named by a key made once on
+/// the device). Its tokens are the session like any other, so requests, the
+/// refresh and live updates work for guests unchanged. When the backend
+/// refuses a guest's refresh, the device key brings the guest back. Signing in
+/// sends the guest's token along, and the backend moves what they did to the
+/// account.
 class AuthService {
   AuthService._internal();
   static final AuthService _instance = AuthService._internal();
@@ -34,10 +42,12 @@ class AuthService {
     required AuthTokenApi api,
     required FirebaseSignIn signIn,
     LegacyAuth0Cleanup? legacyCleanup,
+    GuestDeviceKeyStore? guestKeys,
   }) : _store = store,
        _api = api,
        _signIn = signIn,
-       _legacyCleanup = legacyCleanup;
+       _legacyCleanup = legacyCleanup,
+       _guestKeys = guestKeys;
 
   final _logger = AppLogger('AuthService');
 
@@ -45,6 +55,7 @@ class AuthService {
   AuthTokenApi? _api;
   FirebaseSignIn? _signIn;
   LegacyAuth0Cleanup? _legacyCleanup;
+  GuestDeviceKeyStore? _guestKeys;
 
   bool _isInitialized = false;
 
@@ -55,8 +66,21 @@ class AuthService {
   /// Ceiling for one refresh call.
   static const Duration _kRefreshTimeout = Duration(seconds: 20);
 
-  // SharedPreferences key for guest mode
-  static const String _guestModeKey = 'is_guest_mode';
+  /// Runs before a guest's sign-in is exchanged, while the guest's session
+  /// still works. The exchange revokes that session, and an account that
+  /// already exists has another user id, so what this phone still holds for
+  /// the guest (mala counts not yet sent) must go out first. Set by
+  /// AuthNotifier; best effort, and never stops the sign-in.
+  Future<void> Function()? beforeGuestSignIn;
+
+  /// Ceiling for [beforeGuestSignIn], so a slow network does not hold up
+  /// the sign-in.
+  @visibleForTesting
+  Duration beforeGuestSignInTimeout = const Duration(seconds: 5);
+
+  // SharedPreferences keys for guest mode
+  static const String _guestModeKey = StorageKeys.isGuestMode;
+  static const String _guestAccountKey = StorageKeys.isGuestAccount;
 
   /// Sign-in methods, as stored under [StorageKeys.signInMethod] and sent to
   /// analytics.
@@ -78,6 +102,13 @@ class AuthService {
   /// [AuthException.code]: the person closed the sign-in sheet.
   static const String cancelledCode = 'cancelled';
 
+  /// [AuthException.code]: a new guest needs a name.
+  static const String guestNameRequiredCode = 'guest_name_required';
+
+  /// [AuthException.code]: too many guests were made from this network
+  /// lately. [AuthException.retryAfter] says how long to wait.
+  static const String tooManyGuestSignupsCode = 'too_many_guest_signups';
+
   /// One refresh at a time: every caller shares the call in flight.
   Future<String>? _inflightRefresh;
 
@@ -91,9 +122,22 @@ class AuthService {
   /// becoming the session.
   int _loginAttempt = 0;
 
+  /// The session an SMS code is becoming, by verification id. On Android it
+  /// can come from Firebase reading the SMS and from the typed code at the
+  /// same moment; both take this one exchange instead of racing two.
+  final _phoneSessions = <String, Future<SessionTokens>>{};
+
+  /// Verification ids whose code the person typed in. That sign-in hands
+  /// the session to the code screen, so the automatic one does not as well.
+  final _typedPhoneCodes = <String>{};
+
   /// True once, after [initialize] removed an Auth0 session from an earlier
   /// build. See [takeLegacySessionRemoved].
   bool _legacySessionRemoved = false;
+
+  /// True once, after a guest signed in to an account that already existed.
+  /// See [takeGuestMergedIntoAccount].
+  bool _guestMergedIntoAccount = false;
 
   /// In-flight [initialize], shared so concurrent callers run it once.
   Future<void>? _initializing;
@@ -118,6 +162,9 @@ class AuthService {
 
   FirebaseSignIn get _firebase => _signIn ??= FirebaseSignInImpl();
 
+  GuestDeviceKeyStore get _deviceKeys =>
+      _guestKeys ??= SecureGuestDeviceKeyStore();
+
   AuthTokenApi get _tokenApi =>
       _api ??= AuthTokenApi(
         Dio(
@@ -133,6 +180,16 @@ class AuthService {
           ),
         ),
       );
+
+  /// Whether the last sign-in was a guest's into an account that already
+  /// existed, so the backend added what the guest did to it. Reads true once,
+  /// for the note that says so. A guest who became a new account keeps their
+  /// user id, and there is nothing to say.
+  bool takeGuestMergedIntoAccount() {
+    final merged = _guestMergedIntoAccount;
+    _guestMergedIntoAccount = false;
+    return merged;
+  }
 
   /// Whether [initialize] signed out an Auth0 session left by an earlier
   /// build. Reads true once, so the caller can drop that account's identity.
@@ -159,6 +216,7 @@ class AuthService {
     try {
       await initialize();
       final attempt = ++_loginAttempt;
+      _forgetPhoneCodes();
       final start = await _firebase.verifyPhoneNumber(
         phoneNumber,
         resendToken: resendToken,
@@ -168,7 +226,11 @@ class AuthService {
           return PhoneLoginStart.codeSent(
             verificationId: start.verificationId,
             resendToken: start.resendToken,
-            autoSignIn: _autoSignIn(start.autoVerified, attempt),
+            autoSignIn: _autoSignIn(
+              start.verificationId,
+              start.autoVerified,
+              attempt,
+            ),
           );
         case PhoneVerificationAutoVerified():
           return PhoneLoginStart.signedIn(
@@ -185,6 +247,7 @@ class AuthService {
   /// not happen, or when the person got there first by typing the code (the
   /// attempt has moved on) or left.
   Future<SessionTokens?> _autoSignIn(
+    String verificationId,
     Future<FirebaseProof?>? autoVerified,
     int attempt,
   ) async {
@@ -192,7 +255,13 @@ class AuthService {
     final proof = await autoVerified;
     if (proof == null) return null;
     try {
-      return await _exchange(methodPhone, proof, attempt: attempt);
+      final tokens = await _phoneSession(
+        verificationId,
+        () => _exchange(methodPhone, proof, attempt: attempt),
+      );
+      // The code was typed in meanwhile: that sign-in hands the session over.
+      if (_typedPhoneCodes.contains(verificationId)) return null;
+      return tokens;
     } catch (e) {
       _logger.warning('Automatic phone sign-in did not finish: $e');
       return null;
@@ -202,19 +271,67 @@ class AuthService {
   /// The person left the code screen, or went back to change the number.
   /// An automatic sign-in Android may still finish for that attempt is
   /// dropped: they chose not to go on with it.
-  void cancelPhoneSignIn() => _loginAttempt++;
+  void cancelPhoneSignIn() {
+    _loginAttempt++;
+    _forgetPhoneCodes();
+  }
 
-  /// Finishes a phone sign-in with the code from the SMS.
+  void _forgetPhoneCodes() {
+    _phoneSessions.clear();
+    _typedPhoneCodes.clear();
+  }
+
+  /// Finishes a phone sign-in with the code from the SMS. When Android has
+  /// already started signing in with the same code, this waits for that
+  /// sign-in instead of using the code a second time.
   Future<SessionTokens> loginWithPhoneCode({
     required String verificationId,
     required String smsCode,
-  }) => _login(
-    methodPhone,
-    () => _firebase.signInWithSmsCode(
-      verificationId: verificationId,
-      smsCode: smsCode,
-    ),
-  );
+  }) async {
+    _typedPhoneCodes.add(verificationId);
+    final running = _phoneSessions[verificationId];
+    if (running != null) {
+      try {
+        return await running;
+      } catch (e) {
+        throw _loginFailure(methodPhone, e);
+      }
+    }
+    return _phoneSession(
+      verificationId,
+      () => _login(
+        methodPhone,
+        () => _firebase.signInWithSmsCode(
+          verificationId: verificationId,
+          smsCode: smsCode,
+        ),
+      ),
+    );
+  }
+
+  /// The exchange already running (or done) for [verificationId], or a new
+  /// one from [signIn]. A failed one is forgotten, so a mistyped code can be
+  /// followed by the right one.
+  Future<SessionTokens> _phoneSession(
+    String verificationId,
+    Future<SessionTokens> Function() signIn,
+  ) {
+    final running = _phoneSessions[verificationId];
+    if (running != null) return running;
+    final session = signIn();
+    _phoneSessions[verificationId] = session;
+    unawaited(
+      session.then<void>(
+        (_) {},
+        onError: (Object _) {
+          if (identical(_phoneSessions[verificationId], session)) {
+            _phoneSessions.remove(verificationId);
+          }
+        },
+      ),
+    );
+    return session;
+  }
 
   Future<SessionTokens> _login(
     String method,
@@ -235,12 +352,26 @@ class AuthService {
     FirebaseProof proof, {
     required int attempt,
   }) async {
+    // A guest signing in keeps what they did as a guest. The token is had
+    // first, renewed if need be, so what is sent before the exchange goes
+    // out on a session that works; without one there is nothing to send.
+    var guestToken = await _guestTokenForSignIn();
+    _throwIfLeft(attempt);
+    if (guestToken != null) {
+      await _runBeforeGuestSignIn();
+      _throwIfLeft(attempt);
+      // A request of the send may have renewed the guest's session, or found
+      // the guest gone; the exchange carries the token as it is now.
+      guestToken = await _guestTokenForSignIn();
+      _throwIfLeft(attempt);
+    }
     SessionTokens tokens;
     try {
-      tokens = await _tokenApi.exchangeFirebaseToken(
-        firebaseToken: proof.idToken,
+      tokens = await _exchangeOnce(
+        proof,
         firstName: proof.firstName,
         lastName: proof.lastName,
+        guestToken: guestToken,
       );
     } on ProfileNamesRequiredException {
       // A new account, and the provider did not share a first and last name
@@ -252,10 +383,11 @@ class AuthService {
       // made-up name the backend might act on.
       _throwIfLeft(attempt);
       final names = AccountNames.complete(proof.firstName, proof.lastName);
-      tokens = await _tokenApi.exchangeFirebaseToken(
-        firebaseToken: proof.idToken,
+      tokens = await _exchangeOnce(
+        proof,
         firstName: names.first,
         lastName: names.last,
+        guestToken: guestToken,
       );
     }
     _throwIfLeft(attempt);
@@ -263,9 +395,80 @@ class AuthService {
     // under the old one cannot overwrite or clear the tokens saved here.
     _sessionGeneration++;
     await _tokens.write(tokens);
+    // At once, not when the app is done signing in: a launch that found the
+    // flag beside the account's tokens would renew them as a guest's, fail,
+    // and sign the account out.
+    await _clearGuestAccountFlag();
+    // The backend deleted the guest's device key when it took the guest in.
+    // Only then: a guest whose token could not be sent still exists there,
+    // and the key brings them back.
+    if (guestToken != null) await _forgetDeviceKey();
+    // Only when both ids were read: an id that cannot be read shows nothing.
+    final guestId = guestToken == null ? null : _jwtSubject(guestToken);
+    final accountId = _jwtSubject(tokens.accessToken);
+    _guestMergedIntoAccount =
+        guestId != null && accountId != null && guestId != accountId;
     await _saveSignInMethod(method);
     _logger.info('Signed in with $method; session tokens stored');
     return tokens;
+  }
+
+  Future<void> _runBeforeGuestSignIn() async {
+    final before = beforeGuestSignIn;
+    if (before == null) return;
+    try {
+      await before().timeout(beforeGuestSignInTimeout);
+    } catch (e) {
+      _logger.warning('Sending guest data before sign-in failed: $e');
+    }
+  }
+
+  Future<void> _forgetDeviceKey() async {
+    try {
+      await _deviceKeys.clear();
+    } catch (e) {
+      _logger.warning('Failed to forget the guest device key: $e');
+    }
+  }
+
+  /// One exchange, asked again once when the backend answers 409
+  /// `ACCOUNT_TAKEN_DURING_SIGN_IN`: the guest's email or phone was taken by
+  /// another account meanwhile, and the second try merges into that one.
+  Future<SessionTokens> _exchangeOnce(
+    FirebaseProof proof, {
+    String? firstName,
+    String? lastName,
+    String? guestToken,
+  }) async {
+    Future<SessionTokens> exchange() => _tokenApi.exchangeFirebaseToken(
+      firebaseToken: proof.idToken,
+      firstName: firstName,
+      lastName: lastName,
+      guestToken: guestToken,
+    );
+    try {
+      return await exchange();
+    } on AuthApiException catch (e) {
+      if (e.statusCode != 409 ||
+          e.detail != AuthTokenApi.accountTakenDuringSignIn) {
+        rethrow;
+      }
+      _logger.info('Account taken during sign-in; exchanging once more');
+      return exchange();
+    }
+  }
+
+  /// The guest's access token, renewed when it is about to expire, or null
+  /// when no guest is signed in or it cannot be had. A missing or stale one
+  /// only means nothing is carried over: the sign-in goes ahead.
+  Future<String?> _guestTokenForSignIn() async {
+    if (!await isGuestAccount()) return null;
+    try {
+      return await getValidAccessToken();
+    } catch (e) {
+      _logger.warning('No guest token for the sign-in; nothing carried: $e');
+      return null;
+    }
   }
 
   /// The exchange answered for an attempt the person has already left.
@@ -294,24 +497,47 @@ class AuthService {
     if (error is FirebaseSignInException) {
       if (error.isCancelled) {
         _logger.info('Sign-in with $method was cancelled by user');
-        return AuthException('Login was cancelled by user', code: cancelledCode);
+        return AuthException(
+          'Login was cancelled by user',
+          code: cancelledCode,
+        );
       }
       _logger.warning('Firebase sign-in with $method failed: ${error.code}');
       if (error.code == FirebaseSignInException.notConfigured) {
         return AuthException('Login is not configured', code: error.code);
       }
-      return AuthException('Sign-in failed (${error.code})', code: error.code);
+      // The provider's own words, e.g. Google's "[16] Account reauth
+      // failed": the code alone does not say what went wrong.
+      final detail = error.message?.trim() ?? '';
+      return AuthException(
+        detail.isEmpty
+            ? 'Sign-in failed (${error.code})'
+            : 'Sign-in failed (${error.code}): $detail',
+        code: error.code,
+      );
     }
     if (error is ProfileNamesRequiredException) {
       // Refused again with names filled in: nothing more the app can add.
       _logger.warning('Exchange for $method still asks for names');
-      return AuthException(
-        'Sign-in was refused (HTTP 422)',
-        code: 'http_422',
-      );
+      return AuthException('Sign-in was refused (HTTP 422)', code: 'http_422');
     }
     if (error is AuthApiException) {
       _logger.warning('Exchange for $method failed: $error');
+      if (error.statusCode == 400 &&
+          error.detail == AuthTokenApi.guestNameRequired) {
+        return AuthException(
+          'A new guest needs a name',
+          code: guestNameRequiredCode,
+        );
+      }
+      if (error.statusCode == 429 &&
+          error.detail == AuthTokenApi.tooManyGuestSignups) {
+        return AuthException(
+          'Too many guests from this network',
+          code: tooManyGuestSignupsCode,
+          retryAfter: error.retryAfter,
+        );
+      }
       return AuthException(
         'Sign-in was refused (HTTP ${error.statusCode})',
         code: 'http_${error.statusCode}',
@@ -388,6 +614,12 @@ class AuthService {
       if (generation != _sessionGeneration) {
         throw AuthException('Session changed during refresh');
       }
+      if (e.statusCode == 401 && await isGuestAccount()) {
+        // A guest's refresh token is good for 30 days; after that the device
+        // key brings the guest back.
+        final renewed = await _renewGuest(generation);
+        if (renewed != null) return renewed.accessToken;
+      }
       if (e.statusCode == 401) {
         // Asking again can never succeed. Remove the dead tokens so later
         // calls and launches see "no session" without another round trip.
@@ -446,6 +678,7 @@ class AuthService {
     _sessionGeneration++;
     // Disowns an exchange still on the wire: its answer signs no one in.
     _loginAttempt++;
+    _forgetPhoneCodes();
     try {
       await _tokens.clear();
     } catch (e) {
@@ -495,6 +728,22 @@ class AuthService {
     } catch (e) {
       _logger.warning('Failed to parse jwt exp: $e');
       return true;
+    }
+  }
+
+  /// The `sub` claim of [jwt] (the backend user id), or null when it cannot
+  /// be read. Unverified: only compared, never trusted.
+  String? _jwtSubject(String jwt) {
+    try {
+      final parts = jwt.split('.');
+      if (parts.length != 3) return null;
+      final payload = utf8.decode(
+        base64Url.decode(base64Url.normalize(parts[1])),
+      );
+      final sub = (jsonDecode(payload) as Map<String, dynamic>)['sub'];
+      return sub is String && sub.isNotEmpty ? sub : null;
+    } catch (_) {
+      return null;
     }
   }
 
@@ -571,9 +820,122 @@ class AuthService {
     try {
       final prefs = await SharedPreferences.getInstance();
       await prefs.remove(_guestModeKey);
+      await prefs.remove(_guestAccountKey);
       _logger.info('Guest mode cleared from preferences');
     } catch (e) {
       _logger.warning('Failed to clear guest mode: $e');
+    }
+  }
+
+  /// Whether the guest has an account on the backend, whose tokens are the
+  /// stored session. False for a guest from before guest accounts, who has
+  /// only [isGuestMode].
+  Future<bool> isGuestAccount() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      return prefs.getBool(_guestAccountKey) ?? false;
+    } catch (e) {
+      _logger.warning('Failed to check the guest account: $e');
+      return false;
+    }
+  }
+
+  /// Signs this device's guest in, making the guest first when the device
+  /// has none: [name] is needed then, or the call fails with
+  /// [guestNameRequiredCode]. The guest's tokens become the session.
+  Future<GuestSession> loginAsGuest({String? name}) async {
+    const method = 'guest';
+    try {
+      await initialize();
+      final attempt = ++_loginAttempt;
+      final guest = await _requestGuest(name: name);
+      _throwIfLeft(attempt);
+      _sessionGeneration++;
+      // Marked first: guest tokens found without the flag would pass for a
+      // full account at the next launch. The flag without tokens is nothing.
+      await _markGuestAccount();
+      await _tokens.write(guest.tokens);
+      _logger.info(
+        guest.isNew ? 'Guest made; session stored' : 'Guest signed in again',
+      );
+      return guest;
+    } catch (e) {
+      throw _loginFailure(method, e);
+    }
+  }
+
+  /// New tokens for the signed-in guest from its device key, as the backend
+  /// asks apps to do at each launch. Null when the backend no longer knows
+  /// the guest (it signed in elsewhere, or the key is gone); throws on a
+  /// network failure or any other refusal (5xx, 429), which leaves the
+  /// stored session as it is.
+  Future<SessionTokens?> renewGuestSession() => _renewGuest(_sessionGeneration);
+
+  Future<SessionTokens?> _renewGuest(int generation) async {
+    final GuestSession guest;
+    try {
+      guest = await _requestGuest();
+    } on AuthApiException catch (e) {
+      // Without a name the backend only makes a guest, so asking for one
+      // means it has none for this key. Anything else may pass.
+      if (e.statusCode != 400 || e.detail != AuthTokenApi.guestNameRequired) {
+        rethrow;
+      }
+      _logger.warning('The backend no longer knows the guest: $e');
+      return null;
+    }
+    if (generation != _sessionGeneration) {
+      throw AuthException('Session changed during refresh');
+    }
+    await _tokens.write(guest.tokens);
+    return guest.tokens;
+  }
+
+  /// `POST /auth/guest` with this device's key. A key the backend refuses
+  /// as malformed (422) is replaced once.
+  Future<GuestSession> _requestGuest({String? name}) async {
+    final key = await _deviceKeys.readOrCreate();
+    try {
+      return await _tokenApi.loginGuest(deviceKey: key, name: name);
+    } on AuthApiException catch (e) {
+      if (e.statusCode != 422) rethrow;
+      _logger.warning('The backend refused the device key; making a new one');
+      final replaced = await _deviceKeys.replace();
+      return _tokenApi.loginGuest(deviceKey: replaced, name: name);
+    }
+  }
+
+  Future<void> _markGuestAccount() async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool(_guestModeKey, true);
+    await prefs.setBool(_guestAccountKey, true);
+  }
+
+  /// Ends the guest's backend session but keeps guest mode: the guest goes
+  /// on as a guest without an account, and can get one again from the
+  /// device key or with a name.
+  ///
+  /// It leaves a sign-in under way alone: the guest's session can end while
+  /// what they did is being sent before the exchange, and the sign-in still
+  /// goes ahead (the backend ignores the dead guest token). Once that sign-in
+  /// has stored its session the guest is gone, so nothing is cleared.
+  Future<void> endGuestAccount() async {
+    if (!await isGuestAccount()) return;
+    _sessionGeneration++;
+    try {
+      await _tokens.clear();
+    } catch (e) {
+      _logger.warning('Failed to clear the guest session: $e');
+    }
+    await _clearGuestAccountFlag();
+  }
+
+  Future<void> _clearGuestAccountFlag() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.remove(_guestAccountKey);
+    } catch (e) {
+      _logger.warning('Failed to clear the guest account flag: $e');
     }
   }
 
@@ -618,7 +980,10 @@ class AuthException implements Exception {
   final String message;
   final String? code;
 
-  AuthException(this.message, {this.code});
+  /// For [AuthService.tooManyGuestSignupsCode]: how long to wait.
+  final Duration? retryAfter;
+
+  AuthException(this.message, {this.code, this.retryAfter});
 
   @override
   String toString() => 'AuthException: $message';

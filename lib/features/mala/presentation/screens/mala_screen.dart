@@ -611,7 +611,7 @@ class _MalaScreenState extends ConsumerState<MalaScreen> {
         isPastEndDate(item.accumulation.endDate, DateTime.now());
     _trackSpaceOpened(item);
 
-    const beadsPerRound = kBeadsPerRound;
+    final beadsPerRound = item.mantra.roundSize;
     // Until the server count is in, the local count may be stale (0 on a new
     // device), so it is neither shown nor counted on.
     final displayTotal = ready ? counts.countFor(accumulatorId) : 0;

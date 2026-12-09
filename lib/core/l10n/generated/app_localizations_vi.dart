@@ -2103,6 +2103,96 @@ class AppLocalizationsVi extends AppLocalizations {
       'Bạn sẽ không còn nhận tin nhắn và cập nhật từ nhóm này';
 
   @override
+  String get space_mala_name_label => 'Tên chuỗi hạt';
+
+  @override
+  String get space_mala_name_hint => 'VD: Phật Dược Sư';
+
+  @override
+  String get space_mala_mantra => 'Thần chú';
+
+  @override
+  String get space_mala_script_label => 'Chữ gốc';
+
+  @override
+  String get space_mala_script_hint => 'VD: Tạng hoặc Phạn';
+
+  @override
+  String get space_mala_pronunciation_hint => 'Cách đọc trong ngôn ngữ này';
+
+  @override
+  String get space_mala_back_to_space => 'Quay lại nhóm';
+
+  @override
+  String get space_malas_heading => 'Chuỗi hạt';
+
+  @override
+  String get space_mala_request_title => 'Yêu cầu chuỗi hạt';
+
+  @override
+  String get space_mala_request_row => 'Yêu cầu chuỗi hạt mới';
+
+  @override
+  String get space_mala_request_banner_title =>
+      'Yêu cầu của bạn sẽ được gửi đến đội ngũ WeBuddhist';
+
+  @override
+  String get space_mala_request_banner_body =>
+      'Chúng tôi xem xét mọi yêu cầu và thêm chuỗi hạt. Bạn sẽ nhận được thông báo khi chuỗi hạt sẵn sàng.';
+
+  @override
+  String get space_mala_mantra_add_one =>
+      'Bắt buộc có chữ gốc, cách đọc không bắt buộc';
+
+  @override
+  String get space_mala_pronunciation => 'Cách đọc';
+
+  @override
+  String get space_mala_beads_per_round => 'Số hạt mỗi vòng';
+
+  @override
+  String get space_mala_reference_image =>
+      'Hình ảnh tham khảo (không bắt buộc)';
+
+  @override
+  String get space_mala_notes_label => 'Ghi chú cho đội ngũ (không bắt buộc)';
+
+  @override
+  String get space_mala_notes_hint =>
+      'Dòng truyền thừa, thầy, nguồn tham khảo hoặc bất cứ điều gì đội ngũ nên biết';
+
+  @override
+  String get space_mala_send_request => 'Gửi yêu cầu';
+
+  @override
+  String get space_mala_send_helper => 'Thêm tên và chữ gốc để gửi';
+
+  @override
+  String get space_mala_request_discard_title => 'Bỏ yêu cầu này?';
+
+  @override
+  String get space_mala_request_failed => 'Không thể gửi yêu cầu. Hãy thử lại.';
+
+  @override
+  String get space_mala_request_forbidden =>
+      'Chỉ quản trị viên nhóm mới có thể yêu cầu chuỗi hạt.';
+
+  @override
+  String get space_mala_request_sent_title => 'Đã gửi yêu cầu';
+
+  @override
+  String get space_mala_request_sent_body =>
+      'Cảm ơn bạn. Chúng tôi sẽ xem xét yêu cầu và thêm chuỗi hạt vào thư viện. Bạn sẽ nhận được thông báo khi chuỗi hạt sẵn sàng.';
+
+  @override
+  String get space_mala_in_review => 'Đang xem xét';
+
+  @override
+  String space_mala_beads_sent_now(String count) {
+    return '$count hạt · Vừa gửi';
+  }
+
+  @override
   String get group_leave_space => 'Rời nhóm';
 
   @override
@@ -5547,4 +5637,80 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get calendar_try_again => 'Try again';
+
+  @override
+  String get guest_name_title => 'Chúng tôi nên gọi bạn là gì?';
+
+  @override
+  String get guest_name_subtitle =>
+      'Nhập tên của bạn để tiếp tục với tư cách khách. Đăng nhập bất cứ lúc nào để giữ lại những gì bạn đã làm.';
+
+  @override
+  String get guest_name_hint => 'Tên của bạn';
+
+  @override
+  String get guest_name_required => 'Nhập tên của bạn để tiếp tục.';
+
+  @override
+  String get login_error_guest_too_many =>
+      'Có quá nhiều khách tham gia từ mạng này. Vui lòng thử lại sau.';
+
+  @override
+  String get guest_activity_added_to_account =>
+      'Những gì bạn đã làm với tư cách khách đã được thêm vào tài khoản của bạn.';
+
+  @override
+  String get space_entry_event_missing => 'Không tìm thấy sự kiện này.';
+
+  @override
+  String get event_prayer_sign_in_hint =>
+      'Đăng nhập để thêm lời nhờ cầu nguyện và cầu nguyện cho người khác.';
+
+  @override
+  String get event_live_tab_text => 'Kinh văn';
+
+  @override
+  String get home_live_events => 'Sự kiện trực tiếp';
+
+  @override
+  String get event_prayer_voice_hint => 'Hoặc nói lời nhờ của bạn';
+
+  @override
+  String get event_prayer_voice_add_more => 'Nói thêm bằng giọng';
+
+  @override
+  String get event_prayer_voice_start => 'Nói lời nhờ cầu nguyện';
+
+  @override
+  String get event_prayer_voice_listening => 'Đang nghe…';
+
+  @override
+  String get event_prayer_voice_cancel => 'Bỏ bản ghi âm';
+
+  @override
+  String get event_prayer_voice_done => 'Nói xong';
+
+  @override
+  String get event_prayer_voice_transcribing => 'Đang ghi lại lời bạn nói…';
+
+  @override
+  String event_prayer_voice_seconds_left(int seconds) {
+    return 'Còn $seconds giây';
+  }
+
+  @override
+  String get event_prayer_voice_nothing_heard =>
+      'Không nghe thấy gì. Vui lòng thử lại.';
+
+  @override
+  String get event_prayer_voice_failed =>
+      'Không thể chuyển giọng nói thành chữ. Vui lòng thử lại hoặc gõ lời nhờ của bạn.';
+
+  @override
+  String get event_prayer_voice_mic_off =>
+      'Micrô đang tắt — hãy bật trong Cài đặt';
+
+  @override
+  String get event_prayer_too_long =>
+      'Quá dài — vui lòng rút ngắn lời nhờ của bạn';
 }

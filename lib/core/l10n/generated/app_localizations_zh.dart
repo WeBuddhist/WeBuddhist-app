@@ -2020,6 +2020,90 @@ class AppLocalizationsZh extends AppLocalizations {
   String get group_leave_confirm_message => '您將不再收到此社群的訊息和動態';
 
   @override
+  String get space_mala_name_label => '念珠名稱';
+
+  @override
+  String get space_mala_name_hint => '例如：藥師佛';
+
+  @override
+  String get space_mala_mantra => '咒語';
+
+  @override
+  String get space_mala_script_label => '原文';
+
+  @override
+  String get space_mala_script_hint => '例如：藏文或梵文';
+
+  @override
+  String get space_mala_pronunciation_hint => '此語言的讀法';
+
+  @override
+  String get space_mala_back_to_space => '返回社群';
+
+  @override
+  String get space_malas_heading => '念珠';
+
+  @override
+  String get space_mala_request_title => '申請念珠';
+
+  @override
+  String get space_mala_request_row => '申請新念珠';
+
+  @override
+  String get space_mala_request_banner_title => '你的申請會送交 WeBuddhist 團隊';
+
+  @override
+  String get space_mala_request_banner_body => '我們會審核每一份申請並新增念珠。完成後你會收到通知。';
+
+  @override
+  String get space_mala_mantra_add_one => '原文必填，讀音選填';
+
+  @override
+  String get space_mala_pronunciation => '讀音';
+
+  @override
+  String get space_mala_beads_per_round => '每圈珠數';
+
+  @override
+  String get space_mala_reference_image => '參考圖片（選填）';
+
+  @override
+  String get space_mala_notes_label => '給團隊的備註（選填）';
+
+  @override
+  String get space_mala_notes_hint => '傳承、上師、出處，或其他團隊應該知道的事';
+
+  @override
+  String get space_mala_send_request => '送出申請';
+
+  @override
+  String get space_mala_send_helper => '輸入名稱和原文即可送出';
+
+  @override
+  String get space_mala_request_discard_title => '要捨棄此申請嗎？';
+
+  @override
+  String get space_mala_request_failed => '無法送出申請，請再試一次。';
+
+  @override
+  String get space_mala_request_forbidden => '只有社群管理員可以申請念珠。';
+
+  @override
+  String get space_mala_request_sent_title => '申請已送出';
+
+  @override
+  String get space_mala_request_sent_body =>
+      '謝謝你。我們會審核你的申請，並將念珠加入資料庫。完成後你會收到通知。';
+
+  @override
+  String get space_mala_in_review => '審核中';
+
+  @override
+  String space_mala_beads_sent_now(String count) {
+    return '$count 顆 · 剛剛送出';
+  }
+
+  @override
   String get group_leave_space => '退出社群';
 
   @override
@@ -5354,6 +5438,74 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get calendar_try_again => 'Try again';
+
+  @override
+  String get guest_name_title => '我們該怎麼稱呼您？';
+
+  @override
+  String get guest_name_subtitle => '輸入您的名字以訪客身份繼續。隨時登入即可保留您的所有紀錄。';
+
+  @override
+  String get guest_name_hint => '您的名字';
+
+  @override
+  String get guest_name_required => '請輸入您的名字以繼續。';
+
+  @override
+  String get login_error_guest_too_many => '來自此網路的訪客過多，請稍後再試。';
+
+  @override
+  String get guest_activity_added_to_account => '您以訪客身份的紀錄已加入您的帳號。';
+
+  @override
+  String get space_entry_event_missing => '找不到這個活動。';
+
+  @override
+  String get event_prayer_sign_in_hint => '登錄後即可加入迴向名單，並為他人祈願。';
+
+  @override
+  String get event_live_tab_text => '經文';
+
+  @override
+  String get home_live_events => '直播活動';
+
+  @override
+  String get event_prayer_voice_hint => '或用語音輸入';
+
+  @override
+  String get event_prayer_voice_add_more => '用語音繼續補充';
+
+  @override
+  String get event_prayer_voice_start => '以語音提出迴向祈願';
+
+  @override
+  String get event_prayer_voice_listening => '正在聆聽…';
+
+  @override
+  String get event_prayer_voice_cancel => '捨棄錄音';
+
+  @override
+  String get event_prayer_voice_done => '說完了';
+
+  @override
+  String get event_prayer_voice_transcribing => '正在將您的話轉成文字…';
+
+  @override
+  String event_prayer_voice_seconds_left(int seconds) {
+    return '剩下 $seconds 秒';
+  }
+
+  @override
+  String get event_prayer_voice_nothing_heard => '沒有聽到聲音，請再試一次。';
+
+  @override
+  String get event_prayer_voice_failed => '無法將語音轉成文字，請再試一次或直接輸入。';
+
+  @override
+  String get event_prayer_voice_mic_off => '麥克風已關閉，請到「設定」開啟';
+
+  @override
+  String get event_prayer_too_long => '內容太長，請縮短您的祈願';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hans`).
@@ -7320,6 +7472,90 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get group_leave_confirm_message => '您将不再收到此社群的消息和动态';
+
+  @override
+  String get space_mala_name_label => '念珠名称';
+
+  @override
+  String get space_mala_name_hint => '例如：药师佛';
+
+  @override
+  String get space_mala_mantra => '咒语';
+
+  @override
+  String get space_mala_script_label => '原文';
+
+  @override
+  String get space_mala_script_hint => '例如：藏文或梵文';
+
+  @override
+  String get space_mala_pronunciation_hint => '此语言的读法';
+
+  @override
+  String get space_mala_back_to_space => '返回社群';
+
+  @override
+  String get space_malas_heading => '念珠';
+
+  @override
+  String get space_mala_request_title => '申请念珠';
+
+  @override
+  String get space_mala_request_row => '申请新念珠';
+
+  @override
+  String get space_mala_request_banner_title => '你的申请会提交给 WeBuddhist 团队';
+
+  @override
+  String get space_mala_request_banner_body => '我们会审核每一份申请并添加念珠。完成后你会收到通知。';
+
+  @override
+  String get space_mala_mantra_add_one => '原文必填，读音选填';
+
+  @override
+  String get space_mala_pronunciation => '读音';
+
+  @override
+  String get space_mala_beads_per_round => '每圈珠数';
+
+  @override
+  String get space_mala_reference_image => '参考图片（选填）';
+
+  @override
+  String get space_mala_notes_label => '给团队的备注（选填）';
+
+  @override
+  String get space_mala_notes_hint => '传承、上师、出处，或其他团队应该知道的事';
+
+  @override
+  String get space_mala_send_request => '提交申请';
+
+  @override
+  String get space_mala_send_helper => '输入名称和原文即可提交';
+
+  @override
+  String get space_mala_request_discard_title => '要舍弃此申请吗？';
+
+  @override
+  String get space_mala_request_failed => '无法提交申请，请再试一次。';
+
+  @override
+  String get space_mala_request_forbidden => '只有社群管理员可以申请念珠。';
+
+  @override
+  String get space_mala_request_sent_title => '申请已提交';
+
+  @override
+  String get space_mala_request_sent_body =>
+      '谢谢你。我们会审核你的申请，并将念珠加入资料库。完成后你会收到通知。';
+
+  @override
+  String get space_mala_in_review => '审核中';
+
+  @override
+  String space_mala_beads_sent_now(String count) {
+    return '$count 颗 · 刚刚提交';
+  }
 
   @override
   String get group_leave_space => '退出社群';
@@ -9977,4 +10213,72 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get calendar_observance_uposatha_eve => '布萨前日';
+
+  @override
+  String get guest_name_title => '我们该怎么称呼您？';
+
+  @override
+  String get guest_name_subtitle => '输入您的名字以访客身份继续。随时登录即可保留您的所有记录。';
+
+  @override
+  String get guest_name_hint => '您的名字';
+
+  @override
+  String get guest_name_required => '请输入您的名字以继续。';
+
+  @override
+  String get login_error_guest_too_many => '来自此网络的访客过多，请稍后再试。';
+
+  @override
+  String get guest_activity_added_to_account => '您以访客身份的记录已添加到您的帐号。';
+
+  @override
+  String get space_entry_event_missing => '找不到这个活动。';
+
+  @override
+  String get event_prayer_sign_in_hint => '登录后即可加入回向名单，并为他人祈愿。';
+
+  @override
+  String get event_live_tab_text => '经文';
+
+  @override
+  String get home_live_events => '直播活动';
+
+  @override
+  String get event_prayer_voice_hint => '或用语音输入';
+
+  @override
+  String get event_prayer_voice_add_more => '用语音继续补充';
+
+  @override
+  String get event_prayer_voice_start => '以语音提出回向祈愿';
+
+  @override
+  String get event_prayer_voice_listening => '正在聆听…';
+
+  @override
+  String get event_prayer_voice_cancel => '舍弃录音';
+
+  @override
+  String get event_prayer_voice_done => '说完了';
+
+  @override
+  String get event_prayer_voice_transcribing => '正在将您的话转成文字…';
+
+  @override
+  String event_prayer_voice_seconds_left(int seconds) {
+    return '剩余 $seconds 秒';
+  }
+
+  @override
+  String get event_prayer_voice_nothing_heard => '没有听到声音，请再试一次。';
+
+  @override
+  String get event_prayer_voice_failed => '无法将语音转成文字，请再试一次或直接输入。';
+
+  @override
+  String get event_prayer_voice_mic_off => '麦克风已关闭，请到“设置”中开启';
+
+  @override
+  String get event_prayer_too_long => '内容太长，请缩短您的祈愿';
 }

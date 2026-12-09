@@ -48,6 +48,9 @@ import 'package:flutter_pecha/features/group_profile/presentation/widgets/group_
 import 'package:flutter_pecha/features/group_profile/presentation/widgets/group_profile_tab_skeleton.dart';
 import 'package:flutter_pecha/features/group_profile/presentation/widgets/group_removed_notice_card.dart';
 import 'package:flutter_pecha/features/home/presentation/providers/series_enrollment_provider.dart';
+import 'package:flutter_pecha/features/mala/presentation/providers/space_malas_providers.dart';
+import 'package:flutter_pecha/features/mala/presentation/screens/space_mala_form_screen.dart';
+import 'package:flutter_pecha/features/mala/presentation/widgets/space_malas_section.dart';
 import 'package:flutter_pecha/features/plans/presentation/widgets/plan_inline_markdown_view.dart';
 import 'package:flutter_pecha/shared/utils/helper_functions.dart';
 import 'package:flutter_pecha/features/group_profile/presentation/utils/group_event_analytics.dart';
@@ -60,6 +63,9 @@ import 'package:flutter_pecha/core/config/router/app_routes.dart';
 import 'package:flutter_pecha/features/space_create/presentation/screens/space_settings_screen.dart';
 import 'package:flutter_pecha/features/space_practices/presentation/providers/space_practices_providers.dart';
 import 'package:flutter_pecha/features/space_practices/presentation/space_practice_actions.dart';
+import 'package:flutter_pecha/features/practice/domain/entities/chant_book.dart';
+import 'package:flutter_pecha/features/practice/presentation/providers/chants_page_providers.dart';
+import 'package:flutter_pecha/features/space_practices/presentation/widgets/space_chant_books_section.dart';
 import 'package:flutter_pecha/features/space_practices/presentation/widgets/space_practices_admin_tab.dart';
 
 class GroupProfileBody extends ConsumerStatefulWidget {
@@ -155,10 +161,26 @@ class _GroupProfileBodyState extends ConsumerState<GroupProfileBody>
     if (ref.exists(groupReportsProvider(profile.id))) {
       ref.read(groupReportsProvider(profile.id).notifier).loadInitial();
     }
+    ref.invalidate(spaceMalasProvider(profile.id));
+    ref.invalidate(spaceMalaRequestsInReviewProvider(profile.id));
     return refreshGroupProfilePage(
       ref: ref,
       groupId: profile.id,
       groupType: profile.groupType,
+    );
+  }
+
+  /// Whether the space's own malas are asked for. They are for members, so
+  /// only a signed-in member the server confirmed asks (the ⋮ menu's rule).
+  bool _showsSpaceMalas(GroupProfile profile) {
+    final authState = ref.watch(authProvider);
+    return showsGroupMemberMenu(
+      followState: ref.watch(
+        groupFollowProvider(
+          GroupFollowKey(groupId: profile.id, groupType: profile.groupType),
+        ),
+      ),
+      signedIn: authState.isLoggedIn && !authState.isGuest,
     );
   }
 
@@ -509,11 +531,39 @@ class _GroupProfileBodyState extends ConsumerState<GroupProfileBody>
       );
     }
 
-    final (hasPractices, isPracticesLoading) = ref.watch(
+    final (hasFeedPractices, isFeedLoading) = ref.watch(
       groupPracticesProvider(
         profile.id,
       ).select((state) => (state.practices.isNotEmpty, !state.hasLoaded)),
     );
+    // The space's chant books are read apart from its other practices; a
+    // failed list counts as none.
+    final chantBooksAsync = ref.watch(chantBooksOfSpaceProvider(profile.id));
+    final hasPractices =
+        hasFeedPractices ||
+        (chantBooksAsync.valueOrNull?.fold(
+              (_) => false,
+              (books) => books.all.isNotEmpty,
+            ) ??
+            false);
+    final isPracticesLoading =
+        isFeedLoading ||
+        (chantBooksAsync.isLoading &&
+            !chantBooksAsync.hasValue &&
+            !chantBooksAsync.hasError);
+    // The space's malas live in the Practices tab too, so a space with malas
+    // and no practices still gets the tab. A failed list counts as none.
+    final showsMalas = _showsSpaceMalas(profile);
+    final malasAsync =
+        showsMalas ? ref.watch(spaceMalasProvider(profile.id)) : null;
+    final hasMalas =
+        malasAsync?.valueOrNull?.fold((_) => false, (m) => m.isNotEmpty) ??
+        false;
+    final isMalasLoading =
+        malasAsync != null &&
+        malasAsync.isLoading &&
+        !malasAsync.hasValue &&
+        !malasAsync.hasError;
     // Admins keep the tab without practices, to add the first one.
     final canManagePractices = ref.watch(
       canManageSpacePracticesProvider(profile.id),
@@ -558,11 +608,15 @@ class _GroupProfileBodyState extends ConsumerState<GroupProfileBody>
     // Wait for every section before laying out the tabs, otherwise tabs would
     // pop in and out as each request settles.
     final isTabDataLoading =
-        isPracticesLoading || isEventsLoading || isPostsLoading;
+        isPracticesLoading ||
+        isEventsLoading ||
+        isPostsLoading ||
+        isMalasLoading;
     final tabs = <_GroupProfileTab>[
       if (hasPosts || canPost) _GroupProfileTab.posts,
       if (hasEvents || canPost) _GroupProfileTab.events,
-      if (hasPractices || canManagePractices) _GroupProfileTab.practices,
+      if (hasPractices || hasMalas || canManagePractices)
+        _GroupProfileTab.practices,
       _GroupProfileTab.members,
     ];
     if (!isTabDataLoading) _syncTabController(tabs);
@@ -1375,18 +1429,66 @@ class _GroupProfileBodyState extends ConsumerState<GroupProfileBody>
   }) {
     final practicesState = ref.watch(groupPracticesProvider(profile.id));
     final canManage = ref.watch(canManageSpacePracticesProvider(profile.id));
+    // Chant books get a rail of their own above the other practices, which
+    // the practices feed no longer carries.
+    final chantBooksAsync = ref.watch(chantBooksOfSpaceProvider(profile.id));
+    final chantBooks =
+        chantBooksAsync.valueOrNull?.fold(
+          (_) => const <ChantBook>[],
+          (books) => books.all,
+        ) ??
+        const <ChantBook>[];
+    final chantBooksFailed =
+        !chantBooksAsync.isLoading &&
+        (chantBooksAsync.hasError ||
+            (chantBooksAsync.valueOrNull?.isLeft() ?? false));
+    final chantBooksLoading =
+        chantBooksAsync.isLoading &&
+        !chantBooksAsync.hasValue &&
+        !chantBooksAsync.hasError;
+    final practices = practicesState.practices;
 
-    if (practicesState.isLoading && practicesState.practices.isEmpty) {
+    if ((practicesState.isLoading || chantBooksLoading) && practices.isEmpty) {
       return GroupProfileTabSkeleton(
         pageStorageKey: pageStorageKey,
         variant: GroupProfileTabSkeletonVariant.feed,
       );
     }
 
-    if (practicesState.practices.isEmpty && !canManage) {
+    // The space's own malas sit above its practices, and draw nothing
+    // until there are some. Its admins also see the malas they asked the
+    // WeBuddhist team for, while those are in review.
+    final showsMalas = _showsSpaceMalas(profile);
+    final showsRequests = showsMalas && canManage && _isCommunityGroup(profile);
+    final malasSection = SliverToBoxAdapter(
+      child:
+          showsMalas
+              ? SpaceMalasSection(
+                spaceId: profile.id,
+                showsRequests: showsRequests,
+              )
+              : const SizedBox.shrink(),
+    );
+    final hasMalas =
+        showsMalas &&
+        ((ref
+                    .watch(spaceMalasProvider(profile.id))
+                    .valueOrNull
+                    ?.fold((_) => false, (malas) => malas.isNotEmpty) ??
+                false) ||
+            spaceMalaRequestsShown(
+              ref,
+              profile.id,
+              showsRequests: showsRequests,
+            ).isNotEmpty);
+
+    if (practices.isEmpty &&
+        chantBooks.isEmpty &&
+        !chantBooksFailed &&
+        !canManage) {
       return GroupProfileNestedTabScrollView(
         pageStorageKey: pageStorageKey,
-        slivers: const [SliverToBoxAdapter(child: SizedBox.shrink())],
+        slivers: [malasSection],
       );
     }
 
@@ -1424,6 +1526,24 @@ class _GroupProfileBodyState extends ConsumerState<GroupProfileBody>
       ),
     );
 
+    // Chant books first, in a rail, then every other practice (Figma
+    // "space chantbook view").
+    final sections = SliverMainAxisGroup(
+      slivers: [
+        if (chantBooks.isNotEmpty || chantBooksFailed)
+          SliverToBoxAdapter(
+            child: SpaceChantBooksSection(
+              spaceId: profile.id,
+              books: chantBooks,
+              onRetry: chantBooksFailed
+                  ? () => ref.invalidate(chantBooksOfSpaceProvider(profile.id))
+                  : null,
+            ),
+          ),
+        if (practices.isNotEmpty) list,
+      ],
+    );
+
     return NotificationListener<ScrollNotification>(
       onNotification: (notification) => _onTabScrollLoadMore(
         notification,
@@ -1434,16 +1554,25 @@ class _GroupProfileBodyState extends ConsumerState<GroupProfileBody>
               spaceId: profile.id,
               isDark: isDark,
               pageStorageKey: pageStorageKey,
-              hasPractices: practicesState.practices.isNotEmpty,
-              practices: list,
+              // A failed chant book read is not "no practices": the rail
+              // says so, with Retry.
+              hasPractices:
+                  practices.isNotEmpty ||
+                  chantBooks.isNotEmpty ||
+                  chantBooksFailed,
+              practices: sections,
               practicesFailed:
                   practicesState.error != null &&
                   practicesState.practices.isEmpty,
               onRetryPractices: () => refreshGroupPractices(ref, profile.id),
+              header: hasMalas ? malasSection : null,
+              onRequestMala: _isCommunityGroup(profile)
+                  ? () => openAddSpaceMala(context, profile.id)
+                  : null,
             )
           : GroupProfileNestedTabScrollView(
               pageStorageKey: pageStorageKey,
-              slivers: [list],
+              slivers: [malasSection, sections],
             ),
     );
   }

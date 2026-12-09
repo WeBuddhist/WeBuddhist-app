@@ -321,14 +321,22 @@ Future<void> selectAppLanguage(
   WidgetRef ref,
   String code, {
   ContentLanguageSource? source,
+}) => applyAppLanguage(ref.read, code, source: source);
+
+/// [selectAppLanguage] for code without a [WidgetRef]: [read] is a
+/// `ProviderContainer`'s or a `Ref`'s `read`.
+Future<void> applyAppLanguage(
+  T Function<T>(ProviderListenable<T> provider) read,
+  String code, {
+  ContentLanguageSource? source,
 }) async {
-  final auth = ref.read(authProvider);
+  final auth = read(authProvider);
   if (auth.isLoggedIn && !auth.isGuest) {
     try {
       // Constructed here (not via languagesRemoteDatasourceProvider) to avoid
       // a locale_notifier ↔ languages_providers import cycle.
       await LanguagesRemoteDatasource(
-        dio: ref.read(dioProvider),
+        dio: read(dioProvider),
       ).updateLanguage(code);
     } catch (e, st) {
       AppLogger('selectAppLanguage').warning(
@@ -340,8 +348,8 @@ Future<void> selectAppLanguage(
     }
   }
 
-  await ref
-      .read(contentLanguageProvider.notifier)
-      .setContentLanguage(code, source: source);
-  await ref.read(localeProvider.notifier).applyUiLocaleForContent(code);
+  await read(
+    contentLanguageProvider.notifier,
+  ).setContentLanguage(code, source: source);
+  await read(localeProvider.notifier).applyUiLocaleForContent(code);
 }

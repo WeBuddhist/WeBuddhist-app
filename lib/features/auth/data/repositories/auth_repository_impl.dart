@@ -6,6 +6,7 @@ import 'package:flutter_pecha/core/error/failures.dart';
 import 'package:flutter_pecha/features/auth/data/datasource/auth_remote_datasource.dart';
 import 'package:flutter_pecha/features/auth/data/session/session_token_store.dart';
 import 'package:flutter_pecha/features/auth/domain/entities/auth_credentials.dart';
+import 'package:flutter_pecha/features/auth/domain/entities/guest_sign_in.dart';
 import 'package:flutter_pecha/features/auth/domain/entities/phone_code_start.dart';
 import 'package:flutter_pecha/features/auth/domain/entities/user.dart';
 import 'package:flutter_pecha/features/auth/domain/entities/username_update_result.dart';
@@ -53,6 +54,10 @@ class AuthRepositoryImpl implements AuthRepository {
 
   @override
   bool takeLegacySessionRemoved() => _authService.takeLegacySessionRemoved();
+
+  @override
+  bool takeGuestMergedIntoAccount() =>
+      _authService.takeGuestMergedIntoAccount();
 
   // ========== Authentication Operations ==========
 
@@ -227,6 +232,49 @@ class AuthRepositoryImpl implements AuthRepository {
     }
   }
 
+  @override
+  Future<Either<Failure, GuestSignIn>> loginAsGuest({String? name}) async {
+    try {
+      final guest = await _authService.loginAsGuest(name: name);
+      return Right(
+        GuestSignIn(
+          credentials: _toAuthCredentials(guest.tokens),
+          isNew: guest.isNew,
+        ),
+      );
+    } catch (e) {
+      return Left(_loginFailure('Guest', e));
+    }
+  }
+
+  @override
+  Future<Either<Failure, bool>> isGuestAccount() async {
+    try {
+      return Right(await _authService.isGuestAccount());
+    } catch (e) {
+      return Left(UnknownFailure('Failed to check the guest account: $e'));
+    }
+  }
+
+  @override
+  Future<Either<Failure, bool>> renewGuestSession() async {
+    try {
+      return Right(await _authService.renewGuestSession() != null);
+    } catch (e) {
+      return Left(ExceptionMapper.map(e, context: 'renewGuestSession'));
+    }
+  }
+
+  @override
+  Future<Either<Failure, void>> endGuestAccount() async {
+    try {
+      await _authService.endGuestAccount();
+      return const Right(null);
+    } catch (e) {
+      return Left(UnknownFailure('Failed to end the guest account: $e'));
+    }
+  }
+
   // ========== User Data Operations ==========
 
   @override
@@ -328,6 +376,9 @@ LoginFailureReason loginFailureReasonFor(Object error) {
     // The exchange answers 403 only for an email the provider has not
     // verified.
     'http_403' => LoginFailureReason.emailNotVerified,
+    AuthService.guestNameRequiredCode => LoginFailureReason.guestNameRequired,
+    AuthService.tooManyGuestSignupsCode =>
+      LoginFailureReason.tooManyGuestSignups,
     'not-configured' => LoginFailureReason.notConfigured,
     _ => LoginFailureReason.unknown,
   };

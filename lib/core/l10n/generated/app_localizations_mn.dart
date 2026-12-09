@@ -2119,6 +2119,98 @@ class AppLocalizationsMn extends AppLocalizations {
       'Та энэ орон зайгаас зурвас, мэдээ авахаа болино';
 
   @override
+  String get space_mala_name_label => 'Эрхийн нэр';
+
+  @override
+  String get space_mala_name_hint => 'ж.нь Оточ Манла';
+
+  @override
+  String get space_mala_mantra => 'Тарни';
+
+  @override
+  String get space_mala_script_label => 'Эх бичиг';
+
+  @override
+  String get space_mala_script_hint => 'ж.нь Төвд эсвэл Санскрит';
+
+  @override
+  String get space_mala_pronunciation_hint => 'Энэ хэлээр хэрхэн дуудагдах';
+
+  @override
+  String get space_mala_back_to_space => 'Орон зай руу буцах';
+
+  @override
+  String get space_malas_heading => 'Эрхи';
+
+  @override
+  String get space_mala_request_title => 'Эрх хүсэх';
+
+  @override
+  String get space_mala_request_row => 'Шинэ эрх хүсэх';
+
+  @override
+  String get space_mala_request_banner_title =>
+      'Таны хүсэлт WeBuddhist багт очно';
+
+  @override
+  String get space_mala_request_banner_body =>
+      'Бид хүсэлт бүрийг хянаж, эрхийг нэмнэ. Бэлэн болоход танд мэдэгдэл ирнэ.';
+
+  @override
+  String get space_mala_mantra_add_one =>
+      'Эх бичиг шаардлагатай, дуудлага заавал биш';
+
+  @override
+  String get space_mala_pronunciation => 'Дуудлага';
+
+  @override
+  String get space_mala_beads_per_round => 'Нэг тойрогт ногдох сувд';
+
+  @override
+  String get space_mala_reference_image => 'Жишиг зураг (заавал биш)';
+
+  @override
+  String get space_mala_notes_label =>
+      'Манай багт зориулсан тэмдэглэл (заавал биш)';
+
+  @override
+  String get space_mala_notes_hint =>
+      'Уламжлал, багш, эх сурвалж эсвэл манай багийн мэдэх ёстой бусад зүйл';
+
+  @override
+  String get space_mala_send_request => 'Хүсэлт илгээх';
+
+  @override
+  String get space_mala_send_helper =>
+      'Илгээхийн тулд нэр болон эх бичгийг нэмнэ үү';
+
+  @override
+  String get space_mala_request_discard_title => 'Энэ хүсэлтийг устгах уу?';
+
+  @override
+  String get space_mala_request_failed =>
+      'Хүсэлт илгээж чадсангүй. Дахин оролдоно уу.';
+
+  @override
+  String get space_mala_request_forbidden =>
+      'Зөвхөн орон зайн админ эрх хүсэх боломжтой.';
+
+  @override
+  String get space_mala_request_sent_title => 'Хүсэлт илгээгдлээ';
+
+  @override
+  String get space_mala_request_sent_body =>
+      'Баярлалаа. Бид таны хүсэлтийг хянаж, эрхийг санд нэмнэ. Бэлэн болоход танд мэдэгдэл ирнэ.';
+
+  @override
+  String get space_mala_in_review => 'Хянагдаж байна';
+
+  @override
+  String space_mala_beads_sent_now(String count) {
+    return '$count сувд · Дөнгөж сая илгээсэн';
+  }
+
+  @override
   String get group_leave_space => 'Орон зайнаас гарах';
 
   @override
@@ -5567,4 +5659,79 @@ class AppLocalizationsMn extends AppLocalizations {
 
   @override
   String get calendar_try_again => 'Try again';
+
+  @override
+  String get guest_name_title => 'Таныг хэн гэж дуудах вэ?';
+
+  @override
+  String get guest_name_subtitle =>
+      'Зочноор үргэлжлүүлэхийн тулд нэрээ оруулна уу. Хийсэн зүйлээ хадгалахын тулд хүссэн үедээ нэвтэрч болно.';
+
+  @override
+  String get guest_name_hint => 'Таны нэр';
+
+  @override
+  String get guest_name_required => 'Үргэлжлүүлэхийн тулд нэрээ оруулна уу.';
+
+  @override
+  String get login_error_guest_too_many =>
+      'Энэ сүлжээнээс хэт олон зочин нэгдсэн байна. Дараа дахин оролдоно уу.';
+
+  @override
+  String get guest_activity_added_to_account =>
+      'Зочноор хийсэн зүйлс тань бүртгэлд тань нэмэгдлээ.';
+
+  @override
+  String get space_entry_event_missing => 'Энэ арга хэмжээ олдсонгүй.';
+
+  @override
+  String get event_prayer_sign_in_hint =>
+      'Залбирлын хүсэлт нэмж, бусдын төлөө залбирахын тулд нэвтэрнэ үү.';
+
+  @override
+  String get event_live_tab_text => 'Судар';
+
+  @override
+  String get home_live_events => 'Шууд арга хэмжээ';
+
+  @override
+  String get event_prayer_voice_hint => 'Эсвэл хүсэлтээ дуугаар хэлээрэй';
+
+  @override
+  String get event_prayer_voice_add_more => 'Дуугаар нэмж хэлэх';
+
+  @override
+  String get event_prayer_voice_start => 'Залбирлын хүсэлтээ дуугаар хэлэх';
+
+  @override
+  String get event_prayer_voice_listening => 'Сонсож байна…';
+
+  @override
+  String get event_prayer_voice_cancel => 'Бичлэгийг устгах';
+
+  @override
+  String get event_prayer_voice_done => 'Хэлж дууссан';
+
+  @override
+  String get event_prayer_voice_transcribing => 'Таны үгийг бичиж байна…';
+
+  @override
+  String event_prayer_voice_seconds_left(int seconds) {
+    return '$seconds секунд үлдлээ';
+  }
+
+  @override
+  String get event_prayer_voice_nothing_heard =>
+      'Юу ч сонсогдсонгүй. Дахин оролдоно уу.';
+
+  @override
+  String get event_prayer_voice_failed =>
+      'Дуу хоолойг текст болгож чадсангүй. Дахин оролдох эсвэл хүсэлтээ бичнэ үү.';
+
+  @override
+  String get event_prayer_voice_mic_off =>
+      'Микрофон унтраалттай байна — Тохиргооноос асаана уу';
+
+  @override
+  String get event_prayer_too_long => 'Хэт урт байна — хүсэлтээ богиносгоно уу';
 }

@@ -674,7 +674,7 @@ class _VerseHeaderState extends ConsumerState<_VerseHeader> {
             _bookmark,
             busy: _isBookmarking,
           ),
-          action(AppAssets.readerShare, l10n.share, _share, busy: _isSharing),
+          action(AppAssets.share, l10n.share, _share, busy: _isSharing),
           action(AppAssets.x, l10n.close, widget.onClose),
         ],
       ),

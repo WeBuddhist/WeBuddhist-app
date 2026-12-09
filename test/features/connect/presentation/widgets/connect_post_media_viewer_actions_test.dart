@@ -220,7 +220,7 @@ void main() {
     final share = find.ancestor(
       of: find.descendant(
         of: find.byType(ConnectPostMediaViewerActions),
-        matching: find.byIcon(AppAssets.readerShare),
+        matching: find.byIcon(AppAssets.share),
       ),
       matching: find.byType(InkWell),
     );

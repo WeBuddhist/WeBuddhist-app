@@ -10,7 +10,11 @@ void main() {
   /// Builds a [GoRouter] whose redirect calls [RouteGuard.redirect] with the
   /// supplied [authState]. Because the onboarding flag now lives on [AuthState]
   /// there is nothing to mock — the guard is fully synchronous.
-  GoRouter _buildRouter(AuthState authState, {String initialLocation = '/home'}) {
+  GoRouter _buildRouter(
+    AuthState authState, {
+    String initialLocation = '/home',
+    String? spaceEntryLocation,
+  }) {
     return GoRouter(
       initialLocation: initialLocation,
       redirect: (context, state) => RouteGuard.redirect(
@@ -19,6 +23,7 @@ void main() {
         authState,
         getPendingRoute: () => null,
         setPendingRoute: (_) {},
+        spaceEntryLocation: spaceEntryLocation,
       ),
       routes: [
         GoRoute(path: '/home', builder: (_, __) => const Text('home')),
@@ -31,6 +36,11 @@ void main() {
         GoRoute(
           path: '/home/timers',
           builder: (_, __) => const Text('timers'),
+        ),
+        GoRoute(
+          path: '/home/events/:eventId',
+          builder:
+              (_, state) => Text('event ${state.pathParameters['eventId']}'),
         ),
       ],
     );
@@ -134,5 +144,95 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('splash'), findsOneWidget);
+  });
+
+  group('space entry link (#1274)', () {
+    const entryLocation = '/home/events/evt1?from=deep_link';
+
+    testWidgets('keeps a signed-out user on its event page', (tester) async {
+      final router = _buildRouter(
+        const AuthState(isLoggedIn: false),
+        initialLocation: entryLocation,
+        spaceEntryLocation: entryLocation,
+      );
+
+      await tester.pumpWidget(MaterialApp.router(routerConfig: router));
+      await tester.pumpAndSettle();
+
+      expect(find.text('event evt1'), findsOneWidget);
+    });
+
+    testWidgets('sends a signed-out user to login without one', (tester) async {
+      final router = _buildRouter(
+        const AuthState(isLoggedIn: false),
+        initialLocation: entryLocation,
+      );
+
+      await tester.pumpWidget(MaterialApp.router(routerConfig: router));
+      await tester.pumpAndSettle();
+
+      expect(find.text('login'), findsOneWidget);
+    });
+
+    testWidgets('keeps a new account on the event page, not onboarding', (
+      tester,
+    ) async {
+      final router = _buildRouter(
+        const AuthState(isLoggedIn: true, hasCompletedOnboarding: false),
+        initialLocation: entryLocation,
+        spaceEntryLocation: entryLocation,
+      );
+
+      await tester.pumpWidget(MaterialApp.router(routerConfig: router));
+      await tester.pumpAndSettle();
+
+      expect(find.text('event evt1'), findsOneWidget);
+    });
+
+    for (final from in ['/login', '/onboarding']) {
+      testWidgets('sends a signed-in user from $from to the event page', (
+        tester,
+      ) async {
+        final router = _buildRouter(
+          const AuthState(isLoggedIn: true, hasCompletedOnboarding: false),
+          initialLocation: from,
+          spaceEntryLocation: entryLocation,
+        );
+
+        await tester.pumpWidget(MaterialApp.router(routerConfig: router));
+        await tester.pumpAndSettle();
+
+        expect(find.text('event evt1'), findsOneWidget);
+      });
+    }
+
+    testWidgets('sends a new account elsewhere to the event, via onboarding', (
+      tester,
+    ) async {
+      final router = _buildRouter(
+        const AuthState(isLoggedIn: true, hasCompletedOnboarding: false),
+        spaceEntryLocation: entryLocation,
+      );
+
+      await tester.pumpWidget(MaterialApp.router(routerConfig: router));
+      await tester.pumpAndSettle();
+
+      expect(find.text('event evt1'), findsOneWidget);
+    });
+
+    testWidgets('does not open the event page for a guest at login', (
+      tester,
+    ) async {
+      final router = _buildRouter(
+        const AuthState(isLoggedIn: true, isGuest: true),
+        initialLocation: '/login',
+        spaceEntryLocation: entryLocation,
+      );
+
+      await tester.pumpWidget(MaterialApp.router(routerConfig: router));
+      await tester.pumpAndSettle();
+
+      expect(find.text('home'), findsOneWidget);
+    });
   });
 }

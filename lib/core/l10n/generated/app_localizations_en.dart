@@ -2098,6 +2098,97 @@ class AppLocalizationsEn extends AppLocalizations {
       'You\'ll stop getting messages and updates from this space';
 
   @override
+  String get space_mala_name_label => 'Mala name';
+
+  @override
+  String get space_mala_name_hint => 'e.g. Medicine Buddha';
+
+  @override
+  String get space_mala_mantra => 'Mantra';
+
+  @override
+  String get space_mala_script_label => 'Original script';
+
+  @override
+  String get space_mala_script_hint => 'e.g. Tibetan or Sanskrit';
+
+  @override
+  String get space_mala_pronunciation_hint => 'How it sounds in this language';
+
+  @override
+  String get space_mala_back_to_space => 'Back to space';
+
+  @override
+  String get space_malas_heading => 'Malas';
+
+  @override
+  String get space_mala_request_title => 'Request a mala';
+
+  @override
+  String get space_mala_request_row => 'Request a new mala';
+
+  @override
+  String get space_mala_request_banner_title =>
+      'Your request goes to the WeBuddhist team';
+
+  @override
+  String get space_mala_request_banner_body =>
+      'We review every request and add the mala. You\'ll get a notification when it\'s ready.';
+
+  @override
+  String get space_mala_mantra_add_one =>
+      'Original script required, pronunciation optional';
+
+  @override
+  String get space_mala_pronunciation => 'Pronunciation';
+
+  @override
+  String get space_mala_beads_per_round => 'Beads per round';
+
+  @override
+  String get space_mala_reference_image => 'Reference image (optional)';
+
+  @override
+  String get space_mala_notes_label => 'Notes for our team (optional)';
+
+  @override
+  String get space_mala_notes_hint =>
+      'Lineage, teacher, sources, or anything else our team should know';
+
+  @override
+  String get space_mala_send_request => 'Send request';
+
+  @override
+  String get space_mala_send_helper =>
+      'Add a name and the original script to send';
+
+  @override
+  String get space_mala_request_discard_title => 'Discard this request?';
+
+  @override
+  String get space_mala_request_failed =>
+      'Couldn\'t send the request. Try again.';
+
+  @override
+  String get space_mala_request_forbidden =>
+      'Only space admins can request a mala.';
+
+  @override
+  String get space_mala_request_sent_title => 'Request sent';
+
+  @override
+  String get space_mala_request_sent_body =>
+      'Thank you. We\'ll review your request and add the mala to the library. You\'ll receive a notification when it\'s ready.';
+
+  @override
+  String get space_mala_in_review => 'In review';
+
+  @override
+  String space_mala_beads_sent_now(String count) {
+    return '$count beads · Sent just now';
+  }
+
+  @override
   String get group_leave_space => 'Leave space';
 
   @override
@@ -5527,4 +5618,79 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get calendar_try_again => 'Try again';
+
+  @override
+  String get guest_name_title => 'What should we call you?';
+
+  @override
+  String get guest_name_subtitle =>
+      'Enter your name to continue as a guest. Sign in any time to keep what you\'ve done.';
+
+  @override
+  String get guest_name_hint => 'Your name';
+
+  @override
+  String get guest_name_required => 'Enter your name to continue.';
+
+  @override
+  String get login_error_guest_too_many =>
+      'Too many guests joined from this network. Please try again later.';
+
+  @override
+  String get guest_activity_added_to_account =>
+      'What you did as a guest was added to your account.';
+
+  @override
+  String get space_entry_event_missing => 'This event couldn\'t be found.';
+
+  @override
+  String get event_prayer_sign_in_hint =>
+      'Sign in to add blessing requests and pray for others.';
+
+  @override
+  String get event_live_tab_text => 'Text';
+
+  @override
+  String get home_live_events => 'Live Events';
+
+  @override
+  String get event_prayer_voice_hint => 'Or speak your request';
+
+  @override
+  String get event_prayer_voice_add_more => 'Add more by voice';
+
+  @override
+  String get event_prayer_voice_start => 'Speak your blessing request';
+
+  @override
+  String get event_prayer_voice_listening => 'Listening…';
+
+  @override
+  String get event_prayer_voice_cancel => 'Discard recording';
+
+  @override
+  String get event_prayer_voice_done => 'Done speaking';
+
+  @override
+  String get event_prayer_voice_transcribing => 'Writing down your words…';
+
+  @override
+  String event_prayer_voice_seconds_left(int seconds) {
+    return '${seconds}s left';
+  }
+
+  @override
+  String get event_prayer_voice_nothing_heard =>
+      'We didn\'t hear anything. Please try again.';
+
+  @override
+  String get event_prayer_voice_failed =>
+      'Couldn\'t turn your voice into text. Please try again or type your request.';
+
+  @override
+  String get event_prayer_voice_mic_off =>
+      'Microphone is off — enable it in Settings';
+
+  @override
+  String get event_prayer_too_long => 'Too long — please shorten your request';
 }

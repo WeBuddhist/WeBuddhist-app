@@ -2,6 +2,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter_pecha/features/library/data/models/library_alignment.dart';
 import 'package:flutter_pecha/features/library/data/models/library_edition.dart';
 import 'package:flutter_pecha/features/library/data/models/library_language.dart';
+import 'package:flutter_pecha/features/library/data/models/library_license.dart';
 import 'package:flutter_pecha/features/library/data/models/library_recording.dart';
 import 'package:flutter_pecha/features/library/data/models/library_search_result.dart';
 import 'package:flutter_pecha/features/library/data/models/library_segment.dart';
@@ -21,6 +22,8 @@ class LibraryRemoteDatasource {
   /// the library answers 422.
   ///
   /// [title] filters by title and must be at least two characters.
+  ///
+  /// Only [LibraryLicense.allowed] texts are listed: copyrighted ones are not.
   Future<LibraryTextPage> fetchTexts({
     required List<String> tagGroups,
     String? language,
@@ -35,10 +38,11 @@ class LibraryRemoteDatasource {
         if (language != null && language.isNotEmpty) 'language': language,
         if (title != null && title.isNotEmpty) 'title': title,
         'tag_id': tagGroups,
+        'license': LibraryLicense.allowed,
         'limit': limit,
         'offset': offset,
       },
-      // Repeated `tag_id=` keys, not one comma-joined value.
+      // Repeated `tag_id=` and `license=` keys, not one comma-joined value.
       options: Options(
         listFormat: ListFormat.multi,
         extra: {if (noCache) 'no_cache': true},
@@ -128,7 +132,13 @@ class LibraryRemoteDatasource {
   }) async {
     final response = await dio.get(
       '/v2/segments/$segmentId/related',
-      queryParameters: {'limit': limit, 'offset': offset},
+      queryParameters: {
+        'license': LibraryLicense.allowed,
+        'limit': limit,
+        'offset': offset,
+      },
+      // Repeated `license=` keys; the library filters before paging.
+      options: Options(listFormat: ListFormat.multi),
     );
     return LibrarySegmentPage.fromJson(
       _asMap(response.data, '/v2/segments/{id}/related'),

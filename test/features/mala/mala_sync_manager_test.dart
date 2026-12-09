@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter_pecha/core/analytics/analytics_events.dart';
@@ -77,6 +78,108 @@ void main() {
     await Hive.deleteBoxFromDisk(MalaLocalDataSource.groupBoxName);
     await Hive.close();
     tempDir.deleteSync(recursive: true);
+  });
+
+  test('flushAfterIdle waits for a running sync, then sends what it missed',
+      () async {
+    await local.write(
+      userA,
+      presetId,
+      const LocalMalaState(total: 10, syncedTotal: 0, accumulatorId: 'acc-1'),
+    );
+    final firstPush = Completer<Either<Failure, MalaCount>>();
+    var calls = 0;
+    when(update(any)).thenAnswer((invocation) {
+      calls++;
+      if (calls == 1) return firstPush.future;
+      final params =
+          invocation.positionalArguments.single as UpdateUserAccumulatorParams;
+      return Future.value(
+        Right(MalaCount(accumulatorId: 'acc-1', total: params.currentCount)),
+      );
+    });
+    final manager = buildManager();
+
+    final running = manager.flush(SyncReason.debounce);
+    await pumpEventQueue();
+    // Counted while the first push is on the wire.
+    await local.write(
+      userA,
+      presetId,
+      local.read(userA, presetId).copyWith(total: 15),
+    );
+    final handoff = manager.flushAfterIdle(SyncReason.guestSignIn);
+    firstPush.complete(const Right(MalaCount(accumulatorId: 'acc-1', total: 10)));
+    await running;
+    await handoff;
+
+    final sent = verify(update(captureAny)).captured
+        .cast<UpdateUserAccumulatorParams>()
+        .map((p) => p.currentCount)
+        .toList();
+    expect(sent, [10, 15]);
+    expect(local.read(userA, presetId).isDirty, isFalse);
+  });
+
+  test('flushAfterIdle waits for a sync that starts while it reads the user',
+      () async {
+    await local.write(
+      userA,
+      presetId,
+      const LocalMalaState(total: 10, syncedTotal: 0, accumulatorId: 'acc-1'),
+    );
+    final firstPush = Completer<Either<Failure, MalaCount>>();
+    var calls = 0;
+    when(update(any)).thenAnswer((invocation) {
+      calls++;
+      if (calls == 1) return firstPush.future;
+      final params =
+          invocation.positionalArguments.single as UpdateUserAccumulatorParams;
+      return Future.value(
+        Right(MalaCount(accumulatorId: 'acc-1', total: params.currentCount)),
+      );
+    });
+    late MalaSyncManager manager;
+    var startCompetitor = true;
+    manager = MalaSyncManager(
+      local: local,
+      createAccumulator: create,
+      updateAccumulator: update,
+      submitGroupCount: submitGroup,
+      isLoggedIn: () => true,
+      currentUserId: () async {
+        if (startCompetitor) {
+          // A reconnect sync starts while the handoff reads the user id.
+          startCompetitor = false;
+          unawaited(manager.flush(SyncReason.reconnect));
+          await Future<void>.delayed(const Duration(milliseconds: 20));
+        }
+        return userA;
+      },
+    );
+
+    final handoff = manager.flushAfterIdle(SyncReason.guestSignIn);
+    await Future<void>.delayed(const Duration(milliseconds: 5));
+    // Counted after the reconnect sync read the total it is sending.
+    await local.write(
+      userA,
+      presetId,
+      local.read(userA, presetId).copyWith(total: 15),
+    );
+    unawaited(
+      Future<void>.delayed(const Duration(milliseconds: 60)).then(
+        (_) => firstPush.complete(
+          const Right(MalaCount(accumulatorId: 'acc-1', total: 10)),
+        ),
+      ),
+    );
+    await handoff;
+
+    final sent = verify(update(captureAny)).captured
+        .cast<UpdateUserAccumulatorParams>()
+        .map((p) => p.currentCount)
+        .toList();
+    expect(sent, [10, 15]);
   });
 
   test('existing accumulator updates with the absolute total (no create)',

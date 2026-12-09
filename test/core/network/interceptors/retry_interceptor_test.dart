@@ -103,12 +103,28 @@ void main() {
         AuthException('No session', code: AuthService.noSessionCode),
       );
       when(authService.isGuestMode()).thenAnswer((_) async => true);
+      when(authService.isGuestAccount()).thenAnswer((_) async => false);
 
       final err = unauthorized();
       interceptor.onError(err, handler);
       await untilCalled(handler.next(any));
 
       expect(authExpiredCalls, 0);
+      verify(handler.next(err)).called(1);
+    });
+
+    test('ends the session for a guest with a backend account', () async {
+      when(authService.forceRefreshAccessToken()).thenThrow(
+        AuthException('No session', code: AuthService.noSessionCode),
+      );
+      when(authService.isGuestMode()).thenAnswer((_) async => true);
+      when(authService.isGuestAccount()).thenAnswer((_) async => true);
+
+      final err = unauthorized();
+      interceptor.onError(err, handler);
+      await untilCalled(handler.next(any));
+
+      expect(authExpiredCalls, 1);
       verify(handler.next(err)).called(1);
     });
   });

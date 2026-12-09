@@ -8,10 +8,14 @@ import 'package:flutter_pecha/core/constants/app_assets.dart';
 import 'package:flutter_pecha/core/error/failures.dart';
 import 'package:flutter_pecha/core/l10n/generated/app_localizations.dart';
 import 'package:flutter_pecha/core/utils/local_storage_service.dart';
+import 'package:flutter_pecha/features/auth/presentation/providers/auth_notifier.dart';
+import 'package:flutter_pecha/features/auth/presentation/providers/state_providers.dart';
+import 'package:flutter_pecha/features/auth/presentation/state/auth_state.dart';
 import 'package:flutter_pecha/features/group_profile/domain/entities/group_event.dart';
 import 'package:flutter_pecha/features/group_profile/presentation/providers/group_profile_providers.dart';
 import 'package:flutter_pecha/features/group_profile/presentation/utils/group_event_live_watch_store.dart';
 import 'package:flutter_pecha/features/group_profile/presentation/widgets/group_event_live_player.dart';
+import 'package:flutter_pecha/features/group_profile/presentation/widgets/group_event_live_tabs.dart';
 import 'package:flutter_pecha/features/group_profile/presentation/widgets/group_event_live_toggles.dart';
 import 'package:flutter_pecha/features/group_profile/presentation/widgets/group_event_not_started_card.dart';
 import 'package:flutter_pecha/features/group_profile/presentation/widgets/group_event_replays_menu.dart';
@@ -231,6 +235,8 @@ Future<void> _pumpLiveEventDetails(
     ProviderScope(
       overrides: [
         analyticsServiceProvider.overrideWithValue(_FakeAnalyticsService()),
+        // Signed out: the prayer requests tab invites to sign in.
+        authProvider.overrideWith((ref) => _SignedOut()),
         // The player saves its watch time; no preferences plugin in tests.
         groupEventLiveWatchStoreProvider.overrideWithValue(
           GroupEventLiveWatchStore(_FakeAppOpenStore()),
@@ -299,12 +305,21 @@ Future<void> _pumpLiveEventDetails(
 
 Finder _body() => find.textContaining('swift protector', findRichText: true);
 
+/// The day's list, even while the live page's Plans tab is not the one
+/// showing: it stays mounted behind the prayer requests.
 ActivityList _activityList(WidgetTester tester) =>
-    tester.widget<ActivityList>(find.byType(ActivityList));
+    tester.widget<ActivityList>(find.byType(ActivityList, skipOffstage: false));
 
 // The pending stream shimmers forever, so settle for a fixed time instead.
 Future<void> _settle(WidgetTester tester) =>
     tester.pump(const Duration(milliseconds: 400));
+
+class _SignedOut extends StateNotifier<AuthState> implements AuthNotifier {
+  _SignedOut() : super(const AuthState(isLoggedIn: false));
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
 
 void main() {
   testWidgets('a tapped task opens below the stream and X restores the list', (
@@ -346,6 +361,27 @@ void main() {
 
     // Let the deferred refresh after closing run out.
     await tester.pump(const Duration(seconds: 1));
+  });
+
+  testWidgets('the live page opens on prayer requests, Plans has the day', (
+    tester,
+  ) async {
+    await _pumpLiveEventDetails(tester, fetch: () async => Right(_liveEvent()));
+    await _settle(tester);
+
+    expect(find.byType(GroupEventLiveTabBar), findsOneWidget);
+    expect(find.byType(GroupEventPrayerRequestsTab), findsOneWidget);
+    expect(find.text('Tara of the day'), findsNothing);
+
+    await tester.tap(find.text('Plans'));
+    await _settle(tester);
+
+    expect(find.text('Tara of the day'), findsOneWidget);
+    expect(find.byType(GroupEventPrayerRequestsTab), findsNothing);
+
+    await tester.tap(find.text('Blessing request'));
+    await _settle(tester);
+    expect(find.byType(GroupEventPrayerRequestsTab), findsOneWidget);
   });
 
   testWidgets('without a stream the page shows the plain plan layout', (
@@ -932,6 +968,7 @@ void main() {
       expect(find.byType(GroupEventLiveHeader), findsOneWidget);
       expect(find.byType(GroupEventMediaToggle), findsOneWidget);
       expect(find.text('Blessing request'), findsNothing);
+      expect(find.byType(GroupEventLiveTabBar), findsNothing);
     });
 
     Future<List<String>> openedSubtaskIds(WidgetTester tester) async {
@@ -1037,17 +1074,9 @@ void main() {
       expect(replaysTrigger, findsOneWidget);
       expect(find.text('Replays'), findsNothing);
       expect(find.byType(GroupEventBackToLivePill), findsNothing);
-      // Prayer requests sit at the right margin even with nothing on the
-      // left.
-      final chip = tester.getRect(
-        find
-            .ancestor(
-              of: find.text('Blessing request'),
-              matching: find.byType(Material),
-            )
-            .first,
-      );
-      expect(chip.right, 390 - 16);
+      // Prayer requests have their own tab, not a button by the player.
+      expect(find.byType(GroupEventLiveTabBar), findsOneWidget);
+      expect(find.text('Blessing request'), findsOneWidget);
       // The recordings moved out of the shorts carousel (which hides itself
       // when it is handed no videos).
       expect(_activityList(tester).videos, isEmpty);
@@ -1084,22 +1113,13 @@ void main() {
       // The trigger stays the icon; the list is where the pick shows.
       expect(replaysTrigger, findsOneWidget);
       expect(find.byType(GroupEventBackToLivePill), findsOneWidget);
-      // One line under the player: the pill at the left margin, prayer
-      // requests flush with the right margin.
-      expect(find.text('Blessing request'), findsOneWidget);
+      // The pill alone under the player, at the left margin: prayer
+      // requests are the tab below.
       final pill = tester.getRect(find.byType(GroupEventBackToLivePill));
-      final chip = tester.getRect(
-        find
-            .ancestor(
-              of: find.text('Blessing request'),
-              matching: find.byType(Material),
-            )
-            .first,
-      );
       expect(pill.left, 16);
-      expect(chip.right, 390 - 16);
-      expect(chip.left, greaterThan(pill.right));
-      expect(chip.center.dy, closeTo(pill.center.dy, 1));
+      final tabs = tester.getRect(find.byType(GroupEventLiveTabBar));
+      expect(tabs.top, greaterThan(pill.bottom));
+      expect(find.text('Blessing request'), findsOneWidget);
       // Video / audio stays; the language switch belongs to the stream.
       expect(find.byType(GroupEventMediaToggle), findsOneWidget);
       expect(find.byType(GroupEventLanguageDropdown), findsOneWidget);
@@ -1191,7 +1211,7 @@ void main() {
       // Audio mode still offered; no stream language to switch.
       expect(find.byType(GroupEventMediaToggle), findsOneWidget);
       expect(find.byType(GroupEventLanguageDropdown), findsNothing);
-      // Prayer requests under the player only, not doubled in the bar.
+      // Prayer requests in their tab only, not doubled in the bar.
       expect(find.text('Blessing request'), findsOneWidget);
       expect(
         find.descendant(

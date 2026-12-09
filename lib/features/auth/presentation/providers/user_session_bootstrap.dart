@@ -1,4 +1,5 @@
 import 'package:flutter_pecha/core/network/interceptors/cache_interceptor.dart';
+import 'package:flutter_pecha/features/connect/presentation/providers/connect_events_providers.dart';
 import 'package:flutter_pecha/features/auth/presentation/providers/state_providers.dart';
 import 'package:flutter_pecha/features/auth/presentation/state/auth_state.dart';
 import 'package:flutter_pecha/features/home/presentation/screens/main_navigation_screen.dart';
@@ -18,17 +19,25 @@ void _invalidateUserScopedProviders(Ref ref) {
   ref.invalidate(streakFutureProvider);
   ref.invalidate(userStatsFutureProvider);
   ref.invalidate(routineInfoFutureProvider);
+  // Keyed on being signed in only, so a guest signing into an account would
+  // keep the guest's list (Home's Events) without this.
+  ref.invalidate(myConnectEventsProvider);
 }
 
 /// Keeps user-scoped HTTP cache and Riverpod providers in sync with auth
 /// transitions so a different account never inherits the prior user's data.
 final userSessionBootstrapProvider = Provider<void>((ref) {
   ref.listen<AuthState>(authProvider, (previous, next) {
-    final wasAuthenticated =
-        previous?.isLoggedIn == true && previous?.isGuest != true;
-    final isAuthenticated = next.isLoggedIn && !next.isGuest;
+    final wasAuthenticated = previous?.hasSession == true;
+    final isAuthenticated = next.hasSession;
+    // A guest account signing in keeps a session, but it may now be another
+    // account's (the guest was merged into it): reload as for a sign-in.
+    final accountChanged =
+        wasAuthenticated &&
+        isAuthenticated &&
+        previous?.isGuestAccount != next.isGuestAccount;
 
-    if (wasAuthenticated == isAuthenticated) return;
+    if (wasAuthenticated == isAuthenticated && !accountChanged) return;
 
     ref.read(cacheInterceptorProvider).clearUserScoped();
     _invalidateUserScopedProviders(ref);

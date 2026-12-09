@@ -18,6 +18,7 @@ class _PagingRepository extends Fake
   GroupPracticesPage? readStoredGroupPractices(
     String groupId, {
     required String language,
+    List<GroupPracticeType>? types,
   }) => null;
 
   @override
@@ -91,6 +92,7 @@ class _MembersRepository extends Fake
   GroupPracticesPage? readStoredGroupPractices(
     String groupId, {
     required String language,
+    List<GroupPracticeType>? types,
   }) => null;
 
   @override
@@ -373,6 +375,7 @@ class _LongQueueRepository extends Fake
   GroupPracticesPage? readStoredGroupPractices(
     String groupId, {
     required String language,
+    List<GroupPracticeType>? types,
   }) => null;
 
   @override

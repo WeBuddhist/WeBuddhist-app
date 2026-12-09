@@ -83,6 +83,7 @@ jobs:
           DEV_LIBRARY_CHANTS_TAG_ID:     ${{ secrets.DEV_LIBRARY_CHANTS_TAG_ID }}
           DEV_POSTHOG_API_KEY:           ${{ secrets.DEV_POSTHOG_API_KEY }}
           LOCATIONIQ_TOKEN:              ${{ secrets.LOCATIONIQ_TOKEN }}
+          STT_API_URL:                   ${{ secrets.STT_API_URL }}
         run: bash ci/scripts/create_env_files.sh "${{ inputs.server }}"
 
       - name: 🔐 Create ios/Flutter/Secrets.xcconfig (Airbridge)

@@ -199,11 +199,16 @@ void openSpaceAccumulationsSeeAll(BuildContext context, SpaceFilter filter) {
   );
 }
 
-void openChantBooksSeeAll(BuildContext context, ChantBooksSeeAll list) {
+/// [spaceId] is the space whose books [ChantBooksSeeAll.space] lists.
+void openChantBooksSeeAll(
+  BuildContext context,
+  ChantBooksSeeAll list, {
+  String? spaceId,
+}) {
   Navigator.of(context).push(
     MaterialPageRoute(
       settings: const RouteSettings(name: 'chant-books-see-all'),
-      builder: (_) => ChantBooksSeeAllScreen(list: list),
+      builder: (_) => ChantBooksSeeAllScreen(list: list, spaceId: spaceId),
     ),
   );
 }

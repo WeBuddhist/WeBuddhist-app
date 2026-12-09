@@ -50,8 +50,7 @@ class AppAssets {
       PhosphorIconsRegular.magnifyingGlass;
   static const IconData textsSelected = PhosphorIconsFill.bookOpenText;
   static const IconData textsUnselected = PhosphorIconsRegular.bookOpenText;
-  static const IconData practiceSelected = PhosphorIconsFill.bell;
-  static const IconData practiceUnselected = PhosphorIconsRegular.bell;
+  // Practice draws its own icon: see MeditationIcon.
   static const IconData settingsSelected = PhosphorIconsFill.gearSix;
   static const IconData settingsUnselected = PhosphorIconsRegular.gearSix;
   static const IconData connectSelected = PhosphorIconsFill.usersThree;
@@ -66,7 +65,6 @@ class AppAssets {
   static const IconData readerCommentary = PhosphorIconsRegular.chatText;
   static const IconData readerRootText = PhosphorIconsRegular.bookOpenText;
   static const IconData readerCopy = PhosphorIconsRegular.copy;
-  static const IconData readerShare = PhosphorIconsRegular.shareNetwork;
 
   /// The lotus between a poem card's title and its lines.
   static const IconData poemLotus = PhosphorIconsRegular.flowerLotus;
@@ -99,13 +97,17 @@ class AppAssets {
   static const IconData arrowLeft = PhosphorIconsRegular.arrowLeft;
   static const IconData lock = PhosphorIconsRegular.lock;
   static const IconData flame = PhosphorIconsFill.fire;
-  static const IconData share = PhosphorIconsRegular.export;
+
+  /// Every share button in the app.
+  static const IconData share = PhosphorIconsRegular.shareFat;
   static const IconData heart = PhosphorIconsRegular.heart;
   static const IconData heartFill = PhosphorIconsFill.heart;
   static const IconData chatCircle = PhosphorIconsRegular.chatCircle;
   static const IconData chatCircleDots = PhosphorIconsRegular.chatCircleDots;
   static const IconData rows = PhosphorIconsRegular.rows;
   static const IconData x = PhosphorIconsRegular.x;
+  static const IconData microphone = PhosphorIconsFill.microphone;
+  static const IconData microphoneSlash = PhosphorIconsFill.microphoneSlash;
   static const IconData dotsThree = PhosphorIconsRegular.dotsThree;
   static const IconData dotsThreeVertical =
       PhosphorIconsRegular.dotsThreeVertical;

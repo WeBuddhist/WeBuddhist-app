@@ -28,7 +28,21 @@ class AuthState {
   /// button, which shows a spinner, so a guest who signs in from a prompt
   /// carries on where they were, and one who cancels or fails sees why.
   final bool isSigningIn;
+
+  /// A guest **without** a backend account: one from before guest accounts,
+  /// or whose account could not be had. The app treats them as signed out
+  /// for anything that needs the backend.
+  ///
+  /// A guest **with** an account ([isGuestAccount]) is not [isGuest]: their
+  /// tokens work like any account's, so the app lets them do what a signed-in
+  /// user does, and the backend refuses the few things it keeps for full
+  /// accounts (`GUEST_NOT_ALLOWED`).
   final bool isGuest;
+
+  /// Signed in as a guest with an account on the backend (`POST
+  /// /auth/guest`). [isLoggedIn] is true and [isGuest] false. They skip
+  /// onboarding, and can still sign in, which keeps what they did.
+  final bool isGuestAccount;
   final String? errorMessage;
 
   /// null  = not yet known (offline, fetch failed, or retry pending).
@@ -47,6 +61,7 @@ class AuthState {
   const AuthState({
     required this.isLoggedIn,
     this.isGuest = false,
+    this.isGuestAccount = false,
     this.isLoading = false,
     this.isSigningIn = false,
     this.errorMessage,
@@ -59,6 +74,7 @@ class AuthState {
     bool? isLoading,
     bool? isSigningIn,
     bool? isGuest,
+    bool? isGuestAccount,
     String? errorMessage,
     LoginFailureReason? loginError,
     // Use _kSentinel as default so passing null explicitly resets the field to
@@ -69,6 +85,7 @@ class AuthState {
     isLoading: isLoading ?? this.isLoading,
     isSigningIn: isSigningIn ?? this.isSigningIn,
     isGuest: isGuest ?? this.isGuest,
+    isGuestAccount: isGuestAccount ?? this.isGuestAccount,
     errorMessage: errorMessage,
     loginError: loginError,
     hasCompletedOnboarding: identical(hasCompletedOnboarding, _kSentinel)
@@ -77,4 +94,11 @@ class AuthState {
   );
 
   AuthState clearError() => copyWith(errorMessage: '');
+
+  /// Has a session on the backend: a signed-in account or a guest account.
+  bool get hasSession => isLoggedIn && !isGuest;
+
+  /// Signed in with a full account, not as a guest. What sign-in prompts
+  /// wait for before closing.
+  bool get hasFullAccount => hasSession && !isGuestAccount;
 }

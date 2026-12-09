@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_pecha/core/analytics/entry_analytics.dart';
 import 'package:flutter_pecha/core/config/router/launch_navigation.dart';
 import 'package:flutter_pecha/core/deep_linking/deep_link_router.dart';
+import 'package:flutter_pecha/core/services/airbridge_deep_link_service.dart';
 import 'package:flutter_pecha/core/utils/app_logger.dart';
 import 'package:go_router/go_router.dart';
 
@@ -147,6 +148,10 @@ class AppLinksDeepLinkService {
   }
 
   void _handleLink(Uri uri) {
+    // An Airbridge web link is the Airbridge SDK's, but the app link in it
+    // need not wait for the SDK's round trip to Airbridge's server.
+    if (AirbridgeDeepLinkService.openCarriedDeepLink(uri)) return;
+
     if (!DeepLinkRouter.isFirstPartyAppLink(uri)) {
       _logger.debug('Ignoring non-first-party app link: $uri');
       return;

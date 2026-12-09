@@ -1,8 +1,8 @@
 import 'package:equatable/equatable.dart';
 import 'package:flutter_pecha/shared/domain/value_objects/responsive_image.dart';
 
-/// Standard beads in one mala round. Not exposed by the API, so it is fixed
-/// here. (`target_count` on the accumulator is a separate lifetime goal.)
+/// Standard beads in one mala round, for a mala that sets none.
+/// (`target_count` on the accumulator is a separate lifetime goal.)
 const int kBeadsPerRound = 108;
 
 /// One localized rendering of an accumulator's display text
@@ -41,6 +41,10 @@ class MantraText extends Equatable {
   /// Optional deity artwork shown above the mantra text.
   final ResponsiveImage? deityImage;
 
+  /// The round size the server set for this mala (`beads_per_round`), if
+  /// any. Read [roundSize] instead, which falls back to [kBeadsPerRound].
+  final int? beadsPerRound;
+
   const MantraText({
     required this.id,
     required this.text,
@@ -49,11 +53,27 @@ class MantraText extends Equatable {
     this.audioUrl,
     this.beadImageUrl,
     this.deityImage,
+    this.beadsPerRound,
   });
 
+  /// Beads in one round: the server's, else [kBeadsPerRound]. A round of
+  /// zero or less would break the count, so it falls back too.
+  int get roundSize {
+    final beads = beadsPerRound;
+    return beads != null && beads > 0 ? beads : kBeadsPerRound;
+  }
+
   @override
-  List<Object?> get props =>
-      [id, text, title, pronunciation, audioUrl, beadImageUrl, deityImage];
+  List<Object?> get props => [
+    id,
+    text,
+    title,
+    pronunciation,
+    audioUrl,
+    beadImageUrl,
+    deityImage,
+    beadsPerRound,
+  ];
 }
 
 /// A mantra the user can accumulate — a **preset accumulator**
@@ -96,7 +116,7 @@ class Mantra extends Equatable {
 
   String? get mantraId => mantra?.id;
 
-  int get beadsPerRound => kBeadsPerRound;
+  int get beadsPerRound => mantra?.roundSize ?? kBeadsPerRound;
 
   /// Localized display name (falls back to English, then anything, then id).
   String localizedName(String language) =>

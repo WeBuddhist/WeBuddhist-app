@@ -2120,6 +2120,98 @@ class AppLocalizationsMy extends AppLocalizations {
       'ဤအဖွဲ့ထံမှ မက်ဆေ့ချ်များနှင့် အပ်ဒိတ်များ ရရှိတော့မည် မဟုတ်ပါ';
 
   @override
+  String get space_mala_name_label => 'ပုတီးအမည်';
+
+  @override
+  String get space_mala_name_hint => 'ဥပမာ ဆေးဘုရား';
+
+  @override
+  String get space_mala_mantra => 'မန္တန်';
+
+  @override
+  String get space_mala_script_label => 'မူရင်းအက္ခရာ';
+
+  @override
+  String get space_mala_script_hint => 'ဥပမာ တိဗက် သို့မဟုတ် သက္ကတ';
+
+  @override
+  String get space_mala_pronunciation_hint => 'ဤဘာသာစကားဖြင့် အသံထွက်ပုံ';
+
+  @override
+  String get space_mala_back_to_space => 'အဖွဲ့သို့ ပြန်သွားရန်';
+
+  @override
+  String get space_malas_heading => 'ပုတီးများ';
+
+  @override
+  String get space_mala_request_title => 'ပုတီး တောင်းဆိုရန်';
+
+  @override
+  String get space_mala_request_row => 'ပုတီးအသစ် တောင်းဆိုရန်';
+
+  @override
+  String get space_mala_request_banner_title =>
+      'သင့်တောင်းဆိုချက်သည် WeBuddhist အဖွဲ့ထံ ရောက်သွားမည်';
+
+  @override
+  String get space_mala_request_banner_body =>
+      'တောင်းဆိုချက်တိုင်းကို စစ်ဆေးပြီး ပုတီးကို ထည့်ပေးပါသည်။ အသင့်ဖြစ်သောအခါ အသိပေးချက် ရရှိပါမည်။';
+
+  @override
+  String get space_mala_mantra_add_one =>
+      'မူရင်းအက္ခရာ လိုအပ်ပါသည်၊ အသံထွက် ရွေးချယ်နိုင်';
+
+  @override
+  String get space_mala_pronunciation => 'အသံထွက်';
+
+  @override
+  String get space_mala_beads_per_round => 'တစ်ပတ်လျှင် ပုတီးစေ့';
+
+  @override
+  String get space_mala_reference_image => 'ကိုးကားပုံ (ရွေးချယ်နိုင်)';
+
+  @override
+  String get space_mala_notes_label =>
+      'ကျွန်ုပ်တို့အဖွဲ့အတွက် မှတ်ချက် (ရွေးချယ်နိုင်)';
+
+  @override
+  String get space_mala_notes_hint =>
+      'ဆက်ခံမှုအစဉ်၊ ဆရာ၊ ရင်းမြစ် သို့မဟုတ် ကျွန်ုပ်တို့အဖွဲ့ သိသင့်သည့် အခြားအရာ';
+
+  @override
+  String get space_mala_send_request => 'တောင်းဆိုချက် ပို့ရန်';
+
+  @override
+  String get space_mala_send_helper => 'ပို့ရန် အမည်နှင့် မူရင်းအက္ခရာ ထည့်ပါ';
+
+  @override
+  String get space_mala_request_discard_title =>
+      'ဤတောင်းဆိုချက်ကို စွန့်ပစ်မလား။';
+
+  @override
+  String get space_mala_request_failed =>
+      'တောင်းဆိုချက် ပို့၍ မရပါ။ ထပ်စမ်းကြည့်ပါ။';
+
+  @override
+  String get space_mala_request_forbidden =>
+      'အဖွဲ့ စီမံသူများသာ ပုတီး တောင်းဆိုနိုင်သည်။';
+
+  @override
+  String get space_mala_request_sent_title => 'တောင်းဆိုချက် ပို့ပြီးပါပြီ';
+
+  @override
+  String get space_mala_request_sent_body =>
+      'ကျေးဇူးတင်ပါသည်။ သင့်တောင်းဆိုချက်ကို စစ်ဆေးပြီး ပုတီးကို စာကြည့်တိုက်သို့ ထည့်ပေးပါမည်။ အသင့်ဖြစ်သောအခါ အသိပေးချက် ရရှိပါမည်။';
+
+  @override
+  String get space_mala_in_review => 'စစ်ဆေးနေဆဲ';
+
+  @override
+  String space_mala_beads_sent_now(String count) {
+    return 'ပုတီးစေ့ $count · ယခုလေးတင် ပို့ခဲ့သည်';
+  }
+
+  @override
   String get group_leave_space => 'အဖွဲ့မှ ထွက်ရန်';
 
   @override
@@ -5590,4 +5682,82 @@ class AppLocalizationsMy extends AppLocalizations {
 
   @override
   String get calendar_try_again => 'Try again';
+
+  @override
+  String get guest_name_title => 'သင့်ကို ဘယ်လိုခေါ်ရမလဲ။';
+
+  @override
+  String get guest_name_subtitle =>
+      'ဧည့်သည်အဖြစ် ဆက်လုပ်ရန် သင့်အမည်ကို ထည့်ပါ။ သင်လုပ်ခဲ့သည်များကို သိမ်းထားရန် အချိန်မရွေး ဝင်ရောက်နိုင်ပါသည်။';
+
+  @override
+  String get guest_name_hint => 'သင့်အမည်';
+
+  @override
+  String get guest_name_required => 'ဆက်လုပ်ရန် သင့်အမည်ကို ထည့်ပါ။';
+
+  @override
+  String get login_error_guest_too_many =>
+      'ဤကွန်ရက်မှ ဧည့်သည်များ အလွန်များနေပါသည်။ နောက်မှ ထပ်စမ်းကြည့်ပါ။';
+
+  @override
+  String get guest_activity_added_to_account =>
+      'ဧည့်သည်အဖြစ် သင်လုပ်ခဲ့သည်များကို သင့်အကောင့်ထဲသို့ ထည့်ပြီးပါပြီ။';
+
+  @override
+  String get space_entry_event_missing => 'ဤအစီအစဉ်ကို ရှာမတွေ့ပါ။';
+
+  @override
+  String get event_prayer_sign_in_hint =>
+      'ဆုတောင်းပေးရန် တောင်းဆိုချက် ထည့်ရန်နှင့် အခြားသူများအတွက် ဆုတောင်းရန် ဝင်ရောက်ပါ။';
+
+  @override
+  String get event_live_tab_text => 'စာသား';
+
+  @override
+  String get home_live_events => 'တိုက်ရိုက်ပွဲများ';
+
+  @override
+  String get event_prayer_voice_hint => 'သို့မဟုတ် သင့်တောင်းဆိုချက်ကို ပြောပါ';
+
+  @override
+  String get event_prayer_voice_add_more => 'အသံဖြင့် ထပ်ထည့်ရန်';
+
+  @override
+  String get event_prayer_voice_start =>
+      'ဆုတောင်းပေးရန် တောင်းဆိုချက်ကို ပြောပါ';
+
+  @override
+  String get event_prayer_voice_listening => 'နားထောင်နေသည်…';
+
+  @override
+  String get event_prayer_voice_cancel => 'အသံသွင်းမှုကို ဖျက်ရန်';
+
+  @override
+  String get event_prayer_voice_done => 'ပြောပြီးပါပြီ';
+
+  @override
+  String get event_prayer_voice_transcribing =>
+      'သင့်စကားများကို စာအဖြစ် ရေးနေသည်…';
+
+  @override
+  String event_prayer_voice_seconds_left(int seconds) {
+    return '$seconds စက္ကန့် ကျန်သည်';
+  }
+
+  @override
+  String get event_prayer_voice_nothing_heard =>
+      'ဘာမှ မကြားရပါ။ ထပ်မံကြိုးစားပါ။';
+
+  @override
+  String get event_prayer_voice_failed =>
+      'အသံကို စာအဖြစ် မပြောင်းနိုင်ပါ။ ထပ်မံကြိုးစားပါ သို့မဟုတ် တောင်းဆိုချက်ကို ရိုက်ထည့်ပါ။';
+
+  @override
+  String get event_prayer_voice_mic_off =>
+      'မိုက်ခရိုဖုန်း ပိတ်ထားသည် — ဆက်တင်များတွင် ဖွင့်ပါ';
+
+  @override
+  String get event_prayer_too_long =>
+      'ရှည်လွန်းသည် — တောင်းဆိုချက်ကို တိုအောင်လုပ်ပါ';
 }

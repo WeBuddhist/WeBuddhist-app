@@ -9,13 +9,17 @@ enum AuthSource {
   loginPage,
   loginDrawer,
   onboarding,
-  meScreen;
+  meScreen,
+
+  /// The name prompt on an event opened from a space's landing page link.
+  spaceEntry;
 
   String get key => switch (this) {
     AuthSource.loginPage => 'login_page',
     AuthSource.loginDrawer => 'login_drawer',
     AuthSource.onboarding => 'onboarding',
     AuthSource.meScreen => 'me_screen',
+    AuthSource.spaceEntry => 'space_entry',
   };
 }
 

@@ -17,9 +17,11 @@ final segmentInfoFutureProvider = FutureProvider.family((
   return useCase(segmentId);
 });
 
-/// Lists stored before 2 have no edition ids, so the version on the page could
-/// not be left out of them.
-const _editionIdsVersion = 2;
+/// Stored version of every segment panel. Panels stored before 2 have no
+/// edition ids, so the version on the page could not be left out of them;
+/// panels stored before 3 were not license filtered and can list copyrighted
+/// texts (issue #1128).
+const segmentPanelCacheVersion = 3;
 
 /// Stored panel is the first state, refreshed in the background; a failed
 /// refresh with nothing stored surfaces as the error the panels already handle.
@@ -27,7 +29,6 @@ ScreenCacheSource<T> _panel<T extends Object>(
   Ref ref, {
   required String screen,
   required String segmentId,
-  int version = 1,
   required Future<Object> Function() fetchJson,
   required T Function(Map<String, dynamic> json) fromJson,
 }) {
@@ -36,7 +37,7 @@ ScreenCacheSource<T> _panel<T extends Object>(
     key: ScreenCacheKey.public(
       screen,
       language: 'all',
-      version: version,
+      version: segmentPanelCacheVersion,
       params: [segmentId],
     ),
     fetchJson: fetchJson,
@@ -83,7 +84,6 @@ final segmentTranslationsFutureProvider = AsyncNotifierProvider.family<
         ref,
         screen: 'segment_translations',
         segmentId: segmentId,
-        version: _editionIdsVersion,
         fetchJson: () async => (await useCase(segmentId)).toJson(),
         fromJson: SegmentTranslationResponse.fromJson,
       ),
@@ -104,7 +104,6 @@ final segmentRootTextsFutureProvider = AsyncNotifierProvider.family<
         ref,
         screen: 'segment_root_texts',
         segmentId: segmentId,
-        version: _editionIdsVersion,
         fetchJson: () async => (await useCase(segmentId)).toJson(),
         fromJson: SegmentTranslationResponse.fromJson,
       ),

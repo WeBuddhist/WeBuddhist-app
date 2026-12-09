@@ -22,6 +22,8 @@ class RouteGuard {
   /// [getPendingRoute] — returns the currently saved pending route.
   /// [setPendingRoute] — saves or clears the pending route (pass null to clear).
   /// [holdSplash] — keep the splash up although auth has loaded (launch intro).
+  /// [spaceEntryLocation] — the event page of a space entry link waiting for
+  /// sign-in or setup (`pendingSpaceEntryProvider`), or null.
   static String? redirect(
     BuildContext context,
     GoRouterState state,
@@ -29,6 +31,7 @@ class RouteGuard {
     required String? Function() getPendingRoute,
     required void Function(String?) setPendingRoute,
     bool holdSplash = false,
+    String? spaceEntryLocation,
   }) {
     final currentPath = state.fullPath ?? AppRoutes.home;
 
@@ -47,9 +50,17 @@ class RouteGuard {
 
     // Route based on auth state
     if (authState.isLoggedIn && !authState.isGuest) {
+      // A space entry link still being set up (#1274): a new account skips
+      // onboarding, so the event page stays open while the app joins the
+      // space and event, and login or onboarding lead to it.
+      if (spaceEntryLocation != null &&
+          _leadsToSpaceEntry.contains(currentPath)) {
+        return currentPath == AppRoutes.groupEvent ? null : spaceEntryLocation;
+      }
       return _handleAuthenticated(
         currentPath,
-        authState.hasCompletedOnboarding,
+        // Guests skip onboarding, with or without an account.
+        authState.isGuestAccount ? true : authState.hasCompletedOnboarding,
         getPendingRoute,
         setPendingRoute,
       );
@@ -57,8 +68,22 @@ class RouteGuard {
     if (authState.isGuest) {
       return _handleGuest(currentPath);
     }
+    // Signed out with a space entry link: the event page shows, with the
+    // sign-in prompt over it, instead of the login page.
+    if (spaceEntryLocation != null && currentPath == AppRoutes.groupEvent) {
+      return null;
+    }
     return _handleUnauthenticated(currentPath, setPendingRoute);
   }
+
+  /// Where a signed-in user with a space entry link being set up stays on,
+  /// or is sent to, its event page.
+  static const _leadsToSpaceEntry = {
+    AppRoutes.groupEvent,
+    AppRoutes.login,
+    AppRoutes.splash,
+    AppRoutes.onboarding,
+  };
 
   /// Authenticated user redirect logic
   static String? _handleAuthenticated(

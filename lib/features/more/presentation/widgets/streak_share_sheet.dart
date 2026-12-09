@@ -280,7 +280,7 @@ class _StreakShareSheetState extends State<StreakShareSheet> {
                               color: colorScheme.onSurface,
                             ),
                           )
-                          : Icon(AppAssets.readerShare, size: 22),
+                          : Icon(AppAssets.share, size: 22),
                   label: Text(
                     localizations.share_this_streak,
                     style: const TextStyle(

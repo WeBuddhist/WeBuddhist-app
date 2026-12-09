@@ -26,6 +26,7 @@ import 'package:flutter_pecha/features/group_profile/presentation/providers/grou
 import 'package:flutter_pecha/features/group_profile/presentation/screens/group_profile_screen.dart';
 import 'package:flutter_pecha/features/group_profile/presentation/widgets/group_profile_drawer.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_pecha/features/group_profile/domain/entities/group_practice.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../../../core/analytics/recording_analytics_service.dart';
@@ -107,6 +108,7 @@ class _FakeRemote extends GroupProfileRemoteDatasource {
     required String language,
     required int skip,
     required int limit,
+    List<GroupPracticeType>? types,
   }) async => {'practices': [], 'total': 0, 'skip': 0, 'limit': 20};
 
   @override

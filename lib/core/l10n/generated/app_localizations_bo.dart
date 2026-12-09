@@ -2118,6 +2118,96 @@ class AppLocalizationsBo extends AppLocalizations {
       'ཚོགས་པ་འདི་ནས་འཕྲིན་ཡིག་དང་གསར་འགྱུར་ཡོང་མི་སྲིད།';
 
   @override
+  String get space_mala_name_label => 'ཕྲེང་བའི་མིང་།';
+
+  @override
+  String get space_mala_name_hint => 'དཔེར་ན། སྨན་བླ།';
+
+  @override
+  String get space_mala_mantra => 'སྔགས།';
+
+  @override
+  String get space_mala_script_label => 'ཡིག་གཟུགས་ཐོག་མ།';
+
+  @override
+  String get space_mala_script_hint => 'དཔེར་ན། བོད་ཡིག་གམ་ལེགས་སྦྱར།';
+
+  @override
+  String get space_mala_pronunciation_hint => 'སྐད་ཡིག་འདིའི་ནང་ཇི་ལྟར་འདོན་པ།';
+
+  @override
+  String get space_mala_back_to_space => 'ཚོགས་པར་ཕྱིར་ལོག';
+
+  @override
+  String get space_malas_heading => 'ཕྲེང་བ།';
+
+  @override
+  String get space_mala_request_title => 'ཕྲེང་བ་རེ་ཞུ་ཞུ།';
+
+  @override
+  String get space_mala_request_row => 'ཕྲེང་བ་གསར་པ་རེ་ཞུ་ཞུ།';
+
+  @override
+  String get space_mala_request_banner_title =>
+      'ཁྱེད་ཀྱི་རེ་ཞུ་ WeBuddhist ཚོགས་ཆུང་ལ་འགྲོ།';
+
+  @override
+  String get space_mala_request_banner_body =>
+      'ང་ཚོས་རེ་ཞུ་ཚང་མར་ཞིབ་བཤེར་བྱས་ནས་ཕྲེང་བ་སྣོན། གྲ་སྒྲིག་ཚར་དུས་བརྡ་ཐོ་འབྱོར་ངེས།';
+
+  @override
+  String get space_mala_mantra_add_one =>
+      'ཡིག་གཟུགས་ཐོག་མ་དགོས། བཀླག་སྟངས་འདེམས་རུང་།';
+
+  @override
+  String get space_mala_pronunciation => 'བཀླག་སྟངས།';
+
+  @override
+  String get space_mala_beads_per_round => 'སྐོར་རེའི་ཕྲེང་རྡོག';
+
+  @override
+  String get space_mala_reference_image => 'དཔྱད་གཞིའི་པར་རིས། (འདེམས་རུང་)';
+
+  @override
+  String get space_mala_notes_label => 'ང་ཚོའི་ཚོགས་ཆུང་ལ་མཆན། (འདེམས་རུང་)';
+
+  @override
+  String get space_mala_notes_hint =>
+      'བརྒྱུད་པ། བླ་མ། ཁུངས། ཡང་ན་ང་ཚོའི་ཚོགས་ཆུང་གིས་ཤེས་དགོས་པ་གཞན།';
+
+  @override
+  String get space_mala_send_request => 'རེ་ཞུ་གཏོང་།';
+
+  @override
+  String get space_mala_send_helper => 'གཏོང་བར་མིང་དང་ཡིག་གཟུགས་ཐོག་མ་སྣོན།';
+
+  @override
+  String get space_mala_request_discard_title => 'རེ་ཞུ་འདི་དོར་རམ།';
+
+  @override
+  String get space_mala_request_failed =>
+      'རེ་ཞུ་གཏོང་མ་ཐུབ། ཡང་བསྐྱར་ཚོད་ལྟ་གནང་།';
+
+  @override
+  String get space_mala_request_forbidden =>
+      'ཚོགས་པའི་དོ་དམ་པས་ཁོ་ན་ཕྲེང་བའི་རེ་ཞུ་ཞུ་ཐུབ།';
+
+  @override
+  String get space_mala_request_sent_title => 'རེ་ཞུ་བཏང་ཟིན།';
+
+  @override
+  String get space_mala_request_sent_body =>
+      'ཐུགས་རྗེ་ཆེ། ང་ཚོས་ཁྱེད་ཀྱི་རེ་ཞུར་ཞིབ་བཤེར་བྱས་ནས་ཕྲེང་བ་དཔེ་མཛོད་དུ་སྣོན་ངེས། གྲ་སྒྲིག་ཚར་དུས་བརྡ་ཐོ་འབྱོར་ངེས།';
+
+  @override
+  String get space_mala_in_review => 'ཞིབ་བཤེར་འོག';
+
+  @override
+  String space_mala_beads_sent_now(String count) {
+    return 'ཕྲེང་རྡོག་ $count · ད་ལྟ་བཏང་།';
+  }
+
+  @override
   String get group_leave_space => 'ཚོགས་པ་ནས་ཕྱིར་ཐོན།';
 
   @override
@@ -2282,7 +2372,7 @@ class AppLocalizationsBo extends AppLocalizations {
 
   @override
   String group_remove_member_message(String duration) {
-    return 'They\'ll be removed from this space and can\'t rejoin for $duration.';
+    return 'ཁོང་ཚོགས་པ་འདི་ནས་ཕུད་འགྲོ་ཞིང་། $duration རིང་ཡང་བསྐྱར་ཞུགས་མི་ཐུབ།';
   }
 
   @override
@@ -5560,4 +5650,80 @@ class AppLocalizationsBo extends AppLocalizations {
 
   @override
   String get calendar_try_again => 'Try again';
+
+  @override
+  String get guest_name_title => 'ཁྱེད་ལ་མིང་ག་རེ་ཟེར་དགོས།';
+
+  @override
+  String get guest_name_subtitle =>
+      'མགྲོན་པོའི་ངོ་བོར་མུ་མཐུད་པར་ཁྱེད་ཀྱི་མིང་འབྲི་རོགས། ཁྱེད་ཀྱིས་བྱས་པ་ཉར་ཚགས་བྱེད་པར་དུས་ནམ་ཡིན་རུང་ནང་འཛུལ་བྱེད་ཆོག';
+
+  @override
+  String get guest_name_hint => 'ཁྱེད་ཀྱི་མིང་།';
+
+  @override
+  String get guest_name_required => 'མུ་མཐུད་པར་ཁྱེད་ཀྱི་མིང་འབྲི་རོགས།';
+
+  @override
+  String get login_error_guest_too_many =>
+      'དྲ་བ་འདི་ནས་མགྲོན་པོ་མང་དྲགས་པ་ཞུགས་འདུག ཅུང་ཙམ་རྗེས་སུ་ཡང་བསྐྱར་ཚོད་ལྟ་བྱོས།';
+
+  @override
+  String get guest_activity_added_to_account =>
+      'ཁྱེད་ཀྱིས་མགྲོན་པོའི་ངོ་བོར་བྱས་པ་དེ་ཁྱེད་ཀྱི་རྩིས་ཐོར་བསྣན་ཟིན།';
+
+  @override
+  String get space_entry_event_missing => 'མཛད་སྒོ་འདི་རྙེད་མ་བྱུང་།';
+
+  @override
+  String get event_prayer_sign_in_hint =>
+      'ཐུགས་སྨོན་སྐྱབས་འཇུག་ཞུ་བ་དང་གཞན་ལ་སྨོན་ལམ་འདེབས་པར་ནང་འཛུལ་གནང་།';
+
+  @override
+  String get event_live_tab_text => 'དཔེ་ཆ།';
+
+  @override
+  String get home_live_events => 'ཐད་གཏོང་བྱེད་སྒོ།';
+
+  @override
+  String get event_prayer_voice_hint => 'ཡང་ན་སྐད་ཀྱིས་ཞུ།';
+
+  @override
+  String get event_prayer_voice_add_more => 'སྐད་ཀྱིས་ཁ་སྣོན་གནང་།';
+
+  @override
+  String get event_prayer_voice_start => 'ཐུགས་སྨོན་སྐྱབས་འཇུག་སྐད་ཀྱིས་ཞུ།';
+
+  @override
+  String get event_prayer_voice_listening => 'ཉན་བཞིན་པ།…';
+
+  @override
+  String get event_prayer_voice_cancel => 'སྒྲ་འཇུག་དོར།';
+
+  @override
+  String get event_prayer_voice_done => 'སྐད་ཆ་ཚར།';
+
+  @override
+  String get event_prayer_voice_transcribing =>
+      'ཁྱེད་ཀྱི་སྐད་ཆ་ཡི་གེར་འབྲི་བཞིན་པ།…';
+
+  @override
+  String event_prayer_voice_seconds_left(int seconds) {
+    return 'སྐར་ཆ་ $seconds ལྷག་ཡོད།';
+  }
+
+  @override
+  String get event_prayer_voice_nothing_heard =>
+      'སྐད་ཅི་ཡང་མ་ཐོས། ཡང་བསྐྱར་ཚོད་ལྟ་གནང་རོགས།';
+
+  @override
+  String get event_prayer_voice_failed =>
+      'སྐད་ཆ་ཡི་གེར་བསྒྱུར་མ་ཐུབ། ཡང་བསྐྱར་ཚོད་ལྟ་གནང་ངམ་ཡི་གེས་འབྲི་རོགས།';
+
+  @override
+  String get event_prayer_voice_mic_off =>
+      'སྐད་ལེན་འཕྲུལ་ཆས་ཁ་རྒྱབ་ཡོད། སྒྲིག་འགོད་ནང་ཁ་ཕྱེ་རོགས།';
+
+  @override
+  String get event_prayer_too_long => 'ཧ་ཅང་རིང་། ཞུ་ཡིག་ཐུང་དུ་གཏོང་རོགས།';
 }
