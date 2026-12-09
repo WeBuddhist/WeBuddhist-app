@@ -43,11 +43,24 @@ class _Comments extends StateNotifier<ConnectPostCommentsState>
   _Comments() : super(const ConnectPostCommentsState());
 
   @override
+  Future<bool> submitComment({
+    required String text,
+    String? parentCommentId,
+  }) async => true;
+
+  @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
 /// Saves every like at once, as the server would.
 class _LikeActions extends Fake implements ConnectPostLikeActions {
+  @override
+  void syncPost(
+    ConnectPost post, {
+    required bool includeUnfollowed,
+    String? groupId,
+  }) {}
+
   @override
   ConnectPendingPostLike? pendingLike(String postId) => null;
 
@@ -71,6 +84,9 @@ class _Repo extends Fake implements ConnectRepository {
   /// Holds the reply until completed, to look at the loading state.
   Completer<void>? held;
 
+  /// What the server says about the reader's own like.
+  bool likedByMe = false;
+
   @override
   Future<Either<Failure, ConnectPost>> getPost({
     required String postId,
@@ -88,6 +104,7 @@ class _Repo extends Fake implements ConnectRepository {
         status: 'PUBLISHED',
         creatorName: 'Tenzin',
         likeCount: 4,
+        likedByMe: likedByMe,
       ),
     );
   }
@@ -209,6 +226,36 @@ void main() {
 
     expect(find.text('5'), findsOneWidget);
     expect(find.text('4'), findsNothing);
+  });
+
+  testWidgets('a comment made during a reload keeps the loaded like state', (
+    tester,
+  ) async {
+    await pump(tester);
+    await tester.pump();
+    expect(find.byIcon(AppAssets.heart), findsOneWidget);
+
+    // The reload (as after a sign-in) will say this reader already liked
+    // the post; a comment is saved while it is on the way.
+    repo.held = Completer<void>();
+    repo.likedByMe = true;
+    language.state = 'bo';
+    await tester.pump();
+
+    await tester.enterText(find.byType(TextField), 'thank you');
+    await tester.pump();
+    await tester.tap(find.byIcon(Icons.arrow_upward_rounded));
+    await tester.pump();
+    await tester.pump();
+    expect(find.text('1'), findsOneWidget);
+
+    repo.held!.complete();
+    await tester.pump();
+    await tester.pump();
+
+    expect(find.byIcon(AppAssets.heartFill), findsOneWidget);
+    expect(find.byIcon(AppAssets.heart), findsNothing);
+    expect(find.text('1'), findsOneWidget);
   });
 
   testWidgets('opened with its post, it does not load it again', (
