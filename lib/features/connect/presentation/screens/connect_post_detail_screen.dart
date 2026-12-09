@@ -102,6 +102,11 @@ class _ConnectPostDetailPanelState
   /// post yet; the post card is not shown until it has.
   late bool _hasPost;
   final ConnectOptimisticLikeState _likeState = ConnectOptimisticLikeState();
+
+  /// Counts the likes and comments made here, so a reload can tell whether
+  /// one landed while its request was still on the way.
+  int _localChanges = 0;
+  int? _localChangesAtLoadStart;
   ConnectPostComment? _replyTarget;
   final TextEditingController _commentController = TextEditingController();
   final FocusNode _commentFocusNode = FocusNode();
@@ -116,6 +121,12 @@ class _ConnectPostDetailPanelState
       // outside build. The subscription closes itself when the State is
       // disposed, and keeps the autoDispose provider alive until then.
       ref.listenManual(connectPostDetailProvider(widget.postId), (_, next) {
+        // A reload keeps the previous post as its value while it runs; that
+        // is not a new answer, only the moment to note where we stood.
+        if (next.isLoading) {
+          _localChangesAtLoadStart ??= _localChanges;
+          return;
+        }
         final loaded = next.valueOrNull;
         if (loaded != null) _applyLoadedPost(loaded);
       }, fireImmediately: true);
@@ -149,11 +160,26 @@ class _ConnectPostDetailPanelState
   /// Takes the post loaded by id, also after a reload (language, sign-in).
   void _applyLoadedPost(ConnectPost loaded) {
     if (!mounted) return;
+    // The request left before a like or comment made here was saved, so its
+    // counts are older than the ones on screen: keep ours.
+    final changedSinceLoadStart =
+        _localChangesAtLoadStart != null &&
+        _localChangesAtLoadStart != _localChanges;
+    _localChangesAtLoadStart = null;
     setState(() {
-      _post = loaded;
+      _post =
+          changedSinceLoadStart
+              ? loaded.copyWith(
+                likedByMe: _post.likedByMe,
+                likeCount: _post.likeCount,
+                commentCount: _post.commentCount,
+              )
+              : loaded;
       _hasPost = true;
       // A like still being sent keeps its optimistic look until it lands.
-      if (!_likeState.isSubmitting) _likeState.clearOverrides();
+      if (!changedSinceLoadStart && !_likeState.isSubmitting) {
+        _likeState.clearOverrides();
+      }
     });
   }
 
@@ -216,6 +242,7 @@ class _ConnectPostDetailPanelState
 
   void _updatePostCommentCount(int count) {
     setState(() {
+      _localChanges++;
       _post = _post.copyWith(commentCount: count);
     });
     ref
@@ -249,6 +276,7 @@ class _ConnectPostDetailPanelState
   void _onViewerLikeChanged(ConnectPost updated) {
     if (!mounted) return;
     setState(() {
+      _localChanges++;
       _likeState.clearOverrides();
       _post = _post.copyWith(
         likedByMe: updated.likedByMe,
@@ -301,6 +329,7 @@ class _ConnectPostDetailPanelState
     }
 
     setState(() {
+      _localChanges++;
       _likeState.commitSuccess(
         serverLikeCount: _post.likeCount,
         serverLikedByMe: _post.likedByMe,

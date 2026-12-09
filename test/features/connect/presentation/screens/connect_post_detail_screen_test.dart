@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_pecha/core/analytics/analytics_providers.dart';
 import 'package:flutter_pecha/core/analytics/no_op_analytics_service.dart';
+import 'package:flutter_pecha/core/constants/app_assets.dart';
 import 'package:flutter_pecha/core/config/locale/locale_notifier.dart';
 import 'package:flutter_pecha/core/error/failures.dart';
 import 'package:flutter_pecha/core/l10n/generated/app_localizations.dart';
@@ -13,6 +14,7 @@ import 'package:flutter_pecha/features/auth/presentation/state/auth_state.dart';
 import 'package:flutter_pecha/features/connect/domain/entities/connect_post.dart';
 import 'package:flutter_pecha/features/connect/domain/repositories/connect_repository.dart';
 import 'package:flutter_pecha/features/connect/presentation/providers/connect_post_comments_providers.dart';
+import 'package:flutter_pecha/features/connect/presentation/providers/connect_post_like_actions.dart';
 import 'package:flutter_pecha/features/connect/presentation/providers/connect_providers.dart';
 import 'package:flutter_pecha/features/connect/presentation/providers/connect_signal_providers.dart';
 import 'package:flutter_pecha/features/connect/presentation/screens/connect_post_detail_screen.dart';
@@ -42,6 +44,24 @@ class _Comments extends StateNotifier<ConnectPostCommentsState>
 
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+/// Saves every like at once, as the server would.
+class _LikeActions extends Fake implements ConnectPostLikeActions {
+  @override
+  ConnectPendingPostLike? pendingLike(String postId) => null;
+
+  @override
+  Future<ConnectPostLikeResult> toggleLike({
+    required ConnectPost post,
+    required bool wasLiked,
+    required int optimisticLikeCount,
+    required bool includeUnfollowed,
+    String? groupId,
+    required String surface,
+  }) async => ConnectPostLikeResult.success(
+    post.copyWith(likedByMe: !wasLiked, likeCount: optimisticLikeCount),
+  );
 }
 
 class _Repo extends Fake implements ConnectRepository {
@@ -75,10 +95,12 @@ class _Repo extends Fake implements ConnectRepository {
 
 void main() {
   late _Repo repo;
+  late _ContentLanguage language;
   final signals = <String>[];
 
   setUp(() {
     repo = _Repo();
+    language = _ContentLanguage();
     signals.clear();
   });
 
@@ -90,7 +112,8 @@ void main() {
             const NoOpAnalyticsService(),
           ),
           authProvider.overrideWith((ref) => _Auth()),
-          contentLanguageProvider.overrideWith((ref) => _ContentLanguage()),
+          contentLanguageProvider.overrideWith((ref) => language),
+          connectPostLikeActionsProvider.overrideWithValue(_LikeActions()),
           connectRepositoryProvider.overrideWithValue(repo),
           connectPostCommentsProvider.overrideWith((ref, id) => _Comments()),
           postCommentsSignalProvider.overrideWith((ref, key) {
@@ -159,6 +182,33 @@ void main() {
     expect(find.text('Sera Monastery'), findsOneWidget);
     expect(find.byType(ErrorStateWidget), findsNothing);
     expect(repo.postCalls, 2);
+  });
+
+  testWidgets('a like made during a reload survives the older answer', (
+    tester,
+  ) async {
+    await pump(tester);
+    await tester.pump();
+    expect(find.text('4'), findsOneWidget);
+
+    // The reload leaves, then the like is saved, then the reload's answer
+    // (still showing 4 likes) comes back.
+    repo.held = Completer<void>();
+    language.state = 'bo';
+    await tester.pump();
+    expect(repo.postCalls, 2);
+
+    await tester.tap(find.byIcon(AppAssets.heart));
+    await tester.pump();
+    await tester.pump();
+    expect(find.text('5'), findsOneWidget);
+
+    repo.held!.complete();
+    await tester.pump();
+    await tester.pump();
+
+    expect(find.text('5'), findsOneWidget);
+    expect(find.text('4'), findsNothing);
   });
 
   testWidgets('opened with its post, it does not load it again', (
