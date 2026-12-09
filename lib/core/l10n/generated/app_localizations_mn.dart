@@ -5693,4 +5693,45 @@ class AppLocalizationsMn extends AppLocalizations {
 
   @override
   String get home_live_events => 'Шууд арга хэмжээ';
+
+  @override
+  String get event_prayer_voice_hint => 'Эсвэл хүсэлтээ дуугаар хэлээрэй';
+
+  @override
+  String get event_prayer_voice_add_more => 'Дуугаар нэмж хэлэх';
+
+  @override
+  String get event_prayer_voice_start => 'Залбирлын хүсэлтээ дуугаар хэлэх';
+
+  @override
+  String get event_prayer_voice_listening => 'Сонсож байна…';
+
+  @override
+  String get event_prayer_voice_cancel => 'Бичлэгийг устгах';
+
+  @override
+  String get event_prayer_voice_done => 'Хэлж дууссан';
+
+  @override
+  String get event_prayer_voice_transcribing => 'Таны үгийг бичиж байна…';
+
+  @override
+  String event_prayer_voice_seconds_left(int seconds) {
+    return '$seconds секунд үлдлээ';
+  }
+
+  @override
+  String get event_prayer_voice_nothing_heard =>
+      'Юу ч сонсогдсонгүй. Дахин оролдоно уу.';
+
+  @override
+  String get event_prayer_voice_failed =>
+      'Дуу хоолойг текст болгож чадсангүй. Дахин оролдох эсвэл хүсэлтээ бичнэ үү.';
+
+  @override
+  String get event_prayer_voice_mic_off =>
+      'Микрофон унтраалттай байна — Тохиргооноос асаана уу';
+
+  @override
+  String get event_prayer_too_long => 'Хэт урт байна — хүсэлтээ богиносгоно уу';
 }

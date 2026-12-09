@@ -1408,5 +1408,24 @@
   "space_entry_event_missing": "Không tìm thấy sự kiện này.",
   "event_prayer_sign_in_hint": "Đăng nhập để thêm lời nhờ cầu nguyện và cầu nguyện cho người khác.",
   "event_live_tab_text": "Kinh văn",
-  "home_live_events": "Sự kiện trực tiếp"
+  "home_live_events": "Sự kiện trực tiếp",
+  "event_prayer_voice_hint": "Hoặc nói lời nhờ của bạn",
+  "event_prayer_voice_add_more": "Nói thêm bằng giọng",
+  "event_prayer_voice_start": "Nói lời nhờ cầu nguyện",
+  "event_prayer_voice_listening": "Đang nghe…",
+  "event_prayer_voice_cancel": "Bỏ bản ghi âm",
+  "event_prayer_voice_done": "Nói xong",
+  "event_prayer_voice_transcribing": "Đang ghi lại lời bạn nói…",
+  "event_prayer_voice_seconds_left": "Còn {seconds} giây",
+  "@event_prayer_voice_seconds_left": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "event_prayer_voice_nothing_heard": "Không nghe thấy gì. Vui lòng thử lại.",
+  "event_prayer_voice_failed": "Không thể chuyển giọng nói thành chữ. Vui lòng thử lại hoặc gõ lời nhờ của bạn.",
+  "event_prayer_voice_mic_off": "Micrô đang tắt — hãy bật trong Cài đặt",
+  "event_prayer_too_long": "Quá dài — vui lòng rút ngắn lời nhờ của bạn"
 }

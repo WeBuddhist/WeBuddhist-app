@@ -6,16 +6,22 @@ import 'package:flutter_pecha/core/constants/app_assets.dart';
 import 'package:flutter_pecha/core/error/failures.dart';
 import 'package:flutter_pecha/core/extensions/context_ext.dart';
 import 'package:flutter_pecha/core/theme/app_colors.dart';
+import 'package:flutter_pecha/features/group_chat/data/datasource/speech_to_text_remote_datasource.dart';
 import 'package:flutter_pecha/features/group_chat/data/models/chat_message_dto.dart';
 import 'package:flutter_pecha/features/group_chat/data/models/chat_prayer_intention_dto.dart';
 import 'package:flutter_pecha/features/group_chat/domain/prayer_room_scope.dart';
 import 'package:flutter_pecha/features/group_chat/presentation/chat_send_error.dart';
 import 'package:flutter_pecha/features/group_chat/presentation/providers/prayer_requests_providers.dart';
+import 'package:flutter_pecha/features/group_chat/presentation/providers/speech_to_text_providers.dart';
 import 'package:flutter_pecha/features/group_chat/presentation/utils/prayer_intention_l10n.dart';
 import 'package:flutter_pecha/features/group_chat/presentation/utils/prayer_intention_tint.dart';
 import 'package:flutter_pecha/features/group_chat/presentation/utils/prayer_request_length.dart';
+import 'package:flutter_pecha/features/group_chat/presentation/utils/prayer_voice_recorder.dart';
+import 'package:flutter_pecha/features/group_chat/presentation/widgets/prayer_voice_controls.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fpdart/fpdart.dart' show Either;
+import 'package:permission_handler/permission_handler.dart'
+    show openAppSettings;
 
 /// Saves an edit outside a room's own sheet, where no room notifier holds
 /// the request.
@@ -33,6 +39,7 @@ class NewPrayerRequestSheet extends ConsumerStatefulWidget {
     this.scope,
     this.editing,
     this.submit,
+    this.startListening = false,
   }) : assert(scope != null || submit != null, 'a room, or a way to save');
 
   /// The room the request belongs to; it saves through that room's notifier
@@ -45,6 +52,10 @@ class NewPrayerRequestSheet extends ConsumerStatefulWidget {
   /// Saves instead of the room's notifier, for a list outside the room.
   final PrayerRequestSubmit? submit;
 
+  /// Opens already recording, from the mic beside "Add a prayer request".
+  /// Ignored when no speech-to-text worker is configured.
+  final bool startListening;
+
   static const int _choicesPerRow = 5;
   static const double _minChoiceWidth = 64;
 
@@ -53,6 +64,7 @@ class NewPrayerRequestSheet extends ConsumerStatefulWidget {
     PrayerRoomScope? scope,
     ChatMessageDTO? editing,
     PrayerRequestSubmit? submit,
+    bool startListening = false,
   }) {
     return showModalBottomSheet<ChatMessageDTO>(
       context: context,
@@ -65,6 +77,7 @@ class NewPrayerRequestSheet extends ConsumerStatefulWidget {
             scope: scope,
             editing: editing,
             submit: submit,
+            startListening: startListening,
           ),
     );
   }
@@ -80,6 +93,23 @@ class _NewPrayerRequestSheetState extends ConsumerState<NewPrayerRequestSheet> {
   ChatPrayerIntentionDTO? _intention;
   bool _sending = false;
 
+  /// Null when no speech-to-text worker is configured: typing only.
+  PrayerVoiceRecorder? _voice;
+
+  bool get _voiceBusy => _voice?.isBusy ?? false;
+
+  /// Why the last recording gave no text. Shown beside the mic rather than
+  /// in a snackbar, which this sheet would cover.
+  String? _voiceNotice;
+
+  /// The text as last seen, so only an edit clears [_voiceNotice], not a
+  /// tap that just moves the cursor.
+  String _lastBody = '';
+
+  /// Re-reads the microphone permission when the app comes back, such as
+  /// from Settings.
+  AppLifecycleListener? _lifecycle;
+
   bool get _isEditing => widget.editing != null;
 
   @override
@@ -90,21 +120,114 @@ class _NewPrayerRequestSheetState extends ConsumerState<NewPrayerRequestSheet> {
       _bodyController.text = editing.body;
       _intention = editing.intention;
     }
+    _lastBody = _bodyController.text;
     _bodyController.addListener(_onBodyChanged);
+    final stt = ref.read(speechToTextDatasourceProvider);
+    if (stt != null) {
+      final voice =
+          _voice =
+              PrayerVoiceRecorder(datasource: stt)
+                ..addListener(_onVoiceChanged)
+                ..onLimitReached = () => unawaited(_finishVoice());
+      _lifecycle = AppLifecycleListener(
+        onResume: () => unawaited(voice.refreshPermission()),
+      );
+    }
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) _bodyFocusNode.requestFocus();
+      if (!mounted) return;
+      if (widget.startListening && _voice != null) {
+        unawaited(_startVoice());
+      } else {
+        // Shows the mic as off from the start when only Settings can help.
+        unawaited(_voice?.refreshPermission());
+        _bodyFocusNode.requestFocus();
+      }
     });
   }
 
   @override
   void dispose() {
+    _lifecycle?.dispose();
+    _voice
+      ?..removeListener(_onVoiceChanged)
+      ..dispose();
     _bodyController.removeListener(_onBodyChanged);
     _bodyController.dispose();
     _bodyFocusNode.dispose();
     super.dispose();
   }
 
-  void _onBodyChanged() => setState(() {});
+  void _onBodyChanged() {
+    final text = _bodyController.text;
+    final edited = text != _lastBody;
+    _lastBody = text;
+    setState(() {
+      if (edited) _voiceNotice = null;
+    });
+  }
+
+  void _onVoiceChanged() {
+    if (mounted) setState(() {});
+  }
+
+  Future<void> _startVoice() async {
+    final voice = _voice;
+    if (voice == null || _sending || voice.isBusy) return;
+    final l10n = context.l10n;
+    // The "microphone is off" hint was already on screen.
+    final toldMicOff = voice.permissionDenied;
+    _bodyFocusNode.unfocus();
+    setState(() => _voiceNotice = null);
+    final result = await voice.start();
+    if (!mounted) return;
+    switch (result) {
+      case PrayerVoiceStart.started:
+        break;
+      case PrayerVoiceStart.denied:
+        // The user just refused in the system prompt: the hint beside the
+        // mic now says it is off. Not Settings, right after a "no".
+        break;
+      case PrayerVoiceStart.blocked:
+        // No prompt can be shown any more. Once the hint has said why,
+        // the mic opens Settings; before that, the tap shows the hint.
+        if (toldMicOff) unawaited(openAppSettings());
+      case PrayerVoiceStart.failed:
+        setState(() => _voiceNotice = l10n.event_prayer_voice_failed);
+    }
+  }
+
+  /// Sends the recording and adds what was said after the text already in
+  /// the box. It may run past the length limit: the counter turns red and
+  /// the user trims it, rather than losing the end of what they said.
+  Future<void> _finishVoice() async {
+    final voice = _voice;
+    if (voice == null || voice.status != PrayerVoiceStatus.recording) return;
+    final l10n = context.l10n;
+    final language = Localizations.localeOf(context).languageCode;
+    String? failure;
+    var text = '';
+    try {
+      text = await voice.finish(language: language);
+      if (text.isEmpty) failure = l10n.event_prayer_voice_nothing_heard;
+    } on SpeechToTextException catch (e) {
+      failure = e.detail ?? l10n.event_prayer_voice_failed;
+    } catch (_) {
+      failure = l10n.event_prayer_voice_failed;
+    }
+    if (!mounted) return;
+    if (failure != null) {
+      setState(() => _voiceNotice = failure);
+      return;
+    }
+    final current = _bodyController.text.trimRight();
+    final combined = current.isEmpty ? text : '$current $text';
+    _bodyController.value = TextEditingValue(
+      text: combined,
+      selection: TextSelection.collapsed(offset: combined.length),
+    );
+  }
+
+  void _cancelVoice() => unawaited(_voice?.cancel());
 
   /// The room whose intentions the picker offers. An edit from the viewer's
   /// own list has no room, so it uses the event or space it was posted in.
@@ -142,6 +265,7 @@ class _NewPrayerRequestSheetState extends ConsumerState<NewPrayerRequestSheet> {
 
   bool get _canSend =>
       !_sending &&
+      !_voiceBusy &&
       _intention != null &&
       _intentionOffered &&
       _bodyController.text.trim().isNotEmpty &&
@@ -219,9 +343,7 @@ class _NewPrayerRequestSheetState extends ConsumerState<NewPrayerRequestSheet> {
         child: Container(
           decoration: BoxDecoration(
             color: isDark ? AppColors.cardDark : AppColors.surfaceWhite,
-            borderRadius: const BorderRadius.vertical(
-              top: Radius.circular(20),
-            ),
+            borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
           ),
           child: SafeArea(
             top: false,
@@ -311,50 +433,122 @@ class _NewPrayerRequestSheetState extends ConsumerState<NewPrayerRequestSheet> {
   }
 
   Widget _buildBodyField(BuildContext context, bool isDark) {
-    final textColor =
-        isDark ? AppColors.textPrimaryDark : AppColors.textPrimary;
-    final hintColor =
-        isDark ? AppColors.textTertiaryDark : AppColors.textSecondary;
     final length = prayerRequestLength(_bodyController.text);
+    final tooLong = length > prayerRequestMaxLength;
+    final voice = _voice;
+    final recording = voice?.status == PrayerVoiceStatus.recording;
     return Container(
       decoration: BoxDecoration(
         color: prayerIntentionCardColor(_intention, isDark),
         borderRadius: BorderRadius.circular(14),
         border: Border.fromBorderSide(
-          prayerIntentionCardBorder(_intention, isDark),
+          recording
+              ? const BorderSide(color: prayerVoiceAccent, width: 1.5)
+              : prayerIntentionCardBorder(_intention, isDark),
         ),
       ),
       padding: const EdgeInsets.fromLTRB(14, 8, 14, 8),
-      child: TextField(
-        controller: _bodyController,
-        focusNode: _bodyFocusNode,
-        enabled: !_sending,
-        minLines: 4,
-        maxLines: 8,
-        keyboardType: TextInputType.multiline,
-        textInputAction: TextInputAction.newline,
-        textCapitalization: TextCapitalization.sentences,
-        inputFormatters: const [PrayerRequestLengthFormatter()],
-        style: TextStyle(fontSize: 15, height: 1.4, color: textColor),
-        decoration: InputDecoration(
-          hintText: _bodyHint(context),
-          // Counted as the backend counts, which can run ahead of the
-          // characters on screen in Tibetan.
-          counterText: '$length/$prayerRequestMaxLength',
-          counterStyle: TextStyle(
-            fontSize: 12,
-            color:
-                length > prayerRequestMaxLength ? AppColors.error : hintColor,
-          ),
-          hintStyle: TextStyle(fontSize: 15, height: 1.4, color: hintColor),
-          isDense: true,
-          filled: false,
-          border: InputBorder.none,
-          enabledBorder: InputBorder.none,
-          focusedBorder: InputBorder.none,
-          disabledBorder: InputBorder.none,
-          contentPadding: const EdgeInsets.symmetric(vertical: 8),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          _buildBodyInput(context, isDark, length, tooLong),
+          if (voice != null) ...[
+            const SizedBox(height: 4),
+            _buildVoiceRow(context, isDark, voice),
+          ],
+        ],
+      ),
+    );
+  }
+
+  Widget _buildVoiceRow(
+    BuildContext context,
+    bool isDark,
+    PrayerVoiceRecorder voice,
+  ) {
+    switch (voice.status) {
+      case PrayerVoiceStatus.recording:
+        return PrayerVoiceRecordingBar(
+          recorder: voice,
+          isDark: isDark,
+          onCancel: _cancelVoice,
+          onDone: () => unawaited(_finishVoice()),
+        );
+      case PrayerVoiceStatus.transcribing:
+        return PrayerVoiceTranscribing(isDark: isDark);
+      case PrayerVoiceStatus.idle:
+        final l10n = context.l10n;
+        final notice = _voiceNotice;
+        return PrayerVoiceToolbar(
+          isDark: isDark,
+          micOff: voice.permissionDenied,
+          isError: notice != null,
+          hint:
+              notice ??
+              (voice.permissionDenied
+                  ? l10n.event_prayer_voice_mic_off
+                  : _bodyController.text.trim().isEmpty
+                  ? l10n.event_prayer_voice_hint
+                  : l10n.event_prayer_voice_add_more),
+          onMic: _sending ? null : () => unawaited(_startVoice()),
+        );
+    }
+  }
+
+  Widget _buildBodyInput(
+    BuildContext context,
+    bool isDark,
+    int length,
+    bool tooLong,
+  ) {
+    final textColor =
+        isDark ? AppColors.textPrimaryDark : AppColors.textPrimary;
+    final hintColor =
+        isDark ? AppColors.textTertiaryDark : AppColors.textSecondary;
+    final voiceBusy = _voiceBusy;
+    return TextField(
+      controller: _bodyController,
+      focusNode: _bodyFocusNode,
+      enabled: !_sending && !voiceBusy,
+      minLines: 4,
+      maxLines: 8,
+      keyboardType: TextInputType.multiline,
+      textInputAction: TextInputAction.newline,
+      textCapitalization: TextCapitalization.sentences,
+      inputFormatters: const [PrayerRequestLengthFormatter()],
+      style: TextStyle(fontSize: 15, height: 1.4, color: textColor),
+      decoration: InputDecoration(
+        hintText:
+            voiceBusy
+                ? context.l10n.event_prayer_voice_listening
+                : _bodyHint(context),
+        // Counted as the backend counts, which can run ahead of the
+        // characters on screen in Tibetan.
+        counterText: '$length/$prayerRequestMaxLength',
+        counterStyle: TextStyle(
+          fontSize: 12,
+          color: tooLong ? AppColors.error : hintColor,
         ),
+        // Speech runs past the limit easily; say why Request is off.
+        errorText: tooLong ? context.l10n.event_prayer_too_long : null,
+        errorMaxLines: 2,
+        errorStyle: const TextStyle(fontSize: 12, color: AppColors.error),
+        hintStyle: TextStyle(
+          fontSize: 15,
+          height: 1.4,
+          color: hintColor,
+          fontStyle: voiceBusy ? FontStyle.italic : null,
+        ),
+        isDense: true,
+        filled: false,
+        border: InputBorder.none,
+        enabledBorder: InputBorder.none,
+        focusedBorder: InputBorder.none,
+        disabledBorder: InputBorder.none,
+        errorBorder: InputBorder.none,
+        focusedErrorBorder: InputBorder.none,
+        contentPadding: const EdgeInsets.symmetric(vertical: 8),
       ),
     );
   }

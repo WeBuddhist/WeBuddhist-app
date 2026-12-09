@@ -35,6 +35,11 @@ class Env {
   static String? get locationIqToken =>
       dotenv.isInitialized ? _nonEmpty('LOCATIONIQ_TOKEN') : null;
 
+  /// Speech-to-text worker host (no path) for voice prayer requests. The
+  /// mic is hidden when unset.
+  static String? get sttApiUrl =>
+      dotenv.isInitialized ? _nonEmpty('STT_API_URL') : null;
+
   static String? _nonEmpty(String key) {
     final value = dotenv.env[key]?.trim();
     return value == null || value.isEmpty ? null : value;

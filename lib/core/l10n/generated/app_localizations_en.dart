@@ -5652,4 +5652,45 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get home_live_events => 'Live Events';
+
+  @override
+  String get event_prayer_voice_hint => 'Or speak your request';
+
+  @override
+  String get event_prayer_voice_add_more => 'Add more by voice';
+
+  @override
+  String get event_prayer_voice_start => 'Speak your blessing request';
+
+  @override
+  String get event_prayer_voice_listening => 'Listening…';
+
+  @override
+  String get event_prayer_voice_cancel => 'Discard recording';
+
+  @override
+  String get event_prayer_voice_done => 'Done speaking';
+
+  @override
+  String get event_prayer_voice_transcribing => 'Writing down your words…';
+
+  @override
+  String event_prayer_voice_seconds_left(int seconds) {
+    return '${seconds}s left';
+  }
+
+  @override
+  String get event_prayer_voice_nothing_heard =>
+      'We didn\'t hear anything. Please try again.';
+
+  @override
+  String get event_prayer_voice_failed =>
+      'Couldn\'t turn your voice into text. Please try again or type your request.';
+
+  @override
+  String get event_prayer_voice_mic_off =>
+      'Microphone is off — enable it in Settings';
+
+  @override
+  String get event_prayer_too_long => 'Too long — please shorten your request';
 }

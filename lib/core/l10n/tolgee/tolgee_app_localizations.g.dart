@@ -11327,4 +11327,89 @@ class TolgeeAppLocalizations extends AppLocalizations {
     'home_live_events',
     () => _fallback.home_live_events,
   );
+
+  @override
+  String get event_prayer_voice_hint => TolgeeBridge.get(
+    localeName,
+    'event_prayer_voice_hint',
+    () => _fallback.event_prayer_voice_hint,
+  );
+
+  @override
+  String get event_prayer_voice_add_more => TolgeeBridge.get(
+    localeName,
+    'event_prayer_voice_add_more',
+    () => _fallback.event_prayer_voice_add_more,
+  );
+
+  @override
+  String get event_prayer_voice_start => TolgeeBridge.get(
+    localeName,
+    'event_prayer_voice_start',
+    () => _fallback.event_prayer_voice_start,
+  );
+
+  @override
+  String get event_prayer_voice_listening => TolgeeBridge.get(
+    localeName,
+    'event_prayer_voice_listening',
+    () => _fallback.event_prayer_voice_listening,
+  );
+
+  @override
+  String get event_prayer_voice_cancel => TolgeeBridge.get(
+    localeName,
+    'event_prayer_voice_cancel',
+    () => _fallback.event_prayer_voice_cancel,
+  );
+
+  @override
+  String get event_prayer_voice_done => TolgeeBridge.get(
+    localeName,
+    'event_prayer_voice_done',
+    () => _fallback.event_prayer_voice_done,
+  );
+
+  @override
+  String get event_prayer_voice_transcribing => TolgeeBridge.get(
+    localeName,
+    'event_prayer_voice_transcribing',
+    () => _fallback.event_prayer_voice_transcribing,
+  );
+
+  @override
+  String event_prayer_voice_seconds_left(int seconds) => TolgeeBridge.format(
+    localeName,
+    'event_prayer_voice_seconds_left',
+    <String, Object>{'seconds': seconds},
+    () => _fallback.event_prayer_voice_seconds_left(seconds),
+  );
+
+  @override
+  String get event_prayer_voice_nothing_heard => TolgeeBridge.get(
+    localeName,
+    'event_prayer_voice_nothing_heard',
+    () => _fallback.event_prayer_voice_nothing_heard,
+  );
+
+  @override
+  String get event_prayer_voice_failed => TolgeeBridge.get(
+    localeName,
+    'event_prayer_voice_failed',
+    () => _fallback.event_prayer_voice_failed,
+  );
+
+  @override
+  String get event_prayer_voice_mic_off => TolgeeBridge.get(
+    localeName,
+    'event_prayer_voice_mic_off',
+    () => _fallback.event_prayer_voice_mic_off,
+  );
+
+  @override
+  String get event_prayer_too_long => TolgeeBridge.get(
+    localeName,
+    'event_prayer_too_long',
+    () => _fallback.event_prayer_too_long,
+  );
 }

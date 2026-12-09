@@ -5691,4 +5691,46 @@ class AppLocalizationsMr extends AppLocalizations {
 
   @override
   String get home_live_events => 'लाइव्ह कार्यक्रम';
+
+  @override
+  String get event_prayer_voice_hint => 'किंवा तुमची विनंती बोला';
+
+  @override
+  String get event_prayer_voice_add_more => 'आवाजाने आणखी जोडा';
+
+  @override
+  String get event_prayer_voice_start => 'तुमची प्रार्थना विनंती बोला';
+
+  @override
+  String get event_prayer_voice_listening => 'ऐकत आहोत…';
+
+  @override
+  String get event_prayer_voice_cancel => 'रेकॉर्डिंग काढून टाका';
+
+  @override
+  String get event_prayer_voice_done => 'बोलणे पूर्ण झाले';
+
+  @override
+  String get event_prayer_voice_transcribing => 'तुमचे शब्द लिहिले जात आहेत…';
+
+  @override
+  String event_prayer_voice_seconds_left(int seconds) {
+    return '$seconds सेकंद शिल्लक';
+  }
+
+  @override
+  String get event_prayer_voice_nothing_heard =>
+      'काहीच ऐकू आले नाही. कृपया पुन्हा प्रयत्न करा.';
+
+  @override
+  String get event_prayer_voice_failed =>
+      'तुमचा आवाज मजकुरात बदलता आला नाही. कृपया पुन्हा प्रयत्न करा किंवा तुमची विनंती टाइप करा.';
+
+  @override
+  String get event_prayer_voice_mic_off =>
+      'मायक्रोफोन बंद आहे — सेटिंग्जमध्ये तो सुरू करा';
+
+  @override
+  String get event_prayer_too_long =>
+      'खूप मोठे आहे — कृपया तुमची विनंती लहान करा';
 }

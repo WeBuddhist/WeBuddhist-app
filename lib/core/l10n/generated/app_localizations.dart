@@ -9848,6 +9848,78 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Live Events'**
   String get home_live_events;
+
+  /// Beside the mic in an empty blessing request box
+  ///
+  /// In en, this message translates to:
+  /// **'Or speak your request'**
+  String get event_prayer_voice_hint;
+
+  /// Beside the mic once the request box has text
+  ///
+  /// In en, this message translates to:
+  /// **'Add more by voice'**
+  String get event_prayer_voice_add_more;
+
+  /// Mic button label: records the blessing request and writes it as text
+  ///
+  /// In en, this message translates to:
+  /// **'Speak your blessing request'**
+  String get event_prayer_voice_start;
+
+  /// Placeholder in the request box while recording
+  ///
+  /// In en, this message translates to:
+  /// **'Listening…'**
+  String get event_prayer_voice_listening;
+
+  /// Button that throws the voice recording away
+  ///
+  /// In en, this message translates to:
+  /// **'Discard recording'**
+  String get event_prayer_voice_cancel;
+
+  /// Button that stops recording and writes the speech as text
+  ///
+  /// In en, this message translates to:
+  /// **'Done speaking'**
+  String get event_prayer_voice_done;
+
+  /// Shown while the recording is turned into text
+  ///
+  /// In en, this message translates to:
+  /// **'Writing down your words…'**
+  String get event_prayer_voice_transcribing;
+
+  /// Countdown in the last seconds before recording stops by itself
+  ///
+  /// In en, this message translates to:
+  /// **'{seconds}s left'**
+  String event_prayer_voice_seconds_left(int seconds);
+
+  /// The recording had no speech
+  ///
+  /// In en, this message translates to:
+  /// **'We didn\'t hear anything. Please try again.'**
+  String get event_prayer_voice_nothing_heard;
+
+  /// Recording or speech-to-text failed
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t turn your voice into text. Please try again or type your request.'**
+  String get event_prayer_voice_failed;
+
+  /// The user refused microphone access
+  ///
+  /// In en, this message translates to:
+  /// **'Microphone is off — enable it in Settings'**
+  String get event_prayer_voice_mic_off;
+
+  /// Under the request box when the text is over the length limit
+  ///
+  /// In en, this message translates to:
+  /// **'Too long — please shorten your request'**
+  String get event_prayer_too_long;
 }
 
 class _AppLocalizationsDelegate

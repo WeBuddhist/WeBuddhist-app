@@ -1408,5 +1408,24 @@
   "space_entry_event_missing": "ไม่พบกิจกรรมนี้",
   "event_prayer_sign_in_hint": "เข้าสู่ระบบเพื่อเพิ่มคำขอให้ร่วมอธิษฐานและอธิษฐานให้ผู้อื่น",
   "event_live_tab_text": "บทสวด",
-  "home_live_events": "กิจกรรมสด"
+  "home_live_events": "กิจกรรมสด",
+  "event_prayer_voice_hint": "หรือพูดคำขอของคุณ",
+  "event_prayer_voice_add_more": "พูดเพิ่มเติม",
+  "event_prayer_voice_start": "พูดคำขอให้ร่วมอธิษฐาน",
+  "event_prayer_voice_listening": "กำลังฟัง…",
+  "event_prayer_voice_cancel": "ทิ้งการบันทึก",
+  "event_prayer_voice_done": "พูดเสร็จแล้ว",
+  "event_prayer_voice_transcribing": "กำลังเขียนคำพูดของคุณ…",
+  "event_prayer_voice_seconds_left": "เหลืออีก {seconds} วินาที",
+  "@event_prayer_voice_seconds_left": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "event_prayer_voice_nothing_heard": "ไม่ได้ยินเสียงใดเลย โปรดลองอีกครั้ง",
+  "event_prayer_voice_failed": "ไม่สามารถแปลงเสียงเป็นข้อความได้ โปรดลองอีกครั้งหรือพิมพ์คำขอของคุณ",
+  "event_prayer_voice_mic_off": "ไมโครโฟนปิดอยู่ — เปิดได้ในการตั้งค่า",
+  "event_prayer_too_long": "ยาวเกินไป — โปรดย่อคำขอของคุณ"
 }

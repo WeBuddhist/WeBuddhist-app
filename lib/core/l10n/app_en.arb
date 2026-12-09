@@ -3141,5 +3141,58 @@
   "home_live_events": "Live Events",
   "@home_live_events": {
     "description": "Heading of the sessions live now at the top of Home"
+  },
+  "event_prayer_voice_hint": "Or speak your request",
+  "@event_prayer_voice_hint": {
+    "description": "Beside the mic in an empty blessing request box"
+  },
+  "event_prayer_voice_add_more": "Add more by voice",
+  "@event_prayer_voice_add_more": {
+    "description": "Beside the mic once the request box has text"
+  },
+  "event_prayer_voice_start": "Speak your blessing request",
+  "@event_prayer_voice_start": {
+    "description": "Mic button label: records the blessing request and writes it as text"
+  },
+  "event_prayer_voice_listening": "Listening…",
+  "@event_prayer_voice_listening": {
+    "description": "Placeholder in the request box while recording"
+  },
+  "event_prayer_voice_cancel": "Discard recording",
+  "@event_prayer_voice_cancel": {
+    "description": "Button that throws the voice recording away"
+  },
+  "event_prayer_voice_done": "Done speaking",
+  "@event_prayer_voice_done": {
+    "description": "Button that stops recording and writes the speech as text"
+  },
+  "event_prayer_voice_transcribing": "Writing down your words…",
+  "@event_prayer_voice_transcribing": {
+    "description": "Shown while the recording is turned into text"
+  },
+  "event_prayer_voice_seconds_left": "{seconds}s left",
+  "@event_prayer_voice_seconds_left": {
+    "description": "Countdown in the last seconds before recording stops by itself",
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "event_prayer_voice_nothing_heard": "We didn't hear anything. Please try again.",
+  "@event_prayer_voice_nothing_heard": {
+    "description": "The recording had no speech"
+  },
+  "event_prayer_voice_failed": "Couldn't turn your voice into text. Please try again or type your request.",
+  "@event_prayer_voice_failed": {
+    "description": "Recording or speech-to-text failed"
+  },
+  "event_prayer_voice_mic_off": "Microphone is off — enable it in Settings",
+  "@event_prayer_voice_mic_off": {
+    "description": "The user refused microphone access"
+  },
+  "event_prayer_too_long": "Too long — please shorten your request",
+  "@event_prayer_too_long": {
+    "description": "Under the request box when the text is over the length limit"
   }
 }

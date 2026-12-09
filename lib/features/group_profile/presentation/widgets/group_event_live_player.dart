@@ -8,6 +8,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_pecha/core/constants/app_assets.dart';
 import 'package:flutter_pecha/core/extensions/context_ext.dart';
+import 'package:flutter_pecha/core/services/audio/microphone_in_use.dart';
 import 'package:flutter_pecha/core/theme/app_colors.dart';
 import 'package:flutter_pecha/core/utils/app_logger.dart';
 import 'package:flutter_pecha/core/widgets/cached_network_image_widget.dart';
@@ -531,6 +532,18 @@ JSON.stringify((function () {
     _controller = _createController(widget.videoId);
     _switchTimeout = Timer(_switchTimeoutDuration, _endSwitch);
     unawaited(_setAudioSessionActive(true));
+    microphoneInUse.addListener(_onMicrophoneInUse);
+  }
+
+  /// Silent while a prayer request is recorded over it, so the stream isn't
+  /// recorded too; the stream itself keeps going.
+  void _onMicrophoneInUse() {
+    if (!_controller.value.isReady) return;
+    if (microphoneInUse.value) {
+      _controller.mute();
+    } else {
+      _controller.unMute();
+    }
   }
 
   GroupEventLivePlaybackTracker _newTracker() {
@@ -594,6 +607,10 @@ JSON.stringify((function () {
         videoId == widget.videoId &&
         value.playerState == PlayerState.playing) {
       _endSwitch();
+    }
+    // A player that turns ready during a recording starts silent.
+    if (value.isReady && !_isReady && microphoneInUse.value) {
+      _controller.mute();
     }
     if (value.isReady == _isReady && value.playerState == _playerState) return;
     setState(() {
@@ -694,6 +711,7 @@ JSON.stringify((function () {
       });
       unawaited(_setFullscreenChrome(false));
     }
+    microphoneInUse.removeListener(_onMicrophoneInUse);
     _fullscreenTick.dispose();
     _live.dispose();
     _disposeController();

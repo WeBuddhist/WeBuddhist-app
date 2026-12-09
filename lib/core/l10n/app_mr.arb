@@ -2490,5 +2490,24 @@
   "space_entry_event_missing": "हा कार्यक्रम सापडला नाही.",
   "event_prayer_sign_in_hint": "प्रार्थना विनंती जोडण्यासाठी आणि इतरांसाठी प्रार्थना करण्यासाठी साइन इन करा.",
   "event_live_tab_text": "पाठ",
-  "home_live_events": "लाइव्ह कार्यक्रम"
+  "home_live_events": "लाइव्ह कार्यक्रम",
+  "event_prayer_voice_hint": "किंवा तुमची विनंती बोला",
+  "event_prayer_voice_add_more": "आवाजाने आणखी जोडा",
+  "event_prayer_voice_start": "तुमची प्रार्थना विनंती बोला",
+  "event_prayer_voice_listening": "ऐकत आहोत…",
+  "event_prayer_voice_cancel": "रेकॉर्डिंग काढून टाका",
+  "event_prayer_voice_done": "बोलणे पूर्ण झाले",
+  "event_prayer_voice_transcribing": "तुमचे शब्द लिहिले जात आहेत…",
+  "event_prayer_voice_seconds_left": "{seconds} सेकंद शिल्लक",
+  "@event_prayer_voice_seconds_left": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "event_prayer_voice_nothing_heard": "काहीच ऐकू आले नाही. कृपया पुन्हा प्रयत्न करा.",
+  "event_prayer_voice_failed": "तुमचा आवाज मजकुरात बदलता आला नाही. कृपया पुन्हा प्रयत्न करा किंवा तुमची विनंती टाइप करा.",
+  "event_prayer_voice_mic_off": "मायक्रोफोन बंद आहे — सेटिंग्जमध्ये तो सुरू करा",
+  "event_prayer_too_long": "खूप मोठे आहे — कृपया तुमची विनंती लहान करा"
 }

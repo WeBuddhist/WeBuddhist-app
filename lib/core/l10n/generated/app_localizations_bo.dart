@@ -5684,4 +5684,46 @@ class AppLocalizationsBo extends AppLocalizations {
 
   @override
   String get home_live_events => 'ཐད་གཏོང་བྱེད་སྒོ།';
+
+  @override
+  String get event_prayer_voice_hint => 'ཡང་ན་སྐད་ཀྱིས་ཞུ།';
+
+  @override
+  String get event_prayer_voice_add_more => 'སྐད་ཀྱིས་ཁ་སྣོན་གནང་།';
+
+  @override
+  String get event_prayer_voice_start => 'ཐུགས་སྨོན་སྐྱབས་འཇུག་སྐད་ཀྱིས་ཞུ།';
+
+  @override
+  String get event_prayer_voice_listening => 'ཉན་བཞིན་པ།…';
+
+  @override
+  String get event_prayer_voice_cancel => 'སྒྲ་འཇུག་དོར།';
+
+  @override
+  String get event_prayer_voice_done => 'སྐད་ཆ་ཚར།';
+
+  @override
+  String get event_prayer_voice_transcribing =>
+      'ཁྱེད་ཀྱི་སྐད་ཆ་ཡི་གེར་འབྲི་བཞིན་པ།…';
+
+  @override
+  String event_prayer_voice_seconds_left(int seconds) {
+    return 'སྐར་ཆ་ $seconds ལྷག་ཡོད།';
+  }
+
+  @override
+  String get event_prayer_voice_nothing_heard =>
+      'སྐད་ཅི་ཡང་མ་ཐོས། ཡང་བསྐྱར་ཚོད་ལྟ་གནང་རོགས།';
+
+  @override
+  String get event_prayer_voice_failed =>
+      'སྐད་ཆ་ཡི་གེར་བསྒྱུར་མ་ཐུབ། ཡང་བསྐྱར་ཚོད་ལྟ་གནང་ངམ་ཡི་གེས་འབྲི་རོགས།';
+
+  @override
+  String get event_prayer_voice_mic_off =>
+      'སྐད་ལེན་འཕྲུལ་ཆས་ཁ་རྒྱབ་ཡོད། སྒྲིག་འགོད་ནང་ཁ་ཕྱེ་རོགས།';
+
+  @override
+  String get event_prayer_too_long => 'ཧ་ཅང་རིང་། ཞུ་ཡིག་ཐུང་དུ་གཏོང་རོགས།';
 }

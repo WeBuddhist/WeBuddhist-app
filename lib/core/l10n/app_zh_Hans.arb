@@ -1820,5 +1820,24 @@
   "space_entry_event_missing": "找不到这个活动。",
   "event_prayer_sign_in_hint": "登录后即可加入回向名单，并为他人祈愿。",
   "event_live_tab_text": "经文",
-  "home_live_events": "直播活动"
+  "home_live_events": "直播活动",
+  "event_prayer_voice_hint": "或用语音输入",
+  "event_prayer_voice_add_more": "用语音继续补充",
+  "event_prayer_voice_start": "以语音提出回向祈愿",
+  "event_prayer_voice_listening": "正在聆听…",
+  "event_prayer_voice_cancel": "舍弃录音",
+  "event_prayer_voice_done": "说完了",
+  "event_prayer_voice_transcribing": "正在将您的话转成文字…",
+  "event_prayer_voice_seconds_left": "剩余 {seconds} 秒",
+  "@event_prayer_voice_seconds_left": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "event_prayer_voice_nothing_heard": "没有听到声音，请再试一次。",
+  "event_prayer_voice_failed": "无法将语音转成文字，请再试一次或直接输入。",
+  "event_prayer_voice_mic_off": "麦克风已关闭，请到“设置”中开启",
+  "event_prayer_too_long": "内容太长，请缩短您的祈愿"
 }

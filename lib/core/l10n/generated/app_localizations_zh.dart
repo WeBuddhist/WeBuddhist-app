@@ -5468,6 +5468,44 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get home_live_events => '直播活動';
+
+  @override
+  String get event_prayer_voice_hint => '或用語音輸入';
+
+  @override
+  String get event_prayer_voice_add_more => '用語音繼續補充';
+
+  @override
+  String get event_prayer_voice_start => '以語音提出迴向祈願';
+
+  @override
+  String get event_prayer_voice_listening => '正在聆聽…';
+
+  @override
+  String get event_prayer_voice_cancel => '捨棄錄音';
+
+  @override
+  String get event_prayer_voice_done => '說完了';
+
+  @override
+  String get event_prayer_voice_transcribing => '正在將您的話轉成文字…';
+
+  @override
+  String event_prayer_voice_seconds_left(int seconds) {
+    return '剩下 $seconds 秒';
+  }
+
+  @override
+  String get event_prayer_voice_nothing_heard => '沒有聽到聲音，請再試一次。';
+
+  @override
+  String get event_prayer_voice_failed => '無法將語音轉成文字，請再試一次或直接輸入。';
+
+  @override
+  String get event_prayer_voice_mic_off => '麥克風已關閉，請到「設定」開啟';
+
+  @override
+  String get event_prayer_too_long => '內容太長，請縮短您的祈願';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hans`).
@@ -10205,4 +10243,42 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get home_live_events => '直播活动';
+
+  @override
+  String get event_prayer_voice_hint => '或用语音输入';
+
+  @override
+  String get event_prayer_voice_add_more => '用语音继续补充';
+
+  @override
+  String get event_prayer_voice_start => '以语音提出回向祈愿';
+
+  @override
+  String get event_prayer_voice_listening => '正在聆听…';
+
+  @override
+  String get event_prayer_voice_cancel => '舍弃录音';
+
+  @override
+  String get event_prayer_voice_done => '说完了';
+
+  @override
+  String get event_prayer_voice_transcribing => '正在将您的话转成文字…';
+
+  @override
+  String event_prayer_voice_seconds_left(int seconds) {
+    return '剩余 $seconds 秒';
+  }
+
+  @override
+  String get event_prayer_voice_nothing_heard => '没有听到声音，请再试一次。';
+
+  @override
+  String get event_prayer_voice_failed => '无法将语音转成文字，请再试一次或直接输入。';
+
+  @override
+  String get event_prayer_voice_mic_off => '麦克风已关闭，请到“设置”中开启';
+
+  @override
+  String get event_prayer_too_long => '内容太长，请缩短您的祈愿';
 }

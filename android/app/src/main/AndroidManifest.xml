@@ -12,6 +12,8 @@
     <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM"/>
     <uses-permission android:name="android.permission.USE_EXACT_ALARM"/>
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
+    <!-- Voice prayer requests: the recording is sent to the speech-to-text worker. -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO"/>
     <!-- Required to request exemption from battery optimization (keeps alarms alive when app is terminated) -->
     <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS"/>
     <!-- Background audio permissions -->
