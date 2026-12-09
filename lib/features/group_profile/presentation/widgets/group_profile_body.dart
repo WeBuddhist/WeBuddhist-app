@@ -1554,7 +1554,12 @@ class _GroupProfileBodyState extends ConsumerState<GroupProfileBody>
               spaceId: profile.id,
               isDark: isDark,
               pageStorageKey: pageStorageKey,
-              hasPractices: practices.isNotEmpty || chantBooks.isNotEmpty,
+              // A failed chant book read is not "no practices": the rail
+              // says so, with Retry.
+              hasPractices:
+                  practices.isNotEmpty ||
+                  chantBooks.isNotEmpty ||
+                  chantBooksFailed,
               practices: sections,
               practicesFailed:
                   practicesState.error != null &&

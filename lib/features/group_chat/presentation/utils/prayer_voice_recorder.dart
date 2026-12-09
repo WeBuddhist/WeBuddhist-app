@@ -230,7 +230,9 @@ class PrayerVoiceRecorder extends ChangeNotifier {
       } finally {
         await _releaseAudio();
       }
-      if (path == null) throw const SpeechToTextException();
+      // The screen closed while the recorder stopped: nothing to cancel was
+      // running yet, so the clip it left behind is not sent now.
+      if (path == null || _disposed) throw const SpeechToTextException();
       final upload = _upload = CancelToken();
       return await datasource.transcribe(
         path,

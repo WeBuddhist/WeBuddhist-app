@@ -76,7 +76,7 @@ void main() {
   }
 
   /// A microphone that is allowed and records to a real file.
-  Future<Directory> fakeMicrophone() async {
+  Future<Directory> fakeMicrophone({Completer<void>? holdStop}) async {
     final dir = await Directory.systemTemp.createTemp('prayer_voice_test');
     addTearDown(() async {
       if (await dir.exists()) await dir.delete(recursive: true);
@@ -101,6 +101,7 @@ void main() {
           await File(path!).writeAsBytes([0, 1, 2, 3]);
           return null;
         case 'stop':
+          await holdStop?.future;
           return path;
         case 'isRecording':
           return true;
@@ -178,6 +179,32 @@ void main() {
       throwsA(isA<SpeechToTextException>()),
     );
   });
+
+  test(
+    'a recording is not sent when the screen closes while it stops',
+    () async {
+      final holdStop = Completer<void>();
+      await fakeMicrophone(holdStop: holdStop);
+      final adapter = _HangingAdapter();
+      final recorder = PrayerVoiceRecorder(
+        datasource: datasource(adapter),
+        permission: _FakePermission(PermissionStatus.granted),
+      );
+
+      expect(await recorder.start(), PrayerVoiceStart.started);
+      final sent = recorder.finish(language: 'en');
+      await pumpEventQueue();
+
+      recorder.dispose();
+      holdStop.complete();
+
+      await expectLater(
+        sent.timeout(const Duration(seconds: 5)),
+        throwsA(isA<SpeechToTextException>()),
+      );
+      expect(adapter.fetched, 0);
+    },
+  );
 
   test('a refusal the system will not ask again about is not asked', () async {
     final permission = _FakePermission(PermissionStatus.permanentlyDenied);
