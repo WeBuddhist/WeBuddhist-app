@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_pecha/core/analytics/share_analytics.dart';
 import 'package:flutter_pecha/core/constants/app_assets.dart';
 import 'package:flutter_pecha/core/constants/app_config.dart';
+import 'package:flutter_pecha/core/error/failures.dart';
 import 'package:flutter_pecha/core/extensions/context_ext.dart';
 import 'package:flutter_pecha/core/services/share_count/share_counts_provider.dart';
 import 'package:flutter_pecha/core/theme/app_colors.dart';
@@ -13,6 +14,7 @@ import 'package:flutter_pecha/features/auth/presentation/widgets/login_drawer.da
 import 'package:flutter_pecha/features/connect/domain/entities/connect_post.dart';
 import 'package:flutter_pecha/features/connect/domain/entities/connect_post_comment.dart';
 import 'package:flutter_pecha/features/connect/presentation/providers/connect_post_comments_providers.dart';
+import 'package:flutter_pecha/features/connect/presentation/providers/connect_post_detail_provider.dart';
 import 'package:flutter_pecha/features/connect/presentation/providers/connect_signal_providers.dart';
 import 'package:flutter_pecha/features/connect/presentation/providers/connect_post_like_actions.dart';
 import 'package:flutter_pecha/features/connect/presentation/utils/connect_like_utils.dart';
@@ -95,6 +97,10 @@ class _ConnectPostDetailPanelState
   late final ScrollController _scrollController;
   late final bool _ownsScrollController;
   late ConnectPost _post;
+
+  /// False while a panel opened with only an id (a push) has not loaded its
+  /// post yet; the post card is not shown until it has.
+  late bool _hasPost;
   final ConnectOptimisticLikeState _likeState = ConnectOptimisticLikeState();
   ConnectPostComment? _replyTarget;
   final TextEditingController _commentController = TextEditingController();
@@ -104,6 +110,16 @@ class _ConnectPostDetailPanelState
   void initState() {
     super.initState();
     _post = widget.initialPost ?? _emptyPost(widget.postId);
+    _hasPost = widget.initialPost != null;
+    if (!_hasPost) {
+      // listenManual: a provider cannot be listened to with ref.listen
+      // outside build. The subscription closes itself when the State is
+      // disposed, and keeps the autoDispose provider alive until then.
+      ref.listenManual(connectPostDetailProvider(widget.postId), (_, next) {
+        final loaded = next.valueOrNull;
+        if (loaded != null) _applyLoadedPost(loaded);
+      }, fireImmediately: true);
+    }
     _ownsScrollController = widget.scrollController == null;
     _scrollController = widget.scrollController ?? ScrollController();
     _scrollController.addListener(_onScroll);
@@ -128,6 +144,17 @@ class _ConnectPostDetailPanelState
       status: '',
       creatorName: '',
     );
+  }
+
+  /// Takes the post loaded by id, also after a reload (language, sign-in).
+  void _applyLoadedPost(ConnectPost loaded) {
+    if (!mounted) return;
+    setState(() {
+      _post = loaded;
+      _hasPost = true;
+      // A like still being sent keeps its optimistic look until it lands.
+      if (!_likeState.isSubmitting) _likeState.clearOverrides();
+    });
   }
 
   bool get _isLiked => _likeState.isLiked(_post.likedByMe);
@@ -307,6 +334,12 @@ class _ConnectPostDetailPanelState
     );
     final commentCount =
         commentsState.total > 0 ? commentsState.total : _post.commentCount;
+    // Only watched while the post is missing; once shown, a failed reload
+    // must not replace it. A retry in flight shows the skeleton again.
+    final postLoad =
+        _hasPost ? null : ref.watch(connectPostDetailProvider(widget.postId));
+    final postLoadError =
+        postLoad == null || postLoad.isLoading ? null : postLoad.error;
 
     return Column(
       children: [
@@ -315,17 +348,22 @@ class _ConnectPostDetailPanelState
           child: MediaQuery.removeViewInsets(
             context: context,
             removeBottom: true,
-            child: _buildBody(context, isDark, commentsState, commentCount),
+            child:
+                !_hasPost
+                    ? _buildPostLoading(context, isDark, postLoadError)
+                    : _buildBody(context, isDark, commentsState, commentCount),
           ),
         ),
-        ConnectCommentComposer(
-          controller: _commentController,
-          focusNode: _commentFocusNode,
-          isSubmitting: isSubmittingComment,
-          onSubmit: _submitComment,
-          replyHandle: _replyTarget?.user.mentionHandle,
-          onClearReply: _clearReply,
-        ),
+        // Nothing to comment on until the post is there.
+        if (postLoadError == null)
+          ConnectCommentComposer(
+            controller: _commentController,
+            focusNode: _commentFocusNode,
+            isSubmitting: isSubmittingComment,
+            onSubmit: _submitComment,
+            replyHandle: _replyTarget?.user.mentionHandle,
+            onClearReply: _clearReply,
+          ),
       ],
     );
   }
@@ -349,6 +387,35 @@ class _ConnectPostDetailPanelState
     );
   }
 
+  /// Shown instead of the body while the post itself is being loaded by id.
+  Widget _buildPostLoading(BuildContext context, bool isDark, Object? error) {
+    if (error == null) {
+      return const ConnectCommentsSkeleton();
+    }
+
+    if (error is NotFoundFailure) {
+      return Center(
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: Text(
+            context.l10n.connect_post_unavailable,
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              fontSize: 15,
+              color:
+                  isDark ? AppColors.textTertiaryDark : AppColors.textSecondary,
+            ),
+          ),
+        ),
+      );
+    }
+
+    return ErrorStateWidget(
+      error: error,
+      onRetry: () => ref.invalidate(connectPostDetailProvider(widget.postId)),
+    );
+  }
+
   Widget _buildBody(
     BuildContext context,
     bool isDark,
@@ -358,9 +425,10 @@ class _ConnectPostDetailPanelState
     if (commentsState.isLoading && commentsState.comments.isEmpty) {
       return ConnectCommentsSkeleton(
         showPostPreview: widget.showPostPreview,
-        postCard: widget.showPostPreview
-            ? _buildPostCard(context, isDark, commentCount)
-            : null,
+        postCard:
+            widget.showPostPreview
+                ? _buildPostCard(context, isDark, commentCount)
+                : null,
       );
     }
 

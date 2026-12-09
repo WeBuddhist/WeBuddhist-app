@@ -1,0 +1,182 @@
+import 'dart:async';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_pecha/core/analytics/analytics_providers.dart';
+import 'package:flutter_pecha/core/analytics/no_op_analytics_service.dart';
+import 'package:flutter_pecha/core/config/locale/locale_notifier.dart';
+import 'package:flutter_pecha/core/error/failures.dart';
+import 'package:flutter_pecha/core/l10n/generated/app_localizations.dart';
+import 'package:flutter_pecha/core/widgets/error_state_widget.dart';
+import 'package:flutter_pecha/features/auth/presentation/providers/auth_notifier.dart';
+import 'package:flutter_pecha/features/auth/presentation/providers/state_providers.dart';
+import 'package:flutter_pecha/features/auth/presentation/state/auth_state.dart';
+import 'package:flutter_pecha/features/connect/domain/entities/connect_post.dart';
+import 'package:flutter_pecha/features/connect/domain/repositories/connect_repository.dart';
+import 'package:flutter_pecha/features/connect/presentation/providers/connect_post_comments_providers.dart';
+import 'package:flutter_pecha/features/connect/presentation/providers/connect_providers.dart';
+import 'package:flutter_pecha/features/connect/presentation/providers/connect_signal_providers.dart';
+import 'package:flutter_pecha/features/connect/presentation/screens/connect_post_detail_screen.dart';
+import 'package:flutter_pecha/features/connect/presentation/widgets/connect_comment_composer.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:fpdart/fpdart.dart';
+
+class _Auth extends StateNotifier<AuthState> implements AuthNotifier {
+  _Auth() : super(const AuthState(isLoggedIn: true));
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+class _ContentLanguage extends StateNotifier<String>
+    implements ContentLanguageNotifier {
+  _ContentLanguage() : super('en');
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+class _Comments extends StateNotifier<ConnectPostCommentsState>
+    implements ConnectPostCommentsNotifier {
+  _Comments() : super(const ConnectPostCommentsState());
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+class _Repo extends Fake implements ConnectRepository {
+  int postCalls = 0;
+  Failure? failure;
+
+  /// Holds the reply until completed, to look at the loading state.
+  Completer<void>? held;
+
+  @override
+  Future<Either<Failure, ConnectPost>> getPost({
+    required String postId,
+    String? translationLanguage,
+  }) async {
+    postCalls++;
+    await held?.future;
+    if (failure != null) return Left(failure!);
+    return Right(
+      ConnectPost(
+        id: postId,
+        groupId: 'g1',
+        groupName: 'Sera Monastery',
+        caption: 'Morning prayers',
+        status: 'PUBLISHED',
+        creatorName: 'Tenzin',
+        likeCount: 4,
+      ),
+    );
+  }
+}
+
+void main() {
+  late _Repo repo;
+  final signals = <String>[];
+
+  setUp(() {
+    repo = _Repo();
+    signals.clear();
+  });
+
+  Future<void> pump(WidgetTester tester, {ConnectPost? initialPost}) async {
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          analyticsServiceProvider.overrideWithValue(
+            const NoOpAnalyticsService(),
+          ),
+          authProvider.overrideWith((ref) => _Auth()),
+          contentLanguageProvider.overrideWith((ref) => _ContentLanguage()),
+          connectRepositoryProvider.overrideWithValue(repo),
+          connectPostCommentsProvider.overrideWith((ref, id) => _Comments()),
+          postCommentsSignalProvider.overrideWith((ref, key) {
+            signals.add(key.groupId);
+          }),
+        ],
+        child: MaterialApp(
+          locale: const Locale('en'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: ConnectPostDetailScreen(postId: 'p1', initialPost: initialPost),
+        ),
+      ),
+    );
+    await tester.pump();
+  }
+
+  testWidgets('opened with only an id, it loads and shows the post', (
+    tester,
+  ) async {
+    repo.held = Completer<void>();
+    await pump(tester);
+
+    // Still loading: no blank card with the "Space" placeholder.
+    expect(find.text('Space'), findsNothing);
+    expect(find.text('Sera Monastery'), findsNothing);
+
+    repo.held!.complete();
+    await tester.pump();
+    await tester.pump();
+
+    expect(find.text('Sera Monastery'), findsOneWidget);
+    expect(find.text('Morning prayers'), findsOneWidget);
+    expect(find.text('4'), findsOneWidget);
+    expect(find.byType(ConnectCommentComposer), findsOneWidget);
+    expect(repo.postCalls, 1);
+    // The live comments signal needs the group, known only after the load.
+    expect(signals, ['g1']);
+  });
+
+  testWidgets('a deleted post says so and offers no comment box', (
+    tester,
+  ) async {
+    repo.failure = const NotFoundFailure('Groups not found');
+    await pump(tester);
+    await tester.pump();
+
+    expect(find.text('This post is no longer available'), findsOneWidget);
+    expect(find.byType(ConnectCommentComposer), findsNothing);
+    expect(find.byType(ErrorStateWidget), findsNothing);
+  });
+
+  testWidgets('a failed load can be retried', (tester) async {
+    repo.failure = const NetworkFailure('No internet connection');
+    await pump(tester);
+    await tester.pump();
+
+    expect(find.byType(ErrorStateWidget), findsOneWidget);
+    expect(find.byType(ConnectCommentComposer), findsNothing);
+
+    repo.failure = null;
+    await tester.tap(find.byType(ElevatedButton));
+    await tester.pump();
+    await tester.pump();
+
+    expect(find.text('Sera Monastery'), findsOneWidget);
+    expect(find.byType(ErrorStateWidget), findsNothing);
+    expect(repo.postCalls, 2);
+  });
+
+  testWidgets('opened with its post, it does not load it again', (
+    tester,
+  ) async {
+    await pump(
+      tester,
+      initialPost: const ConnectPost(
+        id: 'p1',
+        groupId: 'g1',
+        groupName: 'From the feed',
+        caption: 'hello',
+        status: 'PUBLISHED',
+        creatorName: '',
+      ),
+    );
+
+    expect(find.text('From the feed'), findsOneWidget);
+    expect(repo.postCalls, 0);
+  });
+}
