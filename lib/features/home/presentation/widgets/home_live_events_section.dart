@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_pecha/core/constants/app_assets.dart';
 import 'package:flutter_pecha/core/extensions/context_ext.dart';
 import 'package:flutter_pecha/core/theme/app_colors.dart';
+import 'package:flutter_pecha/core/utils/markdown_plain_text.dart';
 import 'package:flutter_pecha/core/utils/network_image_utils.dart';
 import 'package:flutter_pecha/core/widgets/cached_network_image_widget.dart';
 import 'package:flutter_pecha/core/widgets/live_indicators.dart';
@@ -166,9 +167,10 @@ class _HomeLiveEventsSectionState extends ConsumerState<HomeLiveEventsSection> {
 
 /// One live session: its stream playing when [playing] and the event has
 /// one, under the event's picture (or the stream's) until the first frame
-/// plays, and [HomeLiveEventInfo] below it. The stream takes the height the
-/// line under it leaves. The LIVE tag sits on top; a tap anywhere but the
-/// sound button calls [onTap].
+/// plays, and [HomeLiveEventInfo] below it. The stream is always
+/// [HomeLiveEventsSection.cardHeight] tall, so every card crops it alike;
+/// room the line leaves stays empty below it. The LIVE tag sits on top; a
+/// tap anywhere but the sound button calls [onTap].
 class HomeLiveEventCard extends StatefulWidget {
   const HomeLiveEventCard({
     super.key,
@@ -378,9 +380,10 @@ class _HomeLiveEventCardState extends State<HomeLiveEventCard> {
       ),
     );
     return Column(
+      mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Expanded(child: stream),
+        SizedBox(height: HomeLiveEventsSection.cardHeight, child: stream),
         HomeLiveEventInfo(
           event: widget.event,
           onTap: widget.onTap == null ? null : _open,
@@ -428,15 +431,14 @@ class HomeLiveEventInfo extends StatelessWidget {
   static const _titleSize = 16.0;
   static const _subtitleSize = 14.0;
 
-  /// The grey line under the title: the description on one run of text,
-  /// else the space's name; empty when the event has neither.
+  /// The grey line under the title: the description, which the event page
+  /// draws as Markdown, as one run of plain text; else the space's name;
+  /// empty when the event has neither.
   @visibleForTesting
   static String subtitleOf(GroupEvent event) {
-    for (final text in [event.description, event.groupName]) {
-      final line = text?.replaceAll(RegExp(r'\s+'), ' ').trim() ?? '';
-      if (line.isNotEmpty) return line;
-    }
-    return '';
+    final description = markdownToPlainText(event.description ?? '');
+    if (description.isNotEmpty) return description;
+    return event.groupName?.replaceAll(RegExp(r'\s+'), ' ').trim() ?? '';
   }
 
   /// How tall the tallest of [events]' lines is at [width], the card's

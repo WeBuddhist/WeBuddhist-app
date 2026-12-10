@@ -104,12 +104,9 @@ void main() {
         MaterialApp(
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
-          home: Scaffold(
-            body: SizedBox(
-              height: HomeLiveEventsSection.cardHeight,
-              child: card,
-            ),
-          ),
+          // Taller than the card needs, as a page with a longer line under
+          // another event's stream is.
+          home: Scaffold(body: SizedBox(height: 400, child: card)),
         ),
       );
     }
@@ -166,20 +163,40 @@ void main() {
       await tester.tap(find.text('Chanting the Heart Sutra'));
       expect(taps, 1);
     });
+
+    testWidgets('the stream keeps its height when the page has room left', (
+      tester,
+    ) async {
+      await pumpCard(
+        tester,
+        const HomeLiveEventCard(
+          event: GroupEvent(id: 'e4', groupId: 'g1', title: 'Puja'),
+        ),
+      );
+      final stream = find.descendant(
+        of: find.byType(HomeLiveEventCard),
+        matching: find.byType(ClipRRect),
+      );
+      expect(
+        tester.getSize(stream.first).height,
+        HomeLiveEventsSection.cardHeight,
+      );
+    });
   });
 
   group('HomeLiveEventInfo.subtitleOf', () {
-    test('puts the description on one run of text', () {
+    test('puts the description on one run of plain text', () {
       expect(
         HomeLiveEventInfo.subtitleOf(
           const GroupEvent(
             id: 'e1',
             groupId: 'g1',
             title: 'Puja',
-            description: '  Chanting\n\nthe   sutra ',
+            description:
+                '**Morning prayers**\n\n[Join us](https://example.com) now',
           ),
         ),
-        'Chanting the sutra',
+        'Morning prayers Join us now',
       );
     });
 
