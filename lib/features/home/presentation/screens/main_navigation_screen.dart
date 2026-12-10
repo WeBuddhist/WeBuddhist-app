@@ -62,7 +62,7 @@ List<AppBottomBarItemModel<int>> mainNavigationItems(
   final localizations = AppLocalizations.of(context)!;
   return [
     AppBottomBarItemModel(
-      type: 0,
+      type: MainTab.home.index,
       label: localizations.nav_home,
       selectedWidget: const HomeScreen(),
       selectedIconData: AppAssets.homeSelected,
@@ -77,14 +77,14 @@ List<AppBottomBarItemModel<int>> mainNavigationItems(
         unSelectedIcon: const ReelsIcon(),
       ),
     AppBottomBarItemModel(
-      type: 1,
+      type: MainTab.practice.index,
       label: localizations.nav_practice,
       selectedWidget: const PracticeExploreScreen(),
       selectedIcon: const MeditationIcon(fill: true),
       unSelectedIcon: const MeditationIcon(),
     ),
     AppBottomBarItemModel(
-      type: 2,
+      type: MainTab.connect.index,
       label: localizations.nav_connect,
       selectedWidget: const ConnectTabScreen(),
       selectedIconData: AppAssets.connectSelected,
@@ -92,7 +92,7 @@ List<AppBottomBarItemModel<int>> mainNavigationItems(
       hasBadge: connectHasUnread,
     ),
     AppBottomBarItemModel(
-      type: 3,
+      type: MainTab.me.index,
       label: localizations.nav_me,
       selectedWidget: const MeScreen(),
       selectedIconData: AppAssets.meSelected,

@@ -48,8 +48,6 @@ class AppAssets {
   static const IconData exploreSelected = PhosphorIconsFill.magnifyingGlass;
   static const IconData exploreUnselected =
       PhosphorIconsRegular.magnifyingGlass;
-  static const IconData textsSelected = PhosphorIconsFill.bookOpenText;
-  static const IconData textsUnselected = PhosphorIconsRegular.bookOpenText;
   // Practice draws its own icon: see MeditationIcon.
   static const IconData settingsSelected = PhosphorIconsFill.gearSix;
   static const IconData settingsUnselected = PhosphorIconsRegular.gearSix;
