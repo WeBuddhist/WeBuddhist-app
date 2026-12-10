@@ -138,8 +138,9 @@ class ReelFeedNotifier extends StateNotifier<ReelFeedState> {
     await refresh(startPostId: startPostId);
   }
 
-  /// The viewer signed in or out: everything here was the other viewer's
-  /// (likes, saves, Following), so the feed starts over. For you then opens
+  /// The viewer signed in or out, or picked another content language:
+  /// everything here was the other viewer's (likes, saves, Following) or in
+  /// the other language (captions), so the feed starts over. For you then opens
   /// on the reel that was on screen, so a guest who signed in to like a reel
   /// comes back to it. Following has no such start (`start_post_id` is For
   /// you's only).
@@ -171,12 +172,28 @@ class ReelFeedNotifier extends StateNotifier<ReelFeedState> {
         translationLanguage: _translationLanguage(),
       );
       if (!mounted || generation != _generation) return;
+      var reels = _dedupe(page.reels);
+      var cursor = page.nextCursor;
+      // A first page with nothing to show (reels the parser skips) while the
+      // server has more: look further before calling the feed empty, as
+      // [loadMore] does. The empty screen has no pager to ask for more.
+      for (
+        var emptyPages = 1;
+        reels.isEmpty && cursor != null && emptyPages < maxEmptyPages;
+        emptyPages++
+      ) {
+        final next = await _datasource.fetchFeed(
+          tab: tab,
+          cursor: cursor,
+          limit: pageSize,
+          translationLanguage: _translationLanguage(),
+        );
+        if (!mounted || generation != _generation) return;
+        reels = _dedupe(next.reels);
+        cursor = next.nextCursor;
+      }
       _resumeAt = null;
-      state = ReelFeedState(
-        reels: _dedupe(page.reels),
-        nextCursor: page.nextCursor,
-        hasLoaded: true,
-      );
+      state = ReelFeedState(reels: reels, nextCursor: cursor, hasLoaded: true);
     } catch (e) {
       _logger.error('Failed to load the ${tab.apiValue} feed', e);
       if (!mounted || generation != _generation) return;
@@ -315,6 +332,11 @@ final reelFeedProvider =
         authProvider.select((a) => (a.isLoggedIn, a.isGuest, a.isGuestAccount)),
         (_, _) => notifier.restartForViewer(),
       );
+      // Captions come translated into the content language, and loaded reels
+      // keep the one they were asked in: a new language starts the feed over.
+      ref.listen(contentLanguageProvider, (previous, next) {
+        if (previous != next) notifier.restartForViewer();
+      });
       return notifier;
     });
 

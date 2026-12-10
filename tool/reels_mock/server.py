@@ -168,7 +168,9 @@ def reel_dto(r, host, signed_in, manage=False):
                           "width": im["width"], "height": im["height"], "alt_text": im.get("alt_text")}
                          for im in r["images"]]
     ft = r.get("full_teaching")
-    if ft:
+    # A stored full_teaching is not validated; one without a type or title is
+    # left out rather than failing every feed that holds the reel.
+    if isinstance(ft, dict) and ft.get("type") and ft.get("title"):
         dto["full_teaching"] = {"type": ft["type"], "title": ft["title"], "url": ft.get("url"),
                                 "target_id": ft.get("target_id")}
     if manage:
@@ -539,7 +541,8 @@ def h_delete_post(ctx, rid):
     # Drop what pointed at it, so the saved list and likes don't hit a gone reel.
     SAVES.pop(rid, None)
     LIKES.pop(rid, None)
-    COMMENTS.pop(rid, None)
+    for c in COMMENTS.pop(rid, []):
+        COMMENT_INDEX.pop(c["id"], None)
     NOT_INTERESTED.discard(rid)
     return 204, None
 

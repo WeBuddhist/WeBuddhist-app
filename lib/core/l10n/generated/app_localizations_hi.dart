@@ -77,7 +77,7 @@ class AppLocalizationsHi extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count सत्र',
-      one: '1 सत्र',
+      one: '$count सत्र',
     );
     return '$_temp0';
   }
@@ -975,7 +975,7 @@ class AppLocalizationsHi extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count टिप्पणियाँ',
-      one: '1 टिप्पणी',
+      one: '$count टिप्पणी',
     );
     return '$_temp0';
   }
@@ -2285,7 +2285,7 @@ class AppLocalizationsHi extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count रिपोर्ट',
-      one: '1 रिपोर्ट',
+      one: '$count रिपोर्ट',
     );
     return '$_temp0';
   }
@@ -2890,7 +2890,7 @@ class AppLocalizationsHi extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count दिन',
-      one: '1 दिन',
+      one: '$count दिन',
     );
     return '$_temp0';
   }
@@ -3129,7 +3129,7 @@ class AppLocalizationsHi extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count प्रतिक्रियाएँ',
-      one: '1 प्रतिक्रिया',
+      one: '$count प्रतिक्रिया',
     );
     return '$_temp0';
   }
@@ -3517,7 +3517,7 @@ class AppLocalizationsHi extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      one: '1 अनुरोध',
+      one: '$count अनुरोध',
       other: '$count अनुरोध',
     );
     return '$_temp0';
@@ -3880,7 +3880,7 @@ class AppLocalizationsHi extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count फ़ोटो',
-      one: '1 फ़ोटो',
+      one: '$count फ़ोटो',
     );
     return '$_temp0';
   }

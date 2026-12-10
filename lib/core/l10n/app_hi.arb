@@ -33,7 +33,7 @@
       }
     }
   },
-  "home_practices_sessions": "{count, plural,\n=1 {1 सत्र}\nother {{count} सत्र}\n}",
+  "home_practices_sessions": "{count, plural,\n=1 {{count} सत्र}\nother {{count} सत्र}\n}",
   "@home_practices_sessions": {
     "placeholders": {
       "count": {
@@ -758,7 +758,7 @@
   "group_reports_section_posts": "पोस्ट",
   "group_reports_section_comments": "टिप्पणियाँ",
   "group_reports_section_messages": "संदेश",
-  "group_reports_count": "{count, plural,\n=1 {1 रिपोर्ट}\nother {{count} रिपोर्ट}\n}",
+  "group_reports_count": "{count, plural,\n=1 {{count} रिपोर्ट}\nother {{count} रिपोर्ट}\n}",
   "@group_reports_count": {
     "placeholders": {
       "count": {
@@ -923,7 +923,7 @@
   "session_no_malas": "कोई माला नहीं मिली",
   "session_timers_load_error": "टाइमर लोड करने में असमर्थ",
   "session_no_timers": "कोई टाइमर नहीं मिला",
-  "days_count": "{count, plural,\n=1 {1 दिन}\nother {{count} दिन}\n}",
+  "days_count": "{count, plural,\n=1 {{count} दिन}\nother {{count} दिन}\n}",
   "timer_minute_session": "{minutes} मिनट का सत्र",
   "plan_day_of": "दिन {day} / {total}",
   "pagination_position": "{current} / {total}",
@@ -969,7 +969,7 @@
   "connect_comment_delete_title": "टिप्पणी हटाएँ?",
   "connect_comment_delete_message": "यह टिप्पणी स्थायी रूप से हटा दी जाएगी",
   "connect_comment_delete_failed": "टिप्पणी हटाने में असमर्थ",
-  "connect_post_comments_count": "{count, plural,\n=1 {1 टिप्पणी}\nother {{count} टिप्पणियाँ}\n}",
+  "connect_post_comments_count": "{count, plural,\n=1 {{count} टिप्पणी}\nother {{count} टिप्पणियाँ}\n}",
   "@connect_post_comments_count": {
     "placeholders": {
       "count": {
@@ -1079,7 +1079,7 @@
   "group_chat_notifications_unmuted": "चैट नोटिफिकेशन चालू हैं",
   "group_chat_message_deleted_by_sender": "यह संदेश हटा दिया गया",
   "group_chat_reaction_failed": "आपकी प्रतिक्रिया सहेजी नहीं जा सकी",
-  "group_chat_reactions_count": "{count, plural,\n=1 {1 प्रतिक्रिया}\nother {{count} प्रतिक्रियाएँ}\n}",
+  "group_chat_reactions_count": "{count, plural,\n=1 {{count} प्रतिक्रिया}\nother {{count} प्रतिक्रियाएँ}\n}",
   "@group_chat_reactions_count": {
     "placeholders": {
       "count": {
@@ -1133,7 +1133,7 @@
   "event_prayer_closed": "इस कार्यक्रम के लिए प्रार्थना अनुरोध बंद हैं",
   "event_prayer_pray": "प्रार्थना करें",
   "connect_event_organizer": "आयोजक",
-  "event_prayer_request_count": "{count, plural,\nother {{count} अनुरोध}\n=1 {1 अनुरोध}\none {1 अनुरोध}\n}",
+  "event_prayer_request_count": "{count, plural,\nother {{count} अनुरोध}\n=1 {{count} अनुरोध}\none {{count} अनुरोध}\n}",
   "@event_prayer_request_count": {
     "placeholders": {
       "count": {
@@ -1172,7 +1172,7 @@
   "help_contact_your_request": "आपका अनुरोध",
   "help_contact_open_chat": "चैट खोलें",
   "help_context_sent_from": "सहायता और संपर्क से भेजा गया",
-  "help_context_photos": "{count, plural,\n=1 {1 फ़ोटो}\nother {{count} फ़ोटो}\n}",
+  "help_context_photos": "{count, plural,\n=1 {{count} फ़ोटो}\nother {{count} फ़ोटो}\n}",
   "chat_official_badge": "आधिकारिक",
   "chat_team_reply_time": "आमतौर पर 1 दिन के भीतर जवाब देते हैं",
   "connect_event_participation_prompt": "आप कैसे शामिल हो रहे हैं?",

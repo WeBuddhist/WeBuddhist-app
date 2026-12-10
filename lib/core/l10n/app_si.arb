@@ -33,7 +33,7 @@
       }
     }
   },
-  "home_practices_sessions": "{count, plural, =1 {සැසි 1} other {සැසි {count}}}",
+  "home_practices_sessions": "{count, plural, =1 {සැසි {count}} other {සැසි {count}}}",
   "@home_practices_sessions": {
     "placeholders": {
       "count": {
@@ -642,7 +642,7 @@
   "connect_comment_delete_title": "අදහස මකන්නද?",
   "connect_comment_delete_message": "මෙම අදහස ස්ථිරවම ඉවත් කෙරේ",
   "connect_comment_delete_failed": "අදහස මැකීමට නොහැකි විය",
-  "connect_post_comments_count": "{count, plural, =1 {අදහස් 1} other {අදහස් {count}}}",
+  "connect_post_comments_count": "{count, plural, =1 {අදහස් {count}} other {අදහස් {count}}}",
   "@connect_post_comments_count": {
     "placeholders": {
       "count": {
@@ -1282,7 +1282,7 @@
   "group_reports_section_posts": "සටහන්",
   "group_reports_section_comments": "අදහස්",
   "group_reports_section_messages": "පණිවිඩ",
-  "group_reports_count": "{count, plural, =1 {වාර්තා කිරීම 1යි} other {වාර්තා කිරීම් {count}යි}}",
+  "group_reports_count": "{count, plural, =1 {වාර්තා කිරීම {count}යි} other {වාර්තා කිරීම් {count}යි}}",
   "@group_reports_count": {
     "placeholders": {
       "count": {
@@ -1473,7 +1473,7 @@
   "@group_accumulator_finish_without_counting": {
     "description": "Ends the chant session without counting the recitation just finished"
   },
-  "group_accumulator_recitations_counted": "{count, plural, =1 {සජ්ඣායනා 1ක් ගණන් ගැනිණි} other {සජ්ඣායනා {count}ක් ගණන් ගැනිණි}}",
+  "group_accumulator_recitations_counted": "{count, plural, =1 {සජ්ඣායනා {count}ක් ගණන් ගැනිණි} other {සජ්ඣායනා {count}ක් ගණන් ගැනිණි}}",
   "@group_accumulator_recitations_counted": {
     "description": "Toast after Recite again; count is the recitations counted so far in this visit",
     "placeholders": {
@@ -1666,7 +1666,7 @@
   "session_no_malas": "ජපමාල කිසිවක් හමු නොවීය",
   "session_timers_load_error": "කාල ගණක පූරණය කළ නොහැකි විය",
   "session_no_timers": "කාල ගණක කිසිවක් හමු නොවීය",
-  "days_count": "{count, plural, =1 {දින 1} other {දින {count}}}",
+  "days_count": "{count, plural, =1 {දින {count}} other {දින {count}}}",
   "@days_count": {
     "placeholders": {
       "count": {
@@ -1816,7 +1816,7 @@
   },
   "group_chat_message_deleted_by_sender": "මෙම පණිවිඩය මකා දමන ලදී",
   "group_chat_reaction_failed": "ඔබේ ප්‍රතිචාරය සුරැකීමට නොහැකි විය",
-  "group_chat_reactions_count": "{count, plural, =1 {ප්‍රතිචාර 1} other {ප්‍රතිචාර {count}}}",
+  "group_chat_reactions_count": "{count, plural, =1 {ප්‍රතිචාර {count}} other {ප්‍රතිචාර {count}}}",
   "@group_chat_reactions_count": {
     "placeholders": {
       "count": {
@@ -1828,7 +1828,7 @@
   "group_chat_tap_to_remove": "ඉවත් කිරීමට තට්ටු කරන්න",
   "group_chat_reply_parent_gone": "එම පණිවිඩය තවදුරටත් නොමැති බැවින් උපුටා දැක්වීම ඉවත් කරන ලදී. ඔබේ පණිවිඩය පළ කිරීමට නැවත යවන්න",
   "group_chat_preview_photo": "ඡායාරූපය",
-  "group_chat_preview_photos": "{count, plural, =1 {ඡායාරූප 1} other {ඡායාරූප {count}}}",
+  "group_chat_preview_photos": "{count, plural, =1 {ඡායාරූප {count}} other {ඡායාරූප {count}}}",
   "@group_chat_preview_photos": {
     "placeholders": {
       "count": {
@@ -1837,7 +1837,7 @@
     }
   },
   "group_chat_preview_video": "වීඩියෝව",
-  "group_chat_preview_videos": "{count, plural, =1 {වීඩියෝ 1} other {වීඩියෝ {count}}}",
+  "group_chat_preview_videos": "{count, plural, =1 {වීඩියෝ {count}} other {වීඩියෝ {count}}}",
   "@group_chat_preview_videos": {
     "placeholders": {
       "count": {
@@ -2041,7 +2041,7 @@
   "event_puja_starts_in": "පූජාව ආරම්භ වීමට තව",
   "event_puja_not_started": "පූජාව තවම ආරම්භ වී නැත",
   "event_prayer_requests": "ආශිර්වාද ඉල්ලීම",
-  "event_prayer_request_count": "{count, plural, =1 {ඉල්ලීම් 1} one {ඉල්ලීම් 1} other {ඉල්ලීම් {count}}}",
+  "event_prayer_request_count": "{count, plural, =1 {ඉල්ලීම් {count}} one {ඉල්ලීම් {count}} other {ඉල්ලීම් {count}}}",
   "@event_prayer_request_count": {
     "placeholders": {
       "count": {
@@ -2142,7 +2142,7 @@
   "event_prayer_random_empty_title": "සෙවීමට තවම ප්‍රාර්ථනා නොමැත",
   "event_prayer_random_empty_body": "තවම වෙනත් කිසිවෙකු මෙහි ඉල්ලීමක් පළ කර නැත",
   "event_prayer_random_failed": "ප්‍රාර්ථනාවක් සොයාගත නොහැකි විය",
-  "event_prayer_people_count": "{count, plural, =1 {1 අයෙක්} other {{count} දෙනෙක්}}",
+  "event_prayer_people_count": "{count, plural, =1 {{count} අයෙක්} other {{count} දෙනෙක්}}",
   "@event_prayer_people_count": {
     "placeholders": {
       "count": {
@@ -2150,7 +2150,7 @@
       }
     }
   },
-  "event_prayer_prayers_count": "{count, plural, =1 {ප්‍රාර්ථනා 1ක්} other {ප්‍රාර්ථනා {count}ක්}}",
+  "event_prayer_prayers_count": "{count, plural, =1 {ප්‍රාර්ථනා {count}ක්} other {ප්‍රාර්ථනා {count}ක්}}",
   "@event_prayer_prayers_count": {
     "placeholders": {
       "count": {
@@ -2209,7 +2209,7 @@
   "help_contact_your_request": "ඔබගේ ඉල්ලීම",
   "help_contact_open_chat": "සංවාදය විවෘත කරන්න",
   "help_context_sent_from": "උදව් සහ සම්බන්ධතා වෙතින් යවන ලදී",
-  "help_context_photos": "{count, plural, =1 {ඡායාරූප 1ක්} other {ඡායාරූප {count}ක්}}",
+  "help_context_photos": "{count, plural, =1 {ඡායාරූප {count}ක්} other {ඡායාරූප {count}ක්}}",
   "@help_context_photos": {
     "placeholders": {
       "count": {
@@ -2306,7 +2306,7 @@
   "group_event_duration": "කාලසීමාව",
   "group_event_duration_decrease": "කාලසීමාව අඩු කරන්න",
   "group_event_duration_increase": "කාලසීමාව වැඩි කරන්න",
-  "group_event_duration_days": "{count, plural, =1 {දින 1ක්} other {දින {count}ක්}}",
+  "group_event_duration_days": "{count, plural, =1 {දින {count}ක්} other {දින {count}ක්}}",
   "@group_event_duration_days": {
     "placeholders": {
       "count": {
@@ -2490,7 +2490,7 @@
   "group_event_notifications_on": "දැනුම්දීම් සක්‍රීයයි",
   "group_event_notifications_off": "දැනුම්දීම් අක්‍රීයයි",
   "group_event_all_intentions": "සියලු ප්‍රාර්ථනා",
-  "group_event_intentions_count": "{count, plural, =1 {ප්‍රාර්ථනා 1ක්} other {ප්‍රාර්ථනා {count}ක්}}",
+  "group_event_intentions_count": "{count, plural, =1 {ප්‍රාර්ථනා {count}ක්} other {ප්‍රාර්ථනා {count}ක්}}",
   "@group_event_intentions_count": {
     "placeholders": {
       "count": {
@@ -2805,7 +2805,7 @@
   "@session_search_timers_hint": {
     "description": "Search field hint on the Timers tab of Add to session; timers match by name or by duration such as '10 min'."
   },
-  "search_min_query_length": "{count, plural, =1{සෙවීමට අවම වශයෙන් අකුරු 1ක් ටයිප් කරන්න} other{සෙවීමට අවම වශයෙන් අකුරු {count}ක් ටයිප් කරන්න}}",
+  "search_min_query_length": "{count, plural, =1{සෙවීමට අවම වශයෙන් අකුරු {count}ක් ටයිප් කරන්න} other{සෙවීමට අවම වශයෙන් අකුරු {count}ක් ටයිප් කරන්න}}",
   "@search_min_query_length": {
     "description": "Shown instead of results while a search query is shorter than the minimum the server accepts.",
     "placeholders": {
