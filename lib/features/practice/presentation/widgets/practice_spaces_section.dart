@@ -247,6 +247,12 @@ class PracticeSpacePlanRail extends StatelessWidget {
 }
 
 /// Space accumulations in a horizontal rail.
+///
+/// The rail is as tall as its tallest card rather than a fixed height, so
+/// the count under the progress bar never clips at a large system text size
+/// (Android scales big text nonlinearly, which no fixed budget keeps up
+/// with). Cards share that height and keep their counts on one line. Rails
+/// are short (a preview or a search's matches), so it is built eagerly.
 class PracticeSpaceAccumulatorRail extends StatelessWidget {
   const PracticeSpaceAccumulatorRail({super.key, required this.practices});
 
@@ -254,29 +260,27 @@ class PracticeSpaceAccumulatorRail extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final scaler = MediaQuery.textScalerOf(context);
     final withBodies = [
       for (final practice in practices)
         if (practice.accumulator != null) practice,
     ];
-    return SizedBox(
-      height:
-          PracticeSpaceAccumulatorCard.railImageHeight + 34 + scaler.scale(90),
-      child: ListView.separated(
-        scrollDirection: Axis.horizontal,
-        padding: const EdgeInsets.symmetric(horizontal: 16),
-        itemCount: withBodies.length,
-        separatorBuilder: (_, _) => const SizedBox(width: 12),
-        itemBuilder: (context, index) {
-          final practice = withBodies[index];
-          return Align(
-            alignment: Alignment.topCenter,
-            child: PracticeSpaceAccumulatorCard(
-              practice: practice,
-              accumulator: practice.accumulator!,
-            ),
-          );
-        },
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      padding: const EdgeInsets.symmetric(horizontal: 16),
+      child: IntrinsicHeight(
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            for (var i = 0; i < withBodies.length; i++) ...[
+              if (i > 0) const SizedBox(width: 12),
+              PracticeSpaceAccumulatorCard(
+                practice: withBodies[i],
+                accumulator: withBodies[i].accumulator!,
+                fillHeight: true,
+              ),
+            ],
+          ],
+        ),
       ),
     );
   }
