@@ -10,6 +10,7 @@ import 'package:flutter_pecha/features/learn/presentation/widgets/reel_carousel_
 import 'package:flutter_pecha/features/learn/presentation/widgets/reel_chrome.dart';
 import 'package:flutter_pecha/features/learn/presentation/widgets/reel_description_panel.dart';
 import 'package:flutter_pecha/features/learn/presentation/widgets/reel_post_info.dart';
+import 'package:flutter_pecha/features/learn/presentation/widgets/reel_progress_bar.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -69,6 +70,7 @@ Widget _page(
   bool reducedMotion = false,
   bool active = true,
   void Function()? onJoin,
+  Widget? progress,
 }) => _app(
   ReelDescriptionHost(
     onChanged: told.add,
@@ -77,6 +79,7 @@ Widget _page(
       handlers: _handlers(onJoin: onJoin),
       active: active,
       media: const _CountingMedia(key: ValueKey('media')),
+      progress: progress,
     ),
   ),
   reducedMotion: reducedMotion,
@@ -453,6 +456,32 @@ void main() {
       await tester.tapAt(caption.topLeft + const Offset(40, -10));
       await tester.pumpAndSettle();
       expect(_panel, findsOneWidget);
+    });
+
+    testWidgets('on a video, the seek strip under the caption lets the tap '
+        'through', (tester) async {
+      var scrubs = 0;
+      await tester.pumpWidget(
+        _page(
+          [],
+          progress: ReelProgressBar(
+            position: const Duration(seconds: 5),
+            duration: const Duration(seconds: 30),
+            expanded: false,
+            onScrubStart: () => scrubs++,
+            onScrub: (_) {},
+            onScrubEnd: (_) {},
+          ),
+        ),
+      );
+      final caption = tester.getRect(find.byType(ReelCaption));
+      final strip = tester.getRect(find.byType(ReelProgressBar));
+      expect(strip.overlaps(caption), isTrue, reason: 'the case under test');
+
+      await tester.tapAt(caption.centerLeft + const Offset(20, 0));
+      await tester.pumpAndSettle();
+      expect(_panel, findsOneWidget);
+      expect(scrubs, 0);
     });
 
     testWidgets('a caption starting with a blank line shows its text', (
