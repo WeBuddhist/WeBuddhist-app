@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_pecha/core/error/user_error_text.dart';
 import 'package:flutter_pecha/core/config/locale/locale_notifier.dart';
 import 'package:flutter_pecha/core/constants/app_assets.dart';
 import 'package:flutter_pecha/core/l10n/generated/app_localizations.dart';
@@ -398,9 +399,11 @@ class FeaturedPlanCard extends ConsumerWidget {
       } else {
         final state = ref.read(seriesEnrollmentProvider(id));
         final message =
-            state is SeriesEnrollmentFailure
-                ? state.failure.message
-                : context.l10n.series_enroll_error;
+            actionErrorTextOr(
+              context.l10n,
+              state is SeriesEnrollmentFailure ? state.failure : null,
+              context.l10n.series_enroll_error,
+            );
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text(message), backgroundColor: Colors.red),
         );
@@ -421,9 +424,11 @@ class FeaturedPlanCard extends ConsumerWidget {
     } else {
       final state = ref.read(seriesEnrollmentProvider(id));
       final message =
-          state is SeriesEnrollmentFailure
-              ? state.failure.message
-              : context.l10n.series_enroll_error;
+          actionErrorTextOr(
+            context.l10n,
+            state is SeriesEnrollmentFailure ? state.failure : null,
+            context.l10n.series_enroll_error,
+          );
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(message), backgroundColor: Colors.red),
       );

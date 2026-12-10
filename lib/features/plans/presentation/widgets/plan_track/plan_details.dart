@@ -8,6 +8,7 @@ import 'package:flutter_pecha/features/plans/presentation/utils/plan_analytics.d
 import 'package:flutter_pecha/core/config/locale/locale_notifier.dart';
 import 'package:flutter_pecha/core/config/router/app_routes.dart';
 import 'package:flutter_pecha/core/error/failures.dart';
+import 'package:flutter_pecha/core/error/user_error_text.dart';
 import 'package:flutter_pecha/core/constants/app_assets.dart';
 import 'package:flutter_pecha/core/l10n/generated/app_localizations.dart';
 import 'package:flutter_pecha/core/theme/font_config.dart';
@@ -1313,7 +1314,9 @@ class _PlanDetailsState extends ConsumerState<PlanDetails>
       _logger.error('Error toggling task', e);
       if (mounted) {
         setState(() => _optimisticCompletions.remove(taskId));
-        _showErrorSnackbar(context.l10n.errorDetail(e.toString()));
+        _showErrorSnackbar(
+          actionErrorTextOr(context.l10n, e, context.l10n.updateTaskError),
+        );
       }
     } finally {
       if (mounted) {

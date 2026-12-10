@@ -59,3 +59,21 @@ String actionErrorText(AppLocalizations l10n, Object? error) {
     LoadErrorKind.rateLimited => l10n.error_too_many_requests,
   };
 }
+
+/// [actionErrorText] for a screen with a message of its own for this action
+/// ("Couldn't enrol", "Couldn't publish"): [fallback] says what failed, so
+/// it is shown unless the cause is one the person can act on: no
+/// connection, a session to renew, no permission, too many requests.
+String actionErrorTextOr(
+  AppLocalizations l10n,
+  Object? error,
+  String fallback,
+) {
+  return switch (loadErrorKindOf(error)) {
+    LoadErrorKind.server || LoadErrorKind.missing => fallback,
+    LoadErrorKind.connection ||
+    LoadErrorKind.signedOut ||
+    LoadErrorKind.forbidden ||
+    LoadErrorKind.rateLimited => actionErrorText(l10n, error),
+  };
+}

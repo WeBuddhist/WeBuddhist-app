@@ -149,6 +149,35 @@ void main() {
     });
   });
 
+  group('a failed action the screen has its own message for', () {
+    const own = "Couldn't enrol. Please try again.";
+
+    test('its own message, unless the person can act on the cause', () {
+      for (final error in ourSide) {
+        expect(actionErrorTextOr(l10n, error, own), own, reason: '$error');
+      }
+      expect(
+        actionErrorTextOr(l10n, const ValidationFailure('ALREADY'), own),
+        own,
+      );
+      for (final error in offline) {
+        expect(
+          actionErrorTextOr(l10n, error, own),
+          l10n.error_offline_message,
+          reason: '$error',
+        );
+      }
+      expect(
+        actionErrorTextOr(l10n, const AuthorizationFailure('Forbidden'), own),
+        l10n.error_no_permission,
+      );
+      expect(
+        actionErrorTextOr(l10n, const RateLimitFailure('Slow down'), own),
+        l10n.error_too_many_requests,
+      );
+    });
+  });
+
   test('nothing from the error itself is ever shown', () {
     final all = [
       ...offline,
