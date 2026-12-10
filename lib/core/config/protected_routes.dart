@@ -183,6 +183,8 @@ class ProtectedRoutes {
     '/groups/author/posts',
     // A group's own posts list, same `liked_by_me` enrichment.
     '/groups/author/{groupId}/posts',
+    // One post by id (opened from a push), same `liked_by_me` enrichment.
+    '/groups/author/posts/{postId}',
     // Post comments list: sends auth when logged in so `liked_by_me` reflects
     // the current user on each comment.
     '/groups/author/posts/{postId}/comments',

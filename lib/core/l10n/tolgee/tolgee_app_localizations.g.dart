@@ -1879,6 +1879,13 @@ class TolgeeAppLocalizations extends AppLocalizations {
   );
 
   @override
+  String get connect_post_unavailable => TolgeeBridge.get(
+    localeName,
+    'connect_post_unavailable',
+    () => _fallback.connect_post_unavailable,
+  );
+
+  @override
   String get connect_post_media_viewer_hint => TolgeeBridge.get(
     localeName,
     'connect_post_media_viewer_hint',

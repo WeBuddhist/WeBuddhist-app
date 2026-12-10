@@ -7,6 +7,7 @@ import 'package:flutter_pecha/features/connect/data/datasource/connect_remote_da
 import 'package:flutter_pecha/features/connect/data/models/connect_feed_model.dart';
 import 'package:flutter_pecha/features/connect/data/models/connect_post_comment_model.dart';
 import 'package:flutter_pecha/features/connect/domain/entities/connect_feed_item.dart';
+import 'package:flutter_pecha/features/connect/domain/entities/connect_post.dart';
 import 'package:flutter_pecha/features/connect/domain/entities/connect_post_comment.dart';
 import 'package:flutter_pecha/features/connect/domain/entities/connect_post_liker.dart';
 import 'package:flutter_pecha/features/connect/domain/entities/discover_groups_page.dart';
@@ -351,6 +352,32 @@ class ConnectRepositoryImpl implements ConnectRepository {
       return Left(AuthenticationFailure(e.message));
     } catch (e) {
       return Left(UnknownFailure('Failed to unlike post: $e'));
+    }
+  }
+
+  @override
+  Future<Either<Failure, ConnectPost>> getPost({
+    required String postId,
+    String? translationLanguage,
+  }) async {
+    try {
+      final post = await remote.fetchPost(
+        postId: postId,
+        translationLanguage: translationLanguage,
+      );
+      return Right(post);
+    } on ServerException catch (e) {
+      return Left(ServerFailure(e.message));
+    } on NetworkException catch (e) {
+      return Left(NetworkFailure(e.message));
+    } on AuthenticationException catch (e) {
+      return Left(AuthenticationFailure(e.message));
+    } on NotFoundException catch (e) {
+      return Left(NotFoundFailure(e.message));
+    } on RateLimitException catch (e) {
+      return Left(RateLimitFailure(e.message));
+    } catch (e) {
+      return Left(UnknownFailure('Failed to load post: $e'));
     }
   }
 
