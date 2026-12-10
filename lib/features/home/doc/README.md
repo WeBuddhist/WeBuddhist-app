@@ -11,8 +11,8 @@ Home dashboard and **main navigation shell** (bottom nav: Home, Practice, Connec
 `MainNavigationScreen` shows the four tabs through `MainTabPager` (`presentation/widgets/main_tab_pager.dart`), which follows `mainNavigationIndexProvider`:
 
 - **Tap** — the selected tab slides in sideways (300 ms). A far tab (Home to Me) slides in directly; the tabs in between are neither built nor shown.
-- **Swipe** — a sideways drag pulls the neighbouring tab in. Releasing past half way, or with a fling towards it, selects it; anything less slides back. The index is written once, when the swipe is decided.
-- **Inner scrollers** — a carousel, rail or sub-tab inside a tab moves first; at its first or last item the rest of the same swipe moves the tabs. This only works for scrollers that stop at their edge, so sideways scrollers on a tab root use `ClampingScrollPhysics` (`TabBarView` already does).
+- **Swipe** — a sideways drag pulls the neighbouring tab in, and back out if the finger turns round. Letting go selects it, however short the swipe; it slides back only if the finger was moving back as it lifted (100 px/s or more) or had brought the tab back to under 24 px. The index is written once, on release.
+- **Inner scrollers** — a carousel, rail or sub-tab inside a tab wins the drag. A swipe that starts with it already on its first or last item moves the tabs; one that starts in the middle only runs it to its edge, so flinging a rail to its end never changes tab. This only works for scrollers that stop at their edge, so sideways scrollers on a tab root use `ClampingScrollPhysics` (`TabBarView` already does).
 - **Kept alive** — a tab is built on first visit (or when first pulled in by a swipe) and then kept, hidden behind `Offstage` with its tickers and heroes off. Returning shows the same scroll position.
 - **No slide** — under a pushed page, or with reduced motion (`MediaQuery.disableAnimationsOf`), the tab is swapped at once. Deep links and notifications that set a tab under another page therefore never animate unseen.
 

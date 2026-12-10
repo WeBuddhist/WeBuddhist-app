@@ -98,6 +98,22 @@ Future<ProviderContainer> _pump(
   return container;
 }
 
+/// Moves the finger by [dx] over 50 ms of real time starting at [fromMs], so
+/// the release that follows has a speed and a direction. Plain `moveBy` calls
+/// all share one timestamp and read as a finger standing still.
+Future<void> _moveTimed(
+  TestGesture gesture,
+  double dx, {
+  int fromMs = 1000,
+}) async {
+  for (var step = 1; step <= 5; step++) {
+    await gesture.moveBy(
+      Offset(dx / 5, 0),
+      timeStamp: Duration(milliseconds: fromMs + step * 10),
+    );
+  }
+}
+
 void _select(ProviderContainer container, int index) =>
     container.read(mainNavigationIndexProvider.notifier).state = index;
 
@@ -273,7 +289,7 @@ void main() {
       await tester.pumpAndSettle();
     });
 
-    testWidgets('a drag past half way selects the next tab', (tester) async {
+    testWidgets('a long drag selects the next tab', (tester) async {
       final container = await _pump(tester);
 
       await tester.drag(find.byType(MainTabPager), const Offset(-500, 0));
@@ -298,7 +314,19 @@ void main() {
       expect(_tab(2), findsNothing);
     });
 
-    testWidgets('a short drag slides back and selects nothing', (tester) async {
+    testWidgets('a short drag selects the next tab', (tester) async {
+      final container = await _pump(tester);
+
+      await tester.drag(find.byType(MainTabPager), const Offset(-150, 0));
+      await tester.pumpAndSettle();
+
+      expect(selected(container), 1);
+      expect(_tab(1), findsOneWidget);
+      expect(tester.getTopLeft(_tab(1)).dx, 0);
+      expect(_tab(0), findsNothing);
+    });
+
+    testWidgets('letting go while moving back selects nothing', (tester) async {
       final container = await _pump(tester);
       final changes = <int>[];
       container.listen<int>(
@@ -306,12 +334,48 @@ void main() {
         (_, next) => changes.add(next),
       );
 
-      await tester.drag(find.byType(MainTabPager), const Offset(-150, 0));
+      final gesture = await tester.startGesture(
+        tester.getCenter(find.byType(MainTabPager)),
+      );
+      await gesture.moveBy(const Offset(-50, 0));
+      await gesture.moveBy(const Offset(-400, 0));
+      await tester.pump();
+      expect(_tab(1), findsOneWidget);
+
+      // Still well pulled in, but the finger is on its way back.
+      await _moveTimed(gesture, 150);
+      await gesture.up(timeStamp: const Duration(milliseconds: 1050));
       await tester.pumpAndSettle();
 
       expect(changes, isEmpty);
       expect(_tab(0), findsOneWidget);
       expect(tester.getTopLeft(_tab(0)).dx, 0);
+      expect(_hiddenByPager(tester, 1), isTrue);
+    });
+
+    testWidgets('a tab dragged almost all the way back is not selected', (
+      tester,
+    ) async {
+      final container = await _pump(tester);
+      final width = tester.getSize(find.byType(MainTabPager)).width;
+
+      final gesture = await tester.startGesture(
+        tester.getCenter(find.byType(MainTabPager)),
+      );
+      await gesture.moveBy(const Offset(-50, 0));
+      await gesture.moveBy(const Offset(-300, 0));
+      await tester.pump();
+
+      // Bring it back until only 10 px of the next tab still shows, then
+      // hold still and let go.
+      final pulledIn = width - tester.getTopLeft(_tab(1)).dx;
+      await gesture.moveBy(Offset(pulledIn - 10, 0));
+      await tester.pump();
+      expect(width - tester.getTopLeft(_tab(1)).dx, closeTo(10, 0.5));
+      await gesture.up();
+      await tester.pumpAndSettle();
+
+      expect(selected(container), 0);
       expect(_hiddenByPager(tester, 1), isTrue);
     });
 
@@ -453,9 +517,8 @@ void main() {
       expect(tester.getTopLeft(_tab(1)).dx, 0);
     });
 
-    testWidgets('one drag runs it to its end and then moves the tabs', (
-      tester,
-    ) async {
+    testWidgets('a drag that starts in the middle stops at the end and moves '
+        'no tab', (tester) async {
       final container = await _pump(tester, tabs: tabsWithRailAt(0));
       rail.jumpTo(rail.position.maxScrollExtent - 100);
       await tester.pump();
@@ -463,9 +526,15 @@ void main() {
       final gesture = await dragBy(tester, -700);
 
       expect(rail.offset, rail.position.maxScrollExtent);
-      expect(_tab(1), findsOneWidget);
+      expect(_tab(1, skipOffstage: false), findsNothing);
 
       await gesture.up();
+      await tester.pumpAndSettle();
+
+      expect(selected(container), 0);
+
+      // Now at its end: the next swipe is passed on.
+      await tester.drag(find.byType(MainTabPager), const Offset(-150, 0));
       await tester.pumpAndSettle();
 
       expect(selected(container), 1);
@@ -486,29 +555,33 @@ void main() {
       expect(_tab(0), findsOneWidget);
     });
 
-    testWidgets('a short passed-on drag slides back', (tester) async {
+    testWidgets('a short passed-on drag selects the next tab', (tester) async {
       final container = await _pump(tester, tabs: tabsWithRailAt(0));
       rail.jumpTo(rail.position.maxScrollExtent);
       await tester.pump();
 
-      final gesture = await dragBy(tester, -200);
+      final gesture = await dragBy(tester, -150);
       expect(_tab(1), findsOneWidget);
       await gesture.up();
       await tester.pumpAndSettle();
 
-      expect(selected(container), 0);
-      expect(_hiddenByPager(tester, 1), isTrue);
+      expect(selected(container), 1);
+      expect(_tab(1), findsOneWidget);
+      expect(tester.getTopLeft(_tab(1)).dx, 0);
     });
 
-    testWidgets('turning round brings the tabs back', (tester) async {
+    testWidgets('turning round and letting go on the way back selects '
+        'nothing', (tester) async {
       final container = await _pump(tester, tabs: tabsWithRailAt(0));
       rail.jumpTo(rail.position.maxScrollExtent);
       await tester.pump();
 
       final gesture = await dragBy(tester, -600);
-      await gesture.moveBy(const Offset(500, 0));
+      await _moveTimed(gesture, 200);
       await tester.pump();
-      await gesture.up();
+      // The tabs came back with the finger, and it is still moving back.
+      expect(_tab(1), findsOneWidget);
+      await gesture.up(timeStamp: const Duration(milliseconds: 1050));
       await tester.pumpAndSettle();
 
       expect(selected(container), 0);

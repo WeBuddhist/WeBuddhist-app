@@ -14,15 +14,17 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 /// The slide only runs while the pager is the screen on top. Under a pushed
 /// page, or with reduced motion, the tab is swapped without animation.
 ///
-/// A sideways drag pulls the neighbouring tab in with the finger. Letting go
-/// past half way, or with a fling towards it, selects that tab; anything less
-/// slides back and leaves the index alone.
+/// A sideways drag pulls the neighbouring tab in with the finger, and back
+/// out again if the finger turns round. Letting go selects that tab, however
+/// short the swipe. It slides back only when the finger was moving back as it
+/// lifted, or had already brought the tab almost all the way back.
 ///
 /// A sideways scroller inside a tab (a carousel, a rail, sub-tabs) wins the
-/// drag and moves first. Once it is at its edge, the rest of the same drag is
-/// passed on here and pulls the neighbouring tab in. This needs the scroller
-/// to stop at its edge (clamping physics); one that bounces never reports the
-/// leftover movement.
+/// drag. A drag that starts with the scroller already at its edge is passed
+/// on here and pulls the neighbouring tab in. One that starts in the middle
+/// only runs the scroller to its edge, so flinging a rail to its end never
+/// changes tab. This needs the scroller to stop at its edge (clamping
+/// physics); one that bounces never reports the leftover movement.
 class MainTabPager extends ConsumerStatefulWidget {
   const MainTabPager({super.key, required this.tabs});
 
@@ -32,8 +34,17 @@ class MainTabPager extends ConsumerStatefulWidget {
   static const Duration slideDuration = Duration(milliseconds: 300);
   static const Curve slideCurve = Curves.easeInOut;
 
-  /// Release speed, in logical pixels per second, that counts as a fling.
-  static const double flingVelocity = 500;
+  /// A finger moving back at this speed or more as it lifts, in logical
+  /// pixels per second, cancels the swipe.
+  static const double backVelocity = 100;
+
+  /// A tab pulled in by less than this many logical pixels when the finger
+  /// lifts slides back: the finger had brought it back itself.
+  static const double minPull = 24;
+
+  /// How close to its edge, in logical pixels, a scroller must be when a
+  /// drag starts for that drag to be passed on.
+  static const double edgeTolerance = 1;
 
   @override
   ConsumerState<MainTabPager> createState() => _MainTabPagerState();
@@ -69,6 +80,11 @@ class _MainTabPagerState extends ConsumerState<MainTabPager>
   /// The inner scroller's end notification does not carry the speed.
   int? _pointer;
   VelocityTracker? _velocity;
+
+  /// Where the inner scroller sat when the finger started dragging it. A
+  /// drag is passed on only from an edge it started at.
+  bool _startedAtStart = false;
+  bool _startedAtEnd = false;
 
   /// Axis of the scroller that last moved inside a tab.
   Axis? _lastScrollAxis;
@@ -202,17 +218,18 @@ class _MainTabPagerState extends ConsumerState<MainTabPager>
     _finishDrag(details.primaryVelocity ?? 0);
   }
 
-  /// Decides a finished drag from where it stopped and how fast the finger
-  /// was moving sideways when it lifted.
+  /// Decides a finished drag: letting go selects the tab that was pulled in,
+  /// unless the finger was taking it back.
   void _finishDrag(double velocity) {
     if (_incoming == null) return;
 
-    // Positive velocity is the finger moving right, which pulls in a tab
-    // from the left (side -1).
-    final flung = velocity.abs() >= MainTabPager.flingVelocity;
-    final flungTowardsIncoming = flung && velocity.sign != _side;
-    final select = flung ? flungTowardsIncoming : _slide.value > 0.5;
-    _release(select: select);
+    // Positive velocity is the finger moving right. That is back towards the
+    // old tab when the new one came from the right (side 1).
+    final movingBack =
+        velocity.abs() >= MainTabPager.backVelocity && velocity.sign == _side;
+    final width = context.size?.width ?? 0;
+    final pulledBack = _slide.value * width < MainTabPager.minPull;
+    _release(select: !movingBack && !pulledBack);
   }
 
   void _onDragCancel() {
@@ -225,11 +242,24 @@ class _MainTabPagerState extends ConsumerState<MainTabPager>
     _lastScrollAxis = notification.metrics.axis;
     if (notification.metrics.axis != Axis.horizontal) return false;
 
-    if (notification is OverscrollNotification) {
+    if (notification is ScrollStartNotification) {
+      if (notification.dragDetails == null) return false;
+      final metrics = notification.metrics;
+      _startedAtStart =
+          metrics.pixels <=
+          metrics.minScrollExtent + MainTabPager.edgeTolerance;
+      _startedAtEnd =
+          metrics.pixels >=
+          metrics.maxScrollExtent - MainTabPager.edgeTolerance;
+    } else if (notification is OverscrollNotification) {
       // Only a finger counts; a fling that runs into the edge does not.
       if (notification.dragDetails == null) return false;
       if (!_handedOff) {
         if (_dragging || _incoming != null || _slide.isAnimating) return false;
+        // A drag that began in the middle stops at the edge.
+        final fromItsEdge =
+            notification.overscroll > 0 ? _startedAtEnd : _startedAtStart;
+        if (!fromItsEdge) return false;
         _dragging = true;
         _handedOff = true;
         _dragExtent = 0;
@@ -288,8 +318,8 @@ class _MainTabPagerState extends ConsumerState<MainTabPager>
   }
 
   /// Finishes a drag: slides on to the incoming tab and selects it, or slides
-  /// back. The index is written here, once, so a half swipe never counts as a
-  /// tab change.
+  /// back. The index is written here, once, so a swipe taken back never
+  /// counts as a tab change.
   void _release({required bool select}) {
     final incoming = _incoming;
     if (incoming == null) return;
