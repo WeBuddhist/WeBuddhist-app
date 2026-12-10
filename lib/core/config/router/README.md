@@ -110,7 +110,7 @@ above the shell:
 
 | Path | Name | Screen |
 |------|------|--------|
-| `/home` | home | `MainNavigationScreen` (tabs are not routes; see `mainNavigationIndexProvider`) |
+| `/home` | home | `MainNavigationScreen` (tabs are not routes; `MainTabPager` slides between them by `mainNavigationIndexProvider`) |
 | `/home/plans/:tag` | home-plans | `PlanListScreen` |
 | `/home/plans/:tag/preview` | home-plan-preview | `PlanPreviewDetails` (extra `plan` required) |
 | `/home/series/:id` | home-series-detail | `SeriesDetailScreen` — root |

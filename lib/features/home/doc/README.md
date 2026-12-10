@@ -6,6 +6,18 @@
 
 Home dashboard and **main navigation shell** (bottom nav: Home, Practice, Connect, Me). Aggregates verse of the day (with likes/comments/share), streak, today's events, shortcuts, My Practices, and an endless posts-and-events feed with poems and the share prompt placed inside it.
 
+### Tab switching
+
+`MainNavigationScreen` shows the four tabs through `MainTabPager` (`presentation/widgets/main_tab_pager.dart`), which follows `mainNavigationIndexProvider`:
+
+- **Tap** — the selected tab slides in sideways (300 ms). A far tab (Home to Me) slides in directly; the tabs in between are neither built nor shown.
+- **Swipe** — a sideways drag pulls the neighbouring tab in. Releasing past half way, or with a fling towards it, selects it; anything less slides back. The index is written once, when the swipe is decided.
+- **Inner scrollers** — a carousel, rail or sub-tab inside a tab moves first; at its first or last item the rest of the same swipe moves the tabs. This only works for scrollers that stop at their edge, so sideways scrollers on a tab root use `ClampingScrollPhysics` (`TabBarView` already does).
+- **Kept alive** — a tab is built on first visit (or when first pulled in by a swipe) and then kept, hidden behind `Offstage` with its tickers and heroes off. Returning shows the same scroll position.
+- **No slide** — under a pushed page, or with reduced motion (`MediaQuery.disableAnimationsOf`), the tab is swapped at once. Deep links and notifications that set a tab under another page therefore never animate unseen.
+
+Because a tab can be mounted without being on screen, per-visit work must follow the index, not `initState`: listen to `mainNavigationIndexProvider.select((i) => i == MainTab.x.index)`. `home_viewed`, the Me stats refresh, Connect's tab view and the Home live stream all do this.
+
 ## User-facing functionality
 
 Home tab (`HomeScreen`, top to bottom):
@@ -40,7 +52,7 @@ home/
 
 | Area | Files |
 |------|-------|
-| Nav shell | `presentation/screens/main_navigation_screen.dart` — `MainTab`, `mainNavigationIndexProvider`, `pendingOnboardingPlanProvider`, `HomeShellScaffold` (ShellRoute scaffold + Android back handling), `MainNavigationBottomBar` |
+| Nav shell | `presentation/screens/main_navigation_screen.dart` — `MainTab`, `mainNavigationIndexProvider`, `pendingOnboardingPlanProvider`, `HomeShellScaffold` (ShellRoute scaffold + Android back handling), `MainNavigationBottomBar`; `presentation/widgets/main_tab_pager.dart` — `MainTabPager` (sliding, swiping, kept-alive tabs) |
 | Dashboard | `presentation/screens/home_screen.dart`, `presentation/widgets/home_header.dart`, `presentation/widgets/home_chat_button.dart` |
 | Feed | `data/datasource/home_feed_remote_datasource.dart`, `data/models/home_feed_model.dart` (keeps posts/events, renames `space_*` keys to `group_*` for the Connect parser), `data/repositories/home_feed_repository_impl.dart`, `presentation/providers/home_feed_provider.dart`, `presentation/widgets/home_feed_sliver.dart`, `presentation/utils/home_feed_rows.dart` |
 | DI hub | `presentation/providers/use_case_providers.dart` (datasources, repositories, use cases, `homeSyncBootstrapProvider`) |
@@ -112,7 +124,7 @@ Not referenced outside their own file (still exported from `home.dart`): `Action
 | Task | Where to start |
 |------|----------------|
 | New home card | widget + provider + datasource/repo, add to `_onRefresh` |
-| Nav tab change | `main_navigation_screen.dart`, `MainTab`, routes in `core/config/router/app_router.dart` |
+| Nav tab change | `main_navigation_screen.dart`, `MainTab`, `main_tab_pager.dart`, routes in `core/config/router/app_router.dart` |
 | Series enrollment | `series_enrollment_provider.dart`, `series_repository.dart`, group_profile `enrollSeriesThroughGroup` |
 | Verse likes/comments | `verse_of_day_engagement_providers.dart`, `verse_of_day_repository.dart` |
 
@@ -121,3 +133,4 @@ Not referenced outside their own file (still exported from `home.dart`): `Action
 - Test offline stream replay from local datasource
 - Test guest vs authenticated card visibility
 - Test nav index persistence and Android back handling in `HomeShellScaffold`
+- Tab sliding, swiping and the hand-off from an inner scroller are covered in `test/features/home/presentation/widgets/main_tab_pager_test.dart` with stand-in tabs
