@@ -223,4 +223,150 @@ void main() {
     expect(_tab(1), findsOneWidget);
     expect(_tab(0), findsNothing);
   });
+
+  group('swipe', () {
+    int selected(ProviderContainer container) =>
+        container.read(mainNavigationIndexProvider);
+
+    testWidgets('the next tab follows the finger without being selected', (
+      tester,
+    ) async {
+      final container = await _pump(tester);
+      final width = tester.getSize(find.byType(MainTabPager)).width;
+
+      final gesture = await tester.startGesture(
+        tester.getCenter(find.byType(MainTabPager)),
+      );
+      await gesture.moveBy(const Offset(-50, 0));
+      await gesture.moveBy(const Offset(-200, 0));
+      await tester.pump();
+
+      expect(tester.getTopLeft(_tab(0)).dx, lessThan(0));
+      expect(tester.getTopLeft(_tab(1)).dx, inExclusiveRange(0, width));
+      expect(selected(container), 0);
+
+      await gesture.up();
+      await tester.pumpAndSettle();
+    });
+
+    testWidgets('a drag past half way selects the next tab', (tester) async {
+      final container = await _pump(tester);
+
+      await tester.drag(find.byType(MainTabPager), const Offset(-500, 0));
+      await tester.pumpAndSettle();
+
+      expect(selected(container), 1);
+      expect(_tab(1), findsOneWidget);
+      expect(tester.getTopLeft(_tab(1)).dx, 0);
+      expect(_tab(0), findsNothing);
+    });
+
+    testWidgets('a drag to the right selects the previous tab', (tester) async {
+      final container = await _pump(tester);
+      _select(container, 2);
+      await tester.pumpAndSettle();
+
+      await tester.drag(find.byType(MainTabPager), const Offset(500, 0));
+      await tester.pumpAndSettle();
+
+      expect(selected(container), 1);
+      expect(_tab(1), findsOneWidget);
+      expect(_tab(2), findsNothing);
+    });
+
+    testWidgets('a short drag slides back and selects nothing', (tester) async {
+      final container = await _pump(tester);
+      final changes = <int>[];
+      container.listen<int>(
+        mainNavigationIndexProvider,
+        (_, next) => changes.add(next),
+      );
+
+      await tester.drag(find.byType(MainTabPager), const Offset(-150, 0));
+      await tester.pumpAndSettle();
+
+      expect(changes, isEmpty);
+      expect(_tab(0), findsOneWidget);
+      expect(tester.getTopLeft(_tab(0)).dx, 0);
+      expect(_hiddenByPager(tester, 1), isTrue);
+    });
+
+    testWidgets('a short fling selects the next tab', (tester) async {
+      final container = await _pump(tester);
+
+      await tester.fling(
+        find.byType(MainTabPager),
+        const Offset(-150, 0),
+        1500,
+      );
+      await tester.pumpAndSettle();
+
+      expect(selected(container), 1);
+      expect(_tab(1), findsOneWidget);
+    });
+
+    testWidgets('writes the index once per swipe', (tester) async {
+      final container = await _pump(tester);
+      final changes = <int>[];
+      container.listen<int>(
+        mainNavigationIndexProvider,
+        (_, next) => changes.add(next),
+      );
+
+      await tester.drag(find.byType(MainTabPager), const Offset(-500, 0));
+      await tester.pumpAndSettle();
+
+      expect(changes, [1]);
+    });
+
+    testWidgets('nothing moves before the first tab', (tester) async {
+      final container = await _pump(tester);
+
+      final gesture = await tester.startGesture(
+        tester.getCenter(find.byType(MainTabPager)),
+      );
+      await gesture.moveBy(const Offset(50, 0));
+      await gesture.moveBy(const Offset(300, 0));
+      await tester.pump();
+
+      expect(tester.getTopLeft(_tab(0)).dx, 0);
+
+      await gesture.up();
+      await tester.pumpAndSettle();
+
+      expect(selected(container), 0);
+      expect(_tab(0), findsOneWidget);
+    });
+
+    testWidgets('nothing moves after the last tab', (tester) async {
+      final container = await _pump(tester);
+      _select(container, 3);
+      await tester.pumpAndSettle();
+
+      final gesture = await tester.startGesture(
+        tester.getCenter(find.byType(MainTabPager)),
+      );
+      await gesture.moveBy(const Offset(-50, 0));
+      await gesture.moveBy(const Offset(-300, 0));
+      await tester.pump();
+
+      expect(tester.getTopLeft(_tab(3)).dx, 0);
+
+      await gesture.up();
+      await tester.pumpAndSettle();
+
+      expect(selected(container), 3);
+    });
+
+    testWidgets('a vertical drag does not move the tabs', (tester) async {
+      final container = await _pump(tester);
+
+      await tester.drag(find.byType(MainTabPager), const Offset(0, -400));
+      await tester.pumpAndSettle();
+
+      expect(selected(container), 0);
+      expect(tester.getTopLeft(_tab(0)).dx, 0);
+      expect(_tab(1, skipOffstage: false), findsNothing);
+    });
+  });
 }
