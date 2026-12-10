@@ -2731,6 +2731,36 @@ abstract class AppLocalizations {
   /// **'Chants can\'t be loaded right now. Please try again later.'**
   String get chants_error_server_message;
 
+  /// No description provided for @error_offline_message.
+  ///
+  /// In en, this message translates to:
+  /// **'No connection. Check your internet and try again.'**
+  String get error_offline_message;
+
+  /// No description provided for @error_server_message.
+  ///
+  /// In en, this message translates to:
+  /// **'Something went wrong on our side. Please try again later.'**
+  String get error_server_message;
+
+  /// No description provided for @error_sign_in_again.
+  ///
+  /// In en, this message translates to:
+  /// **'Please sign in again to continue.'**
+  String get error_sign_in_again;
+
+  /// No description provided for @error_no_permission.
+  ///
+  /// In en, this message translates to:
+  /// **'You don\'t have permission to do this.'**
+  String get error_no_permission;
+
+  /// No description provided for @error_too_many_requests.
+  ///
+  /// In en, this message translates to:
+  /// **'Too many attempts. Please wait a moment and try again.'**
+  String get error_too_many_requests;
+
   /// No description provided for @somethingWrong.
   ///
   /// In en, this message translates to:

@@ -1503,6 +1503,24 @@ class AppLocalizationsTh extends AppLocalizations {
       'ไม่สามารถโหลดบทสวดได้ในขณะนี้ โปรดลองอีกครั้งภายหลัง';
 
   @override
+  String get error_offline_message =>
+      'ไม่มีการเชื่อมต่อ กรุณาตรวจสอบการเชื่อมต่ออินเทอร์เน็ตแล้วลองอีกครั้ง';
+
+  @override
+  String get error_server_message =>
+      'เกิดข้อผิดพลาดจากฝั่งของเรา โปรดลองอีกครั้งภายหลัง';
+
+  @override
+  String get error_sign_in_again => 'กรุณาเข้าสู่ระบบอีกครั้งเพื่อดำเนินการต่อ';
+
+  @override
+  String get error_no_permission => 'คุณไม่มีสิทธิ์ทำสิ่งนี้';
+
+  @override
+  String get error_too_many_requests =>
+      'ลองหลายครั้งเกินไป กรุณารอสักครู่แล้วลองอีกครั้ง';
+
+  @override
   String get somethingWrong =>
       'เกิดข้อผิดพลาด ตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง';
 

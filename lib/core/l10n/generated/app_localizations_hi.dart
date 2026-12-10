@@ -1518,6 +1518,25 @@ class AppLocalizationsHi extends AppLocalizations {
       'जप अभी लोड नहीं हो सकते। कृपया बाद में फिर से प्रयास करें।';
 
   @override
+  String get error_offline_message =>
+      'कनेक्शन नहीं है। अपना इंटरनेट कनेक्शन जाँचें और फिर से कोशिश करें।';
+
+  @override
+  String get error_server_message =>
+      'हमारी ओर से कुछ गलत हो गया। कृपया बाद में फिर से प्रयास करें।';
+
+  @override
+  String get error_sign_in_again =>
+      'जारी रखने के लिए कृपया फिर से साइन इन करें।';
+
+  @override
+  String get error_no_permission => 'आपको यह करने की अनुमति नहीं है।';
+
+  @override
+  String get error_too_many_requests =>
+      'बहुत अधिक प्रयास हो गए हैं। कृपया थोड़ी देर रुककर फिर कोशिश करें।';
+
+  @override
   String get somethingWrong =>
       'कुछ गलत हो गया। अपना कनेक्शन जाँचें और फिर से प्रयास करें';
 

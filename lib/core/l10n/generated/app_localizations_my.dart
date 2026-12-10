@@ -1522,6 +1522,25 @@ class AppLocalizationsMy extends AppLocalizations {
       'ရွတ်ဆိုရန်စာများကို ယခု ဖွင့်၍ မရပါ။ နောက်မှ ထပ်ကြိုးစားပါ။';
 
   @override
+  String get error_offline_message =>
+      'အင်တာနက် ချိတ်ဆက်မှု မရှိပါ။ အင်တာနက်ချိတ်ဆက်မှုကို စစ်ဆေးပြီး ထပ်ကြိုးစားပါ။';
+
+  @override
+  String get error_server_message =>
+      'ကျွန်ုပ်တို့ဘက်မှ တစ်ခုခု မှားယွင်းသွားပါသည်။ နောက်မှ ထပ်ကြိုးစားပါ။';
+
+  @override
+  String get error_sign_in_again => 'ဆက်လက်လုပ်ဆောင်ရန် ပြန်လည်ဝင်ရောက်ပါ။';
+
+  @override
+  String get error_no_permission =>
+      'ဤအရာကို လုပ်ဆောင်ရန် သင့်တွင် ခွင့်ပြုချက် မရှိပါ။';
+
+  @override
+  String get error_too_many_requests =>
+      'ကြိုးစားမှုအကြိမ်ရေ များလွန်းပါသည်။ ခဏစောင့်ပြီး ထပ်ကြိုးစားပါ။';
+
+  @override
   String get somethingWrong =>
       'တစ်ခုခု မှားယွင်းသွားပါသည်။ အင်တာနက်ချိတ်ဆက်မှုကို စစ်ဆေးပြီး ထပ်ကြိုးစားပါ';
 

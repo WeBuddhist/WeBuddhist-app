@@ -1512,6 +1512,24 @@ class AppLocalizationsVi extends AppLocalizations {
       'Hiện không thể tải các bài tụng. Vui lòng thử lại sau.';
 
   @override
+  String get error_offline_message =>
+      'Không có kết nối. Hãy kiểm tra kết nối internet và thử lại.';
+
+  @override
+  String get error_server_message =>
+      'Đã xảy ra lỗi ở phía chúng tôi. Vui lòng thử lại sau.';
+
+  @override
+  String get error_sign_in_again => 'Vui lòng đăng nhập lại để tiếp tục.';
+
+  @override
+  String get error_no_permission => 'Bạn không có quyền thực hiện việc này.';
+
+  @override
+  String get error_too_many_requests =>
+      'Quá nhiều lần thử. Vui lòng đợi một lát rồi thử lại.';
+
+  @override
   String get somethingWrong => 'Đã xảy ra lỗi. Hãy kiểm tra kết nối và thử lại';
 
   @override

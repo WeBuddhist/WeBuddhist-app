@@ -1517,6 +1517,24 @@ class AppLocalizationsMr extends AppLocalizations {
       'सध्या पठण लोड करता येत नाहीत. कृपया नंतर पुन्हा प्रयत्न करा.';
 
   @override
+  String get error_offline_message =>
+      'कनेक्शन नाही. तुमचे इंटरनेट कनेक्शन तपासा आणि पुन्हा प्रयत्न करा.';
+
+  @override
+  String get error_server_message =>
+      'आमच्या बाजूने काहीतरी चुकले. कृपया नंतर पुन्हा प्रयत्न करा.';
+
+  @override
+  String get error_sign_in_again => 'पुढे जाण्यासाठी कृपया पुन्हा साइन इन करा.';
+
+  @override
+  String get error_no_permission => 'तुम्हाला हे करण्याची परवानगी नाही.';
+
+  @override
+  String get error_too_many_requests =>
+      'खूप जास्त प्रयत्न झाले. कृपया थोडा वेळ थांबून पुन्हा प्रयत्न करा.';
+
+  @override
   String get somethingWrong =>
       'काहीतरी चुकले. तुमचे कनेक्शन तपासा आणि पुन्हा प्रयत्न करा';
 

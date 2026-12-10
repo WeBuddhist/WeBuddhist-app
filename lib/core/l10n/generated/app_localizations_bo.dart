@@ -1522,6 +1522,24 @@ class AppLocalizationsBo extends AppLocalizations {
       'ཞལ་འདོན་ད་ལྟ་སྟོན་ཐུབ་མ་སོང་། རྗེས་སུ་བསྐྱར་དུ་ཚོད་ལྟ་བྱོས།';
 
   @override
+  String get error_offline_message =>
+      'དྲ་རྒྱ་མཐུད་མེད། དྲ་རྒྱའི་འབྲེལ་མཐུད་ལ་ཞིབ་བཤེར་བྱས་ནས་བསྐྱར་དུ་ཚོད་ལྟ་བྱོས།';
+
+  @override
+  String get error_server_message =>
+      'ང་ཚོའི་ཕྱོགས་ནས་སྐྱོན་ཞིག་བྱུང་སོང་། རྗེས་སུ་བསྐྱར་དུ་ཚོད་ལྟ་བྱོས།';
+
+  @override
+  String get error_sign_in_again => 'མུ་མཐུད་པར་ཡང་བསྐྱར་ནང་འཛུལ་བྱོས།';
+
+  @override
+  String get error_no_permission => 'ཁྱེད་ལ་འདི་བྱེད་པའི་དབང་ཚད་མི་འདུག';
+
+  @override
+  String get error_too_many_requests =>
+      'ཚོད་ལྟ་ཐེངས་མང་དྲགས་སོང་། ཅུང་ཙམ་སྒུག་ནས་བསྐྱར་དུ་ཚོད་ལྟ་བྱོས།';
+
+  @override
   String get somethingWrong =>
       'ཅིག་འགྲིག་མ་སོང་། རང་གི་དྲ་རྒྱར་བསྐྱར་ཞིབ་བྱས་ཏེ་བསྐྱར་དུ་ཚོད་ལྟ་བྱོས།';
 

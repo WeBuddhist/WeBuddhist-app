@@ -1522,6 +1522,24 @@ class AppLocalizationsMn extends AppLocalizations {
       'Магтаалуудыг одоогоор ачаалах боломжгүй. Дараа дахин оролдоно уу.';
 
   @override
+  String get error_offline_message =>
+      'Холболт алга. Интернэт холболтоо шалгаад дахин оролдоно уу.';
+
+  @override
+  String get error_server_message =>
+      'Манай талд алдаа гарлаа. Дараа дахин оролдоно уу.';
+
+  @override
+  String get error_sign_in_again => 'Үргэлжлүүлэхийн тулд дахин нэвтэрнэ үү.';
+
+  @override
+  String get error_no_permission => 'Танд үүнийг хийх зөвшөөрөл алга.';
+
+  @override
+  String get error_too_many_requests =>
+      'Хэт олон удаа оролдлоо. Түр хүлээгээд дахин оролдоно уу.';
+
+  @override
   String get somethingWrong =>
       'Алдаа гарлаа. Холболтоо шалгаад дахин оролдоно уу';
 

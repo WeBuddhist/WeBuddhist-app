@@ -1510,6 +1510,24 @@ class AppLocalizationsEn extends AppLocalizations {
       'Chants can\'t be loaded right now. Please try again later.';
 
   @override
+  String get error_offline_message =>
+      'No connection. Check your internet and try again.';
+
+  @override
+  String get error_server_message =>
+      'Something went wrong on our side. Please try again later.';
+
+  @override
+  String get error_sign_in_again => 'Please sign in again to continue.';
+
+  @override
+  String get error_no_permission => 'You don\'t have permission to do this.';
+
+  @override
+  String get error_too_many_requests =>
+      'Too many attempts. Please wait a moment and try again.';
+
+  @override
   String get somethingWrong =>
       'Something went wrong. Check your connection and try again';
 

@@ -1457,6 +1457,21 @@ class AppLocalizationsZh extends AppLocalizations {
   String get chants_error_server_message => '目前無法載入持誦，請稍後再試。';
 
   @override
+  String get error_offline_message => '沒有網路連線。請檢查您的網路連線後再試一次。';
+
+  @override
+  String get error_server_message => '我們這邊出了點問題，請稍後再試。';
+
+  @override
+  String get error_sign_in_again => '請重新登入以繼續。';
+
+  @override
+  String get error_no_permission => '您沒有執行此操作的權限。';
+
+  @override
+  String get error_too_many_requests => '嘗試次數過多，請稍候片刻再試。';
+
+  @override
   String get somethingWrong => '出了點問題，請檢查您的連接並重試';
 
   @override
@@ -6930,6 +6945,21 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get chants_error_server_message => '目前无法加载持诵，请稍后再试。';
+
+  @override
+  String get error_offline_message => '没有网络连接。请检查网络连接后重试。';
+
+  @override
+  String get error_server_message => '我们这边出了点问题，请稍后再试。';
+
+  @override
+  String get error_sign_in_again => '请重新登录以继续。';
+
+  @override
+  String get error_no_permission => '您没有执行此操作的权限。';
+
+  @override
+  String get error_too_many_requests => '尝试次数过多，请稍候片刻再试。';
 
   @override
   String get somethingWrong => '出了点问题，请检查您的连接并重试';

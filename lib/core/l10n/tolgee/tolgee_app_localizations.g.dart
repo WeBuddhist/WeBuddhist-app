@@ -2945,6 +2945,41 @@ class TolgeeAppLocalizations extends AppLocalizations {
   );
 
   @override
+  String get error_offline_message => TolgeeBridge.get(
+    localeName,
+    'error_offline_message',
+    () => _fallback.error_offline_message,
+  );
+
+  @override
+  String get error_server_message => TolgeeBridge.get(
+    localeName,
+    'error_server_message',
+    () => _fallback.error_server_message,
+  );
+
+  @override
+  String get error_sign_in_again => TolgeeBridge.get(
+    localeName,
+    'error_sign_in_again',
+    () => _fallback.error_sign_in_again,
+  );
+
+  @override
+  String get error_no_permission => TolgeeBridge.get(
+    localeName,
+    'error_no_permission',
+    () => _fallback.error_no_permission,
+  );
+
+  @override
+  String get error_too_many_requests => TolgeeBridge.get(
+    localeName,
+    'error_too_many_requests',
+    () => _fallback.error_too_many_requests,
+  );
+
+  @override
   String get somethingWrong => TolgeeBridge.get(
     localeName,
     'somethingWrong',
