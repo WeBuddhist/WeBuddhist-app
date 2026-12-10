@@ -48,9 +48,35 @@ bool _hiddenByPager(WidgetTester tester, int index) {
   return nearest!.offstage;
 }
 
+/// A tab that is one sideways scroller, three screens wide, stopping at its
+/// edges like the app's carousels and rails.
+class _RailTab extends StatelessWidget {
+  const _RailTab(this.index, this.controller);
+
+  final int index;
+  final ScrollController controller;
+
+  @override
+  Widget build(BuildContext context) {
+    return ListView(
+      controller: controller,
+      scrollDirection: Axis.horizontal,
+      physics: const ClampingScrollPhysics(),
+      children: [
+        for (var page = 0; page < 3; page++)
+          SizedBox(
+            width: 800,
+            child: Text(page == 0 ? 'tab$index rail' : 'page $page'),
+          ),
+      ],
+    );
+  }
+}
+
 Future<ProviderContainer> _pump(
   WidgetTester tester, {
   bool disableAnimations = false,
+  List<Widget> tabs = const [_Tab(0), _Tab(1), _Tab(2), _Tab(3)],
 }) async {
   final container = ProviderContainer();
   addTearDown(container.dispose);
@@ -65,9 +91,7 @@ Future<ProviderContainer> _pump(
               ).copyWith(disableAnimations: disableAnimations),
               child: child!,
             ),
-        home: const Scaffold(
-          body: MainTabPager(tabs: [_Tab(0), _Tab(1), _Tab(2), _Tab(3)]),
-        ),
+        home: Scaffold(body: MainTabPager(tabs: tabs)),
       ),
     ),
   );
@@ -367,6 +391,159 @@ void main() {
       expect(selected(container), 0);
       expect(tester.getTopLeft(_tab(0)).dx, 0);
       expect(_tab(1, skipOffstage: false), findsNothing);
+    });
+  });
+
+  group('a sideways scroller inside a tab', () {
+    int selected(ProviderContainer container) =>
+        container.read(mainNavigationIndexProvider);
+
+    late ScrollController rail;
+    setUp(() => rail = ScrollController());
+    tearDown(() => rail.dispose());
+
+    /// Tab [railIndex] is the scroller; the others are plain.
+    List<Widget> tabsWithRailAt(int railIndex) => [
+      for (var i = 0; i < 4; i++)
+        if (i == railIndex) _RailTab(i, rail) else _Tab(i),
+    ];
+
+    Future<TestGesture> dragBy(WidgetTester tester, double dx) async {
+      final gesture = await tester.startGesture(
+        tester.getCenter(find.byType(MainTabPager)),
+      );
+      await gesture.moveBy(Offset(dx.sign * 50, 0));
+      await gesture.moveBy(Offset(dx - dx.sign * 50, 0));
+      await tester.pump();
+      return gesture;
+    }
+
+    testWidgets('moves alone while it has room', (tester) async {
+      final container = await _pump(tester, tabs: tabsWithRailAt(0));
+
+      final gesture = await dragBy(tester, -600);
+
+      expect(rail.offset, greaterThan(0));
+      expect(_tab(1, skipOffstage: false), findsNothing);
+
+      await gesture.up();
+      await tester.pumpAndSettle();
+
+      expect(selected(container), 0);
+    });
+
+    testWidgets('at its end, the same drag pulls the next tab in', (
+      tester,
+    ) async {
+      final container = await _pump(tester, tabs: tabsWithRailAt(0));
+      rail.jumpTo(rail.position.maxScrollExtent);
+      await tester.pump();
+      final width = tester.getSize(find.byType(MainTabPager)).width;
+
+      final gesture = await dragBy(tester, -600);
+
+      expect(tester.getTopLeft(_tab(1)).dx, inExclusiveRange(0, width / 2));
+      expect(selected(container), 0);
+
+      await gesture.up();
+      await tester.pumpAndSettle();
+
+      expect(selected(container), 1);
+      expect(_tab(1), findsOneWidget);
+      expect(tester.getTopLeft(_tab(1)).dx, 0);
+    });
+
+    testWidgets('one drag runs it to its end and then moves the tabs', (
+      tester,
+    ) async {
+      final container = await _pump(tester, tabs: tabsWithRailAt(0));
+      rail.jumpTo(rail.position.maxScrollExtent - 100);
+      await tester.pump();
+
+      final gesture = await dragBy(tester, -700);
+
+      expect(rail.offset, rail.position.maxScrollExtent);
+      expect(_tab(1), findsOneWidget);
+
+      await gesture.up();
+      await tester.pumpAndSettle();
+
+      expect(selected(container), 1);
+    });
+
+    testWidgets('at its start, a drag pulls the previous tab in', (
+      tester,
+    ) async {
+      final container = await _pump(tester, tabs: tabsWithRailAt(1));
+      _select(container, 1);
+      await tester.pumpAndSettle();
+
+      final gesture = await dragBy(tester, 600);
+      await gesture.up();
+      await tester.pumpAndSettle();
+
+      expect(selected(container), 0);
+      expect(_tab(0), findsOneWidget);
+    });
+
+    testWidgets('a short passed-on drag slides back', (tester) async {
+      final container = await _pump(tester, tabs: tabsWithRailAt(0));
+      rail.jumpTo(rail.position.maxScrollExtent);
+      await tester.pump();
+
+      final gesture = await dragBy(tester, -200);
+      expect(_tab(1), findsOneWidget);
+      await gesture.up();
+      await tester.pumpAndSettle();
+
+      expect(selected(container), 0);
+      expect(_hiddenByPager(tester, 1), isTrue);
+    });
+
+    testWidgets('turning round brings the tabs back', (tester) async {
+      final container = await _pump(tester, tabs: tabsWithRailAt(0));
+      rail.jumpTo(rail.position.maxScrollExtent);
+      await tester.pump();
+
+      final gesture = await dragBy(tester, -600);
+      await gesture.moveBy(const Offset(500, 0));
+      await tester.pump();
+      await gesture.up();
+      await tester.pumpAndSettle();
+
+      expect(selected(container), 0);
+      expect(_hiddenByPager(tester, 1), isTrue);
+    });
+
+    testWidgets('nothing moves at the start of the first tab', (tester) async {
+      final container = await _pump(tester, tabs: tabsWithRailAt(0));
+
+      final gesture = await dragBy(tester, 600);
+
+      expect(tester.getTopLeft(find.text('tab0 rail')).dx, 0);
+
+      await gesture.up();
+      await tester.pumpAndSettle();
+
+      expect(selected(container), 0);
+    });
+
+    testWidgets('nothing moves at the end of the last tab', (tester) async {
+      final container = await _pump(tester, tabs: tabsWithRailAt(3));
+      _select(container, 3);
+      await tester.pumpAndSettle();
+      rail.jumpTo(rail.position.maxScrollExtent);
+      await tester.pump();
+
+      final gesture = await dragBy(tester, -600);
+
+      expect(rail.offset, rail.position.maxScrollExtent);
+      expect(_hiddenByPager(tester, 0), isTrue);
+
+      await gesture.up();
+      await tester.pumpAndSettle();
+
+      expect(selected(container), 3);
     });
   });
 }

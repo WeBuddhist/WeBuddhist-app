@@ -1,3 +1,4 @@
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_pecha/features/home/presentation/screens/main_navigation_screen.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -16,6 +17,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 /// A sideways drag pulls the neighbouring tab in with the finger. Letting go
 /// past half way, or with a fling towards it, selects that tab; anything less
 /// slides back and leaves the index alone.
+///
+/// A sideways scroller inside a tab (a carousel, a rail, sub-tabs) wins the
+/// drag and moves first. Once it is at its edge, the rest of the same drag is
+/// passed on here and pulls the neighbouring tab in. This needs the scroller
+/// to stop at its edge (clamping physics); one that bounces never reports the
+/// leftover movement.
 class MainTabPager extends ConsumerStatefulWidget {
   const MainTabPager({super.key, required this.tabs});
 
@@ -53,6 +60,18 @@ class _MainTabPagerState extends ConsumerState<MainTabPager>
   /// Signed drag distance as a fraction of the width: positive pulls in the
   /// next tab, negative the previous one.
   double _dragExtent = 0;
+
+  /// The current drag was passed on by a scroller inside the tab, so it ends
+  /// when the finger lifts rather than through the pager's own recogniser.
+  bool _handedOff = false;
+
+  /// The finger on screen and its speed, used to finish a passed-on drag.
+  /// The inner scroller's end notification does not carry the speed.
+  int? _pointer;
+  VelocityTracker? _velocity;
+
+  /// Axis of the scroller that last moved inside a tab.
+  Axis? _lastScrollAxis;
 
   /// Tabs that have been shown at least once. Only these are in the tree.
   final Set<int> _built = <int>{};
@@ -107,6 +126,7 @@ class _MainTabPagerState extends ConsumerState<MainTabPager>
     // A swipe that was just decided: the slide to it is already running.
     if (target == _incoming && !_dragging) return;
     _dragging = false;
+    _handedOff = false;
     if (_incoming != null) {
       _slide.stop();
       if (target == _current) {
@@ -146,15 +166,19 @@ class _MainTabPagerState extends ConsumerState<MainTabPager>
   }
 
   void _onDragUpdate(DragUpdateDetails details) {
-    if (!_dragging) return;
+    // The pager's own recogniser only reports while it owns the drag.
+    if (!_dragging || _handedOff) return;
+    // Finger moving left pulls in the next tab.
+    _dragBy(-(details.primaryDelta ?? 0));
+  }
+
+  /// Moves the tabs by [pixels] towards the next tab (negative: towards the
+  /// previous one).
+  void _dragBy(double pixels) {
     final width = context.size?.width ?? 0;
     if (width <= 0) return;
 
-    // Finger moving left pulls in the next tab.
-    var extent = (_dragExtent - (details.primaryDelta ?? 0) / width).clamp(
-      -1.0,
-      1.0,
-    );
+    var extent = (_dragExtent + pixels / width).clamp(-1.0, 1.0);
     final side = extent >= 0 ? 1 : -1;
     final neighbour = _current + side;
     final hasNeighbour = neighbour >= 0 && neighbour < widget.tabs.length;
@@ -173,14 +197,18 @@ class _MainTabPagerState extends ConsumerState<MainTabPager>
   }
 
   void _onDragEnd(DragEndDetails details) {
-    if (!_dragging) return;
+    if (!_dragging || _handedOff) return;
     _dragging = false;
-    final incoming = _incoming;
-    if (incoming == null) return;
+    _finishDrag(details.primaryVelocity ?? 0);
+  }
+
+  /// Decides a finished drag from where it stopped and how fast the finger
+  /// was moving sideways when it lifted.
+  void _finishDrag(double velocity) {
+    if (_incoming == null) return;
 
     // Positive velocity is the finger moving right, which pulls in a tab
     // from the left (side -1).
-    final velocity = details.primaryVelocity ?? 0;
     final flung = velocity.abs() >= MainTabPager.flingVelocity;
     final flungTowardsIncoming = flung && velocity.sign != _side;
     final select = flung ? flungTowardsIncoming : _slide.value > 0.5;
@@ -188,9 +216,75 @@ class _MainTabPagerState extends ConsumerState<MainTabPager>
   }
 
   void _onDragCancel() {
-    if (!_dragging) return;
+    if (!_dragging || _handedOff) return;
     _dragging = false;
     _release(select: false);
+  }
+
+  bool _onScrollNotification(ScrollNotification notification) {
+    _lastScrollAxis = notification.metrics.axis;
+    if (notification.metrics.axis != Axis.horizontal) return false;
+
+    if (notification is OverscrollNotification) {
+      // Only a finger counts; a fling that runs into the edge does not.
+      if (notification.dragDetails == null) return false;
+      if (!_handedOff) {
+        if (_dragging || _incoming != null || _slide.isAnimating) return false;
+        _dragging = true;
+        _handedOff = true;
+        _dragExtent = 0;
+      }
+      // Overscroll past the far end pulls in the next tab. A scroller that
+      // runs right-to-left has its far end on the left.
+      final reversed = notification.metrics.axisDirection == AxisDirection.left;
+      _dragBy(reversed ? -notification.overscroll : notification.overscroll);
+    } else if (notification is ScrollUpdateNotification &&
+        _handedOff &&
+        notification.dragDetails != null) {
+      // The finger turned round: bring the tabs back before anything else.
+      final delta = notification.scrollDelta ?? 0;
+      final reversed = notification.metrics.axisDirection == AxisDirection.left;
+      _dragBy(reversed ? -delta : delta);
+    }
+    return false;
+  }
+
+  /// Stops the Android stretch effect at an edge that has a tab beyond it:
+  /// the tab moving is the feedback there.
+  bool _onOverscrollIndicator(OverscrollIndicatorNotification notification) {
+    if (_lastScrollAxis != Axis.horizontal) return false;
+    final neighbour = _current + (notification.leading ? -1 : 1);
+    if (neighbour >= 0 && neighbour < widget.tabs.length) {
+      notification.disallowIndicator();
+    }
+    return false;
+  }
+
+  void _onPointerDown(PointerDownEvent event) {
+    if (_pointer != null) return;
+    _pointer = event.pointer;
+    _velocity = VelocityTracker.withKind(event.kind)
+      ..addPosition(event.timeStamp, event.position);
+  }
+
+  void _onPointerMove(PointerMoveEvent event) {
+    if (event.pointer != _pointer) return;
+    _velocity?.addPosition(event.timeStamp, event.position);
+  }
+
+  void _onPointerEnd(PointerEvent event) {
+    if (event.pointer != _pointer) return;
+    final velocity = _velocity?.getVelocity().pixelsPerSecond.dx ?? 0;
+    _pointer = null;
+    _velocity = null;
+    if (!_handedOff) return;
+    _handedOff = false;
+    _dragging = false;
+    if (event is PointerCancelEvent) {
+      _release(select: false);
+    } else {
+      _finishDrag(velocity);
+    }
   }
 
   /// Finishes a drag: slides on to the incoming tab and selects it, or slides
@@ -244,14 +338,26 @@ class _MainTabPagerState extends ConsumerState<MainTabPager>
       onHorizontalDragUpdate: _onDragUpdate,
       onHorizontalDragEnd: _onDragEnd,
       onHorizontalDragCancel: _onDragCancel,
-      child: ClipRect(
-        child: Stack(
-          fit: StackFit.expand,
-          children: [
-            for (var i = 0; i < widget.tabs.length; i++)
-              if (_built.contains(i))
-                KeyedSubtree(key: ValueKey<int>(i), child: _buildSlot(i)),
-          ],
+      child: Listener(
+        onPointerDown: _onPointerDown,
+        onPointerMove: _onPointerMove,
+        onPointerUp: _onPointerEnd,
+        onPointerCancel: _onPointerEnd,
+        child: NotificationListener<OverscrollIndicatorNotification>(
+          onNotification: _onOverscrollIndicator,
+          child: NotificationListener<ScrollNotification>(
+            onNotification: _onScrollNotification,
+            child: ClipRect(
+              child: Stack(
+                fit: StackFit.expand,
+                children: [
+                  for (var i = 0; i < widget.tabs.length; i++)
+                    if (_built.contains(i))
+                      KeyedSubtree(key: ValueKey<int>(i), child: _buildSlot(i)),
+                ],
+              ),
+            ),
+          ),
         ),
       ),
     );
