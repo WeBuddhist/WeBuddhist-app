@@ -8,8 +8,10 @@
 
 import 'dart:async';
 
+import 'package:flutter/material.dart';
 import 'package:flutter_pecha/core/config/router/app_router.dart';
 import 'package:flutter_pecha/core/config/router/app_routes.dart';
+import 'package:flutter_pecha/features/auth/presentation/widgets/guest_name_sheet.dart';
 import 'package:flutter_pecha/features/home/presentation/screens/main_navigation_screen.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -29,13 +31,17 @@ const guestScreens = <String, String>{
   'Terms of service': AppRoutes.termsOfService,
   'Privacy policy': AppRoutes.privacyPolicy,
   'Notification settings': AppRoutes.notifications,
-  'Practice explore': AppRoutes.practice,
   'My practices': AppRoutes.practiceMyPractices,
   'Bookmarks': '/practice/bookmarks',
   'Poems': '/home/poems',
   'Community feed': '/home/community-feed',
   'Group events': '/home/group-events',
   'Calendar': AppRoutes.calendar,
+  // Last: in 2.52.0 its Timer button pushes /home/timers over /practice and
+  // breaks the root navigator ("GlobalKey was used multiple times"), and
+  // every screen opened after that fails too. Keep it last so one broken
+  // screen doesn't hide the others.
+  'Practice explore': AppRoutes.practice,
 };
 
 void main() {
@@ -47,8 +53,33 @@ void main() {
     final container = await launchApp(tester);
     final router = container.read(appRouterProvider);
 
-    await tapIt(tester, find.text('Explore as a guest'), settle: 3);
+    await tapIt(tester, find.text('Explore as a guest'));
+    // Since #1270 a guest is asked for a name first. The sheet opens only
+    // after the server answers, so wait for it or the tabs, whichever
+    // comes, rather than looking once after a fixed delay.
+    final nameSheet = find.byType(GuestNameSheet);
     final bottomBar = find.byType(MainNavigationBottomBar);
+    await waitFor(
+      tester,
+      find.byWidgetPredicate(
+        (w) => w is GuestNameSheet || w is MainNavigationBottomBar,
+      ),
+      timeout: 30,
+      reason: 'guest name sheet or main tabs',
+    );
+    if (nameSheet.evaluate().isNotEmpty) {
+      await wait(tester, 1); // Let the sheet finish sliding up.
+      await tester.enterText(
+        find.descendant(of: nameSheet, matching: find.byType(TextField)),
+        'Crawler',
+      );
+      await wait(tester, 0.5);
+      await tapIt(
+        tester,
+        find.descendant(of: nameSheet, matching: find.byType(FilledButton)),
+        settle: 3,
+      );
+    }
     await waitFor(tester, bottomBar, timeout: 30, reason: 'main tabs');
     await wait(tester, 3);
 
