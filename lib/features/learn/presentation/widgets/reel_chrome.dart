@@ -3,6 +3,7 @@ import 'package:flutter_pecha/core/constants/app_assets.dart';
 import 'package:flutter_pecha/core/theme/app_colors.dart';
 import 'package:flutter_pecha/features/learn/domain/entities/reel.dart';
 import 'package:flutter_pecha/features/learn/presentation/widgets/learn_style.dart';
+import 'package:flutter_pecha/features/learn/presentation/widgets/reel_description_panel.dart';
 import 'package:flutter_pecha/features/learn/presentation/widgets/reel_post_info.dart';
 import 'package:flutter_pecha/features/learn/presentation/widgets/reel_rail.dart';
 
@@ -47,6 +48,7 @@ class ReelChrome extends StatefulWidget {
     required this.reel,
     required this.handlers,
     required this.media,
+    this.active = true,
     this.progress,
     this.aboveInfo,
     this.topRight,
@@ -60,6 +62,10 @@ class ReelChrome extends StatefulWidget {
   final Reel reel;
   final ReelHandlers handlers;
   final Widget media;
+
+  /// The reel the feed is on. Its description panel closes when it stops
+  /// being the one, since the panel holds the whole feed still.
+  final bool active;
 
   /// The progress bar, 20pt in from each side, 2pt above the nav.
   final Widget? progress;
@@ -93,6 +99,19 @@ class _ReelChromeState extends State<ReelChrome> {
   int _nextHeart = 0;
   Offset? _doubleTapAt;
 
+  /// The description panel is open (tapping the caption opens it).
+  bool _descriptionOpen = false;
+
+  void _setDescriptionOpen(bool open) {
+    if (open != _descriptionOpen) setState(() => _descriptionOpen = open);
+  }
+
+  @override
+  void didUpdateWidget(covariant ReelChrome oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (!widget.active) _descriptionOpen = false;
+  }
+
   void _doubleTap() {
     final at = _doubleTapAt;
     if (!widget.handlers.onDoubleTapLike(widget.reel) || at == null) return;
@@ -108,7 +127,10 @@ class _ReelChromeState extends State<ReelChrome> {
     return LayoutBuilder(
       builder: (context, constraints) {
         final width = constraints.maxWidth;
-        return Stack(
+        // While the description is open the rail, post info and progress
+        // bar fade out; the page shrinks above the panel.
+        final hideInfo = widget.hideInfo || _descriptionOpen;
+        final page = Stack(
           fit: StackFit.expand,
           children: [
             // Taps, double-taps and long presses on the media. The media is
@@ -181,12 +203,12 @@ class _ReelChromeState extends State<ReelChrome> {
                 child: topRight,
               ),
             AnimatedOpacity(
-              opacity: widget.hideInfo ? 0 : 1,
+              opacity: hideInfo ? 0 : 1,
               duration: motion(
-                widget.hideInfo ? LearnMotion.leave : LearnMotion.appear,
+                hideInfo ? LearnMotion.leave : LearnMotion.appear,
               ),
               child: IgnorePointer(
-                ignoring: widget.hideInfo,
+                ignoring: hideInfo,
                 child: Stack(
                   fit: StackFit.expand,
                   children: [
@@ -222,6 +244,8 @@ class _ReelChromeState extends State<ReelChrome> {
                               reel: reel,
                               onOpenSpace: () => handlers.onOpenSpace(reel),
                               onJoin: () => handlers.onJoin(reel),
+                              onOpenDescription:
+                                  () => _setDescriptionOpen(true),
                             ),
                           ),
                         ],
@@ -232,8 +256,27 @@ class _ReelChromeState extends State<ReelChrome> {
               ),
             ),
             if (widget.progress case final progress?)
-              Positioned(left: 20, right: 20, bottom: 2, child: progress),
+              Positioned(
+                left: 20,
+                right: 20,
+                bottom: 2,
+                child: AnimatedOpacity(
+                  opacity: _descriptionOpen ? 0 : 1,
+                  duration: motion(
+                    _descriptionOpen ? LearnMotion.leave : LearnMotion.appear,
+                  ),
+                  child: progress,
+                ),
+              ),
           ],
+        );
+        return ReelDescriptionStage(
+          open: _descriptionOpen,
+          onOpenChanged: _setDescriptionOpen,
+          reel: reel,
+          onOpenSpace: () => handlers.onOpenSpace(reel),
+          onJoin: () => handlers.onJoin(reel),
+          child: page,
         );
       },
     );

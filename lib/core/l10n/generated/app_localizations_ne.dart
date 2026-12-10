@@ -5772,6 +5772,15 @@ class AppLocalizationsNe extends AppLocalizations {
   }
 
   @override
+  String get learn_description_open => 'Opens the description';
+
+  @override
+  String get learn_description_close => 'Close description';
+
+  @override
+  String get learn_description_likes => 'Likes';
+
+  @override
   String get learn_join => 'Join';
 
   @override

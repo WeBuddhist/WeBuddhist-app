@@ -4739,12 +4739,10 @@ class TolgeeAppLocalizations extends AppLocalizations {
 
   @override
   String group_removed_message(String group, String duration) =>
-      TolgeeBridge.format(
-        localeName,
-        'group_removed_message',
-        <String, Object>{'group': group, 'duration': duration},
-        () => _fallback.group_removed_message(group, duration),
-      );
+      TolgeeBridge.format(localeName, 'group_removed_message', <String, Object>{
+        'group': group,
+        'duration': duration,
+      }, () => _fallback.group_removed_message(group, duration));
 
   @override
   String group_removed_message_no_date(String group) => TolgeeBridge.format(
@@ -6808,12 +6806,10 @@ class TolgeeAppLocalizations extends AppLocalizations {
 
   @override
   String event_replay_session(String day, String session) =>
-      TolgeeBridge.format(
-        localeName,
-        'event_replay_session',
-        <String, Object>{'day': day, 'session': session},
-        () => _fallback.event_replay_session(day, session),
-      );
+      TolgeeBridge.format(localeName, 'event_replay_session', <String, Object>{
+        'day': day,
+        'session': session,
+      }, () => _fallback.event_replay_session(day, session));
 
   @override
   String get event_replay_recording => TolgeeBridge.get(
@@ -9607,12 +9603,10 @@ class TolgeeAppLocalizations extends AppLocalizations {
 
   @override
   String reader_round_position(String current, String total) =>
-      TolgeeBridge.format(
-        localeName,
-        'reader_round_position',
-        <String, Object>{'current': current, 'total': total},
-        () => _fallback.reader_round_position(current, total),
-      );
+      TolgeeBridge.format(localeName, 'reader_round_position', <String, Object>{
+        'current': current,
+        'total': total,
+      }, () => _fallback.reader_round_position(current, total));
 
   @override
   String reader_round_number(String current) => TolgeeBridge.format(
@@ -9624,12 +9618,10 @@ class TolgeeAppLocalizations extends AppLocalizations {
 
   @override
   String reader_count_position(String current, String total) =>
-      TolgeeBridge.format(
-        localeName,
-        'reader_count_position',
-        <String, Object>{'current': current, 'total': total},
-        () => _fallback.reader_count_position(current, total),
-      );
+      TolgeeBridge.format(localeName, 'reader_count_position', <String, Object>{
+        'current': current,
+        'total': total,
+      }, () => _fallback.reader_count_position(current, total));
 
   @override
   String reader_show_script_in(String language) => TolgeeBridge.format(
@@ -11195,12 +11187,10 @@ class TolgeeAppLocalizations extends AppLocalizations {
 
   @override
   String calendar_guidance_tag(String type, String status) =>
-      TolgeeBridge.format(
-        localeName,
-        'calendar_guidance_tag',
-        <String, Object>{'type': type, 'status': status},
-        () => _fallback.calendar_guidance_tag(type, status),
-      );
+      TolgeeBridge.format(localeName, 'calendar_guidance_tag', <String, Object>{
+        'type': type,
+        'status': status,
+      }, () => _fallback.calendar_guidance_tag(type, status));
 
   @override
   String get calendar_astrology_unavailable => TolgeeBridge.get(
@@ -11477,6 +11467,27 @@ class TolgeeAppLocalizations extends AppLocalizations {
     'learn_source_named',
     <String, Object>{'title': title},
     () => _fallback.learn_source_named(title),
+  );
+
+  @override
+  String get learn_description_open => TolgeeBridge.get(
+    localeName,
+    'learn_description_open',
+    () => _fallback.learn_description_open,
+  );
+
+  @override
+  String get learn_description_close => TolgeeBridge.get(
+    localeName,
+    'learn_description_close',
+    () => _fallback.learn_description_close,
+  );
+
+  @override
+  String get learn_description_likes => TolgeeBridge.get(
+    localeName,
+    'learn_description_likes',
+    () => _fallback.learn_description_likes,
   );
 
   @override

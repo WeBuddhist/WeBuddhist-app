@@ -9987,6 +9987,24 @@ abstract class AppLocalizations {
   /// **'Source: {title}'**
   String learn_source_named(String title);
 
+  /// Learn reel caption: screen reader hint for tapping the one-line caption, which opens the description panel
+  ///
+  /// In en, this message translates to:
+  /// **'Opens the description'**
+  String get learn_description_open;
+
+  /// Learn reel description panel: the X button, and tapping the shrunken video above the panel
+  ///
+  /// In en, this message translates to:
+  /// **'Close description'**
+  String get learn_description_close;
+
+  /// Learn reel description panel: label under the like count in the stats row
+  ///
+  /// In en, this message translates to:
+  /// **'Likes'**
+  String get learn_description_likes;
+
   /// Learn reel: join the space that posted the reel
   ///
   /// In en, this message translates to:

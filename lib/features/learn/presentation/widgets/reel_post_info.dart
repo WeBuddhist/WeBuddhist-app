@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_pecha/core/extensions/context_ext.dart';
 import 'package:flutter_pecha/core/widgets/avatar_fallback.dart';
 import 'package:flutter_pecha/core/widgets/cached_network_image_widget.dart';
@@ -13,11 +14,15 @@ class ReelPostInfo extends StatelessWidget {
     required this.reel,
     required this.onOpenSpace,
     required this.onJoin,
+    this.onOpenDescription,
   });
 
   final Reel reel;
   final VoidCallback onOpenSpace;
   final VoidCallback onJoin;
+
+  /// Tapping the caption: opens the description panel.
+  final VoidCallback? onOpenDescription;
 
   @override
   Widget build(BuildContext context) {
@@ -28,7 +33,7 @@ class ReelPostInfo extends StatelessWidget {
         _SpaceRow(space: reel.space, onOpen: onOpenSpace, onJoin: onJoin),
         if (reel.caption.trim().isNotEmpty) ...[
           const SizedBox(height: 10),
-          ReelCaption(text: reel.caption),
+          ReelCaption(text: reel.caption.trim(), onTap: onOpenDescription),
         ],
       ],
     );
@@ -142,84 +147,124 @@ class _JoinPill extends StatelessWidget {
   }
 }
 
-/// Two lines, then "… more". Tapping opens the whole caption; tapping again
-/// closes it.
-class ReelCaption extends StatefulWidget {
-  const ReelCaption({super.key, required this.text});
+/// One line, ellipsized, with "… more" at its end (as YouTube Shorts draws
+/// it). Tapping it calls [onTap], which opens the description panel.
+class ReelCaption extends StatelessWidget {
+  const ReelCaption({super.key, required this.text, this.onTap});
 
   final String text;
-
-  @override
-  State<ReelCaption> createState() => _ReelCaptionState();
-}
-
-class _ReelCaptionState extends State<ReelCaption> {
-  static const _collapsedLines = 2;
-  bool _expanded = false;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
     final style = LearnStyle.caption(context);
     final more = context.l10n.learn_caption_more;
-    final motion = LearnMotion.of(context);
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final painter = TextPainter(
-          text: TextSpan(text: widget.text, style: style),
-          maxLines: _collapsedLines,
-          textDirection: Directionality.of(context),
-          textScaler: MediaQuery.textScalerOf(context),
-        )..layout(maxWidth: constraints.maxWidth);
-        final clipped = painter.didExceedMaxLines;
-        painter.dispose();
-
-        final Widget text;
-        if (!clipped || _expanded) {
-          text = Text(widget.text, style: style);
-        } else {
-          // Two lines of caption, then "… more" on the third, as drawn.
-          text = Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(
-                widget.text,
-                style: style,
-                maxLines: _collapsedLines,
-                overflow: TextOverflow.clip,
-              ),
-              Text('… $more', style: style),
-            ],
-          );
-        }
-
-        final body = AnimatedSize(
-          duration: motion(LearnMotion.resize),
-          curve: LearnMotion.inOut,
-          alignment: Alignment.bottomLeft,
-          child: ConstrainedBox(
-            constraints: BoxConstraints(
-              // Long captions scroll inside the open box rather than push the
-              // row off screen.
-              maxHeight: _expanded ? 220 : double.infinity,
-            ),
-            child: SingleChildScrollView(
-              physics:
-                  _expanded
-                      ? const ClampingScrollPhysics()
-                      : const NeverScrollableScrollPhysics(),
-              child: text,
-            ),
-          ),
-        );
-
-        if (!clipped) return body;
-        return GestureDetector(
+    // The line is 20pt; taps up to 12pt above and below it count too, so
+    // the target is 44pt without moving the layout. Outermost, so nothing
+    // above it turns those taps away.
+    return _TallTapTarget(
+      extra: 12,
+      child: Semantics(
+        button: onTap != null,
+        hint: onTap == null ? null : context.l10n.learn_description_open,
+        child: GestureDetector(
           behavior: HitTestBehavior.opaque,
-          onTap: () => setState(() => _expanded = !_expanded),
-          child: body,
-        );
-      },
+          onTap: onTap,
+          child: LayoutBuilder(
+            builder: (context, constraints) {
+              final painter = TextPainter(
+                text: TextSpan(text: text, style: style),
+                maxLines: 1,
+                textDirection: Directionality.of(context),
+                textScaler: MediaQuery.textScalerOf(context),
+              )..layout(maxWidth: constraints.maxWidth);
+              final clipped = painter.didExceedMaxLines;
+              painter.dispose();
+              if (!clipped) return Text(text, style: style, maxLines: 1);
+              // The line's own ellipsis supplies the "…"; "more" follows it on
+              // the same line however short the first line is.
+              return Row(
+                children: [
+                  Flexible(
+                    child: Text(
+                      text,
+                      style: style,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                  Text(
+                    ' $more',
+                    style: style.copyWith(fontWeight: FontWeight.w600),
+                  ),
+                ],
+              );
+            },
+          ),
+        ),
+      ),
     );
   }
+}
+
+/// Takes hits up to [extra] above and below its child, as if they had landed
+/// on the child's nearest edge. Only reaches as far as the parent passes
+/// hits on: in a column, into the gaps beside it.
+class _TallTapTarget extends SingleChildRenderObjectWidget {
+  const _TallTapTarget({required this.extra, required super.child});
+
+  final double extra;
+
+  @override
+  RenderObject createRenderObject(BuildContext context) =>
+      _RenderTallTapTarget(extra);
+
+  @override
+  void updateRenderObject(
+    BuildContext context,
+    _RenderTallTapTarget renderObject,
+  ) {
+    renderObject.extra = extra;
+  }
+}
+
+class _RenderTallTapTarget extends RenderProxyBox {
+  _RenderTallTapTarget(this.extra);
+
+  double extra;
+
+  @override
+  bool hitTest(BoxHitTestResult result, {required Offset position}) {
+    if (position.dx < 0 ||
+        position.dx > size.width ||
+        position.dy < -extra ||
+        position.dy > size.height + extra) {
+      return false;
+    }
+    final inside = Offset(position.dx, position.dy.clamp(0.0, size.height));
+    if (hitTestChildren(result, position: inside)) {
+      result.add(BoxHitTestEntry(this, position));
+      return true;
+    }
+    return false;
+  }
+}
+
+/// The space row (avatar, name, Join pill) for use outside the post info:
+/// the description panel shows the same row.
+class ReelSpaceRow extends StatelessWidget {
+  const ReelSpaceRow({
+    super.key,
+    required this.space,
+    required this.onOpen,
+    required this.onJoin,
+  });
+
+  final ReelSpace space;
+  final VoidCallback onOpen;
+  final VoidCallback onJoin;
+
+  @override
+  Widget build(BuildContext context) =>
+      _SpaceRow(space: space, onOpen: onOpen, onJoin: onJoin);
 }

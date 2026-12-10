@@ -20,6 +20,7 @@ import 'package:flutter_pecha/features/learn/presentation/widgets/learn_style.da
 import 'package:flutter_pecha/features/learn/presentation/widgets/reel_carousel_page.dart';
 import 'package:flutter_pecha/features/learn/presentation/widgets/reel_chrome.dart';
 import 'package:flutter_pecha/features/learn/presentation/widgets/reel_comments_sheet.dart';
+import 'package:flutter_pecha/features/learn/presentation/widgets/reel_description_panel.dart';
 import 'package:flutter_pecha/features/learn/presentation/widgets/reel_more_sheet.dart';
 import 'package:flutter_pecha/features/learn/presentation/widgets/reel_video_page.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -45,6 +46,16 @@ class _LearnScreenState extends ConsumerState<LearnScreen> {
   /// Something opened from one of those sheets (the sign-in drawer) covers
   /// it, so playback pauses after all.
   bool _sheetCovered = false;
+
+  /// A reel's description panel is open: the feed doesn't page, the reel
+  /// loops instead of moving on, and the feed tabs step aside.
+  bool _descriptionOpen = false;
+
+  void _onDescriptionChanged(bool open) {
+    if (mounted && open != _descriptionOpen) {
+      setState(() => _descriptionOpen = open);
+    }
+  }
 
   void _onSheetCovered(bool covered) {
     if (mounted && covered != _sheetCovered) {
@@ -262,7 +273,8 @@ class _LearnScreenState extends ConsumerState<LearnScreen> {
         key: ValueKey(tab),
         tab: tab,
         visible: visible,
-        holdAdvance: _sheetOpen,
+        holdAdvance: _sheetOpen || _descriptionOpen,
+        lockPaging: _descriptionOpen,
         handlers: _handlers,
       );
     }
@@ -274,17 +286,27 @@ class _LearnScreenState extends ConsumerState<LearnScreen> {
         body: Stack(
           fit: StackFit.expand,
           children: [
-            body,
+            ReelDescriptionHost(onChanged: _onDescriptionChanged, child: body),
             Positioned(
               top: 0,
               left: 0,
               right: 0,
               child: SafeArea(
                 bottom: false,
-                child: _FeedTabs(
-                  selected: tab,
-                  onSelect:
-                      (t) => ref.read(reelFeedTabProvider.notifier).state = t,
+                child: IgnorePointer(
+                  ignoring: _descriptionOpen,
+                  child: AnimatedOpacity(
+                    opacity: _descriptionOpen ? 0 : 1,
+                    duration: LearnMotion.of(context)(
+                      _descriptionOpen ? LearnMotion.leave : LearnMotion.appear,
+                    ),
+                    child: _FeedTabs(
+                      selected: tab,
+                      onSelect:
+                          (t) =>
+                              ref.read(reelFeedTabProvider.notifier).state = t,
+                    ),
+                  ),
                 ),
               ),
             ),
@@ -365,6 +387,7 @@ class _ReelFeed extends ConsumerStatefulWidget {
     required this.tab,
     required this.visible,
     required this.holdAdvance,
+    this.lockPaging = false,
     required this.handlers,
   });
 
@@ -375,6 +398,9 @@ class _ReelFeed extends ConsumerStatefulWidget {
   /// that keeps playing: it loops there instead of moving on, so the reel
   /// under the sheet stays the one the sheet is about.
   final bool holdAdvance;
+
+  /// A reel's description panel is open: swiping doesn't page.
+  final bool lockPaging;
   final ReelHandlers handlers;
 
   @override
@@ -490,6 +516,8 @@ class _ReelFeedState extends ConsumerState<_ReelFeed> {
       child: PageView.builder(
         controller: _pages,
         scrollDirection: Axis.vertical,
+        physics:
+            widget.lockPaging ? const NeverScrollableScrollPhysics() : null,
         // Builds the next and previous reel, so they're ready when swiped
         // to; with the visible one, at most three players exist.
         allowImplicitScrolling: true,
