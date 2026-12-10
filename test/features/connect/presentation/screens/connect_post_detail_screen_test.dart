@@ -157,6 +157,8 @@ void main() {
     // Still loading: no blank card with the "Space" placeholder.
     expect(find.text('Space'), findsNothing);
     expect(find.text('Sera Monastery'), findsNothing);
+    // A comment sent now would push the empty post into the feeds.
+    expect(find.byType(ConnectCommentComposer), findsNothing);
 
     repo.held!.complete();
     await tester.pump();
@@ -226,6 +228,30 @@ void main() {
 
     expect(find.text('5'), findsOneWidget);
     expect(find.text('4'), findsNothing);
+  });
+
+  testWidgets('a failed reload does not bring back the older post', (
+    tester,
+  ) async {
+    await pump(tester);
+    await tester.pump();
+
+    await tester.tap(find.byIcon(AppAssets.heart));
+    await tester.pump();
+    await tester.pump();
+    expect(find.text('5'), findsOneWidget);
+
+    // The reload fails; its value is still the post from before the like.
+    repo.failure = const NetworkFailure('No internet connection');
+    language.state = 'bo';
+    await tester.pump();
+    await tester.pump();
+    expect(repo.postCalls, 2);
+
+    expect(find.text('5'), findsOneWidget);
+    expect(find.byIcon(AppAssets.heartFill), findsOneWidget);
+    expect(find.byType(ErrorStateWidget), findsNothing);
+    expect(find.byType(ConnectCommentComposer), findsOneWidget);
   });
 
   testWidgets('a comment made during a reload keeps the loaded like state', (

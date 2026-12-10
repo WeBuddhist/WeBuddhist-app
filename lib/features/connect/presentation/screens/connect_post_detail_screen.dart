@@ -130,6 +130,13 @@ class _ConnectPostDetailPanelState
           _commentChangesAtLoadStart ??= _commentChanges;
           return;
         }
+        // A failed reload still carries the previous post as its value; it
+        // is older than what is on screen, so keep ours.
+        if (next.hasError) {
+          _likeChangesAtLoadStart = null;
+          _commentChangesAtLoadStart = null;
+          return;
+        }
         final loaded = next.valueOrNull;
         if (loaded != null) _applyLoadedPost(loaded);
       }, fireImmediately: true);
@@ -389,7 +396,7 @@ class _ConnectPostDetailPanelState
           ),
         ),
         // Nothing to comment on until the post is there.
-        if (postLoadError == null)
+        if (_hasPost)
           ConnectCommentComposer(
             controller: _commentController,
             focusNode: _commentFocusNode,
