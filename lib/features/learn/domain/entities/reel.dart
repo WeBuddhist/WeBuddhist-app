@@ -170,16 +170,26 @@ enum ReelFullTeachingType {
 }
 
 class ReelCounts {
-  const ReelCounts({this.likes = 0, this.comments = 0, this.shares = 0});
+  const ReelCounts({
+    this.likes = 0,
+    this.comments = 0,
+    this.shares = 0,
+    this.views,
+  });
 
   final int likes;
   final int comments;
   final int shares;
 
+  /// Times the reel was watched. Null where the server doesn't send it (so
+  /// far only a space admin's `view=manage` lists carry it).
+  final int? views;
+
   ReelCounts copyWith({int? likes, int? comments, int? shares}) => ReelCounts(
     likes: likes ?? this.likes,
     comments: comments ?? this.comments,
     shares: shares ?? this.shares,
+    views: views,
   );
 }
 
@@ -202,6 +212,27 @@ class ReelFeedPage {
 
   /// Null once there's nothing more.
   final String? nextCursor;
+}
+
+/// One page of `GET /posts?format=REEL&space_id=…` (skip/limit paging).
+class ReelListPage {
+  const ReelListPage({
+    required this.reels,
+    required this.skip,
+    required this.received,
+    required this.total,
+  });
+
+  final List<Reel> reels;
+  final int skip;
+
+  /// Reels the server sent, counting any the parser skipped, so the next
+  /// page starts after them.
+  final int received;
+  final int total;
+
+  int get nextSkip => skip + received;
+  bool get hasMore => received > 0 && nextSkip < total;
 }
 
 /// The two Learn feeds.

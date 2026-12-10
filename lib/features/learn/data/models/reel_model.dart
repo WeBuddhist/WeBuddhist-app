@@ -42,6 +42,7 @@ class ReelModel {
         likes: _int(countsJson['likes']),
         comments: _int(countsJson['comments']),
         shares: _int(countsJson['shares']),
+        views: _intOrNull(countsJson['views']),
       ),
       viewer: ReelViewer(
         liked: viewerJson['liked'] == true,
@@ -60,6 +61,24 @@ class ReelModel {
             if (_tryParse(item) case final reel?) reel,
       ],
       nextCursor: _nonEmpty(json['next_cursor']),
+    );
+  }
+
+  /// `{ "reels": [...], "skip": 0, "limit": 20, "total": 42 }`
+  static ReelListPage listPageFromJson(Map<String, dynamic> json) {
+    final list = json['reels'];
+    final items =
+        list is List
+            ? list.whereType<Map<String, dynamic>>().toList()
+            : const <Map<String, dynamic>>[];
+    return ReelListPage(
+      reels: [
+        for (final item in items)
+          if (_tryParse(item) case final reel?) reel,
+      ],
+      skip: _int(json['skip']),
+      received: items.length,
+      total: _int(json['total']),
     );
   }
 

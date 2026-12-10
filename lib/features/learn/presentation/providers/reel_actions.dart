@@ -7,6 +7,7 @@ import 'package:flutter_pecha/features/connect/presentation/providers/connect_pr
 import 'package:flutter_pecha/features/learn/data/datasource/reels_remote_datasource.dart';
 import 'package:flutter_pecha/features/learn/domain/entities/reel.dart';
 import 'package:flutter_pecha/features/learn/presentation/providers/reels_providers.dart';
+import 'package:flutter_pecha/features/learn/presentation/providers/space_reels_providers.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// The viewer's actions on a reel. Each one shows its result at once in every
@@ -29,9 +30,18 @@ class ReelActions {
       _ref.read(reelFeedProvider(tab).notifier),
   ];
 
+  /// Space reel lists open now (a profile's Learn tab and its viewer).
+  final _spaceLists = <SpaceReelsNotifier>{};
+
+  void attach(SpaceReelsNotifier list) => _spaceLists.add(list);
+  void detach(SpaceReelsNotifier list) => _spaceLists.remove(list);
+
   void _updateEverywhere(String reelId, Reel Function(Reel) update) {
     for (final feed in _feeds) {
       feed.updateReel(reelId, update);
+    }
+    for (final list in [..._spaceLists]) {
+      if (list.mounted) list.updateReel(reelId, update);
     }
   }
 
@@ -105,6 +115,11 @@ class ReelActions {
     void mark(bool joined) {
       for (final feed in _feeds) {
         feed.updateSpace(space.id, (s) => s.copyWith(isFollowing: joined));
+      }
+      for (final list in [..._spaceLists]) {
+        if (list.mounted) {
+          list.updateSpace(space.id, (s) => s.copyWith(isFollowing: joined));
+        }
       }
     }
 
