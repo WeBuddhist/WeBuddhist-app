@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'package:flutter_pecha/core/error/load_error_kind.dart';
 import 'package:flutter_pecha/features/recitation/data/models/recitation_model.dart';
 import 'package:flutter_pecha/features/recitation/data/repositories/recitations_repository.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -8,13 +9,20 @@ class RecitationSearchState {
   final String query;
   final List<RecitationModel> results;
   final bool isLoading;
+
+  /// The failure's text, for the log and as the "it failed" flag. The screen
+  /// shows a message by [errorKind], never this.
   final String? error;
+
+  /// Why the search failed: no connection, the server, ...
+  final LoadErrorKind? errorKind;
 
   const RecitationSearchState({
     this.query = '',
     this.results = const [],
     this.isLoading = false,
     this.error,
+    this.errorKind,
   });
 
   RecitationSearchState copyWith({
@@ -22,12 +30,14 @@ class RecitationSearchState {
     List<RecitationModel>? results,
     bool? isLoading,
     String? error,
+    LoadErrorKind? errorKind,
   }) {
     return RecitationSearchState(
       query: query ?? this.query,
       results: results ?? this.results,
       isLoading: isLoading ?? this.isLoading,
       error: error,
+      errorKind: errorKind,
     );
   }
 }
@@ -86,6 +96,7 @@ class RecitationSearchNotifier extends StateNotifier<RecitationSearchState> {
           state = state.copyWith(
             isLoading: false,
             error: failure.message,
+            errorKind: loadErrorKindOf(failure),
           );
         }
       },

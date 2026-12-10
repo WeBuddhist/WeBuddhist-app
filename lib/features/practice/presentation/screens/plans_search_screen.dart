@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_pecha/core/error/load_error_kind.dart';
+import 'package:flutter_pecha/core/error/user_error_text.dart';
 import 'package:flutter_pecha/core/analytics/search_analytics.dart';
 import 'package:flutter_pecha/core/extensions/context_ext.dart';
 import 'package:flutter_pecha/core/theme/app_colors.dart';
@@ -173,7 +175,10 @@ class _PlansSearchScreenState extends ConsumerState<PlansSearchScreen> {
               Icon(Icons.error_outline, size: 64, color: Colors.red[300]),
               const SizedBox(height: 16),
               Text(
-                searchState.error!,
+                loadErrorKindText(
+                  l10n,
+                  searchState.errorKind ?? LoadErrorKind.server,
+                ),
                 style: TextStyle(color: subtitleColor),
                 textAlign: TextAlign.center,
               ),

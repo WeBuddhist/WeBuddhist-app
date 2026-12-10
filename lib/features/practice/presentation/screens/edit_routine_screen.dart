@@ -4,8 +4,8 @@ import 'dart:io';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_pecha/core/error/user_error_text.dart';
 import 'package:flutter_pecha/core/config/locale/locale_notifier.dart';
-import 'package:flutter_pecha/core/error/failures.dart';
 import 'package:flutter_pecha/core/extensions/context_ext.dart';
 import 'package:flutter_pecha/core/l10n/generated/app_localizations.dart';
 import 'package:flutter_pecha/core/theme/app_colors.dart';
@@ -155,7 +155,8 @@ class _EditRoutineScreenState extends ConsumerState<EditRoutineScreen> {
     return result.fold((failure) {
       final stored = ref.read(userRoutineProvider).valueOrNull;
       if (stored != null) return stored;
-      throw Exception(failure.message);
+      // The failure itself, so the error page can say why by its type.
+      throw failure;
     }, (data) => data);
   }
 
@@ -501,7 +502,7 @@ class _EditRoutineScreenState extends ConsumerState<EditRoutineScreen> {
           '[SERIES-ENROLL-PREFILL] failed to fetch series $seriesId: '
           '${failure.message}',
         );
-        _showErrorSnackBar(failure.message);
+        _showErrorSnackBar(_mapError(failure));
       },
       (series) {
         final injectedBlock = _injectSeries(series);
@@ -697,11 +698,10 @@ class _EditRoutineScreenState extends ConsumerState<EditRoutineScreen> {
 
   // ─── Error handling ───
 
-  String _mapError(Object e) {
-    if (e is Failure) return e.message;
-    if (e is Exception) return e.toString().replaceFirst('Exception: ', '');
-    return AppLocalizations.of(context)!.something_went_wrong;
-  }
+  /// What to tell the person, by the cause of [e]. Its own text (the
+  /// server's sentence, an exception name) is in the log, not on screen.
+  String _mapError(Object e) =>
+      actionErrorText(AppLocalizations.of(context)!, e);
 
   void _showErrorSnackBar(String message) {
     ScaffoldMessenger.of(context).showSnackBar(
@@ -1859,7 +1859,10 @@ class _EditRoutineScreenState extends ConsumerState<EditRoutineScreen> {
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Text('$e', textAlign: TextAlign.center),
+                  Text(
+                    loadErrorText(localizations, e),
+                    textAlign: TextAlign.center,
+                  ),
                   const SizedBox(height: 16),
                   FilledButton(
                     onPressed: () => setState(() => _initialRoutine = null),
