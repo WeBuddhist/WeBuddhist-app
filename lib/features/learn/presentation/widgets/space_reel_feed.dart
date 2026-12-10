@@ -52,12 +52,12 @@ class _SpaceReelFeedState extends ConsumerState<SpaceReelFeed> {
   void initState() {
     super.initState();
     _pages = PageController(initialPage: widget.args.initialIndex);
-    Future.microtask(() {
-      if (mounted) {
-        ref
-            .read(spaceReelsProvider(widget.args.spaceId).notifier)
-            .ensureLoaded();
-      }
+    Future.microtask(() async {
+      if (!mounted) return;
+      final provider = spaceReelsProvider(widget.args.spaceId);
+      await ref.read(provider.notifier).ensureLoaded();
+      // Opened near the end of what the grid had: fetch on already.
+      if (mounted) _prefetchNear(widget.args.initialIndex);
     });
   }
 
@@ -69,8 +69,16 @@ class _SpaceReelFeedState extends ConsumerState<SpaceReelFeed> {
 
   void _onPageChanged(int index) {
     setState(() => _current = index);
+    _prefetchNear(index);
+  }
+
+  /// Loads the next page when [_prefetchRemaining] reels are left. Not
+  /// after a failed page: its Retry asks again.
+  void _prefetchNear(int index) {
     final provider = spaceReelsProvider(widget.args.spaceId);
-    if (ref.read(provider).reels.length - index <= _prefetchRemaining) {
+    final state = ref.read(provider);
+    if (!state.loadMoreFailed &&
+        state.reels.length - index <= _prefetchRemaining) {
       ref.read(provider.notifier).loadMore();
     }
   }

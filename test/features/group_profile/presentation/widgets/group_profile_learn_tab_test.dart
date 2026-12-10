@@ -314,6 +314,119 @@ void main() {
     await unmount(tester);
   });
 
+  /// A phone-sized screen, where the open profile header pushes the grid's
+  /// third row below the fold.
+  void usePhone(WidgetTester tester) {
+    tester.view.physicalSize = const Size(1170, 2532);
+    tester.view.devicePixelRatio = 3;
+    addTearDown(tester.view.reset);
+  }
+
+  Finder tileOf(String id) => find.byWidgetPredicate(
+    (w) => w is ReelGridTile && w.reel.id == id,
+  );
+
+  /// Wholly inside the tab's part of the page: under the pinned tabs, above
+  /// the page's bottom.
+  bool onScreen(WidgetTester tester, String id) {
+    if (tileOf(id).evaluate().isEmpty) return false;
+    final tile = tester.getRect(tileOf(id));
+    final tabs = tester.getRect(find.byType(TabBar));
+    final page = tester.getRect(find.byType(NestedScrollView));
+    return tile.top >= tabs.bottom - 0.5 && tile.bottom <= page.bottom + 0.5;
+  }
+
+  group('just watched', () {
+    testWidgets('a reel below the open header is brought on screen', (
+      tester,
+    ) async {
+      usePhone(tester);
+      reels.reels = [for (var i = 0; i < 9; i++) _video('r$i')];
+      // Without the reveal, its row is below the fold under the header.
+      await pump(tester);
+      await tester.tap(find.text(l10n.group_tab_learn));
+      await tester.pumpAndSettle();
+      expect(onScreen(tester, 'r6'), isFalse);
+      await unmount(tester);
+
+      await pump(tester, justWatched: 'r6');
+      expect(onScreen(tester, 'r6'), isTrue);
+      expect(find.text(l10n.learn_just_watched), findsOneWidget);
+      await unmount(tester);
+    });
+
+    testWidgets('a reel past the first page is paged to and shown', (
+      tester,
+    ) async {
+      usePhone(tester);
+      reels.reels = [for (var i = 0; i < 30; i++) _video('r$i')];
+      await pump(tester, justWatched: 'r25');
+
+      expect(reels.requests, [0, 21]);
+      expect(onScreen(tester, 'r25'), isTrue);
+      expect(find.text(l10n.learn_just_watched), findsOneWidget);
+      await unmount(tester);
+    });
+
+    testWidgets('pages at most three more, then leaves the grid be', (
+      tester,
+    ) async {
+      usePhone(tester);
+      reels.reels = [for (var i = 0; i < 120; i++) _video('r$i')];
+      await pump(tester, justWatched: 'r110');
+
+      expect(reels.requests, [0, 21, 42, 63]);
+      expect(onScreen(tester, 'r0'), isTrue);
+      expect(find.text(l10n.learn_just_watched), findsNothing);
+      await unmount(tester);
+    });
+
+    testWidgets('coming back to the tab does not jump to it again', (
+      tester,
+    ) async {
+      usePhone(tester);
+      reels.reels = [for (var i = 0; i < 21; i++) _video('r$i')];
+      await pump(tester, justWatched: 'r18');
+      expect(onScreen(tester, 'r18'), isTrue);
+
+      // Back to the top of the grid, then away and back.
+      for (var i = 0; i < 4; i++) {
+        await tester.dragFrom(const Offset(195, 600), const Offset(0, 900));
+        await tester.pumpAndSettle();
+      }
+      expect(tileOf('r0'), findsOneWidget);
+      await tester.tap(find.text(l10n.group_tab_members));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(l10n.group_tab_learn));
+      await tester.pumpAndSettle();
+
+      expect(tileOf('r0'), findsOneWidget);
+      expect(tileOf('r18'), findsNothing);
+      await unmount(tester);
+    });
+  });
+
+  testWidgets('after a failed page, only Retry asks again', (tester) async {
+    reels.reels = [for (var i = 0; i < 30; i++) _video('r$i')];
+    reels
+      ..failWith = const NetworkException('offline')
+      ..failFromSkip = 21;
+    await pump(tester);
+    await tester.tap(find.text(l10n.group_tab_learn));
+    await tester.pumpAndSettle();
+
+    for (var i = 0; i < 8; i++) {
+      await tester.dragFrom(const Offset(195, 500), const Offset(0, -1500));
+      await tester.pumpAndSettle();
+    }
+    expect(reels.requests, [0, 21]);
+
+    await tester.tap(find.text(l10n.learn_retry));
+    await tester.pumpAndSettle();
+    expect(reels.requests, [0, 21, 21]);
+    await unmount(tester);
+  });
+
   group('ReelGridTile', () {
     Future<void> pumpTile(WidgetTester tester, Reel reel) async {
       await tester.pumpWidget(
@@ -338,6 +451,11 @@ void main() {
       await pumpTile(tester, _video('r1'));
       expect(find.byKey(const Key('reel_grid_tile_views')), findsNothing);
       expect(find.byKey(const Key('reel_grid_tile_stack')), findsNothing);
+    });
+
+    testWidgets('a video with no cover shows a placeholder', (tester) async {
+      await pumpTile(tester, _video('r1'));
+      expect(find.byKey(const Key('reel_grid_tile_placeholder')), findsOne);
     });
 
     testWidgets('shows a compact view count when it has one', (tester) async {

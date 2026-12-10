@@ -219,20 +219,33 @@ class ReelListPage {
   const ReelListPage({
     required this.reels,
     required this.skip,
+    required this.limit,
     required this.received,
-    required this.total,
+    this.total,
   });
 
   final List<Reel> reels;
+
+  /// The skip and limit this page was asked for (not the server's echo, so
+  /// a reply without them still pages on).
   final int skip;
+  final int limit;
 
   /// Reels the server sent, counting any the parser skipped, so the next
   /// page starts after them.
   final int received;
-  final int total;
+
+  /// All of the space's reels; null when the server doesn't say.
+  final int? total;
 
   int get nextSkip => skip + received;
-  bool get hasMore => received > 0 && nextSkip < total;
+
+  /// Without a total, a full page means there may be more.
+  bool get hasMore {
+    if (received == 0) return false;
+    final total = this.total;
+    return total != null ? nextSkip < total : received >= limit;
+  }
 }
 
 /// The two Learn feeds.

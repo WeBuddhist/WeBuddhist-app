@@ -65,7 +65,14 @@ class ReelModel {
   }
 
   /// `{ "reels": [...], "skip": 0, "limit": 20, "total": 42 }`
-  static ReelListPage listPageFromJson(Map<String, dynamic> json) {
+  ///
+  /// Paging goes by the [skip] and [limit] that were asked for, not the
+  /// server's echo of them.
+  static ReelListPage listPageFromJson(
+    Map<String, dynamic> json, {
+    required int skip,
+    required int limit,
+  }) {
     final list = json['reels'];
     final items =
         list is List
@@ -76,9 +83,10 @@ class ReelModel {
         for (final item in items)
           if (_tryParse(item) case final reel?) reel,
       ],
-      skip: _int(json['skip']),
+      skip: skip,
+      limit: limit,
       received: items.length,
-      total: _int(json['total']),
+      total: _intOrNull(json['total']),
     );
   }
 

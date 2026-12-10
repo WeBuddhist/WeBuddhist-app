@@ -10,22 +10,28 @@ class FakeSpaceReelsDatasource extends ReelsRemoteDatasource {
 
   List<Reel> reels;
 
-  /// When set, every request fails with it.
+  /// When set, requests fail with it: every one, or those from
+  /// [failFromSkip] on.
   Object? failWith;
+  int failFromSkip = 0;
   final requests = <int>[];
+  final translationLanguages = <String?>[];
 
   @override
   Future<ReelListPage> fetchSpaceReels(
     String spaceId, {
     int skip = 0,
     int limit = 21,
+    String? translationLanguage,
   }) async {
     requests.add(skip);
-    if (failWith case final error?) throw error;
+    translationLanguages.add(translationLanguage);
+    if (failWith case final error? when skip >= failFromSkip) throw error;
     final page = reels.skip(skip).take(limit).toList();
     return ReelListPage(
       reels: page,
       skip: skip,
+      limit: limit,
       received: page.length,
       total: reels.length,
     );

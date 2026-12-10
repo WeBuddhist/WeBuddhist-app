@@ -125,6 +125,10 @@ class _GroupProfileBodyState extends ConsumerState<GroupProfileBody>
   /// could collapse), so [startCollapsed] never fights their own scrolling.
   bool _collapseSettled = false;
 
+  /// The Learn tab has tried to bring [GroupProfileBody.justWatchedReelId]
+  /// on screen. Kept here, as the tab itself is rebuilt on every visit.
+  bool _justWatchedRevealTried = false;
+
   /// Last tab reported, so settling twice or rebuilding the controller when
   /// the tab set changes does not report the same tab again.
   _GroupProfileTab? _trackedTab;
@@ -627,16 +631,21 @@ class _GroupProfileBodyState extends ConsumerState<GroupProfileBody>
     // The space's reels. A failed list counts as none, except for those who
     // may post, who keep the tab to retry (reel routes are not live
     // everywhere yet, so a failure must not add a tab for every reader).
-    final reelsState = ref.watch(spaceReelsProvider(profile.id));
-    if (!reelsState.hasLoaded && !reelsState.isLoading) {
+    // Only what the tab set needs, so a like or a page loading in the grid
+    // doesn't rebuild the page.
+    final (reelsLoaded, reelsRequested, hasReels) = ref.watch(
+      spaceReelsProvider(profile.id).select(
+        (s) => (s.hasLoaded, s.hasLoaded || s.isLoading, s.reels.isNotEmpty),
+      ),
+    );
+    if (!reelsRequested) {
       Future.microtask(() {
         if (mounted) {
           ref.read(spaceReelsProvider(profile.id).notifier).ensureLoaded();
         }
       });
     }
-    final hasReels = reelsState.reels.isNotEmpty;
-    final isReelsLoading = !reelsState.hasLoaded;
+    final isReelsLoading = !reelsLoaded;
 
     // Wait for every section before laying out the tabs, otherwise tabs would
     // pop in and out as each request settles.
@@ -968,6 +977,10 @@ class _GroupProfileBodyState extends ConsumerState<GroupProfileBody>
         lineHeight: lineHeight,
         pageStorageKey: pageStorageKey,
         justWatchedReelId: widget.justWatchedReelId,
+        claimReveal: () {
+          if (_justWatchedRevealTried) return false;
+          return _justWatchedRevealTried = true;
+        },
         onOpenReel: (index) => _openSpaceReels(profile, index),
       ),
       _GroupProfileTab.events => GroupProfileEventsTab(

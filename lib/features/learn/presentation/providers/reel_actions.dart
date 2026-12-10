@@ -148,7 +148,18 @@ class ReelActions {
       final index = feed.removeReel(reel.id);
       if (index >= 0) removed[feed] = index;
     }
-    void putBack() => removed.forEach((feed, i) => feed.restoreReel(reel, i));
+    // A space's own grid and viewer drop it too, as the feeds do.
+    final removedFromSpaces = <SpaceReelsNotifier, int>{};
+    for (final list in [..._spaceLists]) {
+      final index = list.mounted ? list.removeReel(reel.id) : -1;
+      if (index >= 0) removedFromSpaces[list] = index;
+    }
+    void putBack() {
+      removed.forEach((feed, i) => feed.restoreReel(reel, i));
+      removedFromSpaces.forEach((list, i) {
+        if (list.mounted) list.restoreReel(reel, i);
+      });
+    }
     try {
       await _remote.markNotInterested(reel.id);
     } catch (e) {

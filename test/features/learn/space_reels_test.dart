@@ -50,20 +50,59 @@ void main() {
     });
 
     test('a list page counts reels it skipped when paging on', () {
-      final page = ReelModel.listPageFromJson({
-        'reels': [
-          _json('r1'),
-          {'id': 'broken', 'type': 'hologram'},
-        ],
-        'skip': 20,
-        'limit': 2,
-        'total': 25,
-      });
+      final page = ReelModel.listPageFromJson(
+        {
+          'reels': [
+            _json('r1'),
+            {'id': 'broken', 'type': 'hologram'},
+          ],
+          'skip': 20,
+          'limit': 2,
+          'total': 25,
+        },
+        skip: 20,
+        limit: 2,
+      );
       expect([for (final r in page.reels) r.id], ['r1']);
       expect(page.nextSkip, 22);
       expect(page.hasMore, isTrue);
       expect(
-        ReelModel.listPageFromJson({'reels': [], 'skip': 0, 'total': 0}).hasMore,
+        ReelModel.listPageFromJson(
+          {'reels': [], 'skip': 0, 'total': 0},
+          skip: 0,
+          limit: 21,
+        ).hasMore,
+        isFalse,
+      );
+    });
+
+    test('pages on from the skip asked for, not the echo', () {
+      // No echo at all, and a wrong one: both page on from 21.
+      for (final echo in [null, 0]) {
+        final page = ReelModel.listPageFromJson(
+          {
+            'reels': [_json('r22'), _json('r23')],
+            if (echo != null) 'skip': echo,
+            'total': 30,
+          },
+          skip: 21,
+          limit: 2,
+        );
+        expect(page.nextSkip, 23);
+        expect(page.hasMore, isTrue);
+      }
+    });
+
+    test('without a total, a full page means there may be more', () {
+      Map<String, dynamic> reels(int n) => {
+        'reels': [for (var i = 0; i < n; i++) _json('r$i')],
+      };
+      expect(
+        ReelModel.listPageFromJson(reels(2), skip: 0, limit: 2).hasMore,
+        isTrue,
+      );
+      expect(
+        ReelModel.listPageFromJson(reels(1), skip: 2, limit: 2).hasMore,
         isFalse,
       );
     });
@@ -91,6 +130,31 @@ void main() {
       expect(notifier.state.hasMore, isFalse);
       await notifier.loadMore();
       expect(ds.requests, [0, 21]);
+    });
+
+    test('a server that echoes no skip still reaches the end', () async {
+      final ds = _NoEchoDatasource(25);
+      final notifier = SpaceReelsNotifier(spaceId: 's1', datasource: ds);
+      await notifier.ensureLoaded();
+      await notifier.loadMore();
+      await notifier.loadMore();
+      expect(notifier.state.reels, hasLength(25));
+      expect(notifier.state.hasMore, isFalse);
+      expect(ds.requests, [0, 21]);
+    });
+
+    test("asks for captions in the reader's language", () async {
+      final ds = FakeSpaceReelsDatasource(
+        reels: [for (var i = 0; i < 25; i++) _reel('r$i')],
+      );
+      final notifier = SpaceReelsNotifier(
+        spaceId: 's1',
+        datasource: ds,
+        translationLanguage: () => 'bo',
+      );
+      await notifier.ensureLoaded();
+      await notifier.loadMore();
+      expect(ds.translationLanguages, ['bo', 'bo']);
     });
 
     test('a failed first page is kept as the error', () async {
@@ -122,6 +186,30 @@ void main() {
     expect(liked.viewer.liked, isTrue);
     expect(liked.counts.likes, 4);
     expect(ds.liked, ['r1']);
+  });
+
+  test('not interested takes the reel out of the space list too', () async {
+    SharedPreferences.setMockInitialValues({});
+    final ds = _LikingDatasource(reels: [_reel('r1'), _reel('r2')]);
+    final container = ProviderContainer(
+      overrides: [reelsRemoteDatasourceProvider.overrideWithValue(ds)],
+    );
+    addTearDown(container.dispose);
+    final sub = container.listen(spaceReelsProvider('s1'), (_, _) {});
+    addTearDown(sub.close);
+    await container.read(spaceReelsProvider('s1').notifier).ensureLoaded();
+    List<String> ids() => [
+      for (final r in container.read(spaceReelsProvider('s1')).reels) r.id,
+    ];
+
+    final reel = container.read(spaceReelsProvider('s1')).reels.first;
+    final undo = await container
+        .read(reelActionsProvider)
+        .markNotInterested(reel);
+    expect(ids(), ['r2']);
+
+    await undo!();
+    expect(ids(), ['r1', 'r2']);
   });
 
   group('the space viewer', () {
@@ -207,4 +295,36 @@ class _LikingDatasource extends FakeSpaceReelsDatasource {
 
   @override
   Future<void> like(String reelId) async => liked.add(reelId);
+
+  @override
+  Future<void> markNotInterested(String reelId) async {}
+
+  @override
+  Future<void> undoNotInterested(String reelId) async {}
+}
+
+/// Parses real replies that carry no `skip`, as the backend may send.
+class _NoEchoDatasource extends FakeSpaceReelsDatasource {
+  _NoEchoDatasource(this.count);
+
+  final int count;
+
+  @override
+  Future<ReelListPage> fetchSpaceReels(
+    String spaceId, {
+    int skip = 0,
+    int limit = 21,
+    String? translationLanguage,
+  }) async {
+    requests.add(skip);
+    final end = (skip + limit).clamp(0, count);
+    return ReelModel.listPageFromJson(
+      {
+        'reels': [for (var i = skip; i < end; i++) _json('r$i')],
+        'total': count,
+      },
+      skip: skip,
+      limit: limit,
+    );
+  }
 }

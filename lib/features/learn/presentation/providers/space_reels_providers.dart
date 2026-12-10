@@ -1,3 +1,4 @@
+import 'package:flutter_pecha/core/config/locale/locale_notifier.dart';
 import 'package:flutter_pecha/core/error/exception_mapper.dart';
 import 'package:flutter_pecha/core/utils/app_logger.dart';
 import 'package:flutter_pecha/features/auth/presentation/providers/state_providers.dart';
@@ -65,11 +66,16 @@ class SpaceReelsNotifier extends StateNotifier<SpaceReelsState> {
   SpaceReelsNotifier({
     required this.spaceId,
     required ReelsRemoteDatasource datasource,
+    String? Function()? translationLanguage,
   }) : _datasource = datasource,
+       _translationLanguage = translationLanguage,
        super(const SpaceReelsState());
 
   final String spaceId;
   final ReelsRemoteDatasource _datasource;
+
+  /// The feed's own: captions in the reader's language.
+  final String? Function()? _translationLanguage;
   final _logger = AppLogger('SpaceReelsNotifier');
 
   /// Three rows of the grid.
@@ -91,7 +97,11 @@ class SpaceReelsNotifier extends StateNotifier<SpaceReelsState> {
       clearError: true,
     );
     try {
-      final page = await _datasource.fetchSpaceReels(spaceId, limit: pageSize);
+      final page = await _datasource.fetchSpaceReels(
+        spaceId,
+        limit: pageSize,
+        translationLanguage: _translationLanguage?.call(),
+      );
       if (!mounted || generation != _generation) return;
       state = SpaceReelsState(
         reels: _dedupe(page.reels),
@@ -119,6 +129,7 @@ class SpaceReelsNotifier extends StateNotifier<SpaceReelsState> {
         spaceId,
         skip: state.nextSkip,
         limit: pageSize,
+        translationLanguage: _translationLanguage?.call(),
       );
       if (!mounted || generation != _generation) return;
       state = state.copyWith(
@@ -151,6 +162,21 @@ class SpaceReelsNotifier extends StateNotifier<SpaceReelsState> {
     );
   }
 
+  /// Takes a reel out (not interested); returns where it was, or -1.
+  int removeReel(String reelId) {
+    final index = state.reels.indexWhere((r) => r.id == reelId);
+    if (index < 0) return -1;
+    state = state.copyWith(reels: [...state.reels]..removeAt(index));
+    return index;
+  }
+
+  /// Puts a removed reel back (undo).
+  void restoreReel(Reel reel, int index) {
+    if (state.reels.any((r) => r.id == reel.id)) return;
+    final at = index.clamp(0, state.reels.length);
+    state = state.copyWith(reels: [...state.reels]..insert(at, reel));
+  }
+
   static List<Reel> _dedupe(List<Reel> reels) {
     final seen = <String>{};
     return [
@@ -166,6 +192,7 @@ final spaceReelsProvider = StateNotifierProvider.autoDispose
       final notifier = SpaceReelsNotifier(
         spaceId: spaceId,
         datasource: ref.watch(reelsRemoteDatasourceProvider),
+        translationLanguage: () => ref.read(contentLanguageProvider),
       );
       final actions = ref.watch(reelActionsProvider)..attach(notifier);
       ref.onDispose(() => actions.detach(notifier));

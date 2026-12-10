@@ -56,6 +56,7 @@ class ReelsRemoteDatasource {
     String spaceId, {
     int skip = 0,
     int limit = 21,
+    String? translationLanguage,
   }) async {
     final response = await dio.get<Map<String, dynamic>>(
       ApiConfig.postsV2Path,
@@ -64,10 +65,16 @@ class ReelsRemoteDatasource {
         'space_id': spaceId,
         'skip': skip,
         'limit': limit,
+        if (translationLanguage != null)
+          'translation_language': translationLanguage,
       },
       options: Options(extra: _noCache),
     );
-    return ReelModel.listPageFromJson(response.data ?? const {});
+    return ReelModel.listPageFromJson(
+      response.data ?? const {},
+      skip: skip,
+      limit: limit,
+    );
   }
 
   /// `GET /posts/{id}`: one reel, for deep links.
