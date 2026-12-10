@@ -10,10 +10,12 @@ import 'package:flutter_pecha/features/learn/presentation/utils/reel_wakelock.da
 import 'package:flutter_pecha/features/learn/presentation/widgets/learn_style.dart';
 import 'package:flutter_pecha/features/learn/presentation/widgets/reel_chrome.dart';
 import 'package:flutter_pecha/features/learn/presentation/widgets/reel_media_fit.dart';
+import 'package:flutter_pecha/features/learn/presentation/widgets/reel_zoomable_image.dart';
 
 /// An image carousel (Figma L3): swipe sideways through 1–10 images, with the
 /// "2/6" counter under the tabs and dots over the post info. All slides
-/// share the first image's shape.
+/// share the first image's shape. Pinch an image to zoom it
+/// ([ReelZoomableImage]).
 class ReelCarouselPage extends StatefulWidget {
   const ReelCarouselPage({
     super.key,
@@ -127,15 +129,39 @@ class _ReelCarouselPageState extends State<ReelCarouselPage>
     if (index >= 1) session.markEngaged();
     if (index == _images.length - 1) {
       _dwell = Timer(ReelViewSession.engagedAfter, session.markCompleted);
-      if (widget.autoAdvance) {
-        ReelWakelock.hold(this);
-        _advance = Timer(ReelCarouselPage.lastSlideHold, () {
-          // On the last reel there's nowhere to go; let the screen sleep.
-          _cancelAdvance();
-          widget.onFinished();
-        });
-      }
+      _scheduleAdvance();
     }
+  }
+
+  void _scheduleAdvance() {
+    if (!widget.autoAdvance ||
+        _zooming ||
+        !_watching ||
+        _session == null ||
+        _index != _images.length - 1) {
+      return;
+    }
+    ReelWakelock.hold(this);
+    _advance = Timer(ReelCarouselPage.lastSlideHold, () {
+      // On the last reel there's nowhere to go; let the screen sleep.
+      _cancelAdvance();
+      widget.onFinished();
+    });
+  }
+
+  /// An image is lifted to zoom; the feed doesn't move on under it.
+  bool _zooming = false;
+
+  void _onZoomStart() {
+    _zooming = true;
+    _cancelAdvance();
+  }
+
+  /// The last slide's hold starts again once the image is back.
+  void _onZoomEnd() {
+    _zooming = false;
+    _cancelAdvance();
+    _scheduleAdvance();
   }
 
   @override
@@ -183,9 +209,13 @@ class _ReelCarouselPageState extends State<ReelCarouselPage>
             image: true,
             label:
                 image.altText ?? l10n.learn_image_label(i + 1, images.length),
-            child: ReelMediaFit(
-              aspectRatio: ratio,
-              child: CachedNetworkImageWidget(imageUrl: image.url),
+            child: ReelZoomableImage(
+              onZoomStart: _onZoomStart,
+              onZoomEnd: _onZoomEnd,
+              child: ReelMediaFit(
+                aspectRatio: ratio,
+                child: CachedNetworkImageWidget(imageUrl: image.url),
+              ),
             ),
           );
         },
