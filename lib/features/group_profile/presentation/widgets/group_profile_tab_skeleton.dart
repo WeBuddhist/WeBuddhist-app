@@ -56,10 +56,11 @@ class GroupProfileTabSkeleton extends StatelessWidget {
         padding = const EdgeInsets.only(top: 10, bottom: 32);
         sliver = SliverList.separated(
           itemCount: itemCount,
-          separatorBuilder: (_, __) => ColoredBox(
-            color: ConnectFeedCardLayout.listGapColor(isDark),
-            child: const SizedBox(height: 10),
-          ),
+          separatorBuilder:
+              (_, __) => ColoredBox(
+                color: ConnectFeedCardLayout.listGapColor(isDark),
+                child: const SizedBox(height: 10),
+              ),
           itemBuilder: (context, index) => _buildFeedSkeletonCard(context),
         );
         break;
@@ -90,11 +91,12 @@ class GroupProfileTabSkeleton extends StatelessWidget {
         sliver = SliverGrid.builder(
           gridDelegate: gridDelegate,
           itemCount: itemCount * 3,
-          itemBuilder: (context, index) => const Bone(
-            width: double.infinity,
-            height: double.infinity,
-            borderRadius: BorderRadius.zero,
-          ),
+          itemBuilder:
+              (context, index) => const Bone(
+                width: double.infinity,
+                height: double.infinity,
+                borderRadius: BorderRadius.zero,
+              ),
         );
         break;
     }
@@ -130,9 +132,15 @@ class GroupProfileTabSkeleton extends StatelessWidget {
           GroupProfileTabSkeletonVariant.member => _buildMemberSkeletonRow(),
           GroupProfileTabSkeletonVariant.grid => _buildGridSkeletonRow(),
         },
-        if (i < itemCount - 1 &&
-            variant != GroupProfileTabSkeletonVariant.member)
-          const SizedBox(height: 10),
+        if (i < itemCount - 1)
+          switch (variant) {
+            GroupProfileTabSkeletonVariant.member => const SizedBox.shrink(),
+            // The loaded grid's row gap (gridDelegate.mainAxisSpacing).
+            GroupProfileTabSkeletonVariant.grid => SizedBox(
+              height: gridDelegate.mainAxisSpacing,
+            ),
+            _ => const SizedBox(height: 10),
+          },
       ],
     ];
   }
