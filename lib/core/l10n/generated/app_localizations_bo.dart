@@ -1538,9 +1538,6 @@ class AppLocalizationsBo extends AppLocalizations {
       'ང་ཚོའི་ཕྱོགས་ནས་སྐྱོན་ཞིག་བྱུང་སོང་། རྗེས་སུ་བསྐྱར་དུ་ཚོད་ལྟ་བྱོས།';
 
   @override
-  String get error_sign_in_again => 'མུ་མཐུད་པར་ཡང་བསྐྱར་ནང་འཛུལ་བྱོས།';
-
-  @override
   String get error_no_permission => 'ཁྱེད་ལ་འདི་བྱེད་པའི་དབང་ཚད་མི་འདུག';
 
   @override

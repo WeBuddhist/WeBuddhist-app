@@ -70,10 +70,12 @@ void main() {
         loadErrorText(l10n, _dio(404, const NotFoundException('gone'))),
         l10n.noContentAvailable,
       );
+      // A refused session or key: the service's fault, not "sign in again".
       expect(
         loadErrorText(l10n, const AuthenticationFailure('Unauthorized')),
-        l10n.error_sign_in_again,
+        l10n.error_server_message,
       );
+      expect(loadErrorText(l10n, _dio(401)), l10n.error_server_message);
       expect(
         loadErrorText(l10n, _dio(403, const AuthorizationException('no'))),
         l10n.error_no_permission,
@@ -119,7 +121,7 @@ void main() {
       );
       expect(
         actionErrorText(l10n, const AuthenticationFailure('Unauthorized')),
-        l10n.error_sign_in_again,
+        l10n.error_server_message,
       );
       expect(
         actionErrorText(l10n, const AuthorizationFailure('Forbidden')),
@@ -158,6 +160,10 @@ void main() {
       }
       expect(
         actionErrorTextOr(l10n, const ValidationFailure('ALREADY'), own),
+        own,
+      );
+      expect(
+        actionErrorTextOr(l10n, const AuthenticationFailure('401'), own),
         own,
       );
       for (final error in offline) {

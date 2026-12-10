@@ -1538,9 +1538,6 @@ class AppLocalizationsMy extends AppLocalizations {
       'ကျွန်ုပ်တို့ဘက်မှ တစ်ခုခု မှားယွင်းသွားပါသည်။ နောက်မှ ထပ်ကြိုးစားပါ။';
 
   @override
-  String get error_sign_in_again => 'ဆက်လက်လုပ်ဆောင်ရန် ပြန်လည်ဝင်ရောက်ပါ။';
-
-  @override
   String get error_no_permission =>
       'ဤအရာကို လုပ်ဆောင်ရန် သင့်တွင် ခွင့်ပြုချက် မရှိပါ။';
 

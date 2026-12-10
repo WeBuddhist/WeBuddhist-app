@@ -935,7 +935,6 @@
   "chants_error_server_message": "Chants can't be loaded right now. Please try again later.",
   "error_offline_message": "No connection. Check your internet and try again.",
   "error_server_message": "Something went wrong on our side. Please try again later.",
-  "error_sign_in_again": "Please sign in again to continue.",
   "error_no_permission": "You don't have permission to do this.",
   "error_too_many_requests": "Too many attempts. Please wait a moment and try again.",
   "somethingWrong": "Something went wrong. Check your connection and try again",

@@ -1469,9 +1469,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get error_server_message => '我們這邊出了點問題，請稍後再試。';
 
   @override
-  String get error_sign_in_again => '請重新登入以繼續。';
-
-  @override
   String get error_no_permission => '您沒有執行此操作的權限。';
 
   @override
@@ -6963,9 +6960,6 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get error_server_message => '我们这边出了点问题，请稍后再试。';
-
-  @override
-  String get error_sign_in_again => '请重新登录以继续。';
 
   @override
   String get error_no_permission => '您没有执行此操作的权限。';

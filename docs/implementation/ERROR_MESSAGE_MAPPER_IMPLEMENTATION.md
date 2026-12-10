@@ -51,7 +51,7 @@ Only a failed connection says "check your connection":
 | `connection`: offline, timeout | `error_offline_title` + `unableToLoad` | `error_offline_message` |
 | `server`: 5xx, 422, anything unknown | `error_server_title` + `error_server_message` | `error_server_message` |
 | `missing`: 404 | `noContentAvailable` | `error_server_message` |
-| `signedOut`: 401 | `error_sign_in_again` | `error_sign_in_again` |
+| `signedOut`: 401 (a refused session or API key) | `error_server_title` + `error_server_message` | `error_server_message` |
 | `forbidden`: 403 | `error_no_permission` | `error_no_permission` |
 | `rateLimited`: 429 | `error_too_many_requests` | `error_too_many_requests` |
 | a 400/409 refusal with no known code | — | `something_went_wrong` |

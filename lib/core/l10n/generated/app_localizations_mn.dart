@@ -1538,9 +1538,6 @@ class AppLocalizationsMn extends AppLocalizations {
       'Манай талд алдаа гарлаа. Дараа дахин оролдоно уу.';
 
   @override
-  String get error_sign_in_again => 'Үргэлжлүүлэхийн тулд дахин нэвтэрнэ үү.';
-
-  @override
   String get error_no_permission => 'Танд үүнийг хийх зөвшөөрөл алга.';
 
   @override

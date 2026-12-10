@@ -17,7 +17,8 @@ enum LoadErrorKind {
   /// There is nothing there: "no content".
   missing,
 
-  /// The server no longer accepts the session (401): "sign in again".
+  /// The server refused the session or the app's key (401). Shown as the
+  /// service's fault: signing in again is not something that fixes it.
   signedOut,
 
   /// The person may not see or do this (403).

@@ -88,11 +88,11 @@ void main() {
     }
   });
 
-  testWidgets('a refused session, permission or rate limit says which', (
-    tester,
-  ) async {
+  testWidgets('a refused permission or rate limit says which', (tester) async {
+    // A refused session or key (401) is the service's fault to the person.
     await _pump(tester, const AuthenticationFailure('Unauthorized'));
-    expect(find.text(_l10n.error_sign_in_again), findsOneWidget);
+    expect(find.text(_l10n.error_server_title), findsOneWidget);
+    expect(find.text(_l10n.error_server_message), findsOneWidget);
 
     await _pump(tester, 'Failed to load group: 403');
     expect(find.text(_l10n.error_no_permission), findsOneWidget);

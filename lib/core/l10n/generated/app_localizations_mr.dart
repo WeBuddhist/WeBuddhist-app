@@ -1533,9 +1533,6 @@ class AppLocalizationsMr extends AppLocalizations {
       'आमच्या बाजूने काहीतरी चुकले. कृपया नंतर पुन्हा प्रयत्न करा.';
 
   @override
-  String get error_sign_in_again => 'पुढे जाण्यासाठी कृपया पुन्हा साइन इन करा.';
-
-  @override
   String get error_no_permission => 'तुम्हाला हे करण्याची परवानगी नाही.';
 
   @override

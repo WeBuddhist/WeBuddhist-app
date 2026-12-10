@@ -1526,9 +1526,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'Something went wrong on our side. Please try again later.';
 
   @override
-  String get error_sign_in_again => 'Please sign in again to continue.';
-
-  @override
   String get error_no_permission => 'You don\'t have permission to do this.';
 
   @override

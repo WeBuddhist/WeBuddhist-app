@@ -1546,9 +1546,6 @@ class AppLocalizationsNe extends AppLocalizations {
       'हाम्रो तर्फबाट केही गडबड भयो। कृपया पछि फेरि प्रयास गर्नुहोस्।';
 
   @override
-  String get error_sign_in_again => 'जारी राख्न कृपया फेरि साइन इन गर्नुहोस्।';
-
-  @override
   String get error_no_permission => 'तपाईंलाई यो गर्ने अनुमति छैन।';
 
   @override

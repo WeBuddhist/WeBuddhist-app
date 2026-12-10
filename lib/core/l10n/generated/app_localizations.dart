@@ -2755,12 +2755,6 @@ abstract class AppLocalizations {
   /// **'Something went wrong on our side. Please try again later.'**
   String get error_server_message;
 
-  /// No description provided for @error_sign_in_again.
-  ///
-  /// In en, this message translates to:
-  /// **'Please sign in again to continue.'**
-  String get error_sign_in_again;
-
   /// No description provided for @error_no_permission.
   ///
   /// In en, this message translates to:

@@ -1519,9 +1519,6 @@ class AppLocalizationsTh extends AppLocalizations {
       'เกิดข้อผิดพลาดจากฝั่งของเรา โปรดลองอีกครั้งภายหลัง';
 
   @override
-  String get error_sign_in_again => 'กรุณาเข้าสู่ระบบอีกครั้งเพื่อดำเนินการต่อ';
-
-  @override
   String get error_no_permission => 'คุณไม่มีสิทธิ์ทำสิ่งนี้';
 
   @override

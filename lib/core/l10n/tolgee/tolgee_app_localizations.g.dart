@@ -2973,13 +2973,6 @@ class TolgeeAppLocalizations extends AppLocalizations {
   );
 
   @override
-  String get error_sign_in_again => TolgeeBridge.get(
-    localeName,
-    'error_sign_in_again',
-    () => _fallback.error_sign_in_again,
-  );
-
-  @override
   String get error_no_permission => TolgeeBridge.get(
     localeName,
     'error_no_permission',

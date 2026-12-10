@@ -1534,10 +1534,6 @@ class AppLocalizationsHi extends AppLocalizations {
       'हमारी ओर से कुछ गलत हो गया। कृपया बाद में फिर से प्रयास करें।';
 
   @override
-  String get error_sign_in_again =>
-      'जारी रखने के लिए कृपया फिर से साइन इन करें।';
-
-  @override
   String get error_no_permission => 'आपको यह करने की अनुमति नहीं है।';
 
   @override

@@ -28,9 +28,11 @@ String? loadErrorKindTitle(AppLocalizations l10n, LoadErrorKind kind) {
 String loadErrorKindText(AppLocalizations l10n, LoadErrorKind kind) {
   return switch (kind) {
     LoadErrorKind.connection => l10n.unableToLoad,
-    LoadErrorKind.server => l10n.error_server_message,
+    // A refused session or key (401) is not something the person can fix
+    // by signing in: the app renews its own session, and the library's key
+    // is the app's. It reads as the service's fault.
+    LoadErrorKind.server || LoadErrorKind.signedOut => l10n.error_server_message,
     LoadErrorKind.missing => l10n.noContentAvailable,
-    LoadErrorKind.signedOut => l10n.error_sign_in_again,
     LoadErrorKind.forbidden => l10n.error_no_permission,
     LoadErrorKind.rateLimited => l10n.error_too_many_requests,
   };
@@ -53,8 +55,9 @@ String actionErrorText(AppLocalizations l10n, Object? error) {
   }
   return switch (loadErrorKindOf(error)) {
     LoadErrorKind.connection => l10n.error_offline_message,
-    LoadErrorKind.server || LoadErrorKind.missing => l10n.error_server_message,
-    LoadErrorKind.signedOut => l10n.error_sign_in_again,
+    LoadErrorKind.server ||
+    LoadErrorKind.missing ||
+    LoadErrorKind.signedOut => l10n.error_server_message,
     LoadErrorKind.forbidden => l10n.error_no_permission,
     LoadErrorKind.rateLimited => l10n.error_too_many_requests,
   };
@@ -63,16 +66,17 @@ String actionErrorText(AppLocalizations l10n, Object? error) {
 /// [actionErrorText] for a screen with a message of its own for this action
 /// ("Couldn't enrol", "Couldn't publish"): [fallback] says what failed, so
 /// it is shown unless the cause is one the person can act on: no
-/// connection, a session to renew, no permission, too many requests.
+/// connection, no permission, too many requests.
 String actionErrorTextOr(
   AppLocalizations l10n,
   Object? error,
   String fallback,
 ) {
   return switch (loadErrorKindOf(error)) {
-    LoadErrorKind.server || LoadErrorKind.missing => fallback,
+    LoadErrorKind.server ||
+    LoadErrorKind.missing ||
+    LoadErrorKind.signedOut => fallback,
     LoadErrorKind.connection ||
-    LoadErrorKind.signedOut ||
     LoadErrorKind.forbidden ||
     LoadErrorKind.rateLimited => actionErrorText(l10n, error),
   };
