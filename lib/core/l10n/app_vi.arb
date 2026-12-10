@@ -269,6 +269,7 @@
   "connect_comment_delete_failed": "Không thể xóa bình luận",
   "connect_post_comments_count": "{count, plural,\n=1 {1 bình luận}\nother {{count} bình luận}\n}",
   "connect_post_comments_empty": "Chưa có bình luận nào. Hãy bắt đầu cuộc trò chuyện",
+  "connect_post_unavailable": "Bài viết này không còn khả dụng",
   "connect_post_media_viewer_hint": "Chụm hoặc chạm hai lần để thu phóng · vuốt để xem ảnh tiếp theo",
   "connect_online": "Trực tuyến",
   "connect_ended": "Đã kết thúc",
@@ -1427,5 +1428,476 @@
   "event_prayer_voice_nothing_heard": "Không nghe thấy gì. Vui lòng thử lại.",
   "event_prayer_voice_failed": "Không thể chuyển giọng nói thành chữ. Vui lòng thử lại hoặc gõ lời nhờ của bạn.",
   "event_prayer_voice_mic_off": "Micrô đang tắt — hãy bật trong Cài đặt",
-  "event_prayer_too_long": "Quá dài — vui lòng rút ngắn lời nhờ của bạn"
+  "event_prayer_too_long": "Quá dài — vui lòng rút ngắn lời nhờ của bạn",
+  "onboarding_live_events_title": "Sự kiện đang diễn ra:",
+  "onboarding_live_events_subtitle": "Chạm vào sự kiện để tham gia.",
+  "onboarding_live_events_live_now": "Đang trực tiếp",
+  "onboarding_live_events_maybe_later": "Để sau",
+  "onboarding_live_events_empty": "Hiện không có sự kiện nào đang trực tiếp. Bạn có thể tìm các sự kiện sau trong mục Kết nối.",
+  "onboarding_live_events_join_failed": "Không thể tham gia sự kiện này. Vui lòng thử lại.",
+  "see_more": "Xem thêm",
+  "connect_landing_title": "Kết nối với cộng đồng Phật giáo của bạn",
+  "home_community_feed": "Từ cộng đồng",
+  "playback_speed": "Tốc độ phát",
+  "settings_signed_in_with_google": "Đã đăng nhập bằng Google",
+  "settings_signed_in_with_apple": "Đã đăng nhập bằng Apple",
+  "settings_signed_in_with_phone": "Đã đăng nhập bằng số điện thoại",
+  "settings_signed_in_as": "Đã đăng nhập với tài khoản",
+  "settings_calendar_row": "Lịch",
+  "group_accumulator_practice_unavailable": "Hiện không thể mở pháp tu này.",
+  "group_accumulator_completed_recitations": "Bạn đã hoàn thành số biến tụng",
+  "@group_accumulator_completed_recitations": {
+    "description": "Label above the big number of recitations at the end of a group chant"
+  },
+  "group_accumulator_recite_again": "Tụng lại",
+  "@group_accumulator_recite_again": {
+    "description": "Counts the recitation just finished and jumps back to the start of the chant"
+  },
+  "group_accumulator_finish_and_count": "Kết thúc và tính",
+  "@group_accumulator_finish_and_count": {
+    "description": "Counts the recitation just finished and ends the chant session"
+  },
+  "group_accumulator_finish_without_counting": "Kết thúc không tính",
+  "@group_accumulator_finish_without_counting": {
+    "description": "Ends the chant session without counting the recitation just finished"
+  },
+  "group_accumulator_recitations_counted": "{count, plural,\n=1 {Đã tính 1 lần tụng}\nother {Đã tính {count} lần tụng}\n}",
+  "@group_accumulator_recitations_counted": {
+    "description": "Toast after Recite again; count is the recitations counted so far in this visit",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "group_accumulator_recitation_count_badge": "×{count}",
+  "@group_accumulator_recitation_count_badge": {
+    "description": "Running recitation count on the reader's section chip",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "undo": "Hoàn tác",
+  "likes_title": "Lượt thích",
+  "likes_empty": "Chưa có lượt thích nào",
+  "chat_room_closed": "Cuộc trò chuyện này đã đóng.",
+  "group_chat_preview_photo": "Ảnh",
+  "group_chat_preview_photos": "{count, plural,\n=1 {1 ảnh}\nother {{count} ảnh}\n}",
+  "@group_chat_preview_photos": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "group_chat_preview_video": "Video",
+  "group_chat_preview_videos": "{count, plural,\n=1 {1 video}\nother {{count} video}\n}",
+  "@group_chat_preview_videos": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "group_chat_preview_media": "Phương tiện",
+  "group_chat_media_upload_failed": "Không thể tải lên tệp phương tiện. Thử lại",
+  "group_chat_media_sending": "Đang gửi {current}/{total}",
+  "@group_chat_media_sending": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "group_chat_media_failed": "Thất bại",
+  "group_chat_media_share_title": "Chia sẻ trong trò chuyện",
+  "group_chat_media_gallery": "Thư viện",
+  "group_chat_media_camera": "Máy ảnh",
+  "group_chat_media_photo": "Ảnh",
+  "group_chat_media_video": "Video",
+  "group_chat_media_caption_hint": "Tin nhắn…",
+  "group_chat_media_camera_caption_hint": "Thêm chú thích…",
+  "group_chat_media_send": "Gửi",
+  "group_chat_media_limited_access": "Chỉ hiển thị những ảnh bạn đã cấp quyền.",
+  "group_chat_media_select_more": "Chọn thêm",
+  "group_chat_media_permission_title": "Cho phép truy cập ảnh",
+  "group_chat_media_permission_body": "Cho phép truy cập ảnh trong Cài đặt để chia sẻ ảnh và video.",
+  "group_chat_media_open_settings": "Mở Cài đặt",
+  "group_chat_media_empty": "Không tìm thấy ảnh hoặc video nào trên thiết bị này.",
+  "group_chat_media_empty_limited": "Chưa có ảnh nào bạn cấp quyền ở đây.",
+  "group_chat_media_unreadable": "Không thể tải một số mục nên đã bỏ chọn. Hãy chọn lại hoặc gửi các mục còn lại.",
+  "group_chat_media_photo_limit": "Bạn có thể chọn tối đa {count} ảnh.",
+  "@group_chat_media_photo_limit": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "group_chat_media_mixed_selection": "Gửi tối đa {count} ảnh hoặc riêng một video.",
+  "@group_chat_media_mixed_selection": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "group_chat_media_video_unreadable": "Không thể mở video này. Hãy chọn video khác.",
+  "group_chat_media_error_photo_too_large": "Ảnh này quá lớn để gửi, ngay cả sau khi đã nén.",
+  "group_chat_media_error_too_large": "Tệp này quá lớn để gửi.",
+  "group_chat_media_error_too_long": "Video có thể dài tối đa {max}.",
+  "@group_chat_media_error_too_long": {
+    "placeholders": {
+      "max": {
+        "type": "String"
+      }
+    }
+  },
+  "group_chat_media_error_unsupported": "Không thể gửi loại tệp này.",
+  "group_chat_media_error_rate_limited": "Bạn đã chia sẻ rất nhiều ảnh và video. Vui lòng thử lại sau.",
+  "group_chat_media_error_disabled": "Tính năng gửi ảnh và video đã tắt trong cuộc trò chuyện này.",
+  "group_chat_media_video_busy": "Một video khác vẫn đang được chuẩn bị. Vui lòng thử lại sau giây lát.",
+  "group_chat_media_video_too_large": "Video này có dung lượng {size} MB. Video chỉ được tối đa {max} MB nên không thể thêm.",
+  "@group_chat_media_video_too_large": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "group_chat_media_video_too_long": "Video này dài {duration}. Video chỉ được dài tối đa {max} nên không thể thêm.",
+  "@group_chat_media_video_too_long": {
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      },
+      "max": {
+        "type": "String"
+      }
+    }
+  },
+  "group_chat_media_camera_too_large": "Video này có dung lượng {size} MB. Video chỉ được tối đa {max} MB. Hãy quay đoạn ngắn hơn.",
+  "@group_chat_media_camera_too_large": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "group_chat_media_camera_too_long": "Video này dài {duration}. Video chỉ được dài tối đa {max}. Hãy quay đoạn ngắn hơn.",
+  "@group_chat_media_camera_too_long": {
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      },
+      "max": {
+        "type": "String"
+      }
+    }
+  },
+  "group_chat_media_position": "{index} / {total}",
+  "@group_chat_media_position": {
+    "placeholders": {
+      "index": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "group_chat_media_download": "Tải xuống",
+  "group_chat_media_saved": "Đã lưu vào thư viện ảnh",
+  "group_chat_media_save_failed": "Không thể lưu. Thử lại",
+  "group_chat_media_save_denied": "Cho phép truy cập ảnh trong Cài đặt để lưu",
+  "group_chat_media_mute": "Tắt tiếng",
+  "group_chat_media_unmute": "Bật tiếng",
+  "group_chat_browser_open_external": "Mở bằng trình duyệt",
+  "group_chat_browser_copy_link": "Sao chép liên kết",
+  "group_chat_browser_link_copied": "Đã sao chép liên kết",
+  "group_chat_browser_back": "Quay lại",
+  "group_chat_browser_forward": "Tiến tới",
+  "group_chat_browser_load_failed": "Không thể tải trang này",
+  "timer_duplicate_setup": "Đã có bộ hẹn giờ với thời lượng, âm thanh và tiêu đề này.",
+  "timer_duration_hr": "giờ",
+  "timer_resume": "Tiếp tục",
+  "timer_paused_caption": "Đã tạm dừng · chạm để tiếp tục",
+  "timer_discard_title": "Bỏ buổi thiền này?",
+  "timer_discard_message": "Thời gian tu tập {elapsed} của bạn sẽ không được lưu",
+  "@timer_discard_message": {
+    "placeholders": {
+      "elapsed": {
+        "type": "String"
+      }
+    }
+  },
+  "timer_save_session": "Lưu buổi thiền",
+  "timer_session_saved": "Đã lưu buổi thiền",
+  "timer_session_complete": "Hoàn thành buổi thiền",
+  "timer_saved_to_practice": "{elapsed} · đã lưu vào phần tu tập của bạn",
+  "@timer_saved_to_practice": {
+    "placeholders": {
+      "elapsed": {
+        "type": "String"
+      }
+    }
+  },
+  "reader_display_title": "Hiển thị",
+  "text_size": "Cỡ chữ",
+  "reader_more_settings": "Cài đặt khác",
+  "reader_spacing": "Giãn dòng",
+  "reader_spacing_compact": "Hẹp",
+  "reader_spacing_normal": "Bình thường",
+  "reader_spacing_relaxed": "Thoáng",
+  "reader_background": "Màu nền",
+  "reader_background_rice_paper": "Giấy dó",
+  "reader_background_gold": "Vàng kim",
+  "reader_background_sky": "Bầu trời",
+  "reader_background_white": "Trắng",
+  "reader_background_plum": "Tím mận",
+  "reader_background_temple_red": "Đỏ chùa",
+  "reader_background_robe_saffron": "Vàng y",
+  "reader_in_the_text": "Trong văn bản",
+  "reader_ritual_instructions": "Hướng dẫn nghi lễ",
+  "reader_verse_numbers": "Số câu kệ",
+  "reader_change_languages": "Đổi ngôn ngữ",
+  "reader_live_paused": "Đã tạm dừng",
+  "reader_text_smaller": "Giảm cỡ chữ",
+  "reader_text_larger": "Tăng cỡ chữ",
+  "reader_section_position": "Phần {current} / {total}",
+  "@reader_section_position": {
+    "placeholders": {
+      "current": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "reader_round_position": "Vòng {current} / {total}",
+  "@reader_round_position": {
+    "placeholders": {
+      "current": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "reader_round_number": "Vòng {current}",
+  "@reader_round_number": {
+    "placeholders": {
+      "current": {
+        "type": "String"
+      }
+    }
+  },
+  "reader_count_position": "{current} / {total}",
+  "@reader_count_position": {
+    "placeholders": {
+      "current": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "reader_show_script_in": "Hiển thị {language} bằng",
+  "@reader_show_script_in": {
+    "placeholders": {
+      "language": {
+        "type": "String"
+      }
+    }
+  },
+  "reader_verse_label": "Câu kệ {number}",
+  "@reader_verse_label": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "reader_tab_commentary": "Chú giải",
+  "reader_tab_versions": "Phiên bản",
+  "chants_filter_all": "Tất cả",
+  "chants_chant_books": "Tập bài tụng",
+  "chants_filter_single_chants": "Bài tụng lẻ",
+  "chants_my_chant_books_title": "Tập bài tụng của tôi",
+  "chants_text_only": "Bài tụng chỉ có văn bản",
+  "chants_from_your_spaces": "Từ nhóm của bạn",
+  "chants_explore_more": "Khám phá thêm",
+  "chants_create_chant_book": "Tập bài tụng",
+  "chants_open_chant": "Mở bài tụng",
+  "chants_your_spaces": "Nhóm của bạn",
+  "chants_other_spaces": "Nhóm khác",
+  "chants_search_hint_chant_books": "Tìm kiếm bài tụng và tập bài tụng",
+  "chants_cant_find": "Không tìm thấy văn bản bạn đang tìm?",
+  "chants_request_text": "Yêu cầu văn bản",
+  "chants_request_done": "Đã yêu cầu",
+  "chants_request_sent": "Cảm ơn bạn. Chúng tôi đã nhận được yêu cầu của bạn.",
+  "chants_request_limit": "Bạn đã gửi nhiều yêu cầu hôm nay. Vui lòng thử lại sau.",
+  "chants_with_audio": "Bài tụng có âm thanh",
+  "chants_audio_chants": "Bài tụng có âm thanh",
+  "calendar_settings_title": "Cài đặt lịch",
+  "calendar_menu_calendars": "Các loại lịch",
+  "calendar_menu_birthday": "Ngày sinh",
+  "calendar_choose_calendars": "Chọn lịch",
+  "calendar_default_label": "{name} (mặc định)",
+  "@calendar_default_label": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "calendar_from_your_groups": "Từ nhóm của bạn",
+  "calendar_intro_calendars": "{count, plural,\n=1 {Lịch {names}}\nother {Các lịch {names}}\n}",
+  "@calendar_intro_calendars": {
+    "placeholders": {
+      "names": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "calendar_list_and": "{first} và {last}",
+  "@calendar_list_and": {
+    "placeholders": {
+      "first": {
+        "type": "String"
+      },
+      "last": {
+        "type": "String"
+      }
+    }
+  },
+  "calendar_change": "Thay đổi",
+  "calendar_more_options": "Tùy chọn khác",
+  "calendar_todays_astrology": "Chiêm tinh hôm nay",
+  "calendar_astrology": "Chiêm tinh",
+  "calendar_day_repeated": "Ngày {day} (lặp)",
+  "@calendar_day_repeated": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "calendar_day_number": "Ngày {day}",
+  "@calendar_day_number": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "calendar_tibetan_year": "Năm Tạng lịch {year}",
+  "@calendar_tibetan_year": {
+    "placeholders": {
+      "year": {
+        "type": "String"
+      }
+    }
+  },
+  "calendar_show_more_count": "Xem thêm {count}",
+  "@calendar_show_more_count": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "calendar_observance_medicine_buddha": "Ngày Phật Dược Sư",
+  "calendar_observance_guru_rinpoche": "Ngày Guru Rinpoche",
+  "calendar_observance_dakini": "Ngày Dakini",
+  "calendar_observance_losar": "Losar · Tết Tây Tạng",
+  "calendar_astrology_yours": "Chiêm tinh của bạn",
+  "calendar_astrology_general": "Chiêm tinh chung",
+  "calendar_astrology_month": "Tháng: {designation}",
+  "@calendar_astrology_month": {
+    "placeholders": {
+      "designation": {
+        "type": "String"
+      }
+    }
+  },
+  "calendar_birth_sign": "Con giáp",
+  "calendar_tibetan_age": "Tuổi Tạng lịch",
+  "calendar_birth_mewa": "Mewa bản mệnh",
+  "calendar_la_rests_at": "La an trú tại",
+  "calendar_gu_mig_title": "Năm Gu-mig",
+  "calendar_gu_mig_body": " — năm theo truyền thống cần thêm sự cẩn trọng và thực hành các pháp tu hộ trì.",
+  "calendar_five_energies": "Năm nguồn năng lượng của bạn",
+  "calendar_energy": "Năng lượng",
+  "calendar_this_year": "Năm nay",
+  "calendar_energy_life_force": "Sinh lực (sog)",
+  "calendar_energy_body": "Thân thể (lü)",
+  "calendar_energy_power": "Uy lực (wangthang)",
+  "calendar_energy_wind_horse": "Phong mã (lungta)",
+  "calendar_energy_soul": "Tinh thần (la)",
+  "calendar_rating_very_good": "Rất tốt",
+  "calendar_rating_good": "Tốt",
+  "calendar_rating_neutral": "Trung bình",
+  "calendar_rating_bad": "Xấu",
+  "calendar_rating_very_bad": "Rất xấu",
+  "calendar_days_of_week": "Các ngày trong tuần của bạn",
+  "calendar_soul_day": "Ngày tinh thần",
+  "calendar_life_force_day": "Ngày sinh lực",
+  "calendar_obstacle_day": "Ngày chướng ngại",
+  "calendar_add_birthday_prompt": "Thêm ngày sinh của bạn để xem con giáp, năm nguồn năng lượng và các ngày trong tuần của bạn.",
+  "calendar_add_birthday": "Thêm ngày sinh",
+  "calendar_daily_guidance": "Hướng dẫn hằng ngày",
+  "calendar_lunar_mansion": "Tinh tú",
+  "calendar_solar_term": "Tiết khí",
+  "calendar_auspicious_times": "Giờ cát tường",
+  "calendar_torma_offering": "Cúng dường Torma",
+  "calendar_empty_vase": "Bình rỗng",
+  "calendar_avoid": "Nên tránh",
+  "calendar_guidance_naga_day": "Ngày Naga",
+  "calendar_guidance_flag_day": "Cờ cầu nguyện",
+  "calendar_guidance_fire_ritual": "Lễ cúng lửa",
+  "calendar_guidance_hair_cutting": "Cắt tóc",
+  "calendar_guidance_inauspicious_day": "Ngày bất tường",
+  "calendar_status_very_auspicious": "rất cát tường",
+  "calendar_status_auspicious": "cát tường",
+  "calendar_status_neutral": "bình thường",
+  "calendar_status_avoid": "nên tránh",
+  "calendar_status_caution": "cẩn trọng",
+  "calendar_status_not_recommended": "không nên",
+  "calendar_guidance_tag": "{type}: {status}",
+  "@calendar_guidance_tag": {
+    "placeholders": {
+      "type": {
+        "type": "String"
+      },
+      "status": {
+        "type": "String"
+      }
+    }
+  },
+  "calendar_astrology_unavailable": "Chưa có thông tin chiêm tinh cho ngày này.",
+  "calendar_birthday_title": "Ngày sinh",
+  "calendar_birthday_privacy": "Chỉ mình bạn thấy ngày sinh của mình. Thông tin này dùng để xem chiêm tinh của bạn.",
+  "calendar_remove_birthday": "Xóa ngày sinh",
+  "calendar_birthday_removed": "Đã xóa ngày sinh",
+  "calendar_offline_toast": "Bạn đang ngoại tuyến. Đang hiển thị các ngày đã lưu.",
+  "calendar_load_failed_toast": "Không thể tải lịch.",
+  "calendar_try_again": "Thử lại"
 }

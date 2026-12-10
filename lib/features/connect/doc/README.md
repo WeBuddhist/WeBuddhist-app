@@ -40,7 +40,7 @@ connect/
 | Events | `connect_events_providers.dart` (`myConnectEventsProvider` family by format, `discoverConnectEventsProvider`) |
 | Groups | `connect_providers.dart`, `discover_groups_screen.dart`, `my_groups_screen.dart` |
 | Search | `group_search_provider.dart`, `group_search_screen.dart` |
-| Post detail | `connect_post_detail_screen.dart` (`ConnectPostDetailPanel`), `connect_post_detail_drawer.dart` |
+| Post detail | `connect_post_detail_screen.dart` (`ConnectPostDetailPanel`), `connect_post_detail_drawer.dart`. Opened from a card it renders the `initialPost` it is given. Opened with only an id (`/home/posts/:postId` from a push) it loads the post with `connectPostDetailProvider` (`GET /groups/author/posts/{id}`, optional auth, caption in the content language): comments skeleton while loading, `connect_post_unavailable` for a 404, error with retry otherwise |
 | Optimistic UI | `pendingJoinedGroupsProvider`, `pendingUnjoinedGroupIdsProvider` |
 | Analytics | `presentation/utils/connect_analytics.dart`; `ConnectPostCard` tracks only when given a `ConnectPostPlacement`, and a surface must watch `connectPostViewTrackerProvider` (keyed by `placement.viewScope`) for as long as one visit lasts; a group page passes its own `visitId` so two open copies count separately |
 | Barrel | `connect.dart` (screen only) |
@@ -70,7 +70,6 @@ connect/
 - **`hasLoaded`** on paginated states — distinguish empty vs not-yet-fetched
 - **`ensureLoaded()`** lazy init for discover groups
 - Unified feed merges via `ConnectFeedMergeUtils` (dedupe by key, newest first); feed and practices page independently
-- Post detail has no single-post fetch: it renders `initialPost`, so a route opened without one (push deep link) shows a placeholder post
 - Follow/unfollow must invalidate connect + group_profile providers
 
 ---

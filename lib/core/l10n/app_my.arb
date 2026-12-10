@@ -269,6 +269,7 @@
   "connect_comment_delete_failed": "မှတ်ချက်ကို ဖျက်၍ မရပါ",
   "connect_post_comments_count": "{count, plural,\n=1 {မှတ်ချက် 1 ခု}\nother {မှတ်ချက် {count} ခု}\n}",
   "connect_post_comments_empty": "မှတ်ချက် မရှိသေးပါ။ စတင် ဆွေးနွေးလိုက်ပါ",
+  "connect_post_unavailable": "ဤပို့စ်ကို မရရှိနိုင်တော့ပါ",
   "connect_post_media_viewer_hint": "ချဲ့ရန် ဆွဲချဲ့ပါ သို့မဟုတ် နှစ်ချက်နှိပ်ပါ · နောက်ပုံအတွက် ပွတ်ဆွဲပါ",
   "connect_online": "အွန်လိုင်း",
   "connect_ended": "ပြီးဆုံးပြီ",
@@ -1427,5 +1428,476 @@
   "event_prayer_voice_nothing_heard": "ဘာမှ မကြားရပါ။ ထပ်မံကြိုးစားပါ။",
   "event_prayer_voice_failed": "အသံကို စာအဖြစ် မပြောင်းနိုင်ပါ။ ထပ်မံကြိုးစားပါ သို့မဟုတ် တောင်းဆိုချက်ကို ရိုက်ထည့်ပါ။",
   "event_prayer_voice_mic_off": "မိုက်ခရိုဖုန်း ပိတ်ထားသည် — ဆက်တင်များတွင် ဖွင့်ပါ",
-  "event_prayer_too_long": "ရှည်လွန်းသည် — တောင်းဆိုချက်ကို တိုအောင်လုပ်ပါ"
+  "event_prayer_too_long": "ရှည်လွန်းသည် — တောင်းဆိုချက်ကို တိုအောင်လုပ်ပါ",
+  "onboarding_live_events_title": "လက်ရှိ ကျင်းပနေသော ပွဲများ -",
+  "onboarding_live_events_subtitle": "ပါဝင်ရန် ပွဲတစ်ခုကို နှိပ်ပါ။",
+  "onboarding_live_events_live_now": "ယခု တိုက်ရိုက်",
+  "onboarding_live_events_maybe_later": "နောက်မှ ကြည့်မည်",
+  "onboarding_live_events_empty": "ယခု လက်ရှိ တိုက်ရိုက်ပွဲများ မရှိသေးပါ။ နောက်မှ ချိတ်ဆက် တွင် ပွဲများကို ရှာဖွေနိုင်ပါသည်။",
+  "onboarding_live_events_join_failed": "ဤပွဲသို့ ပါဝင်၍ မရပါ။ ထပ်ကြိုးစားပါ။",
+  "see_more": "ထပ်ကြည့်ရန်",
+  "connect_landing_title": "သင့်ဗုဒ္ဓဘာသာ အသိုက်အဝန်းနှင့် ချိတ်ဆက်ပါ",
+  "home_community_feed": "အသိုက်အဝန်းမှ",
+  "playback_speed": "ဖွင့်သည့် အမြန်နှုန်း",
+  "settings_signed_in_with_google": "Google ဖြင့် ဝင်ရောက်ထားသည်",
+  "settings_signed_in_with_apple": "Apple ဖြင့် ဝင်ရောက်ထားသည်",
+  "settings_signed_in_with_phone": "ဖုန်းနံပါတ်ဖြင့် ဝင်ရောက်ထားသည်",
+  "settings_signed_in_as": "ဝင်ရောက်ထားသည့် အကောင့်",
+  "settings_calendar_row": "ပြက္ခဒိန်",
+  "group_accumulator_practice_unavailable": "ဤကျင့်စဉ်ကို ယခု ဖွင့်၍ မရနိုင်သေးပါ။",
+  "group_accumulator_completed_recitations": "ရွတ်ဆိုပြီးသည့် အရေအတွက်",
+  "@group_accumulator_completed_recitations": {
+    "description": "Label above the big number of recitations at the end of a group chant"
+  },
+  "group_accumulator_recite_again": "ထပ်မံ ရွတ်ဆိုရန်",
+  "@group_accumulator_recite_again": {
+    "description": "Counts the recitation just finished and jumps back to the start of the chant"
+  },
+  "group_accumulator_finish_and_count": "ပြီးဆုံးပြီး ရေတွက်ရန်",
+  "@group_accumulator_finish_and_count": {
+    "description": "Counts the recitation just finished and ends the chant session"
+  },
+  "group_accumulator_finish_without_counting": "မရေတွက်ဘဲ ပြီးဆုံးရန်",
+  "@group_accumulator_finish_without_counting": {
+    "description": "Ends the chant session without counting the recitation just finished"
+  },
+  "group_accumulator_recitations_counted": "{count, plural,\n=1 {ရွတ်ဆိုမှု ၁ ကြိမ် ရေတွက်ပြီးပါပြီ}\nother {ရွတ်ဆိုမှု {count} ကြိမ် ရေတွက်ပြီးပါပြီ}\n}",
+  "@group_accumulator_recitations_counted": {
+    "description": "Toast after Recite again; count is the recitations counted so far in this visit",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "group_accumulator_recitation_count_badge": "×{count}",
+  "@group_accumulator_recitation_count_badge": {
+    "description": "Running recitation count on the reader's section chip",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "undo": "နောက်ပြန်ဆုတ်ရန်",
+  "likes_title": "နှစ်သက်မှုများ",
+  "likes_empty": "နှစ်သက်မှု မရှိသေးပါ",
+  "chat_room_closed": "ဤစကားပြောခန်းကို ပိတ်လိုက်ပါပြီ။",
+  "group_chat_preview_photo": "ဓာတ်ပုံ",
+  "group_chat_preview_photos": "{count, plural,\n=1 {ဓာတ်ပုံ ၁ ပုံ}\nother {ဓာတ်ပုံ {count} ပုံ}\n}",
+  "@group_chat_preview_photos": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "group_chat_preview_video": "ဗီဒီယို",
+  "group_chat_preview_videos": "{count, plural,\n=1 {ဗီဒီယို ၁ ခု}\nother {ဗီဒီယို {count} ခု}\n}",
+  "@group_chat_preview_videos": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "group_chat_preview_media": "မီဒီယာ",
+  "group_chat_media_upload_failed": "မီဒီယာ တင်၍မရပါ။ ထပ်ကြိုးစားပါ",
+  "group_chat_media_sending": "{total} ခုအနက် {current} ခုမြောက် ပေးပို့နေသည်",
+  "@group_chat_media_sending": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "group_chat_media_failed": "မအောင်မြင်ပါ",
+  "group_chat_media_share_title": "စကားပြောခန်းတွင် မျှဝေရန်",
+  "group_chat_media_gallery": "ပုံပြခန်း",
+  "group_chat_media_camera": "ကင်မရာ",
+  "group_chat_media_photo": "ဓာတ်ပုံ",
+  "group_chat_media_video": "ဗီဒီယို",
+  "group_chat_media_caption_hint": "စာတို…",
+  "group_chat_media_camera_caption_hint": "စာသား ထည့်ရန်…",
+  "group_chat_media_send": "ပို့ရန်",
+  "group_chat_media_limited_access": "သင်ခွင့်ပြုထားသော ဓာတ်ပုံများကိုသာ ပြသထားပါသည်။",
+  "group_chat_media_select_more": "ထပ်မံ ရွေးချယ်ရန်",
+  "group_chat_media_permission_title": "ဓာတ်ပုံ ဝင်ရောက်ကြည့်ရှုခွင့် ပြုရန်",
+  "group_chat_media_permission_body": "ဓာတ်ပုံနှင့် ဗီဒီယိုများ မျှဝေနိုင်ရန် ဆက်တင်များတွင် သင့်ဓာတ်ပုံများ ဝင်ရောက်ကြည့်ရှုခွင့် ပြုပါ။",
+  "group_chat_media_open_settings": "ဆက်တင်များ ဖွင့်ရန်",
+  "group_chat_media_empty": "ဤစက်တွင် ဓာတ်ပုံ သို့မဟုတ် ဗီဒီယို မတွေ့ပါ။",
+  "group_chat_media_empty_limited": "သင်ခွင့်ပြုထားသော ဓာတ်ပုံများ ဤနေရာတွင် မရှိသေးပါ။",
+  "group_chat_media_unreadable": "အချို့အရာများကို ဖွင့်၍မရသဖြင့် ရွေးချယ်မှုမှ ဖြုတ်လိုက်ပါသည်။ ပြန်ရွေးပါ သို့မဟုတ် ကျန်သည်များကို ပေးပို့ပါ။",
+  "group_chat_media_photo_limit": "ဓာတ်ပုံ {count} ပုံအထိ ရွေးချယ်နိုင်ပါသည်။",
+  "@group_chat_media_photo_limit": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "group_chat_media_mixed_selection": "ဓာတ်ပုံ {count} ပုံအထိ သို့မဟုတ် ဗီဒီယို တစ်ခုတည်းကိုသာ ပေးပို့ပါ။",
+  "@group_chat_media_mixed_selection": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "group_chat_media_video_unreadable": "ဤဗီဒီယိုကို ဖွင့်၍မရပါ။ အခြားတစ်ခု ရွေးချယ်ပါ။",
+  "group_chat_media_error_photo_too_large": "ဖိုင်အရွယ်အစား ချုံ့ပြီးသည့်တိုင် ဤဓာတ်ပုံသည် ပေးပို့ရန် အလွန်ကြီးနေပါသည်။",
+  "group_chat_media_error_too_large": "ဤဖိုင်သည် ပေးပို့ရန် အရွယ်အစား အလွန်ကြီးနေပါသည်။",
+  "group_chat_media_error_too_long": "ဗီဒီယိုများသည် {max} အထိသာ ဖြစ်နိုင်ပါသည်။",
+  "@group_chat_media_error_too_long": {
+    "placeholders": {
+      "max": {
+        "type": "String"
+      }
+    }
+  },
+  "group_chat_media_error_unsupported": "ဤဖိုင်အမျိုးအစားကို ပေးပို့၍ မရပါ။",
+  "group_chat_media_error_rate_limited": "ဓာတ်ပုံနှင့် ဗီဒီယို အများအပြား မျှဝေထားပြီးဖြစ်ပါသည်။ နောက်မှ ထပ်ကြိုးစားပါ။",
+  "group_chat_media_error_disabled": "ဤစကားပြောခန်းတွင် ဓာတ်ပုံနှင့် ဗီဒီယို ပေးပို့မှုကို ပိတ်ထားပါသည်။",
+  "group_chat_media_video_busy": "အခြားဗီဒီယိုတစ်ခုကို ပြင်ဆင်နေဆဲဖြစ်သည်။ ခဏနေမှ ထပ်ကြိုးစားပါ။",
+  "group_chat_media_video_too_large": "ဤဗီဒီယိုသည် {size} MB ရှိပါသည်။ ဗီဒီယိုများသည် {max} MB အထိသာ ရနိုင်သဖြင့် ထည့်သွင်း၍ မရပါ။",
+  "@group_chat_media_video_too_large": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "group_chat_media_video_too_long": "ဤဗီဒီယိုသည် {duration} ကြာမြင့်ပါသည်။ ဗီဒီယိုများသည် {max} အထိသာ ရနိုင်သဖြင့် ထည့်သွင်း၍ မရပါ။",
+  "@group_chat_media_video_too_long": {
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      },
+      "max": {
+        "type": "String"
+      }
+    }
+  },
+  "group_chat_media_camera_too_large": "ဤဗီဒီယိုသည် {size} MB ရှိပါသည်။ ဗီဒီယိုများသည် {max} MB အထိသာ ရနိုင်ပါသည်။ ပိုတိုသော ဗီဒီယို ရိုက်ကူးပါ။",
+  "@group_chat_media_camera_too_large": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "group_chat_media_camera_too_long": "ဤဗီဒီယိုသည် {duration} ကြာမြင့်ပါသည်။ ဗီဒီယိုများသည် {max} အထိသာ ရနိုင်ပါသည်။ ပိုတိုသော ဗီဒီယို ရိုက်ကူးပါ။",
+  "@group_chat_media_camera_too_long": {
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      },
+      "max": {
+        "type": "String"
+      }
+    }
+  },
+  "group_chat_media_position": "{total} အနက် {index}",
+  "@group_chat_media_position": {
+    "placeholders": {
+      "index": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "group_chat_media_download": "ဒေါင်းလုဒ်ဆွဲရန်",
+  "group_chat_media_saved": "သင့်ဓာတ်ပုံများထဲသို့ သိမ်းပြီးပါပြီ",
+  "group_chat_media_save_failed": "သိမ်း၍မရပါ။ ထပ်ကြိုးစားပါ",
+  "group_chat_media_save_denied": "သိမ်းဆည်းရန် ဆက်တင်များတွင် ဓာတ်ပုံအသုံးပြုခွင့် ပြုပါ",
+  "group_chat_media_mute": "အသံပိတ်ရန်",
+  "group_chat_media_unmute": "အသံဖွင့်ရန်",
+  "group_chat_browser_open_external": "ဘရောက်ဇာတွင် ဖွင့်ရန်",
+  "group_chat_browser_copy_link": "လင့်ခ် ကူးယူရန်",
+  "group_chat_browser_link_copied": "လင့်ခ် ကူးယူပြီးပါပြီ",
+  "group_chat_browser_back": "နောက်သို့",
+  "group_chat_browser_forward": "ရှေ့သို့",
+  "group_chat_browser_load_failed": "ဤစာမျက်နှာကို ဖွင့်၍မရပါ",
+  "timer_duplicate_setup": "ဤကြာချိန်၊ အသံနှင့် ခေါင်းစဉ်တူသော အချိန်မှတ်စက် ရှိနှင့်ပြီးဖြစ်သည်။",
+  "timer_duration_hr": "နာရီ",
+  "timer_resume": "ပြန်စရန်",
+  "timer_paused_caption": "ခေတ္တရပ်ထားသည် · ပြန်စရန် နှိပ်ပါ",
+  "timer_discard_title": "ဤအကြိမ်ကို စွန့်ပယ်မလား။",
+  "timer_discard_message": "သင်ကျင့်ကြံထားသော {elapsed} ကို သိမ်းဆည်းမည် မဟုတ်ပါ",
+  "@timer_discard_message": {
+    "placeholders": {
+      "elapsed": {
+        "type": "String"
+      }
+    }
+  },
+  "timer_save_session": "ဤအကြိမ်ကို သိမ်းရန်",
+  "timer_session_saved": "သိမ်းဆည်းပြီးပါပြီ",
+  "timer_session_complete": "ပြီးဆုံးပါပြီ",
+  "timer_saved_to_practice": "{elapsed} · သင့်ကျင့်စဉ်တွင် သိမ်းပြီးပါပြီ",
+  "@timer_saved_to_practice": {
+    "placeholders": {
+      "elapsed": {
+        "type": "String"
+      }
+    }
+  },
+  "reader_display_title": "မြင်ကွင်း",
+  "text_size": "စာလုံး အရွယ်အစား",
+  "reader_more_settings": "နောက်ထပ် ဆက်တင်များ",
+  "reader_spacing": "စာကြောင်း အကွာအဝေး",
+  "reader_spacing_compact": "ကျစ်လျစ်",
+  "reader_spacing_normal": "ပုံမှန်",
+  "reader_spacing_relaxed": "ကျဲကျဲ",
+  "reader_background": "နောက်ခံ",
+  "reader_background_rice_paper": "ဆန်စက္ကူရောင်",
+  "reader_background_gold": "ရွှေရောင်",
+  "reader_background_sky": "မိုးပြာရောင်",
+  "reader_background_white": "အဖြူရောင်",
+  "reader_background_plum": "မက်မန်းရောင်",
+  "reader_background_temple_red": "ကျောင်းတော်နီ",
+  "reader_background_robe_saffron": "သင်္ကန်းရောင်",
+  "reader_in_the_text": "စာသားအတွင်း",
+  "reader_ritual_instructions": "ကျင့်စဉ် ညွှန်ကြားချက်များ",
+  "reader_verse_numbers": "အပိုဒ် နံပါတ်များ",
+  "reader_change_languages": "ဘာသာစကား ပြောင်းရန်",
+  "reader_live_paused": "ခေတ္တရပ်ထားသည်",
+  "reader_text_smaller": "စာလုံး သေးရန်",
+  "reader_text_larger": "စာလုံး ကြီးရန်",
+  "reader_section_position": "အပိုင်း {current} / {total}",
+  "@reader_section_position": {
+    "placeholders": {
+      "current": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "reader_round_position": "အကျော့ {current} / {total}",
+  "@reader_round_position": {
+    "placeholders": {
+      "current": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "reader_round_number": "အကျော့ {current}",
+  "@reader_round_number": {
+    "placeholders": {
+      "current": {
+        "type": "String"
+      }
+    }
+  },
+  "reader_count_position": "{current} / {total}",
+  "@reader_count_position": {
+    "placeholders": {
+      "current": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "reader_show_script_in": "{language} အက္ခရာဖြင့် ပြရန်",
+  "@reader_show_script_in": {
+    "placeholders": {
+      "language": {
+        "type": "String"
+      }
+    }
+  },
+  "reader_verse_label": "အပိုဒ် {number}",
+  "@reader_verse_label": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "reader_tab_commentary": "အဖွင့်",
+  "reader_tab_versions": "ဗားရှင်းများ",
+  "chants_filter_all": "အားလုံး",
+  "chants_chant_books": "ရွတ်ဖတ်စဉ် စာအုပ်များ",
+  "chants_filter_single_chants": "တစ်ပုဒ်ချင်း ရွတ်ဆိုရန်စာများ",
+  "chants_my_chant_books_title": "ကျွန်ုပ်၏ ရွတ်ဖတ်စဉ် စာအုပ်များ",
+  "chants_text_only": "စာသားသီးသန့် ရွတ်ဆိုရန်စာများ",
+  "chants_from_your_spaces": "သင့်အဖွဲ့များမှ",
+  "chants_explore_more": "ထပ်မံ လေ့လာရန်",
+  "chants_create_chant_book": "ရွတ်ဖတ်စဉ် စာအုပ်",
+  "chants_open_chant": "ရွတ်ဆိုရန်စာ ဖွင့်ရန်",
+  "chants_your_spaces": "သင့်အဖွဲ့များ",
+  "chants_other_spaces": "အခြား အဖွဲ့များ",
+  "chants_search_hint_chant_books": "ရွတ်ဆိုရန်စာများနှင့် စာအုပ်များ ရှာဖွေရန်",
+  "chants_cant_find": "သင်ရှာနေသော စာသားကို မတွေ့ဘူးလား။",
+  "chants_request_text": "စာသား တောင်းဆိုရန်",
+  "chants_request_done": "တောင်းဆိုပြီးပါပြီ",
+  "chants_request_sent": "ကျေးဇူးတင်ပါသည်။ သင့်တောင်းဆိုမှုကို လက်ခံရရှိပါပြီ။",
+  "chants_request_limit": "ယနေ့ တောင်းဆိုမှု အများအပြား ပေးပို့ထားပြီးဖြစ်သည်။ နောက်မှ ထပ်ကြိုးစားပါ။",
+  "chants_with_audio": "အသံပါသော ရွတ်ဆိုရန်စာများ",
+  "chants_audio_chants": "အသံပါ ရွတ်ဆိုရန်စာများ",
+  "calendar_settings_title": "ပြက္ခဒိန် ဆက်တင်များ",
+  "calendar_menu_calendars": "ပြက္ခဒိန်များ",
+  "calendar_menu_birthday": "မွေးနေ့",
+  "calendar_choose_calendars": "ပြက္ခဒိန်များ ရွေးချယ်ရန်",
+  "calendar_default_label": "{name} (မူရင်း)",
+  "@calendar_default_label": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "calendar_from_your_groups": "သင့်အဖွဲ့များမှ",
+  "calendar_intro_calendars": "{count, plural,\n=1 {{names} ပြက္ခဒိန်}\nother {{names} ပြက္ခဒိန်များ}\n}",
+  "@calendar_intro_calendars": {
+    "placeholders": {
+      "names": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "calendar_list_and": "{first} နှင့် {last}",
+  "@calendar_list_and": {
+    "placeholders": {
+      "first": {
+        "type": "String"
+      },
+      "last": {
+        "type": "String"
+      }
+    }
+  },
+  "calendar_change": "ပြောင်းရန်",
+  "calendar_more_options": "နောက်ထပ် ရွေးချယ်စရာများ",
+  "calendar_todays_astrology": "ယနေ့ ဗေဒင်အဟော",
+  "calendar_astrology": "ဗေဒင်အဟော",
+  "calendar_day_repeated": "ရက် {day} (ထပ်ရက်)",
+  "@calendar_day_repeated": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "calendar_day_number": "ရက် {day}",
+  "@calendar_day_number": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "calendar_tibetan_year": "တိဗက်နှစ် {year}",
+  "@calendar_tibetan_year": {
+    "placeholders": {
+      "year": {
+        "type": "String"
+      }
+    }
+  },
+  "calendar_show_more_count": "နောက်ထပ် {count} ခု ပြရန်",
+  "@calendar_show_more_count": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "calendar_observance_medicine_buddha": "ဘေသဇ္ဇဂုရုဘုရားနေ့",
+  "calendar_observance_guru_rinpoche": "ဂုရုရင်ပိုချေနေ့",
+  "calendar_observance_dakini": "ဒါကိနီနေ့",
+  "calendar_observance_losar": "လိုဆာ · တိဗက်နှစ်သစ်ကူး",
+  "calendar_astrology_yours": "သင့်ဗေဒင်အဟော",
+  "calendar_astrology_general": "အထွေထွေ ဗေဒင်အဟော",
+  "calendar_astrology_month": "လ - {designation}",
+  "@calendar_astrology_month": {
+    "placeholders": {
+      "designation": {
+        "type": "String"
+      }
+    }
+  },
+  "calendar_birth_sign": "မွေးဖွားရာ ရာသီခွင်",
+  "calendar_tibetan_age": "တိဗက် အသက်",
+  "calendar_birth_mewa": "မွေးဖွားရာ မေဝါ",
+  "calendar_la_rests_at": "လာ (လိပ်ပြာ) တည်ရာ",
+  "calendar_gu_mig_title": "ဂူမစ်ဂ် နှစ်",
+  "calendar_gu_mig_body": " — အစဉ်အလာအရ အထူးသတိထား၍ အကာအကွယ်ကျင့်စဉ်များ ပွားများရသည့် နှစ်ဖြစ်သည်။",
+  "calendar_five_energies": "သင်၏ စွမ်းအင်ငါးပါး",
+  "calendar_energy": "စွမ်းအင်",
+  "calendar_this_year": "ယခုနှစ်",
+  "calendar_energy_life_force": "အသက်ဇီဝ (ဆော့ဂ်)",
+  "calendar_energy_body": "ခန္ဓာ (လူး)",
+  "calendar_energy_power": "ဘုန်းတန်ခိုး (ဝမ်ထန်)",
+  "calendar_energy_wind_horse": "ကံဇာတာ လေမြင်းပျံ (လုံတာ)",
+  "calendar_energy_soul": "လိပ်ပြာစွမ်းအင် (လာ)",
+  "calendar_rating_very_good": "အလွန်ကောင်း",
+  "calendar_rating_good": "ကောင်း",
+  "calendar_rating_neutral": "သင့်တင့်",
+  "calendar_rating_bad": "ညံ့",
+  "calendar_rating_very_bad": "အလွန်ညံ့",
+  "calendar_days_of_week": "သင်၏ နေ့နံရက်များ",
+  "calendar_soul_day": "လိပ်ပြာနေ့",
+  "calendar_life_force_day": "အသက်ဇီဝနေ့",
+  "calendar_obstacle_day": "အတားအဆီးနေ့",
+  "calendar_add_birthday_prompt": "သင်၏ မွေးဖွားရာ ရာသီခွင်၊ စွမ်းအင်ငါးပါးနှင့် နေ့နံရက်များကို ကြည့်ရှုရန် မွေးနေ့ထည့်ပါ။",
+  "calendar_add_birthday": "မွေးနေ့ ထည့်ရန်",
+  "calendar_daily_guidance": "နေ့စဉ် လမ်းညွှန်ချက်",
+  "calendar_lunar_mansion": "နက္ခတ်",
+  "calendar_solar_term": "နေသွား ရာသီကာလ",
+  "calendar_auspicious_times": "မင်္ဂလာအခါကောင်းများ",
+  "calendar_torma_offering": "တော်မာ ပူဇော်ခြင်း",
+  "calendar_empty_vase": "အိုးလွတ်အခါ",
+  "calendar_avoid": "ရှောင်ကြဉ်ရန်",
+  "calendar_guidance_naga_day": "နဂါးနေ့",
+  "calendar_guidance_flag_day": "ဆုတောင်းအလံ လွှင့်ထူခြင်း",
+  "calendar_guidance_fire_ritual": "မီးပူဇော်ပွဲ",
+  "calendar_guidance_hair_cutting": "ဆံပင်ညှပ်ခြင်း",
+  "calendar_guidance_inauspicious_day": "အမင်္ဂလာရက်",
+  "calendar_status_very_auspicious": "အလွန် မင်္ဂလာရှိသည်",
+  "calendar_status_auspicious": "မင်္ဂလာရှိသည်",
+  "calendar_status_neutral": "သာမန်",
+  "calendar_status_avoid": "ရှောင်ကြဉ်ရန်",
+  "calendar_status_caution": "သတိပြုရန်",
+  "calendar_status_not_recommended": "မပြုလုပ်သင့်ပါ",
+  "calendar_guidance_tag": "{type}: {status}",
+  "@calendar_guidance_tag": {
+    "placeholders": {
+      "type": {
+        "type": "String"
+      },
+      "status": {
+        "type": "String"
+      }
+    }
+  },
+  "calendar_astrology_unavailable": "ဤနေ့အတွက် ဗေဒင်အဟော မရရှိနိုင်သေးပါ။",
+  "calendar_birthday_title": "မွေးနေ့",
+  "calendar_birthday_privacy": "သင့်မွေးနေ့ကို သင်တစ်ဦးတည်းသာ မြင်နိုင်ပါသည်။ ဗေဒင်အဟော တွက်ချက်ရန်အတွက်သာ အသုံးပြုပါသည်။",
+  "calendar_remove_birthday": "မွေးနေ့ ဖယ်ရှားရန်",
+  "calendar_birthday_removed": "မွေးနေ့ ဖယ်ရှားပြီးပါပြီ",
+  "calendar_offline_toast": "အင်တာနက် ပြတ်တောက်နေပါသည်။ သိမ်းထားသော ရက်စွဲများကို ပြသနေပါသည်။",
+  "calendar_load_failed_toast": "ပြက္ခဒိန်ကို ဖွင့်၍မရပါ။",
+  "calendar_try_again": "ထပ်ကြိုးစားပါ"
 }

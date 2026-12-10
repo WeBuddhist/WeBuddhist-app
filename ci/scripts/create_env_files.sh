@@ -39,6 +39,8 @@ case "$server" in
     library_api_url="https://dev.library.webuddhist.com/api"
     # Speech-to-text worker host; empty hides the voice prayer mic.
     stt_api_url="https://webuddhist-worker-dev.onrender.com"
+    # The Learn tab (reels). Off: the dev API has no reel routes.
+    learn_tab_enabled="false"
     ;;
   staging)
     prefix="STAGING_"
@@ -47,6 +49,7 @@ case "$server" in
     library_api_url="https://testing.library.webuddhist.com/api"
     # From the STT_API_URL secret, shared with prod.
     stt_api_url="${STT_API_URL:-}"
+    learn_tab_enabled="true"
     ;;
   prod)
     prefix=""
@@ -58,6 +61,9 @@ case "$server" in
     # answers must declare voice recordings; see "Before setting STT_API_URL"
     # in lib/features/group_chat/doc/README.md.
     stt_api_url="${STT_API_URL:-}"
+    # The tab shows an error until the prod API serves the reel routes
+    # (GET /api/v2/feed/reels).
+    learn_tab_enabled="true"
     ;;
   *)
     echo "::error::Usage: create_env_files.sh <dev|staging|prod> (got '${server}')"
@@ -121,6 +127,8 @@ fi
   echo "LOCATIONIQ_TOKEN=${LOCATIONIQ_TOKEN:-}"
   # Voice prayer requests; the mic is hidden while this is empty.
   echo "STT_API_URL=${stt_api_url}"
+  # The Learn tab in the bottom bar; not a secret, so set above per server.
+  echo "LEARN_TAB_ENABLED=${learn_tab_enabled}"
 } > ".env.${server}"
 
 # --- Placeholders for the other two servers ----------------------------------
@@ -140,6 +148,7 @@ summary="$(cat <<EOF
 | WeBuddhist API | ${base_api_url} |
 | Library API | ${library_api_url} |
 | Speech-to-text worker (\`STT_API_URL\`) | $( [[ -n "$stt_api_url" ]] && echo "set" || echo "empty (mic hidden)") |
+| Learn tab (\`LEARN_TAB_ENABLED\`) | ${learn_tab_enabled} |
 | Library key (\`${prefix}LIBRARY_API_KEY\`) | set |
 | PostHog key (\`${prefix}POSTHOG_API_KEY\`) | $(set_or_empty "$(secret POSTHOG_API_KEY)") |
 EOF

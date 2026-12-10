@@ -2303,7 +2303,7 @@ class _AccumulationProgress extends StatelessWidget {
     final label = formatLabel;
     final progressText = counts == null
         ? ''
-        : '${numberFormat.format(counts.totalCount)} / ${numberFormat.format(counts.targetCount)}';
+        : '${numberFormat.format(counts.totalCount ?? 0)} / ${numberFormat.format(counts.targetCount)}';
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,

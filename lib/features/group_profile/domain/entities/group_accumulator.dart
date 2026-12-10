@@ -23,7 +23,11 @@ class GroupAccumulator extends Equatable {
   final DateTime? endDate;
   final bool? isJoined;
   final int memberCount;
-  final int totalCount;
+
+  /// Everyone's count toward [targetCount]. Null when the server did not
+  /// send it: the public lists and feeds leave it out, only the
+  /// accumulator's own detail carries it. Null is "unknown", not zero.
+  final int? totalCount;
 
   const GroupAccumulator({
     required this.id,
@@ -40,7 +44,7 @@ class GroupAccumulator extends Equatable {
     this.endDate,
     this.isJoined,
     this.memberCount = 0,
-    this.totalCount = 0,
+    this.totalCount,
   });
 
   bool get hasTextContent => textId != null && textId!.isNotEmpty;
@@ -52,10 +56,19 @@ class GroupAccumulator extends Equatable {
 
   double get progressFraction {
     if (targetCount <= 0) return 0;
-    return (totalCount / targetCount).clamp(0.0, 1.0);
+    return ((totalCount ?? 0) / targetCount).clamp(0.0, 1.0);
   }
 
-  int get progressPercent => (progressFraction * 100).round();
+  /// Whole percent, rounded down, as the Practice cards show it: 109 of
+  /// 1,220 is 8%, and 100% only shows once the target is reached.
+  int get progressPercent => percentOf(totalCount ?? 0, targetCount);
+
+  /// [total] of [target] as a whole percent, rounded down and capped at
+  /// 100. Whole-number maths: `(0.29 * 100).floor()` is 28, not 29.
+  static int percentOf(int total, int target) {
+    if (target <= 0 || total <= 0) return 0;
+    return (total * 100 ~/ target).clamp(0, 100);
+  }
 
   @override
   List<Object?> get props => [
@@ -121,7 +134,7 @@ class GroupAccumulatorDetail extends GroupAccumulator {
     super.endDate,
     super.isJoined,
     super.memberCount = 0,
-    super.totalCount = 0,
+    super.totalCount,
     this.totalTodayCount = 0,
     this.user,
     this.description,

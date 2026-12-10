@@ -94,6 +94,15 @@ class DeepLinkUrlBuilder {
     );
   }
 
+  /// A reel in the Learn feed: the app opens For you on it.
+  static Uri reelLink({required String reelId}) {
+    return Uri(
+      scheme: 'https',
+      host: _host,
+      pathSegments: ['open', 'reels', reelId],
+    );
+  }
+
   /// Returns a link that opens a group accumulation detail page.
   ///
   /// Format: https://webuddhist.com/open/group-accumulator/{accumulatorId}?group={groupId}

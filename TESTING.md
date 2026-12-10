@@ -27,14 +27,23 @@ server itself is "test" (it is what the testing TestFlight build uses).
 ### Before the first run (once)
 
 1. macOS with Xcode and at least one iOS Simulator
-   (`xcrun simctl list devices available` lists them).
-2. `flutter pub get` in the repository root.
-3. The settings file for the server you want, in the repository root:
+   (`xcrun simctl list devices available` lists them). Use an **iOS 26 or
+   newer** simulator, such as the default iPhone 17 Pro Max: built with Xcode
+   27, the app stops at launch on iOS 18 (`flutter_inappwebview_ios` needs
+   `libswiftWebKit.dylib`, which iOS 18 doesn't have). The run then waits
+   after "Xcode build done" and never ends; the crash report is in
+   `~/Library/Logs/DiagnosticReports/Runner-*.ips`.
+2. The Flutter version in `pubspec.yaml` (`environment: flutter:`) or newer:
+   `flutter --version`. An older Flutter fails at `flutter pub get`.
+3. `flutter pub get` in the repository root.
+4. The settings file for the server you want, in the repository root:
    `.env.staging` for test, `.env.dev` for dev. They are not in git; if you
    can run the app against that server (`flutter run --flavor prod -t lib/main_staging.dart`
    or `--flavor prod -t lib/main_dev.dart`), you already have it. Otherwise ask a teammate
    for it. Its `BASE_API_URL` must point at the API in the table above, or
-   the tests stop at once.
+   the tests stop at once. The app bundles `.env.dev`, `.env.staging` and
+   `.env.prod` (see `pubspec.yaml` assets), so the build needs all three in
+   the repository root, even though a run only reads one of them.
 
 ### On the test server
 
@@ -129,7 +138,7 @@ The script exits 0 only if every test passed.
 | Test | What it checks |
 |---|---|
 | `smoke_test.dart` | The app talks to the chosen server (not production), analytics are off, and it starts up to the login screen. |
-| `crawler_guest_test.dart` | As a guest: opens the four tabs (Home, Practice, Connect, Me) and 13 screens a guest can reach (Settings, About, Legal, Terms, Privacy, Notification settings, Practice explore, My practices, Bookmarks, Poems, Community feed, Group events, Calendar), and taps every enabled button, switch, chip and list row on each. |
+| `crawler_guest_test.dart` | As a guest (it types a name in the "What should we call you?" sheet): opens the four tabs (Home, Practice, Connect, Me) and 13 screens a guest can reach (Settings, About, Legal, Terms, Privacy, Notification settings, My practices, Bookmarks, Poems, Community feed, Group events, Calendar, Practice explore), and taps every enabled button, switch, chip and list row on each. |
 
 A signed-in crawl (Chats, Groups, Mala, Timers, Profile...) is not written yet. It
 needs a dedicated test account on the test server and a Firebase test phone
