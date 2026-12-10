@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_pecha/core/config/locale/locale_notifier.dart';
 import 'package:flutter_pecha/core/config/router/app_routes.dart';
 import 'package:flutter_pecha/core/error/exceptions.dart';
 import 'package:flutter_pecha/core/l10n/generated/app_localizations.dart';
@@ -157,6 +158,38 @@ void main() {
       expect(ds.translationLanguages, ['bo', 'bo']);
     });
 
+    test('a first page with nothing usable looks further before calling '
+        'the space empty', () async {
+      // Pages at skip 0 and 21 parse to nothing; the third has reels.
+      final ds = _SparseDatasource(emptyUpTo: 42, count: 50);
+      final notifier = SpaceReelsNotifier(spaceId: 's1', datasource: ds);
+      await notifier.ensureLoaded();
+      expect(ds.requests, [0, 21, 42]);
+      expect(notifier.state.reels, isNotEmpty);
+      expect(notifier.state.hasLoaded, isTrue);
+    });
+
+    test('more pages that add nothing are skipped, then left to a retry', () async {
+      // The first page has reels, then five pages with nothing usable.
+      final ds = _SparseDatasource(emptyFrom: 21, emptyUpTo: 126, count: 200);
+      final notifier = SpaceReelsNotifier(spaceId: 's1', datasource: ds);
+      await notifier.ensureLoaded();
+      final first = notifier.state.reels.length;
+
+      await notifier.loadMore();
+      // Five pages in a row added nothing: stop, keep the skip, offer a retry.
+      expect(ds.requests, [0, 21, 42, 63, 84, 105]);
+      expect(notifier.state.reels, hasLength(first));
+      expect(notifier.state.loadMoreFailed, isTrue);
+      expect(notifier.state.isLoadingMore, isFalse);
+      expect(notifier.state.nextSkip, 126);
+
+      await notifier.loadMore();
+      expect(ds.requests.last, 126);
+      expect(notifier.state.reels.length, greaterThan(first));
+      expect(notifier.state.loadMoreFailed, isFalse);
+    });
+
     test('a failed first page is kept as the error', () async {
       final ds = FakeSpaceReelsDatasource()
         ..failWith = const NetworkException('offline');
@@ -210,6 +243,28 @@ void main() {
 
     await undo!();
     expect(ids(), ['r1', 'r2']);
+  });
+
+  test('a new content language starts the space list over', () async {
+    SharedPreferences.setMockInitialValues({});
+    final ds = FakeSpaceReelsDatasource(reels: [_reel('r1'), _reel('r2')]);
+    final language = _ContentLanguage();
+    final container = ProviderContainer(
+      overrides: [
+        reelsRemoteDatasourceProvider.overrideWithValue(ds),
+        contentLanguageProvider.overrideWith((ref) => language),
+      ],
+    );
+    addTearDown(container.dispose);
+    final sub = container.listen(spaceReelsProvider('s1'), (_, _) {});
+    addTearDown(sub.close);
+    await container.read(spaceReelsProvider('s1').notifier).ensureLoaded();
+    expect(ds.translationLanguages, ['en']);
+
+    language.state = 'bo';
+    await pumpEventQueue();
+    expect(ds.translationLanguages, ['en', 'bo']);
+    expect(ds.requests, [0, 0]);
   });
 
   group('the space viewer', () {
@@ -327,4 +382,45 @@ class _NoEchoDatasource extends FakeSpaceReelsDatasource {
       limit: limit,
     );
   }
+}
+
+/// Pages whose skip is in [emptyFrom, emptyUpTo) come back with reels the
+/// parser skips: counted as received, but none usable.
+class _SparseDatasource extends FakeSpaceReelsDatasource {
+  _SparseDatasource({
+    this.emptyFrom = 0,
+    required this.emptyUpTo,
+    required this.count,
+  });
+
+  final int emptyFrom;
+  final int emptyUpTo;
+  final int count;
+
+  @override
+  Future<ReelListPage> fetchSpaceReels(
+    String spaceId, {
+    int skip = 0,
+    int limit = 21,
+    String? translationLanguage,
+  }) async {
+    requests.add(skip);
+    final end = (skip + limit).clamp(0, count);
+    final empty = skip >= emptyFrom && skip < emptyUpTo;
+    return ReelListPage(
+      reels: empty ? const [] : [for (var i = skip; i < end; i++) _reel('r$i')],
+      skip: skip,
+      limit: limit,
+      received: end - skip,
+      total: count,
+    );
+  }
+}
+
+class _ContentLanguage extends StateNotifier<String>
+    implements ContentLanguageNotifier {
+  _ContentLanguage() : super('en');
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }

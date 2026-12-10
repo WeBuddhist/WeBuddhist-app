@@ -81,6 +81,11 @@ class SpaceReelsNotifier extends StateNotifier<SpaceReelsState> {
   /// Three rows of the grid.
   static const pageSize = 21;
 
+  /// Pages in a row that may add nothing (only repeats, or reels the parser
+  /// skips) before loading stops: [refresh] shows what it has, [loadMore]
+  /// leaves a retry. As [ReelFeedNotifier.maxEmptyPages].
+  static const maxEmptyPages = 5;
+
   /// Bumped by every [refresh], so a page requested before it is dropped.
   int _generation = 0;
 
@@ -103,10 +108,32 @@ class SpaceReelsNotifier extends StateNotifier<SpaceReelsState> {
         translationLanguage: _translationLanguage?.call(),
       );
       if (!mounted || generation != _generation) return;
+      var reels = _dedupe(page.reels);
+      var nextSkip = page.nextSkip;
+      var hasMore = page.hasMore;
+      // A first page with nothing to show (reels the parser skips) while the
+      // server has more: look further before calling the space empty. The
+      // empty state has no grid end to ask for more.
+      for (
+        var emptyPages = 1;
+        reels.isEmpty && hasMore && emptyPages < maxEmptyPages;
+        emptyPages++
+      ) {
+        final next = await _datasource.fetchSpaceReels(
+          spaceId,
+          skip: nextSkip,
+          limit: pageSize,
+          translationLanguage: _translationLanguage?.call(),
+        );
+        if (!mounted || generation != _generation) return;
+        reels = _dedupe(next.reels);
+        nextSkip = next.nextSkip;
+        hasMore = next.hasMore;
+      }
       state = SpaceReelsState(
-        reels: _dedupe(page.reels),
-        nextSkip: page.nextSkip,
-        hasMore: page.hasMore,
+        reels: reels,
+        nextSkip: nextSkip,
+        hasMore: hasMore,
         hasLoaded: true,
       );
     } catch (e) {
@@ -120,24 +147,39 @@ class SpaceReelsNotifier extends StateNotifier<SpaceReelsState> {
     }
   }
 
+  /// Loads the next page. A page that adds no reel while the server has
+  /// more is followed by the next one: the viewer's loading page asks only
+  /// once, and would spin for good. After [maxEmptyPages] of those it stops
+  /// with a retry instead.
   Future<void> loadMore() async {
     if (!state.hasMore || state.isLoadingMore || state.isLoading) return;
     final generation = _generation;
     state = state.copyWith(isLoadingMore: true, loadMoreFailed: false);
     try {
-      final page = await _datasource.fetchSpaceReels(
-        spaceId,
-        skip: state.nextSkip,
-        limit: pageSize,
-        translationLanguage: _translationLanguage?.call(),
-      );
-      if (!mounted || generation != _generation) return;
-      state = state.copyWith(
-        reels: _dedupe([...state.reels, ...page.reels]),
-        nextSkip: page.nextSkip,
-        hasMore: page.hasMore,
-        isLoadingMore: false,
-      );
+      for (var emptyPages = 0; ;) {
+        final page = await _datasource.fetchSpaceReels(
+          spaceId,
+          skip: state.nextSkip,
+          limit: pageSize,
+          translationLanguage: _translationLanguage?.call(),
+        );
+        // A refresh started over meanwhile: this page is the old one's.
+        if (!mounted || generation != _generation) return;
+        final reels = _dedupe([...state.reels, ...page.reels]);
+        final added = reels.length > state.reels.length;
+        final gaveUp =
+            !added && page.hasMore && ++emptyPages >= maxEmptyPages;
+        final done = added || !page.hasMore || gaveUp;
+        // The skip is kept either way, so a retry goes on from here.
+        state = state.copyWith(
+          reels: reels,
+          nextSkip: page.nextSkip,
+          hasMore: page.hasMore,
+          isLoadingMore: !done,
+          loadMoreFailed: gaveUp,
+        );
+        if (done) return;
+      }
     } catch (e) {
       _logger.error('Failed to load more reels of $spaceId', e);
       if (mounted && generation == _generation) {
@@ -201,5 +243,10 @@ final spaceReelsProvider = StateNotifierProvider.autoDispose
         authProvider.select((a) => (a.isLoggedIn, a.isGuest, a.isGuestAccount)),
         (_, _) => notifier.refresh(),
       );
+      // Captions come translated into the content language, and loaded reels
+      // keep the one they were asked in: a new language starts over.
+      ref.listen(contentLanguageProvider, (previous, next) {
+        if (previous != next) notifier.refresh();
+      });
       return notifier;
     });
