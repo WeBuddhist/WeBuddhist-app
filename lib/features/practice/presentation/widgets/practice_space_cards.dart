@@ -302,6 +302,7 @@ class PracticeSpaceAccumulatorCard extends StatelessWidget {
     required this.accumulator,
     this.width = 300,
     this.imageHeight = railImageHeight,
+    this.fillHeight = false,
   });
 
   final GroupPractice practice;
@@ -309,8 +310,24 @@ class PracticeSpaceAccumulatorCard extends StatelessWidget {
   final double width;
   final double imageHeight;
 
+  /// Fill a bounded height, with the progress at the bottom, so cards of
+  /// one rail line up. Needs a bounded height, so leave it off in a
+  /// vertical list.
+  final bool fillHeight;
+
   /// Cover height in a horizontal rail.
   static const double railImageHeight = 120;
+
+  /// About how tall a rail card is at [scaler], for the loading skeleton:
+  /// the cover, padding and gaps (46), then the space name, a 2-line title
+  /// and the count, each through the text scaler so nonlinear scaling grows
+  /// them as the text grows. 233 at 1×. The rail itself sizes to its cards.
+  static double skeletonRailHeight(TextScaler scaler) =>
+      railImageHeight +
+      46 +
+      scaler.scale(11) * 1.4 +
+      scaler.scale(14) * 1.3 * 2 +
+      scaler.scale(11) * 1.4;
 
   void _open(BuildContext context) {
     final groupName = practice.groupName?.trim();
@@ -345,6 +362,73 @@ class PracticeSpaceAccumulatorCard extends StatelessWidget {
     final progress =
         target > 0 ? (accumulator.totalCount / target).clamp(0.0, 1.0) : 0.0;
     final groupName = practice.groupName?.trim() ?? '';
+
+    final details = Padding(
+      padding: const EdgeInsets.fromLTRB(10, 10, 10, 10),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          if (groupName.isNotEmpty) ...[
+            Row(
+              children: [
+                _Avatar(url: practice.groupAvatarUrl, size: 16),
+                const SizedBox(width: 6),
+                Expanded(
+                  child: Text(
+                    groupName,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(fontSize: 11, color: secondary),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 6),
+          ],
+          Text(
+            accumulator.title,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(
+              fontSize: 14,
+              fontWeight: FontWeight.w600,
+              height: 1.3,
+            ),
+          ),
+          if (target > 0) ...[
+            if (fillHeight) const Spacer(),
+            const SizedBox(height: 10),
+            ClipRRect(
+              borderRadius: BorderRadius.circular(4),
+              child: LinearProgressIndicator(
+                value: progress,
+                minHeight: 4,
+                backgroundColor: isDark ? AppColors.grey800 : AppColors.grey100,
+                valueColor: const AlwaysStoppedAnimation(AppColors.accentGold),
+              ),
+            ),
+            const SizedBox(height: 6),
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    '${numberFormat.format(accumulator.totalCount)} / '
+                    '${numberFormat.format(target)}',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(fontSize: 11, color: secondary),
+                  ),
+                ),
+                Text(
+                  '${(progress * 100).floor()}%',
+                  style: TextStyle(fontSize: 11, color: secondary),
+                ),
+              ],
+            ),
+          ],
+        ],
+      ),
+    );
 
     return GestureDetector(
       onTap: () => _open(context),
@@ -382,74 +466,7 @@ class PracticeSpaceAccumulatorCard extends StatelessWidget {
                 ),
               ),
             ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(10, 10, 10, 10),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  if (groupName.isNotEmpty) ...[
-                    Row(
-                      children: [
-                        _Avatar(url: practice.groupAvatarUrl, size: 16),
-                        const SizedBox(width: 6),
-                        Expanded(
-                          child: Text(
-                            groupName,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(fontSize: 11, color: secondary),
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 6),
-                  ],
-                  Text(
-                    accumulator.title,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w600,
-                      height: 1.3,
-                    ),
-                  ),
-                  if (target > 0) ...[
-                    const SizedBox(height: 10),
-                    ClipRRect(
-                      borderRadius: BorderRadius.circular(4),
-                      child: LinearProgressIndicator(
-                        value: progress,
-                        minHeight: 4,
-                        backgroundColor:
-                            isDark ? AppColors.grey800 : AppColors.grey100,
-                        valueColor: const AlwaysStoppedAnimation(
-                          AppColors.accentGold,
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: 6),
-                    Row(
-                      children: [
-                        Expanded(
-                          child: Text(
-                            '${numberFormat.format(accumulator.totalCount)} / '
-                            '${numberFormat.format(target)}',
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(fontSize: 11, color: secondary),
-                          ),
-                        ),
-                        Text(
-                          '${(progress * 100).floor()}%',
-                          style: TextStyle(fontSize: 11, color: secondary),
-                        ),
-                      ],
-                    ),
-                  ],
-                ],
-              ),
-            ),
+            if (fillHeight) Expanded(child: details) else details,
           ],
         ),
       ),
