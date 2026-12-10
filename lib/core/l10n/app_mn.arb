@@ -352,7 +352,7 @@
   "copied": "Хууллаа",
   "share": "Хуваалцах",
   "bookmark": "Хавчууруулга",
-  "collection_audio_versions": "Audio versions",
+  "collection_audio_versions": "Аудио хувилбарууд",
   "author": "Зохиогч",
   "plans_created": "Үүсгэсэн төлөвлөгөөнүүд",
   "ai_confirm": "Баталгаажуулах",
@@ -1567,5 +1567,952 @@
   "event_prayer_voice_nothing_heard": "Юу ч сонсогдсонгүй. Дахин оролдоно уу.",
   "event_prayer_voice_failed": "Дуу хоолойг текст болгож чадсангүй. Дахин оролдох эсвэл хүсэлтээ бичнэ үү.",
   "event_prayer_voice_mic_off": "Микрофон унтраалттай байна — Тохиргооноос асаана уу",
-  "event_prayer_too_long": "Хэт урт байна — хүсэлтээ богиносгоно уу"
+  "event_prayer_too_long": "Хэт урт байна — хүсэлтээ богиносгоно уу",
+  "mala_rounds_unit": "{count, plural,\n=1 {эрхи}\nother {эрхи}\n}",
+  "@mala_rounds_unit": {
+    "description": "Unit shown beside the number picked in the add mala rounds wheel",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "mala_hand_layout_tooltip": "Гарын байрлал солих",
+  "mala_settings_section": "Эрхиний тохиргоо",
+  "mala_speed_normal": "Энгийн",
+  "mala_show_full_mantra": "Тарнийг бүтнээр харуулах",
+  "onboarding_live_events_title": "Явагдаж буй арга хэмжээ:",
+  "onboarding_live_events_subtitle": "Нэгдэхийн тулд арга хэмжээг дарна уу.",
+  "onboarding_live_events_live_now": "Шууд явагдаж байна",
+  "onboarding_live_events_maybe_later": "Дараа болъё",
+  "onboarding_live_events_empty": "Яг одоо шууд арга хэмжээ алга. Та дараа Холбогдох хэсгээс арга хэмжээ хайх боломжтой.",
+  "onboarding_live_events_join_failed": "Энэ арга хэмжээнд нэгдэж чадсангүй. Дахин оролдоно уу.",
+  "see_more": "Дэлгэрэнгүй",
+  "connect_landing_title": "Буддын хамт олонтойгоо холбогдоорой",
+  "connect_ended": "Дууссан",
+  "connect_ended_on": "{date}-нд дууссан",
+  "@connect_ended_on": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "home_community_feed": "Хамт олноос",
+  "connect_event_accumulation_online": "Цахим",
+  "connect_event_accumulation_in_person": "Биечлэн",
+  "connect_event_has_ended": "Энэ арга хэмжээ дууссан",
+  "connect_event_participants_attended": "{count} хүн оролцсон",
+  "@connect_event_participants_attended": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "playback_speed": "Тоглуулах хурд",
+  "settings_signed_in_with_google": "Google-ээр нэвтэрсэн",
+  "settings_signed_in_with_apple": "Apple-ээр нэвтэрсэн",
+  "settings_signed_in_with_phone": "Утасны дугаараар нэвтэрсэн",
+  "settings_signed_in_as": "Нэвтэрсэн хаяг:",
+  "settings_calendar_row": "Хуанли",
+  "group_accumulator_practice_unavailable": "Энэ дадлагыг яг одоо нээх боломжгүй байна.",
+  "group_accumulator_view_practice": "Дадлага харах",
+  "group_accumulator_completed_recitations": "Та уншлагыг гүйцэтгэлээ",
+  "@group_accumulator_completed_recitations": {
+    "description": "Label above the big number of recitations at the end of a group chant"
+  },
+  "group_accumulator_recite_again": "Дахин унших",
+  "@group_accumulator_recite_again": {
+    "description": "Counts the recitation just finished and jumps back to the start of the chant"
+  },
+  "group_accumulator_finish_and_count": "Дуусгаад тоолох",
+  "@group_accumulator_finish_and_count": {
+    "description": "Counts the recitation just finished and ends the chant session"
+  },
+  "group_accumulator_finish_without_counting": "Тоолохгүй дуусгах",
+  "@group_accumulator_finish_without_counting": {
+    "description": "Ends the chant session without counting the recitation just finished"
+  },
+  "group_accumulator_recitations_counted": "{count, plural,\n=1 {1 уншлага тоологдлоо}\nother {{count} уншлага тоологдлоо}\n}",
+  "@group_accumulator_recitations_counted": {
+    "description": "Toast after Recite again; count is the recitations counted so far in this visit",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "group_accumulator_recitation_count_badge": "×{count}",
+  "@group_accumulator_recitation_count_badge": {
+    "description": "Running recitation count on the reader's section chip",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "undo": "Буцаах",
+  "group_recitation_collection_completed_title": "{collection} гүйцэлээ",
+  "@group_recitation_collection_completed_title": {
+    "placeholders": {
+      "collection": {
+        "type": "String"
+      }
+    }
+  },
+  "group_recitation_collection_dedication": "Энэхүү буяны хүчээр хамаг амьтан\nзовлонгоос ангижрах болтугай",
+  "verse_comments_title": "Сэтгэгдэл · {count}",
+  "@verse_comments_title": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "verse_likes_title": "Таалагдсан · {count}",
+  "@verse_likes_title": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "likes_title": "Таалагдсан",
+  "likes_empty": "Одоогоор таалагдсан даралт алга",
+  "verse_like_failed": "Таалагдсаныг шинэчилж чадсангүй. Дахин оролдоно уу",
+  "verse_comment_failed": "Сэтгэгдэл бичиж чадсангүй. Дахин оролдоно уу",
+  "verse_comment_replying_to": "{name}-д хариулж байна",
+  "@verse_comment_replying_to": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "chat_room_closed": "Энэ чат хаагдсан байна.",
+  "group_chat_message_too_far_back": "Энэ зурвас чатын нэлээд дээр байна",
+  "group_chat_keep_looking": "Үргэлжлүүлэн хайх",
+  "group_chat_preview_photo": "Зураг",
+  "group_chat_preview_photos": "{count, plural,\n=1 {1 зураг}\nother {{count} зураг}\n}",
+  "@group_chat_preview_photos": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "group_chat_preview_video": "Видео",
+  "group_chat_preview_videos": "{count, plural,\n=1 {1 видео}\nother {{count} видео}\n}",
+  "@group_chat_preview_videos": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "group_chat_preview_media": "Медиа",
+  "group_chat_media_upload_failed": "Медиа байршуулж чадсангүй. Дахин оролдоно уу",
+  "group_chat_media_sending": "{total}-аас {current}-г илгээж байна",
+  "@group_chat_media_sending": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "group_chat_media_failed": "Амжилтгүй",
+  "group_chat_media_share_title": "Чатад хуваалцах",
+  "group_chat_media_gallery": "Цомог",
+  "group_chat_media_camera": "Камер",
+  "group_chat_media_photo": "Зураг",
+  "group_chat_media_video": "Видео",
+  "group_chat_media_caption_hint": "Зурвас…",
+  "group_chat_media_camera_caption_hint": "Тайлбар нэмэх…",
+  "group_chat_media_send": "Илгээх",
+  "group_chat_media_limited_access": "Зөвхөн таны зөвшөөрсөн зургууд харагдаж байна.",
+  "group_chat_media_select_more": "Нэмж сонгох",
+  "group_chat_media_permission_title": "Зураг руу хандахыг зөвшөөрөх",
+  "group_chat_media_permission_body": "Зураг болон видео хуваалцахын тулд Тохиргоо хэсгээс зураг руу хандах эрхийг зөвшөөрнө үү.",
+  "group_chat_media_open_settings": "Тохиргоо нээх",
+  "group_chat_media_empty": "Энэ төхөөрөмж дээр зураг эсвэл видео олдсонгүй.",
+  "group_chat_media_empty_limited": "Таны зөвшөөрсөн зургууд энд хараахан алга.",
+  "group_chat_media_unreadable": "Зарим файлыг ачаалж чадаагүй тул сонголтоос хаслаа. Дахин сонгох эсвэл үлдсэнийг нь илгээнэ үү.",
+  "group_chat_media_photo_limit": "Дээд тал нь {count} зураг сонгох боломжтой.",
+  "@group_chat_media_photo_limit": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "group_chat_media_mixed_selection": "Дээд тал нь {count} зураг, эсвэл дангаар нь нэг видео илгээнэ үү.",
+  "@group_chat_media_mixed_selection": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "group_chat_media_video_unreadable": "Энэ видеог нээх боломжгүй байна. Өөрийг сонгоно уу.",
+  "group_chat_media_error_photo_too_large": "Энэ зургийг шахсан ч илгээхэд хэтэрхий том байна.",
+  "group_chat_media_error_too_large": "Энэ файл илгээхэд хэтэрхий том байна.",
+  "group_chat_media_error_too_long": "Видео дээд тал нь {max} байх боломжтой.",
+  "@group_chat_media_error_too_long": {
+    "placeholders": {
+      "max": {
+        "type": "String"
+      }
+    }
+  },
+  "group_chat_media_error_unsupported": "Энэ төрлийн файлыг илгээх боломжгүй.",
+  "group_chat_media_error_rate_limited": "Та маш олон зураг, видео хуваалцсан байна. Дараа дахин оролдоно уу.",
+  "group_chat_media_error_disabled": "Энэ чатад зураг болон видео идэвхгүй байна.",
+  "group_chat_media_video_busy": "Өөр видео бэлтгэгдэж байна. Түр хүлээгээд дахин оролдоно уу.",
+  "group_chat_media_video_too_large": "Энэ видео {size} МБ байна. Видео дээд тал нь {max} МБ байх тул нэмэх боломжгүй.",
+  "@group_chat_media_video_too_large": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "group_chat_media_video_too_long": "Энэ видео {duration} урттай байна. Видео дээд тал нь {max} байх тул нэмэх боломжгүй.",
+  "@group_chat_media_video_too_long": {
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      },
+      "max": {
+        "type": "String"
+      }
+    }
+  },
+  "group_chat_media_camera_too_large": "Энэ видео {size} МБ байна. Видео дээд тал нь {max} МБ байх боломжтой. Илүү богино бичлэг хийнэ үү.",
+  "@group_chat_media_camera_too_large": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "group_chat_media_camera_too_long": "Энэ видео {duration} урттай байна. Видео дээд тал нь {max} байх боломжтой. Илүү богино бичлэг хийнэ үү.",
+  "@group_chat_media_camera_too_long": {
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      },
+      "max": {
+        "type": "String"
+      }
+    }
+  },
+  "group_chat_media_position": "{total}-аас {index}",
+  "@group_chat_media_position": {
+    "placeholders": {
+      "index": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "group_chat_media_download": "Татах",
+  "group_chat_media_saved": "Зургийн цомогт хадгаллаа",
+  "group_chat_media_save_failed": "Хадгалж чадсангүй. Дахин оролдоно уу",
+  "group_chat_media_save_denied": "Хадгалахын тулд Тохиргоо хэсгээс зураг руу хандахыг зөвшөөрнө үү",
+  "group_chat_media_mute": "Дуу хаах",
+  "group_chat_media_unmute": "Дуу нээх",
+  "group_chat_browser_open_external": "Хөтчөөр нээх",
+  "group_chat_browser_copy_link": "Холбоос хуулах",
+  "group_chat_browser_link_copied": "Холбоос хууллаа",
+  "group_chat_browser_back": "Буцах",
+  "group_chat_browser_forward": "Урагш",
+  "group_chat_browser_load_failed": "Энэ хуудсыг ачаалж чадсангүй",
+  "group_post_in_app_content": "Апп доторх агуулга",
+  "group_post_add_in_app_content_title": "Апп доторх агуулга нэмэх",
+  "group_post_in_app_content_empty": "Одоогоор нэмэх зүйл алга",
+  "event_prayer_hint_intention": "Залбирал хүсэх сэдэв: {topics}",
+  "@event_prayer_hint_intention": {
+    "placeholders": {
+      "topics": {
+        "type": "String"
+      }
+    }
+  },
+  "group_prayer_closed": "Энэ орон зайд залбирлын хүсэлт хаагдсан байна",
+  "group_prayer_delete_body": "Энэ орон зайн бүх гишүүнд харагдахгүй болно.",
+  "event_prayer_my_count": "+{count}",
+  "@event_prayer_my_count": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "event_prayer_edit_request": "Залбирлын хүсэлт засах",
+  "event_prayer_delete_title": "Залбирлын хүсэлт устгах уу?",
+  "event_prayer_delete_body": "Энэ арга хэмжээний бүх хүнд харагдахгүй болно.",
+  "event_prayer_delete_failed": "Залбирлын хүсэлтийг устгаж чадсангүй",
+  "event_prayer_sort_by": "Зориулан залбирах",
+  "event_prayer_sort_needs_prayers": "Залбирал хэрэгтэй",
+  "event_prayer_sort_most_prayed": "Хамгийн их залбирсан",
+  "event_prayer_sort_newest": "Хамгийн шинэ",
+  "event_prayer_sort_oldest": "Хамгийн хуучин",
+  "event_prayer_sort_by_intention": "Зориулгаар",
+  "event_prayer_clear_intention": "Зориулга арилгах",
+  "event_prayer_filter_empty_title": "Тохирох хүсэлт олдсонгүй",
+  "event_prayer_filter_empty_body": "Өөр эрэмбэ эсвэл зориулга сонгож үзнэ үү",
+  "event_prayer_see_translation": "Орчуулга харах",
+  "event_prayer_see_original": "Эх хувийг харах",
+  "event_prayer_translated_from": "{language} хэлнээс орчуулав",
+  "@event_prayer_translated_from": {
+    "placeholders": {
+      "language": {
+        "type": "String"
+      }
+    }
+  },
+  "event_prayer_translated": "Орчуулсан",
+  "event_prayer_sort_mine": "Миний залбирлууд",
+  "event_prayer_section_active": "Идэвхтэй",
+  "event_prayer_section_accomplished": "Биелсэн",
+  "event_prayer_mark_accomplished": "Биелсэн",
+  "event_prayer_mark_active": "Идэвхтэй болгох",
+  "event_prayer_mine_empty_title": "Та одоогоор залбирлын хүсэлт оруулаагүй байна",
+  "event_prayer_mine_empty_body": "Таны энд нийтэлсэн хүсэлтүүд энэ жагсаалтад харагдана",
+  "event_prayer_update_failed": "Залбирлын хүсэлтийг шинэчилж чадсангүй",
+  "event_prayer_find": "Зориулан залбирах хүсэлт олох",
+  "event_prayer_random": "Санамсаргүй",
+  "event_prayer_finding": "Ерөөл, залбирлын хүсэлт хайж байна...",
+  "event_prayer_found": "Энэ хүнд таны залбирал хэрэгтэй байна",
+  "event_prayer_skip": "Алгасах",
+  "event_prayer_next": "Дараагийн залбирлын хүсэлт",
+  "event_prayer_be_first": "Хамгийн түрүүнд залбираарай",
+  "event_prayer_random_empty_title": "Одоогоор залбирах хүсэлт алга",
+  "event_prayer_random_empty_body": "Өөр хэн ч энд хараахан хүсэлт оруулаагүй байна",
+  "event_prayer_random_failed": "Залбирал олж чадсангүй",
+  "event_prayer_people_count": "{count, plural,\n=1 {1 хүн}\nother {{count} хүн}\n}",
+  "@event_prayer_people_count": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "event_prayer_prayers_count": "{count, plural,\n=1 {1 залбирал}\nother {{count} залбирал}\n}",
+  "@event_prayer_prayers_count": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "me_prayer_requests": "Миний залбирлын хүсэлтүүд",
+  "me_prayer_requests_empty_title": "Одоогоор залбирлын хүсэлт алга",
+  "me_prayer_requests_empty_body": "Орон зай болон арга хэмжээнд оруулсан таны хүсэлтүүд энд харагдана",
+  "me_prayer_delete_body": "Тухайн орон зай эсвэл арга хэмжээний бүх хүнд харагдахгүй болно.",
+  "connect_failed_load_discover_groups_error": "Орон зайнуудыг ачаалж чадсангүй",
+  "connect_failed_like_post_error": "Нийтлэлд таалагдсан дарж чадсангүй",
+  "connect_failed_unlike_post_error": "Таалагдсаныг буцааж чадсангүй",
+  "group_events_load_error": "Арга хэмжээг ачаалж чадсангүй. Дахин оролдоно уу.",
+  "group_events_empty": "Одоогоор арга хэмжээ алга",
+  "group_events_empty_message": "Анхны цугларалтаа үүсгээрэй — гишүүдэд мэдэгдэл очно.",
+  "group_event_create_button": "Арга хэмжээ үүсгэх",
+  "group_event_new_title": "Шинэ арга хэмжээ",
+  "group_event_step_of": "Алхам {current} / {total}",
+  "@group_event_step_of": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "group_event_step_about": "Тухай",
+  "group_event_cover_image": "Нүүр зураг",
+  "group_event_add_cover_photo": "Нүүр зураг нэмэх",
+  "group_event_change_cover": "Солих",
+  "group_event_name_and_description": "Нэр ба тайлбар",
+  "group_event_name_label": "Арга хэмжээний нэр",
+  "group_event_name_hint": "ж.нь: Лхагва гаргийн хамтын дадлага",
+  "group_event_description_label": "Тайлбар (заавал биш)",
+  "group_event_description_hint": "Хамтдаа ямар дадлага хийх вэ? Авчрах зүйл бий юу?",
+  "group_event_write": "Бичих",
+  "group_event_preview": "Урьдчилан харах",
+  "group_event_preview_empty": "Урьдчилан харах зүйл алга",
+  "group_event_continue": "Үргэлжлүүлэх",
+  "group_event_name_required_hint": "Үргэлжлүүлэхийн тулд арга хэмжээний нэр оруулна уу",
+  "group_event_languages_title": "Арга хэмжээний хэлнүүд",
+  "group_event_languages_add": "Хэл нэмэх",
+  "group_event_languages_hint": "Таны орон зайн хэлнүүдээс урьдчилан сонгосон. Уншигчид боломжтой үед арга хэмжээг өөрийн хэлээр харна.",
+  "group_event_discard_title": "Арга хэмжээг цуцлах уу?",
+  "group_event_discard_message": "Таны оруулсан мэдээлэл устах болно",
+  "group_event_format_bold": "Тод",
+  "group_event_format_italic": "Налуу",
+  "group_event_format_heading": "Гарчиг",
+  "group_event_format_bullet_list": "Цэгтэй жагсаалт",
+  "group_event_format_numbered_list": "Дугаарласан жагсаалт",
+  "group_event_format_link": "Холбоос",
+  "group_event_link_title": "Холбоос оруулах",
+  "group_event_link_text_hint": "Текст",
+  "group_event_link_url_hint": "https://",
+  "group_event_link_insert": "Оруулах",
+  "group_event_step_when_where": "Хэзээ ба хаана",
+  "group_event_when": "Хэзээ",
+  "group_event_where": "Хаана",
+  "group_event_one_time": "Нэг удаагийн",
+  "group_event_recurring": "Давтагддаг",
+  "group_event_date": "Огноо",
+  "group_event_start_date": "Эхлэх огноо",
+  "group_event_end_date": "Дуусах огноо",
+  "group_event_first_date": "Эхний огноо",
+  "group_event_choose_date": "Огноо сонгох",
+  "group_event_multi_day": "Олон өдрийн арга хэмжээ",
+  "group_event_all_day": "Бүтэн өдөр",
+  "group_event_all_day_hint": "Арга хэмжээний хуудсанд бүтэн өдөр гэж харагдана.",
+  "group_event_start_time": "Эхлэх цаг",
+  "group_event_end_time": "Дуусах цаг",
+  "group_event_add_start_time": "Эхлэх цаг нэмэх",
+  "group_event_add_end_time": "Дуусах цаг нэмэх",
+  "group_event_time_starts": "{time}-д эхэлнэ",
+  "@group_event_time_starts": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "group_event_time_ends": "{time}-д дуусна",
+  "@group_event_time_ends": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "group_event_timezone": "Цагийн бүс",
+  "group_event_repeats": "Давтамж",
+  "group_event_choose_repeats": "Давтагдах хэлбэр сонгох",
+  "group_event_duration": "Үргэлжлэх хугацаа",
+  "group_event_duration_decrease": "Хугацааг багасгах",
+  "group_event_duration_increase": "Хугацааг нэмэгдүүлэх",
+  "group_event_duration_days": "{count, plural,\n=1 {1 өдөр}\nother {{count} өдөр}\n}",
+  "@group_event_duration_days": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "group_event_repeats_weekly": "Долоо хоног бүрийн {weekday}-д",
+  "@group_event_repeats_weekly": {
+    "placeholders": {
+      "weekday": {
+        "type": "String"
+      }
+    }
+  },
+  "group_event_repeats_monthly": "Сар бүрийн {day}-нд",
+  "@group_event_repeats_monthly": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "group_event_repeats_monthly_lunar": "Билгийн сар бүрийн шинийн {day}-нд",
+  "@group_event_repeats_monthly_lunar": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "group_event_repeats_yearly": "Жил бүрийн {date}-нд",
+  "@group_event_repeats_yearly": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "group_event_repeats_yearly_lunar": "Жил бүрийн энэхүү билгийн өдөр",
+  "group_event_full_moon": "Тэргэл сар",
+  "group_event_new_moon": "Шинэ сар",
+  "group_event_gregorian": "Аргын тоолол",
+  "group_event_tibetan_lunar": "Төвд билгийн тоолол",
+  "group_event_next_dates": "Дараагийн огноонууд",
+  "group_event_repeats_hint": "Сонголтууд нь эхний огноонд суурилсан болно.",
+  "group_event_in_person": "Биечлэн",
+  "group_event_live": "Шууд",
+  "group_event_both": "Аль аль нь",
+  "group_event_venue": "Байршил",
+  "group_event_add_venue": "Байршил нэмэх",
+  "group_event_venue_search_hint": "Дүүрэг, гудамж эсвэл газар хайх",
+  "group_event_venue_no_results": "Газар олдсонгүй",
+  "group_event_venue_search_error": "Одоогоор хайлт хийх боломжгүй байна",
+  "group_event_drop_pin": "Цэг тэмдэглэх",
+  "group_event_drop_pin_hint": "Газрын зураг дээр цэг сонгох",
+  "group_event_pin_marker": "Арга хэмжээний байршил",
+  "group_event_selected_location": "Сонгосон байршил",
+  "group_event_pin_unnamed": "Тэмдэглэсэн байршил",
+  "group_event_confirm_location": "Байршил баталгаажуулах",
+  "group_event_name_location": "Байршилд нэр өгөх",
+  "group_event_venue_name": "Газрын нэр",
+  "group_event_venue_name_hint": "ж.нь: Очирваань Номын Төв",
+  "group_event_save_venue": "Байршил хадгалах",
+  "group_event_live_link": "Шууд дамжуулалтын холбоос",
+  "group_event_live_link_hint": "youtube.com/… эсвэл уулзалтын холбоос",
+  "group_event_use_channel_link": "Сувгийн холбоос ашиглах",
+  "group_event_live_link_youtube_help": "Таны орон зайн YouTube шууд дамжуулалт. WeBuddhist дотор тоглогдоно. Солих бол өөр холбоос хуулж тавина уу.",
+  "group_event_live_link_custom_help": "Тусгай холбоос. Үзэгчид WeBuddhist-ээс гадна нээж үзнэ.",
+  "group_event_live_link_invalid": "Энэ нь хүчинтэй холбоос биш байна",
+  "group_event_pick_date_hint": "Үргэлжлүүлэхийн тулд огноо сонгоно уу",
+  "group_event_pick_repeats_hint": "Үргэлжлүүлэхийн тулд давтамж сонгоно уу",
+  "group_event_end_date_hint": "Дуусах огноо нь эхлэх огнооноос хойш байх ёстой",
+  "group_event_end_time_hint": "Дуусах цаг эхлэх цагаас хойш байх ёстой",
+  "group_event_venue_hint": "Үргэлжлүүлэхийн тулд байршил сонгоно уу",
+  "group_event_link_required_hint": "Үргэлжлүүлэхийн тулд уулзалтын холбоос нэмнэ үү",
+  "group_event_map_attribution": "© OpenStreetMap оролцогчид",
+  "group_event_step_practices": "Дадлага ба бичлэг",
+  "group_event_optional_note": "Энд буй бүх мэдээллийг заавал бөглөх шаардлагагүй. Дараа нь нэмж болно.",
+  "group_event_practices_section": "Арга хэмжээний дадлагууд",
+  "group_event_add_practice": "Дадлага нэмэх",
+  "group_event_practice_search_hint": "Орон зайнхаа дадлагуудаас хайх",
+  "group_event_practice_filter_all": "Бүгд",
+  "group_event_practice_filter_content": "Төлөвлөгөө ба цуврал",
+  "group_event_practice_filter_collections": "Уншлагын цоморлог",
+  "group_event_practice_filter_accumulators": "Хуримтлал",
+  "group_event_practice_rule": "Нэг арга хэмжээнд нэг төлөвлөгөө эсвэл цуврал, нэг уншлагын цоморлог сонгоно. Хуримтлалыг хүссэн тоогоор нэмж болно.",
+  "group_event_practice_replaced": "{chosen}-г сонгосноор {previous} солигдлоо.",
+  "@group_event_practice_replaced": {
+    "placeholders": {
+      "chosen": {
+        "type": "String"
+      },
+      "previous": {
+        "type": "String"
+      }
+    }
+  },
+  "group_event_practices_empty": "Энэ орон зайд одоогоор дадлага алга",
+  "group_event_practices_load_error": "Дадлагуудыг ачаалж чадсангүй. Дахин оролдоно уу.",
+  "group_event_practices_none_match": "Тохирох дадлага олдсонгүй",
+  "group_event_add_practices_count": "{count, plural,\n=0 {Дадлага нэмэх}\n=1 {1 дадлага нэмэх}\nother {{count} дадлага нэмэх}\n}",
+  "@group_event_add_practices_count": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "group_event_counted_by": "Тоолох хэлбэр",
+  "group_event_count_mode_title": "Хэн тооллогыг оруулах вэ?",
+  "group_event_count_mode_attendees": "Оролцогчид апп дотор нэмнэ",
+  "group_event_count_mode_attendees_hint": "Хүн бүр арга хэмжээний үеэр болон дараа нь өөрийн уншлагын тоог оруулна",
+  "group_event_count_mode_admin": "Админ биечлэн ирсэн оролцогчдын өмнөөс нэмнэ",
+  "group_event_count_mode_admin_hint": "Нийт тоог та оруулна (хүний тоо × уншсан тоо)",
+  "group_event_count_mode_admin_short": "Админ нэмнэ",
+  "group_event_count_mode_attendees_taken": "Өөр хуримтлалд аль хэдийн ашиглагдаж байна. Оролцогчид нэг арга хэмжээнд зөвхөн нэг хуримтлалд тоо нэмэх боломжтой.",
+  "group_event_remove_practice": "{title}-г хасах",
+  "@group_event_remove_practice": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "group_event_videos_section": "Танилцуулга бичлэгүүд",
+  "group_event_videos_hint": "Арга хэмжээний «Тухай» хуудсанд харагдана. Арга хэмжээг танилцуулах, юу болохыг тайлбарлахад ашиглаарай.",
+  "group_event_add_video": "Бичлэг нэмэх",
+  "group_event_video_link": "YouTube холбоос",
+  "group_event_video_link_hint": "https://youtu.be/…",
+  "group_event_paste": "Буулгах",
+  "group_event_video_loading": "Бичлэгийн мэдээллийг татаж байна…",
+  "group_event_video_invalid": "Энэ YouTube холбоос биш байна. YouTube-ийн холбоос буулгана уу.",
+  "group_event_video_source": "YouTube",
+  "group_event_video_untitled": "YouTube бичлэг",
+  "group_event_remove_video": "Бичлэг хасах",
+  "group_event_skip": "Алгасах",
+  "group_event_step_review": "Шалгаад нийтлэх",
+  "group_event_review_event": "Арга хэмжээ",
+  "group_event_review_settings": "Тохиргоо",
+  "group_event_review_name": "Нэр",
+  "group_event_review_languages": "Хэл",
+  "group_event_review_when": "Хэзээ",
+  "group_event_review_where": "Хаана",
+  "group_event_review_live_link": "Шууд холбоос",
+  "group_event_review_practices": "Дадлагууд",
+  "group_event_review_videos": "Танилцуулга бичлэгүүд",
+  "group_event_review_event_settings": "Арга хэмжээний тохиргоо",
+  "group_event_review_none": "Байхгүй",
+  "group_event_review_tap_hint": "Өөрчлөх мөр дээрээ дарна уу.",
+  "group_event_review_notify_hint": "Нийтлэх үед гишүүдэд мэдэгдэл очно.",
+  "group_event_review_more": "{first} + өөр {count}",
+  "@group_event_review_more": {
+    "placeholders": {
+      "first": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "group_event_review_recurring_from": "{rule} · {times} · {date}-аас эхлэн",
+  "@group_event_review_recurring_from": {
+    "placeholders": {
+      "rule": {
+        "type": "String"
+      },
+      "times": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "group_event_review_youtube_live": "YouTube шууд дамжуулалт",
+  "group_event_review_online": "Онлайн",
+  "group_event_chat_on": "Чат нээлттэй",
+  "group_event_chat_off": "Чат хаалттай",
+  "group_event_notifications_on": "Мэдэгдэл нээлттэй",
+  "group_event_notifications_off": "Мэдэгдэл хаалттай",
+  "group_event_all_intentions": "Бүх ерөөл зориулга",
+  "group_event_intentions_count": "{count, plural,\n=1 {1 ерөөл зориулга}\nother {{count} ерөөл зориулга}\n}",
+  "@group_event_intentions_count": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "group_event_publish": "Нийтлэх",
+  "group_event_publish_error": "Арга хэмжээг нийтэлж чадсангүй. Дахин оролдоно уу",
+  "group_event_settings_title": "Арга хэмжээний тохиргоо",
+  "group_event_settings_chat": "Арга хэмжээний чат",
+  "group_event_settings_chat_hint": "Арга хэмжээнд тусдаа чат үүсгэж, гишүүд ярилцах болон залбирлын хүсэлтээ илгээх боломжтой болно.",
+  "group_event_settings_notifications": "Мэдэгдэл",
+  "group_event_settings_notifications_hint": "Нийтлэх үеийн мэдэгдэл, эхлэхээс өмнөх сануулга болон таны өөрийн илгээх мэдэгдлүүд.",
+  "group_event_settings_intentions": "Залбирлын зориулга",
+  "group_event_settings_intentions_hint": "Бүх зориулгыг зөвшөөрөхийн тулд алийг нь ч чагтлахгүй орхино уу.",
+  "group_event_settings_intentions_error": "Зориулгуудыг одоо ачаалах боломжгүй байна.",
+  "group_event_published_title": "Нийтлэгдлээ",
+  "group_event_published_headline": "{name} нийтлэгдлээ",
+  "@group_event_published_headline": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "group_event_published_message": "{group}-ийн гишүүдэд мэдэгдэл очлоо. Та арга хэмжээний хуудаснаас хэзээ ч засаж болно.",
+  "@group_event_published_message": {
+    "placeholders": {
+      "group": {
+        "type": "String"
+      }
+    }
+  },
+  "group_event_published_message_silent": "Та арга хэмжээний хуудаснаас хэзээ ч засаж болно.",
+  "group_event_view_event": "Арга хэмжээг үзэх",
+  "group_event_drafts_section": "Ноорог",
+  "group_event_draft_label": "Ноорог",
+  "group_event_draft_untitled": "Нэргүй арга хэмжээ",
+  "group_event_draft_menu_continue": "Үргэлжлүүлэн засах",
+  "group_event_draft_menu_delete": "Ноорог устгах",
+  "group_event_draft_menu_delete_hint": "Үүнийг буцаах боломжгүй",
+  "group_event_draft_saved": "Ноорог болгон хадгаллаа",
+  "group_event_draft_save_error": "Ноорог хадгалж чадсангүй. Дахин оролдоно уу",
+  "group_event_draft_deleted": "Ноорог устгагдлаа",
+  "group_event_draft_delete_error": "Ноорог устгаж чадсангүй. Дахин оролдоно уу",
+  "group_event_draft_delete_title": "Ноорог устгах уу?",
+  "group_event_draft_delete_message": "Энэ ноорог бүрмөсөн устах болно",
+  "group_event_edit_draft_title": "Ноорог засах",
+  "group_event_edit_title": "Арга хэмжээ засах",
+  "group_event_save_changes": "Өөрчлөлтийг хадгалах",
+  "group_event_changes_saved": "Өөрчлөлтийг хадгаллаа",
+  "group_event_manage": "Арга хэмжээ удирдах",
+  "group_event_manage_details": "Дэлгэрэнгүй",
+  "group_event_manage_counts": "Тооллого",
+  "group_event_manage_accumulations": "Хуримтлал",
+  "group_event_manage_admin_adds_pending": "Админ нэмнэ",
+  "group_event_manage_admin_adds": "Админ нэмнэ · одоогоор {count}",
+  "@group_event_manage_admin_adds": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "group_event_manage_attendees_add_pending": "Оролцогчид апп дотор нэмнэ",
+  "group_event_manage_attendees_add": "{people, plural,\n=1 {Оролцогчид апп дотор нэмнэ · 1 хүнээс {count}}\nother {Оролцогчид апп дотор нэмнэ · {people} хүнээс {count}}\n}",
+  "@group_event_manage_attendees_add": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      },
+      "people": {
+        "type": "int"
+      }
+    }
+  },
+  "group_event_manage_add_count": "Тоо нэмэх",
+  "group_event_manage_no_accumulations": "Энэ арга хэмжээнд хуримтлал байхгүй байна.",
+  "group_event_manage_recurring_note": "Давтагддаг арга хэмжээнд оролцогчдын жагсаалт хадгалагдахгүй. Бүх удаагийн тооллого хоорондоо нэмэгдэнэ.",
+  "group_event_in_person_of_target": "{target}-аас {count}",
+  "@group_event_in_person_of_target": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      },
+      "target": {
+        "type": "String"
+      }
+    }
+  },
+  "group_event_in_person_in_total": "Нийт {count}",
+  "@group_event_in_person_in_total": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "group_event_in_person_legend_app": "Апп",
+  "group_event_in_person_legend_in_person": "Биечлэн",
+  "group_event_in_person_add_day": "Өдөр нэмэх",
+  "group_event_in_person_day": "Өдөр",
+  "group_event_in_person_count": "Тоо",
+  "group_event_in_person_empty": "Биечлэн оролцсон тооллого одоогоор алга.",
+  "group_event_in_person_invalid_count": "1 ба түүнээс дээш бүхэл тоо оруулна уу",
+  "group_event_in_person_added": "Биечлэн оролцсон тооллого нэмэгдлээ",
+  "group_event_in_person_updated": "Биечлэн оролцсон тооллого шинэчлэгдлээ",
+  "group_event_in_person_deleted": "Биечлэн оролцсон тооллого устгагдлаа",
+  "group_event_in_person_delete_title": "Биечлэн оролцсон тооллогыг устгах уу?",
+  "group_event_in_person_delete_message": "{day}-ны {count} нь нийт хуримтлалаас хасагдах болно.",
+  "@group_event_in_person_delete_message": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      },
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "group_event_in_person_exists": "Энэ өдөрт аль хэдийн тоо орсон байна. Оронд нь засна уу.",
+  "group_event_in_person_no_accumulation": "Биечлэн оролцсон тооллогыг бүртгэхийн тулд энэ арга хэмжээнд бүлгийн хуримтлал холбоно уу.",
+  "group_event_in_person_save_error": "Тооллогыг хадгалж чадсангүй.",
+  "group_event_in_person_load_more": "Цааш ачаалах",
+  "mala_failed_load_catalogue_error": "Сан ачаалж чадсангүй",
+  "chant_collection_reload_error": "Дарааллыг өөрчлөхийн тулд уншлагын цоморлогийг дахин ачаалж чадсангүй",
+  "chant_collection_reorder_error": "Уншлагын дарааллыг өөрчилж чадсангүй",
+  "timer_duration_label": "ХУГАЦАА",
+  "timer_ambient_sound_label": "ДЭВСГЭР ЧИМЭЭ",
+  "timer_begin_session": "Суудал эхлэх",
+  "timer_save_changes": "Өөрчлөлтийг хадгалах",
+  "timer_new_title": "Шинэ цаг хэмжигч",
+  "timer_title_hint": "Гарчиг...",
+  "timer_edit_title": "Цаг хэмжигч засах",
+  "timer_your_timers": "Таны цаг хэмжигчүүд",
+  "timer_ambient_sounds_title": "Дэвсгэр чимээ",
+  "timer_ambient_sound_none": "Үндсэн (чимээгүй)",
+  "timer_ambient_sounds_load_error": "Дэвсгэр чимээг ачаалж чадсангүй",
+  "timer_volume_label": "ДУУНЫ ТҮВШИН",
+  "timer_duration_title": "Хугацаа",
+  "timer_edit": "Цаг хэмжигч засах",
+  "timer_delete": "Цаг хэмжигч устгах",
+  "timer_delete_title": "Цаг хэмжигчийг устгах уу?",
+  "timer_delete_message": "Энэ цаг хэмжигч таны жагсаалтаас хасагдах болно.",
+  "timer_duration_must_be_greater_than_error": "Хугацаа 0-ээс их байх ёстой",
+  "timer_duplicate_setup": "Ийм хугацаа, чимээ, гарчигтай цаг хэмжигч аль хэдийн байна.",
+  "timer_create_custom": "Өөрийн цаг хэмжигч үүсгэх",
+  "timer_starting": "Эхэлж байна...",
+  "timer_duration_hours": "цаг",
+  "timer_duration_hr": "цаг",
+  "timer_duration_sec": "сек",
+  "timer_resume": "Үргэлжлүүлэх",
+  "timer_paused_caption": "Түр зогссон · үргэлжлүүлэхийн тулд дарна уу",
+  "timer_discard_title": "Энэ хичээлийг цуцлах уу?",
+  "timer_discard_message": "Таны {elapsed} хугацааны дадлага хадгалагдахгүй",
+  "@timer_discard_message": {
+    "placeholders": {
+      "elapsed": {
+        "type": "String"
+      }
+    }
+  },
+  "timer_save_session": "Хичээл хадгалах",
+  "timer_session_saved": "Хичээл хадгалагдлаа",
+  "timer_session_complete": "Хичээл дууслаа",
+  "timer_saved_to_practice": "{elapsed} · таны дадлагад хадгалагдлаа",
+  "@timer_saved_to_practice": {
+    "placeholders": {
+      "elapsed": {
+        "type": "String"
+      }
+    }
+  },
+  "calendar_settings_title": "Хуанлийн тохиргоо",
+  "calendar_menu_calendars": "Хуанлиуд",
+  "calendar_menu_birthday": "Төрсөн өдөр",
+  "calendar_choose_calendars": "Хуанли сонгох",
+  "calendar_default_label": "{name} (үндсэн)",
+  "@calendar_default_label": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "calendar_from_your_groups": "Таны бүлгүүдээс",
+  "calendar_intro_calendars": "{count, plural,\n=1 {{names} хуанли}\nother {{names} хуанлиуд}\n}",
+  "@calendar_intro_calendars": {
+    "placeholders": {
+      "names": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "calendar_list_and": "{first} ба {last}",
+  "@calendar_list_and": {
+    "placeholders": {
+      "first": {
+        "type": "String"
+      },
+      "last": {
+        "type": "String"
+      }
+    }
+  },
+  "calendar_change": "Өөрчлөх",
+  "calendar_more_options": "Бусад сонголт",
+  "calendar_todays_astrology": "Өнөөдрийн зурхай",
+  "calendar_astrology": "Зурхай",
+  "calendar_day_repeated": "Билгийн {day} (давхар өдөр)",
+  "@calendar_day_repeated": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "calendar_day_number": "Билгийн {day}",
+  "@calendar_day_number": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "calendar_tibetan_year": "Төвдийн {year} он",
+  "@calendar_tibetan_year": {
+    "placeholders": {
+      "year": {
+        "type": "String"
+      }
+    }
+  },
+  "calendar_show_more_count": "Өөр {count}-г харах",
+  "@calendar_show_more_count": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "calendar_observance_medicine_buddha": "Манал бурхны дүйцэн өдөр",
+  "calendar_observance_guru_rinpoche": "Ловон Бадамжунайн дүйцэн өдөр",
+  "calendar_observance_dakini": "Дагинасын хурах өдөр",
+  "calendar_observance_losar": "Лосар · Төвдийн Цагаан сар",
+  "calendar_astrology_yours": "Таны зурхай",
+  "calendar_astrology_general": "Ерөнхий зурхай",
+  "calendar_astrology_month": "Сар: {designation}",
+  "@calendar_astrology_month": {
+    "placeholders": {
+      "designation": {
+        "type": "String"
+      }
+    }
+  },
+  "calendar_birth_sign": "Төрсөн жил",
+  "calendar_tibetan_age": "Хий нас",
+  "calendar_birth_mewa": "Төрсөн мэнгэ",
+  "calendar_la_rests_at": "Сүлд орших орон",
+  "calendar_gu_mig_title": "Гүмэг буюу засалтай жил",
+  "calendar_gu_mig_body": " — уламжлал ёсоор илүү хянамгай байж, засал ном уншуулдаг жил.",
+  "calendar_five_energies": "Таны таван махбодын хийморь",
+  "calendar_energy": "Хүч",
+  "calendar_this_year": "Энэ жил",
+  "calendar_energy_life_force": "Амь (сог)",
+  "calendar_energy_body": "Бие (лү)",
+  "calendar_energy_power": "Эрх (вартан)",
+  "calendar_energy_wind_horse": "Хийморь (лунта)",
+  "calendar_energy_soul": "Сүлд (ла)",
+  "calendar_rating_very_good": "Маш сайн",
+  "calendar_rating_good": "Сайн",
+  "calendar_rating_neutral": "Дунд",
+  "calendar_rating_bad": "Муу",
+  "calendar_rating_very_bad": "Маш муу",
+  "calendar_days_of_week": "Таны гарагийн од",
+  "calendar_soul_day": "Сүлд гараг",
+  "calendar_life_force_day": "Амины гараг",
+  "calendar_obstacle_day": "Тотгорын гараг",
+  "calendar_add_birthday_prompt": "Төрсөн жил, таван хүч болон гарагийн одоо харахын тулд төрсөн өдрөө оруулна уу.",
+  "calendar_add_birthday": "Төрсөн өдөр нэмэх",
+  "calendar_daily_guidance": "Өдрийн заавар",
+  "calendar_lunar_mansion": "Од",
+  "calendar_solar_term": "Улирлын амьсгал",
+  "calendar_auspicious_times": "Өлзийтэй цаг",
+  "calendar_torma_offering": "Балин өргөх",
+  "calendar_empty_vase": "Хоосон бумба",
+  "calendar_avoid": "Цээрлэх үйл",
+  "calendar_guidance_naga_day": "Лусын буулттай өдөр",
+  "calendar_guidance_flag_day": "Хийморийн дарцаг хийсгэх",
+  "calendar_guidance_fire_ritual": "Жинсрэг цутгах",
+  "calendar_guidance_hair_cutting": "Үс засуулах",
+  "calendar_guidance_inauspicious_day": "Тэрсүүд өдөр",
+  "calendar_status_very_auspicious": "маш өлзийтэй",
+  "calendar_status_auspicious": "өлзийтэй",
+  "calendar_status_neutral": "ердийн",
+  "calendar_status_avoid": "цээрлэх",
+  "calendar_status_caution": "болгоомжлох",
+  "calendar_status_not_recommended": "тохиромжгүй",
+  "calendar_guidance_tag": "{type}: {status}",
+  "@calendar_guidance_tag": {
+    "placeholders": {
+      "type": {
+        "type": "String"
+      },
+      "status": {
+        "type": "String"
+      }
+    }
+  },
+  "calendar_astrology_unavailable": "Энэ өдрийн зурхай одоогоор бэлэн болоогүй байна.",
+  "calendar_birthday_title": "Төрсөн өдөр",
+  "calendar_birthday_privacy": "Төрсөн өдрийг тань зөвхөн та харна. Үүнийг таны зурхайг гаргахад ашигладаг.",
+  "calendar_remove_birthday": "Төрсөн өдөр хасах",
+  "calendar_birthday_removed": "Төрсөн өдөр хасагдлаа",
+  "calendar_offline_toast": "Интернэт холболтгүй байна. Хадгалсан өдрүүдийг харуулж байна.",
+  "calendar_load_failed_toast": "Хуанлийг ачаалж чадсангүй.",
+  "calendar_try_again": "Дахин оролдох"
 }

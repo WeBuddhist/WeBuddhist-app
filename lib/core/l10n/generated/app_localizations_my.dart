@@ -793,24 +793,24 @@ class AppLocalizationsMy extends AppLocalizations {
   String get onboarding_tradition_show_all_title => 'အားလုံးကို ပြပါ';
 
   @override
-  String get onboarding_live_events_title => 'Ongoing Events:';
+  String get onboarding_live_events_title => 'လက်ရှိ ကျင်းပနေသော ပွဲများ -';
 
   @override
-  String get onboarding_live_events_subtitle => 'Tap an event to join.';
+  String get onboarding_live_events_subtitle => 'ပါဝင်ရန် ပွဲတစ်ခုကို နှိပ်ပါ။';
 
   @override
-  String get onboarding_live_events_live_now => 'Live now';
+  String get onboarding_live_events_live_now => 'ယခု တိုက်ရိုက်';
 
   @override
-  String get onboarding_live_events_maybe_later => 'Maybe later';
+  String get onboarding_live_events_maybe_later => 'နောက်မှ ကြည့်မည်';
 
   @override
   String get onboarding_live_events_empty =>
-      'No events are live right now. You can find events later in Connect.';
+      'ယခု လက်ရှိ တိုက်ရိုက်ပွဲများ မရှိသေးပါ။ နောက်မှ ချိတ်ဆက် တွင် ပွဲများကို ရှာဖွေနိုင်ပါသည်။';
 
   @override
   String get onboarding_live_events_join_failed =>
-      'Couldn\'t join this event. Please try again.';
+      'ဤပွဲသို့ ပါဝင်၍ မရပါ။ ထပ်ကြိုးစားပါ။';
 
   @override
   String get plan_go_to_practice => 'ကျင့်စဉ်သို့ သွားရန်';
@@ -854,7 +854,7 @@ class AppLocalizationsMy extends AppLocalizations {
   String get see_all => 'အားလုံး ကြည့်ရန်';
 
   @override
-  String get see_more => 'See more';
+  String get see_more => 'ထပ်ကြည့်ရန်';
 
   @override
   String get connect_groups_load_error =>
@@ -876,7 +876,8 @@ class AppLocalizationsMy extends AppLocalizations {
   String get connect_tab_groups => 'အဖွဲ့များ';
 
   @override
-  String get connect_landing_title => 'Connect with your Buddhist community';
+  String get connect_landing_title =>
+      'သင့်ဗုဒ္ဓဘာသာ အသိုက်အဝန်းနှင့် ချိတ်ဆက်ပါ';
 
   @override
   String get connect_looking_for => 'ရှာဖွေနေသည်';
@@ -1012,7 +1013,7 @@ class AppLocalizationsMy extends AppLocalizations {
   String get home_group_events => 'အထူးဖော်ပြထားသော ပွဲများ';
 
   @override
-  String get home_community_feed => 'From the community';
+  String get home_community_feed => 'အသိုက်အဝန်းမှ';
 
   @override
   String get home_poems => 'ကဗျာများ';
@@ -1251,7 +1252,7 @@ class AppLocalizationsMy extends AppLocalizations {
   String get collection_audio_versions => 'အသံ ဗားရှင်းများ';
 
   @override
-  String get playback_speed => 'Playback speed';
+  String get playback_speed => 'ဖွင့်သည့် အမြန်နှုန်း';
 
   @override
   String get author => 'စာရေးသူ';
@@ -1664,16 +1665,16 @@ class AppLocalizationsMy extends AppLocalizations {
   String get settings_edit_profile => 'ပရိုဖိုင် ပြင်ဆင်ရန်';
 
   @override
-  String get settings_signed_in_with_google => 'Signed in with Google';
+  String get settings_signed_in_with_google => 'Google ဖြင့် ဝင်ရောက်ထားသည်';
 
   @override
-  String get settings_signed_in_with_apple => 'Signed in with Apple';
+  String get settings_signed_in_with_apple => 'Apple ဖြင့် ဝင်ရောက်ထားသည်';
 
   @override
-  String get settings_signed_in_with_phone => 'Signed in with phone number';
+  String get settings_signed_in_with_phone => 'ဖုန်းနံပါတ်ဖြင့် ဝင်ရောက်ထားသည်';
 
   @override
-  String get settings_signed_in_as => 'Signed in as';
+  String get settings_signed_in_as => 'ဝင်ရောက်ထားသည့် အကောင့်';
 
   @override
   String get settings_theme => 'အပြင်အဆင်';
@@ -1915,7 +1916,7 @@ class AppLocalizationsMy extends AppLocalizations {
   String get calendar_choose_calendar => 'ပြက္ခဒိန် ရွေးရန်';
 
   @override
-  String get settings_calendar_row => 'Calendar';
+  String get settings_calendar_row => 'ပြက္ခဒိန်';
 
   @override
   String get calendar_tradition_vajrayana => 'ဝဇီရယာန';
@@ -2505,7 +2506,7 @@ class AppLocalizationsMy extends AppLocalizations {
 
   @override
   String get group_accumulator_practice_unavailable =>
-      'This practice can\'t be opened right now.';
+      'ဤကျင့်စဉ်ကို ယခု ဖွင့်၍ မရနိုင်သေးပါ။';
 
   @override
   String get group_accumulator_join_before_practice =>
@@ -2555,25 +2556,25 @@ class AppLocalizationsMy extends AppLocalizations {
 
   @override
   String get group_accumulator_completed_recitations =>
-      'You completed recitations';
+      'ရွတ်ဆိုပြီးသည့် အရေအတွက်';
 
   @override
-  String get group_accumulator_recite_again => 'Recite again';
+  String get group_accumulator_recite_again => 'ထပ်မံ ရွတ်ဆိုရန်';
 
   @override
-  String get group_accumulator_finish_and_count => 'Finish and count';
+  String get group_accumulator_finish_and_count => 'ပြီးဆုံးပြီး ရေတွက်ရန်';
 
   @override
   String get group_accumulator_finish_without_counting =>
-      'Finish without counting';
+      'မရေတွက်ဘဲ ပြီးဆုံးရန်';
 
   @override
   String group_accumulator_recitations_counted(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count recitations counted',
-      one: '1 recitation counted',
+      other: 'ရွတ်ဆိုမှု $count ကြိမ် ရေတွက်ပြီးပါပြီ',
+      one: 'ရွတ်ဆိုမှု ၁ ကြိမ် ရေတွက်ပြီးပါပြီ',
     );
     return '$_temp0';
   }
@@ -2584,7 +2585,7 @@ class AppLocalizationsMy extends AppLocalizations {
   }
 
   @override
-  String get undo => 'Undo';
+  String get undo => 'နောက်ပြန်ဆုတ်ရန်';
 
   @override
   String get group_accumulator_offline_recitation => 'အက်ပ်ပြင်ပ ရွတ်ဆိုမှု';
@@ -2668,10 +2669,10 @@ class AppLocalizationsMy extends AppLocalizations {
   }
 
   @override
-  String get likes_title => 'Likes';
+  String get likes_title => 'နှစ်သက်မှုများ';
 
   @override
-  String get likes_empty => 'No likes yet';
+  String get likes_empty => 'နှစ်သက်မှု မရှိသေးပါ';
 
   @override
   String get verse_like_failed => 'နှစ်သက်မှုကို ပြင်ဆင်၍ မရပါ။ ထပ်ကြိုးစားပါ';
@@ -3003,7 +3004,7 @@ class AppLocalizationsMy extends AppLocalizations {
   String get group_chat_load_failed => 'မက်ဆေ့ချ်များကို ဖွင့်၍ မရပါ';
 
   @override
-  String get chat_room_closed => 'This chat has been closed.';
+  String get chat_room_closed => 'ဤစကားပြောခန်းကို ပိတ်လိုက်ပါပြီ။';
 
   @override
   String get group_chat_message_not_found => 'ဤမက်ဆေ့ချ် ချတ်တွင် မရှိတော့ပါ';
@@ -3156,205 +3157,205 @@ class AppLocalizationsMy extends AppLocalizations {
       'ထိုမက်ဆေ့ချ် မရှိတော့သဖြင့် ကိုးကားချက်ကို ဖယ်ရှားလိုက်ပါသည်။ သင့်မက်ဆေ့ချ်ကို တင်ရန် ထပ်ပို့ပါ';
 
   @override
-  String get group_chat_preview_photo => 'Photo';
+  String get group_chat_preview_photo => 'ဓာတ်ပုံ';
 
   @override
   String group_chat_preview_photos(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count photos',
-      one: '1 photo',
+      other: 'ဓာတ်ပုံ $count ပုံ',
+      one: 'ဓာတ်ပုံ ၁ ပုံ',
     );
     return '$_temp0';
   }
 
   @override
-  String get group_chat_preview_video => 'Video';
+  String get group_chat_preview_video => 'ဗီဒီယို';
 
   @override
   String group_chat_preview_videos(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count videos',
-      one: '1 video',
+      other: 'ဗီဒီယို $count ခု',
+      one: 'ဗီဒီယို ၁ ခု',
     );
     return '$_temp0';
   }
 
   @override
-  String get group_chat_preview_media => 'Media';
+  String get group_chat_preview_media => 'မီဒီယာ';
 
   @override
-  String get group_chat_media_upload_failed =>
-      'Couldn\'t upload media. Try again';
+  String get group_chat_media_upload_failed => 'မီဒီယာ တင်၍မရပါ။ ထပ်ကြိုးစားပါ';
 
   @override
   String group_chat_media_sending(int current, int total) {
-    return 'Sending $current of $total';
+    return '$total ခုအနက် $current ခုမြောက် ပေးပို့နေသည်';
   }
 
   @override
-  String get group_chat_media_failed => 'Failed';
+  String get group_chat_media_failed => 'မအောင်မြင်ပါ';
 
   @override
-  String get group_chat_media_share_title => 'Share in chat';
+  String get group_chat_media_share_title => 'စကားပြောခန်းတွင် မျှဝေရန်';
 
   @override
-  String get group_chat_media_gallery => 'Gallery';
+  String get group_chat_media_gallery => 'ပုံပြခန်း';
 
   @override
-  String get group_chat_media_camera => 'Camera';
+  String get group_chat_media_camera => 'ကင်မရာ';
 
   @override
-  String get group_chat_media_photo => 'Photo';
+  String get group_chat_media_photo => 'ဓာတ်ပုံ';
 
   @override
-  String get group_chat_media_video => 'Video';
+  String get group_chat_media_video => 'ဗီဒီယို';
 
   @override
-  String get group_chat_media_caption_hint => 'Message…';
+  String get group_chat_media_caption_hint => 'စာတို…';
 
   @override
-  String get group_chat_media_camera_caption_hint => 'Add a caption…';
+  String get group_chat_media_camera_caption_hint => 'စာသား ထည့်ရန်…';
 
   @override
-  String get group_chat_media_send => 'Send';
+  String get group_chat_media_send => 'ပို့ရန်';
 
   @override
   String get group_chat_media_limited_access =>
-      'Only the photos you allowed are shown.';
+      'သင်ခွင့်ပြုထားသော ဓာတ်ပုံများကိုသာ ပြသထားပါသည်။';
 
   @override
-  String get group_chat_media_select_more => 'Select more';
+  String get group_chat_media_select_more => 'ထပ်မံ ရွေးချယ်ရန်';
 
   @override
-  String get group_chat_media_permission_title => 'Allow photo access';
+  String get group_chat_media_permission_title =>
+      'ဓာတ်ပုံ ဝင်ရောက်ကြည့်ရှုခွင့် ပြုရန်';
 
   @override
   String get group_chat_media_permission_body =>
-      'Allow access to your photos in Settings to share photos and videos.';
+      'ဓာတ်ပုံနှင့် ဗီဒီယိုများ မျှဝေနိုင်ရန် ဆက်တင်များတွင် သင့်ဓာတ်ပုံများ ဝင်ရောက်ကြည့်ရှုခွင့် ပြုပါ။';
 
   @override
-  String get group_chat_media_open_settings => 'Open Settings';
+  String get group_chat_media_open_settings => 'ဆက်တင်များ ဖွင့်ရန်';
 
   @override
   String get group_chat_media_empty =>
-      'No photos or videos found on this device.';
+      'ဤစက်တွင် ဓာတ်ပုံ သို့မဟုတ် ဗီဒီယို မတွေ့ပါ။';
 
   @override
   String get group_chat_media_empty_limited =>
-      'None of the photos you allowed are here yet.';
+      'သင်ခွင့်ပြုထားသော ဓာတ်ပုံများ ဤနေရာတွင် မရှိသေးပါ။';
 
   @override
   String get group_chat_media_unreadable =>
-      'Some items couldn’t be loaded and were deselected. Select them again or send the rest.';
+      'အချို့အရာများကို ဖွင့်၍မရသဖြင့် ရွေးချယ်မှုမှ ဖြုတ်လိုက်ပါသည်။ ပြန်ရွေးပါ သို့မဟုတ် ကျန်သည်များကို ပေးပို့ပါ။';
 
   @override
   String group_chat_media_photo_limit(int count) {
-    return 'You can select up to $count photos.';
+    return 'ဓာတ်ပုံ $count ပုံအထိ ရွေးချယ်နိုင်ပါသည်။';
   }
 
   @override
   String group_chat_media_mixed_selection(int count) {
-    return 'Send up to $count photos, or one video on its own.';
+    return 'ဓာတ်ပုံ $count ပုံအထိ သို့မဟုတ် ဗီဒီယို တစ်ခုတည်းကိုသာ ပေးပို့ပါ။';
   }
 
   @override
   String get group_chat_media_video_unreadable =>
-      'This video can’t be opened. Pick another one.';
+      'ဤဗီဒီယိုကို ဖွင့်၍မရပါ။ အခြားတစ်ခု ရွေးချယ်ပါ။';
 
   @override
   String get group_chat_media_error_photo_too_large =>
-      'This photo is too large to send, even after compressing it.';
+      'ဖိုင်အရွယ်အစား ချုံ့ပြီးသည့်တိုင် ဤဓာတ်ပုံသည် ပေးပို့ရန် အလွန်ကြီးနေပါသည်။';
 
   @override
   String get group_chat_media_error_too_large =>
-      'This file is too large to send.';
+      'ဤဖိုင်သည် ပေးပို့ရန် အရွယ်အစား အလွန်ကြီးနေပါသည်။';
 
   @override
   String group_chat_media_error_too_long(String max) {
-    return 'Videos can be up to $max.';
+    return 'ဗီဒီယိုများသည် $max အထိသာ ဖြစ်နိုင်ပါသည်။';
   }
 
   @override
   String get group_chat_media_error_unsupported =>
-      'This file type can’t be sent.';
+      'ဤဖိုင်အမျိုးအစားကို ပေးပို့၍ မရပါ။';
 
   @override
   String get group_chat_media_error_rate_limited =>
-      'You’ve shared a lot of photos and videos. Try again later.';
+      'ဓာတ်ပုံနှင့် ဗီဒီယို အများအပြား မျှဝေထားပြီးဖြစ်ပါသည်။ နောက်မှ ထပ်ကြိုးစားပါ။';
 
   @override
   String get group_chat_media_error_disabled =>
-      'Photos and videos are turned off in this chat.';
+      'ဤစကားပြောခန်းတွင် ဓာတ်ပုံနှင့် ဗီဒီယို ပေးပို့မှုကို ပိတ်ထားပါသည်။';
 
   @override
   String get group_chat_media_video_busy =>
-      'Another video is still being prepared. Try again in a moment.';
+      'အခြားဗီဒီယိုတစ်ခုကို ပြင်ဆင်နေဆဲဖြစ်သည်။ ခဏနေမှ ထပ်ကြိုးစားပါ။';
 
   @override
   String group_chat_media_video_too_large(String size, int max) {
-    return 'This video is $size MB. Videos can be up to $max MB, so it can’t be added.';
+    return 'ဤဗီဒီယိုသည် $size MB ရှိပါသည်။ ဗီဒီယိုများသည် $max MB အထိသာ ရနိုင်သဖြင့် ထည့်သွင်း၍ မရပါ။';
   }
 
   @override
   String group_chat_media_video_too_long(String duration, String max) {
-    return 'This video is $duration. Videos can be up to $max, so it can’t be added.';
+    return 'ဤဗီဒီယိုသည် $duration ကြာမြင့်ပါသည်။ ဗီဒီယိုများသည် $max အထိသာ ရနိုင်သဖြင့် ထည့်သွင်း၍ မရပါ။';
   }
 
   @override
   String group_chat_media_camera_too_large(String size, int max) {
-    return 'This video is $size MB. Videos can be up to $max MB. Record a shorter clip.';
+    return 'ဤဗီဒီယိုသည် $size MB ရှိပါသည်။ ဗီဒီယိုများသည် $max MB အထိသာ ရနိုင်ပါသည်။ ပိုတိုသော ဗီဒီယို ရိုက်ကူးပါ။';
   }
 
   @override
   String group_chat_media_camera_too_long(String duration, String max) {
-    return 'This video is $duration. Videos can be up to $max. Record a shorter clip.';
+    return 'ဤဗီဒီယိုသည် $duration ကြာမြင့်ပါသည်။ ဗီဒီယိုများသည် $max အထိသာ ရနိုင်ပါသည်။ ပိုတိုသော ဗီဒီယို ရိုက်ကူးပါ။';
   }
 
   @override
   String group_chat_media_position(int index, int total) {
-    return '$index of $total';
+    return '$total အနက် $index';
   }
 
   @override
-  String get group_chat_media_download => 'Download';
+  String get group_chat_media_download => 'ဒေါင်းလုဒ်ဆွဲရန်';
 
   @override
-  String get group_chat_media_saved => 'Saved to your photos';
+  String get group_chat_media_saved => 'သင့်ဓာတ်ပုံများထဲသို့ သိမ်းပြီးပါပြီ';
 
   @override
-  String get group_chat_media_save_failed => 'Couldn\'t save. Try again';
+  String get group_chat_media_save_failed => 'သိမ်း၍မရပါ။ ထပ်ကြိုးစားပါ';
 
   @override
   String get group_chat_media_save_denied =>
-      'Allow photo access in Settings to save';
+      'သိမ်းဆည်းရန် ဆက်တင်များတွင် ဓာတ်ပုံအသုံးပြုခွင့် ပြုပါ';
 
   @override
-  String get group_chat_media_mute => 'Mute';
+  String get group_chat_media_mute => 'အသံပိတ်ရန်';
 
   @override
-  String get group_chat_media_unmute => 'Unmute';
+  String get group_chat_media_unmute => 'အသံဖွင့်ရန်';
 
   @override
-  String get group_chat_browser_open_external => 'Open in browser';
+  String get group_chat_browser_open_external => 'ဘရောက်ဇာတွင် ဖွင့်ရန်';
 
   @override
-  String get group_chat_browser_copy_link => 'Copy link';
+  String get group_chat_browser_copy_link => 'လင့်ခ် ကူးယူရန်';
 
   @override
-  String get group_chat_browser_link_copied => 'Link copied';
+  String get group_chat_browser_link_copied => 'လင့်ခ် ကူးယူပြီးပါပြီ';
 
   @override
-  String get group_chat_browser_back => 'Back';
+  String get group_chat_browser_back => 'နောက်သို့';
 
   @override
-  String get group_chat_browser_forward => 'Forward';
+  String get group_chat_browser_forward => 'ရှေ့သို့';
 
   @override
-  String get group_chat_browser_load_failed => 'This page couldn\'t be loaded';
+  String get group_chat_browser_load_failed => 'ဤစာမျက်နှာကို ဖွင့်၍မရပါ';
 
   @override
   String get group_tab_posts => 'ပို့စ်များ';
@@ -4785,7 +4786,7 @@ class AppLocalizationsMy extends AppLocalizations {
 
   @override
   String get timer_duplicate_setup =>
-      'A timer with this duration, sound, and title already exists.';
+      'ဤကြာချိန်၊ အသံနှင့် ခေါင်းစဉ်တူသော အချိန်မှတ်စက် ရှိနှင့်ပြီးဖြစ်သည်။';
 
   @override
   String get splash_tagline_1 =>
@@ -4805,118 +4806,118 @@ class AppLocalizationsMy extends AppLocalizations {
   String get timer_duration_hours => 'နာရီ';
 
   @override
-  String get timer_duration_hr => 'hr';
+  String get timer_duration_hr => 'နာရီ';
 
   @override
   String get timer_duration_sec => 'စက္ကန့်';
 
   @override
-  String get timer_resume => 'Resume';
+  String get timer_resume => 'ပြန်စရန်';
 
   @override
-  String get timer_paused_caption => 'Paused · tap to resume';
+  String get timer_paused_caption => 'ခေတ္တရပ်ထားသည် · ပြန်စရန် နှိပ်ပါ';
 
   @override
-  String get timer_discard_title => 'Discard this session?';
+  String get timer_discard_title => 'ဤအကြိမ်ကို စွန့်ပယ်မလား။';
 
   @override
   String timer_discard_message(String elapsed) {
-    return 'Your $elapsed of practice won’t be saved';
+    return 'သင်ကျင့်ကြံထားသော $elapsed ကို သိမ်းဆည်းမည် မဟုတ်ပါ';
   }
 
   @override
-  String get timer_save_session => 'Save session';
+  String get timer_save_session => 'ဤအကြိမ်ကို သိမ်းရန်';
 
   @override
-  String get timer_session_saved => 'Session saved';
+  String get timer_session_saved => 'သိမ်းဆည်းပြီးပါပြီ';
 
   @override
-  String get timer_session_complete => 'Session complete';
+  String get timer_session_complete => 'ပြီးဆုံးပါပြီ';
 
   @override
   String timer_saved_to_practice(String elapsed) {
-    return '$elapsed · saved to your practice';
+    return '$elapsed · သင့်ကျင့်စဉ်တွင် သိမ်းပြီးပါပြီ';
   }
 
   @override
-  String get reader_display_title => 'Display';
+  String get reader_display_title => 'မြင်ကွင်း';
 
   @override
-  String get text_size => 'Text size';
+  String get text_size => 'စာလုံး အရွယ်အစား';
 
   @override
-  String get reader_more_settings => 'More settings';
+  String get reader_more_settings => 'နောက်ထပ် ဆက်တင်များ';
 
   @override
-  String get reader_spacing => 'Line spacing';
+  String get reader_spacing => 'စာကြောင်း အကွာအဝေး';
 
   @override
-  String get reader_spacing_compact => 'Compact';
+  String get reader_spacing_compact => 'ကျစ်လျစ်';
 
   @override
-  String get reader_spacing_normal => 'Normal';
+  String get reader_spacing_normal => 'ပုံမှန်';
 
   @override
-  String get reader_spacing_relaxed => 'Relaxed';
+  String get reader_spacing_relaxed => 'ကျဲကျဲ';
 
   @override
-  String get reader_background => 'Background';
+  String get reader_background => 'နောက်ခံ';
 
   @override
-  String get reader_background_rice_paper => 'Rice Paper';
+  String get reader_background_rice_paper => 'ဆန်စက္ကူရောင်';
 
   @override
-  String get reader_background_gold => 'Gold';
+  String get reader_background_gold => 'ရွှေရောင်';
 
   @override
-  String get reader_background_sky => 'Sky';
+  String get reader_background_sky => 'မိုးပြာရောင်';
 
   @override
-  String get reader_background_white => 'White';
+  String get reader_background_white => 'အဖြူရောင်';
 
   @override
-  String get reader_background_plum => 'Plum';
+  String get reader_background_plum => 'မက်မန်းရောင်';
 
   @override
-  String get reader_background_temple_red => 'Temple Red';
+  String get reader_background_temple_red => 'ကျောင်းတော်နီ';
 
   @override
-  String get reader_background_robe_saffron => 'Robe Saffron';
+  String get reader_background_robe_saffron => 'သင်္ကန်းရောင်';
 
   @override
-  String get reader_in_the_text => 'In the text';
+  String get reader_in_the_text => 'စာသားအတွင်း';
 
   @override
-  String get reader_ritual_instructions => 'Ritual instructions';
+  String get reader_ritual_instructions => 'ကျင့်စဉ် ညွှန်ကြားချက်များ';
 
   @override
-  String get reader_verse_numbers => 'Verse numbers';
+  String get reader_verse_numbers => 'အပိုဒ် နံပါတ်များ';
 
   @override
-  String get reader_change_languages => 'Change languages';
+  String get reader_change_languages => 'ဘာသာစကား ပြောင်းရန်';
 
   @override
-  String get reader_live_paused => 'Paused';
+  String get reader_live_paused => 'ခေတ္တရပ်ထားသည်';
 
   @override
-  String get reader_text_smaller => 'Smaller text';
+  String get reader_text_smaller => 'စာလုံး သေးရန်';
 
   @override
-  String get reader_text_larger => 'Larger text';
+  String get reader_text_larger => 'စာလုံး ကြီးရန်';
 
   @override
   String reader_section_position(String current, String total) {
-    return 'Section $current / $total';
+    return 'အပိုင်း $current / $total';
   }
 
   @override
   String reader_round_position(String current, String total) {
-    return 'Round $current / $total';
+    return 'အကျော့ $current / $total';
   }
 
   @override
   String reader_round_number(String current) {
-    return 'Round $current';
+    return 'အကျော့ $current';
   }
 
   @override
@@ -4926,77 +4927,79 @@ class AppLocalizationsMy extends AppLocalizations {
 
   @override
   String reader_show_script_in(String language) {
-    return 'Show $language in';
+    return '$language အက္ခရာဖြင့် ပြရန်';
   }
 
   @override
   String reader_verse_label(String number) {
-    return 'Verse $number';
+    return 'အပိုဒ် $number';
   }
 
   @override
-  String get reader_tab_commentary => 'Commentary';
+  String get reader_tab_commentary => 'အဖွင့်';
 
   @override
-  String get reader_tab_versions => 'Versions';
+  String get reader_tab_versions => 'ဗားရှင်းများ';
 
   @override
-  String get chants_filter_all => 'All';
+  String get chants_filter_all => 'အားလုံး';
 
   @override
-  String get chants_chant_books => 'Chant books';
+  String get chants_chant_books => 'ရွတ်ဖတ်စဉ် စာအုပ်များ';
 
   @override
-  String get chants_filter_single_chants => 'Single chants';
+  String get chants_filter_single_chants => 'တစ်ပုဒ်ချင်း ရွတ်ဆိုရန်စာများ';
 
   @override
-  String get chants_my_chant_books_title => 'My chant books';
+  String get chants_my_chant_books_title => 'ကျွန်ုပ်၏ ရွတ်ဖတ်စဉ် စာအုပ်များ';
 
   @override
-  String get chants_text_only => 'Text-only chants';
+  String get chants_text_only => 'စာသားသီးသန့် ရွတ်ဆိုရန်စာများ';
 
   @override
-  String get chants_from_your_spaces => 'From your spaces';
+  String get chants_from_your_spaces => 'သင့်အဖွဲ့များမှ';
 
   @override
-  String get chants_explore_more => 'Explore more';
+  String get chants_explore_more => 'ထပ်မံ လေ့လာရန်';
 
   @override
-  String get chants_create_chant_book => 'Chant book';
+  String get chants_create_chant_book => 'ရွတ်ဖတ်စဉ် စာအုပ်';
 
   @override
-  String get chants_open_chant => 'Open chant';
+  String get chants_open_chant => 'ရွတ်ဆိုရန်စာ ဖွင့်ရန်';
 
   @override
-  String get chants_your_spaces => 'Your spaces';
+  String get chants_your_spaces => 'သင့်အဖွဲ့များ';
 
   @override
-  String get chants_other_spaces => 'Other spaces';
+  String get chants_other_spaces => 'အခြား အဖွဲ့များ';
 
   @override
-  String get chants_search_hint_chant_books => 'Search chants and chant books';
+  String get chants_search_hint_chant_books =>
+      'ရွတ်ဆိုရန်စာများနှင့် စာအုပ်များ ရှာဖွေရန်';
 
   @override
-  String get chants_cant_find => 'Can\'t find the text you\'re looking for?';
+  String get chants_cant_find => 'သင်ရှာနေသော စာသားကို မတွေ့ဘူးလား။';
 
   @override
-  String get chants_request_text => 'Request text';
+  String get chants_request_text => 'စာသား တောင်းဆိုရန်';
 
   @override
-  String get chants_request_done => 'Requested';
+  String get chants_request_done => 'တောင်းဆိုပြီးပါပြီ';
 
   @override
-  String get chants_request_sent => 'Thanks. We\'ve received your request.';
+  String get chants_request_sent =>
+      'ကျေးဇူးတင်ပါသည်။ သင့်တောင်းဆိုမှုကို လက်ခံရရှိပါပြီ။';
 
   @override
   String get chants_request_limit =>
-      'You\'ve sent a lot of requests today. Please try again later.';
+      'ယနေ့ တောင်းဆိုမှု အများအပြား ပေးပို့ထားပြီးဖြစ်သည်။ နောက်မှ ထပ်ကြိုးစားပါ။';
 
   @override
-  String get chants_with_audio => 'Chants with audio';
+  String get chants_with_audio => 'အသံပါသော ရွတ်ဆိုရန်စာများ';
 
   @override
-  String get chants_audio_chants => 'Audio chants';
+  String get chants_audio_chants => 'အသံပါ ရွတ်ဆိုရန်စာများ';
 
   @override
   String get reader_no_resources_title =>
@@ -5431,229 +5434,229 @@ class AppLocalizationsMy extends AppLocalizations {
       'မူကြမ်း ရွတ်ဖတ်စာအုပ်များကို မဖွင့်နိုင်ပါ။';
 
   @override
-  String get calendar_settings_title => 'Calendar settings';
+  String get calendar_settings_title => 'ပြက္ခဒိန် ဆက်တင်များ';
 
   @override
-  String get calendar_menu_calendars => 'Calendars';
+  String get calendar_menu_calendars => 'ပြက္ခဒိန်များ';
 
   @override
-  String get calendar_menu_birthday => 'Birthday';
+  String get calendar_menu_birthday => 'မွေးနေ့';
 
   @override
-  String get calendar_choose_calendars => 'Choose calendars';
+  String get calendar_choose_calendars => 'ပြက္ခဒိန်များ ရွေးချယ်ရန်';
 
   @override
   String calendar_default_label(String name) {
-    return '$name (default)';
+    return '$name (မူရင်း)';
   }
 
   @override
-  String get calendar_from_your_groups => 'From your groups';
+  String get calendar_from_your_groups => 'သင့်အဖွဲ့များမှ';
 
   @override
   String calendar_intro_calendars(String names, int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$names calendars',
-      one: '$names calendar',
+      other: '$names ပြက္ခဒိန်များ',
+      one: '$names ပြက္ခဒိန်',
     );
     return '$_temp0';
   }
 
   @override
   String calendar_list_and(String first, String last) {
-    return '$first and $last';
+    return '$first နှင့် $last';
   }
 
   @override
-  String get calendar_change => 'Change';
+  String get calendar_change => 'ပြောင်းရန်';
 
   @override
-  String get calendar_more_options => 'More options';
+  String get calendar_more_options => 'နောက်ထပ် ရွေးချယ်စရာများ';
 
   @override
-  String get calendar_todays_astrology => 'Today’s astrology';
+  String get calendar_todays_astrology => 'ယနေ့ ဗေဒင်အဟော';
 
   @override
-  String get calendar_astrology => 'Astrology';
+  String get calendar_astrology => 'ဗေဒင်အဟော';
 
   @override
   String calendar_day_repeated(String day) {
-    return 'Day $day (repeated)';
+    return 'ရက် $day (ထပ်ရက်)';
   }
 
   @override
   String calendar_day_number(String day) {
-    return 'Day $day';
+    return 'ရက် $day';
   }
 
   @override
   String calendar_tibetan_year(String year) {
-    return 'Tibetan year $year';
+    return 'တိဗက်နှစ် $year';
   }
 
   @override
   String calendar_show_more_count(int count) {
-    return 'Show $count more';
+    return 'နောက်ထပ် $count ခု ပြရန်';
   }
 
   @override
-  String get calendar_observance_medicine_buddha => 'Medicine Buddha Day';
+  String get calendar_observance_medicine_buddha => 'ဘေသဇ္ဇဂုရုဘုရားနေ့';
 
   @override
-  String get calendar_observance_guru_rinpoche => 'Guru Rinpoche Day';
+  String get calendar_observance_guru_rinpoche => 'ဂုရုရင်ပိုချေနေ့';
 
   @override
-  String get calendar_observance_dakini => 'Dakini Day';
+  String get calendar_observance_dakini => 'ဒါကိနီနေ့';
 
   @override
-  String get calendar_observance_losar => 'Losar · Tibetan New Year';
+  String get calendar_observance_losar => 'လိုဆာ · တိဗက်နှစ်သစ်ကူး';
 
   @override
   String get calendar_observance_uposatha_eve => 'အဖိတ်နေ့';
 
   @override
-  String get calendar_astrology_yours => 'Your astrology';
+  String get calendar_astrology_yours => 'သင့်ဗေဒင်အဟော';
 
   @override
-  String get calendar_astrology_general => 'General astrology';
+  String get calendar_astrology_general => 'အထွေထွေ ဗေဒင်အဟော';
 
   @override
   String calendar_astrology_month(String designation) {
-    return 'Month: $designation';
+    return 'လ - $designation';
   }
 
   @override
-  String get calendar_birth_sign => 'Birth sign';
+  String get calendar_birth_sign => 'မွေးဖွားရာ ရာသီခွင်';
 
   @override
-  String get calendar_tibetan_age => 'Tibetan age';
+  String get calendar_tibetan_age => 'တိဗက် အသက်';
 
   @override
-  String get calendar_birth_mewa => 'Birth mewa';
+  String get calendar_birth_mewa => 'မွေးဖွားရာ မေဝါ';
 
   @override
-  String get calendar_la_rests_at => 'La rests at';
+  String get calendar_la_rests_at => 'လာ (လိပ်ပြာ) တည်ရာ';
 
   @override
-  String get calendar_gu_mig_title => 'Gu-mig year';
+  String get calendar_gu_mig_title => 'ဂူမစ်ဂ် နှစ်';
 
   @override
   String get calendar_gu_mig_body =>
-      ' — a year traditionally met with extra care and protective practice.';
+      ' — အစဉ်အလာအရ အထူးသတိထား၍ အကာအကွယ်ကျင့်စဉ်များ ပွားများရသည့် နှစ်ဖြစ်သည်။';
 
   @override
-  String get calendar_five_energies => 'Your five energies';
+  String get calendar_five_energies => 'သင်၏ စွမ်းအင်ငါးပါး';
 
   @override
-  String get calendar_energy => 'Energy';
+  String get calendar_energy => 'စွမ်းအင်';
 
   @override
-  String get calendar_this_year => 'This year';
+  String get calendar_this_year => 'ယခုနှစ်';
 
   @override
-  String get calendar_energy_life_force => 'Life force (sog)';
+  String get calendar_energy_life_force => 'အသက်ဇီဝ (ဆော့ဂ်)';
 
   @override
-  String get calendar_energy_body => 'Body (lü)';
+  String get calendar_energy_body => 'ခန္ဓာ (လူး)';
 
   @override
-  String get calendar_energy_power => 'Power (wangthang)';
+  String get calendar_energy_power => 'ဘုန်းတန်ခိုး (ဝမ်ထန်)';
 
   @override
-  String get calendar_energy_wind_horse => 'Wind horse (lungta)';
+  String get calendar_energy_wind_horse => 'ကံဇာတာ လေမြင်းပျံ (လုံတာ)';
 
   @override
-  String get calendar_energy_soul => 'Soul (la)';
+  String get calendar_energy_soul => 'လိပ်ပြာစွမ်းအင် (လာ)';
 
   @override
-  String get calendar_rating_very_good => 'Very good';
+  String get calendar_rating_very_good => 'အလွန်ကောင်း';
 
   @override
-  String get calendar_rating_good => 'Good';
+  String get calendar_rating_good => 'ကောင်း';
 
   @override
-  String get calendar_rating_neutral => 'Neutral';
+  String get calendar_rating_neutral => 'သင့်တင့်';
 
   @override
-  String get calendar_rating_bad => 'Bad';
+  String get calendar_rating_bad => 'ညံ့';
 
   @override
-  String get calendar_rating_very_bad => 'Very bad';
+  String get calendar_rating_very_bad => 'အလွန်ညံ့';
 
   @override
-  String get calendar_days_of_week => 'Your days of the week';
+  String get calendar_days_of_week => 'သင်၏ နေ့နံရက်များ';
 
   @override
-  String get calendar_soul_day => 'Soul day';
+  String get calendar_soul_day => 'လိပ်ပြာနေ့';
 
   @override
-  String get calendar_life_force_day => 'Life-force day';
+  String get calendar_life_force_day => 'အသက်ဇီဝနေ့';
 
   @override
-  String get calendar_obstacle_day => 'Obstacle day';
+  String get calendar_obstacle_day => 'အတားအဆီးနေ့';
 
   @override
   String get calendar_add_birthday_prompt =>
-      'Add your birthday to see your birth sign, five energies and days of the week.';
+      'သင်၏ မွေးဖွားရာ ရာသီခွင်၊ စွမ်းအင်ငါးပါးနှင့် နေ့နံရက်များကို ကြည့်ရှုရန် မွေးနေ့ထည့်ပါ။';
 
   @override
-  String get calendar_add_birthday => 'Add birthday';
+  String get calendar_add_birthday => 'မွေးနေ့ ထည့်ရန်';
 
   @override
-  String get calendar_daily_guidance => 'Daily guidance';
+  String get calendar_daily_guidance => 'နေ့စဉ် လမ်းညွှန်ချက်';
 
   @override
-  String get calendar_lunar_mansion => 'Lunar mansion';
+  String get calendar_lunar_mansion => 'နက္ခတ်';
 
   @override
-  String get calendar_solar_term => 'Solar term';
+  String get calendar_solar_term => 'နေသွား ရာသီကာလ';
 
   @override
-  String get calendar_auspicious_times => 'Auspicious times';
+  String get calendar_auspicious_times => 'မင်္ဂလာအခါကောင်းများ';
 
   @override
-  String get calendar_torma_offering => 'Torma offering';
+  String get calendar_torma_offering => 'တော်မာ ပူဇော်ခြင်း';
 
   @override
-  String get calendar_empty_vase => 'Empty vase';
+  String get calendar_empty_vase => 'အိုးလွတ်အခါ';
 
   @override
-  String get calendar_avoid => 'Avoid';
+  String get calendar_avoid => 'ရှောင်ကြဉ်ရန်';
 
   @override
-  String get calendar_guidance_naga_day => 'Naga day';
+  String get calendar_guidance_naga_day => 'နဂါးနေ့';
 
   @override
-  String get calendar_guidance_flag_day => 'Prayer flags';
+  String get calendar_guidance_flag_day => 'ဆုတောင်းအလံ လွှင့်ထူခြင်း';
 
   @override
-  String get calendar_guidance_fire_ritual => 'Fire ritual';
+  String get calendar_guidance_fire_ritual => 'မီးပူဇော်ပွဲ';
 
   @override
-  String get calendar_guidance_hair_cutting => 'Hair cutting';
+  String get calendar_guidance_hair_cutting => 'ဆံပင်ညှပ်ခြင်း';
 
   @override
-  String get calendar_guidance_inauspicious_day => 'Inauspicious day';
+  String get calendar_guidance_inauspicious_day => 'အမင်္ဂလာရက်';
 
   @override
-  String get calendar_status_very_auspicious => 'very auspicious';
+  String get calendar_status_very_auspicious => 'အလွန် မင်္ဂလာရှိသည်';
 
   @override
-  String get calendar_status_auspicious => 'auspicious';
+  String get calendar_status_auspicious => 'မင်္ဂလာရှိသည်';
 
   @override
-  String get calendar_status_neutral => 'neutral';
+  String get calendar_status_neutral => 'သာမန်';
 
   @override
-  String get calendar_status_avoid => 'avoid';
+  String get calendar_status_avoid => 'ရှောင်ကြဉ်ရန်';
 
   @override
-  String get calendar_status_caution => 'caution';
+  String get calendar_status_caution => 'သတိပြုရန်';
 
   @override
-  String get calendar_status_not_recommended => 'not recommended';
+  String get calendar_status_not_recommended => 'မပြုလုပ်သင့်ပါ';
 
   @override
   String calendar_guidance_tag(String type, String status) {
@@ -5662,29 +5665,30 @@ class AppLocalizationsMy extends AppLocalizations {
 
   @override
   String get calendar_astrology_unavailable =>
-      'Astrology isn’t available for this day yet.';
+      'ဤနေ့အတွက် ဗေဒင်အဟော မရရှိနိုင်သေးပါ။';
 
   @override
-  String get calendar_birthday_title => 'Birthday';
+  String get calendar_birthday_title => 'မွေးနေ့';
 
   @override
   String get calendar_birthday_privacy =>
-      'Only you can see your birthday. It’s used for your astrology.';
+      'သင့်မွေးနေ့ကို သင်တစ်ဦးတည်းသာ မြင်နိုင်ပါသည်။ ဗေဒင်အဟော တွက်ချက်ရန်အတွက်သာ အသုံးပြုပါသည်။';
 
   @override
-  String get calendar_remove_birthday => 'Remove birthday';
+  String get calendar_remove_birthday => 'မွေးနေ့ ဖယ်ရှားရန်';
 
   @override
-  String get calendar_birthday_removed => 'Birthday removed';
+  String get calendar_birthday_removed => 'မွေးနေ့ ဖယ်ရှားပြီးပါပြီ';
 
   @override
-  String get calendar_offline_toast => 'You’re offline. Showing saved dates.';
+  String get calendar_offline_toast =>
+      'အင်တာနက် ပြတ်တောက်နေပါသည်။ သိမ်းထားသော ရက်စွဲများကို ပြသနေပါသည်။';
 
   @override
-  String get calendar_load_failed_toast => 'Couldn’t load the calendar.';
+  String get calendar_load_failed_toast => 'ပြက္ခဒိန်ကို ဖွင့်၍မရပါ။';
 
   @override
-  String get calendar_try_again => 'Try again';
+  String get calendar_try_again => 'ထပ်ကြိုးစားပါ';
 
   @override
   String get guest_name_title => 'သင့်ကို ဘယ်လိုခေါ်ရမလဲ။';

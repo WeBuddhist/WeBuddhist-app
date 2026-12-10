@@ -352,7 +352,7 @@
   "copied": "བཤུས་ཟིན།",
   "share": "མཉམ་སྤྱོད།",
   "bookmark": "དཔེ་རྟགས།",
-  "collection_audio_versions": "Audio versions",
+  "collection_audio_versions": "སྒྲ་ལྡན་པར་གཞི།",
   "author": "རྩོམ་སྒྲིག་པ།",
   "plans_created": "བཟོས་པའི་ཐུན་འཆར།",
   "ai_confirm": "གཏན་འཁེལ།",
@@ -827,7 +827,7 @@
   "share_chant_message": "ངས་ཞལ་འདོན་འདི་ཁྱེད་ལ་མཉམ་སྤྱོད་བྱེད་འདོད་བྱུང་། ཁྱེད་ཀྱིས་འདི་ཉམས་སུ་ལེན་ཐུབ་པ་མ་ཟད་ WeBuddhist ཐོག་ཞལ་འདོན་དང་ཡིག་ཆའི་དཔེ་མཛོད་མཇལ་ཐུབ།",
   "share_quote_message": "ངས་ WeBuddhist ཐོག་གི་ལེགས་བཤད་འདི་ཡག་པོ་མཐོང་སོང་བས་ཁྱེད་ལ་མཉམ་སྤྱོད་བྱེད་འདོད་བྱུང་། WeBuddhist མཉེན་ཆས་ཐོག་འདི་ལྟ་བུའི་ལེགས་བཤད་མང་ཙམ་ཀློགས།",
   "share_poem_message": "ངས་ WeBuddhist ཐོག་གི་སྙན་ངག་འདི་ཡག་པོ་མཐོང་སོང་བས་ཁྱེད་ལ་མཉམ་སྤྱོད་བྱེད་འདོད་བྱུང་།",
-  "share_poem_title": "“{title}”",
+  "share_poem_title": "«{title}»",
   "share_mala_message": "ངས་ WeBuddhist ཐོག་གི་གློག་རྡུལ་ཕྲེང་བ་འདི་བཀོལ་སྤྱོད་བྱེད་ཀྱི་ཡོད་ཅིང་ཁྱེད་ལ་མཉམ་སྤྱོད་བྱེད་འདོད་བྱུང་། ཁྱེད་གང་དུ་སོང་ཡང་བེད་སྤྱོད་བྱེད་པར་སྟབས་བདེ་པོ་ཡོད།",
   "share_passage_message": "ང་གསུང་ཚན་འདི་ལ་སྣང་བ་འགྲོ་སོང་བས་ཁྱེད་ལ་མཉམ་སྤྱོད་བྱེད་འདོད་བྱུང་། ཁྱེད་ཀྱིས་ WeBuddhist ཐོག་ལེགས་བཤད་འདིའི་བརྗོད་དོན་ཆ་ཚང་བར་ལྟ་ཀློག་བྱེད་ཐུབ།",
   "share_timer_message": "ངས་ WeBuddhist ཐོག་གི་བསམ་གཏན་གྱི་སྒོམ་ཡུན་འདི་ཁྱོད་ལ་མཉམ་སྤྱོད་བྱ་འདོད་བྱུང་། འདིས་བསམ་གཏན་གྱི་ཉམས་ལེན་བསྐྱེད་པར་སྟབས་བདེ་སྐྲུན་གྱི་ཡོད།",
@@ -1572,7 +1572,7 @@
   "login_error_guest_too_many": "དྲ་བ་འདི་ནས་མགྲོན་པོ་མང་དྲགས་པ་ཞུགས་འདུག ཅུང་ཙམ་རྗེས་སུ་ཡང་བསྐྱར་ཚོད་ལྟ་བྱོས།",
   "guest_activity_added_to_account": "ཁྱེད་ཀྱིས་མགྲོན་པོའི་ངོ་བོར་བྱས་པ་དེ་ཁྱེད་ཀྱི་རྩིས་ཐོར་བསྣན་ཟིན།",
   "space_entry_event_missing": "མཛད་སྒོ་འདི་རྙེད་མ་བྱུང་།",
-  "group_remove_member_message": "ཁོང་ཚོགས་པ་འདི་ནས་ཕུད་འགྲོ་ཞིང་། {duration} རིང་ཡང་བསྐྱར་ཞུགས་མི་ཐུབ།",
+  "group_remove_member_message": "ཁོང་ཚོགས་པ་འདི་ནས་ཕྱིར་འབུད་བྱེད་རྒྱུ་དང་། {duration} རིང་བསྐྱར་དུ་ཞུགས་མི་ཐུབ།",
   "event_prayer_sign_in_hint": "ཐུགས་སྨོན་སྐྱབས་འཇུག་ཞུ་བ་དང་གཞན་ལ་སྨོན་ལམ་འདེབས་པར་ནང་འཛུལ་གནང་།",
   "event_live_tab_text": "དཔེ་ཆ།",
   "home_live_events": "ཐད་གཏོང་བྱེད་སྒོ།",
@@ -1594,5 +1594,914 @@
   "event_prayer_voice_nothing_heard": "སྐད་ཅི་ཡང་མ་ཐོས། ཡང་བསྐྱར་ཚོད་ལྟ་གནང་རོགས།",
   "event_prayer_voice_failed": "སྐད་ཆ་ཡི་གེར་བསྒྱུར་མ་ཐུབ། ཡང་བསྐྱར་ཚོད་ལྟ་གནང་ངམ་ཡི་གེས་འབྲི་རོགས།",
   "event_prayer_voice_mic_off": "སྐད་ལེན་འཕྲུལ་ཆས་ཁ་རྒྱབ་ཡོད། སྒྲིག་འགོད་ནང་ཁ་ཕྱེ་རོགས།",
-  "event_prayer_too_long": "ཧ་ཅང་རིང་། ཞུ་ཡིག་ཐུང་དུ་གཏོང་རོགས།"
+  "event_prayer_too_long": "ཧ་ཅང་རིང་། ཞུ་ཡིག་ཐུང་དུ་གཏོང་རོགས།",
+  "mala_rounds_unit": "{count, plural,\n=1 {སྐོར་ཐེངས།}\nother {སྐོར་ཐེངས།}\n}",
+  "@mala_rounds_unit": {
+    "description": "Unit shown beside the number picked in the add mala rounds wheel",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "mala_hand_layout_tooltip": "ལག་པའི་བཀོད་པ་བརྗེ།",
+  "mala_settings_section": "ཕྲེང་བའི་སྒྲིག་འགོད།",
+  "mala_speed_normal": "སྤྱིར་བཏང་།",
+  "mala_show_full_mantra": "སྔགས་ཆ་ཚང་སྟོན།",
+  "onboarding_live_events_title": "འགྲོ་བཞིན་པའི་བྱེད་སྒོ།",
+  "onboarding_live_events_subtitle": "བྱེད་སྒོར་བསྣུན་ནས་མཉམ་ཞུགས་བྱོས།",
+  "onboarding_live_events_live_now": "ཐད་གཏོང་བྱེད་བཞིན་པ།",
+  "onboarding_live_events_maybe_later": "རྗེས་སུ་བལྟ།",
+  "onboarding_live_events_empty": "ད་ལྟ་ཐད་གཏོང་བྱེད་སྒོ་མི་འདུག རྗེས་སུ་མཉམ་ཞུགས་ནང་བྱེད་སྒོ་འཚོལ་ཐུབ།",
+  "onboarding_live_events_join_failed": "བྱེད་སྒོ་འདིར་ཞུགས་ཐུབ་མ་སོང་། བསྐྱར་དུ་ཚོད་ལྟ་བྱོས།",
+  "see_more": "མང་ཙམ་གཟིགས།",
+  "connect_landing_title": "ཁྱེད་ཀྱི་ནང་པའི་སྤྱི་ཚོགས་དང་འབྲེལ་མཐུད་བྱོས།",
+  "connect_ended": "མཇུག་སྒྲིལ་ཟིན།",
+  "connect_ended_on": "{date} ལ་མཇུག་སྒྲིལ།",
+  "@connect_ended_on": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "connect_event_accumulation_online": "དྲ་ཐོག",
+  "connect_event_has_ended": "བྱེད་སྒོ་འདི་མཇུག་སྒྲིལ་ཟིན།",
+  "connect_event_participants_attended": "མི་གྲངས་ {count} ཞུགས་ཟིན།",
+  "@connect_event_participants_attended": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "playback_speed": "གཏོང་མགྱོགས་ཚད།",
+  "settings_signed_in_with_google": "Google བརྒྱུད་ནས་ནང་འཛུལ་བྱས་ཟིན།",
+  "settings_signed_in_with_apple": "Apple བརྒྱུད་ནས་ནང་འཛུལ་བྱས་ཟིན།",
+  "settings_signed_in_with_phone": "ཁ་པར་ཨང་གྲངས་བརྒྱུད་ནས་ནང་འཛུལ་བྱས་ཟིན།",
+  "settings_signed_in_as": "ནང་འཛུལ་མིང་།",
+  "group_remove_member_title": "{name} ཕྱིར་འབུད་བྱོས།",
+  "@group_remove_member_title": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "group_accumulator_practice_unavailable": "ད་ལྟ་ཉམས་ལེན་འདི་ཁ་འབྱེད་ཐུབ་ཀྱི་མི་འདུག",
+  "group_accumulator_view_practice": "ཉམས་ལེན་ལ་ལྟ།",
+  "group_accumulator_completed_recitations": "ཁྱེད་ཀྱིས་ཞལ་འདོན་གསུངས་ཟིན་པ།",
+  "@group_accumulator_completed_recitations": {
+    "description": "Label above the big number of recitations at the end of a group chant"
+  },
+  "group_accumulator_recite_again": "བསྐྱར་དུ་འདོན།",
+  "@group_accumulator_recite_again": {
+    "description": "Counts the recitation just finished and jumps back to the start of the chant"
+  },
+  "group_accumulator_finish_and_count": "མཇུག་སྒྲིལ་ནས་གྲངས་ཀ་རྩིས།",
+  "@group_accumulator_finish_and_count": {
+    "description": "Counts the recitation just finished and ends the chant session"
+  },
+  "group_accumulator_finish_without_counting": "གྲངས་ཀ་མ་བརྩིས་པར་མཇུག་སྒྲིལ།",
+  "@group_accumulator_finish_without_counting": {
+    "description": "Ends the chant session without counting the recitation just finished"
+  },
+  "group_accumulator_recitations_counted": "{count, plural,\n=1 {ཞལ་འདོན་ཐེངས་ 1 བགྲངས་ཟིན།}\nother {ཞལ་འདོན་ཐེངས་ {count} བགྲངས་ཟིན།}\n}",
+  "@group_accumulator_recitations_counted": {
+    "description": "Toast after Recite again; count is the recitations counted so far in this visit",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "group_accumulator_recitation_count_badge": "×{count}",
+  "@group_accumulator_recitation_count_badge": {
+    "description": "Running recitation count on the reader's section chip",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "undo": "ཕྱིར་བསྡུ།",
+  "group_recitation_collection_completed_title": "{collection} གྲུབ་ཟིན།",
+  "@group_recitation_collection_completed_title": {
+    "placeholders": {
+      "collection": {
+        "type": "String"
+      }
+    }
+  },
+  "group_recitation_collection_dedication": "དགེ་བ་འདི་ཡིས་འགྲོ་བ་ཀུན།།\nསྡུག་བསྔལ་ཀུན་ལས་གྲོལ་བར་ཤོག།",
+  "verse_comments_title": "མཆན། · {count}",
+  "@verse_comments_title": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "verse_likes_title": "དགའ་རྟགས། · {count}",
+  "@verse_likes_title": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "likes_title": "དགའ་རྟགས།",
+  "likes_empty": "ད་དུང་དགའ་རྟགས་མེད།",
+  "verse_like_failed": "དགའ་རྟགས་གསར་སྒྱུར་བྱེད་མ་ཐུབ། བསྐྱར་དུ་ཚོད་ལྟ་བྱོས།",
+  "verse_comment_failed": "མཆན་འགོད་མ་ཐུབ། བསྐྱར་དུ་ཚོད་ལྟ་བྱོས།",
+  "verse_comment_replying_to": "{name} ལ་ལན་འདེབས་བཞིན་པ།",
+  "@verse_comment_replying_to": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "chat_room_closed": "གླེང་མོལ་འདི་སྒོ་བརྒྱབ་ཟིན།",
+  "group_chat_message_too_far_back": "འཕྲིན་ཐུང་འདི་གླེང་མོལ་གྱི་སྔོན་མའི་ནང་འདུག",
+  "group_chat_keep_looking": "མུ་མཐུད་འཚོལ།",
+  "group_chat_preview_photo": "འདྲ་པར།",
+  "group_chat_preview_photos": "{count, plural,\n=1 {འདྲ་པར་ 1}\nother {འདྲ་པར་ {count}}\n}",
+  "@group_chat_preview_photos": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "group_chat_preview_video": "བརྙན་ཐུང་།",
+  "group_chat_preview_videos": "{count, plural,\n=1 {བརྙན་ཐུང་ 1}\nother {བརྙན་ཐུང་ {count}}\n}",
+  "@group_chat_preview_videos": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "group_chat_preview_media": "བརྙན་པར།",
+  "group_chat_media_upload_failed": "བརྙན་པར་ཡར་འཇུག་བྱེད་མ་ཐུབ། བསྐྱར་དུ་ཚོད་ལྟ་བྱོས།",
+  "group_chat_media_sending": "{total} ནས་ {current} གཏོང་བཞིན་པ།",
+  "@group_chat_media_sending": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "group_chat_media_failed": "མ་འགྲུབ།",
+  "group_chat_media_share_title": "གླེང་མོལ་ནང་མཉམ་སྤྱོད།",
+  "group_chat_media_gallery": "པར་མཛོད།",
+  "group_chat_media_camera": "པར་ཆས།",
+  "group_chat_media_photo": "འདྲ་པར།",
+  "group_chat_media_video": "བརྙན་ཐུང་།",
+  "group_chat_media_caption_hint": "འཕྲིན་ཐུང་…",
+  "group_chat_media_camera_caption_hint": "འགྲེལ་བརྗོད་སྣོན་…",
+  "group_chat_media_send": "གཏོང་།",
+  "group_chat_media_limited_access": "ཁྱེད་ཀྱིས་ཆོག་མཆན་སྤྲད་པའི་འདྲ་པར་ཁོ་ན་སྟོན་བཞིན་ཡོད།",
+  "group_chat_media_select_more": "མང་ཙམ་འདེམས།",
+  "group_chat_media_permission_title": "པར་མཛོད་སྤྱོད་ཆོག་པའི་ཆོག་མཆན་སྤྲོད།",
+  "group_chat_media_permission_body": "འདྲ་པར་དང་བརྙན་ཐུང་མཉམ་སྤྱོད་བྱེད་པར་སྒྲིག་འགོད་ནང་ནས་པར་མཛོད་སྤྱོད་ཆོག་པ་བཟོས།",
+  "group_chat_media_open_settings": "སྒྲིག་འགོད་ཁ་ཕྱེས།",
+  "group_chat_media_empty": "ཡོ་བྱད་འདིའི་ནང་འདྲ་པར་དང་བརྙན་ཐུང་རྙེད་མ་སོང་།",
+  "group_chat_media_empty_limited": "ཁྱེད་ཀྱིས་ཆོག་མཆན་སྤྲད་པའི་འདྲ་པར་འདིར་ད་དུང་མི་འདུག",
+  "group_chat_media_unreadable": "རྣམ་གྲངས་ཁ་ཤས་ལེན་མ་ཐུབ་པས་འདེམས་ཤོར་སོང་། དེ་དག་བསྐྱར་དུ་འདེམས་སམ་ལྷག་མ་རྣམས་ཐོངས།",
+  "group_chat_media_photo_limit": "ཁྱེད་ཀྱིས་མང་མཐར་འདྲ་པར་ {count} འདེམས་ཐུབ།",
+  "@group_chat_media_photo_limit": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "group_chat_media_mixed_selection": "མང་མཐར་འདྲ་པར་ {count} འམ། ཡང་ན་བརྙན་ཐུང་གཅིག་ལོགས་སུ་ཐོངས།",
+  "@group_chat_media_mixed_selection": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "group_chat_media_video_unreadable": "བརྙན་ཐུང་འདི་ཁ་འབྱེད་མི་ཐུབ། གཞན་ཞིག་འདེམས་རོགས།",
+  "group_chat_media_error_photo_too_large": "འདྲ་པར་འདི་ཆུང་དུ་བཏང་ཡང་ཆེ་དྲགས་པས་གཏོང་མི་ཐུབ།",
+  "group_chat_media_error_too_large": "ཡིག་ཆ་འདི་ཆེ་དྲགས་པས་གཏོང་མི་ཐུབ།",
+  "group_chat_media_error_too_long": "བརྙན་ཐུང་གི་རིང་ཚད་མང་མཐར་ {max} ཡིན་དགོས།",
+  "@group_chat_media_error_too_long": {
+    "placeholders": {
+      "max": {
+        "type": "String"
+      }
+    }
+  },
+  "group_chat_media_error_unsupported": "ཡིག་ཆའི་རིགས་འདི་གཏོང་མི་ཐུབ།",
+  "group_chat_media_error_rate_limited": "ཁྱེད་ཀྱིས་འདྲ་པར་དང་བརྙན་ཐུང་མང་པོ་སྤེལ་འདུག ཅུང་ཙམ་རྗེས་ནས་བསྐྱར་དུ་ཚོད་ལྟ་བྱོས།",
+  "group_chat_media_error_disabled": "གླེང་མོལ་འདིའི་ནང་འདྲ་པར་དང་བརྙན་ཐུང་གཏོང་རྒྱུ་བཀག་འདུག",
+  "group_chat_media_video_busy": "བརྙན་ཐུང་གཞན་ཞིག་གྲ་སྒྲིག་བྱེད་བཞིན་འདུག སྐར་ཆ་འགའི་རྗེས་བསྐྱར་དུ་ཚོད་ལྟ་བྱོས།",
+  "group_chat_media_video_too_large": "བརྙན་ཐུང་འདི་ {size} MB རེད། བརྙན་ཐུང་མང་མཐར་ {max} MB ལས་བརྒལ་མི་ཆོག་པས་ཁ་སྣོན་བྱེད་མི་ཐུབ།",
+  "@group_chat_media_video_too_large": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "group_chat_media_video_too_long": "བརྙན་ཐུང་འདིའི་རིང་ཚད་ {duration} རེད། བརྙན་ཐུང་མང་མཐར་ {max} ལས་བརྒལ་མི་ཆོག་པས་ཁ་སྣོན་བྱེད་མི་ཐུབ།",
+  "@group_chat_media_video_too_long": {
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      },
+      "max": {
+        "type": "String"
+      }
+    }
+  },
+  "group_chat_media_camera_too_large": "བརྙན་ཐུང་འདི་ {size} MB རེད། བརྙན་ཐུང་མང་མཐར་ {max} MB ཡིན། དེ་ལས་ཐུང་བ་ཞིག་ཕོབས།",
+  "@group_chat_media_camera_too_large": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "group_chat_media_camera_too_long": "བརྙན་ཐུང་འདིའི་རིང་ཚད་ {duration} རེད། བརྙན་ཐུང་མང་མཐར་ {max} ཡིན། དེ་ལས་ཐུང་བ་ཞིག་ཕོབས།",
+  "@group_chat_media_camera_too_long": {
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      },
+      "max": {
+        "type": "String"
+      }
+    }
+  },
+  "group_chat_media_position": "{total} ནས་ {index}",
+  "@group_chat_media_position": {
+    "placeholders": {
+      "index": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "group_chat_media_download": "ཕབ་ལེན།",
+  "group_chat_media_saved": "ཁྱེད་ཀྱི་པར་མཛོད་ནང་ཉར་ཚགས་བྱས་ཟིན།",
+  "group_chat_media_save_failed": "ཉར་ཚགས་བྱེད་མ་ཐུབ། བསྐྱར་དུ་ཚོད་ལྟ་བྱོས།",
+  "group_chat_media_save_denied": "ཉར་ཚགས་བྱེད་པར་སྒྲིག་འགོད་ནང་པར་མཛོད་སྤྱོད་ཆོག་པ་བཟོས།",
+  "group_chat_media_mute": "སྒྲ་འགོག",
+  "group_chat_media_unmute": "སྒྲ་འབྱེད།",
+  "group_chat_browser_open_external": "དྲ་བཤེར་ནང་ཁ་ཕྱེས།",
+  "group_chat_browser_copy_link": "སྦྲེལ་ཐག་བཤུས།",
+  "group_chat_browser_link_copied": "སྦྲེལ་ཐག་བཤུས་ཟིན།",
+  "group_chat_browser_back": "ཕྱིར་ལོག",
+  "group_chat_browser_forward": "མདུན་སྐྱོད།",
+  "group_chat_browser_load_failed": "ཤོག་ངོས་འདི་ལེན་ཐུབ་མ་སོང་།",
+  "group_post_in_app_content": "མཉེན་ཆས་ནང་གི་ནང་དོན།",
+  "group_post_add_in_app_content_title": "མཉེན་ཆས་ནང་གི་ནང་དོན་ཁ་སྣོན།",
+  "group_post_in_app_content_empty": "ད་དུང་ཁ་སྣོན་བྱེད་རྒྱུ་མེད།",
+  "group_prayer_closed": "ཚོགས་པ་འདིའི་བསྔོ་སྨོན་ཞུ་ཡིག་སྒོ་བརྒྱབ་ཟིན།",
+  "group_prayer_delete_body": "ཚོགས་པ་འདིའི་ཚོགས་མི་ཡོངས་ལ་འདི་བསུབ་རྒྱུ་རེད།",
+  "event_prayer_my_count": "+{count}",
+  "@event_prayer_my_count": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "event_prayer_edit_request": "བསྔོ་སྨོན་ཞུ་ཡིག་བཟོ་བཅོས།",
+  "event_prayer_delete_title": "བསྔོ་སྨོན་ཞུ་ཡིག་སུབ་རྒྱུ་ཡིན་ནམ།",
+  "event_prayer_delete_body": "བྱེད་སྒོ་འདིའི་ནང་གི་མི་ཚང་མར་འདི་བསུབ་རྒྱུ་རེད།",
+  "event_prayer_delete_failed": "བསྔོ་སྨོན་ཞུ་ཡིག་སུབ་ཐུབ་མ་སོང་།",
+  "event_prayer_sort_by": "དམིགས་ཡུལ།",
+  "event_prayer_clear_intention": "དམིགས་ཡུལ་བསུབ།",
+  "event_prayer_filter_empty_title": "མཐུན་པའི་ཞུ་ཡིག་མི་འདུག",
+  "event_prayer_filter_empty_body": "དབྱེ་འབྱེད་དམ་དམིགས་ཡུལ་གཞན་ཞིག་ཚོད་ལྟ་བྱོས།",
+  "event_prayer_see_translation": "འགྱུར་ལ་གཟིགས།",
+  "event_prayer_translated": "བསྒྱུར་ཟིན།",
+  "event_prayer_section_active": "འགྲོ་བཞིན་པ།",
+  "event_prayer_section_accomplished": "གྲུབ་ཟིན་པ།",
+  "event_prayer_mark_accomplished": "གྲུབ་ཟིན་པ།",
+  "event_prayer_mark_active": "འགྲོ་བཞིན་པར་རྟགས་རྒྱོབས།",
+  "event_prayer_mine_empty_title": "ཁྱེད་ཀྱིས་བཏང་བའི་བསྔོ་སྨོན་ཞུ་ཡིག་ད་དུང་མེད།",
+  "event_prayer_mine_empty_body": "ཁྱེད་ཀྱིས་འདིར་སྤེལ་བའི་ཞུ་ཡིག་རྣམས་ཐོ་གཞུང་འདིར་འཆར་ཡོང་།",
+  "event_prayer_update_failed": "བསྔོ་སྨོན་ཞུ་ཡིག་གསར་སྒྱུར་བྱེད་ཐུབ་མ་སོང་།",
+  "event_prayer_find": "ཁྱེད་ལ་འཚམ་པའི་སྨོན་ལམ་འཚོལ།",
+  "event_prayer_skip": "མཆོང་།",
+  "event_prayer_be_first": "སྨོན་ལམ་འདེབས་མཁན་ཐོག་མ་དེ་བྱོས།",
+  "event_prayer_people_count": "{count, plural,\n=1 {མི་ 1}\nother {མི་ {count}}\n}",
+  "@event_prayer_people_count": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "me_prayer_requests_empty_title": "ད་དུང་བསྔོ་སྨོན་ཞུ་ཡིག་མེད།",
+  "me_prayer_requests_empty_body": "ཁྱེད་ཀྱིས་ཚོགས་པ་དང་བྱེད་སྒོའི་ནང་སྤེལ་བའི་ཞུ་ཡིག་རྣམས་འདིར་འཆར་ཡོང་།",
+  "me_prayer_delete_body": "ཚོགས་པའམ་བྱེད་སྒོ་དེའི་ནང་གི་མི་ཚང་མར་འདི་བསུབ་རྒྱུ་རེད།",
+  "connect_failed_load_discover_groups_error": "ཚོགས་པ་ལེན་ཐུབ་མ་སོང་།",
+  "connect_failed_like_post_error": "དགའ་རྟགས་སྤྲོད་ཐུབ་མ་སོང་།",
+  "connect_failed_unlike_post_error": "དགའ་རྟགས་ཕྱིར་བསྡུ་བྱེད་ཐུབ་མ་སོང་།",
+  "group_events_load_error": "བྱེད་སྒོ་ལེན་ཐུབ་མ་སོང་། བསྐྱར་དུ་ཚོད་ལྟ་བྱོས།",
+  "group_events_empty": "ད་དུང་བྱེད་སྒོ་མེད།",
+  "group_events_empty_message": "འདུ་འཛོམས་ཐོག་མ་དེ་གསར་བཟོ་བྱོས་དང་། ཚོགས་མི་རྣམས་ལ་བརྡ་ཐོ་འབྱོར་ངེས།",
+  "group_event_create_button": "བྱེད་སྒོ་གསར་བཟོ།",
+  "group_event_new_title": "བྱེད་སྒོ་གསར་པ།",
+  "group_event_step_of": "རིམ་པ་ {total} ནས་ {current}",
+  "@group_event_step_of": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "group_event_step_about": "ངོ་སྤྲོད།",
+  "group_event_cover_image": "མདུན་ཤོག་པར་རིས།",
+  "group_event_add_cover_photo": "མདུན་ཤོག་འདྲ་པར་ཁ་སྣོན།",
+  "group_event_change_cover": "བརྗེ།",
+  "group_event_name_and_description": "མིང་དང་འགྲེལ་བཤད།",
+  "group_event_name_label": "བྱེད་སྒོའི་མིང་།",
+  "group_event_name_hint": "དཔེར་ན། གཟའ་ལྷག་པའི་མཉམ་ཚོགས་ཉམས་ལེན།",
+  "group_event_description_label": "འགྲེལ་བཤད། (མ་བྲིས་ཀྱང་ཆོག)",
+  "group_event_description_hint": "མཉམ་དུ་ཉམས་ལེན་གང་གནང་རྒྱུ་ཡིན་ནམ། མཉམ་དུ་འཁྱེར་དགོས་པ་ཡོད་དམ།",
+  "group_event_write": "འབྲི།",
+  "group_event_preview": "སྔོན་ལྟ།",
+  "group_event_preview_empty": "ད་དུང་སྔོན་ལྟ་བྱེད་རྒྱུ་མེད།",
+  "group_event_continue": "མུ་མཐུད།",
+  "group_event_name_required_hint": "མུ་མཐུད་པར་བྱེད་སྒོའི་མིང་ཞིག་སྣོན།",
+  "group_event_languages_title": "བྱེད་སྒོའི་སྐད་ཡིག",
+  "group_event_languages_add": "སྐད་ཡིག་ཁ་སྣོན།",
+  "group_event_languages_hint": "ཁྱེད་ཀྱི་ཚོགས་པའི་སྐད་ཡིག་ལས་སྔོན་འདེམས་བྱས་ཡོད། ཀློག་མཁན་ཚོས་རང་ཉིད་ཀྱི་སྐད་ཡིག་ཡོད་ཚེ་དེའི་ཐོག་ནས་བྱེད་སྒོ་མཐོང་ཐུབ།",
+  "group_event_discard_title": "བྱེད་སྒོ་རྩིས་མེད་གཏོང་ངམ།",
+  "group_event_discard_message": "ཁྱེད་ཀྱིས་བྲིས་ཟིན་པ་རྣམས་བརླག་འགྲོ་ངེས།",
+  "group_event_format_bold": "ཡིག་སྦོམ།",
+  "group_event_format_italic": "གསེག་ཡིག",
+  "group_event_format_heading": "འགོ་བརྗོད།",
+  "group_event_format_bullet_list": "ཚེག་རྟགས་ཐོ་གཞུང་།",
+  "group_event_format_numbered_list": "ཨང་གྲངས་ཐོ་གཞུང་།",
+  "group_event_format_link": "སྦྲེལ་ཐག",
+  "group_event_link_title": "སྦྲེལ་ཐག་འཇུག",
+  "group_event_link_text_hint": "ཡི་གེ",
+  "group_event_link_url_hint": "https://",
+  "group_event_link_insert": "འཇུག",
+  "group_event_step_when_where": "དུས་ཚོད་དང་ས་གནས།",
+  "group_event_when": "དུས་ཚོད།",
+  "group_event_where": "ས་གནས།",
+  "group_event_one_time": "ཐེངས་གཅིག",
+  "group_event_recurring": "བསྐྱར་ཟློས།",
+  "group_event_date": "ཚེས་གྲངས།",
+  "group_event_start_date": "འགོ་འཛུགས་ཚེས།",
+  "group_event_end_date": "མཇུག་སྒྲིལ་ཚེས།",
+  "group_event_first_date": "ཚེས་གྲངས་དང་པོ།",
+  "group_event_choose_date": "ཚེས་གྲངས་འདེམས།",
+  "group_event_multi_day": "ཉིན་མང་བྱེད་སྒོ།",
+  "group_event_all_day": "ཉིན་གང་།",
+  "group_event_all_day_hint": "བྱེད་སྒོའི་ཤོག་ངོས་སུ་ཉིན་གང་ཞེས་སྟོན་ཡོང་།",
+  "group_event_start_time": "འགོ་འཛུགས་དུས་ཚོད།",
+  "group_event_end_time": "མཇུག་སྒྲིལ་དུས་ཚོད།",
+  "group_event_add_start_time": "འགོ་འཛུགས་དུས་ཚོད་ཁ་སྣོན།",
+  "group_event_add_end_time": "མཇུག་སྒྲིལ་དུས་ཚོད་ཁ་སྣོན།",
+  "group_event_time_starts": "{time} ལ་འགོ་འཛུགས།",
+  "@group_event_time_starts": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "group_event_time_ends": "{time} ལ་མཇུག་སྒྲིལ།",
+  "@group_event_time_ends": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "group_event_timezone": "དུས་ཁུལ།",
+  "group_event_repeats": "བསྐྱར་ཟློས།",
+  "group_event_choose_repeats": "བསྐྱར་ཟློས་བྱེད་སྟངས་འདེམས།",
+  "group_event_duration_days": "{count, plural,\n=1 {ཉིན་ 1}\nother {ཉིན་ {count}}\n}",
+  "@group_event_duration_days": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "group_event_repeats_weekly": "བདུན་ཕྲག་རེའི་{weekday}ལ།",
+  "@group_event_repeats_weekly": {
+    "placeholders": {
+      "weekday": {
+        "type": "String"
+      }
+    }
+  },
+  "group_event_repeats_monthly": "ཟླ་རེའི་ཚེས་ {day} ལ།",
+  "@group_event_repeats_monthly": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "group_event_repeats_monthly_lunar": "བོད་ཟླ་རེའི་ཚེས་ {day} ལ།",
+  "@group_event_repeats_monthly_lunar": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "group_event_repeats_yearly": "ལོ་རེའི་ {date} ལ།",
+  "@group_event_repeats_yearly": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "group_event_repeats_yearly_lunar": "ལོ་རེའི་བོད་ཚེས་འདིར།",
+  "group_event_full_moon": "ཟླ་ཉ།",
+  "group_event_new_moon": "གནམ་སྟོང་།",
+  "group_event_gregorian": "ཕྱི་ལོ།",
+  "group_event_tibetan_lunar": "བོད་ལོ།",
+  "group_event_next_dates": "རྗེས་མའི་ཚེས་གྲངས་ཁག",
+  "group_event_repeats_hint": "གདམ་ཀ་རྣམས་ཚེས་གྲངས་དང་པོ་ལ་གཞི་བཅོལ་ཡོད།",
+  "group_event_in_person": "དངོས་ཞུགས།",
+  "group_event_live": "ཐད་གཏོང་།",
+  "group_event_both": "གཉིས་ཀ",
+  "group_event_venue": "ཚོགས་ཡུལ།",
+  "group_event_add_venue": "ཚོགས་ཡུལ་ས་གནས་ཁ་སྣོན།",
+  "group_event_venue_search_hint": "ས་ཁུལ་དང་སྲང་ལམ། ཡང་ན་མཚོན་རྟགས་འཚོལ།",
+  "group_event_venue_no_results": "ས་གནས་རྙེད་མ་སོང་།",
+  "group_event_venue_search_error": "ད་ལྟ་འཚོལ་བཤེར་བྱེད་ཐུབ་ཀྱི་མི་འདུག",
+  "group_event_drop_pin": "ས་རྟགས་འཛུགས།",
+  "group_event_drop_pin_hint": "ས་ཁྲའི་སྟེང་ནས་ས་གནས་འདེམས།",
+  "group_event_pin_marker": "བྱེད་སྒོའི་ཚོགས་ཡུལ།",
+  "group_event_selected_location": "བདམས་ཟིན་པའི་ས་གནས།",
+  "group_event_pin_unnamed": "ས་རྟགས་བཙུགས་པའི་ས་གནས།",
+  "group_event_confirm_location": "ས་གནས་གཏན་འཁེལ།",
+  "group_event_name_location": "ས་གནས་ཀྱི་མིང་ཐོགས།",
+  "group_event_venue_name": "ཚོགས་ཡུལ་གྱི་མིང་།",
+  "group_event_venue_name_hint": "དཔེར་ན། རྡོ་རྗེ་སེམས་དཔའི་ཆོས་ཚོགས།",
+  "group_event_save_venue": "ཚོགས་ཡུལ་ཉར་ཚགས།",
+  "group_event_live_link": "ཐད་གཏོང་སྦྲེལ་ཐག",
+  "group_event_live_link_hint": "youtube.com/… འམ་དྲ་ཐོག་ཚོགས་འདུའི་སྦྲེལ་ཐག",
+  "group_event_use_channel_link": "བརྙན་ལམ་གྱི་སྦྲེལ་ཐག་སྤྱོད།",
+  "group_event_live_link_youtube_help": "ཁྱེད་ཀྱི་ཚོགས་པའི་ YouTube ཐད་གཏོང་། WeBuddhist ནང་ཐད་ཀར་གཏོང་ཐུབ། བརྗེ་དགོས་ན་སྦྲེལ་ཐག་གཞན་ཞིག་སྦྱོར།",
+  "group_event_live_link_custom_help": "རང་མོས་སྦྲེལ་ཐག ལྟ་མཁན་ཚོས་ WeBuddhist ཕྱི་ལོགས་སུ་ཁ་འབྱེད་དགོས།",
+  "group_event_live_link_invalid": "འདི་སྦྲེལ་ཐག་ཅིག་དང་འདྲ་པོ་མི་འདུག",
+  "group_event_pick_date_hint": "མུ་མཐུད་པར་ཚེས་གྲངས་ཤིག་འདེམས།",
+  "group_event_pick_repeats_hint": "མུ་མཐུད་པར་བསྐྱར་ཟློས་བྱེད་སྟངས་འདེམས།",
+  "group_event_end_date_hint": "མཇུག་སྒྲིལ་ཚེས་དེ་འགོ་འཛུགས་ཚེས་ཀྱི་རྗེས་སུ་ཡིན་དགོས།",
+  "group_event_end_time_hint": "མཇུག་སྒྲིལ་དུས་ཚོད་དེ་འགོ་འཛུགས་དུས་ཚོད་ཀྱི་རྗེས་སུ་ཡིན་དགོས།",
+  "group_event_venue_hint": "མུ་མཐུད་པར་ཚོགས་ཡུལ་ཞིག་འདེམས།",
+  "group_event_link_required_hint": "མུ་མཐུད་པར་ཚོགས་འདུའི་སྦྲེལ་ཐག་ཅིག་སྣོན།",
+  "group_event_step_practices": "ཉམས་ལེན་དང་བརྙན་ཐུང་།",
+  "group_event_optional_note": "འདིའི་ནང་གི་ཆ་ཚང་མ་བྲིས་ཀྱང་ཆོག ཞིབ་ཕྲའི་ནང་དོན་འདི་དག་རྗེས་སུ་ཁ་སྣོན་བྱེད་ཐུབ།",
+  "group_event_practices_section": "བྱེད་སྒོའི་ཉམས་ལེན།",
+  "group_event_add_practice": "ཉམས་ལེན་ཁ་སྣོན།",
+  "group_event_practice_search_hint": "ཁྱེད་ཀྱི་ཚོགས་པའི་ཉམས་ལེན་འཚོལ།",
+  "group_event_practice_filter_all": "ཚང་མ།",
+  "group_event_practice_filter_content": "ཐུན་འཆར་དང་རྒྱུན་རིམ།",
+  "group_event_practice_filter_collections": "ཞལ་འདོན་ཕྱོགས་བསྒྲིགས།",
+  "group_event_practice_filter_accumulators": "བསགས་གྲངས།",
+  "group_event_practice_rule": "བྱེད་སྒོ་རེར་ཐུན་འཆར་རམ་རྒྱུན་རིམ་གཅིག་དང་། ཞལ་འདོན་ཕྱོགས་བསྒྲིགས་གཅིག བསགས་གྲངས་ཇི་ཙམ་དགོས་པ་ཁ་སྣོན་བྱོས།",
+  "group_event_practice_replaced": "{chosen} བདམས་པས་ {previous} ཡི་ཚབ་བྱས་སོང་།",
+  "@group_event_practice_replaced": {
+    "placeholders": {
+      "chosen": {
+        "type": "String"
+      },
+      "previous": {
+        "type": "String"
+      }
+    }
+  },
+  "group_event_practices_empty": "ཚོགས་པ་འདིར་ད་དུང་ཉམས་ལེན་མེད།",
+  "group_event_practices_load_error": "ཉམས་ལེན་ལེན་ཐུབ་མ་སོང་། བསྐྱར་དུ་ཚོད་ལྟ་བྱོས།",
+  "group_event_practices_none_match": "མཐུན་པའི་ཉམས་ལེན་མི་འདུག",
+  "group_event_add_practices_count": "{count, plural,\n=0 {ཉམས་ལེན་ཁ་སྣོན།}\n=1 {ཉམས་ལེན་ 1 ཁ་སྣོན།}\nother {ཉམས་ལེན་ {count} ཁ་སྣོན།}\n}",
+  "@group_event_add_practices_count": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "group_event_counted_by": "གྲངས་ཀ་འགོད་མཁན།",
+  "group_event_count_mode_title": "གྲངས་ཀ་སུས་སྣོན་ནམ།",
+  "group_event_count_mode_attendees": "མཉམ་ཞུགས་པས་མཉེན་ཆས་ནང་སྣོན།",
+  "group_event_count_mode_attendees_hint": "བྱེད་སྒོའི་སྐབས་སམ་རྗེས་སུ། མི་རེ་རེས་རང་རང་གི་ཞལ་འདོན་གྲངས་ཀ་སྣོན་དགོས།",
+  "group_event_count_mode_admin": "དངོས་ཞུགས་མཁན་རྣམས་ལ་དོ་དམ་པས་སྣོན་རྒྱུ།",
+  "group_event_count_mode_admin_hint": "ཁྱེད་ཀྱིས་ཚོགས་པའི་གྲངས་ཀ་འཇུག་དགོས། དཔེར་ན། མི་གྲངས་ × སྐོར་གྲངས།",
+  "group_event_count_mode_admin_short": "དོ་དམ་པས་སྣོན།",
+  "group_event_count_mode_attendees_taken": "བསགས་གྲངས་གཞན་ཞིག་གིས་འདི་བེད་སྤྱོད་བྱེད་བཞིན་འདུག བྱེད་སྒོ་རེར་མཉམ་ཞུགས་པས་བསགས་གྲངས་གཅིག་ཁོ་ནའི་ནང་གྲངས་ཀ་སྣོན་ཐུབ།",
+  "group_event_remove_practice": "{title} བསུབ།",
+  "@group_event_remove_practice": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "group_event_videos_section": "ངོ་སྤྲོད་བརྙན་ཐུང་།",
+  "group_event_videos_hint": "བྱེད་སྒོའི་ངོ་སྤྲོད་ཤོག་ངོས་སུ་སྟོན་གྱི་ཡོད། བྱེད་སྒོ་ངོ་སྤྲོད་དམ་ནང་དོན་གསལ་བཤད་ཆེད་བེད་སྤྱོད་བྱོས།",
+  "group_event_add_video": "བརྙན་ཐུང་ཁ་སྣོན།",
+  "group_event_video_link": "YouTube སྦྲེལ་ཐག",
+  "group_event_video_link_hint": "https://youtu.be/…",
+  "group_event_paste": "སྦྱར།",
+  "group_event_video_loading": "བརྙན་ཐུང་གི་ཞིབ་ཕྲ་ལེན་བཞིན་པ་་་",
+  "group_event_video_invalid": "འདི་ YouTube སྦྲེལ་ཐག་ཅིག་མ་རེད། YouTube ནས་སྦྲེལ་ཐག་ཅིག་སྦྱོར་རོགས།",
+  "group_event_video_source": "YouTube",
+  "group_event_video_untitled": "YouTube བརྙན་ཐུང་།",
+  "group_event_remove_video": "བརྙན་ཐུང་བསུབ།",
+  "group_event_skip": "མཆོངས།",
+  "group_event_step_review": "བསྐྱར་ཞིབ་དང་ཡོངས་བསྒྲགས།",
+  "group_event_review_event": "བྱེད་སྒོ།",
+  "group_event_review_settings": "སྒྲིག་འགོད།",
+  "group_event_review_name": "མིང་།",
+  "group_event_review_languages": "སྐད་ཡིག",
+  "group_event_review_when": "དུས་ཚོད།",
+  "group_event_review_where": "ས་གནས།",
+  "group_event_review_live_link": "ཐད་གཏོང་སྦྲེལ་ཐག",
+  "group_event_review_practices": "འཆར་ཅན་ཉམས་ལེན།",
+  "group_event_review_videos": "ངོ་སྤྲོད་བརྙན་ཐུང་།",
+  "group_event_review_event_settings": "བྱེད་སྒོའི་སྒྲིག་འགོད།",
+  "group_event_review_none": "མེད།",
+  "group_event_review_tap_hint": "བཟོ་བཅོས་བྱེད་པར་ཕྲེང་གང་རུང་ལ་མནོན།",
+  "group_event_review_notify_hint": "ཡོངས་བསྒྲགས་བྱས་རྗེས་ཚོགས་མི་རྣམས་ལ་གསར་བརྡ་གཏོང་གི་རེད།",
+  "group_event_review_more": "{first} དང་གཞན་ {count}",
+  "@group_event_review_more": {
+    "placeholders": {
+      "first": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "group_event_review_recurring_from": "{rule} · {times} · {date} ནས།",
+  "@group_event_review_recurring_from": {
+    "placeholders": {
+      "rule": {
+        "type": "String"
+      },
+      "times": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "group_event_review_youtube_live": "YouTube ཐད་གཏོང་།",
+  "group_event_review_online": "དྲ་ཐོག",
+  "group_event_chat_on": "གླེང་མོལ་སྒོ་ཕྱེ་ཡོད།",
+  "group_event_chat_off": "གླེང་མོལ་སྒོ་བརྒྱབ་ཡོད།",
+  "group_event_notifications_on": "གསར་བརྡ་སྒོ་ཕྱེ་ཡོད།",
+  "group_event_notifications_off": "གསར་བརྡ་སྒོ་བརྒྱབ་ཡོད།",
+  "group_event_all_intentions": "བསྔོ་སྨོན་ཆ་ཚང་།",
+  "group_event_intentions_count": "{count, plural,\n=1 {བསྔོ་སྨོན་ 1}\nother {བསྔོ་སྨོན་ {count}}\n}",
+  "@group_event_intentions_count": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "group_event_publish": "ཡོངས་བསྒྲགས།",
+  "group_event_publish_error": "བྱེད་སྒོ་ཡོངས་བསྒྲགས་བྱེད་ཐུབ་མ་སོང་། བསྐྱར་དུ་ཚོད་ལྟ་བྱོས།",
+  "group_event_settings_title": "བྱེད་སྒོའི་སྒྲིག་འགོད།",
+  "group_event_settings_chat": "བྱེད་སྒོའི་གླེང་མོལ།",
+  "group_event_settings_chat_hint": "བྱེད་སྒོར་གླེང་མོལ་ཁང་ཞིག་བཟོ་ངེས་ཤིང་། དེར་ཚོགས་མི་ཚོས་གླེང་མོལ་དང་བསྔོ་སྨོན་རེ་བ་འགོད་ཐུབ།",
+  "group_event_settings_notifications": "གསར་བརྡ།",
+  "group_event_settings_notifications_hint": "ཡོངས་བསྒྲགས་སྐབས་ཀྱི་བརྡ་ཐོ་དང་། འགོ་མ་ཚུགས་གོང་གི་དྲན་སྐུལ། ཁྱེད་རང་གིས་བཏང་བའི་བརྡ་ཐོ་བཅས་ཡིན།",
+  "group_event_settings_intentions": "བསྔོ་སྨོན་དམིགས་ཡུལ།",
+  "group_event_settings_intentions_hint": "བསྔོ་སྨོན་ཚང་མ་འགོད་ཆོག་པར་ཚང་མ་སྟོང་པར་ཞོག",
+  "group_event_settings_intentions_error": "ད་ལྟ་བསྔོ་སྨོན་དམིགས་ཡུལ་ལེན་ཐུབ་མ་སོང་།",
+  "group_event_published_title": "ཡོངས་བསྒྲགས་ཟིན།",
+  "group_event_published_headline": "{name} འགོ་ཚུགས་ཟིན།",
+  "@group_event_published_headline": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "group_event_published_message": "{group} ཡི་ཚོགས་མི་རྣམས་ལ་གསར་བརྡ་བཏང་ཟིན། ཁྱེད་ཀྱིས་བྱེད་སྒོའི་ཤོག་ངོས་ནས་ནམ་ཡང་བཟོ་བཅོས་བྱེད་ཐུབ།",
+  "@group_event_published_message": {
+    "placeholders": {
+      "group": {
+        "type": "String"
+      }
+    }
+  },
+  "group_event_published_message_silent": "ཁྱེད་ཀྱིས་བྱེད་སྒོའི་ཤོག་ངོས་ནས་ནམ་ཡང་བཟོ་བཅོས་བྱེད་ཐུབ།",
+  "group_event_view_event": "བྱེད་སྒོར་ལྟ།",
+  "group_event_drafts_section": "ཟིན་བྲིས་ཁག",
+  "group_event_draft_label": "ཟིན་བྲིས།",
+  "group_event_draft_untitled": "མིང་མེད་བྱེད་སྒོ།",
+  "group_event_draft_menu_continue": "མུ་མཐུད་བཟོ་བཅོས་བྱོས།",
+  "group_event_draft_menu_delete": "ཟིན་བྲིས་སུབས།",
+  "group_event_draft_menu_delete_hint": "འདི་ཕྱིར་ལྡོག་བྱེད་མི་ཐུབ།",
+  "group_event_draft_saved": "ཟིན་བྲིས་སུ་ཉར་ཟིན།",
+  "group_event_draft_save_error": "ཟིན་བྲིས་ཉར་ཚགས་བྱེད་ཐུབ་མ་སོང་། བསྐྱར་དུ་ཚོད་ལྟ་བྱོས།",
+  "group_event_draft_deleted": "ཟིན་བྲིས་བསུབས་ཟིན།",
+  "group_event_draft_delete_error": "ཟིན་བྲིས་སུབ་ཐུབ་མ་སོང་། བསྐྱར་དུ་ཚོད་ལྟ་བྱོས།",
+  "group_event_draft_delete_title": "ཟིན་བྲིས་སུབ་རྒྱུ་ཡིན་ནམ།",
+  "group_event_draft_delete_message": "ཟིན་བྲིས་འདི་གཏན་དུ་བསུབ་རྒྱུ་རེད།",
+  "group_event_edit_draft_title": "ཟིན་བྲིས་བཟོ་བཅོས།",
+  "group_event_edit_title": "བྱེད་སྒོ་བཟོ་བཅོས།",
+  "group_event_save_changes": "བཟོ་བཅོས་ཉར་ཚགས།",
+  "group_event_changes_saved": "བཟོ་བཅོས་ཉར་ཟིན།",
+  "group_event_manage": "བྱེད་སྒོ་དོ་དམ།",
+  "group_event_manage_details": "ཞིབ་ཕྲ།",
+  "group_event_manage_counts": "གྲངས་ཀ",
+  "group_event_manage_accumulations": "བསགས་གྲངས།",
+  "group_event_manage_admin_adds_pending": "དོ་དམ་པས་སྣོན།",
+  "group_event_manage_admin_adds": "དོ་དམ་པས་སྣོན། · ད་བར་ {count}",
+  "@group_event_manage_admin_adds": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "group_event_manage_attendees_add_pending": "མཉམ་ཞུགས་པས་མཉེན་ཆས་ནང་སྣོན།",
+  "group_event_manage_attendees_add": "{people, plural,\n=1 {མཉམ་ཞུགས་པས་མཉེན་ཆས་ནང་སྣོན། · མི་ 1 ནས་ {count}}\nother {མཉམ་ཞུགས་པས་མཉེན་ཆས་ནང་སྣོན། · མི་ {people} ནས་ {count}}\n}",
+  "@group_event_manage_attendees_add": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      },
+      "people": {
+        "type": "int"
+      }
+    }
+  },
+  "group_event_manage_add_count": "གྲངས་ཀ་སྣོན།",
+  "group_event_manage_no_accumulations": "བྱེད་སྒོ་འདིར་བསགས་གྲངས་མེད།",
+  "group_event_manage_recurring_note": "བསྐྱར་ཟློས་བྱེད་སྒོར་མཉམ་ཞུགས་པའི་མིང་ཐོ་ཉར་གྱི་མེད། ཐུན་ཚང་མའི་གྲངས་ཀ་ཕྱོགས་བསྡོམས་བྱེད་ཀྱི་ཡོད།",
+  "group_event_in_person_of_target": "{target} ནས་ {count}",
+  "@group_event_in_person_of_target": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      },
+      "target": {
+        "type": "String"
+      }
+    }
+  },
+  "group_event_in_person_in_total": "ཁྱོན་བསྡོམས་ {count}",
+  "@group_event_in_person_in_total": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "group_event_in_person_legend_app": "མཉེན་ཆས།",
+  "group_event_in_person_legend_in_person": "དངོས་ཞུགས།",
+  "group_event_in_person_add_day": "ཉིན་མོ་ཁ་སྣོན།",
+  "group_event_in_person_day": "ཉིན་མོ།",
+  "group_event_in_person_count": "གྲངས་ཀ",
+  "group_event_in_person_empty": "ད་དུང་དངོས་ཞུགས་གྲངས་ཀ་མེད།",
+  "group_event_in_person_invalid_count": "ཉུང་མཐར་ 1 ཡིན་པའི་ཧྲིལ་གྲངས་ཤིག་འཇུག་རོགས།",
+  "group_event_in_person_added": "དངོས་ཞུགས་གྲངས་ཀ་བསྣན་ཟིན།",
+  "group_event_in_person_updated": "དངོས་ཞུགས་གྲངས་ཀ་གསར་སྒྱུར་ཟིན།",
+  "group_event_in_person_deleted": "དངོས་ཞུགས་གྲངས་ཀ་བསུབས་ཟིན།",
+  "group_event_in_person_delete_title": "དངོས་ཞུགས་གྲངས་ཀ་སུབ་རྒྱུ་ཡིན་ནམ།",
+  "group_event_in_person_delete_message": "{day} ཉིན་གྱི་ {count} དེ་བསགས་གྲངས་ཁྱོན་བསྡོམས་ནས་འཕྲི་རྒྱུ་རེད།",
+  "@group_event_in_person_delete_message": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      },
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "group_event_in_person_exists": "ཉིན་དེར་གྲངས་ཀ་ཡོད་ཟིན་པས། དེ་ལ་བཟོ་བཅོས་བྱོས།",
+  "group_event_in_person_no_accumulation": "དངོས་ཞུགས་གྲངས་ཀ་འགོད་པར་བྱེད་སྒོ་འདིར་ཚོགས་པའི་བསགས་གྲངས་ཤིག་སྦྲེལ་རོགས།",
+  "group_event_in_person_save_error": "གྲངས་ཀ་ཉར་ཚགས་བྱེད་ཐུབ་མ་སོང་།",
+  "group_event_in_person_load_more": "མང་ཙམ་ལེན།",
+  "mala_failed_load_catalogue_error": "དཀར་ཆག་ལེན་ཐུབ་མ་སོང་།",
+  "chant_collection_reload_error": "གོ་རིམ་བསྐྱར་སྒྲིག་ཆེད་ཞལ་འདོན་དེབ་བསྐྱར་ལེན་བྱེད་ཐུབ་མ་སོང་།",
+  "chant_collection_reorder_error": "ཞལ་འདོན་གོ་རིམ་བསྐྱར་སྒྲིག་བྱེད་ཐུབ་མ་སོང་།",
+  "timer_duration_label": "དུས་ཡུན།",
+  "timer_ambient_sound_label": "རྒྱབ་ལྗོངས་སྒྲ་དབྱངས།",
+  "timer_begin_session": "ཐུན་འགོ་རྩོམ།",
+  "timer_save_changes": "བཟོ་བཅོས་ཉར་ཚགས།",
+  "timer_new_title": "སྒོམ་ཡུན་གསར་པ།",
+  "timer_title_hint": "ཁ་བྱང་་་",
+  "timer_edit_title": "སྒོམ་ཡུན་བཟོ་བཅོས།",
+  "timer_your_timers": "ཁྱེད་ཀྱི་སྒོམ་ཡུན།",
+  "timer_ambient_sounds_title": "རྒྱབ་ལྗོངས་སྒྲ་དབྱངས།",
+  "timer_ambient_sound_none": "སྔོན་སྒྲིག (སྒྲ་མེད་པ།)",
+  "timer_ambient_sounds_load_error": "རྒྱབ་ལྗོངས་སྒྲ་དབྱངས་ལེན་ཐུབ་མ་སོང་།",
+  "timer_volume_label": "སྒྲ་ཤུགས།",
+  "timer_duration_title": "དུས་ཡུན།",
+  "timer_edit": "སྒོམ་ཡུན་བཟོ་བཅོས།",
+  "timer_delete": "སྒོམ་ཡུན་སུབས།",
+  "timer_delete_title": "སྒོམ་ཡུན་སུབ་རྒྱུ་ཡིན་ནམ།",
+  "timer_delete_message": "སྒོམ་ཡུན་འདི་ཁྱེད་ཀྱི་སྒོམ་ཡུན་ཁྲོད་ནས་བསུབ་རྒྱུ་རེད།",
+  "timer_duration_must_be_greater_than_error": "དུས་ཡུན་ 0 ལས་ཆེ་བ་དགོས།",
+  "timer_duplicate_setup": "དུས་ཡུན་དང་། སྒྲ་དབྱངས། ཁ་བྱང་འདི་དང་གཅིག་མཚུངས་ཀྱི་སྒོམ་ཡུན་ཞིག་ཡོད་ཟིན།",
+  "timer_create_custom": "རང་མོས་སྒོམ་ཡུན་བཟོས།",
+  "timer_starting": "འགོ་རྩོམ་བཞིན་པ་་་",
+  "timer_duration_hr": "ཆུ་ཚོད།",
+  "timer_duration_sec": "སྐར་ཆ།",
+  "timer_resume": "མུ་མཐུད།",
+  "timer_paused_caption": "མཚམས་བཞག་ཟིན། · མུ་མཐུད་པར་མནོན།",
+  "timer_discard_title": "ཐུན་འདི་རྩིས་མེད་གཏོང་རྒྱུ་ཡིན་ནམ།",
+  "timer_discard_message": "ཁྱེད་ཀྱི་ {elapsed} རིང་གི་ཉམས་ལེན་ཉར་ཚགས་བྱེད་ཀྱི་མ་རེད།",
+  "@timer_discard_message": {
+    "placeholders": {
+      "elapsed": {
+        "type": "String"
+      }
+    }
+  },
+  "timer_save_session": "ཐུན་ཉར་ཚགས།",
+  "timer_session_saved": "ཐུན་ཉར་ཚགས་ཟིན།",
+  "timer_session_complete": "ཐུན་གྲུབ་ཟིན།",
+  "timer_saved_to_practice": "{elapsed} · ཁྱེད་ཀྱི་ཉམས་ལེན་ནང་ཉར་ཟིན།",
+  "@timer_saved_to_practice": {
+    "placeholders": {
+      "elapsed": {
+        "type": "String"
+      }
+    }
+  },
+  "space_create_tradition_required": "ཆོས་བརྒྱུད་ཅིག་འདེམས་རོགས།",
+  "calendar_settings_title": "ལོ་ཐོའི་སྒྲིག་འགོད།",
+  "calendar_menu_calendars": "ལོ་ཐོ་ཁག",
+  "calendar_menu_birthday": "སྐྱེས་སྐར།",
+  "calendar_choose_calendars": "ལོ་ཐོ་འདེམས་རོགས།",
+  "calendar_default_label": "{name} (སྔོན་སྒྲིག)",
+  "@calendar_default_label": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "calendar_from_your_groups": "ཁྱེད་ཀྱི་ཚོགས་པ་ཁག་ནས།",
+  "calendar_intro_calendars": "{count, plural,\n=1 {{names} ལོ་ཐོ།}\nother {{names} ལོ་ཐོ་ཁག}\n}",
+  "@calendar_intro_calendars": {
+    "placeholders": {
+      "names": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "calendar_list_and": "{first} དང་ {last}",
+  "@calendar_list_and": {
+    "placeholders": {
+      "first": {
+        "type": "String"
+      },
+      "last": {
+        "type": "String"
+      }
+    }
+  },
+  "calendar_change": "བརྗེ་སྒྱུར།",
+  "calendar_more_options": "གདམ་ཀ་གཞན།",
+  "calendar_todays_astrology": "དེ་རིང་གི་སྐར་རྩིས།",
+  "calendar_astrology": "སྐར་རྩིས།",
+  "calendar_day_repeated": "ཚེས་ {day} (ཞག་ལྷག)",
+  "@calendar_day_repeated": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "calendar_day_number": "ཚེས་ {day}",
+  "@calendar_day_number": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "calendar_tibetan_year": "བོད་རྒྱལ་ལོ་ {year}",
+  "@calendar_tibetan_year": {
+    "placeholders": {
+      "year": {
+        "type": "String"
+      }
+    }
+  },
+  "calendar_show_more_count": "གཞན་ {count} སྟོན།",
+  "@calendar_show_more_count": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "calendar_observance_medicine_buddha": "སྨན་བླའི་དུས་བཟང་།",
+  "calendar_observance_guru_rinpoche": "ཚེས་བཅུའི་དུས་བཟང་།",
+  "calendar_observance_dakini": "མཁའ་འགྲོ་འདུ་བའི་དུས་བཟང་།",
+  "calendar_observance_losar": "ལོ་གསར། · བོད་ཀྱི་ལོ་གསར།",
+  "calendar_astrology_yours": "ཁྱེད་ཀྱི་སྐར་རྩིས།",
+  "calendar_astrology_general": "སྤྱིར་བཏང་སྐར་རྩིས།",
+  "calendar_astrology_month": "ཟླ་བ།: {designation}",
+  "@calendar_astrology_month": {
+    "placeholders": {
+      "designation": {
+        "type": "String"
+      }
+    }
+  },
+  "calendar_birth_sign": "སྐྱེས་རྟགས།",
+  "calendar_tibetan_age": "བོད་ལུགས་ལོ་གྲངས།",
+  "calendar_birth_mewa": "སྐྱེས་སྨེ།",
+  "calendar_la_rests_at": "བླ་གནས།",
+  "calendar_gu_mig_title": "དགུ་མིག་ལོ།",
+  "calendar_gu_mig_body": " — སྲོལ་རྒྱུན་ལྟར་དམིགས་བསལ་གཟབ་ནན་དང་སྐུ་རིམ་བསྒྲུབ་དགོས་པའི་ལོ་ཞིག་ཡིན།",
+  "calendar_five_energies": "ཁྱེད་ཀྱི་ཁམས་ལྔ།",
+  "calendar_energy": "ཁམས།",
+  "calendar_this_year": "ད་ལོ།",
+  "calendar_energy_life_force": "སྲོག",
+  "calendar_energy_body": "ལུས།",
+  "calendar_energy_power": "དབང་ཐང་།",
+  "calendar_energy_wind_horse": "རླུང་རྟ།",
+  "calendar_energy_soul": "བླ།",
+  "calendar_rating_very_good": "ཤིན་ཏུ་བཟང་།",
+  "calendar_rating_good": "བཟང་།",
+  "calendar_rating_neutral": "འབྲིང་།",
+  "calendar_rating_bad": "ངན།",
+  "calendar_rating_very_bad": "ཤིན་ཏུ་ངན།",
+  "calendar_days_of_week": "ཁྱེད་ཀྱི་གཟའ་འཁོར་གཟའ་སྐར།",
+  "calendar_soul_day": "བླ་གཟའ།",
+  "calendar_life_force_day": "སྲོག་གཟའ།",
+  "calendar_obstacle_day": "གཤེད་གཟའ།",
+  "calendar_add_birthday_prompt": "རང་གི་སྐྱེས་རྟགས་དང་། ཁམས་ལྔ། གཟའ་སྐར་བཅས་ལྟ་བར་སྐྱེས་སྐར་འགོད་རོགས།",
+  "calendar_add_birthday": "སྐྱེས་སྐར་ཁ་སྣོན།",
+  "calendar_daily_guidance": "ཉིན་རེའི་བླང་དོར།",
+  "calendar_lunar_mansion": "རྒྱུ་སྐར།",
+  "calendar_solar_term": "ཉི་མའི་དུས་ཚིགས།",
+  "calendar_auspicious_times": "དུས་ཚོད་དགེ་བ།",
+  "calendar_torma_offering": "གཏོར་མ་འབུལ་བ།",
+  "calendar_empty_vase": "བུམ་སྟོང་།",
+  "calendar_avoid": "འཛེམ་བྱ།",
+  "calendar_guidance_naga_day": "ཀླུ་ཐེབས་ཉིན།",
+  "calendar_guidance_flag_day": "དར་ལྕོག་འཛུགས་པ།",
+  "calendar_guidance_fire_ritual": "སྦྱིན་སྲེག",
+  "calendar_guidance_hair_cutting": "སྐྲ་བཞར་བ།",
+  "calendar_guidance_inauspicious_day": "ཉིན་ངན།",
+  "calendar_status_very_auspicious": "ཤིན་ཏུ་བཟང་།",
+  "calendar_status_auspicious": "བཟང་།",
+  "calendar_status_neutral": "འབྲིང་།",
+  "calendar_status_avoid": "འཛེམ་དགོས།",
+  "calendar_status_caution": "གཟབ་དགོས།",
+  "calendar_status_not_recommended": "མི་རུང་།",
+  "calendar_guidance_tag": "{type}: {status}",
+  "@calendar_guidance_tag": {
+    "placeholders": {
+      "type": {
+        "type": "String"
+      },
+      "status": {
+        "type": "String"
+      }
+    }
+  },
+  "calendar_astrology_unavailable": "ཉིན་འདིའི་སྐར་རྩིས་ད་དུང་མི་འདུག",
+  "calendar_birthday_title": "སྐྱེས་སྐར།",
+  "calendar_birthday_privacy": "ཁྱེད་ཀྱི་སྐྱེས་སྐར་ཁྱེད་རང་ཁོ་ནས་མཐོང་ཐུབ། འདི་ཁྱེད་ཀྱི་སྐར་རྩིས་ཆེད་དུ་བེད་སྤྱོད་བྱེད་ཀྱི་ཡོད།",
+  "calendar_remove_birthday": "སྐྱེས་སྐར་བསུབ།",
+  "calendar_birthday_removed": "སྐྱེས་སྐར་བསུབས་ཟིན།",
+  "calendar_offline_toast": "དྲ་ལམ་ཆད་འདུག ཉར་ཚགས་བྱས་པའི་ཚེས་གྲངས་སྟོན་བཞིན་ཡོད།",
+  "calendar_load_failed_toast": "ལོ་ཐོ་ལེན་ཐུབ་མ་སོང་།",
+  "calendar_try_again": "བསྐྱར་དུ་ཚོད་ལྟ་བྱོས།"
 }

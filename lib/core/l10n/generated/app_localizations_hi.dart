@@ -124,8 +124,8 @@ class AppLocalizationsHi extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'rounds',
-      one: 'round',
+      other: 'राउंड',
+      one: 'राउंड',
     );
     return '$_temp0';
   }
@@ -168,16 +168,16 @@ class AppLocalizationsHi extends AppLocalizations {
   }
 
   @override
-  String get mala_hand_layout_tooltip => 'Switch hand layout';
+  String get mala_hand_layout_tooltip => 'हाथ का लेआउट बदलें';
 
   @override
-  String get mala_settings_section => 'Mala settings';
+  String get mala_settings_section => 'माला सेटिंग्स';
 
   @override
-  String get mala_speed_normal => 'Normal';
+  String get mala_speed_normal => 'सामान्य';
 
   @override
-  String get mala_show_full_mantra => 'Show full mantra';
+  String get mala_show_full_mantra => 'पूरा मंत्र दिखाएँ';
 
   @override
   String mala_counter_semantics(int bead, int total, String rounds) {
@@ -788,24 +788,25 @@ class AppLocalizationsHi extends AppLocalizations {
   String get onboarding_tradition_show_all_title => 'मुझे सब कुछ दिखाएँ';
 
   @override
-  String get onboarding_live_events_title => 'Ongoing Events:';
+  String get onboarding_live_events_title => 'चल रहे इवेंट:';
 
   @override
-  String get onboarding_live_events_subtitle => 'Tap an event to join.';
+  String get onboarding_live_events_subtitle =>
+      'शामिल होने के लिए किसी इवेंट पर टैप करें।';
 
   @override
-  String get onboarding_live_events_live_now => 'Live now';
+  String get onboarding_live_events_live_now => 'अभी लाइव';
 
   @override
-  String get onboarding_live_events_maybe_later => 'Maybe later';
+  String get onboarding_live_events_maybe_later => 'शायद बाद में';
 
   @override
   String get onboarding_live_events_empty =>
-      'No events are live right now. You can find events later in Connect.';
+      'अभी कोई इवेंट लाइव नहीं है। आप बाद में कनेक्ट में इवेंट देख सकते हैं।';
 
   @override
   String get onboarding_live_events_join_failed =>
-      'Couldn\'t join this event. Please try again.';
+      'इस इवेंट में शामिल नहीं हो सके। कृपया फिर से प्रयास करें।';
 
   @override
   String get plan_go_to_practice => 'अभ्यास पर जाएँ';
@@ -849,7 +850,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get see_all => 'सभी देखें';
 
   @override
-  String get see_more => 'See more';
+  String get see_more => 'और देखें';
 
   @override
   String get connect_groups_load_error =>
@@ -871,7 +872,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get connect_tab_groups => 'स्पेस';
 
   @override
-  String get connect_landing_title => 'Connect with your Buddhist community';
+  String get connect_landing_title => 'अपने बौद्ध समुदाय से जुड़ें';
 
   @override
   String get connect_looking_for => 'खोज रहे हैं';
@@ -995,18 +996,18 @@ class AppLocalizationsHi extends AppLocalizations {
   String get connect_online => 'ऑनलाइन';
 
   @override
-  String get connect_ended => 'Ended';
+  String get connect_ended => 'समाप्त';
 
   @override
   String connect_ended_on(String date) {
-    return 'Ended $date';
+    return '$date को समाप्त हुआ';
   }
 
   @override
   String get home_group_events => 'विशेष कार्यक्रम';
 
   @override
-  String get home_community_feed => 'From the community';
+  String get home_community_feed => 'समुदाय की ओर से';
 
   @override
   String get home_poems => 'कविताएँ';
@@ -1059,13 +1060,13 @@ class AppLocalizationsHi extends AppLocalizations {
   String get connect_event_view_online => 'ऑनलाइन दृश्य';
 
   @override
-  String get connect_event_accumulation_online => 'Online';
+  String get connect_event_accumulation_online => 'ऑनलाइन';
 
   @override
-  String get connect_event_accumulation_in_person => 'In-person';
+  String get connect_event_accumulation_in_person => 'प्रत्यक्ष';
 
   @override
-  String get connect_event_has_ended => 'This event has ended';
+  String get connect_event_has_ended => 'यह इवेंट समाप्त हो गया है';
 
   @override
   String get connect_event_join_to_practice =>
@@ -1089,7 +1090,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String connect_event_participants_attended(int count) {
-    return '$count attended';
+    return '$count शामिल हुए';
   }
 
   @override
@@ -1244,10 +1245,10 @@ class AppLocalizationsHi extends AppLocalizations {
   String get bookmark => 'बुकमार्क';
 
   @override
-  String get collection_audio_versions => 'Audio versions';
+  String get collection_audio_versions => 'ऑडियो संस्करण';
 
   @override
-  String get playback_speed => 'Playback speed';
+  String get playback_speed => 'प्लेबैक गति';
 
   @override
   String get author => 'लेखक';
@@ -1661,16 +1662,16 @@ class AppLocalizationsHi extends AppLocalizations {
   String get settings_edit_profile => 'प्रोफ़ाइल एडिट करें';
 
   @override
-  String get settings_signed_in_with_google => 'Signed in with Google';
+  String get settings_signed_in_with_google => 'Google से साइन इन किया गया';
 
   @override
-  String get settings_signed_in_with_apple => 'Signed in with Apple';
+  String get settings_signed_in_with_apple => 'Apple से साइन इन किया गया';
 
   @override
-  String get settings_signed_in_with_phone => 'Signed in with phone number';
+  String get settings_signed_in_with_phone => 'फ़ोन नंबर से साइन इन किया गया';
 
   @override
-  String get settings_signed_in_as => 'Signed in as';
+  String get settings_signed_in_as => 'इस रूप में साइन इन हैं';
 
   @override
   String get settings_theme => 'थीम';
@@ -1909,7 +1910,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get calendar_choose_calendar => 'कैलेंडर चुनें';
 
   @override
-  String get settings_calendar_row => 'Calendar';
+  String get settings_calendar_row => 'कैलेंडर';
 
   @override
   String get calendar_tradition_vajrayana => 'वज्रयान';
@@ -2494,7 +2495,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get group_accumulator_practice_unavailable =>
-      'This practice can\'t be opened right now.';
+      'यह अभ्यास अभी खोला नहीं जा सकता।';
 
   @override
   String get group_accumulator_join_before_practice =>
@@ -2534,7 +2535,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get group_accumulator_recite_now => 'अभी जाप करें';
 
   @override
-  String get group_accumulator_view_practice => 'View practice';
+  String get group_accumulator_view_practice => 'अभ्यास देखें';
 
   @override
   String get group_accumulator_chant_again => 'फिर से जाप करें';
@@ -2543,26 +2544,25 @@ class AppLocalizationsHi extends AppLocalizations {
   String get group_accumulator_finish_session => 'सत्र समाप्त करें';
 
   @override
-  String get group_accumulator_completed_recitations =>
-      'You completed recitations';
+  String get group_accumulator_completed_recitations => 'आपने पाठ पूरे किए';
 
   @override
-  String get group_accumulator_recite_again => 'Recite again';
+  String get group_accumulator_recite_again => 'फिर से पाठ करें';
 
   @override
-  String get group_accumulator_finish_and_count => 'Finish and count';
+  String get group_accumulator_finish_and_count => 'समाप्त करें और गिनें';
 
   @override
   String get group_accumulator_finish_without_counting =>
-      'Finish without counting';
+      'बिना गिने समाप्त करें';
 
   @override
   String group_accumulator_recitations_counted(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count recitations counted',
-      one: '1 recitation counted',
+      other: '$count पाठ गिने गए',
+      one: '$count पाठ गिना गया',
     );
     return '$_temp0';
   }
@@ -2573,7 +2573,7 @@ class AppLocalizationsHi extends AppLocalizations {
   }
 
   @override
-  String get undo => 'Undo';
+  String get undo => 'पूर्ववत करें';
 
   @override
   String get group_accumulator_offline_recitation => 'ऑफ़लाइन जाप';
@@ -2630,12 +2630,12 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String group_recitation_collection_completed_title(String collection) {
-    return '$collection completed';
+    return '$collection पूरा हुआ';
   }
 
   @override
   String get group_recitation_collection_dedication =>
-      'By this merit, may all beings\nbe free from suffering';
+      'इस पुण्य से, सभी प्राणी\nदुख से मुक्त हों';
 
   @override
   String get share_this_verse => 'यह श्लोक शेयर करें';
@@ -2649,29 +2649,31 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String verse_comments_title(int count) {
-    return 'Comments · $count';
+    return 'टिप्पणियाँ · $count';
   }
 
   @override
   String verse_likes_title(int count) {
-    return 'Likes · $count';
+    return 'पसंद · $count';
   }
 
   @override
-  String get likes_title => 'Likes';
+  String get likes_title => 'पसंद';
 
   @override
-  String get likes_empty => 'No likes yet';
+  String get likes_empty => 'अभी तक कोई पसंद नहीं';
 
   @override
-  String get verse_like_failed => 'Unable to update like. Please try again';
+  String get verse_like_failed =>
+      'पसंद अपडेट नहीं हो सकी। कृपया फिर से प्रयास करें';
 
   @override
-  String get verse_comment_failed => 'Unable to post comment. Please try again';
+  String get verse_comment_failed =>
+      'टिप्पणी पोस्ट नहीं हो सकी। कृपया फिर से प्रयास करें';
 
   @override
   String verse_comment_replying_to(String name) {
-    return 'Replying to $name';
+    return '$name को जवाब दे रहे हैं';
   }
 
   @override
@@ -2996,17 +2998,17 @@ class AppLocalizationsHi extends AppLocalizations {
   String get group_chat_load_failed => 'संदेश लोड नहीं हो सके';
 
   @override
-  String get chat_room_closed => 'This chat has been closed.';
+  String get chat_room_closed => 'यह चैट बंद कर दी गई है।';
 
   @override
   String get group_chat_message_not_found => 'यह संदेश अब चैट में नहीं है';
 
   @override
   String get group_chat_message_too_far_back =>
-      'This message is further back in the chat';
+      'यह संदेश चैट में काफ़ी पीछे है';
 
   @override
-  String get group_chat_keep_looking => 'Keep looking';
+  String get group_chat_keep_looking => 'खोजते रहें';
 
   @override
   String get group_chat_retry => 'पुनः प्रयास करें';
@@ -3145,205 +3147,206 @@ class AppLocalizationsHi extends AppLocalizations {
       'वह संदेश अब उपलब्ध नहीं है, इसलिए उद्धरण हटा दिया गया। अपना संदेश पोस्ट करने के लिए फिर से भेजें';
 
   @override
-  String get group_chat_preview_photo => 'Photo';
+  String get group_chat_preview_photo => 'फ़ोटो';
 
   @override
   String group_chat_preview_photos(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count photos',
-      one: '1 photo',
+      other: '$count फ़ोटो',
+      one: '$count फ़ोटो',
     );
     return '$_temp0';
   }
 
   @override
-  String get group_chat_preview_video => 'Video';
+  String get group_chat_preview_video => 'वीडियो';
 
   @override
   String group_chat_preview_videos(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count videos',
-      one: '1 video',
+      other: '$count वीडियो',
+      one: '$count वीडियो',
     );
     return '$_temp0';
   }
 
   @override
-  String get group_chat_preview_media => 'Media';
+  String get group_chat_preview_media => 'मीडिया';
 
   @override
   String get group_chat_media_upload_failed =>
-      'Couldn\'t upload media. Try again';
+      'मीडिया अपलोड नहीं हो सका। फिर से प्रयास करें';
 
   @override
   String group_chat_media_sending(int current, int total) {
-    return 'Sending $current of $total';
+    return '$total में से $current भेजा जा रहा है';
   }
 
   @override
-  String get group_chat_media_failed => 'Failed';
+  String get group_chat_media_failed => 'विफल';
 
   @override
-  String get group_chat_media_share_title => 'Share in chat';
+  String get group_chat_media_share_title => 'चैट में शेयर करें';
 
   @override
-  String get group_chat_media_gallery => 'Gallery';
+  String get group_chat_media_gallery => 'गैलरी';
 
   @override
-  String get group_chat_media_camera => 'Camera';
+  String get group_chat_media_camera => 'कैमरा';
 
   @override
-  String get group_chat_media_photo => 'Photo';
+  String get group_chat_media_photo => 'फ़ोटो';
 
   @override
-  String get group_chat_media_video => 'Video';
+  String get group_chat_media_video => 'वीडियो';
 
   @override
-  String get group_chat_media_caption_hint => 'Message…';
+  String get group_chat_media_caption_hint => 'संदेश…';
 
   @override
-  String get group_chat_media_camera_caption_hint => 'Add a caption…';
+  String get group_chat_media_camera_caption_hint => 'कैप्शन जोड़ें…';
 
   @override
-  String get group_chat_media_send => 'Send';
+  String get group_chat_media_send => 'भेजें';
 
   @override
   String get group_chat_media_limited_access =>
-      'Only the photos you allowed are shown.';
+      'केवल आपके द्वारा अनुमति दी गई फ़ोटो दिख रही हैं।';
 
   @override
-  String get group_chat_media_select_more => 'Select more';
+  String get group_chat_media_select_more => 'और चुनें';
 
   @override
-  String get group_chat_media_permission_title => 'Allow photo access';
+  String get group_chat_media_permission_title => 'फ़ोटो एक्सेस की अनुमति दें';
 
   @override
   String get group_chat_media_permission_body =>
-      'Allow access to your photos in Settings to share photos and videos.';
+      'फ़ोटो और वीडियो शेयर करने के लिए सेटिंग्स में अपनी फ़ोटो के एक्सेस की अनुमति दें।';
 
   @override
-  String get group_chat_media_open_settings => 'Open Settings';
+  String get group_chat_media_open_settings => 'सेटिंग्स खोलें';
 
   @override
   String get group_chat_media_empty =>
-      'No photos or videos found on this device.';
+      'इस डिवाइस पर कोई फ़ोटो या वीडियो नहीं मिला।';
 
   @override
   String get group_chat_media_empty_limited =>
-      'None of the photos you allowed are here yet.';
+      'अनुमति दी गई कोई भी फ़ोटो अभी यहाँ नहीं है।';
 
   @override
   String get group_chat_media_unreadable =>
-      'Some items couldn’t be loaded and were deselected. Select them again or send the rest.';
+      'कुछ आइटम लोड नहीं हो सके और उन्हें चयन से हटा दिया गया। उन्हें फिर से चुनें या बाकी भेजें।';
 
   @override
   String group_chat_media_photo_limit(int count) {
-    return 'You can select up to $count photos.';
+    return 'आप अधिकतम $count फ़ोटो चुन सकते हैं।';
   }
 
   @override
   String group_chat_media_mixed_selection(int count) {
-    return 'Send up to $count photos, or one video on its own.';
+    return 'अधिकतम $count फ़ोटो भेजें, या अकेले एक वीडियो भेजें।';
   }
 
   @override
   String get group_chat_media_video_unreadable =>
-      'This video can’t be opened. Pick another one.';
+      'यह वीडियो खोला नहीं जा सकता। कोई दूसरा वीडियो चुनें।';
 
   @override
   String get group_chat_media_error_photo_too_large =>
-      'This photo is too large to send, even after compressing it.';
+      'कंप्रेस करने के बाद भी यह फ़ोटो भेजने के लिए बहुत बड़ी है।';
 
   @override
   String get group_chat_media_error_too_large =>
-      'This file is too large to send.';
+      'यह फ़ाइल भेजने के लिए बहुत बड़ी है।';
 
   @override
   String group_chat_media_error_too_long(String max) {
-    return 'Videos can be up to $max.';
+    return 'वीडियो अधिकतम $max तक के हो सकते हैं।';
   }
 
   @override
   String get group_chat_media_error_unsupported =>
-      'This file type can’t be sent.';
+      'इस प्रकार की फ़ाइल नहीं भेजी जा सकती।';
 
   @override
   String get group_chat_media_error_rate_limited =>
-      'You’ve shared a lot of photos and videos. Try again later.';
+      'आपने बहुत सारी फ़ोटो और वीडियो शेयर किए हैं। थोड़ी देर बाद फिर प्रयास करें।';
 
   @override
   String get group_chat_media_error_disabled =>
-      'Photos and videos are turned off in this chat.';
+      'इस चैट में फ़ोटो और वीडियो बंद हैं।';
 
   @override
   String get group_chat_media_video_busy =>
-      'Another video is still being prepared. Try again in a moment.';
+      'एक और वीडियो अभी तैयार हो रहा है। कुछ पल बाद फिर प्रयास करें।';
 
   @override
   String group_chat_media_video_too_large(String size, int max) {
-    return 'This video is $size MB. Videos can be up to $max MB, so it can’t be added.';
+    return 'यह वीडियो $size MB का है। वीडियो अधिकतम $max MB तक के हो सकते हैं, इसलिए इसे जोड़ा नहीं जा सकता।';
   }
 
   @override
   String group_chat_media_video_too_long(String duration, String max) {
-    return 'This video is $duration. Videos can be up to $max, so it can’t be added.';
+    return 'यह वीडियो $duration का है। वीडियो अधिकतम $max तक के हो सकते हैं, इसलिए इसे जोड़ा नहीं जा सकता।';
   }
 
   @override
   String group_chat_media_camera_too_large(String size, int max) {
-    return 'This video is $size MB. Videos can be up to $max MB. Record a shorter clip.';
+    return 'यह वीडियो $size MB का है। वीडियो अधिकतम $max MB तक के हो सकते हैं। कोई छोटा क्लिप रिकॉर्ड करें।';
   }
 
   @override
   String group_chat_media_camera_too_long(String duration, String max) {
-    return 'This video is $duration. Videos can be up to $max. Record a shorter clip.';
+    return 'यह वीडियो $duration का है। वीडियो अधिकतम $max तक के हो सकते हैं। कोई छोटा क्लिप रिकॉर्ड करें।';
   }
 
   @override
   String group_chat_media_position(int index, int total) {
-    return '$index of $total';
+    return '$total में से $index';
   }
 
   @override
-  String get group_chat_media_download => 'Download';
+  String get group_chat_media_download => 'डाउनलोड करें';
 
   @override
-  String get group_chat_media_saved => 'Saved to your photos';
+  String get group_chat_media_saved => 'आपकी फ़ोटो में सेव हो गया';
 
   @override
-  String get group_chat_media_save_failed => 'Couldn\'t save. Try again';
+  String get group_chat_media_save_failed =>
+      'सेव नहीं हो सका। फिर से प्रयास करें';
 
   @override
   String get group_chat_media_save_denied =>
-      'Allow photo access in Settings to save';
+      'सेव करने के लिए सेटिंग्स में फ़ोटो एक्सेस की अनुमति दें';
 
   @override
-  String get group_chat_media_mute => 'Mute';
+  String get group_chat_media_mute => 'म्यूट करें';
 
   @override
-  String get group_chat_media_unmute => 'Unmute';
+  String get group_chat_media_unmute => 'अनम्यूट करें';
 
   @override
-  String get group_chat_browser_open_external => 'Open in browser';
+  String get group_chat_browser_open_external => 'ब्राउज़र में खोलें';
 
   @override
-  String get group_chat_browser_copy_link => 'Copy link';
+  String get group_chat_browser_copy_link => 'लिंक कॉपी करें';
 
   @override
-  String get group_chat_browser_link_copied => 'Link copied';
+  String get group_chat_browser_link_copied => 'लिंक कॉपी हो गया';
 
   @override
-  String get group_chat_browser_back => 'Back';
+  String get group_chat_browser_back => 'वापस';
 
   @override
-  String get group_chat_browser_forward => 'Forward';
+  String get group_chat_browser_forward => 'आगे';
 
   @override
-  String get group_chat_browser_load_failed => 'This page couldn\'t be loaded';
+  String get group_chat_browser_load_failed => 'यह पेज लोड नहीं हो सका';
 
   @override
   String get group_tab_posts => 'पोस्ट';
@@ -3419,13 +3422,13 @@ class AppLocalizationsHi extends AppLocalizations {
       'एक मान्य लिंक दर्ज करें, उदाहरण: https://example.com';
 
   @override
-  String get group_post_in_app_content => 'In-app content';
+  String get group_post_in_app_content => 'इन-ऐप सामग्री';
 
   @override
-  String get group_post_add_in_app_content_title => 'Add in-app content';
+  String get group_post_add_in_app_content_title => 'इन-ऐप सामग्री जोड़ें';
 
   @override
-  String get group_post_in_app_content_empty => 'Nothing to add yet';
+  String get group_post_in_app_content_empty => 'अभी जोड़ने के लिए कुछ नहीं है';
 
   @override
   String group_post_photo_limit(int count) {
@@ -3538,7 +3541,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String event_prayer_hint_intention(String topics) {
-    return 'Request a prayer for: $topics';
+    return 'इसके लिए प्रार्थना का अनुरोध करें: $topics';
   }
 
   @override
@@ -3549,11 +3552,11 @@ class AppLocalizationsHi extends AppLocalizations {
       'इस कार्यक्रम के लिए प्रार्थना अनुरोध बंद हैं';
 
   @override
-  String get group_prayer_closed => 'Prayer requests are closed for this space';
+  String get group_prayer_closed => 'इस स्पेस के लिए प्रार्थना अनुरोध बंद हैं';
 
   @override
   String get group_prayer_delete_body =>
-      'It will be removed for everyone in this space.';
+      'इसे इस स्पेस में सभी के लिए हटा दिया जाएगा।';
 
   @override
   String get event_prayer_pray => 'प्रार्थना करें';
@@ -3567,18 +3570,17 @@ class AppLocalizationsHi extends AppLocalizations {
   String get event_prayer_new_request => 'नया प्रार्थना अनुरोध';
 
   @override
-  String get event_prayer_edit_request => 'Edit prayer request';
+  String get event_prayer_edit_request => 'प्रार्थना अनुरोध एडिट करें';
 
   @override
-  String get event_prayer_delete_title => 'Delete prayer request?';
+  String get event_prayer_delete_title => 'प्रार्थना अनुरोध हटाएँ?';
 
   @override
   String get event_prayer_delete_body =>
-      'It will be removed for everyone in this event.';
+      'इसे इस इवेंट में सभी के लिए हटा दिया जाएगा।';
 
   @override
-  String get event_prayer_delete_failed =>
-      'The prayer request couldn\'t be deleted';
+  String get event_prayer_delete_failed => 'प्रार्थना अनुरोध हटाया नहीं जा सका';
 
   @override
   String get event_prayer_choose_intention => 'प्रार्थना का उद्देश्य चुनें';
@@ -3627,110 +3629,113 @@ class AppLocalizationsHi extends AppLocalizations {
       'अभी तक किसी ने प्रार्थना नहीं की है';
 
   @override
-  String get event_prayer_sort_by => 'Pray for';
+  String get event_prayer_sort_by => 'इनके लिए प्रार्थना करें';
 
   @override
-  String get event_prayer_sort_needs_prayers => 'Needs prayers';
+  String get event_prayer_sort_needs_prayers => 'प्रार्थना की ज़रूरत';
 
   @override
-  String get event_prayer_sort_most_prayed => 'Most prayed';
+  String get event_prayer_sort_most_prayed => 'सबसे अधिक प्रार्थना की गई';
 
   @override
-  String get event_prayer_sort_newest => 'Newest';
+  String get event_prayer_sort_newest => 'सबसे नए';
 
   @override
-  String get event_prayer_sort_oldest => 'Oldest';
+  String get event_prayer_sort_oldest => 'सबसे पुराने';
 
   @override
-  String get event_prayer_sort_by_intention => 'By intention';
+  String get event_prayer_sort_by_intention => 'संकल्प के अनुसार';
 
   @override
-  String get event_prayer_clear_intention => 'Clear intention';
+  String get event_prayer_clear_intention => 'संकल्प हटाएँ';
 
   @override
-  String get event_prayer_filter_empty_title => 'No requests match';
+  String get event_prayer_filter_empty_title => 'कोई अनुरोध मेल नहीं खाता';
 
   @override
-  String get event_prayer_filter_empty_body => 'Try another sort or intention';
+  String get event_prayer_filter_empty_body =>
+      'कोई दूसरा क्रम या संकल्प आज़माएँ';
 
   @override
-  String get event_prayer_see_translation => 'See translation';
+  String get event_prayer_see_translation => 'अनुवाद देखें';
 
   @override
-  String get event_prayer_see_original => 'See original';
+  String get event_prayer_see_original => 'मूल पाठ देखें';
 
   @override
   String event_prayer_translated_from(String language) {
-    return 'Translated from $language';
+    return '$language से अनूदित';
   }
 
   @override
-  String get event_prayer_translated => 'Translated';
+  String get event_prayer_translated => 'अनूदित';
 
   @override
-  String get event_prayer_sort_mine => 'My prayers';
+  String get event_prayer_sort_mine => 'मेरी प्रार्थनाएँ';
 
   @override
-  String get event_prayer_section_active => 'Active';
+  String get event_prayer_section_active => 'सक्रिय';
 
   @override
-  String get event_prayer_section_accomplished => 'Accomplished';
+  String get event_prayer_section_accomplished => 'पूर्ण';
 
   @override
-  String get event_prayer_mark_accomplished => 'Accomplished';
+  String get event_prayer_mark_accomplished => 'पूर्ण';
 
   @override
-  String get event_prayer_mark_active => 'Mark as active';
+  String get event_prayer_mark_active => 'सक्रिय के रूप में चिह्नित करें';
 
   @override
-  String get event_prayer_mine_empty_title => 'No prayer requests from you yet';
+  String get event_prayer_mine_empty_title =>
+      'अभी तक आपकी ओर से कोई प्रार्थना अनुरोध नहीं है';
 
   @override
   String get event_prayer_mine_empty_body =>
-      'Requests you post here will appear in this list';
+      'यहाँ पोस्ट किए गए आपके अनुरोध इस सूची में दिखेंगे';
 
   @override
-  String get event_prayer_update_failed =>
-      'The prayer request couldn\'t be updated';
+  String get event_prayer_update_failed => 'प्रार्थना अनुरोध अपडेट नहीं हो सका';
 
   @override
-  String get event_prayer_find => 'Find a prayer for you';
+  String get event_prayer_find => 'अपने लिए एक प्रार्थना खोजें';
 
   @override
-  String get event_prayer_random => 'Random';
+  String get event_prayer_random => 'कोई भी चुनें';
 
   @override
-  String get event_prayer_finding => 'Finding a blessing request...';
+  String get event_prayer_finding => 'प्रार्थना अनुरोध खोजा जा रहा है...';
 
   @override
-  String get event_prayer_found => 'This person needs your prayer';
+  String get event_prayer_found =>
+      'इस व्यक्ति को आपकी प्रार्थना की आवश्यकता है';
 
   @override
-  String get event_prayer_skip => 'Skip';
+  String get event_prayer_skip => 'छोड़ें';
 
   @override
-  String get event_prayer_next => 'Next prayer request';
+  String get event_prayer_next => 'अगला प्रार्थना अनुरोध';
 
   @override
-  String get event_prayer_be_first => 'Be the first to pray';
+  String get event_prayer_be_first => 'प्रार्थना करने वाले पहले व्यक्ति बनें';
 
   @override
-  String get event_prayer_random_empty_title => 'No prayers to find yet';
+  String get event_prayer_random_empty_title =>
+      'अभी खोजने के लिए कोई प्रार्थना नहीं है';
 
   @override
   String get event_prayer_random_empty_body =>
-      'No one else has posted a request here yet';
+      'अभी तक किसी और ने यहाँ कोई अनुरोध पोस्ट नहीं किया है';
 
   @override
-  String get event_prayer_random_failed => 'Couldn\'t find a prayer';
+  String get event_prayer_random_failed => 'कोई प्रार्थना नहीं मिल सकी';
 
   @override
   String event_prayer_people_count(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count people',
-      one: '1 person',
+      other: '$count लोग',
+      one: '$count व्यक्ति',
     );
     return '$_temp0';
   }
@@ -3740,25 +3745,26 @@ class AppLocalizationsHi extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count prayers',
-      one: '1 prayer',
+      other: '$count प्रार्थनाएँ',
+      one: '$count प्रार्थना',
     );
     return '$_temp0';
   }
 
   @override
-  String get me_prayer_requests => 'My prayer requests';
+  String get me_prayer_requests => 'मेरे प्रार्थना अनुरोध';
 
   @override
-  String get me_prayer_requests_empty_title => 'No prayer requests yet';
+  String get me_prayer_requests_empty_title =>
+      'अभी तक कोई प्रार्थना अनुरोध नहीं';
 
   @override
   String get me_prayer_requests_empty_body =>
-      'Requests you post in spaces and events will appear here';
+      'स्पेस और इवेंट में पोस्ट किए गए आपके अनुरोध यहाँ दिखेंगे';
 
   @override
   String get me_prayer_delete_body =>
-      'It will be removed for everyone in that space or event.';
+      'इसे उस स्पेस या इवेंट में सभी के लिए हटा दिया जाएगा।';
 
   @override
   String get recitation_live_sync => 'सिंक';
@@ -3893,533 +3899,537 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get connect_failed_load_discover_groups_error =>
-      'Unable to load spaces';
+      'स्पेस लोड नहीं हो सके';
 
   @override
-  String get connect_failed_like_post_error => 'Unable to like post';
+  String get connect_failed_like_post_error => 'पोस्ट पसंद नहीं की जा सकी';
 
   @override
-  String get connect_failed_unlike_post_error => 'Unable to unlike post';
+  String get connect_failed_unlike_post_error =>
+      'पोस्ट से पसंद नहीं हटाई जा सकी';
 
   @override
   String get group_events_load_error =>
-      'Unable to load events. Please try again.';
+      'इवेंट लोड नहीं हो सके। कृपया फिर से प्रयास करें।';
 
   @override
-  String get group_events_empty => 'No events yet';
+  String get group_events_empty => 'अभी तक कोई इवेंट नहीं';
 
   @override
   String get group_events_empty_message =>
-      'Create your first gathering — members will be notified.';
+      'अपना पहला आयोजन बनाएँ — सदस्यों को सूचित किया जाएगा।';
 
   @override
-  String get group_event_create_button => 'Create event';
+  String get group_event_create_button => 'इवेंट बनाएँ';
 
   @override
-  String get group_event_new_title => 'New event';
+  String get group_event_new_title => 'नया इवेंट';
 
   @override
   String group_event_step_of(int current, int total) {
-    return 'Step $current of $total';
+    return 'चरण $current / $total';
   }
 
   @override
-  String get group_event_step_about => 'About';
+  String get group_event_step_about => 'परिचय';
 
   @override
-  String get group_event_cover_image => 'Cover image';
+  String get group_event_cover_image => 'कवर चित्र';
 
   @override
-  String get group_event_add_cover_photo => 'Add cover photo';
+  String get group_event_add_cover_photo => 'कवर फ़ोटो जोड़ें';
 
   @override
-  String get group_event_change_cover => 'Change';
+  String get group_event_change_cover => 'बदलें';
 
   @override
-  String get group_event_name_and_description => 'Name & description';
+  String get group_event_name_and_description => 'नाम और विवरण';
 
   @override
-  String get group_event_name_label => 'Event name';
+  String get group_event_name_label => 'इवेंट का नाम';
 
   @override
-  String get group_event_name_hint => 'e.g. Wednesday group practice';
+  String get group_event_name_hint => 'जैसे बुधवार सामूहिक अभ्यास';
 
   @override
-  String get group_event_description_label => 'Description (optional)';
+  String get group_event_description_label => 'विवरण (वैकल्पिक)';
 
   @override
   String get group_event_description_hint =>
-      'What will you practise together? Anything to bring?';
+      'आप साथ मिलकर क्या अभ्यास करेंगे? क्या कुछ साथ लाना है?';
 
   @override
-  String get group_event_write => 'Write';
+  String get group_event_write => 'लिखें';
 
   @override
-  String get group_event_preview => 'Preview';
+  String get group_event_preview => 'पूर्वावलोकन';
 
   @override
-  String get group_event_preview_empty => 'Nothing to preview yet';
+  String get group_event_preview_empty => 'पूर्वावलोकन के लिए अभी कुछ नहीं है';
 
   @override
-  String get group_event_continue => 'Continue';
+  String get group_event_continue => 'जारी रखें';
 
   @override
-  String get group_event_name_required_hint => 'Add an event name to continue';
+  String get group_event_name_required_hint =>
+      'जारी रखने के लिए इवेंट का नाम जोड़ें';
 
   @override
-  String get group_event_languages_title => 'Event languages';
+  String get group_event_languages_title => 'इवेंट की भाषाएँ';
 
   @override
-  String get group_event_languages_add => 'Add language';
+  String get group_event_languages_add => 'भाषा जोड़ें';
 
   @override
   String get group_event_languages_hint =>
-      'Preselected from your space\'s languages. Readers see the event in their language when it\'s available.';
+      'आपके स्पेस की भाषाओं से पहले से चुनी गई। उपलब्ध होने पर पाठकों को इवेंट उनकी भाषा में दिखता है।';
 
   @override
-  String get group_event_discard_title => 'Discard event?';
+  String get group_event_discard_title => 'इवेंट छोड़ें?';
 
   @override
-  String get group_event_discard_message => 'You\'ll lose what you\'ve entered';
+  String get group_event_discard_message => 'आपने जो दर्ज किया है वह हट जाएगा';
 
   @override
-  String get group_event_format_bold => 'Bold';
+  String get group_event_format_bold => 'बोल्ड';
 
   @override
-  String get group_event_format_italic => 'Italic';
+  String get group_event_format_italic => 'इटैलिक';
 
   @override
-  String get group_event_format_heading => 'Heading';
+  String get group_event_format_heading => 'शीर्षक';
 
   @override
-  String get group_event_format_bullet_list => 'Bullet list';
+  String get group_event_format_bullet_list => 'बुलेट सूची';
 
   @override
-  String get group_event_format_numbered_list => 'Numbered list';
+  String get group_event_format_numbered_list => 'क्रमांकित सूची';
 
   @override
-  String get group_event_format_link => 'Link';
+  String get group_event_format_link => 'लिंक';
 
   @override
-  String get group_event_link_title => 'Insert link';
+  String get group_event_link_title => 'लिंक जोड़ें';
 
   @override
-  String get group_event_link_text_hint => 'Text';
+  String get group_event_link_text_hint => 'टेक्स्ट';
 
   @override
   String get group_event_link_url_hint => 'https://';
 
   @override
-  String get group_event_link_insert => 'Insert';
+  String get group_event_link_insert => 'जोड़ें';
 
   @override
-  String get group_event_step_when_where => 'When & where';
+  String get group_event_step_when_where => 'कब और कहाँ';
 
   @override
-  String get group_event_when => 'When';
+  String get group_event_when => 'कब';
 
   @override
-  String get group_event_where => 'Where';
+  String get group_event_where => 'कहाँ';
 
   @override
-  String get group_event_one_time => 'One-time';
+  String get group_event_one_time => 'एक बार';
 
   @override
-  String get group_event_recurring => 'Recurring';
+  String get group_event_recurring => 'नियमित';
 
   @override
-  String get group_event_date => 'Date';
+  String get group_event_date => 'तारीख';
 
   @override
-  String get group_event_start_date => 'Start date';
+  String get group_event_start_date => 'शुरू होने की तारीख';
 
   @override
-  String get group_event_end_date => 'End date';
+  String get group_event_end_date => 'समाप्त होने की तारीख';
 
   @override
-  String get group_event_first_date => 'First date';
+  String get group_event_first_date => 'पहली तारीख';
 
   @override
-  String get group_event_choose_date => 'Choose a date';
+  String get group_event_choose_date => 'तारीख चुनें';
 
   @override
-  String get group_event_multi_day => 'Multi-day event';
+  String get group_event_multi_day => 'कई दिनों का इवेंट';
 
   @override
-  String get group_event_all_day => 'All day';
+  String get group_event_all_day => 'पूरे दिन';
 
   @override
-  String get group_event_all_day_hint => 'Shown as all day on the event page.';
+  String get group_event_all_day_hint =>
+      'इवेंट पेज पर पूरे दिन के रूप में दिखाया जाएगा।';
 
   @override
-  String get group_event_start_time => 'Start time';
+  String get group_event_start_time => 'शुरू होने का समय';
 
   @override
-  String get group_event_end_time => 'End time';
+  String get group_event_end_time => 'समाप्त होने का समय';
 
   @override
-  String get group_event_add_start_time => 'Add start time';
+  String get group_event_add_start_time => 'शुरू होने का समय जोड़ें';
 
   @override
-  String get group_event_add_end_time => 'Add end time';
+  String get group_event_add_end_time => 'समाप्त होने का समय जोड़ें';
 
   @override
   String group_event_time_starts(String time) {
-    return 'starts $time';
+    return '$time पर शुरू';
   }
 
   @override
   String group_event_time_ends(String time) {
-    return 'ends $time';
+    return '$time पर समाप्त';
   }
 
   @override
-  String get group_event_timezone => 'Timezone';
+  String get group_event_timezone => 'टाइमज़ोन';
 
   @override
-  String get group_event_repeats => 'Repeats';
+  String get group_event_repeats => 'दोहराव';
 
   @override
-  String get group_event_choose_repeats => 'Choose how it repeats';
+  String get group_event_choose_repeats => 'चुनें कि यह कैसे दोहराया जाएगा';
 
   @override
-  String get group_event_duration => 'Duration';
+  String get group_event_duration => 'अवधि';
 
   @override
-  String get group_event_duration_decrease => 'Decrease duration';
+  String get group_event_duration_decrease => 'अवधि घटाएँ';
 
   @override
-  String get group_event_duration_increase => 'Increase duration';
+  String get group_event_duration_increase => 'अवधि बढ़ाएँ';
 
   @override
   String group_event_duration_days(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count days',
-      one: '1 day',
+      other: '$count दिन',
+      one: '$count दिन',
     );
     return '$_temp0';
   }
 
   @override
   String group_event_repeats_weekly(String weekday) {
-    return 'Weekly on $weekday';
+    return 'हर सप्ताह $weekday को';
   }
 
   @override
   String group_event_repeats_monthly(String day) {
-    return 'Monthly on the $day';
+    return 'हर महीने $day तारीख को';
   }
 
   @override
   String group_event_repeats_monthly_lunar(String day) {
-    return 'Monthly on the $day lunar day';
+    return 'हर महीने $day चंद्र तिथि को';
   }
 
   @override
   String group_event_repeats_yearly(String date) {
-    return 'Yearly on $date';
+    return 'हर साल $date को';
   }
 
   @override
-  String get group_event_repeats_yearly_lunar => 'Yearly on this lunar date';
+  String get group_event_repeats_yearly_lunar => 'हर साल इस चंद्र तिथि को';
 
   @override
-  String get group_event_full_moon => 'Full moon';
+  String get group_event_full_moon => 'पूर्णिमा';
 
   @override
-  String get group_event_new_moon => 'New moon';
+  String get group_event_new_moon => 'अमावस्या';
 
   @override
-  String get group_event_gregorian => 'Gregorian';
+  String get group_event_gregorian => 'ग्रेगोरियन';
 
   @override
-  String get group_event_tibetan_lunar => 'Tibetan Lunar';
+  String get group_event_tibetan_lunar => 'तिब्बती चंद्र';
 
   @override
-  String get group_event_next_dates => 'Next dates';
+  String get group_event_next_dates => 'अगली तारीखें';
 
   @override
-  String get group_event_repeats_hint => 'Options are based on the first date.';
+  String get group_event_repeats_hint => 'विकल्प पहली तारीख पर आधारित हैं।';
 
   @override
-  String get group_event_in_person => 'In person';
+  String get group_event_in_person => 'प्रत्यक्ष';
 
   @override
-  String get group_event_live => 'Live';
+  String get group_event_live => 'लाइव';
 
   @override
-  String get group_event_both => 'Both';
+  String get group_event_both => 'दोनों';
 
   @override
-  String get group_event_venue => 'Venue';
+  String get group_event_venue => 'स्थान';
 
   @override
-  String get group_event_add_venue => 'Add venue location';
+  String get group_event_add_venue => 'स्थान का पता जोड़ें';
 
   @override
-  String get group_event_venue_search_hint => 'Search area, street or landmark';
+  String get group_event_venue_search_hint => 'इलाका, सड़क या लैंडमार्क खोजें';
 
   @override
-  String get group_event_venue_no_results => 'No places found';
+  String get group_event_venue_no_results => 'कोई स्थान नहीं मिला';
 
   @override
-  String get group_event_venue_search_error =>
-      'Search isn\'t available right now';
+  String get group_event_venue_search_error => 'खोज अभी उपलब्ध नहीं है';
 
   @override
-  String get group_event_drop_pin => 'Drop a pin';
+  String get group_event_drop_pin => 'पिन लगाएँ';
 
   @override
-  String get group_event_drop_pin_hint => 'Choose the spot on a map';
+  String get group_event_drop_pin_hint => 'नक्शे पर जगह चुनें';
 
   @override
-  String get group_event_pin_marker => 'Event venue';
+  String get group_event_pin_marker => 'इवेंट का स्थान';
 
   @override
-  String get group_event_selected_location => 'Selected location';
+  String get group_event_selected_location => 'चुना गया स्थान';
 
   @override
-  String get group_event_pin_unnamed => 'Pinned location';
+  String get group_event_pin_unnamed => 'पिन किया गया स्थान';
 
   @override
-  String get group_event_confirm_location => 'Confirm location';
+  String get group_event_confirm_location => 'स्थान की पुष्टि करें';
 
   @override
-  String get group_event_name_location => 'Name the location';
+  String get group_event_name_location => 'स्थान को नाम दें';
 
   @override
-  String get group_event_venue_name => 'Venue name';
+  String get group_event_venue_name => 'स्थान का नाम';
 
   @override
-  String get group_event_venue_name_hint => 'e.g. Vajrasattva Dharma Center';
+  String get group_event_venue_name_hint => 'जैसे वज्रसत्व धर्म केंद्र';
 
   @override
-  String get group_event_save_venue => 'Save venue';
+  String get group_event_save_venue => 'स्थान सेव करें';
 
   @override
-  String get group_event_live_link => 'Live link';
+  String get group_event_live_link => 'लाइव लिंक';
 
   @override
-  String get group_event_live_link_hint => 'youtube.com/… or a meeting link';
+  String get group_event_live_link_hint => 'youtube.com/… या मीटिंग लिंक';
 
   @override
-  String get group_event_use_channel_link => 'Use channel link';
+  String get group_event_use_channel_link => 'चैनल लिंक का उपयोग करें';
 
   @override
   String get group_event_live_link_youtube_help =>
-      'Your space\'s YouTube live. It plays inside WeBuddhist. Paste a different link to change it.';
+      'आपके स्पेस का YouTube लाइव। यह WeBuddhist के अंदर चलता है। बदलने के लिए कोई दूसरा लिंक पेस्ट करें।';
 
   @override
   String get group_event_live_link_custom_help =>
-      'Custom link. Viewers open it outside WeBuddhist.';
+      'कस्टम लिंक। दर्शक इसे WeBuddhist के बाहर खोलते हैं।';
 
   @override
   String get group_event_live_link_invalid =>
-      'That doesn\'t look like a link yet';
+      'यह अभी किसी लिंक जैसा नहीं लग रहा है';
 
   @override
-  String get group_event_pick_date_hint => 'Pick a date to continue';
+  String get group_event_pick_date_hint => 'जारी रखने के लिए तारीख चुनें';
 
   @override
   String get group_event_pick_repeats_hint =>
-      'Choose how it repeats to continue';
+      'जारी रखने के लिए दोहराव का तरीका चुनें';
 
   @override
   String get group_event_end_date_hint =>
-      'End date must be after the start date';
+      'समाप्त होने की तारीख शुरू होने की तारीख के बाद की होनी चाहिए';
 
   @override
   String get group_event_end_time_hint =>
-      'End time must be after the start time';
+      'समाप्ति समय शुरू होने के समय के बाद का होना चाहिए';
 
   @override
-  String get group_event_venue_hint => 'Choose a venue to continue';
+  String get group_event_venue_hint => 'जारी रखने के लिए कोई स्थान चुनें';
 
   @override
-  String get group_event_link_required_hint => 'Add a meeting link to continue';
+  String get group_event_link_required_hint =>
+      'जारी रखने के लिए मीटिंग लिंक जोड़ें';
 
   @override
-  String get group_event_map_attribution => '© OpenStreetMap contributors';
+  String get group_event_map_attribution => '© OpenStreetMap योगदानकर्ता';
 
   @override
-  String get group_event_step_practices => 'Practices & videos';
+  String get group_event_step_practices => 'अभ्यास और वीडियो';
 
   @override
   String get group_event_optional_note =>
-      'Everything here is optional. You can add these details later.';
+      'यहाँ सब कुछ वैकल्पिक है। आप ये विवरण बाद में भी जोड़ सकते हैं।';
 
   @override
-  String get group_event_practices_section => 'Event practices';
+  String get group_event_practices_section => 'इवेंट के अभ्यास';
 
   @override
-  String get group_event_add_practice => 'Add practice';
+  String get group_event_add_practice => 'अभ्यास जोड़ें';
 
   @override
-  String get group_event_practice_search_hint =>
-      'Search your space\'s practices';
+  String get group_event_practice_search_hint => 'अपने स्पेस के अभ्यास खोजें';
 
   @override
-  String get group_event_practice_filter_all => 'All';
+  String get group_event_practice_filter_all => 'सभी';
 
   @override
-  String get group_event_practice_filter_content => 'Plans & series';
+  String get group_event_practice_filter_content => 'योजनाएँ और शृंखलाएँ';
 
   @override
-  String get group_event_practice_filter_collections => 'Chant books';
+  String get group_event_practice_filter_collections => 'पाठ पुस्तिकाएँ';
 
   @override
-  String get group_event_practice_filter_accumulators => 'Accumulations';
+  String get group_event_practice_filter_accumulators => 'संचय';
 
   @override
   String get group_event_practice_rule =>
-      'One plan or series and one chant collection per event. Add as many accumulations as you need.';
+      'प्रति इवेंट एक योजना या शृंखला और एक जप संग्रह जोड़ा जा सकता है। आप जितने चाहें उतने संचय जोड़ सकते हैं।';
 
   @override
   String group_event_practice_replaced(String chosen, String previous) {
-    return 'Choosing $chosen replaced $previous.';
+    return '$chosen चुनने से $previous बदल दिया गया।';
   }
 
   @override
-  String get group_event_practices_empty => 'No practices in this space yet';
+  String get group_event_practices_empty =>
+      'इस स्पेस में अभी कोई अभ्यास नहीं है';
 
   @override
   String get group_event_practices_load_error =>
-      'Unable to load practices. Please try again.';
+      'अभ्यास लोड नहीं हो सके। कृपया फिर से प्रयास करें।';
 
   @override
-  String get group_event_practices_none_match => 'No practices match';
+  String get group_event_practices_none_match => 'कोई अभ्यास मेल नहीं खाता';
 
   @override
   String group_event_add_practices_count(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Add $count practices',
-      one: 'Add 1 practice',
-      zero: 'Add practices',
+      other: '$count अभ्यास जोड़ें',
+      one: '1 अभ्यास जोड़ें',
+      zero: 'अभ्यास जोड़ें',
     );
     return '$_temp0';
   }
 
   @override
-  String get group_event_counted_by => 'Counted by';
+  String get group_event_counted_by => 'गिनती जोड़ने वाले';
 
   @override
-  String get group_event_count_mode_title => 'Who adds the count?';
+  String get group_event_count_mode_title => 'गिनती कौन जोड़ेगा?';
 
   @override
-  String get group_event_count_mode_attendees => 'Attendees add in app';
+  String get group_event_count_mode_attendees => 'प्रतिभागी ऐप में जोड़ेंगे';
 
   @override
   String get group_event_count_mode_attendees_hint =>
-      'Each person adds their own recitations, during or after the event';
+      'प्रत्येक व्यक्ति इवेंट के दौरान या बाद में अपने पाठ स्वयं जोड़ता है';
 
   @override
   String get group_event_count_mode_admin =>
-      'Admin adds for in-person attendees';
+      'प्रत्यक्ष प्रतिभागियों के लिए एडमिन जोड़ेगा';
 
   @override
   String get group_event_count_mode_admin_hint =>
-      'You enter the group\'s count, i.e. people × rounds';
+      'आप समूह की कुल गिनती दर्ज करते हैं, यानी लोग × माला/राउंड';
 
   @override
-  String get group_event_count_mode_admin_short => 'Admin adds';
+  String get group_event_count_mode_admin_short => 'एडमिन जोड़ेगा';
 
   @override
   String get group_event_count_mode_attendees_taken =>
-      'Another accumulation already uses this. Attendees can add counts to only one accumulation per event.';
+      'यह पहले से किसी दूसरे संचय के लिए चुना गया है। प्रतिभागी प्रति इवेंट केवल एक संचय में गिनती जोड़ सकते हैं।';
 
   @override
   String group_event_remove_practice(String title) {
-    return 'Remove $title';
+    return '$title हटाएँ';
   }
 
   @override
-  String get group_event_videos_section => 'About videos';
+  String get group_event_videos_section => 'परिचय वीडियो';
 
   @override
   String get group_event_videos_hint =>
-      'Shown on the event\'s About page. Use them to introduce the event or explain what to expect.';
+      'इवेंट के \'परिचय\' पेज पर दिखाए जाते हैं। इवेंट का परिचय देने या क्या उम्मीद रखें यह समझाने के लिए इनका उपयोग करें।';
 
   @override
-  String get group_event_add_video => 'Add video';
+  String get group_event_add_video => 'वीडियो जोड़ें';
 
   @override
-  String get group_event_video_link => 'YouTube link';
+  String get group_event_video_link => 'YouTube लिंक';
 
   @override
   String get group_event_video_link_hint => 'https://youtu.be/…';
 
   @override
-  String get group_event_paste => 'Paste';
+  String get group_event_paste => 'पेस्ट करें';
 
   @override
-  String get group_event_video_loading => 'Getting video details…';
+  String get group_event_video_loading => 'वीडियो का विवरण लाया जा रहा है…';
 
   @override
   String get group_event_video_invalid =>
-      'That doesn\'t look like a YouTube link. Paste a link from YouTube.';
+      'यह YouTube लिंक नहीं लग रहा है। कृपया YouTube से लिंक पेस्ट करें।';
 
   @override
   String get group_event_video_source => 'YouTube';
 
   @override
-  String get group_event_video_untitled => 'YouTube video';
+  String get group_event_video_untitled => 'YouTube वीडियो';
 
   @override
-  String get group_event_remove_video => 'Remove video';
+  String get group_event_remove_video => 'वीडियो हटाएँ';
 
   @override
-  String get group_event_skip => 'Skip';
+  String get group_event_skip => 'छोड़ें';
 
   @override
-  String get group_event_step_review => 'Review & publish';
+  String get group_event_step_review => 'समीक्षा और प्रकाशित करें';
 
   @override
-  String get group_event_review_event => 'Event';
+  String get group_event_review_event => 'इवेंट';
 
   @override
-  String get group_event_review_settings => 'Settings';
+  String get group_event_review_settings => 'सेटिंग्स';
 
   @override
-  String get group_event_review_name => 'Name';
+  String get group_event_review_name => 'नाम';
 
   @override
-  String get group_event_review_languages => 'Languages';
+  String get group_event_review_languages => 'भाषाएँ';
 
   @override
-  String get group_event_review_when => 'When';
+  String get group_event_review_when => 'कब';
 
   @override
-  String get group_event_review_where => 'Where';
+  String get group_event_review_where => 'कहाँ';
 
   @override
-  String get group_event_review_live_link => 'Live link';
+  String get group_event_review_live_link => 'लाइव लिंक';
 
   @override
-  String get group_event_review_practices => 'Practices';
+  String get group_event_review_practices => 'अभ्यास';
 
   @override
-  String get group_event_review_videos => 'About videos';
+  String get group_event_review_videos => 'परिचय वीडियो';
 
   @override
-  String get group_event_review_event_settings => 'Event settings';
+  String get group_event_review_event_settings => 'इवेंट सेटिंग्स';
 
   @override
-  String get group_event_review_none => 'None';
+  String get group_event_review_none => 'कोई नहीं';
 
   @override
-  String get group_event_review_tap_hint => 'Tap any row to change it.';
+  String get group_event_review_tap_hint =>
+      'बदलने के लिए किसी भी पंक्ति पर टैप करें।';
 
   @override
   String get group_event_review_notify_hint =>
-      'Members are notified when you publish.';
+      'प्रकाशित करने पर सदस्यों को सूचित किया जाता है।';
 
   @override
   String group_event_review_more(String first, int count) {
-    return '$first + $count more';
+    return '$first + $count और';
   }
 
   @override
@@ -4428,324 +4438,326 @@ class AppLocalizationsHi extends AppLocalizations {
     String times,
     String date,
   ) {
-    return '$rule · $times · from $date';
+    return '$rule · $times · $date से';
   }
 
   @override
-  String get group_event_review_youtube_live => 'YouTube live';
+  String get group_event_review_youtube_live => 'YouTube लाइव';
 
   @override
-  String get group_event_review_online => 'Online';
+  String get group_event_review_online => 'ऑनलाइन';
 
   @override
-  String get group_event_chat_on => 'Chat on';
+  String get group_event_chat_on => 'चैट चालू';
 
   @override
-  String get group_event_chat_off => 'Chat off';
+  String get group_event_chat_off => 'चैट बंद';
 
   @override
-  String get group_event_notifications_on => 'Notifications on';
+  String get group_event_notifications_on => 'नोटिफिकेशन चालू';
 
   @override
-  String get group_event_notifications_off => 'Notifications off';
+  String get group_event_notifications_off => 'नोटिफिकेशन बंद';
 
   @override
-  String get group_event_all_intentions => 'All intentions';
+  String get group_event_all_intentions => 'सभी संकल्प';
 
   @override
   String group_event_intentions_count(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count intentions',
-      one: '1 intention',
+      other: '$count संकल्प',
+      one: '$count संकल्प',
     );
     return '$_temp0';
   }
 
   @override
-  String get group_event_publish => 'Publish';
+  String get group_event_publish => 'प्रकाशित करें';
 
   @override
   String get group_event_publish_error =>
-      'Unable to publish the event. Please try again';
+      'इवेंट प्रकाशित नहीं हो सका। कृपया फिर से प्रयास करें';
 
   @override
-  String get group_event_settings_title => 'Event settings';
+  String get group_event_settings_title => 'इवेंट सेटिंग्स';
 
   @override
-  String get group_event_settings_chat => 'Event chat';
+  String get group_event_settings_chat => 'इवेंट चैट';
 
   @override
   String get group_event_settings_chat_hint =>
-      'Gives the event its own chat, where members can talk and post prayer requests.';
+      'इससे इवेंट को अपनी अलग चैट मिलती है, जहाँ सदस्य बातचीत कर सकते हैं और प्रार्थना अनुरोध भेज सकते हैं।';
 
   @override
-  String get group_event_settings_notifications => 'Notifications';
+  String get group_event_settings_notifications => 'नोटिफिकेशन';
 
   @override
   String get group_event_settings_notifications_hint =>
-      'The notice when you publish, the reminder before it starts, and any you send yourself.';
+      'प्रकाशित करने पर सूचना, शुरू होने से पहले रिमाइंडर, और आपके द्वारा स्वयं भेजी गई कोई भी सूचना।';
 
   @override
-  String get group_event_settings_intentions => 'Prayer intentions';
+  String get group_event_settings_intentions => 'प्रार्थना संकल्प';
 
   @override
   String get group_event_settings_intentions_hint =>
-      'Leave all unchecked to allow every intention.';
+      'हर तरह के संकल्प की अनुमति देने के लिए सभी को अनचेक रहने दें।';
 
   @override
   String get group_event_settings_intentions_error =>
-      'Unable to load intentions right now.';
+      'इस समय संकल्प लोड नहीं हो सके।';
 
   @override
-  String get group_event_published_title => 'Published';
+  String get group_event_published_title => 'प्रकाशित';
 
   @override
   String group_event_published_headline(String name) {
-    return '$name is live';
+    return '$name लाइव है';
   }
 
   @override
   String group_event_published_message(String group) {
-    return 'Members of $group have been notified. You can edit it any time from the event page.';
+    return '$group के सदस्यों को सूचित कर दिया गया है। आप इसे इवेंट पेज से कभी भी एडिट कर सकते हैं।';
   }
 
   @override
   String get group_event_published_message_silent =>
-      'You can edit it any time from the event page.';
+      'आप इसे इवेंट पेज से कभी भी एडिट कर सकते हैं।';
 
   @override
-  String get group_event_view_event => 'View event';
+  String get group_event_view_event => 'इवेंट देखें';
 
   @override
-  String get group_event_drafts_section => 'Drafts';
+  String get group_event_drafts_section => 'ड्राफ़्ट';
 
   @override
-  String get group_event_draft_label => 'Draft';
+  String get group_event_draft_label => 'ड्राफ़्ट';
 
   @override
-  String get group_event_draft_untitled => 'Untitled event';
+  String get group_event_draft_untitled => 'बिना शीर्षक वाला इवेंट';
 
   @override
-  String get group_event_draft_menu_continue => 'Continue editing';
+  String get group_event_draft_menu_continue => 'एडिट करना जारी रखें';
 
   @override
-  String get group_event_draft_menu_delete => 'Delete draft';
+  String get group_event_draft_menu_delete => 'ड्राफ़्ट हटाएँ';
 
   @override
-  String get group_event_draft_menu_delete_hint => 'This can\'t be undone';
+  String get group_event_draft_menu_delete_hint =>
+      'इसे पूर्ववत नहीं किया जा सकता';
 
   @override
-  String get group_event_draft_saved => 'Saved as draft';
+  String get group_event_draft_saved => 'ड्राफ़्ट के रूप में सेव किया गया';
 
   @override
   String get group_event_draft_save_error =>
-      'Unable to save the draft. Please try again';
+      'ड्राफ़्ट सेव नहीं हो सका। कृपया फिर से प्रयास करें';
 
   @override
-  String get group_event_draft_deleted => 'Draft deleted';
+  String get group_event_draft_deleted => 'ड्राफ़्ट हटा दिया गया';
 
   @override
   String get group_event_draft_delete_error =>
-      'Unable to delete the draft. Please try again';
+      'ड्राफ़्ट हटाया नहीं जा सका। कृपया फिर से प्रयास करें';
 
   @override
-  String get group_event_draft_delete_title => 'Delete draft?';
+  String get group_event_draft_delete_title => 'ड्राफ़्ट हटाएँ?';
 
   @override
   String get group_event_draft_delete_message =>
-      'This draft will be permanently removed';
+      'यह ड्राफ़्ट हमेशा के लिए हटा दिया जाएगा';
 
   @override
-  String get group_event_edit_draft_title => 'Edit draft';
+  String get group_event_edit_draft_title => 'ड्राफ़्ट एडिट करें';
 
   @override
-  String get group_event_edit_title => 'Edit event';
+  String get group_event_edit_title => 'इवेंट एडिट करें';
 
   @override
-  String get group_event_save_changes => 'Save changes';
+  String get group_event_save_changes => 'बदलाव सेव करें';
 
   @override
-  String get group_event_changes_saved => 'Changes saved';
+  String get group_event_changes_saved => 'बदलाव सेव हो गए';
 
   @override
-  String get group_event_manage => 'Manage event';
+  String get group_event_manage => 'इवेंट प्रबंधित करें';
 
   @override
-  String get group_event_manage_details => 'Details';
+  String get group_event_manage_details => 'विवरण';
 
   @override
-  String get group_event_manage_counts => 'Counts';
+  String get group_event_manage_counts => 'गिनती';
 
   @override
-  String get group_event_manage_accumulations => 'Accumulations';
+  String get group_event_manage_accumulations => 'संचय';
 
   @override
-  String get group_event_manage_admin_adds_pending => 'Admin adds';
+  String get group_event_manage_admin_adds_pending => 'एडमिन जोड़ेगा';
 
   @override
   String group_event_manage_admin_adds(String count) {
-    return 'Admin adds · $count so far';
+    return 'एडमिन जोड़ता है · अब तक $count';
   }
 
   @override
-  String get group_event_manage_attendees_add_pending => 'Attendees add in app';
+  String get group_event_manage_attendees_add_pending =>
+      'प्रतिभागी ऐप में जोड़ेंगे';
 
   @override
   String group_event_manage_attendees_add(String count, int people) {
     String _temp0 = intl.Intl.pluralLogic(
       people,
       locale: localeName,
-      other: 'Attendees add in app · $count from $people people',
-      one: 'Attendees add in app · $count from 1 person',
+      other: 'प्रतिभागी ऐप में जोड़ते हैं · $people लोगों से $count',
+      one: 'प्रतिभागी ऐप में जोड़ते हैं · 1 व्यक्ति से $count',
     );
     return '$_temp0';
   }
 
   @override
-  String get group_event_manage_add_count => 'Add count';
+  String get group_event_manage_add_count => 'गिनती जोड़ें';
 
   @override
   String get group_event_manage_no_accumulations =>
-      'This event has no accumulations.';
+      'इस इवेंट में कोई संचय नहीं है।';
 
   @override
   String get group_event_manage_recurring_note =>
-      'Attendee lists aren\'t kept for recurring events. Counts add up across all sessions.';
+      'नियमित इवेंट के लिए प्रतिभागियों की सूची नहीं रखी जाती। सभी सत्रों की गिनती एक साथ जुड़ती है।';
 
   @override
   String group_event_in_person_of_target(String count, String target) {
-    return '$count of $target';
+    return '$target में से $count';
   }
 
   @override
   String group_event_in_person_in_total(String count) {
-    return '$count in total';
+    return 'कुल $count';
   }
 
   @override
-  String get group_event_in_person_legend_app => 'App';
+  String get group_event_in_person_legend_app => 'ऐप';
 
   @override
-  String get group_event_in_person_legend_in_person => 'In person';
+  String get group_event_in_person_legend_in_person => 'प्रत्यक्ष';
 
   @override
-  String get group_event_in_person_add_day => 'Add day';
+  String get group_event_in_person_add_day => 'दिन जोड़ें';
 
   @override
-  String get group_event_in_person_day => 'Day';
+  String get group_event_in_person_day => 'दिन';
 
   @override
-  String get group_event_in_person_count => 'Count';
+  String get group_event_in_person_count => 'गिनती';
 
   @override
-  String get group_event_in_person_empty => 'No in-person counts yet.';
+  String get group_event_in_person_empty => 'अभी कोई प्रत्यक्ष गिनती नहीं है।';
 
   @override
   String get group_event_in_person_invalid_count =>
-      'Enter a whole number of at least 1';
+      'कम से कम 1 या उससे बड़ी पूर्ण संख्या दर्ज करें';
 
   @override
-  String get group_event_in_person_added => 'In-person count added';
+  String get group_event_in_person_added => 'प्रत्यक्ष गिनती जोड़ी गई';
 
   @override
-  String get group_event_in_person_updated => 'In-person count updated';
+  String get group_event_in_person_updated => 'प्रत्यक्ष गिनती अपडेट की गई';
 
   @override
-  String get group_event_in_person_deleted => 'In-person count deleted';
+  String get group_event_in_person_deleted => 'प्रत्यक्ष गिनती हटाई गई';
 
   @override
-  String get group_event_in_person_delete_title => 'Delete in-person count?';
+  String get group_event_in_person_delete_title => 'प्रत्यक्ष गिनती हटाएँ?';
 
   @override
   String group_event_in_person_delete_message(String count, String day) {
-    return '$count for $day will be taken off the accumulation\'s total.';
+    return '$day की $count गिनती संचय के कुल योग में से घटा दी जाएगी।';
   }
 
   @override
   String get group_event_in_person_exists =>
-      'That day already has a count. Edit it instead.';
+      'उस दिन की गिनती पहले से दर्ज है। इसके बजाय उसे एडिट करें।';
 
   @override
   String get group_event_in_person_no_accumulation =>
-      'Link a group accumulation to this event to record in-person counts.';
+      'प्रत्यक्ष गिनती दर्ज करने के लिए इस इवेंट से कोई समूह संचय जोड़ें।';
 
   @override
-  String get group_event_in_person_save_error => 'Could not save the count.';
+  String get group_event_in_person_save_error => 'गिनती सेव नहीं हो सकी।';
 
   @override
-  String get group_event_in_person_load_more => 'Load more';
+  String get group_event_in_person_load_more => 'और लोड करें';
 
   @override
-  String get mala_failed_load_catalogue_error => 'Unable to load catalogue';
+  String get mala_failed_load_catalogue_error => 'सूची लोड नहीं हो सकी';
 
   @override
   String get chant_collection_reload_error =>
-      'Unable to reload chant book to reorder';
+      'क्रम बदलने के लिए पाठ पुस्तिका फिर से लोड नहीं हो सकी';
 
   @override
-  String get chant_collection_reorder_error => 'Unable to reorder chants';
+  String get chant_collection_reorder_error => 'जप का क्रम बदला नहीं जा सका';
 
   @override
-  String get timer_duration_label => 'DURATION';
+  String get timer_duration_label => 'अवधि';
 
   @override
-  String get timer_ambient_sound_label => 'AMBIENT SOUND';
+  String get timer_ambient_sound_label => 'परिवेश ध्वनि';
 
   @override
-  String get timer_begin_session => 'Begin session';
+  String get timer_begin_session => 'सत्र शुरू करें';
 
   @override
-  String get timer_save_changes => 'Save changes';
+  String get timer_save_changes => 'बदलाव सेव करें';
 
   @override
-  String get timer_new_title => 'New timer';
+  String get timer_new_title => 'नया टाइमर';
 
   @override
-  String get timer_title_hint => 'Title...';
+  String get timer_title_hint => 'शीर्षक...';
 
   @override
-  String get timer_edit_title => 'Edit timer';
+  String get timer_edit_title => 'टाइमर एडिट करें';
 
   @override
-  String get timer_your_timers => 'Your timers';
+  String get timer_your_timers => 'आपके टाइमर';
 
   @override
-  String get timer_ambient_sounds_title => 'Ambient sounds';
+  String get timer_ambient_sounds_title => 'परिवेश ध्वनियाँ';
 
   @override
-  String get timer_ambient_sound_none => 'Default (no sound)';
+  String get timer_ambient_sound_none => 'डिफ़ॉल्ट (बिना ध्वनि)';
 
   @override
-  String get timer_ambient_sounds_load_error => 'Unable to load ambient sounds';
+  String get timer_ambient_sounds_load_error =>
+      'परिवेश ध्वनियाँ लोड नहीं हो सकीं';
 
   @override
-  String get timer_volume_label => 'VOLUME';
+  String get timer_volume_label => 'आवाज़';
 
   @override
-  String get timer_duration_title => 'Duration';
+  String get timer_duration_title => 'अवधि';
 
   @override
-  String get timer_edit => 'Edit timer';
+  String get timer_edit => 'टाइमर एडिट करें';
 
   @override
-  String get timer_delete => 'Delete timer';
+  String get timer_delete => 'टाइमर हटाएँ';
 
   @override
-  String get timer_delete_title => 'Delete timer?';
+  String get timer_delete_title => 'टाइमर हटाएँ?';
 
   @override
-  String get timer_delete_message =>
-      'This timer will be removed from your timers.';
+  String get timer_delete_message => 'यह टाइमर आपके टाइमरों से हटा दिया जाएगा।';
 
   @override
   String get timer_duration_must_be_greater_than_error =>
-      'Duration must be greater than 0';
+      'अवधि 0 से अधिक होनी चाहिए';
 
   @override
   String get timer_duplicate_setup =>
-      'A timer with this duration, sound, and title already exists.';
+      'इस अवधि, ध्वनि और शीर्षक वाला एक टाइमर पहले से मौजूद है।';
 
   @override
   String get splash_tagline_1 => 'हम बौद्ध साथ मिलकर साधना करते हैं';
@@ -4754,46 +4766,46 @@ class AppLocalizationsHi extends AppLocalizations {
   String get splash_tagline_2 => 'हम बौद्ध प्रतिदिन साधना करते हैं';
 
   @override
-  String get timer_create_custom => 'Create a custom timer';
+  String get timer_create_custom => 'कस्टम टाइमर बनाएँ';
 
   @override
-  String get timer_starting => 'Starting...';
+  String get timer_starting => 'शुरू हो रहा है...';
 
   @override
-  String get timer_duration_hours => 'hours';
+  String get timer_duration_hours => 'घंटे';
 
   @override
-  String get timer_duration_hr => 'hr';
+  String get timer_duration_hr => 'घं.';
 
   @override
-  String get timer_duration_sec => 'sec';
+  String get timer_duration_sec => 'सेकंड';
 
   @override
-  String get timer_resume => 'Resume';
+  String get timer_resume => 'जारी रखें';
 
   @override
-  String get timer_paused_caption => 'Paused · tap to resume';
+  String get timer_paused_caption => 'रुका हुआ · जारी रखने के लिए टैप करें';
 
   @override
-  String get timer_discard_title => 'Discard this session?';
+  String get timer_discard_title => 'यह सत्र छोड़ें?';
 
   @override
   String timer_discard_message(String elapsed) {
-    return 'Your $elapsed of practice won’t be saved';
+    return 'आपका $elapsed का अभ्यास सेव नहीं होगा';
   }
 
   @override
-  String get timer_save_session => 'Save session';
+  String get timer_save_session => 'सत्र सेव करें';
 
   @override
-  String get timer_session_saved => 'Session saved';
+  String get timer_session_saved => 'सत्र सेव हो गया';
 
   @override
-  String get timer_session_complete => 'Session complete';
+  String get timer_session_complete => 'सत्र पूरा हुआ';
 
   @override
   String timer_saved_to_practice(String elapsed) {
-    return '$elapsed · saved to your practice';
+    return '$elapsed · आपके अभ्यास में सेव किया गया';
   }
 
   @override
@@ -5389,229 +5401,229 @@ class AppLocalizationsHi extends AppLocalizations {
       'ड्राफ़्ट जप पुस्तकें लोड नहीं हो सकीं।';
 
   @override
-  String get calendar_settings_title => 'Calendar settings';
+  String get calendar_settings_title => 'कैलेंडर सेटिंग्स';
 
   @override
-  String get calendar_menu_calendars => 'Calendars';
+  String get calendar_menu_calendars => 'कैलेंडर';
 
   @override
-  String get calendar_menu_birthday => 'Birthday';
+  String get calendar_menu_birthday => 'जन्मदिन';
 
   @override
-  String get calendar_choose_calendars => 'Choose calendars';
+  String get calendar_choose_calendars => 'कैलेंडर चुनें';
 
   @override
   String calendar_default_label(String name) {
-    return '$name (default)';
+    return '$name (डिफ़ॉल्ट)';
   }
 
   @override
-  String get calendar_from_your_groups => 'From your groups';
+  String get calendar_from_your_groups => 'आपके समूहों से';
 
   @override
   String calendar_intro_calendars(String names, int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$names calendars',
-      one: '$names calendar',
+      other: '$names कैलेंडर',
+      one: '$names कैलेंडर',
     );
     return '$_temp0';
   }
 
   @override
   String calendar_list_and(String first, String last) {
-    return '$first and $last';
+    return '$first और $last';
   }
 
   @override
-  String get calendar_change => 'Change';
+  String get calendar_change => 'बदलें';
 
   @override
-  String get calendar_more_options => 'More options';
+  String get calendar_more_options => 'अधिक विकल्प';
 
   @override
-  String get calendar_todays_astrology => 'Today’s astrology';
+  String get calendar_todays_astrology => 'आज का ज्योतिष';
 
   @override
-  String get calendar_astrology => 'Astrology';
+  String get calendar_astrology => 'ज्योतिष';
 
   @override
   String calendar_day_repeated(String day) {
-    return 'Day $day (repeated)';
+    return 'तिथि $day (दोहराई गई)';
   }
 
   @override
   String calendar_day_number(String day) {
-    return 'Day $day';
+    return 'तिथि $day';
   }
 
   @override
   String calendar_tibetan_year(String year) {
-    return 'Tibetan year $year';
+    return 'तिब्बती वर्ष $year';
   }
 
   @override
   String calendar_show_more_count(int count) {
-    return 'Show $count more';
+    return '$count और दिखाएँ';
   }
 
   @override
-  String get calendar_observance_medicine_buddha => 'Medicine Buddha Day';
+  String get calendar_observance_medicine_buddha => 'भैषज्यगुरु बुद्ध दिवस';
 
   @override
-  String get calendar_observance_guru_rinpoche => 'Guru Rinpoche Day';
+  String get calendar_observance_guru_rinpoche => 'गुरु रिनपोछे दिवस';
 
   @override
-  String get calendar_observance_dakini => 'Dakini Day';
+  String get calendar_observance_dakini => 'डाकिनी दिवस';
 
   @override
-  String get calendar_observance_losar => 'Losar · Tibetan New Year';
+  String get calendar_observance_losar => 'लोसर · तिब्बती नववर्ष';
 
   @override
   String get calendar_observance_uposatha_eve => 'उपोसथ की पूर्व संध्या';
 
   @override
-  String get calendar_astrology_yours => 'Your astrology';
+  String get calendar_astrology_yours => 'आपका ज्योतिष';
 
   @override
-  String get calendar_astrology_general => 'General astrology';
+  String get calendar_astrology_general => 'सामान्य ज्योतिष';
 
   @override
   String calendar_astrology_month(String designation) {
-    return 'Month: $designation';
+    return 'माह: $designation';
   }
 
   @override
-  String get calendar_birth_sign => 'Birth sign';
+  String get calendar_birth_sign => 'जन्म राशि';
 
   @override
-  String get calendar_tibetan_age => 'Tibetan age';
+  String get calendar_tibetan_age => 'तिब्बती आयु';
 
   @override
-  String get calendar_birth_mewa => 'Birth mewa';
+  String get calendar_birth_mewa => 'जन्म मेवा';
 
   @override
-  String get calendar_la_rests_at => 'La rests at';
+  String get calendar_la_rests_at => 'ला का स्थान';
 
   @override
-  String get calendar_gu_mig_title => 'Gu-mig year';
+  String get calendar_gu_mig_title => 'गु-मिग वर्ष';
 
   @override
   String get calendar_gu_mig_body =>
-      ' — a year traditionally met with extra care and protective practice.';
+      ' — परंपरागत रूप से अतिरिक्त सावधानी और रक्षा-अभ्यास के साथ बिताया जाने वाला वर्ष।';
 
   @override
-  String get calendar_five_energies => 'Your five energies';
+  String get calendar_five_energies => 'आपकी पाँच ऊर्जाएँ';
 
   @override
-  String get calendar_energy => 'Energy';
+  String get calendar_energy => 'ऊर्जा';
 
   @override
-  String get calendar_this_year => 'This year';
+  String get calendar_this_year => 'इस वर्ष';
 
   @override
-  String get calendar_energy_life_force => 'Life force (sog)';
+  String get calendar_energy_life_force => 'प्राण-शक्ति (सोग)';
 
   @override
-  String get calendar_energy_body => 'Body (lü)';
+  String get calendar_energy_body => 'शरीर (लू)';
 
   @override
-  String get calendar_energy_power => 'Power (wangthang)';
+  String get calendar_energy_power => 'सामर्थ्य (वांगथांग)';
 
   @override
-  String get calendar_energy_wind_horse => 'Wind horse (lungta)';
+  String get calendar_energy_wind_horse => 'वायु-अश्व (लुंगता)';
 
   @override
-  String get calendar_energy_soul => 'Soul (la)';
+  String get calendar_energy_soul => 'आत्म-ऊर्जा (ला)';
 
   @override
-  String get calendar_rating_very_good => 'Very good';
+  String get calendar_rating_very_good => 'बहुत शुभ';
 
   @override
-  String get calendar_rating_good => 'Good';
+  String get calendar_rating_good => 'शुभ';
 
   @override
-  String get calendar_rating_neutral => 'Neutral';
+  String get calendar_rating_neutral => 'सामान्य';
 
   @override
-  String get calendar_rating_bad => 'Bad';
+  String get calendar_rating_bad => 'अशुभ';
 
   @override
-  String get calendar_rating_very_bad => 'Very bad';
+  String get calendar_rating_very_bad => 'बहुत अशुभ';
 
   @override
-  String get calendar_days_of_week => 'Your days of the week';
+  String get calendar_days_of_week => 'सप्ताह के आपके दिन';
 
   @override
-  String get calendar_soul_day => 'Soul day';
+  String get calendar_soul_day => 'आत्म-ऊर्जा दिवस';
 
   @override
-  String get calendar_life_force_day => 'Life-force day';
+  String get calendar_life_force_day => 'प्राण-शक्ति दिवस';
 
   @override
-  String get calendar_obstacle_day => 'Obstacle day';
+  String get calendar_obstacle_day => 'बाधा दिवस';
 
   @override
   String get calendar_add_birthday_prompt =>
-      'Add your birthday to see your birth sign, five energies and days of the week.';
+      'अपनी जन्म राशि, पाँच ऊर्जाएँ और सप्ताह के दिन देखने के लिए अपना जन्मदिन जोड़ें।';
 
   @override
-  String get calendar_add_birthday => 'Add birthday';
+  String get calendar_add_birthday => 'जन्मदिन जोड़ें';
 
   @override
-  String get calendar_daily_guidance => 'Daily guidance';
+  String get calendar_daily_guidance => 'दैनिक मार्गदर्शन';
 
   @override
-  String get calendar_lunar_mansion => 'Lunar mansion';
+  String get calendar_lunar_mansion => 'नक्षत्र';
 
   @override
-  String get calendar_solar_term => 'Solar term';
+  String get calendar_solar_term => 'सौर पर्व';
 
   @override
-  String get calendar_auspicious_times => 'Auspicious times';
+  String get calendar_auspicious_times => 'शुभ मुहूर्त';
 
   @override
-  String get calendar_torma_offering => 'Torma offering';
+  String get calendar_torma_offering => 'तोरमा अर्पण';
 
   @override
-  String get calendar_empty_vase => 'Empty vase';
+  String get calendar_empty_vase => 'रिक्त कलश';
 
   @override
-  String get calendar_avoid => 'Avoid';
+  String get calendar_avoid => 'वर्जित';
 
   @override
-  String get calendar_guidance_naga_day => 'Naga day';
+  String get calendar_guidance_naga_day => 'नाग दिवस';
 
   @override
-  String get calendar_guidance_flag_day => 'Prayer flags';
+  String get calendar_guidance_flag_day => 'प्रार्थना ध्वज';
 
   @override
-  String get calendar_guidance_fire_ritual => 'Fire ritual';
+  String get calendar_guidance_fire_ritual => 'अग्नि अनुष्ठान';
 
   @override
-  String get calendar_guidance_hair_cutting => 'Hair cutting';
+  String get calendar_guidance_hair_cutting => 'केश काटना';
 
   @override
-  String get calendar_guidance_inauspicious_day => 'Inauspicious day';
+  String get calendar_guidance_inauspicious_day => 'अशुभ दिन';
 
   @override
-  String get calendar_status_very_auspicious => 'very auspicious';
+  String get calendar_status_very_auspicious => 'अति शुभ';
 
   @override
-  String get calendar_status_auspicious => 'auspicious';
+  String get calendar_status_auspicious => 'शुभ';
 
   @override
-  String get calendar_status_neutral => 'neutral';
+  String get calendar_status_neutral => 'सामान्य';
 
   @override
-  String get calendar_status_avoid => 'avoid';
+  String get calendar_status_avoid => 'वर्जित';
 
   @override
-  String get calendar_status_caution => 'caution';
+  String get calendar_status_caution => 'सावधानी रखें';
 
   @override
-  String get calendar_status_not_recommended => 'not recommended';
+  String get calendar_status_not_recommended => 'उचित नहीं';
 
   @override
   String calendar_guidance_tag(String type, String status) {
@@ -5620,29 +5632,30 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get calendar_astrology_unavailable =>
-      'Astrology isn’t available for this day yet.';
+      'इस दिन के लिए ज्योतिष अभी उपलब्ध नहीं है।';
 
   @override
-  String get calendar_birthday_title => 'Birthday';
+  String get calendar_birthday_title => 'जन्मदिन';
 
   @override
   String get calendar_birthday_privacy =>
-      'Only you can see your birthday. It’s used for your astrology.';
+      'केवल आप अपना जन्मदिन देख सकते हैं। इसका उपयोग आपके ज्योतिष के लिए किया जाता है।';
 
   @override
-  String get calendar_remove_birthday => 'Remove birthday';
+  String get calendar_remove_birthday => 'जन्मदिन हटाएँ';
 
   @override
-  String get calendar_birthday_removed => 'Birthday removed';
+  String get calendar_birthday_removed => 'जन्मदिन हटा दिया गया';
 
   @override
-  String get calendar_offline_toast => 'You’re offline. Showing saved dates.';
+  String get calendar_offline_toast =>
+      'आप ऑफ़लाइन हैं। सेव की गई तारीख़ें दिखाई जा रही हैं।';
 
   @override
-  String get calendar_load_failed_toast => 'Couldn’t load the calendar.';
+  String get calendar_load_failed_toast => 'कैलेंडर लोड नहीं हो सका।';
 
   @override
-  String get calendar_try_again => 'Try again';
+  String get calendar_try_again => 'फिर से प्रयास करें';
 
   @override
   String get guest_name_title => 'हम आपको क्या कहें?';
