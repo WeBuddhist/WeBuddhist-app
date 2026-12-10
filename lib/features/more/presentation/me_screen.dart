@@ -12,6 +12,7 @@ import 'package:flutter_pecha/features/auth/presentation/providers/last_sign_in_
 import 'package:flutter_pecha/features/auth/presentation/providers/state_providers.dart';
 import 'package:flutter_pecha/features/auth/presentation/utils/auth_analytics.dart';
 import 'package:flutter_pecha/features/auth/presentation/utils/start_sign_in.dart';
+import 'package:flutter_pecha/features/auth/presentation/widgets/apple_button_colors.dart';
 import 'package:flutter_pecha/features/auth/presentation/widgets/login_form_widgets.dart';
 import 'package:flutter_pecha/features/more/domain/entities/user_stats.dart';
 import 'package:flutter_pecha/shared/utils/helper_functions.dart';
@@ -192,6 +193,7 @@ class _GuestView extends ConsumerWidget {
       );
     }
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    final apple = AppleButtonColors.of(context);
     final isIOS = Platform.isIOS;
     final lastUsed = ref.watch(lastSignInMethodProvider);
 
@@ -262,13 +264,13 @@ class _GuestView extends ConsumerWidget {
                     _SocialButton(
                       lastUsed: isLastUsedConnection(lastUsed, 'apple'),
                       onTap: () => startLogin('apple'),
-                      backgroundColor: Colors.black,
-                      foregroundColor: Colors.white,
+                      backgroundColor: apple.background,
+                      foregroundColor: apple.foreground,
                       borderColor: Colors.transparent,
                       label: localizations.continueWithApple,
-                      icon: const Icon(
+                      icon: Icon(
                         AppAssets.apple,
-                        color: Colors.white,
+                        color: apple.foreground,
                         size: 30,
                       ),
                     ),

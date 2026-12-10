@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_pecha/features/auth/presentation/providers/state_providers.dart';
 import 'package:flutter_pecha/features/auth/presentation/utils/auth_analytics.dart';
 import 'package:go_router/go_router.dart';
+import 'apple_button_colors.dart';
 import 'guest_name_sheet.dart';
 import 'login_form_widgets.dart';
 import 'social_login_button.dart';
@@ -117,6 +118,7 @@ class _LoginDrawerState extends ConsumerState<LoginDrawer>
     final authState = ref.watch(authProvider);
     final isIOS = Platform.isIOS;
     final l10n = context.l10n;
+    final apple = AppleButtonColors.of(context);
 
     // Auto-close when user successfully authenticates. A guest account is
     // not enough: such a guest opens this drawer to sign in.
@@ -232,13 +234,13 @@ class _LoginDrawerState extends ConsumerState<LoginDrawer>
                               child: SocialLoginButton(
                                 connection: 'apple',
                                 icon: Icons.apple,
-                                iconColor: Colors.white,
+                                iconColor: apple.foreground,
                                 label: l10n.continueWithApple,
-                                backgroundColor: Colors.black,
-                                foregroundColor: Colors.white,
-                                iconWidget: const Icon(
+                                backgroundColor: apple.background,
+                                foregroundColor: apple.foreground,
+                                iconWidget: Icon(
                                   Icons.apple,
-                                  color: Colors.white,
+                                  color: apple.foreground,
                                   size: 24,
                                 ),
                                 source: AuthSource.loginDrawer,
