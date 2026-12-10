@@ -41,6 +41,10 @@ class GroupProfileScreen extends ConsumerStatefulWidget {
   /// Opens scrolled past the header; see [GroupProfileBody.startCollapsed].
   final bool startCollapsed;
 
+  /// Opens on the Learn tab with this reel marked; see
+  /// [GroupProfileBody.justWatchedReelId].
+  final String? justWatchedReelId;
+
   const GroupProfileScreen({
     super.key,
     required this.groupId,
@@ -48,6 +52,7 @@ class GroupProfileScreen extends ConsumerStatefulWidget {
     this.leading,
     this.analyticsSource,
     this.startCollapsed = false,
+    this.justWatchedReelId,
   });
 
   @override
@@ -116,6 +121,7 @@ class _GroupProfileScreenState extends ConsumerState<GroupProfileScreen> {
                   profile: profile,
                   isDark: isDark,
                   startCollapsed: widget.startCollapsed,
+                  justWatchedReelId: widget.justWatchedReelId,
                 ),
               ),
             ),

@@ -39,6 +39,10 @@ import 'package:flutter_pecha/features/group_profile/presentation/widgets/group_
 import 'package:flutter_pecha/features/group_profile/presentation/widgets/group_join_requests_row.dart';
 import 'package:flutter_pecha/features/group_profile/presentation/widgets/group_reports_row.dart';
 import 'package:flutter_pecha/features/group_profile/presentation/widgets/group_profile_events_tab.dart';
+import 'package:flutter_pecha/features/group_profile/presentation/widgets/group_profile_learn_tab.dart';
+import 'package:flutter_pecha/features/learn/presentation/providers/space_reels_providers.dart';
+import 'package:flutter_pecha/features/learn/presentation/screens/learn_screen.dart';
+import 'package:flutter_pecha/features/learn/presentation/widgets/space_reel_feed.dart';
 import 'package:flutter_pecha/features/group_profile/presentation/utils/group_event_draft_mapper.dart';
 import 'package:flutter_pecha/features/group_profile/presentation/utils/group_profile_link_utils.dart';
 import 'package:flutter_pecha/features/group_profile/presentation/widgets/group_profile_links_drawer.dart';
@@ -79,19 +83,25 @@ class GroupProfileBody extends ConsumerStatefulWidget {
   /// Read once, when the tabs are first laid out.
   final bool startCollapsed;
 
+  /// Set when the space was opened from a reel in the Learn feed: the page
+  /// opens on its Learn tab with that reel marked "Just watched". Read once,
+  /// when the tabs are first laid out.
+  final String? justWatchedReelId;
+
   const GroupProfileBody({
     super.key,
     required this.profile,
     required this.isDark,
     this.onSeriesTap,
     this.startCollapsed = false,
+    this.justWatchedReelId,
   });
 
   @override
   ConsumerState<GroupProfileBody> createState() => _GroupProfileBodyState();
 }
 
-enum _GroupProfileTab { posts, events, practices, members }
+enum _GroupProfileTab { posts, learn, events, practices, members }
 
 /// Matches the back-button row height in [GroupProfileScreen].
 const _groupProfileAppBarHeight = 56.0;
@@ -163,6 +173,9 @@ class _GroupProfileBodyState extends ConsumerState<GroupProfileBody>
     }
     ref.invalidate(spaceMalasProvider(profile.id));
     ref.invalidate(spaceMalaRequestsInReviewProvider(profile.id));
+    if (ref.exists(spaceReelsProvider(profile.id))) {
+      ref.read(spaceReelsProvider(profile.id).notifier).refresh();
+    }
     return refreshGroupProfilePage(
       ref: ref,
       groupId: profile.id,
@@ -233,6 +246,12 @@ class _GroupProfileBodyState extends ConsumerState<GroupProfileBody>
         ? _visibleTabs[previous.index]
         : null;
     var initialIndex = selectedTab == null ? -1 : tabs.indexOf(selectedTab);
+    // Opened from a reel in the Learn feed: start on its Learn tab.
+    if (initialIndex < 0 &&
+        previous == null &&
+        widget.justWatchedReelId != null) {
+      initialIndex = tabs.indexOf(_GroupProfileTab.learn);
+    }
     if (initialIndex < 0) initialIndex = tabs.indexOf(_GroupProfileTab.posts);
     if (initialIndex < 0) {
       initialIndex = tabs.indexOf(_GroupProfileTab.practices);
@@ -605,15 +624,31 @@ class _GroupProfileBodyState extends ConsumerState<GroupProfileBody>
             !permissionAsync.hasError) ||
         (hasCreatePermission && isPrivateGroupMembershipLoading(followState));
 
+    // The space's reels. A failed list counts as none, except for those who
+    // may post, who keep the tab to retry (reel routes are not live
+    // everywhere yet, so a failure must not add a tab for every reader).
+    final reelsState = ref.watch(spaceReelsProvider(profile.id));
+    if (!reelsState.hasLoaded && !reelsState.isLoading) {
+      Future.microtask(() {
+        if (mounted) {
+          ref.read(spaceReelsProvider(profile.id).notifier).ensureLoaded();
+        }
+      });
+    }
+    final hasReels = reelsState.reels.isNotEmpty;
+    final isReelsLoading = !reelsState.hasLoaded;
+
     // Wait for every section before laying out the tabs, otherwise tabs would
     // pop in and out as each request settles.
     final isTabDataLoading =
         isPracticesLoading ||
         isEventsLoading ||
         isPostsLoading ||
-        isMalasLoading;
+        isMalasLoading ||
+        isReelsLoading;
     final tabs = <_GroupProfileTab>[
       if (hasPosts || canPost) _GroupProfileTab.posts,
+      if (hasReels || canPost) _GroupProfileTab.learn,
       if (hasEvents || canPost) _GroupProfileTab.events,
       if (hasPractices || hasMalas || canManagePractices)
         _GroupProfileTab.practices,
@@ -927,6 +962,14 @@ class _GroupProfileBodyState extends ConsumerState<GroupProfileBody>
         onCreatePost: () => _onCreatePost(profile),
         onEditPost: (post) => _onEditPost(profile, post),
       ),
+      _GroupProfileTab.learn => GroupProfileLearnTab(
+        spaceId: profile.id,
+        isDark: isDark,
+        lineHeight: lineHeight,
+        pageStorageKey: pageStorageKey,
+        justWatchedReelId: widget.justWatchedReelId,
+        onOpenReel: (index) => _openSpaceReels(profile, index),
+      ),
       _GroupProfileTab.events => GroupProfileEventsTab(
         groupId: profile.id,
         isDark: isDark,
@@ -950,6 +993,19 @@ class _GroupProfileBodyState extends ConsumerState<GroupProfileBody>
         pageStorageKey: pageStorageKey,
       ),
     };
+  }
+
+  /// The space's reels full screen, from the tapped one, with the Learn
+  /// feed's pages and actions.
+  void _openSpaceReels(GroupProfile profile, int index) {
+    Navigator.of(context, rootNavigator: true).push(
+      MaterialPageRoute<void>(
+        builder:
+            (_) => LearnScreen(
+              space: SpaceReelsArgs(spaceId: profile.id, initialIndex: index),
+            ),
+      ),
+    );
   }
 
   bool _canPublishPosts(GroupProfile profile) {
@@ -1413,6 +1469,7 @@ class _GroupProfileBodyState extends ConsumerState<GroupProfileBody>
   String _tabLabel(_GroupProfileTab tab, GroupProfile profile) {
     return switch (tab) {
       _GroupProfileTab.posts => context.l10n.group_tab_posts,
+      _GroupProfileTab.learn => context.l10n.group_tab_learn,
       _GroupProfileTab.events => context.l10n.group_tab_events,
       _GroupProfileTab.practices => context.l10n.tab_practices,
       _GroupProfileTab.members =>

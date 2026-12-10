@@ -3356,6 +3356,30 @@ class AppLocalizationsBo extends AppLocalizations {
   String get group_tab_events => 'བྱེད་སྒོ།';
 
   @override
+  String get group_tab_learn => 'Learn';
+
+  @override
+  String get group_learn_empty_title => 'No reels yet';
+
+  @override
+  String get group_learn_empty_message =>
+      'Short videos and carousels this space publishes appear here';
+
+  @override
+  String get group_learn_load_error => 'Unable to load reels. Please try again';
+
+  @override
+  String get group_learn_reel => 'Reel';
+
+  @override
+  String group_learn_views(String count) {
+    return '$count views';
+  }
+
+  @override
+  String get learn_just_watched => 'Just watched';
+
+  @override
   String get group_posts_empty_title => 'ད་དུང་སྤེལ་བ་མི་འདུག';
 
   @override

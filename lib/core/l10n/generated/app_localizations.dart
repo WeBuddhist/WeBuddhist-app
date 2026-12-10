@@ -5771,6 +5771,48 @@ abstract class AppLocalizations {
   /// **'Events'**
   String get group_tab_events;
 
+  /// Space profile: tab with the space's reels (short videos and image carousels) as a grid
+  ///
+  /// In en, this message translates to:
+  /// **'Learn'**
+  String get group_tab_learn;
+
+  /// Space profile, Learn tab: title when the space has published no reels
+  ///
+  /// In en, this message translates to:
+  /// **'No reels yet'**
+  String get group_learn_empty_title;
+
+  /// Space profile, Learn tab: line under the empty title
+  ///
+  /// In en, this message translates to:
+  /// **'Short videos and carousels this space publishes appear here'**
+  String get group_learn_empty_message;
+
+  /// Space profile, Learn tab: the reels failed to load
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to load reels. Please try again'**
+  String get group_learn_load_error;
+
+  /// Space profile, Learn tab: screen-reader label of a grid tile whose reel has no caption
+  ///
+  /// In en, this message translates to:
+  /// **'Reel'**
+  String get group_learn_reel;
+
+  /// Space profile, Learn tab: screen-reader label of a tile's view count; count is already formatted (1.2K)
+  ///
+  /// In en, this message translates to:
+  /// **'{count} views'**
+  String group_learn_views(String count);
+
+  /// Space profile, Learn tab: label over the reel the viewer was watching in the Learn feed before opening the space
+  ///
+  /// In en, this message translates to:
+  /// **'Just watched'**
+  String get learn_just_watched;
+
   /// No description provided for @group_posts_empty_title.
   ///
   /// In en, this message translates to:

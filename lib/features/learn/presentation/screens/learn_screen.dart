@@ -22,6 +22,7 @@ import 'package:flutter_pecha/features/learn/presentation/widgets/reel_chrome.da
 import 'package:flutter_pecha/features/learn/presentation/widgets/reel_comments_sheet.dart';
 import 'package:flutter_pecha/features/learn/presentation/widgets/reel_more_sheet.dart';
 import 'package:flutter_pecha/features/learn/presentation/widgets/reel_video_page.dart';
+import 'package:flutter_pecha/features/learn/presentation/widgets/space_reel_feed.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:share_plus/share_plus.dart';
@@ -29,8 +30,14 @@ import 'package:share_plus/share_plus.dart';
 /// The Learn tab: a full-screen vertical feed of short videos and image
 /// carousels from practice spaces, with Following and For you feeds (Figma
 /// "Learn feed — Watch").
+///
+/// With [space], it shows that space's reels instead, opened from its
+/// profile's Learn grid: the same pages and actions, a back button in place
+/// of the feed tabs.
 class LearnScreen extends ConsumerStatefulWidget {
-  const LearnScreen({super.key});
+  const LearnScreen({super.key, this.space});
+
+  final SpaceReelsArgs? space;
 
   @override
   ConsumerState<LearnScreen> createState() => _LearnScreenState();
@@ -143,13 +150,20 @@ class _LearnScreenState extends ConsumerState<LearnScreen> {
     },
     onShare: _share,
     onMore: _more,
-    onOpenSpace:
-        (reel) => context.push(
-          AppRoutes.groupProfilePath(
-            reel.space.id,
-            source: GroupViewSource.learn,
-          ),
+    onOpenSpace: (reel) {
+      // Opened from that space's profile: go back to it.
+      if (widget.space?.spaceId == reel.space.id) {
+        Navigator.of(context).maybePop();
+        return;
+      }
+      context.push(
+        AppRoutes.groupProfilePath(
+          reel.space.id,
+          source: GroupViewSource.learn,
+          justWatchedReelId: reel.id,
         ),
+      );
+    },
     onJoin: (reel) async {
       if (!_requireSignIn('join')) return;
       if (!await _actions.joinSpace(reel.space)) _failed();
@@ -247,8 +261,20 @@ class _LearnScreenState extends ConsumerState<LearnScreen> {
     final visible =
         !hostCovered && (onScreen || (_sheetOpen && !_sheetCovered));
 
+    final space = widget.space;
     final Widget body;
-    if (tab == ReelFeedTab.following && !signedIn) {
+    if (space != null) {
+      // No nav bar under it: keep the chrome above the home indicator.
+      body = Padding(
+        padding: EdgeInsets.only(bottom: MediaQuery.paddingOf(context).bottom),
+        child: SpaceReelFeed(
+          args: space,
+          visible: visible,
+          holdAdvance: _sheetOpen,
+          handlers: _handlers,
+        ),
+      );
+    } else if (tab == ReelFeedTab.following && !signedIn) {
       body = _Message(
         icon: AppAssets.connectUnselected,
         title: context.l10n.learn_following_guest_title,
@@ -275,6 +301,14 @@ class _LearnScreenState extends ConsumerState<LearnScreen> {
           fit: StackFit.expand,
           children: [
             body,
+            if (space != null)
+              const Positioned(
+                top: 0,
+                left: 0,
+                right: 0,
+                child: SafeArea(bottom: false, child: SpaceReelsBackBar()),
+              ),
+            if (space == null)
             Positioned(
               top: 0,
               left: 0,
