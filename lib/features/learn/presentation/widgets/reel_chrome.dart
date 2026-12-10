@@ -6,6 +6,7 @@ import 'package:flutter_pecha/core/theme/app_colors.dart';
 import 'package:flutter_pecha/features/learn/domain/entities/reel.dart';
 import 'package:flutter_pecha/features/learn/presentation/widgets/learn_style.dart';
 import 'package:flutter_pecha/features/learn/presentation/widgets/reel_post_info.dart';
+import 'package:flutter_pecha/features/learn/presentation/widgets/reel_progress_bar.dart';
 import 'package:flutter_pecha/features/learn/presentation/widgets/reel_rail.dart';
 
 /// What the feed does when the viewer acts on a reel. The screen supplies
@@ -111,6 +112,9 @@ class ReelChrome extends StatefulWidget {
 }
 
 class _ReelChromeState extends State<ReelChrome> {
+  /// The progress bar's gap to the nav.
+  static const _progressBottom = 2.0;
+
   final _hearts = <_HeartBurst>[];
   int _nextHeart = 0;
   Offset? _doubleTapAt;
@@ -132,12 +136,13 @@ class _ReelChromeState extends State<ReelChrome> {
     }
   }
 
-  /// The pinch recognizer, when there's a pinch that would do something.
+  /// The pinch recognizer. It stays installed whatever [cleanView] is:
+  /// removing it while the fingers that just entered clean view are still
+  /// down would dispose it without [_PinchRecognizer.onEnd], leaving
+  /// [_pinchActed] set and the next pinch ignored. Where a pinch out
+  /// shouldn't leave, it just doesn't claim spreads.
   Map<Type, GestureRecognizerFactory> get _pinchGestures {
-    final clean = widget.cleanView;
-    if (widget.onCleanViewChanged == null || (clean && !widget.pinchOutExits)) {
-      return const {};
-    }
+    if (widget.onCleanViewChanged == null) return const {};
     return {
       _PinchRecognizer: GestureRecognizerFactoryWithHandlers<_PinchRecognizer>(
         () => _PinchRecognizer(debugOwner: this),
@@ -319,13 +324,19 @@ class _ReelChromeState extends State<ReelChrome> {
               ),
             ),
             if (widget.progress case final progress?)
-              Positioned(left: 20, right: 20, bottom: 2, child: progress),
+              Positioned(
+                left: 20,
+                right: 20,
+                bottom: _progressBottom,
+                child: progress,
+              ),
             if (widget.onCleanViewChanged case final change?)
               Positioned(
-                // A 44pt target whose icon sits 16pt in from the right and
-                // 16pt above the progress bar.
+                // A 44pt target, its icon 16pt in from the right, sitting
+                // 4pt above the progress bar's touch strip so a scrub from
+                // the bar's right end never lands on it.
                 right: 6,
-                bottom: 6,
+                bottom: _progressBottom + ReelProgressBar.height + 4,
                 child: IgnorePointer(
                   ignoring: !clean,
                   child: AnimatedOpacity(

@@ -55,6 +55,16 @@ class _LearnScreenState extends ConsumerState<LearnScreen> {
     if (mounted && clean != _cleanView) setState(() => _cleanView = clean);
   }
 
+  /// The feed shows its pager of reels (not a spinner, an empty or error
+  /// message).
+  static bool _hasReels(ReelFeedState feed) =>
+      feed.hasLoaded && feed.reels.isNotEmpty;
+
+  /// The pager is on a reel, not on its "loading more" page.
+  static bool _onReel(ReelFeedState feed) =>
+      _hasReels(feed) &&
+      (feed.currentIndex < feed.reels.length || !feed.hasMore);
+
   void _onSheetCovered(bool covered) {
     if (mounted && covered != _sheetCovered) {
       setState(() => _sheetCovered = covered);
@@ -256,8 +266,20 @@ class _LearnScreenState extends ConsumerState<LearnScreen> {
     final visible =
         !hostCovered && (onScreen || (_sheetOpen && !_sheetCovered));
 
+    // Clean view hides the tabs, and only a reel has the button that leaves
+    // it, so it applies only while a reel is on screen. With no reels to
+    // show (signing in reloaded an empty feed, an error) it turns off.
+    final guestFollowing = tab == ReelFeedTab.following && !signedIn;
+    final hasReels =
+        !guestFollowing && ref.watch(reelFeedProvider(tab).select(_hasReels));
+    final onReel = hasReels && ref.watch(reelFeedProvider(tab).select(_onReel));
+    final clean = _cleanView && onReel;
+    if (_cleanView && !hasReels) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => _setCleanView(false));
+    }
+
     final Widget body;
-    if (tab == ReelFeedTab.following && !signedIn) {
+    if (guestFollowing) {
       body = _Message(
         icon: AppAssets.connectUnselected,
         title: context.l10n.learn_following_guest_title,
@@ -273,7 +295,7 @@ class _LearnScreenState extends ConsumerState<LearnScreen> {
         visible: visible,
         holdAdvance: _sheetOpen,
         handlers: _handlers,
-        cleanView: _cleanView,
+        cleanView: clean,
         onCleanViewChanged: _setCleanView,
       );
     }
@@ -293,11 +315,11 @@ class _LearnScreenState extends ConsumerState<LearnScreen> {
               child: SafeArea(
                 bottom: false,
                 child: IgnorePointer(
-                  ignoring: _cleanView,
+                  ignoring: clean,
                   child: AnimatedOpacity(
-                    opacity: _cleanView ? 0 : 1,
+                    opacity: clean ? 0 : 1,
                     duration: LearnMotion.of(context)(
-                      _cleanView ? LearnMotion.leave : LearnMotion.appear,
+                      clean ? LearnMotion.leave : LearnMotion.appear,
                     ),
                     child: _FeedTabs(
                       selected: tab,

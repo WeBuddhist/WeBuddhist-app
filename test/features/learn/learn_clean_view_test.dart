@@ -9,6 +9,7 @@ import 'package:flutter_pecha/features/learn/presentation/providers/reels_provid
 import 'package:flutter_pecha/features/learn/presentation/screens/learn_screen.dart';
 import 'package:flutter_pecha/features/learn/presentation/widgets/reel_chrome.dart';
 import 'package:flutter_pecha/features/learn/presentation/widgets/reel_post_info.dart';
+import 'package:flutter_pecha/features/learn/presentation/widgets/reel_progress_bar.dart';
 import 'package:flutter_pecha/features/learn/presentation/widgets/reel_rail.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -26,9 +27,11 @@ Reel _reel(String id) => Reel(
   viewer: const ReelViewer(),
 );
 
-/// A server with three carousel reels and no more.
+/// A server with three carousel reels and no more; none with [empty].
 class _ThreeReels extends ReelsRemoteDatasource {
   _ThreeReels() : super(dio: Dio());
+
+  bool empty = false;
 
   @override
   Future<ReelFeedPage> fetchFeed({
@@ -38,7 +41,9 @@ class _ThreeReels extends ReelsRemoteDatasource {
     String? startPostId,
     List<String>? languages,
     String? translationLanguage,
-  }) async => ReelFeedPage(reels: [_reel('r1'), _reel('r2'), _reel('r3')]);
+  }) async => ReelFeedPage(
+    reels: empty ? const [] : [_reel('r1'), _reel('r2'), _reel('r3')],
+  );
 
   @override
   Future<void> sendEvents(List<ReelEvent> events) async {}
@@ -55,15 +60,17 @@ Widget _app(Widget home, {List<Override> overrides = const []}) =>
       ),
     );
 
-/// Two fingers on the middle of the screen, closing (or opening) to
-/// [scale] of their starting distance.
-/// [axis] is the direction the fingers lie along (horizontal by default).
+/// Two fingers on the middle of [on] (the Learn screen by default), closing
+/// (or opening) to [scale] of their starting distance, a frame per step so
+/// the screen rebuilds while they're down. [axis] is the direction the
+/// fingers lie along (horizontal by default).
 Future<void> _pinch(
   WidgetTester tester,
   double scale, {
   Offset axis = const Offset(1, 0),
+  Finder? on,
 }) async {
-  final centre = tester.getCenter(find.byType(LearnScreen));
+  final centre = tester.getCenter(on ?? find.byType(LearnScreen));
   const half = 100.0;
   final a = await tester.startGesture(centre - axis * half);
   final b = await tester.startGesture(centre + axis * half, pointer: 2);
@@ -92,7 +99,7 @@ void _expectClean(bool clean) {
 void main() {
   setUp(() => SharedPreferences.setMockInitialValues({}));
 
-  Future<void> pumpFeed(WidgetTester tester) async {
+  Future<_ThreeReels> pumpFeed(WidgetTester tester) async {
     final remote = _ThreeReels();
     await tester.pumpWidget(
       _app(
@@ -112,6 +119,7 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(find.text('Caption r1'), findsOneWidget);
+    return remote;
   }
 
   testWidgets('pinching in hides the rail, post info and tabs and shows '
@@ -161,6 +169,34 @@ void main() {
     expect(find.text('Caption r2'), findsNothing);
   });
 
+  testWidgets('a feed with no reels to show leaves clean view, so the tabs '
+      'come back and stay back', (tester) async {
+    final remote = await pumpFeed(tester);
+    await _pinch(tester, 0.6);
+    _expectClean(true);
+
+    // E.g. a guest signs in from a double-tap and For you reloads empty.
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(LearnScreen)),
+    );
+    remote.empty = true;
+    await container
+        .read(reelFeedProvider(ReelFeedTab.forYou).notifier)
+        .refresh();
+    await tester.pumpAndSettle();
+    expect(find.text('Nothing to watch yet'), findsOneWidget);
+    expect(find.text('For you').hitTestable(), findsOneWidget);
+    expect(find.text('Following').hitTestable(), findsOneWidget);
+
+    // Reels again: clean view stays off.
+    remote.empty = false;
+    await container
+        .read(reelFeedProvider(ReelFeedTab.forYou).notifier)
+        .refresh();
+    await tester.pumpAndSettle();
+    _expectClean(false);
+  });
+
   testWidgets('leaving the Learn screen turns clean view off', (tester) async {
     await pumpFeed(tester);
     await _pinch(tester, 0.6);
@@ -200,7 +236,11 @@ void main() {
       changes = [];
     });
 
-    Widget chrome({required bool clean, bool pinchOutExits = true}) => _app(
+    Widget chrome({
+      required bool clean,
+      bool pinchOutExits = true,
+      Widget? progress,
+    }) => _app(
       ReelChrome(
         reel: _reel('r1'),
         handlers: handlers,
@@ -208,11 +248,80 @@ void main() {
         cleanView: clean,
         onCleanViewChanged: changes.add,
         pinchOutExits: pinchOutExits,
+        progress: progress,
         onTap: () => taps++,
         onLongPressStart: (_) => longPresses++,
         onLongPressEnd: () {},
       ),
     );
+
+    /// A chrome whose clean view follows its own requests, like the screen.
+    Widget liveChrome({required bool pinchOutExits}) {
+      var clean = false;
+      return _app(
+        StatefulBuilder(
+          builder:
+              (context, setState) => ReelChrome(
+                reel: _reel('r1'),
+                handlers: handlers,
+                media: const SizedBox.expand(),
+                cleanView: clean,
+                pinchOutExits: pinchOutExits,
+                onCleanViewChanged: (value) {
+                  changes.add(value);
+                  setState(() => clean = value);
+                },
+              ),
+        ),
+      );
+    }
+
+    testWidgets('on a carousel, pinching in again after the exit button '
+        'enters clean view again', (tester) async {
+      // Entering clean view mid-pinch used to drop the recognizer with the
+      // fingers still down, so the next pinch was ignored.
+      await tester.pumpWidget(liveChrome(pinchOutExits: false));
+      await _pinch(tester, 0.6, on: find.byType(ReelChrome));
+      expect(changes, [true]);
+
+      await tester.tap(_exit);
+      await tester.pumpAndSettle();
+      expect(changes, [true, false]);
+
+      await _pinch(tester, 0.6, on: find.byType(ReelChrome));
+      expect(changes, [true, false, true]);
+      expect(_exit, findsOneWidget);
+    });
+
+    testWidgets('the exit button sits clear of the progress bar', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        chrome(
+          clean: true,
+          progress: ReelProgressBar(
+            position: const Duration(seconds: 10),
+            duration: const Duration(seconds: 10),
+            expanded: true,
+            onScrubStart: () {},
+            onScrub: (_) {},
+            onScrubEnd: (_) {},
+          ),
+        ),
+      );
+      final button = tester.getRect(
+        find
+            .ancestor(
+              of: find.byIcon(AppAssets.cornersIn),
+              matching: find.byType(GestureDetector),
+            )
+            .first,
+      );
+      final bar = tester.getRect(find.byType(ReelProgressBar));
+      expect(button.height, greaterThanOrEqualTo(44));
+      expect(button.overlaps(bar), isFalse);
+      expect(button.bottom, lessThanOrEqualTo(bar.top));
+    });
 
     testWidgets('tap, double-tap and long press still work in clean view', (
       tester,
