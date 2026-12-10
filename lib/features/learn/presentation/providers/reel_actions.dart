@@ -7,6 +7,7 @@ import 'package:flutter_pecha/features/connect/presentation/providers/connect_pr
 import 'package:flutter_pecha/features/learn/data/datasource/reels_remote_datasource.dart';
 import 'package:flutter_pecha/features/learn/domain/entities/reel.dart';
 import 'package:flutter_pecha/features/learn/presentation/providers/reels_providers.dart';
+import 'package:flutter_pecha/features/learn/presentation/providers/space_reels_providers.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// The viewer's actions on a reel. Each one shows its result at once in every
@@ -29,9 +30,18 @@ class ReelActions {
       _ref.read(reelFeedProvider(tab).notifier),
   ];
 
+  /// Space reel lists open now (a profile's Learn tab and its viewer).
+  final _spaceLists = <SpaceReelsNotifier>{};
+
+  void attach(SpaceReelsNotifier list) => _spaceLists.add(list);
+  void detach(SpaceReelsNotifier list) => _spaceLists.remove(list);
+
   void _updateEverywhere(String reelId, Reel Function(Reel) update) {
     for (final feed in _feeds) {
       feed.updateReel(reelId, update);
+    }
+    for (final list in [..._spaceLists]) {
+      if (list.mounted) list.updateReel(reelId, update);
     }
   }
 
@@ -106,6 +116,11 @@ class ReelActions {
       for (final feed in _feeds) {
         feed.updateSpace(space.id, (s) => s.copyWith(isFollowing: joined));
       }
+      for (final list in [..._spaceLists]) {
+        if (list.mounted) {
+          list.updateSpace(space.id, (s) => s.copyWith(isFollowing: joined));
+        }
+      }
     }
 
     mark(true);
@@ -133,7 +148,18 @@ class ReelActions {
       final index = feed.removeReel(reel.id);
       if (index >= 0) removed[feed] = index;
     }
-    void putBack() => removed.forEach((feed, i) => feed.restoreReel(reel, i));
+    // A space's own grid and viewer drop it too, as the feeds do.
+    final removedFromSpaces = <SpaceReelsNotifier, int>{};
+    for (final list in [..._spaceLists]) {
+      final index = list.mounted ? list.removeReel(reel.id) : -1;
+      if (index >= 0) removedFromSpaces[list] = index;
+    }
+    void putBack() {
+      removed.forEach((feed, i) => feed.restoreReel(reel, i));
+      removedFromSpaces.forEach((list, i) {
+        if (list.mounted) list.restoreReel(reel, i);
+      });
+    }
     try {
       await _remote.markNotInterested(reel.id);
     } catch (e) {

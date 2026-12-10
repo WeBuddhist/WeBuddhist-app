@@ -430,6 +430,9 @@ final appRouterProvider = Provider<GoRouter>((ref) {
                     analyticsSource: GroupViewSource.parse(
                       state.uri.queryParameters[AppRoutes.groupSourceQuery],
                     ),
+                    justWatchedReelId:
+                        state.uri.queryParameters[AppRoutes
+                            .groupJustWatchedQuery],
                   );
                 },
               ),

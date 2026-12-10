@@ -6514,6 +6514,56 @@ class TolgeeAppLocalizations extends AppLocalizations {
   );
 
   @override
+  String get group_tab_learn => TolgeeBridge.get(
+    localeName,
+    'group_tab_learn',
+    () => _fallback.group_tab_learn,
+  );
+
+  @override
+  String get group_learn_empty_title => TolgeeBridge.get(
+    localeName,
+    'group_learn_empty_title',
+    () => _fallback.group_learn_empty_title,
+  );
+
+  @override
+  String get group_learn_empty_message => TolgeeBridge.get(
+    localeName,
+    'group_learn_empty_message',
+    () => _fallback.group_learn_empty_message,
+  );
+
+  @override
+  String get group_learn_load_error => TolgeeBridge.get(
+    localeName,
+    'group_learn_load_error',
+    () => _fallback.group_learn_load_error,
+  );
+
+  @override
+  String get group_learn_reel => TolgeeBridge.get(
+    localeName,
+    'group_learn_reel',
+    () => _fallback.group_learn_reel,
+  );
+
+  @override
+  String group_learn_views(String count) => TolgeeBridge.format(
+    localeName,
+    'group_learn_views',
+    <String, Object>{'count': count},
+    () => _fallback.group_learn_views(count),
+  );
+
+  @override
+  String get learn_just_watched => TolgeeBridge.get(
+    localeName,
+    'learn_just_watched',
+    () => _fallback.learn_just_watched,
+  );
+
+  @override
   String get group_posts_empty_title => TolgeeBridge.get(
     localeName,
     'group_posts_empty_title',

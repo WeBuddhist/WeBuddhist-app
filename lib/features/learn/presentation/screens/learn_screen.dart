@@ -16,6 +16,7 @@ import 'package:flutter_pecha/features/learn/domain/entities/reel.dart';
 import 'package:flutter_pecha/features/learn/presentation/providers/reel_actions.dart';
 import 'package:flutter_pecha/features/learn/presentation/providers/reel_events.dart';
 import 'package:flutter_pecha/features/learn/presentation/providers/reels_providers.dart';
+import 'package:flutter_pecha/features/learn/presentation/providers/space_reels_providers.dart';
 import 'package:flutter_pecha/features/learn/presentation/widgets/learn_style.dart';
 import 'package:flutter_pecha/features/learn/presentation/widgets/reel_carousel_page.dart';
 import 'package:flutter_pecha/features/learn/presentation/widgets/reel_chrome.dart';
@@ -23,6 +24,7 @@ import 'package:flutter_pecha/features/learn/presentation/widgets/reel_comments_
 import 'package:flutter_pecha/features/learn/presentation/widgets/reel_description_panel.dart';
 import 'package:flutter_pecha/features/learn/presentation/widgets/reel_more_sheet.dart';
 import 'package:flutter_pecha/features/learn/presentation/widgets/reel_video_page.dart';
+import 'package:flutter_pecha/features/learn/presentation/widgets/space_reel_feed.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:share_plus/share_plus.dart';
@@ -30,8 +32,14 @@ import 'package:share_plus/share_plus.dart';
 /// The Learn tab: a full-screen vertical feed of short videos and image
 /// carousels from practice spaces, with Following and For you feeds (Figma
 /// "Learn feed — Watch").
+///
+/// With [space], it shows that space's reels instead, opened from its
+/// profile's Learn grid: the same pages and actions, a back button in place
+/// of the feed tabs.
 class LearnScreen extends ConsumerStatefulWidget {
-  const LearnScreen({super.key});
+  const LearnScreen({super.key, this.space});
+
+  final SpaceReelsArgs? space;
 
   @override
   ConsumerState<LearnScreen> createState() => _LearnScreenState();
@@ -173,13 +181,20 @@ class _LearnScreenState extends ConsumerState<LearnScreen> {
     },
     onShare: _share,
     onMore: _more,
-    onOpenSpace:
-        (reel) => context.push(
-          AppRoutes.groupProfilePath(
-            reel.space.id,
-            source: GroupViewSource.learn,
-          ),
+    onOpenSpace: (reel) {
+      // Opened from that space's profile: go back to it.
+      if (widget.space?.spaceId == reel.space.id) {
+        Navigator.of(context).maybePop();
+        return;
+      }
+      context.push(
+        AppRoutes.groupProfilePath(
+          reel.space.id,
+          source: GroupViewSource.learn,
+          justWatchedReelId: reel.id,
         ),
+      );
+    },
     onJoin: (reel) async {
       if (!_requireSignIn('join')) return;
       if (!await _actions.joinSpace(reel.space)) _failed();
@@ -280,17 +295,43 @@ class _LearnScreenState extends ConsumerState<LearnScreen> {
     // Clean view hides the tabs, and only a reel has the button that leaves
     // it, so it applies only while a reel is on screen. With no reels to
     // show (signing in reloaded an empty feed, an error) it turns off.
-    final guestFollowing = tab == ReelFeedTab.following && !signedIn;
-    final hasReels =
-        !guestFollowing && ref.watch(reelFeedProvider(tab).select(_hasReels));
-    final onReel = hasReels && ref.watch(reelFeedProvider(tab).select(_onReel));
+    final space = widget.space;
+    final guestFollowing =
+        space == null && tab == ReelFeedTab.following && !signedIn;
+    final bool hasReels;
+    final bool onReel;
+    if (space != null) {
+      final spaceReels = spaceReelsProvider(space.spaceId);
+      hasReels = ref.watch(
+        spaceReels.select((s) => s.hasLoaded && s.reels.isNotEmpty),
+      );
+      onReel = hasReels;
+    } else {
+      hasReels =
+          !guestFollowing && ref.watch(reelFeedProvider(tab).select(_hasReels));
+      onReel = hasReels && ref.watch(reelFeedProvider(tab).select(_onReel));
+    }
     final clean = _cleanView && onReel;
     if (_cleanView && !hasReels) {
       WidgetsBinding.instance.addPostFrameCallback((_) => _setCleanView(false));
     }
 
     final Widget body;
-    if (guestFollowing) {
+    if (space != null) {
+      // No nav bar under it: keep the chrome above the home indicator.
+      body = Padding(
+        padding: EdgeInsets.only(bottom: MediaQuery.paddingOf(context).bottom),
+        child: SpaceReelFeed(
+          args: space,
+          visible: visible,
+          holdAdvance: _sheetOpen || _descriptionOpen,
+          lockPaging: _descriptionOpen,
+          handlers: _handlers,
+          cleanView: clean,
+          onCleanViewChanged: _setCleanView,
+        ),
+      );
+    } else if (guestFollowing) {
       body = _Message(
         icon: AppAssets.connectUnselected,
         title: context.l10n.learn_following_guest_title,
@@ -320,31 +361,54 @@ class _LearnScreenState extends ConsumerState<LearnScreen> {
           fit: StackFit.expand,
           children: [
             ReelDescriptionHost(onChanged: _onDescriptionChanged, child: body),
-            Positioned(
-              top: 0,
-              left: 0,
-              right: 0,
-              child: SafeArea(
-                bottom: false,
-                child: IgnorePointer(
-                  ignoring: clean || _descriptionOpen,
-                  child: AnimatedOpacity(
-                    opacity: clean || _descriptionOpen ? 0 : 1,
-                    duration: LearnMotion.of(context)(
-                      clean || _descriptionOpen
-                          ? LearnMotion.leave
-                          : LearnMotion.appear,
-                    ),
-                    child: _FeedTabs(
-                      selected: tab,
-                      onSelect:
-                          (t) =>
-                              ref.read(reelFeedTabProvider.notifier).state = t,
+            if (space != null)
+              Positioned(
+                top: 0,
+                left: 0,
+                right: 0,
+                child: SafeArea(
+                  bottom: false,
+                  child: IgnorePointer(
+                    ignoring: clean || _descriptionOpen,
+                    child: AnimatedOpacity(
+                      opacity: clean || _descriptionOpen ? 0 : 1,
+                      duration: LearnMotion.of(context)(
+                        clean || _descriptionOpen
+                            ? LearnMotion.leave
+                            : LearnMotion.appear,
+                      ),
+                      child: const SpaceReelsBackBar(),
                     ),
                   ),
                 ),
               ),
-            ),
+            if (space == null)
+              Positioned(
+                top: 0,
+                left: 0,
+                right: 0,
+                child: SafeArea(
+                  bottom: false,
+                  child: IgnorePointer(
+                    ignoring: clean || _descriptionOpen,
+                    child: AnimatedOpacity(
+                      opacity: clean || _descriptionOpen ? 0 : 1,
+                      duration: LearnMotion.of(context)(
+                        clean || _descriptionOpen
+                            ? LearnMotion.leave
+                            : LearnMotion.appear,
+                      ),
+                      child: _FeedTabs(
+                        selected: tab,
+                        onSelect:
+                            (t) =>
+                                ref.read(reelFeedTabProvider.notifier).state =
+                                    t,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
           ],
         ),
       ),

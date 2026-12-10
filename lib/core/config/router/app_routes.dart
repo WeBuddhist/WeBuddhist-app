@@ -85,15 +85,23 @@ class AppRoutes {
   /// for `group_viewed`. Not used for navigation.
   static const String groupSourceQuery = 'from';
 
+  /// Query on `/home/group/:groupId` naming the reel the viewer was watching
+  /// in the Learn feed: the space opens on its Learn tab with that reel
+  /// marked "Just watched".
+  static const String groupJustWatchedQuery = 'just_watched';
+
   static String groupProfilePath(
     String groupId, {
     bool openPrayerRequests = false,
     String? source,
+    String? justWatchedReelId,
   }) {
     final query = [
       if (openPrayerRequests) '$groupPrayersQuery=1',
       if (source != null)
         '$groupSourceQuery=${Uri.encodeQueryComponent(source)}',
+      if (justWatchedReelId != null)
+        '$groupJustWatchedQuery=${Uri.encodeQueryComponent(justWatchedReelId)}',
     ];
     final path = '/home/group/$groupId';
     return query.isEmpty ? path : '$path?${query.join('&')}';

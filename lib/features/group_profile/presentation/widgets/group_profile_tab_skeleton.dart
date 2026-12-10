@@ -3,7 +3,7 @@ import 'package:skeletonizer/skeletonizer.dart';
 import 'package:flutter_pecha/features/group_profile/presentation/widgets/group_profile_nested_tab_scroll_view.dart';
 import 'package:flutter_pecha/features/connect/presentation/widgets/connect_feed_card_layout.dart';
 
-enum GroupProfileTabSkeletonVariant { feed, event, member }
+enum GroupProfileTabSkeletonVariant { feed, event, member, grid }
 
 class GroupProfileTabSkeleton extends StatelessWidget {
   const GroupProfileTabSkeleton({
@@ -85,6 +85,18 @@ class GroupProfileTabSkeleton extends StatelessWidget {
           }, childCount: itemCount + 1),
         );
         break;
+      case GroupProfileTabSkeletonVariant.grid:
+        padding = const EdgeInsets.only(bottom: 32);
+        sliver = SliverGrid.builder(
+          gridDelegate: gridDelegate,
+          itemCount: itemCount * 3,
+          itemBuilder: (context, index) => const Bone(
+            width: double.infinity,
+            height: double.infinity,
+            borderRadius: BorderRadius.zero,
+          ),
+        );
+        break;
     }
 
     return Skeletonizer(
@@ -95,6 +107,15 @@ class GroupProfileTabSkeleton extends StatelessWidget {
       ),
     );
   }
+
+  /// Three 9:16 tiles a row, 1.5pt apart, edge to edge: a space's Learn
+  /// grid, shared with its loading bones.
+  static const gridDelegate = SliverGridDelegateWithFixedCrossAxisCount(
+    crossAxisCount: 3,
+    mainAxisSpacing: 1.5,
+    crossAxisSpacing: 1.5,
+    childAspectRatio: 9 / 16,
+  );
 
   List<Widget> _boxChildren(BuildContext context) {
     return [
@@ -107,6 +128,7 @@ class GroupProfileTabSkeleton extends StatelessWidget {
             context,
           ),
           GroupProfileTabSkeletonVariant.member => _buildMemberSkeletonRow(),
+          GroupProfileTabSkeletonVariant.grid => _buildGridSkeletonRow(),
         },
         if (i < itemCount - 1 &&
             variant != GroupProfileTabSkeletonVariant.member)
@@ -182,6 +204,22 @@ class GroupProfileTabSkeleton extends StatelessWidget {
             ],
           ),
         ),
+      ],
+    );
+  }
+
+  Widget _buildGridSkeletonRow() {
+    return Row(
+      children: [
+        for (var i = 0; i < 3; i++) ...[
+          if (i > 0) const SizedBox(width: 1.5),
+          const Expanded(
+            child: AspectRatio(
+              aspectRatio: 9 / 16,
+              child: Bone(borderRadius: BorderRadius.zero),
+            ),
+          ),
+        ],
       ],
     );
   }
