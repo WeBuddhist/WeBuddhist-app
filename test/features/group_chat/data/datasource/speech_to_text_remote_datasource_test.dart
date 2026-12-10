@@ -139,7 +139,81 @@ void main() {
     expect(await stt.transcribe(audioPath), isEmpty);
   });
 
-  test('a refusal carries the worker detail', () async {
+  group('a token the worker refuses (401)', () {
+    test('the clip goes once more without it and gives the text', () async {
+      final sent = <Object?>[];
+      final stt = datasource((options) async {
+        sent.add(options.headers['Authorization']);
+        return options.headers['Authorization'] == null
+            ? _json(200, {'text': 'hello', 'language': 'en'})
+            : _json(401, {'detail': 'Please sign in again'});
+      }, token: _Token(() async => 'access-1'));
+
+      expect(await stt.transcribe(audioPath, language: 'en'), 'hello');
+      expect(sent, ['Bearer access-1', null]);
+    });
+
+    test('the second attempt carries the whole recording again', () async {
+      final forms = <FormData>[];
+      final stt = datasource((options) async {
+        forms.add(options.data as FormData);
+        return forms.length == 1
+            ? _json(401, {'detail': 'Please sign in again'})
+            : _json(200, {'text': 'hello', 'language': 'en'});
+      }, token: _Token(() async => 'access-1'));
+
+      await stt.transcribe(audioPath, language: 'en');
+
+      expect(forms, hasLength(2));
+      expect(forms.last, isNot(same(forms.first)));
+      expect(Map.fromEntries(forms.last.fields), {'language': 'en'});
+      expect(forms.last.files.single.value.filename, 'prayer.m4a');
+    });
+
+    test('without a token there is nothing to drop: no second try', () async {
+      var calls = 0;
+      final stt = datasource((_) async {
+        calls++;
+        return _json(401, {'detail': 'Please sign in again'});
+      });
+
+      await expectLater(
+        stt.transcribe(audioPath),
+        throwsA(isA<SpeechToTextException>()),
+      );
+      expect(calls, 1);
+    });
+
+    test('a second refusal is a failure, not a third try', () async {
+      var calls = 0;
+      final stt = datasource((_) async {
+        calls++;
+        return _json(401, {'detail': 'Please sign in again'});
+      }, token: _Token(() async => 'access-1'));
+
+      await expectLater(
+        stt.transcribe(audioPath),
+        throwsA(isA<SpeechToTextException>()),
+      );
+      expect(calls, 2);
+    });
+
+    test('any other refusal is not tried again', () async {
+      var calls = 0;
+      final stt = datasource((_) async {
+        calls++;
+        return _json(413, {'detail': 'Recording is too long.'});
+      }, token: _Token(() async => 'access-1'));
+
+      await expectLater(
+        stt.transcribe(audioPath),
+        throwsA(isA<SpeechToTextException>()),
+      );
+      expect(calls, 1);
+    });
+  });
+
+  test('a refusal carries the worker detail, for the log', () async {
     final stt = datasource(
       (_) async => _json(413, {'detail': 'Recording is too long.'}),
     );

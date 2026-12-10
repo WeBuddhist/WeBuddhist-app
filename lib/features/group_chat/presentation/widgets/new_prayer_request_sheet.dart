@@ -6,7 +6,6 @@ import 'package:flutter_pecha/core/constants/app_assets.dart';
 import 'package:flutter_pecha/core/error/failures.dart';
 import 'package:flutter_pecha/core/extensions/context_ext.dart';
 import 'package:flutter_pecha/core/theme/app_colors.dart';
-import 'package:flutter_pecha/features/group_chat/data/datasource/speech_to_text_remote_datasource.dart';
 import 'package:flutter_pecha/features/group_chat/data/models/chat_message_dto.dart';
 import 'package:flutter_pecha/features/group_chat/data/models/chat_prayer_intention_dto.dart';
 import 'package:flutter_pecha/features/group_chat/domain/prayer_room_scope.dart';
@@ -209,9 +208,8 @@ class _NewPrayerRequestSheetState extends ConsumerState<NewPrayerRequestSheet> {
     try {
       text = await voice.finish(language: language);
       if (text.isEmpty) failure = l10n.event_prayer_voice_nothing_heard;
-    } on SpeechToTextException catch (e) {
-      failure = e.detail ?? l10n.event_prayer_voice_failed;
     } catch (_) {
+      // The worker's own reason is in the log; the user reads the app's.
       failure = l10n.event_prayer_voice_failed;
     }
     if (!mounted) return;
