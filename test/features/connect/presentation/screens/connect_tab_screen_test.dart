@@ -197,9 +197,16 @@ void main() {
       analytics: analytics,
     );
     expect(views(), 0);
+    bool spaceActive() =>
+        tester
+            .widget<GroupProfileScreen>(find.byType(GroupProfileScreen))
+            .isActive;
+    // The space it shows counts its own views by the same rule.
+    expect(spaceActive(), isFalse);
 
     await showTab(container, MainTab.connect);
     expect(views(), 1);
+    expect(spaceActive(), isTrue);
 
     // Staying on the tab does not count again.
     await settle(tester);

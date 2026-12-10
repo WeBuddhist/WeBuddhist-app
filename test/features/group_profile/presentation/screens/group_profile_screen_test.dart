@@ -317,6 +317,52 @@ void main() {
     await unmount(tester);
   });
 
+  testWidgets('views are counted per visit, only while the page is active', (
+    tester,
+  ) async {
+    final analytics = RecordingAnalyticsService();
+    int count(String name) =>
+        analytics.eventNames.where((event) => event == name).length;
+    final active = ValueNotifier(false);
+    addTearDown(active.dispose);
+    Future<void> setActive(bool value) async {
+      active.value = value;
+      await tester.pumpAndSettle();
+    }
+
+    // Built behind another tab, as the Connect tab's space can be.
+    await pump(
+      tester,
+      analytics: analytics,
+      home: ValueListenableBuilder<bool>(
+        valueListenable: active,
+        builder:
+            (_, isActive, _) =>
+                GroupProfileScreen(groupId: 'g1', isActive: isActive),
+      ),
+    );
+    expect(count(AnalyticsEvents.groupViewed), 0);
+    expect(count(AnalyticsEvents.groupTabViewed), 0);
+
+    await setActive(true);
+    expect(count(AnalyticsEvents.groupViewed), 1);
+    final tabViewsPerVisit = count(AnalyticsEvents.groupTabViewed);
+    expect(tabViewsPerVisit, greaterThan(0));
+
+    // Staying does not count again.
+    await tester.pumpAndSettle();
+    expect(count(AnalyticsEvents.groupViewed), 1);
+    expect(count(AnalyticsEvents.groupTabViewed), tabViewsPerVisit);
+
+    await setActive(false);
+    expect(count(AnalyticsEvents.groupViewed), 1);
+
+    await setActive(true);
+    expect(count(AnalyticsEvents.groupViewed), 2);
+    expect(count(AnalyticsEvents.groupTabViewed), tabViewsPerVisit * 2);
+    await unmount(tester);
+  });
+
   group('member row', () {
     testWidgets('is Invite and ⋮, without the old round chat or prayer', (
       tester,

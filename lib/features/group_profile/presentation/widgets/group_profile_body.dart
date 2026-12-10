@@ -80,12 +80,16 @@ class GroupProfileBody extends ConsumerStatefulWidget {
   /// Read once, when the tabs are first laid out.
   final bool startCollapsed;
 
+  /// The page is being looked at; see [GroupProfileScreen.isActive].
+  final bool isActive;
+
   const GroupProfileBody({
     super.key,
     required this.profile,
     required this.isDark,
     this.onSeriesTap,
     this.startCollapsed = false,
+    this.isActive = true,
   });
 
   @override
@@ -124,7 +128,8 @@ class _GroupProfileBodyState extends ConsumerState<GroupProfileBody>
 
   /// This page's own posts-viewed list, so the same group open twice (the
   /// Connect tab's space and a page pushed on top) counts each separately.
-  final String _postViewVisitId = 'group-${_nextVisit++}';
+  /// Renewed on each visit of a page that is kept alive between them.
+  String _postViewVisitId = 'group-${_nextVisit++}';
   final GlobalKey _profileTitleKey = GlobalKey();
   String? _enrollingSeriesId;
   String? _joiningAccumulatorId;
@@ -283,7 +288,23 @@ class _GroupProfileBodyState extends ConsumerState<GroupProfileBody>
     }
   }
 
+  @override
+  void didUpdateWidget(GroupProfileBody oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.isActive == widget.isActive) return;
+    if (!widget.isActive) {
+      // The visit is over: the next one reports its sub-tab again.
+      _trackedTab = null;
+      return;
+    }
+    _postViewVisitId = 'group-${_nextVisit++}';
+    final controller = _tabController;
+    if (controller != null) _trackTabViewed(controller.index);
+  }
+
   void _trackTabViewed(int index) {
+    // Built or kept behind another tab: not a view.
+    if (!widget.isActive) return;
     if (index >= _visibleTabs.length) return;
     final tab = _visibleTabs[index];
     if (tab == _trackedTab) return;

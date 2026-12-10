@@ -86,6 +86,7 @@ class _ConnectTabScreenState extends ConsumerState<ConnectTabScreen> {
       leading: _SpacesMenuButton(currentSpaceId: space.id),
       analyticsSource: GroupViewSource.connectTab,
       startCollapsed: _landsOnFeed(space.id, opened),
+      isActive: _isCurrentTab,
     );
   }
 
