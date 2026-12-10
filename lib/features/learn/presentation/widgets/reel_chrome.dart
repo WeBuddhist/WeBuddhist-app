@@ -143,6 +143,7 @@ class _ReelChromeState extends State<ReelChrome> {
         () => _PinchRecognizer(debugOwner: this),
         (recognizer) =>
             recognizer
+              ..claimSpread = widget.cleanView && widget.pinchOutExits
               ..onScale = _onPinch
               ..onEnd = () => _pinchActed = false,
       ),
@@ -174,14 +175,11 @@ class _ReelChromeState extends State<ReelChrome> {
             // the detector's child, so a pager inside it still pages. Two
             // fingers on it pinch into or out of clean view.
             //
-            // MERGE NOTE (carousel zoom): the pinch recognizer claims a
-            // two-finger gesture as soon as the second finger lands, so the
-            // feed pager doesn't scroll mid-pinch. That also beats a zoom
-            // recognizer inside [media]. Reconcile with carousel pinch-to-zoom
-            // so that, on carousels, pinch-out zooms and only pinch-in (at
-            // 1x, clean view off) enters clean view: e.g. leave the claim to
-            // the zoom there and have it call [onCleanViewChanged] when it
-            // sees a pinch-in below [pinchInBelow].
+            // MERGE NOTE (carousel zoom): this recognizer claims two fingers
+            // only when they close (pinch-in), or open on a video in clean
+            // view; carousel zoom claims only when they open. On carousels
+            // they split the gesture by direction and share the arena.
+            // Check both together once merged.
             Positioned.fill(
               child: RawGestureDetector(
                 gestures: _pinchGestures,
@@ -386,14 +384,23 @@ class _CleanViewExit extends StatelessWidget {
 /// two fingers as a share of where they started ([onScale]) until a finger
 /// lifts, then [onEnd] once all are up.
 ///
-/// It claims the gesture the moment a second finger lands, so the feed's
-/// pager, taps and long presses give way to the pinch; with one finger it
-/// steps aside as the finger lifts, so taps and double-taps work as before.
+/// It claims the gesture only once two fingers have closed by [_slop] (or,
+/// with [claimSpread], opened by it). That's under the pagers' 18pt drag
+/// slop, so a pinch doesn't scroll the feed, and it leaves spreads to
+/// carousel pinch-to-zoom, which claims only when fingers open. It never
+/// claims with one finger and steps aside as a lone finger lifts, so taps,
+/// double-taps and swipes work as before.
 class _PinchRecognizer extends OneSequenceGestureRecognizer {
   _PinchRecognizer({super.debugOwner});
 
+  /// How far two fingers move together (or apart) before this claims them.
+  static const _slop = 8.0;
+
   ValueChanged<double>? onScale;
   VoidCallback? onEnd;
+
+  /// Also claim fingers moving apart (pinching out of clean view).
+  bool claimSpread = false;
 
   final _points = <int, Offset>{};
   bool _claimed = false;
@@ -408,11 +415,9 @@ class _PinchRecognizer extends OneSequenceGestureRecognizer {
   void addAllowedPointer(PointerDownEvent event) {
     super.addAllowedPointer(event);
     _points[event.pointer] = event.position;
-    if (!_claimed && _points.length >= 2) {
-      _claimed = true;
+    if (!_claimed && _startSpan == null && _points.length >= 2) {
       final span = _span;
       _startSpan = span > 0 ? span : null;
-      resolve(GestureDisposition.accepted);
     }
   }
 
@@ -421,8 +426,14 @@ class _PinchRecognizer extends OneSequenceGestureRecognizer {
     if (event is PointerMoveEvent) {
       _points[event.pointer] = event.position;
       final start = _startSpan;
-      if (_claimed && start != null && _points.length >= 2) {
-        onScale?.call(_span / start);
+      if (start != null && _points.length >= 2) {
+        final span = _span;
+        if (!_claimed &&
+            (start - span > _slop || (claimSpread && span - start > _slop))) {
+          _claimed = true;
+          resolve(GestureDisposition.accepted);
+        }
+        if (_claimed) onScale?.call(span / start);
       }
     } else if (event is PointerUpEvent || event is PointerCancelEvent) {
       _points.remove(event.pointer);

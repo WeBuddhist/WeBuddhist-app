@@ -199,9 +199,9 @@ class _ReelCarouselPageState extends State<ReelCarouselPage>
       cleanView: widget.cleanView,
       onCleanViewChanged: widget.onCleanViewChanged,
       // Pinching out on a carousel is for zooming the image, so only the
-      // minimize button leaves clean view here. MERGE NOTE: the chrome's
-      // pinch recognizer and carousel pinch-to-zoom both want two fingers on
-      // these slides; see the note in ReelChrome's build to reconcile them.
+      // minimize button leaves clean view here. MERGE NOTE: the chrome
+      // claims only closing fingers, zoom only opening ones; see the note in
+      // ReelChrome's build.
       pinchOutExits: false,
       topRight: many ? LearnPill(label: counter) : null,
       aboveInfo: many ? _Dots(count: images.length, index: _index) : null,

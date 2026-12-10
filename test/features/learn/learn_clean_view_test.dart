@@ -57,19 +57,21 @@ Widget _app(Widget home, {List<Override> overrides = const []}) =>
 
 /// Two fingers on the middle of the screen, closing (or opening) to
 /// [scale] of their starting distance.
-Future<void> _pinch(WidgetTester tester, double scale) async {
+/// [axis] is the direction the fingers lie along (horizontal by default).
+Future<void> _pinch(
+  WidgetTester tester,
+  double scale, {
+  Offset axis = const Offset(1, 0),
+}) async {
   final centre = tester.getCenter(find.byType(LearnScreen));
   const half = 100.0;
-  final a = await tester.startGesture(centre - const Offset(half, 0));
-  final b = await tester.startGesture(
-    centre + const Offset(half, 0),
-    pointer: 2,
-  );
+  final a = await tester.startGesture(centre - axis * half);
+  final b = await tester.startGesture(centre + axis * half, pointer: 2);
   // In steps, as fingers move.
   for (var i = 1; i <= 5; i++) {
     final d = half * (1 + (scale - 1) * i / 5);
-    await a.moveTo(centre - Offset(d, 0));
-    await b.moveTo(centre + Offset(d, 0));
+    await a.moveTo(centre - axis * d);
+    await b.moveTo(centre + axis * d);
     await tester.pump();
   }
   await a.up();
@@ -148,6 +150,15 @@ void main() {
 
     await _pinch(tester, 1.6);
     _expectClean(true);
+  });
+
+  testWidgets('a vertical pinch-in enters clean view without paging the '
+      'feed', (tester) async {
+    await pumpFeed(tester);
+    await _pinch(tester, 0.5, axis: const Offset(0, 1));
+    _expectClean(true);
+    expect(find.text('Caption r1'), findsOneWidget);
+    expect(find.text('Caption r2'), findsNothing);
   });
 
   testWidgets('leaving the Learn screen turns clean view off', (tester) async {
@@ -239,6 +250,24 @@ void main() {
       await b.up();
       await tester.pumpAndSettle();
       expect(changes, [false]);
+    });
+
+    testWidgets('spreading two fingers outside clean view does nothing', (
+      tester,
+    ) async {
+      await tester.pumpWidget(chrome(clean: false));
+      final centre = tester.getCenter(find.byType(ReelChrome));
+      final a = await tester.startGesture(centre - const Offset(60, 0));
+      final b = await tester.startGesture(
+        centre + const Offset(60, 0),
+        pointer: 2,
+      );
+      await a.moveTo(centre - const Offset(120, 0));
+      await b.moveTo(centre + const Offset(120, 0));
+      await a.up();
+      await b.up();
+      await tester.pumpAndSettle();
+      expect(changes, isEmpty);
     });
 
     testWidgets('the exit button is hidden and inert outside clean view', (
