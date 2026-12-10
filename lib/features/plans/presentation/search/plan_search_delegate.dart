@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_pecha/core/error/load_error_kind.dart';
+import 'package:flutter_pecha/core/error/user_error_text.dart';
 import 'package:flutter_pecha/core/extensions/context_ext.dart';
 import 'package:flutter_pecha/features/plans/domain/entities/plan.dart';
 import 'package:flutter_pecha/features/plans/presentation/providers/plans_providers.dart';
@@ -117,7 +119,10 @@ class _SearchResultsViewState extends ConsumerState<_SearchResultsView> {
     // Error state
     if (searchState.error != null && searchState.results.isEmpty) {
       return _ErrorState(
-        message: searchState.error!,
+        message: loadErrorKindText(
+          localizations,
+          searchState.errorKind ?? LoadErrorKind.server,
+        ),
         onRetry: () => ref.read(planSearchProvider.notifier).retry(),
       );
     }
