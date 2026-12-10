@@ -11656,4 +11656,11 @@ class TolgeeAppLocalizations extends AppLocalizations {
     'learn_speed_2x',
     () => _fallback.learn_speed_2x,
   );
+
+  @override
+  String get learn_clean_view_exit => TolgeeBridge.get(
+    localeName,
+    'learn_clean_view_exit',
+    () => _fallback.learn_clean_view_exit,
+  );
 }

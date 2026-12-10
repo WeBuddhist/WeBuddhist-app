@@ -133,6 +133,8 @@ class AppAssets {
   static const IconData minusCircle = PhosphorIconsRegular.minusCircle;
   static const IconData play = PhosphorIconsFill.play;
   static const IconData pause = PhosphorIconsFill.pause;
+  /// Learn feed: leave clean view (post info and buttons hidden).
+  static const IconData cornersIn = PhosphorIconsRegular.cornersIn;
   static const IconData list = PhosphorIconsRegular.list;
   static const IconData squaresFour = PhosphorIconsRegular.squaresFour;
   static const IconData trash = PhosphorIconsRegular.trash;

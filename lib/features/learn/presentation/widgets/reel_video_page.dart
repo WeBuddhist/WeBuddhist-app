@@ -26,6 +26,8 @@ class ReelVideoPage extends StatefulWidget {
     required this.handlers,
     required this.events,
     required this.onFinished,
+    this.cleanView = false,
+    this.onCleanViewChanged,
   });
 
   final Reel reel;
@@ -42,6 +44,10 @@ class ReelVideoPage extends StatefulWidget {
 
   /// The video ended with [autoAdvance] on.
   final VoidCallback onFinished;
+
+  /// Clean view is on (see [ReelChrome.cleanView]); held by the screen.
+  final bool cleanView;
+  final ValueChanged<bool>? onCleanViewChanged;
 
   @override
   State<ReelVideoPage> createState() => _ReelVideoPageState();
@@ -260,6 +266,8 @@ class _ReelVideoPageState extends State<ReelVideoPage>
       handlers: _handlersWithEvents,
       media: media,
       hideInfo: _scrubbing,
+      cleanView: widget.cleanView,
+      onCleanViewChanged: widget.onCleanViewChanged,
       onTap: ready ? _togglePause : null,
       onLongPressStart: ready ? (rightEdge) => _setFast(rightEdge) : null,
       onLongPressEnd: ready ? () => _setFast(false) : null,

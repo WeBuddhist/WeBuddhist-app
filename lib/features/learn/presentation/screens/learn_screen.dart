@@ -46,6 +46,15 @@ class _LearnScreenState extends ConsumerState<LearnScreen> {
   /// it, so playback pauses after all.
   bool _sheetCovered = false;
 
+  /// Clean view (pinched in): only the media and the nav show. It stays on
+  /// from reel to reel; leaving the tab disposes this screen, which turns it
+  /// off.
+  bool _cleanView = false;
+
+  void _setCleanView(bool clean) {
+    if (mounted && clean != _cleanView) setState(() => _cleanView = clean);
+  }
+
   void _onSheetCovered(bool covered) {
     if (mounted && covered != _sheetCovered) {
       setState(() => _sheetCovered = covered);
@@ -264,6 +273,8 @@ class _LearnScreenState extends ConsumerState<LearnScreen> {
         visible: visible,
         holdAdvance: _sheetOpen,
         handlers: _handlers,
+        cleanView: _cleanView,
+        onCleanViewChanged: _setCleanView,
       );
     }
 
@@ -281,10 +292,20 @@ class _LearnScreenState extends ConsumerState<LearnScreen> {
               right: 0,
               child: SafeArea(
                 bottom: false,
-                child: _FeedTabs(
-                  selected: tab,
-                  onSelect:
-                      (t) => ref.read(reelFeedTabProvider.notifier).state = t,
+                child: IgnorePointer(
+                  ignoring: _cleanView,
+                  child: AnimatedOpacity(
+                    opacity: _cleanView ? 0 : 1,
+                    duration: LearnMotion.of(context)(
+                      _cleanView ? LearnMotion.leave : LearnMotion.appear,
+                    ),
+                    child: _FeedTabs(
+                      selected: tab,
+                      onSelect:
+                          (t) =>
+                              ref.read(reelFeedTabProvider.notifier).state = t,
+                    ),
+                  ),
                 ),
               ),
             ),
@@ -366,6 +387,8 @@ class _ReelFeed extends ConsumerStatefulWidget {
     required this.visible,
     required this.holdAdvance,
     required this.handlers,
+    required this.cleanView,
+    required this.onCleanViewChanged,
   });
 
   final ReelFeedTab tab;
@@ -376,6 +399,8 @@ class _ReelFeed extends ConsumerStatefulWidget {
   /// under the sheet stays the one the sheet is about.
   final bool holdAdvance;
   final ReelHandlers handlers;
+  final bool cleanView;
+  final ValueChanged<bool> onCleanViewChanged;
 
   @override
   ConsumerState<_ReelFeed> createState() => _ReelFeedState();
@@ -521,6 +546,8 @@ class _ReelFeedState extends ConsumerState<_ReelFeed> {
                 handlers: widget.handlers,
                 events: events,
                 onFinished: _next,
+                cleanView: widget.cleanView,
+                onCleanViewChanged: widget.onCleanViewChanged,
               )
               : ReelCarouselPage(
                 key: ValueKey(reel.id),
@@ -531,6 +558,8 @@ class _ReelFeedState extends ConsumerState<_ReelFeed> {
                 handlers: widget.handlers,
                 events: events,
                 onFinished: _next,
+                cleanView: widget.cleanView,
+                onCleanViewChanged: widget.onCleanViewChanged,
               );
         },
       ),

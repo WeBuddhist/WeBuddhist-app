@@ -5629,6 +5629,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get learn_speed_2x => '2x';
+
+  @override
+  String get learn_clean_view_exit => 'Show post details and buttons';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hans`).

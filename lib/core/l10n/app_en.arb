@@ -3270,5 +3270,7 @@
   "learn_scrub_hint": "Drag to seek · hold right edge for 2x",
   "@learn_scrub_hint": {"description": "Learn video, paused: how to seek and speed up"},
   "learn_speed_2x": "2x",
-  "@learn_speed_2x": {"description": "Learn video: badge while the right edge is held for double speed"}
+  "@learn_speed_2x": {"description": "Learn video: badge while the right edge is held for double speed"},
+  "learn_clean_view_exit": "Show post details and buttons",
+  "@learn_clean_view_exit": {"description": "Learn feed, clean view (pinched in so only the video shows): screen-reader label of the bottom-right button that brings the post details and buttons back"}
 }

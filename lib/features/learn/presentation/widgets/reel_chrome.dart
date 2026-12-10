@@ -1,5 +1,7 @@
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_pecha/core/constants/app_assets.dart';
+import 'package:flutter_pecha/core/extensions/context_ext.dart';
 import 'package:flutter_pecha/core/theme/app_colors.dart';
 import 'package:flutter_pecha/features/learn/domain/entities/reel.dart';
 import 'package:flutter_pecha/features/learn/presentation/widgets/learn_style.dart';
@@ -50,6 +52,9 @@ class ReelChrome extends StatefulWidget {
     this.topRight,
     this.overlays = const [],
     this.hideInfo = false,
+    this.cleanView = false,
+    this.onCleanViewChanged,
+    this.pinchOutExits = true,
     this.onTap,
     this.onLongPressStart,
     this.onLongPressEnd,
@@ -73,6 +78,20 @@ class ReelChrome extends StatefulWidget {
 
   /// Hide the rail and post info (while scrubbing).
   final bool hideInfo;
+
+  /// Clean view (YouTube Shorts style): only the media, the progress bar
+  /// and the bottom nav show. The rail, post info, [aboveInfo], [topRight]
+  /// and the veils fade out, and a minimize button bottom-right brings them
+  /// back. Held by the screen, so it lasts from reel to reel.
+  final bool cleanView;
+
+  /// Asks the screen to enter (pinch in) or leave (pinch out, or the
+  /// minimize button) clean view. Null: no clean view.
+  final ValueChanged<bool>? onCleanViewChanged;
+
+  /// Pinching out leaves clean view. Off on carousels, where pinching out
+  /// zooms the image; the minimize button still leaves.
+  final bool pinchOutExits;
   final VoidCallback? onTap;
 
   /// [rightEdge] is true when the press began on the right quarter.
@@ -82,6 +101,11 @@ class ReelChrome extends StatefulWidget {
   /// Height of the feed tabs under the status bar.
   static const topBarHeight = 44.0;
 
+  /// Two fingers closing below this share of their starting distance enter
+  /// clean view; opening past [pinchOutAbove] leaves it.
+  static const pinchInBelow = 0.85;
+  static const pinchOutAbove = 1.15;
+
   @override
   State<ReelChrome> createState() => _ReelChromeState();
 }
@@ -90,6 +114,40 @@ class _ReelChromeState extends State<ReelChrome> {
   final _hearts = <_HeartBurst>[];
   int _nextHeart = 0;
   Offset? _doubleTapAt;
+
+  /// This pinch already entered or left clean view; one change per pinch.
+  bool _pinchActed = false;
+
+  void _onPinch(double scale) {
+    final change = widget.onCleanViewChanged;
+    if (_pinchActed || change == null) return;
+    if (!widget.cleanView && scale < ReelChrome.pinchInBelow) {
+      _pinchActed = true;
+      change(true);
+    } else if (widget.cleanView &&
+        widget.pinchOutExits &&
+        scale > ReelChrome.pinchOutAbove) {
+      _pinchActed = true;
+      change(false);
+    }
+  }
+
+  /// The pinch recognizer, when there's a pinch that would do something.
+  Map<Type, GestureRecognizerFactory> get _pinchGestures {
+    final clean = widget.cleanView;
+    if (widget.onCleanViewChanged == null || (clean && !widget.pinchOutExits)) {
+      return const {};
+    }
+    return {
+      _PinchRecognizer: GestureRecognizerFactoryWithHandlers<_PinchRecognizer>(
+        () => _PinchRecognizer(debugOwner: this),
+        (recognizer) =>
+            recognizer
+              ..onScale = _onPinch
+              ..onEnd = () => _pinchActed = false,
+      ),
+    };
+  }
 
   void _doubleTap() {
     final at = _doubleTapAt;
@@ -103,6 +161,9 @@ class _ReelChromeState extends State<ReelChrome> {
     final topInset = MediaQuery.paddingOf(context).top;
     final reel = widget.reel;
     final handlers = widget.handlers;
+    final clean = widget.cleanView;
+    final hideInfo = widget.hideInfo || clean;
+    final cleanFade = motion(clean ? LearnMotion.leave : LearnMotion.appear);
     return LayoutBuilder(
       builder: (context, constraints) {
         final width = constraints.maxWidth;
@@ -110,42 +171,60 @@ class _ReelChromeState extends State<ReelChrome> {
           fit: StackFit.expand,
           children: [
             // Taps, double-taps and long presses on the media. The media is
-            // the detector's child, so a pager inside it still pages.
+            // the detector's child, so a pager inside it still pages. Two
+            // fingers on it pinch into or out of clean view.
+            //
+            // MERGE NOTE (carousel zoom): the pinch recognizer claims a
+            // two-finger gesture as soon as the second finger lands, so the
+            // feed pager doesn't scroll mid-pinch. That also beats a zoom
+            // recognizer inside [media]. Reconcile with carousel pinch-to-zoom
+            // so that, on carousels, pinch-out zooms and only pinch-in (at
+            // 1x, clean view off) enters clean view: e.g. leave the claim to
+            // the zoom there and have it call [onCleanViewChanged] when it
+            // sees a pinch-in below [pinchInBelow].
             Positioned.fill(
-              child: GestureDetector(
-                behavior: HitTestBehavior.opaque,
-                onTap: widget.onTap,
-                onDoubleTapDown: (d) => _doubleTapAt = d.localPosition,
-                onDoubleTap: _doubleTap,
-                onLongPressStart:
-                    widget.onLongPressStart == null
-                        ? null
-                        : (d) => widget.onLongPressStart!(
-                          d.localPosition.dx > width * 0.75,
-                        ),
-                onLongPressEnd:
-                    widget.onLongPressEnd == null
-                        ? null
-                        : (_) => widget.onLongPressEnd!(),
-                child: ColoredBox(
-                  color: LearnStyle.background,
-                  child: widget.media,
+              child: RawGestureDetector(
+                gestures: _pinchGestures,
+                child: GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  onTap: widget.onTap,
+                  onDoubleTapDown: (d) => _doubleTapAt = d.localPosition,
+                  onDoubleTap: _doubleTap,
+                  onLongPressStart:
+                      widget.onLongPressStart == null
+                          ? null
+                          : (d) => widget.onLongPressStart!(
+                            d.localPosition.dx > width * 0.75,
+                          ),
+                  onLongPressEnd:
+                      widget.onLongPressEnd == null
+                          ? null
+                          : (_) => widget.onLongPressEnd!(),
+                  child: ColoredBox(
+                    color: LearnStyle.background,
+                    child: widget.media,
+                  ),
                 ),
               ),
             ),
-            // Veils so white text reads over any frame.
-            const Positioned(
+            // Veils so white text reads over any frame; with no text over
+            // the media in clean view, they go too.
+            Positioned(
               left: 0,
               right: 0,
               top: 0,
               height: 150,
               child: IgnorePointer(
-                child: DecoratedBox(
-                  decoration: BoxDecoration(gradient: LearnStyle.topVeil),
+                child: AnimatedOpacity(
+                  opacity: clean ? 0 : 1,
+                  duration: cleanFade,
+                  child: const DecoratedBox(
+                    decoration: BoxDecoration(gradient: LearnStyle.topVeil),
+                  ),
                 ),
               ),
             ),
-            const Positioned(
+            Positioned(
               left: 0,
               right: 0,
               bottom: 0,
@@ -153,12 +232,16 @@ class _ReelChromeState extends State<ReelChrome> {
               // the part above it.
               height: 294,
               child: IgnorePointer(
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      begin: Alignment.topCenter,
-                      end: Alignment.bottomCenter,
-                      colors: [Color(0x00000000), Color(0x9E000000)],
+                child: AnimatedOpacity(
+                  opacity: clean ? 0 : 1,
+                  duration: cleanFade,
+                  child: const DecoratedBox(
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: Alignment.topCenter,
+                        end: Alignment.bottomCenter,
+                        colors: [Color(0x00000000), Color(0x9E000000)],
+                      ),
                     ),
                   ),
                 ),
@@ -176,15 +259,22 @@ class _ReelChromeState extends State<ReelChrome> {
               Positioned(
                 top: topInset + ReelChrome.topBarHeight + 12,
                 right: 16,
-                child: topRight,
+                child: IgnorePointer(
+                  ignoring: clean,
+                  child: AnimatedOpacity(
+                    opacity: clean ? 0 : 1,
+                    duration: cleanFade,
+                    child: topRight,
+                  ),
+                ),
               ),
             AnimatedOpacity(
-              opacity: widget.hideInfo ? 0 : 1,
+              opacity: hideInfo ? 0 : 1,
               duration: motion(
-                widget.hideInfo ? LearnMotion.leave : LearnMotion.appear,
+                hideInfo ? LearnMotion.leave : LearnMotion.appear,
               ),
               child: IgnorePointer(
-                ignoring: widget.hideInfo,
+                ignoring: hideInfo,
                 child: Stack(
                   fit: StackFit.expand,
                   children: [
@@ -232,11 +322,136 @@ class _ReelChromeState extends State<ReelChrome> {
             ),
             if (widget.progress case final progress?)
               Positioned(left: 20, right: 20, bottom: 2, child: progress),
+            if (widget.onCleanViewChanged case final change?)
+              Positioned(
+                // A 44pt target whose icon sits 16pt in from the right and
+                // 16pt above the progress bar.
+                right: 6,
+                bottom: 6,
+                child: IgnorePointer(
+                  ignoring: !clean,
+                  child: AnimatedOpacity(
+                    opacity: clean ? 1 : 0,
+                    duration: motion(
+                      clean ? LearnMotion.appear : LearnMotion.leave,
+                    ),
+                    child: _CleanViewExit(
+                      visible: clean,
+                      onTap: () => change(false),
+                    ),
+                  ),
+                ),
+              ),
           ],
         );
       },
     );
   }
+}
+
+/// The minimize button shown in clean view (YouTube Shorts' corners-in).
+class _CleanViewExit extends StatelessWidget {
+  const _CleanViewExit({required this.visible, required this.onTap});
+
+  final bool visible;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      button: true,
+      // Hidden from screen readers while it can't be tapped.
+      excludeSemantics: !visible,
+      label: visible ? context.l10n.learn_clean_view_exit : null,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: onTap,
+        child: const SizedBox.square(
+          dimension: 44,
+          child: Center(
+            child: Icon(
+              AppAssets.cornersIn,
+              size: 24,
+              color: Colors.white,
+              shadows: LearnStyle.shadow,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Two-finger pinch on the media. Reports the distance between the first
+/// two fingers as a share of where they started ([onScale]) until a finger
+/// lifts, then [onEnd] once all are up.
+///
+/// It claims the gesture the moment a second finger lands, so the feed's
+/// pager, taps and long presses give way to the pinch; with one finger it
+/// steps aside as the finger lifts, so taps and double-taps work as before.
+class _PinchRecognizer extends OneSequenceGestureRecognizer {
+  _PinchRecognizer({super.debugOwner});
+
+  ValueChanged<double>? onScale;
+  VoidCallback? onEnd;
+
+  final _points = <int, Offset>{};
+  bool _claimed = false;
+  double? _startSpan;
+
+  double get _span {
+    final points = _points.values.take(2).toList();
+    return (points[0] - points[1]).distance;
+  }
+
+  @override
+  void addAllowedPointer(PointerDownEvent event) {
+    super.addAllowedPointer(event);
+    _points[event.pointer] = event.position;
+    if (!_claimed && _points.length >= 2) {
+      _claimed = true;
+      final span = _span;
+      _startSpan = span > 0 ? span : null;
+      resolve(GestureDisposition.accepted);
+    }
+  }
+
+  @override
+  void handleEvent(PointerEvent event) {
+    if (event is PointerMoveEvent) {
+      _points[event.pointer] = event.position;
+      final start = _startSpan;
+      if (_claimed && start != null && _points.length >= 2) {
+        onScale?.call(_span / start);
+      }
+    } else if (event is PointerUpEvent || event is PointerCancelEvent) {
+      _points.remove(event.pointer);
+      // Lifting a finger ends the pinch's scale.
+      _startSpan = null;
+      // A lone finger: give the tap to the tap recognizers. This runs before
+      // the arena is swept on pointer up.
+      if (!_claimed) resolvePointer(event.pointer, GestureDisposition.rejected);
+    }
+    stopTrackingIfPointerNoLongerDown(event);
+  }
+
+  @override
+  void rejectGesture(int pointer) {
+    _points.remove(pointer);
+    stopTrackingPointer(pointer);
+  }
+
+  @override
+  void didStopTrackingLastPointer(int pointer) {
+    final claimed = _claimed;
+    _claimed = false;
+    _startSpan = null;
+    _points.clear();
+    if (claimed) onEnd?.call();
+  }
+
+  @override
+  String get debugDescription => 'reel pinch';
 }
 
 class _HeartBurst {
