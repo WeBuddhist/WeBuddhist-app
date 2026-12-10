@@ -1,4 +1,5 @@
 import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_pecha/core/network/interceptors/retry_interceptor.dart';
 import 'package:flutter_pecha/core/config/api_config.dart';
 import 'package:flutter_pecha/features/connect/data/models/connect_post_comment_model.dart';
@@ -77,7 +78,10 @@ class ReelsRemoteDatasource {
   Future<String?> share(String reelId, {String? channel}) async {
     final response = await dio.post<Map<String, dynamic>>(
       '${ApiConfig.postsV2Path}/$reelId/shares',
-      data: {if (channel != null) 'channel': channel, 'platform': _platform},
+      data: {
+        if (channel != null) 'channel': channel,
+        if (_platform case final platform?) 'platform': platform,
+      },
       options: _noRetry,
     );
     final url = response.data?['url'];
@@ -139,5 +143,13 @@ class ReelsRemoteDatasource {
   Future<void> joinSpace(String spaceId) =>
       dio.post<void>('${ApiConfig.spacesV2Path}/$spaceId/join');
 
-  static String get _platform => 'app';
+  /// The backend's `SharePlatform` values; null (not sent) anywhere else.
+  static String? get _platform {
+    if (kIsWeb) return 'web';
+    return switch (defaultTargetPlatform) {
+      TargetPlatform.iOS => 'ios',
+      TargetPlatform.android => 'android',
+      _ => null,
+    };
+  }
 }
