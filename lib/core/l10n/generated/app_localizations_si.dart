@@ -987,6 +987,9 @@ class AppLocalizationsSi extends AppLocalizations {
       'තවමත් අදහස් නැත. සංවාදය ආරම්භ කරන්න';
 
   @override
+  String get connect_post_unavailable => 'මෙම සටහන තවදුරටත් ලබාගත නොහැක';
+
+  @override
   String get connect_post_media_viewer_hint =>
       'විශාල කිරීමට ඇඟිලි දෙකෙන් විහිදුවන්න හෝ දෙවරක් තට්ටු කරන්න · ඊළඟ රූපය සඳහා ස්වයිප් කරන්න';
 
