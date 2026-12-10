@@ -42,7 +42,7 @@ class GroupAccumulatorHeroCard extends StatelessWidget {
       intlFormatLocaleOf(context),
     );
     final progressText =
-        '${numberFormat.format(detail.totalCount)} / ${numberFormat.format(detail.targetCount)}';
+        '${numberFormat.format(detail.totalCount ?? 0)} / ${numberFormat.format(detail.targetCount)}';
     // Once the end date passes there is no button: the accumulation takes no
     // more counts or members, and the screen shows an ended card instead.
     final ended = isPastEndDate(detail.endDate, DateTime.now());

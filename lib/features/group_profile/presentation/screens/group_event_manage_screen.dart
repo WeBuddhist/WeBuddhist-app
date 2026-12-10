@@ -398,7 +398,7 @@ class _AttendeeCountedRow extends ConsumerWidget {
       subtitle: detail == null
           ? l10n.group_event_manage_attendees_add_pending
           : l10n.group_event_manage_attendees_add(
-              numberFormat.format(detail.totalCount),
+              numberFormat.format(detail.totalCount ?? 0),
               detail.memberCount,
             ),
       isDark: isDark,
