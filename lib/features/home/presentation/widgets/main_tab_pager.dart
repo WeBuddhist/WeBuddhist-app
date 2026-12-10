@@ -371,14 +371,18 @@ class _MainTabPagerState extends ConsumerState<MainTabPager>
       offstage: !visible,
       child: TickerMode(
         enabled: visible,
-        child: AnimatedBuilder(
-          animation: _slide,
-          child: widget.tabs[index],
-          builder:
-              (context, child) => FractionalTranslation(
-                translation: Offset(_offsetOf(index), 0),
-                child: child,
-              ),
+        // A hidden tab's heroes take no part in a page transition.
+        child: HeroMode(
+          enabled: visible,
+          child: AnimatedBuilder(
+            animation: _slide,
+            child: widget.tabs[index],
+            builder:
+                (context, child) => FractionalTranslation(
+                  translation: Offset(_offsetOf(index), 0),
+                  child: child,
+                ),
+          ),
         ),
       ),
     );
