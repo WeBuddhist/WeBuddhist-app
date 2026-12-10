@@ -159,6 +159,7 @@ class _ReelCarouselPageState extends State<ReelCarouselPage>
 
     return ReelChrome(
       reel: widget.reel,
+      active: widget.active,
       handlers: ReelHandlers(
         onToggleLike: widget.handlers.onToggleLike,
         onDoubleTapLike: widget.handlers.onDoubleTapLike,

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_pecha/core/constants/app_assets.dart';
 import 'package:flutter_pecha/core/extensions/context_ext.dart';
 import 'package:flutter_pecha/core/widgets/avatar_fallback.dart';
@@ -37,7 +38,7 @@ class ReelPostInfo extends StatelessWidget {
         _SpaceRow(space: reel.space, onOpen: onOpenSpace, onJoin: onJoin),
         if (reel.caption.trim().isNotEmpty) ...[
           const SizedBox(height: 10),
-          ReelCaption(text: reel.caption, onTap: onOpenDescription),
+          ReelCaption(text: reel.caption.trim(), onTap: onOpenDescription),
         ],
         if (fullTeaching != null) ...[
           const SizedBox(height: 10),
@@ -167,45 +168,94 @@ class ReelCaption extends StatelessWidget {
   Widget build(BuildContext context) {
     final style = LearnStyle.caption(context);
     final more = context.l10n.learn_caption_more;
-    return Semantics(
-      button: onTap != null,
-      hint: onTap == null ? null : context.l10n.learn_description_open,
-      child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        onTap: onTap,
-        child: LayoutBuilder(
-          builder: (context, constraints) {
-            final painter = TextPainter(
-              text: TextSpan(text: text, style: style),
-              maxLines: 1,
-              textDirection: Directionality.of(context),
-              textScaler: MediaQuery.textScalerOf(context),
-            )..layout(maxWidth: constraints.maxWidth);
-            final clipped = painter.didExceedMaxLines;
-            painter.dispose();
-            if (!clipped) return Text(text, style: style, maxLines: 1);
-            // The line's own ellipsis supplies the "…"; "more" follows it on
-            // the same line however short the first line is.
-            return Row(
-              children: [
-                Flexible(
-                  child: Text(
-                    text,
-                    style: style,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
+    // The line is 20pt; taps up to 12pt above and below it count too, so
+    // the target is 44pt without moving the layout. Outermost, so nothing
+    // above it turns those taps away.
+    return _TallTapTarget(
+      extra: 12,
+      child: Semantics(
+        button: onTap != null,
+        hint: onTap == null ? null : context.l10n.learn_description_open,
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: onTap,
+          child: LayoutBuilder(
+            builder: (context, constraints) {
+              final painter = TextPainter(
+                text: TextSpan(text: text, style: style),
+                maxLines: 1,
+                textDirection: Directionality.of(context),
+                textScaler: MediaQuery.textScalerOf(context),
+              )..layout(maxWidth: constraints.maxWidth);
+              final clipped = painter.didExceedMaxLines;
+              painter.dispose();
+              if (!clipped) return Text(text, style: style, maxLines: 1);
+              // The line's own ellipsis supplies the "…"; "more" follows it on
+              // the same line however short the first line is.
+              return Row(
+                children: [
+                  Flexible(
+                    child: Text(
+                      text,
+                      style: style,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
                   ),
-                ),
-                Text(
-                  ' $more',
-                  style: style.copyWith(fontWeight: FontWeight.w600),
-                ),
-              ],
-            );
-          },
+                  Text(
+                    ' $more',
+                    style: style.copyWith(fontWeight: FontWeight.w600),
+                  ),
+                ],
+              );
+            },
+          ),
         ),
       ),
     );
+  }
+}
+
+/// Takes hits up to [extra] above and below its child, as if they had landed
+/// on the child's nearest edge. Only reaches as far as the parent passes
+/// hits on: in a column, into the gaps beside it.
+class _TallTapTarget extends SingleChildRenderObjectWidget {
+  const _TallTapTarget({required this.extra, required super.child});
+
+  final double extra;
+
+  @override
+  RenderObject createRenderObject(BuildContext context) =>
+      _RenderTallTapTarget(extra);
+
+  @override
+  void updateRenderObject(
+    BuildContext context,
+    _RenderTallTapTarget renderObject,
+  ) {
+    renderObject.extra = extra;
+  }
+}
+
+class _RenderTallTapTarget extends RenderProxyBox {
+  _RenderTallTapTarget(this.extra);
+
+  double extra;
+
+  @override
+  bool hitTest(BoxHitTestResult result, {required Offset position}) {
+    if (position.dx < 0 ||
+        position.dx > size.width ||
+        position.dy < -extra ||
+        position.dy > size.height + extra) {
+      return false;
+    }
+    final inside = Offset(position.dx, position.dy.clamp(0.0, size.height));
+    if (hitTestChildren(result, position: inside)) {
+      result.add(BoxHitTestEntry(this, position));
+      return true;
+    }
+    return false;
   }
 }
 

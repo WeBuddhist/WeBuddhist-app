@@ -33,10 +33,10 @@ class ReelDescriptionHost extends InheritedWidget {
 
 /// The YouTube Shorts description view around one reel page ([child]).
 /// While [open], the page shrinks, keeping its shape, into the top of the
-/// screen on black, and a dark panel with the reel's description slides up
-/// over the lower 60%. The page stays the same widget, so a video keeps
-/// playing. The X, dragging down, or a tap on the shrunken page closes it
-/// through [onOpenChanged].
+/// screen, and a dark panel with the reel's description slides up over the
+/// lower 60%. The page is never remounted, so a video keeps playing and a
+/// carousel keeps its slide. The X, dragging down, or a tap on the shrunken
+/// page closes it through [onOpenChanged].
 class ReelDescriptionStage extends StatefulWidget {
   const ReelDescriptionStage({
     super.key,
@@ -70,12 +70,25 @@ class _ReelDescriptionStageState extends State<ReelDescriptionStage>
   late final AnimationController _t = AnimationController(
     vsync: this,
     value: widget.open ? 1 : 0,
-  )..addStatusListener(_onStatus);
+  )..addListener(_sync);
+
+  /// The X; focused when the panel opens.
+  final _closeFocus = FocusNode(debugLabel: 'reel description close');
 
   /// What the host was last told.
   bool _toldOpen = false;
   ValueChanged<bool>? _host;
   double _panelHeight = 1;
+
+  /// Any of the panel is on screen, or it is meant to be open. The feed
+  /// stays locked until the page is full size and nothing asks to reopen.
+  bool get _shown => widget.open || _t.value > 0;
+
+  @override
+  void initState() {
+    super.initState();
+    _sync();
+  }
 
   @override
   void didChangeDependencies() {
@@ -84,36 +97,34 @@ class _ReelDescriptionStageState extends State<ReelDescriptionStage>
   }
 
   @override
-  void initState() {
-    super.initState();
-    if (widget.open) _tell(true);
-  }
-
-  @override
   void didUpdateWidget(covariant ReelDescriptionStage oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.open == widget.open) return;
-    final motion = LearnMotion.of(context);
-    if (widget.open) {
-      _tell(true);
-      _t.animateTo(
-        1,
-        duration: motion(ReelDescriptionStage.openDuration),
-        curve: LearnMotion.enter,
-      );
-    } else {
-      _t.animateBack(
-        0,
-        duration: motion(ReelDescriptionStage.closeDuration),
-        curve: LearnMotion.inOut,
-      );
+    if (oldWidget.open != widget.open) {
+      final motion = LearnMotion.of(context);
+      if (widget.open) {
+        _t.animateTo(
+          1,
+          duration: motion(ReelDescriptionStage.openDuration),
+          curve: LearnMotion.enter,
+        );
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted && widget.open) _closeFocus.requestFocus();
+        });
+      } else {
+        _t.animateBack(
+          0,
+          duration: motion(ReelDescriptionStage.closeDuration),
+          curve: LearnMotion.inOut,
+        );
+        if (_closeFocus.hasFocus) _closeFocus.unfocus();
+      }
     }
+    // Also when the animation had nothing left to do (dragged all the way
+    // down, then let go): it sends no update of its own.
+    _sync();
   }
 
-  void _onStatus(AnimationStatus status) {
-    // Paging comes back once the page is full size again.
-    if (status == AnimationStatus.dismissed) _tell(false);
-  }
+  void _sync() => _tell(_shown);
 
   void _tell(bool open) {
     if (_toldOpen == open) return;
@@ -139,6 +150,7 @@ class _ReelDescriptionStageState extends State<ReelDescriptionStage>
       }
     }
     _t.dispose();
+    _closeFocus.dispose();
     super.dispose();
   }
 
@@ -200,28 +212,30 @@ class _ReelDescriptionStageState extends State<ReelDescriptionStage>
           child: widget.child,
           builder: (context, page) {
             final t = _t.value;
-            final shown = t > 0 || widget.open;
+            final shown = _shown;
             final scale = 1 - (1 - shrunk) * t;
+            // The same four children open or closed, so the page under the
+            // Transform is never torn down.
             return Stack(
               fit: StackFit.expand,
               children: [
-                if (shown) const ColoredBox(color: Colors.black),
+                const ColoredBox(color: LearnStyle.background),
                 Transform(
                   alignment: Alignment.topCenter,
                   transform: Matrix4.translationValues(0, topInset * t, 0)
                     ..multiply(Matrix4.diagonal3Values(scale, scale, 1)),
                   child: page,
                 ),
-                if (shown) ...[
-                  // Over the shrunken page: a tap or a drag down closes.
-                  Positioned(
-                    left: 0,
-                    right: 0,
-                    top: 0,
-                    bottom: panelHeight * t,
-                    child: Semantics(
-                      button: true,
-                      label: context.l10n.learn_description_close,
+                // Over the shrunken page: a tap or a drag down closes. Screen
+                // readers use the X instead.
+                Positioned(
+                  left: 0,
+                  right: 0,
+                  top: 0,
+                  bottom: panelHeight * t,
+                  child: IgnorePointer(
+                    ignoring: !shown,
+                    child: ExcludeSemantics(
                       child: GestureDetector(
                         key: const ValueKey('reel-description-scrim'),
                         behavior: HitTestBehavior.opaque,
@@ -232,24 +246,32 @@ class _ReelDescriptionStageState extends State<ReelDescriptionStage>
                       ),
                     ),
                   ),
-                  Positioned(
-                    left: 0,
-                    right: 0,
-                    bottom: 0,
-                    height: panelHeight,
+                ),
+                Positioned(
+                  left: 0,
+                  right: 0,
+                  bottom: 0,
+                  height: panelHeight,
+                  child: Offstage(
+                    offstage: !shown,
                     child: Transform.translate(
                       offset: Offset(0, panelHeight * (1 - t)),
-                      child: ReelDescriptionPanel(
-                        reel: widget.reel,
-                        onOpenSpace: widget.onOpenSpace,
-                        onJoin: widget.onJoin,
-                        onClose: _close,
-                        onDrag: _drag,
-                        onDragEnd: _dragEnd,
+                      // Modal for screen readers: the page behind is
+                      // hidden and the panel is announced as a new screen.
+                      child: BlockSemantics(
+                        child: ReelDescriptionPanel(
+                          reel: widget.reel,
+                          onOpenSpace: widget.onOpenSpace,
+                          onJoin: widget.onJoin,
+                          onClose: _close,
+                          onDrag: _drag,
+                          onDragEnd: _dragEnd,
+                          closeFocusNode: _closeFocus,
+                        ),
                       ),
                     ),
                   ),
-                ],
+                ),
               ],
             );
           },
@@ -273,6 +295,7 @@ class ReelDescriptionPanel extends StatefulWidget {
     required this.onClose,
     required this.onDrag,
     required this.onDragEnd,
+    this.closeFocusNode,
   });
 
   final Reel reel;
@@ -285,6 +308,9 @@ class ReelDescriptionPanel extends StatefulWidget {
 
   /// The drag ended at this downward velocity.
   final ValueChanged<double> onDragEnd;
+
+  /// For the X, so it can take focus when the panel opens.
+  final FocusNode? closeFocusNode;
 
   @override
   State<ReelDescriptionPanel> createState() => _ReelDescriptionPanelState();
@@ -320,6 +346,24 @@ class _ReelDescriptionPanelState extends State<ReelDescriptionPanel> {
         .split('\n')
         .firstWhere((line) => line.trim().isNotEmpty, orElse: () => '');
     final base = Theme.of(context).textTheme.bodyMedium ?? const TextStyle();
+    // A new screen to screen readers, named by the title, so focus moves
+    // into it when it opens.
+    return Semantics(
+      scopesRoute: true,
+      namesRoute: true,
+      explicitChildNodes: true,
+      label: title.trim(),
+      child: _panelBody(context, reel, caption, title, base),
+    );
+  }
+
+  Widget _panelBody(
+    BuildContext context,
+    Reel reel,
+    String caption,
+    String title,
+    TextStyle base,
+  ) {
     return Material(
       color: _panelColor,
       borderRadius: const BorderRadius.vertical(top: Radius.circular(16)),
@@ -367,6 +411,7 @@ class _ReelDescriptionPanelState extends State<ReelDescriptionPanel> {
                         ),
                       ),
                       IconButton(
+                        focusNode: widget.closeFocusNode,
                         onPressed: widget.onClose,
                         tooltip: context.l10n.learn_description_close,
                         icon: const Icon(
@@ -385,7 +430,11 @@ class _ReelDescriptionPanelState extends State<ReelDescriptionPanel> {
             child: NotificationListener<ScrollNotification>(
               onNotification: _onScroll,
               child: ListView(
-                physics: const ClampingScrollPhysics(),
+                // Always takes drags, so a short caption can still be pulled
+                // down to close.
+                physics: const AlwaysScrollableScrollPhysics(
+                  parent: ClampingScrollPhysics(),
+                ),
                 padding: EdgeInsets.fromLTRB(
                   20,
                   0,

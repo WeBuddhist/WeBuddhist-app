@@ -3,8 +3,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_pecha/core/l10n/generated/app_localizations.dart';
 import 'package:flutter_pecha/features/learn/data/datasource/reels_remote_datasource.dart';
 import 'package:flutter_pecha/features/learn/domain/entities/reel.dart';
+import 'package:flutter_pecha/features/learn/presentation/providers/reel_events.dart';
 import 'package:flutter_pecha/features/learn/presentation/providers/reels_providers.dart';
 import 'package:flutter_pecha/features/learn/presentation/screens/learn_screen.dart';
+import 'package:flutter_pecha/features/learn/presentation/widgets/reel_carousel_page.dart';
 import 'package:flutter_pecha/features/learn/presentation/widgets/reel_chrome.dart';
 import 'package:flutter_pecha/features/learn/presentation/widgets/reel_description_panel.dart';
 import 'package:flutter_pecha/features/learn/presentation/widgets/reel_post_info.dart';
@@ -17,17 +19,21 @@ const _caption =
     'A short teaching on watching the breath without holding on to it, '
     'given at the evening sitting. More at https://webuddhist.com/learn.';
 
-Reel _reel({String id = 'r1', String caption = _caption}) => Reel(
-  id: id,
-  type: ReelType.carousel,
-  space: const ReelSpace(id: 's1', name: "Karma's practice"),
-  caption: caption,
-  language: 'EN',
-  publishedAt: DateTime(2026, 8, 2, 12),
-  images: const [ReelImage(url: 'https://x/1.webp', width: 9, height: 16)],
-  counts: const ReelCounts(likes: 1200, comments: 3),
-  viewer: const ReelViewer(),
-);
+Reel _reel({String id = 'r1', String caption = _caption, int images = 1}) =>
+    Reel(
+      id: id,
+      type: ReelType.carousel,
+      space: const ReelSpace(id: 's1', name: "Karma's practice"),
+      caption: caption,
+      language: 'EN',
+      publishedAt: DateTime(2026, 8, 2, 12),
+      images: [
+        for (var i = 0; i < images; i++)
+          ReelImage(url: 'https://x/$i.webp', width: 9, height: 16),
+      ],
+      counts: const ReelCounts(likes: 1200, comments: 3),
+      viewer: const ReelViewer(),
+    );
 
 ReelHandlers _handlers({void Function()? onJoin}) => ReelHandlers(
   onToggleLike: (_) {},
@@ -61,6 +67,7 @@ Widget _page(
   List<bool> told, {
   Reel? reel,
   bool reducedMotion = false,
+  bool active = true,
   void Function()? onJoin,
 }) => _app(
   ReelDescriptionHost(
@@ -68,17 +75,73 @@ Widget _page(
     child: ReelChrome(
       reel: reel ?? _reel(),
       handlers: _handlers(onJoin: onJoin),
-      media: const ColoredBox(
-        key: ValueKey('media'),
-        color: Colors.teal,
-        child: SizedBox.expand(),
-      ),
+      active: active,
+      media: const _CountingMedia(key: ValueKey('media')),
     ),
   ),
   reducedMotion: reducedMotion,
 );
 
 Finder get _panel => find.byType(ReelDescriptionPanel);
+
+/// Plain media that counts how often it is mounted.
+class _CountingMedia extends StatefulWidget {
+  const _CountingMedia({super.key});
+
+  static int mounts = 0;
+
+  @override
+  State<_CountingMedia> createState() => _CountingMediaState();
+}
+
+class _CountingMediaState extends State<_CountingMedia> {
+  @override
+  void initState() {
+    super.initState();
+    _CountingMedia.mounts++;
+  }
+
+  @override
+  Widget build(BuildContext context) =>
+      const ColoredBox(color: Colors.teal, child: SizedBox.expand());
+}
+
+Future<void> _open(WidgetTester tester) async {
+  await tester.tap(find.byType(ReelCaption));
+  await tester.pumpAndSettle();
+  expect(_panel, findsOneWidget);
+}
+
+Future<ProviderContainer> _pumpFeed(WidgetTester tester) async {
+  SharedPreferences.setMockInitialValues({});
+  final remote = _TwoReels();
+  await tester.pumpWidget(
+    ProviderScope(
+      overrides: [
+        reelViewerSignedInProvider.overrideWithValue(true),
+        reelsRemoteDatasourceProvider.overrideWithValue(remote),
+        reelFeedProvider.overrideWith(
+          (ref, tab) => ReelFeedNotifier(
+            tab: tab,
+            datasource: remote,
+            translationLanguage: () => 'en',
+          ),
+        ),
+      ],
+      child: const MaterialApp(
+        locale: Locale('en'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: LearnScreen(),
+      ),
+    ),
+  );
+  await tester.pumpAndSettle();
+  final container = ProviderScope.containerOf(
+    tester.element(find.byType(LearnScreen)),
+  );
+  return container;
+}
 
 void main() {
   group('caption', () {
@@ -198,25 +261,26 @@ void main() {
       expect(told, [true, false]);
     });
 
-    testWidgets('dragging the panel down closes it; a short drag springs back', (
-      tester,
-    ) async {
-      final told = <bool>[];
-      await tester.pumpWidget(_page(told));
-      await tester.tap(find.byType(ReelCaption));
-      await tester.pumpAndSettle();
+    testWidgets(
+      'dragging the panel down closes it; a short drag springs back',
+      (tester) async {
+        final told = <bool>[];
+        await tester.pumpWidget(_page(told));
+        await tester.tap(find.byType(ReelCaption));
+        await tester.pumpAndSettle();
 
-      final title = find.text('Letting go of the breath');
-      await tester.drag(title, const Offset(0, 40));
-      await tester.pumpAndSettle();
-      expect(_panel, findsOneWidget);
-      expect(told, [true]);
+        final title = find.text('Letting go of the breath');
+        await tester.drag(title, const Offset(0, 40));
+        await tester.pumpAndSettle();
+        expect(_panel, findsOneWidget);
+        expect(told, [true]);
 
-      await tester.drag(title, const Offset(0, 400));
-      await tester.pumpAndSettle();
-      expect(_panel, findsNothing);
-      expect(told, [true, false]);
-    });
+        await tester.drag(title, const Offset(0, 400));
+        await tester.pumpAndSettle();
+        expect(_panel, findsNothing);
+        expect(told, [true, false]);
+      },
+    );
 
     testWidgets('with reduced motion it opens and closes at once', (
       tester,
@@ -234,36 +298,175 @@ void main() {
     });
   });
 
+  group('regressions', () {
+    testWidgets('opening and closing never remounts the media', (tester) async {
+      _CountingMedia.mounts = 0;
+      await tester.pumpWidget(_page([]));
+      expect(_CountingMedia.mounts, 1);
+
+      await _open(tester);
+      await tester.tap(find.byTooltip('Close description'));
+      await tester.pumpAndSettle();
+      expect(_panel, findsNothing);
+      expect(_CountingMedia.mounts, 1);
+    });
+
+    testWidgets('a carousel keeps its slide when the panel opens and closes', (
+      tester,
+    ) async {
+      final queue = ReelEventsQueue((_) async {});
+      await tester.pumpWidget(
+        _app(
+          ReelCarouselPage(
+            reel: _reel(images: 4),
+            active: true,
+            visible: true,
+            autoAdvance: false,
+            handlers: _handlers(),
+            events: queue,
+            onFinished: () {},
+          ),
+        ),
+      );
+      for (var i = 0; i < 2; i++) {
+        await tester.fling(find.byType(PageView), const Offset(-300, 0), 1500);
+        await tester.pumpAndSettle();
+      }
+      expect(find.text('3/4'), findsOneWidget);
+      final pager = tester.state(find.byType(PageView));
+      double page() =>
+          tester.widget<PageView>(find.byType(PageView)).controller!.page!;
+      expect(page(), 2);
+
+      await _open(tester);
+      expect(tester.state(find.byType(PageView)), same(pager));
+      expect(page(), 2);
+
+      await tester.tap(find.byTooltip('Close description'));
+      await tester.pumpAndSettle();
+      expect(tester.state(find.byType(PageView)), same(pager));
+      expect(page(), 2);
+      expect(find.text('3/4'), findsOneWidget);
+
+      await tester.pumpWidget(const SizedBox());
+      queue.dispose();
+    });
+
+    testWidgets('dragged all the way down and back up, the feed stays held', (
+      tester,
+    ) async {
+      final told = <bool>[];
+      await tester.pumpWidget(_page(told));
+      await _open(tester);
+
+      final title = find.text('Letting go of the breath');
+      final gesture = await tester.startGesture(tester.getCenter(title));
+      for (var i = 0; i < 10; i++) {
+        await gesture.moveBy(const Offset(0, 80));
+        await tester.pump();
+      }
+      // Fully down, finger still on the glass.
+      expect(told, [true]);
+      for (var i = 0; i < 10; i++) {
+        await gesture.moveBy(const Offset(0, -80));
+        await tester.pump();
+      }
+      await gesture.up();
+      await tester.pumpAndSettle();
+      expect(_panel, findsOneWidget);
+      expect(told, [true]);
+    });
+
+    testWidgets('dragged all the way down and let go, the feed is freed', (
+      tester,
+    ) async {
+      final told = <bool>[];
+      await tester.pumpWidget(_page(told));
+      await _open(tester);
+
+      final gesture = await tester.startGesture(
+        tester.getCenter(find.text('Letting go of the breath')),
+      );
+      for (var i = 0; i < 10; i++) {
+        await gesture.moveBy(const Offset(0, 80));
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+      await gesture.up();
+      await tester.pumpAndSettle();
+      expect(_panel, findsNothing);
+      expect(told, [true, false]);
+    });
+
+    testWidgets('the panel closes when its reel stops being the active one', (
+      tester,
+    ) async {
+      final told = <bool>[];
+      await tester.pumpWidget(_page(told));
+      await _open(tester);
+
+      await tester.pumpWidget(_page(told, active: false));
+      await tester.pumpAndSettle();
+      expect(_panel, findsNothing);
+      expect(told, [true, false]);
+    });
+
+    testWidgets('a short caption still pulls down to close from its body', (
+      tester,
+    ) async {
+      final told = <bool>[];
+      await tester.pumpWidget(_page(told, reel: _reel(caption: 'Breathe')));
+      await _open(tester);
+
+      // The body text, not the title.
+      final body = find.descendant(of: _panel, matching: find.text('Breathe'));
+      await tester.drag(body.last, const Offset(0, 400));
+      await tester.pumpAndSettle();
+      expect(_panel, findsNothing);
+      expect(told, [true, false]);
+    });
+
+    testWidgets('the X takes focus and is the only close for screen readers', (
+      tester,
+    ) async {
+      final semantics = tester.ensureSemantics();
+      await tester.pumpWidget(_page([]));
+      await _open(tester);
+
+      expect(
+        FocusManager.instance.primaryFocus?.context
+            ?.findAncestorWidgetOfExactType<IconButton>(),
+        isNotNull,
+      );
+      // The X says it; the scrim over the media is left out.
+      expect(
+        tester.getSemantics(find.byType(IconButton)).tooltip,
+        'Close description',
+      );
+      expect(find.bySemanticsLabel('Close description'), findsNothing);
+      semantics.dispose();
+    });
+
+    testWidgets('the caption takes taps in a 44pt band', (tester) async {
+      await tester.pumpWidget(_page([]));
+      final caption = tester.getRect(find.byType(ReelCaption));
+      expect(caption.height, 20);
+      await tester.tapAt(caption.topLeft + const Offset(40, -10));
+      await tester.pumpAndSettle();
+      expect(_panel, findsOneWidget);
+    });
+
+    testWidgets('a caption starting with a blank line shows its text', (
+      tester,
+    ) async {
+      await tester.pumpWidget(_page([], reel: _reel(caption: '\n\nBreathe')));
+      expect(find.text('Breathe'), findsOneWidget);
+    });
+  });
+
   testWidgets('while the description is open the feed does not page', (
     tester,
   ) async {
-    SharedPreferences.setMockInitialValues({});
-    final remote = _TwoReels();
-    await tester.pumpWidget(
-      ProviderScope(
-        overrides: [
-          reelViewerSignedInProvider.overrideWithValue(true),
-          reelsRemoteDatasourceProvider.overrideWithValue(remote),
-          reelFeedProvider.overrideWith(
-            (ref, tab) => ReelFeedNotifier(
-              tab: tab,
-              datasource: remote,
-              translationLanguage: () => 'en',
-            ),
-          ),
-        ],
-        child: const MaterialApp(
-          locale: Locale('en'),
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
-          supportedLocales: AppLocalizations.supportedLocales,
-          home: LearnScreen(),
-        ),
-      ),
-    );
-    await tester.pumpAndSettle();
-    final container = ProviderScope.containerOf(
-      tester.element(find.byType(LearnScreen)),
-    );
+    final container = await _pumpFeed(tester);
     int current() =>
         container.read(reelFeedProvider(ReelFeedTab.forYou)).currentIndex;
     expect(current(), 0);
@@ -295,6 +498,41 @@ void main() {
 
     await tester.pumpWidget(const SizedBox());
   });
+
+  testWidgets('a feed jump closes the panel and frees the feed', (
+    tester,
+  ) async {
+    final container = await _pumpFeed(tester);
+    final notifier = container.read(
+      reelFeedProvider(ReelFeedTab.forYou).notifier,
+    );
+    await tester.tap(find.byType(ReelCaption).first);
+    await tester.pumpAndSettle();
+    expect(_panel, findsOneWidget);
+
+    // As a refresh after signing in does: the feed moves to another reel
+    // while the panel is open on this one.
+    notifier.setCurrentIndex(1);
+    await tester.pumpAndSettle();
+    expect(_panel, findsNothing);
+
+    // Tabs are back and the feed pages again.
+    final tabs = tester.widget<AnimatedOpacity>(
+      find.ancestor(
+        of: find.text('For you'),
+        matching: find.byType(AnimatedOpacity),
+      ),
+    );
+    expect(tabs.opacity, 1);
+    await tester.fling(find.byType(PageView).first, const Offset(0, 400), 2000);
+    await tester.pumpAndSettle();
+    expect(
+      container.read(reelFeedProvider(ReelFeedTab.forYou)).currentIndex,
+      0,
+    );
+
+    await tester.pumpWidget(const SizedBox());
+  });
 }
 
 class _TwoReels extends ReelsRemoteDatasource {
@@ -308,8 +546,7 @@ class _TwoReels extends ReelsRemoteDatasource {
     String? startPostId,
     List<String>? languages,
     String? translationLanguage,
-  }) async =>
-      ReelFeedPage(reels: [_reel(id: 'r1'), _reel(id: 'r2')]);
+  }) async => ReelFeedPage(reels: [_reel(id: 'r1'), _reel(id: 'r2')]);
 
   @override
   Future<void> sendEvents(List<ReelEvent> events) async {}

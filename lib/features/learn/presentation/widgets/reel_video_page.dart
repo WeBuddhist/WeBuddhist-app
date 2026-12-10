@@ -259,6 +259,7 @@ class _ReelVideoPageState extends State<ReelVideoPage>
       reel: widget.reel,
       handlers: _handlersWithEvents,
       media: media,
+      active: widget.active,
       hideInfo: _scrubbing,
       onTap: ready ? _togglePause : null,
       onLongPressStart: ready ? (rightEdge) => _setFast(rightEdge) : null,

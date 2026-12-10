@@ -46,6 +46,7 @@ class ReelChrome extends StatefulWidget {
     required this.reel,
     required this.handlers,
     required this.media,
+    this.active = true,
     this.progress,
     this.aboveInfo,
     this.topRight,
@@ -59,6 +60,10 @@ class ReelChrome extends StatefulWidget {
   final Reel reel;
   final ReelHandlers handlers;
   final Widget media;
+
+  /// The reel the feed is on. Its description panel closes when it stops
+  /// being the one, since the panel holds the whole feed still.
+  final bool active;
 
   /// The progress bar, 20pt in from each side, 2pt above the nav.
   final Widget? progress;
@@ -97,6 +102,12 @@ class _ReelChromeState extends State<ReelChrome> {
 
   void _setDescriptionOpen(bool open) {
     if (open != _descriptionOpen) setState(() => _descriptionOpen = open);
+  }
+
+  @override
+  void didUpdateWidget(covariant ReelChrome oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (!widget.active) _descriptionOpen = false;
   }
 
   void _doubleTap() {
