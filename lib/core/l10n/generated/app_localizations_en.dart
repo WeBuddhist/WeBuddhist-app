@@ -982,6 +982,9 @@ class AppLocalizationsEn extends AppLocalizations {
       'No comments yet. Start the conversation';
 
   @override
+  String get connect_post_unavailable => 'This post is no longer available';
+
+  @override
   String get connect_post_media_viewer_hint =>
       'Pinch or double-tap to zoom · swipe for the next image';
 

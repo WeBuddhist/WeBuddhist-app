@@ -6,6 +6,8 @@ import 'package:flutter_pecha/core/utils/app_logger.dart';
 import 'package:flutter_pecha/features/connect/data/models/connect_feed_model.dart';
 import 'package:flutter_pecha/features/connect/data/models/connect_post_comment_model.dart';
 import 'package:flutter_pecha/features/connect/data/models/connect_post_liker_model.dart';
+import 'package:flutter_pecha/features/connect/data/models/connect_post_model.dart';
+import 'package:flutter_pecha/features/connect/domain/entities/connect_post.dart';
 import 'package:flutter_pecha/features/connect/domain/entities/connect_feed_item.dart';
 import 'package:flutter_pecha/features/connect/domain/entities/connect_post_comment.dart';
 import 'package:flutter_pecha/features/connect/domain/entities/connect_post_liker.dart';
@@ -299,6 +301,36 @@ class ConnectRemoteDatasource {
     } on DioException catch (e) {
       _logger.error('Dio error in fetchPostLikers', e);
       throw _dioToException(e, 'Failed to load likers');
+    }
+  }
+
+  /// One published post by id, for entries that carry only the id (a push).
+  /// [translationLanguage] null lets the server pick the reader's language.
+  Future<ConnectPost> fetchPost({
+    required String postId,
+    String? translationLanguage,
+  }) async {
+    try {
+      final response = await dio.get(
+        '/groups/author/posts/$postId',
+        queryParameters: {
+          if (translationLanguage != null)
+            'translation_language': translationLanguage,
+        },
+        options: Options(extra: {'no_cache': true}),
+      );
+
+      if (response.statusCode != 200) {
+        _logger.error('Failed to load post: ${response.statusCode}');
+        throw _statusToException(response.statusCode, 'Failed to load post');
+      }
+
+      return ConnectPostModel.fromJson(
+        response.data as Map<String, dynamic>,
+      ).toEntity();
+    } on DioException catch (e) {
+      _logger.error('Dio error in fetchPost', e);
+      throw _dioToException(e, 'Failed to load post');
     }
   }
 

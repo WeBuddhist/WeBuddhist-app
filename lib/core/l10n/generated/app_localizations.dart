@@ -1779,6 +1779,12 @@ abstract class AppLocalizations {
   /// **'No comments yet. Start the conversation'**
   String get connect_post_comments_empty;
 
+  /// No description provided for @connect_post_unavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'This post is no longer available'**
+  String get connect_post_unavailable;
+
   /// No description provided for @connect_post_media_viewer_hint.
   ///
   /// In en, this message translates to:
