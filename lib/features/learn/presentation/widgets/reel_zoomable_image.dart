@@ -38,6 +38,11 @@ class _ReelZoomableImageState extends State<ReelZoomableImage>
   /// loaded image isn't rebuilt or fetched again.
   final _childKey = GlobalKey();
   final _zoom = ValueNotifier(_Zoom.none);
+  late final _recognizer =
+      _PinchZoomRecognizer(debugOwner: this)
+        ..onStart = _start
+        ..onUpdate = _update
+        ..onEnd = _end;
   late final _back =
       AnimationController(vsync: this)
         ..addListener(_onBack)
@@ -57,18 +62,42 @@ class _ReelZoomableImageState extends State<ReelZoomableImage>
   _Zoom _releasedAt = _Zoom.none;
 
   bool get _lifted => _entry != null;
+  bool _rebuildLiftedScheduled = false;
 
   @override
   void didUpdateWidget(covariant ReelZoomableImage oldWidget) {
     super.didUpdateWidget(oldWidget);
-    _entry?.markNeedsBuild();
+    // The lifted layer lives in the root overlay, outside this subtree, so
+    // it can't be marked dirty while this one builds: it catches up just
+    // after the frame.
+    if (!_lifted || _rebuildLiftedScheduled) return;
+    _rebuildLiftedScheduled = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _rebuildLiftedScheduled = false;
+      _entry?.markNeedsBuild();
+    });
   }
 
   @override
   void dispose() {
+    final wasLifted = _lifted;
+    // Disposing the recognizer ends any pinch; there's nothing left to
+    // spring back.
+    _recognizer
+      ..onStart = null
+      ..onUpdate = null
+      ..onEnd = null
+      ..dispose();
     _removeEntry();
     _back.dispose();
-    _zoom.dispose();
+    if (wasLifted) {
+      // The lifted layer listens to [_zoom] until its entry leaves the
+      // overlay after this frame; it's dropped with this state instead.
+      // The page around it mustn't wait for an image that's gone.
+      widget.onZoomEnd?.call();
+    } else {
+      _zoom.dispose();
+    }
     super.dispose();
   }
 
@@ -117,6 +146,7 @@ class _ReelZoomableImageState extends State<ReelZoomableImage>
   void _end() {
     if (!_lifted) return;
     _anchor = null;
+    _remeasure();
     final duration = LearnMotion.of(context)(LearnMotion.resize);
     if (duration == Duration.zero) {
       _settle();
@@ -128,7 +158,24 @@ class _ReelZoomableImageState extends State<ReelZoomableImage>
       ..forward(from: 0);
   }
 
+  /// The page may move under the lifted image (a pager still settling when
+  /// the pinch began); spring back to where it is now, every frame.
+  void _remeasure() {
+    final box = context.findRenderObject() as RenderBox?;
+    final overlayBox = _overlayBox;
+    if (box == null || !box.attached || overlayBox == null) return;
+    if (!overlayBox.attached || !box.hasSize) return;
+    final rect =
+        box.localToGlobal(Offset.zero, ancestor: overlayBox) & box.size;
+    final shift = _rect.topLeft - rect.topLeft;
+    if (shift == Offset.zero && rect.size == _rect.size) return;
+    _rect = rect;
+    _releasedAt = _releasedAt.shifted(shift);
+    _zoom.value = _zoom.value.shifted(shift);
+  }
+
   void _onBack() {
+    _remeasure();
     final t = LearnMotion.enter.transform(_back.value);
     _zoom.value = _Zoom.lerp(_releasedAt, _Zoom.none, t);
   }
@@ -151,8 +198,18 @@ class _ReelZoomableImageState extends State<ReelZoomableImage>
   Offset _local(Offset global) =>
       (_overlayBox?.globalToLocal(global) ?? global) - _rect.topLeft;
 
+  /// A finger on the page, or on the lifted layer over the rest of the
+  /// screen.
+  void _addPointer(PointerDownEvent event) {
+    if (mounted) _recognizer.addPointer(event);
+  }
+
   Widget _buildLifted(BuildContext context) {
-    return IgnorePointer(
+    // Fingers landing anywhere while the image is lifted join the pinch;
+    // they never reach the rail, post info, nav or pagers under it.
+    return Listener(
+      behavior: HitTestBehavior.opaque,
+      onPointerDown: _addPointer,
       // The page keeps the image's label; this copy isn't read twice.
       child: ExcludeSemantics(
         child: ValueListenableBuilder<_Zoom>(
@@ -183,20 +240,12 @@ class _ReelZoomableImageState extends State<ReelZoomableImage>
 
   @override
   Widget build(BuildContext context) {
-    return RawGestureDetector(
+    // The pagers read their touch slop from here too.
+    _recognizer.gestureSettings = MediaQuery.maybeGestureSettingsOf(context);
+    return Listener(
       // Pinches start anywhere on the page, letterbox included.
       behavior: HitTestBehavior.opaque,
-      gestures: {
-        _PinchZoomRecognizer:
-            GestureRecognizerFactoryWithHandlers<_PinchZoomRecognizer>(
-              () => _PinchZoomRecognizer(debugOwner: this),
-              (recognizer) =>
-                  recognizer
-                    ..onStart = _start
-                    ..onUpdate = _update
-                    ..onEnd = _end,
-            ),
-      },
+      onPointerDown: _addPointer,
       child:
           _lifted
               ? SizedBox.fromSize(size: _rect.size)
@@ -217,6 +266,9 @@ class _Zoom {
   Matrix4 get matrix =>
       Matrix4.diagonal3Values(scale, scale, 1)
         ..setTranslationRaw(offset.dx, offset.dy, 0);
+
+  /// The same place on screen, measured from a corner moved by -[by].
+  _Zoom shifted(Offset by) => _Zoom(scale, offset + by);
 
   static _Zoom lerp(_Zoom a, _Zoom b, double t) => _Zoom(
     a.scale + (b.scale - a.scale) * t,
@@ -241,13 +293,22 @@ class _Pinch {
 /// second finger that lands late still makes a pinch.
 ///
 /// The carousel and the feed are pagers: their drag recognizers take a
-/// gesture once a finger has moved [kTouchSlop] (18pt) along their axis
-/// (on Android counting only the latest finger; on iOS the average of the
-/// outermost ones, which a pinch cancels out). This one claims at
-/// [claimSlop] of spread, well before either, and never with one finger, so
-/// one-finger swipes page as before. Until it claims, it holds nothing: on
-/// lift it gives the pointer up before the arena is swept, so a tap or a
-/// double-tap on the image still reaches `ReelChrome`.
+/// gesture once the fingers have moved more than the touch slop along their
+/// axis. That slop comes from the platform through
+/// [MediaQuery.gestureSettingsOf] (about 8pt on Android; [kTouchSlop],
+/// 18pt, elsewhere), and a pager that hasn't won yet keeps counting the
+/// first finger's drift after the second lands (on Android only the latest
+/// finger moves it from then on; on iOS the average of the outermost ones,
+/// which a pinch cancels out).
+///
+/// So this one claims a spread of half the slop, or any real spread once
+/// the fingers have together travelled half the slop along either axis,
+/// and it sees each move before the pagers do (it's deeper in the hit
+/// test), so it claims on the event that would otherwise page. It never
+/// claims with one finger or a pinch-in, so one-finger swipes page as
+/// before. Until it claims, it holds nothing: on lift it gives the pointer
+/// up before the arena is swept, so a tap or a double-tap on the image
+/// still reaches `ReelChrome`.
 ///
 /// COORDINATOR: the clean-view session adds a pinch-IN recognizer on the
 /// media in `reel_chrome.dart`. This one claims only spreads (zoom in, scale
@@ -258,15 +319,23 @@ class _Pinch {
 class _PinchZoomRecognizer extends OneSequenceGestureRecognizer {
   _PinchZoomRecognizer({super.debugOwner});
 
-  /// How far the fingers must spread apart, in logical pixels, before the
-  /// gesture is a zoom. Under [kTouchSlop], so it wins over the pagers.
-  static const claimSlop = 8.0;
+  /// The least spread, in logical pixels, that counts as fingers moving
+  /// apart rather than jitter.
+  static const minSpread = 0.5;
 
   void Function(_Pinch pinch)? onStart;
   void Function(_Pinch pinch)? onUpdate;
   VoidCallback? onEnd;
 
   final _points = <int, Offset>{};
+  final _downAt = <int, Offset>{};
+
+  /// Per axis, how far fingers that have since lifted or been taken by a
+  /// pager had moved.
+  Offset _gone = Offset.zero;
+
+  /// The pagers' touch slop for this sequence.
+  double? _slop;
 
   /// The spread when the current set of fingers was complete; null with
   /// fewer than two.
@@ -295,10 +364,43 @@ class _PinchZoomRecognizer extends OneSequenceGestureRecognizer {
     _startSpread = _points.length >= 2 ? _pinch.spread : null;
   }
 
+  /// At least as far as any pager has counted the fingers moving, along its
+  /// axis, whatever its multitouch strategy: every finger's distance from
+  /// where it landed, added up.
+  double get _travel {
+    var dx = _gone.dx;
+    var dy = _gone.dy;
+    for (final MapEntry(key: pointer, value: at) in _points.entries) {
+      final moved = at - (_downAt[pointer] ?? at);
+      dx += moved.dx.abs();
+      dy += moved.dy.abs();
+    }
+    return dx > dy ? dx : dy;
+  }
+
+  void _forget(int pointer) {
+    final at = _points.remove(pointer);
+    final down = _downAt.remove(pointer);
+    if (at != null && down != null) {
+      final moved = at - down;
+      _gone += Offset(moved.dx.abs(), moved.dy.abs());
+    }
+  }
+
+  bool get _shouldClaim {
+    final start = _startSpread;
+    if (start == null) return false;
+    final growth = _pinch.spread - start;
+    final half = (_slop ?? kTouchSlop) / 2;
+    return growth > half || (growth > minSpread && _travel >= half);
+  }
+
   @override
   void addAllowedPointer(PointerDownEvent event) {
     super.addAllowedPointer(event);
+    _slop ??= computeHitSlop(event.kind, gestureSettings);
     _points[event.pointer] = event.position;
+    _downAt[event.pointer] = event.position;
     if (_zooming) {
       // A finger joining a zoom is part of it.
       resolvePointer(event.pointer, GestureDisposition.accepted);
@@ -315,14 +417,13 @@ class _PinchZoomRecognizer extends OneSequenceGestureRecognizer {
       _points[event.pointer] = event.position;
       if (_zooming) {
         onUpdate?.call(_pinch);
-      } else if (_startSpread case final start?
-          when _pinch.spread - start > claimSlop) {
+      } else if (_shouldClaim) {
         _zooming = true;
         resolve(GestureDisposition.accepted);
         onStart?.call(_pinch);
       }
     } else if (event is PointerUpEvent || event is PointerCancelEvent) {
-      _points.remove(event.pointer);
+      _forget(event.pointer);
       if (_zooming) {
         if (_points.isNotEmpty) onUpdate?.call(_pinch);
       } else {
@@ -341,7 +442,7 @@ class _PinchZoomRecognizer extends OneSequenceGestureRecognizer {
   @override
   void rejectGesture(int pointer) {
     // Another recognizer (a pager) took this finger; it can't zoom.
-    _points.remove(pointer);
+    _forget(pointer);
     if (!_zooming) _restartSpread();
     stopTrackingPointer(pointer);
   }
@@ -349,6 +450,9 @@ class _PinchZoomRecognizer extends OneSequenceGestureRecognizer {
   @override
   void didStopTrackingLastPointer(int pointer) {
     _points.clear();
+    _downAt.clear();
+    _gone = Offset.zero;
+    _slop = null;
     _startSpread = null;
     if (_zooming) {
       _zooming = false;

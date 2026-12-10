@@ -1,3 +1,4 @@
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_pecha/features/learn/presentation/widgets/reel_zoomable_image.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -11,14 +12,22 @@ class _Feed {
   int doubleTaps = 0;
   int zoomStarts = 0;
   int zoomEnds = 0;
+  int navTaps = 0;
 
-  Widget build({bool reducedMotion = false}) {
+  /// [touchSlop] stands in for the platform's (about 8pt on Android);
+  /// [tint] changes what the images look like, as a feed update would.
+  Widget build({
+    bool reducedMotion = false,
+    double? touchSlop,
+    bool tint = false,
+  }) {
     return MaterialApp(
       builder:
           (context, child) => MediaQuery(
-            data: MediaQuery.of(
-              context,
-            ).copyWith(disableAnimations: reducedMotion),
+            data: MediaQuery.of(context).copyWith(
+              disableAnimations: reducedMotion,
+              gestureSettings: DeviceGestureSettings(touchSlop: touchSlop),
+            ),
             child: child!,
           ),
       home: Scaffold(
@@ -38,7 +47,7 @@ class _Feed {
                       onZoomEnd: () => zoomEnds++,
                       child: ColoredBox(
                         key: ValueKey('image $i'),
-                        color: Colors.primaries[i],
+                        color: tint ? Colors.black : Colors.primaries[i],
                       ),
                     ),
                 ],
@@ -47,7 +56,12 @@ class _Feed {
             const ColoredBox(color: Colors.black),
           ],
         ),
-        bottomNavigationBar: const SizedBox(height: 80),
+        bottomNavigationBar: GestureDetector(
+          key: const ValueKey('nav'),
+          behavior: HitTestBehavior.opaque,
+          onTap: () => navTaps++,
+          child: const SizedBox(height: 80),
+        ),
       ),
     );
   }
@@ -260,5 +274,159 @@ void main() {
     await first.up();
     await second.up();
     await tester.pumpAndSettle();
+  });
+
+  group('on Android, with its 8pt touch slop', () {
+    // The first finger drifts toward a pager's axis before the second lands;
+    // the pager keeps counting that drift, so the second finger has only a
+    // few points left before it would page.
+    for (final (name, drift, offset, step, pager) in [
+      (
+        'feed',
+        const Offset(0, 1),
+        const Offset(0, 60),
+        const Offset(0, 1),
+        'feed',
+      ),
+      (
+        'carousel',
+        const Offset(-1, 0),
+        const Offset(-60, 0),
+        const Offset(-1, 0),
+        'carousel',
+      ),
+    ]) {
+      testWidgets('a pinch after drift toward the $name pager zooms', (
+        tester,
+      ) async {
+        final app = _Feed();
+        await tester.pumpWidget(app.build(touchSlop: 8));
+        final pageWidth = _drawnWidth(tester);
+        final center = tester.getCenter(_image0);
+
+        final first = await tester.startGesture(center);
+        for (var i = 0; i < 5; i++) {
+          await first.moveBy(drift);
+          await tester.pump(const Duration(milliseconds: 16));
+        }
+        final second = await tester.startGesture(center + offset);
+        for (var i = 0; i < 6; i++) {
+          await second.moveBy(step);
+          await tester.pump(const Duration(milliseconds: 16));
+        }
+        expect(_lifted(), isTrue);
+        for (var i = 0; i < 20; i++) {
+          await second.moveBy(step * 2);
+          await tester.pump(const Duration(milliseconds: 16));
+        }
+        expect(_drawnWidth(tester), greaterThan(pageWidth * 1.3));
+        expect(app.feed.page, 0, reason: pager);
+        expect(app.carousel.page, 0, reason: pager);
+
+        await first.up();
+        await second.up();
+        await tester.pumpAndSettle();
+        expect(app.feed.page, 0);
+        expect(app.carousel.page, 0);
+      }, variant: TargetPlatformVariant.only(TargetPlatform.android));
+    }
+
+    testWidgets('a one-finger swipe still pages', (tester) async {
+      final app = _Feed();
+      await tester.pumpWidget(app.build(touchSlop: 8));
+      await tester.fling(_image0, const Offset(-300, 0), 1000);
+      await tester.pumpAndSettle();
+      expect(app.carousel.page, 1);
+      expect(app.zoomStarts, 0);
+    }, variant: TargetPlatformVariant.only(TargetPlatform.android));
+  });
+
+  testWidgets('the page updating while the image is lifted is shown', (
+    tester,
+  ) async {
+    final app = _Feed();
+    await tester.pumpWidget(app.build());
+    final (first, second) = await _staggeredPinch(tester);
+    expect(_lifted(), isTrue);
+
+    // A feed update rebuilds the carousel under the lifted image.
+    await tester.pumpWidget(app.build(tint: true));
+    expect(tester.takeException(), isNull);
+    await tester.pump();
+    expect(tester.widget<ColoredBox>(_image0).color, Colors.black);
+    expect(_lifted(), isTrue);
+
+    await first.up();
+    await second.up();
+    await tester.pumpAndSettle();
+    expect(tester.widget<ColoredBox>(_image0).color, Colors.black);
+  });
+
+  testWidgets('a finger landing on the nav while zoomed joins the pinch', (
+    tester,
+  ) async {
+    final app = _Feed();
+    await tester.pumpWidget(app.build());
+    final (first, second) = await _staggeredPinch(tester);
+
+    final third = await tester.startGesture(
+      tester.getCenter(find.byKey(const ValueKey('nav'))),
+    );
+    await tester.pump(const Duration(milliseconds: 50));
+    await third.up();
+    await tester.pump(const Duration(milliseconds: 50));
+    expect(app.navTaps, 0);
+    expect(_lifted(), isTrue);
+    expect(app.feed.page, 0);
+
+    await first.up();
+    await second.up();
+    await tester.pumpAndSettle();
+    expect(app.navTaps, 0);
+    expect(app.zoomEnds, 1);
+  });
+
+  testWidgets('an image removed while springing back still ends its zoom', (
+    tester,
+  ) async {
+    final app = _Feed();
+    await tester.pumpWidget(app.build());
+    final (first, second) = await _staggeredPinch(tester);
+    await first.up();
+    await second.up();
+    await tester.pump(const Duration(milliseconds: 60));
+    expect(_lifted(), isTrue);
+
+    // The slide goes away mid-spring (the carousel moved on).
+    app.carousel.jumpToPage(2);
+    await tester.pump();
+    expect(tester.takeException(), isNull);
+    expect(app.zoomStarts, 1);
+    expect(app.zoomEnds, 1);
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    expect(app.zoomEnds, 1);
+  });
+
+  testWidgets('it springs back to where the page is now', (tester) async {
+    final app = _Feed();
+    await tester.pumpWidget(app.build());
+    final (first, second) = await _staggeredPinch(tester);
+
+    // The carousel moves under the lifted image (it was still settling).
+    app.carousel.jumpTo(100);
+    await tester.pump();
+    await first.up();
+    await second.up();
+    await tester.pump();
+    for (var i = 0; i < 15; i++) {
+      await tester.pump(const Duration(milliseconds: 16));
+    }
+    // The pager is settling back to the first page meanwhile; the image
+    // lands on the page where it is now (a frame behind), not where it was.
+    expect(tester.getRect(_image0).left, closeTo(-app.carousel.offset, 4));
+
+    await tester.pumpAndSettle();
+    expect(tester.getRect(_image0).left, -app.carousel.offset);
   });
 }
