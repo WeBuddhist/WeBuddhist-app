@@ -10,6 +10,7 @@ import 'package:flutter_pecha/features/connect/presentation/widgets/connect_unre
 import 'package:flutter_pecha/features/group_profile/presentation/screens/group_profile_screen.dart';
 import 'package:flutter_pecha/features/group_profile/presentation/widgets/group_profile_skeleton.dart';
 import 'package:flutter_pecha/features/group_profile/presentation/utils/group_analytics.dart';
+import 'package:flutter_pecha/features/home/presentation/screens/main_navigation_screen.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// The Connect tab: the landing page for guests and members with no spaces,
@@ -24,8 +25,15 @@ class ConnectTabScreen extends ConsumerStatefulWidget {
 class _ConnectTabScreenState extends ConsumerState<ConnectTabScreen> {
   String? _trackedView;
 
-  /// Once per settled view, with the joined count it was decided on.
+  /// Connect is the tab on screen. The tab stays alive between visits and
+  /// can be built by a half swipe from a neighbour, so being mounted is not
+  /// being viewed.
+  bool _isCurrentTab = false;
+
+  /// Once per settled view per visit to the tab, with the joined count it
+  /// was decided on.
   void _trackView(String view, int spaceCount) {
+    if (!_isCurrentTab) return;
     if (view == _trackedView) return;
     _trackedView = view;
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -38,6 +46,14 @@ class _ConnectTabScreenState extends ConsumerState<ConnectTabScreen> {
 
   @override
   Widget build(BuildContext context) {
+    _isCurrentTab = ref.watch(
+      mainNavigationIndexProvider.select(
+        (index) => index == MainTab.connect.index,
+      ),
+    );
+    // Leaving ends the visit: the next one is tracked again.
+    if (!_isCurrentTab) _trackedView = null;
+
     final isMember = ref.watch(
       authProvider.select((auth) => auth.isLoggedIn && !auth.isGuest),
     );
@@ -70,6 +86,7 @@ class _ConnectTabScreenState extends ConsumerState<ConnectTabScreen> {
       leading: _SpacesMenuButton(currentSpaceId: space.id),
       analyticsSource: GroupViewSource.connectTab,
       startCollapsed: _landsOnFeed(space.id, opened),
+      isActive: _isCurrentTab,
     );
   }
 

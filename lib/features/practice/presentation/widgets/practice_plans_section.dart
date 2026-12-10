@@ -67,6 +67,9 @@ class PracticePlansSection extends ConsumerWidget {
         height: practicePlanRailHeight(context),
         child: ListView.separated(
           scrollDirection: Axis.horizontal,
+          // Stops at its edge, so the rest of a swipe moves on to the next
+          // bottom tab (see MainTabPager).
+          physics: const ClampingScrollPhysics(),
           padding: const EdgeInsets.symmetric(horizontal: 16),
           itemCount: itemCount,
           separatorBuilder: (_, __) => const SizedBox(width: 12),

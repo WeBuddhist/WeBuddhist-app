@@ -8,6 +8,7 @@ import 'package:flutter_pecha/core/widgets/meditation_icon.dart';
 import 'package:flutter_pecha/features/connect/presentation/providers/connect_space_providers.dart';
 import 'package:flutter_pecha/features/connect/presentation/screens/connect_tab_screen.dart';
 import 'package:flutter_pecha/features/home/presentation/screens/home_screen.dart';
+import 'package:flutter_pecha/features/home/presentation/widgets/main_tab_pager.dart';
 import 'package:flutter_pecha/features/practice/presentation/screens/practice_explore_screen.dart';
 import 'package:flutter_pecha/shared/widgets/appBottomNavBar/app_bottom_nav_bar.dart';
 import 'package:flutter_pecha/shared/widgets/appBottomNavBar/app_bottom_nav_item.dart';
@@ -226,9 +227,13 @@ class MainNavigationScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final items = mainNavigationItems(context);
-    final selectedIndex = ref.watch(mainNavigationIndexProvider);
-
-    return items[selectedIndex].selectedWidget ?? const SizedBox.shrink();
+    // The pager follows mainNavigationIndexProvider itself: it slides to the
+    // selected tab and keeps the visited ones alive.
+    return MainTabPager(
+      tabs: [
+        for (final item in mainNavigationItems(context))
+          item.selectedWidget ?? const SizedBox.shrink(),
+      ],
+    );
   }
 }

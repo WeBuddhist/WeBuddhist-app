@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:flutter_pecha/core/analytics/track_first_value.dart';
 import 'package:flutter_pecha/core/config/router/app_routes.dart';
 import 'package:flutter_pecha/core/constants/app_assets.dart';
 import 'package:flutter_pecha/core/extensions/context_ext.dart';
@@ -41,6 +40,13 @@ class GroupProfileScreen extends ConsumerStatefulWidget {
   /// Opens scrolled past the header; see [GroupProfileBody.startCollapsed].
   final bool startCollapsed;
 
+  /// The page is being looked at. A pushed page always is. The Connect tab
+  /// keeps its space alive behind the other tabs and can build it before it
+  /// is ever shown, so it passes whether Connect is the tab on screen. Each
+  /// time this turns true is a new visit: `group_viewed`, the sub-tab view
+  /// and the posts seen are counted afresh.
+  final bool isActive;
+
   const GroupProfileScreen({
     super.key,
     required this.groupId,
@@ -48,6 +54,7 @@ class GroupProfileScreen extends ConsumerStatefulWidget {
     this.leading,
     this.analyticsSource,
     this.startCollapsed = false,
+    this.isActive = true,
   });
 
   @override
@@ -56,6 +63,26 @@ class GroupProfileScreen extends ConsumerStatefulWidget {
 
 class _GroupProfileScreenState extends ConsumerState<GroupProfileScreen> {
   bool _didOpenPrayerRequests = false;
+
+  /// `group_viewed` has been sent for the visit under way.
+  bool _viewTracked = false;
+
+  /// Once per visit, as soon as the page is active and its profile is known.
+  void _trackViewed(GroupProfile? profile) {
+    if (!widget.isActive) {
+      _viewTracked = false;
+      return;
+    }
+    if (_viewTracked || profile == null) return;
+    _viewTracked = true;
+    ref
+        .read(groupAnalyticsProvider)
+        .groupViewed(
+          groupId: widget.groupId,
+          groupType: profile.groupType,
+          source: widget.analyticsSource,
+        );
+  }
 
   @override
   void initState() {
@@ -116,6 +143,7 @@ class _GroupProfileScreenState extends ConsumerState<GroupProfileScreen> {
                   profile: profile,
                   isDark: isDark,
                   startCollapsed: widget.startCollapsed,
+                  isActive: widget.isActive,
                 ),
               ),
             ),
@@ -124,17 +152,8 @@ class _GroupProfileScreenState extends ConsumerState<GroupProfileScreen> {
       ),
     );
 
-    return TrackFirstValue<GroupProfile>(
-      value: loadedProfile,
-      onFirstValue: (profile) => ref
-          .read(groupAnalyticsProvider)
-          .groupViewed(
-            groupId: groupId,
-            groupType: profile.groupType,
-            source: widget.analyticsSource,
-          ),
-      child: scaffold,
-    );
+    _trackViewed(loadedProfile);
+    return scaffold;
   }
 
   Widget _buildAppBar(

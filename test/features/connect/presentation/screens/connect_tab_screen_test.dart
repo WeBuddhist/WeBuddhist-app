@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_pecha/core/analytics/analytics_events.dart';
 import 'package:flutter_pecha/core/analytics/analytics_providers.dart';
 import 'package:flutter_pecha/core/analytics/analytics_service.dart';
 import 'package:flutter_pecha/core/config/locale/locale_notifier.dart';
@@ -18,10 +19,12 @@ import 'package:flutter_pecha/features/group_profile/domain/entities/group_profi
 import 'package:flutter_pecha/features/group_profile/presentation/providers/group_profile_providers.dart';
 import 'package:flutter_pecha/features/group_profile/presentation/screens/group_profile_screen.dart';
 import 'package:flutter_pecha/features/group_profile/presentation/widgets/group_profile_skeleton.dart';
+import 'package:flutter_pecha/features/home/presentation/screens/main_navigation_screen.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../../../core/analytics/recording_analytics_service.dart';
 import '../../../../helpers/fake_screen_cache_store.dart';
 
 class _SignedInAuth extends StateNotifier<AuthState> implements AuthNotifier {
@@ -66,6 +69,7 @@ void main() {
     WidgetTester tester, {
     required List<String> opened,
     String lastSpaceId = 'a',
+    AnalyticsService? analytics,
   }) async {
     SharedPreferences.setMockInitialValues({
       StorageKeys.connectLastSpaceId: lastSpaceId,
@@ -75,7 +79,9 @@ void main() {
       overrides: [
         authProvider.overrideWith((ref) => _SignedInAuth()),
         contentLanguageProvider.overrideWith((ref) => _FixedContentLanguage()),
-        analyticsServiceProvider.overrideWithValue(_NoopAnalytics()),
+        analyticsServiceProvider.overrideWithValue(
+          analytics ?? _NoopAnalytics(),
+        ),
         joinedSpacesProvider.overrideWithValue(
           const JoinedSpaces(spaces: _spaces, isLoading: false),
         ),
@@ -168,6 +174,47 @@ void main() {
     expectSpace(tester, 'a', onFeed: true);
     await switchTo(tester, container, 'b');
     expectSpace(tester, 'b', onFeed: true);
+    await unmount(tester);
+  });
+
+  testWidgets('a view is tracked each time Connect becomes the tab on screen', (
+    tester,
+  ) async {
+    final analytics = RecordingAnalyticsService();
+    int views() =>
+        analytics.eventNames
+            .where((name) => name == AnalyticsEvents.connectTabViewed)
+            .length;
+    Future<void> showTab(ProviderContainer container, MainTab tab) async {
+      container.read(mainNavigationIndexProvider.notifier).state = tab.index;
+      await settle(tester);
+    }
+
+    // Built while Home is on screen, as a half swipe from a neighbour does.
+    final container = await pump(
+      tester,
+      opened: const ['a'],
+      analytics: analytics,
+    );
+    expect(views(), 0);
+    bool spaceActive() =>
+        tester
+            .widget<GroupProfileScreen>(find.byType(GroupProfileScreen))
+            .isActive;
+    // The space it shows counts its own views by the same rule.
+    expect(spaceActive(), isFalse);
+
+    await showTab(container, MainTab.connect);
+    expect(views(), 1);
+    expect(spaceActive(), isTrue);
+
+    // Staying on the tab does not count again.
+    await settle(tester);
+    expect(views(), 1);
+
+    await showTab(container, MainTab.me);
+    await showTab(container, MainTab.connect);
+    expect(views(), 2);
     await unmount(tester);
   });
 

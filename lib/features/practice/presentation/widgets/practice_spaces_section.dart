@@ -233,6 +233,9 @@ class PracticeSpacePlanRail extends StatelessWidget {
       height: practicePlanRailHeight(context),
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
+        // Stops at its edge, so the rest of a swipe moves on to the next
+        // bottom tab (see MainTabPager).
+        physics: const ClampingScrollPhysics(),
         padding: const EdgeInsets.symmetric(horizontal: 16),
         itemCount: practices.length,
         separatorBuilder: (_, _) => const SizedBox(width: 12),
@@ -264,6 +267,9 @@ class PracticeSpaceAccumulatorRail extends StatelessWidget {
           PracticeSpaceAccumulatorCard.railImageHeight + 34 + scaler.scale(90),
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
+        // Stops at its edge, so the rest of a swipe moves on to the next
+        // bottom tab (see MainTabPager).
+        physics: const ClampingScrollPhysics(),
         padding: const EdgeInsets.symmetric(horizontal: 16),
         itemCount: withBodies.length,
         separatorBuilder: (_, _) => const SizedBox(width: 12),
@@ -294,6 +300,9 @@ class PracticeChantBookRail extends ConsumerWidget {
       height: ChantBookCard.railHeight(context),
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
+        // Stops at its edge, so the rest of a swipe moves on to the next
+        // bottom tab (see MainTabPager).
+        physics: const ClampingScrollPhysics(),
         padding: const EdgeInsets.symmetric(horizontal: 16),
         itemCount: books.length,
         separatorBuilder: (_, _) => const SizedBox(width: 10),

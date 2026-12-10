@@ -12,6 +12,7 @@ import 'package:flutter_pecha/features/auth/presentation/providers/state_provide
 import 'package:flutter_pecha/features/auth/presentation/providers/user_notifier.dart';
 import 'package:flutter_pecha/features/auth/presentation/state/auth_state.dart';
 import 'package:flutter_pecha/features/auth/presentation/state/user_state.dart';
+import 'package:flutter_pecha/features/home/presentation/screens/main_navigation_screen.dart';
 import 'package:flutter_pecha/features/more/domain/entities/user_stats.dart';
 import 'package:flutter_pecha/features/more/domain/repositories/user_stats_repository.dart';
 import 'package:flutter_pecha/features/more/presentation/me_screen.dart';
@@ -42,9 +43,13 @@ class _User extends StateNotifier<UserState> implements UserNotifier {
 
 /// The screen refreshes stats on open; this answers with no stats.
 class _StatsRepository implements UserStatsRepositoryInterface {
+  int refreshes = 0;
+
   @override
-  Future<Either<Failure, UserStats>> refreshUserStats() async =>
-      Right(UserStats.empty);
+  Future<Either<Failure, UserStats>> refreshUserStats() async {
+    refreshes++;
+    return Right(UserStats.empty);
+  }
 
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
@@ -54,13 +59,16 @@ Future<void> _pumpMeScreen(
   WidgetTester tester, {
   required AuthState auth,
   User? user,
+  _StatsRepository? stats,
 }) async {
   await tester.pumpWidget(
     ProviderScope(
       overrides: [
         authProvider.overrideWith((ref) => _Auth(auth)),
         userProvider.overrideWith((ref) => _User(user)),
-        userStatsRepositoryProvider.overrideWithValue(_StatsRepository()),
+        userStatsRepositoryProvider.overrideWithValue(
+          stats ?? _StatsRepository(),
+        ),
         userStatsFutureProvider.overrideWith(
           () => ScreenCacheNotifier((ref, bind) => Right(UserStats.empty)),
         ),
@@ -168,6 +176,37 @@ void main() {
 
     expect(_appBarText('Me'), findsOneWidget);
     expect(_appBarText('tenzin'), findsNothing);
+  });
+
+  testWidgets('stats refresh on open and each time Me becomes the tab on '
+      'screen', (tester) async {
+    final stats = _StatsRepository();
+    await _pumpMeScreen(
+      tester,
+      auth: signedIn,
+      user: const User(id: 'me', username: 'tenzin'),
+      stats: stats,
+    );
+    expect(stats.refreshes, 1);
+
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(MeScreen)),
+    );
+    void showTab(MainTab tab) =>
+        container.read(mainNavigationIndexProvider.notifier).state = tab.index;
+
+    showTab(MainTab.me);
+    await tester.pump();
+    expect(stats.refreshes, 2);
+
+    // Leaving does not refresh; coming back does.
+    showTab(MainTab.home);
+    await tester.pump();
+    expect(stats.refreshes, 2);
+
+    showTab(MainTab.me);
+    await tester.pump();
+    expect(stats.refreshes, 3);
   });
 
   testWidgets('tapping settings is tracked and still opens it', (tester) async {
