@@ -103,7 +103,8 @@ learn/
 - The screen stays on while a video plays and while a carousel waits to
   move on (`wakelock_plus`); a paused or finished reel lets it sleep.
 - The tab is `MainTab.learn` (index 4, appended so older indexes keep their
-  meaning) and drawn in the middle of the bar, which turns black on Learn.
+  meaning) and drawn second in the bar, after Home, with the drawn
+  `ReelsIcon`; the bar turns black on Learn.
 
 ## Cross-feature dependencies
 
