@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_pecha/core/error/failures.dart';
 import 'package:flutter_pecha/core/extensions/context_ext.dart';
 import 'package:flutter_pecha/features/auth/presentation/providers/state_providers.dart';
+import 'package:flutter_pecha/features/group_profile/domain/entities/group_accumulator.dart';
 import 'package:flutter_pecha/features/group_profile/domain/entities/group_practice.dart';
 import 'package:flutter_pecha/features/practice/domain/entities/chant_book.dart';
 import 'package:flutter_pecha/features/practice/presentation/providers/chants_page_providers.dart';
@@ -248,15 +249,33 @@ class PracticeSpacePlanRail extends StatelessWidget {
 
 /// Space accumulations in a horizontal rail.
 ///
-/// The rail is as tall as its tallest card rather than a fixed height, so
-/// the count under the progress bar never clips at a large system text size
-/// (Android scales big text nonlinearly, which no fixed budget keeps up
-/// with). Cards share that height and keep their counts on one line. Rails
-/// are short (a preview or a search's matches), so it is built eagerly.
+/// The rail is as tall as the tallest card can be rather than a fixed
+/// height, so the count under the progress bar never clips at a large
+/// system text size (Android scales big text nonlinearly, which no fixed
+/// budget keeps up with). A hidden prototype card — space name, 2-line
+/// title, count — measures that height at the current text size and font;
+/// every card fills it, so counts line up. The cards themselves are built
+/// lazily, as a search can match hundreds.
 class PracticeSpaceAccumulatorRail extends StatelessWidget {
   const PracticeSpaceAccumulatorRail({super.key, required this.practices});
 
   final List<GroupPractice> practices;
+
+  /// Tibetan, Devanagari and Han beside Latin, so fallback fonts with taller
+  /// lines count toward the prototype's height as they would in a real card.
+  static const _tallText = 'Aཀक中';
+
+  static final _prototype = GroupPractice(
+    type: GroupPracticeType.accumulator,
+    groupName: _tallText,
+    accumulator: GroupAccumulator(
+      id: '',
+      presetAccumulatorId: '',
+      groupId: '',
+      title: '$_tallText\n$_tallText',
+      targetCount: 1,
+    ),
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -264,23 +283,40 @@ class PracticeSpaceAccumulatorRail extends StatelessWidget {
       for (final practice in practices)
         if (practice.accumulator != null) practice,
     ];
-    return SingleChildScrollView(
-      scrollDirection: Axis.horizontal,
-      padding: const EdgeInsets.symmetric(horizontal: 16),
-      child: IntrinsicHeight(
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            for (var i = 0; i < withBodies.length; i++) ...[
-              if (i > 0) const SizedBox(width: 12),
-              PracticeSpaceAccumulatorCard(
-                practice: withBodies[i],
-                accumulator: withBodies[i].accumulator!,
-                fillHeight: true,
+    return SizedBox(
+      width: double.infinity,
+      child: Stack(
+        children: [
+          // Sizes the rail; never seen, tapped or read out.
+          ExcludeSemantics(
+            child: IgnorePointer(
+              child: Visibility(
+                visible: false,
+                maintainSize: true,
+                maintainAnimation: true,
+                maintainState: true,
+                child: PracticeSpaceAccumulatorCard(
+                  practice: _prototype,
+                  accumulator: _prototype.accumulator!,
+                ),
               ),
-            ],
-          ],
-        ),
+            ),
+          ),
+          Positioned.fill(
+            child: ListView.separated(
+              scrollDirection: Axis.horizontal,
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              itemCount: withBodies.length,
+              separatorBuilder: (_, _) => const SizedBox(width: 12),
+              itemBuilder:
+                  (context, index) => PracticeSpaceAccumulatorCard(
+                    practice: withBodies[index],
+                    accumulator: withBodies[index].accumulator!,
+                    fillHeight: true,
+                  ),
+            ),
+          ),
+        ],
       ),
     );
   }

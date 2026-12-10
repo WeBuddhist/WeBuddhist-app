@@ -67,7 +67,11 @@ Future<void> _pump(
   required TextScaler scaler,
   required String language,
   List<GroupPractice>? practices,
+  double width = 400,
 }) async {
+  tester.view.physicalSize = Size(width, 900);
+  tester.view.devicePixelRatio = 1;
+  addTearDown(tester.view.reset);
   final locale = Locale(language);
   await tester.pumpWidget(
     MaterialApp(
@@ -76,7 +80,7 @@ Future<void> _pump(
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
       home: MediaQuery(
-        data: MediaQueryData(size: const Size(400, 900), textScaler: scaler),
+        data: MediaQueryData(size: Size(width, 900), textScaler: scaler),
         child: Scaffold(
           body: SingleChildScrollView(
             child: PracticeSpaceAccumulatorRail(
@@ -89,6 +93,12 @@ Future<void> _pump(
   );
   await tester.pump();
 }
+
+/// The rail's cards, without the hidden prototype that sizes it.
+final _cards = find.descendant(
+  of: find.byType(ListView),
+  matching: find.byType(PracticeSpaceAccumulatorCard),
+);
 
 Rect _countRect(WidgetTester tester, Finder card) => tester.getRect(
   find.descendant(of: card, matching: find.textContaining(' / ')),
@@ -121,7 +131,7 @@ void main() {
         await _pump(tester, scaler: entry.value, language: language);
         expect(tester.takeException(), isNull);
 
-        final cards = find.byType(PracticeSpaceAccumulatorCard);
+        final cards = _cards;
         expect(cards, findsNWidgets(2));
         final short = tester.getRect(cards.at(0));
         final long = tester.getRect(cards.at(1));
@@ -150,10 +160,12 @@ void main() {
           scaler: entry.value,
           language: language,
           practices: _mixed,
+          // Wide enough that the lazy rail builds every card.
+          width: 1700,
         );
         expect(tester.takeException(), isNull);
 
-        final cards = find.byType(PracticeSpaceAccumulatorCard);
+        final cards = _cards;
         expect(cards, findsNWidgets(_mixed.length));
         final rects = [
           for (var i = 0; i < _mixed.length; i++) tester.getRect(cards.at(i)),
@@ -182,18 +194,53 @@ void main() {
         for (final top in countTops) {
           expect(top, countTops.first);
         }
+      });
 
-        // The row scrolls to its last card, which ends at the 16 px gutter.
+      testWidgets('the row scrolls to its last card at ${entry.key} '
+          '($language)', (tester) async {
+        await _pump(
+          tester,
+          scaler: entry.value,
+          language: language,
+          practices: _mixed,
+        );
         final screenWidth = tester.getSize(find.byType(Scaffold)).width;
         await tester.drag(
           find.byType(PracticeSpaceAccumulatorRail),
           const Offset(-3000, 0),
         );
         await tester.pumpAndSettle();
-        final last = tester.getRect(cards.last);
-        expect(last.right, screenWidth - 16);
-        expect(last.left, greaterThanOrEqualTo(0));
+        expect(tester.takeException(), isNull);
+
+        // The last card ends at the 16 px gutter, its count inside it.
+        final last = find.descendant(
+          of: find.byType(ListView),
+          matching: find.byWidgetPredicate(
+            (w) =>
+                w is PracticeSpaceAccumulatorCard &&
+                w.accumulator.id == _mixed.last.accumulator!.id,
+          ),
+        );
+        final rect = tester.getRect(last);
+        expect(rect.right, screenWidth - 16);
+        expect(rect.left, greaterThanOrEqualTo(0));
+        expect(_countRect(tester, last).bottom, lessThanOrEqualTo(rect.bottom));
       });
     }
   }
+
+  testWidgets('a search with hundreds of matches builds only what shows', (
+    tester,
+  ) async {
+    await _pump(
+      tester,
+      scaler: TextScaler.noScaling,
+      language: 'en',
+      practices: [for (var i = 0; i < 500; i++) _practice('s$i', 'Tara $i')],
+    );
+    expect(tester.takeException(), isNull);
+
+    // Only the cards on screen and in the cache extent are built.
+    expect(_cards.evaluate().length, lessThan(10));
+  });
 }
