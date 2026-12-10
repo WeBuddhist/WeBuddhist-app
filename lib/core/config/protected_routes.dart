@@ -130,12 +130,12 @@ class ProtectedRoutes {
     // rate-limits per user).
     '/text-requests',
 
-    // Learn tab (reels, RFC #1313): likes, saves, shares, reports, not
-    // interested, comment deletion, the saved list and joining a reel's space
-    // are the signed-in user's own actions.
+    // Learn tab (reels, RFC #1313): likes, saves, reports, not interested,
+    // comment deletion, the saved list and joining a reel's space are the
+    // signed-in user's own actions. A share goes through `/share` and
+    // `/share/track`, like a post's.
     '${ApiConfig.postsV2Path}/{postId}/likes',
     '${ApiConfig.postsV2Path}/{postId}/saved',
-    '${ApiConfig.postsV2Path}/{postId}/shares',
     '${ApiConfig.postsV2Path}/{postId}/reports',
     '${ApiConfig.postsV2Path}/{postId}/not-interested',
     '${ApiConfig.commentsV2Path}/{commentId}',

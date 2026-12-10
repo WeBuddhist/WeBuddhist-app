@@ -4,6 +4,7 @@ import 'package:flutter_pecha/core/analytics/share_analytics.dart';
 import 'package:flutter_pecha/core/config/router/app_routes.dart';
 import 'package:flutter_pecha/core/constants/app_assets.dart';
 import 'package:flutter_pecha/core/deep_linking/deep_link_url_builder.dart';
+import 'package:flutter_pecha/core/services/share_url/share_url_service.dart';
 import 'package:flutter_pecha/core/extensions/context_ext.dart';
 import 'package:flutter_pecha/core/utils/url_opener.dart';
 import 'package:flutter_pecha/features/auth/presentation/widgets/login_drawer.dart';
@@ -174,16 +175,23 @@ class _LearnScreenState extends ConsumerState<LearnScreen> {
     };
   }
 
+  /// Shared the way a post is: a short link that opens the reel in the app
+  /// (For you, starting at it), counted only once the share sheet says it
+  /// was used. Needs no sign-in, like the app's other shares.
   Future<void> _share(Reel reel) async {
-    if (!_requireSignIn('share')) return;
-    final url = await _actions.shareLink(reel);
+    final actions = _actions;
+    final url = await resolveShareUrlRef(
+      ref,
+      DeepLinkUrlBuilder.reelLink(reelId: reel.id).toString(),
+    );
     if (!mounted) return;
-    if (url == null) return _failed();
     final caption = reel.caption.trim();
     final result = await SharePlus.instance.share(
       ShareParams(text: caption.isEmpty ? url : '$caption\n\n$url'),
     );
-    if (ShareAnalytics.wasUsed(result)) _actions.shared(reel.id);
+    if (ShareAnalytics.wasUsed(result)) {
+      actions.recordShare(reel, channel: result.raw);
+    }
   }
 
   Future<void> _more(Reel reel) async {

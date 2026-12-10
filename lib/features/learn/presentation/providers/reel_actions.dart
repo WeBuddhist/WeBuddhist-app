@@ -1,3 +1,7 @@
+import 'dart:async';
+
+import 'package:flutter_pecha/core/analytics/share_analytics.dart';
+import 'package:flutter_pecha/core/services/share_count/share_counts_provider.dart';
 import 'package:flutter_pecha/core/utils/app_logger.dart';
 import 'package:flutter_pecha/features/connect/presentation/providers/connect_providers.dart';
 import 'package:flutter_pecha/features/learn/data/datasource/reels_remote_datasource.dart';
@@ -157,23 +161,40 @@ class ReelActions {
     }
   }
 
-  /// The link to send, or null. The server records the share as it hands
-  /// out the link (RFC contract); the rail's count waits for [shared].
-  Future<String?> shareLink(Reel reel, {String? channel}) async {
-    try {
-      return await _remote.share(reel.id, channel: channel);
-    } catch (e) {
-      _logger.error('Failed to share ${reel.id}', e);
-      return null;
-    }
+  /// The share sheet was used, not dismissed: counts it the way a post's
+  /// share is counted (`POST /share/track`, the counter `counts.shares` and
+  /// the ranking read). [channel] is the app the share sheet reported.
+  void recordShare(Reel reel, {String? channel}) {
+    unawaited(
+      _ref
+          .read(shareCountsProvider.notifier)
+          .recordShare(
+            ShareSurface.post,
+            reel.id,
+            base: reel.counts.shares,
+            format: 'link',
+            channel: channel,
+          ),
+    );
   }
 
-  /// The share sheet was used, not dismissed: count it on the rail.
-  void shared(String reelId) {
-    _updateEverywhere(
-      reelId,
-      (r) => r.copyWith(counts: r.counts.copyWith(shares: r.counts.shares + 1)),
-    );
+  /// Puts a post's share count, as [shareCountsProvider] learns it, on the
+  /// rail of the same reel: at once when shared, then the server's own.
+  void _onShareCounts(
+    Map<ShareCountKey, int>? previous,
+    Map<ShareCountKey, int> next,
+  ) {
+    for (final MapEntry(:key, value: count) in next.entries) {
+      final (surface, reelId) = key;
+      if (surface != ShareSurface.post || previous?[key] == count) continue;
+      _updateEverywhere(
+        reelId,
+        (r) =>
+            r.counts.shares == count
+                ? r
+                : r.copyWith(counts: r.counts.copyWith(shares: count)),
+      );
+    }
   }
 
   /// Keeps the comment count on the rail in step with the comments sheet.
@@ -185,4 +206,8 @@ class ReelActions {
   }
 }
 
-final reelActionsProvider = Provider<ReelActions>(ReelActions.new);
+final reelActionsProvider = Provider<ReelActions>((ref) {
+  final actions = ReelActions(ref);
+  ref.listen(shareCountsProvider, actions._onShareCounts);
+  return actions;
+});

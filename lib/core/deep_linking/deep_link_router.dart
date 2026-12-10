@@ -23,6 +23,7 @@ class DeepLinkRouter {
     void Function(int tabIndex)? tabSetter,
     void Function(String planId, int? dayNumber, String? planLanguage)?
         planNavigator,
+    void Function(String reelId)? reelOpener,
     bool openAsBase = false,
   }) {
     try {
@@ -68,6 +69,15 @@ class DeepLinkRouter {
       if (tabIndex != null && tabSetter != null) {
         WidgetsBinding.instance.addPostFrameCallback((_) {
           tabSetter(tabIndex);
+        });
+      }
+
+      // A reel link lands on Home; the opener then shows it in the Learn
+      // feed. Without one (the Airbridge path) it stays on Home.
+      final reelId = destination.reelId;
+      if (reelId != null && reelOpener != null) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          reelOpener(reelId);
         });
       }
 
@@ -277,6 +287,18 @@ class DeepLinkRouter {
 
     if (segments.length >= 3 &&
         segments[0] == 'open' &&
+        segments[1] == 'reels' &&
+        segments[2].isNotEmpty) {
+      return _DeepLinkDestination(
+        AppRoutes.home,
+        routeKind: 'reel',
+        targetId: segments[2],
+        reelId: segments[2],
+      );
+    }
+
+    if (segments.length >= 3 &&
+        segments[0] == 'open' &&
         segments[1] == 'group-accumulator') {
       final accumulatorId = segments[2];
       final groupId = uri.queryParameters['group'];
@@ -423,6 +445,10 @@ class _DeepLinkDestination {
   /// plan navigator so it can find the enrollment across locale differences.
   final String? planLanguage;
 
+  /// When non-null, the reel the injected `reelOpener` should show in the
+  /// Learn feed once [location] (Home) is up.
+  final String? reelId;
+
   /// `route_kind` and `target_id` carried on `deep_link_opened`.
   final String routeKind;
   final String? targetId;
@@ -436,6 +462,7 @@ class _DeepLinkDestination {
     this.planId,
     this.dayNumber,
     this.planLanguage,
+    this.reelId,
     this.routeKind = 'home',
     this.targetId,
   });

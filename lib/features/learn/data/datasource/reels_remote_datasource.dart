@@ -1,5 +1,4 @@
 import 'package:dio/dio.dart';
-import 'package:flutter/foundation.dart';
 import 'package:flutter_pecha/core/network/interceptors/retry_interceptor.dart';
 import 'package:flutter_pecha/core/config/api_config.dart';
 import 'package:flutter_pecha/features/connect/data/models/connect_post_comment_model.dart';
@@ -20,7 +19,7 @@ class ReelsRemoteDatasource {
   static const _noCache = {'no_cache': true};
 
   /// For POSTs that would repeat their effect if replayed after a lost
-  /// reply (a second comment, share, report or batch of view events).
+  /// reply (a second comment, report or batch of view events).
   static final _noRetry = Options(extra: {RetryInterceptor.noRetryKey: true});
 
   /// `GET /feed/reels`. Omit [cursor] for the first page; [startPostId] puts
@@ -72,21 +71,6 @@ class ReelsRemoteDatasource {
 
   Future<void> unsave(String reelId) =>
       dio.delete<void>('${ApiConfig.postsV2Path}/$reelId/saved');
-
-  /// Records a share and returns the link to send (`url`), or null when the
-  /// server gave none.
-  Future<String?> share(String reelId, {String? channel}) async {
-    final response = await dio.post<Map<String, dynamic>>(
-      '${ApiConfig.postsV2Path}/$reelId/shares',
-      data: {
-        if (channel != null) 'channel': channel,
-        if (_platform case final platform?) 'platform': platform,
-      },
-      options: _noRetry,
-    );
-    final url = response.data?['url'];
-    return url is String && url.isNotEmpty ? url : null;
-  }
 
   Future<void> markNotInterested(String reelId) =>
       dio.put<void>('${ApiConfig.postsV2Path}/$reelId/not-interested');
@@ -142,14 +126,4 @@ class ReelsRemoteDatasource {
 
   Future<void> joinSpace(String spaceId) =>
       dio.post<void>('${ApiConfig.spacesV2Path}/$spaceId/join');
-
-  /// The backend's `SharePlatform` values; null (not sent) anywhere else.
-  static String? get _platform {
-    if (kIsWeb) return 'web';
-    return switch (defaultTargetPlatform) {
-      TargetPlatform.iOS => 'ios',
-      TargetPlatform.android => 'android',
-      _ => null,
-    };
-  }
 }

@@ -1,3 +1,4 @@
+import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_pecha/core/constants/app_assets.dart';
 import 'package:flutter_pecha/core/extensions/context_ext.dart';
@@ -7,13 +8,13 @@ import 'package:flutter_pecha/core/widgets/destructive_confirmation_dialog.dart'
 import 'package:flutter_pecha/features/auth/presentation/providers/state_providers.dart';
 import 'package:flutter_pecha/features/auth/presentation/widgets/login_drawer.dart';
 import 'package:flutter_pecha/features/connect/domain/entities/connect_post_comment.dart';
-import 'package:flutter_pecha/features/connect/presentation/utils/connect_comment_utils.dart';
 import 'package:flutter_pecha/features/connect/presentation/utils/connect_relative_time.dart';
 import 'package:flutter_pecha/features/connect/presentation/widgets/connect_comment_composer.dart';
 import 'package:flutter_pecha/features/group_profile/presentation/providers/group_post_providers.dart';
 import 'package:flutter_pecha/features/learn/domain/entities/reel.dart';
 import 'package:flutter_pecha/features/learn/presentation/providers/reel_actions.dart';
 import 'package:flutter_pecha/features/learn/presentation/providers/reels_providers.dart';
+import 'package:flutter_pecha/features/learn/presentation/utils/reel_comment_author.dart';
 import 'package:flutter_pecha/features/learn/presentation/widgets/reel_rail.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -65,9 +66,10 @@ class _ReelCommentsSheetState extends ConsumerState<_ReelCommentsSheet> {
     _load();
   }
 
-  /// Guests can read, but writing asks them to sign in first.
+  /// Guests, guest accounts included, can read, but writing asks them to
+  /// sign in first.
   void _guardGuest() {
-    if (!_focus.hasFocus || ref.read(reelViewerSignedInProvider)) return;
+    if (!_focus.hasFocus || ref.read(reelViewerCanCommentProvider)) return;
     _focus.unfocus();
     _askSignIn();
   }
@@ -140,7 +142,7 @@ class _ReelCommentsSheetState extends ConsumerState<_ReelCommentsSheet> {
   Future<void> _submit() async {
     final text = _controller.text.trim();
     if (text.isEmpty || _submitting) return;
-    if (!ref.read(reelViewerSignedInProvider)) {
+    if (!ref.read(reelViewerCanCommentProvider)) {
       _askSignIn();
       return;
     }
@@ -166,6 +168,9 @@ class _ReelCommentsSheetState extends ConsumerState<_ReelCommentsSheet> {
 
   Future<void> _delete(ConnectPostComment comment) async {
     final l10n = context.l10n;
+    // The server's answer when the comment is someone else's: the app only
+    // guesses whose a comment is (see [isReelCommentMine]).
+    var notYours = false;
     final deleted = await showDestructiveConfirmationDialog(
       context,
       title: l10n.connect_comment_delete_title,
@@ -177,14 +182,17 @@ class _ReelCommentsSheetState extends ConsumerState<_ReelCommentsSheet> {
               .read(reelsRemoteDatasourceProvider)
               .deleteComment(comment.id);
           return true;
-        } catch (_) {
+        } catch (e) {
+          notYours = e is DioException && e.response?.statusCode == 403;
           return false;
         }
       },
     );
     if (!mounted) return;
     if (deleted != true) {
-      if (deleted == false) _showFailed();
+      if (deleted == false) {
+        _showFailed(notYours ? l10n.learn_comment_delete_not_yours : null);
+      }
       return;
     }
     setState(() {
@@ -194,10 +202,10 @@ class _ReelCommentsSheetState extends ConsumerState<_ReelCommentsSheet> {
     ref.read(reelActionsProvider).setCommentCount(widget.reel.id, _total);
   }
 
-  void _showFailed() {
-    ScaffoldMessenger.maybeOf(
-      context,
-    )?.showSnackBar(SnackBar(content: Text(context.l10n.learn_action_failed)));
+  void _showFailed([String? message]) {
+    ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+      SnackBar(content: Text(message ?? context.l10n.learn_action_failed)),
+    );
   }
 
   @override
@@ -213,16 +221,17 @@ class _ReelCommentsSheetState extends ConsumerState<_ReelCommentsSheet> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final theme = Theme.of(context);
-    final email = ref.watch(userProvider).user?.email;
-    // An owner or admin of the reel's space can delete anyone's comment;
-    // everyone else only their own. Guests aren't asked.
+    final viewer = ref.watch(userProvider).user;
+    // Whoever may publish in the reel's space (`can_create_content`: its
+    // owner, admins and authors, and super admins) can delete anyone's
+    // comment; everyone else only their own. Guests aren't asked.
     final spaceId = widget.reel.space.id;
     final moderates =
         spaceId.isNotEmpty &&
         (ref
                 .watch(groupMyPermissionProvider(spaceId))
                 .valueOrNull
-                ?.isGroupAdmin ??
+                ?.canCreateContent ??
             false);
     final height = MediaQuery.sizeOf(context).height * 0.7;
 
@@ -271,10 +280,7 @@ class _ReelCommentsSheetState extends ConsumerState<_ReelCommentsSheet> {
               );
             }
             final comment = _comments[i];
-            final own = isConnectCommentOwnedByEmail(
-              comment: comment,
-              currentUserEmail: email,
-            );
+            final own = isReelCommentMine(comment, viewer);
             return _CommentTile(
               comment: comment,
               onDelete: own || moderates ? () => _delete(comment) : null,
@@ -351,7 +357,10 @@ class _CommentTile extends StatelessWidget {
                 TextSpan(
                   children: [
                     TextSpan(
-                      text: comment.user.displayName,
+                      text: reelCommentAuthorName(
+                        comment.user,
+                        fallback: context.l10n.group_chat_unknown_sender,
+                      ),
                       style: const TextStyle(fontWeight: FontWeight.w600),
                     ),
                     if (time.isNotEmpty)

@@ -10071,6 +10071,12 @@ abstract class AppLocalizations {
   /// **'Delete comment'**
   String get learn_comment_delete;
 
+  /// Learn comments sheet: the server refused to delete a comment because it is someone else's
+  ///
+  /// In en, this message translates to:
+  /// **'You can only delete your own comments'**
+  String get learn_comment_delete_not_yours;
+
   /// Learn more sheet: hide this reel and show fewer like it
   ///
   /// In en, this message translates to:

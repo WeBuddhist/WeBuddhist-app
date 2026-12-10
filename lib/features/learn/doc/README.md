@@ -42,10 +42,26 @@ routes use it. Sign in normally: the mock accepts any bearer token.
 - Full teaching chip: opens the web link, or the plan's preview or the
   reader on top of the feed (through the app's own `/open/plan/…` and
   `/open/reader/…` links, as a post's link card does).
-- Comments: anyone deletes their own; an owner or admin of the reel's space
-  deletes any (`groupMyPermissionProvider`).
-- Guests watch; every interaction opens `LoginDrawer`. Following shows a
-  sign-in prompt for guests and "Join practice spaces" when empty.
+- Share: sent the way a post is. The link is `/open/reels/{id}`, shortened
+  by `POST /share`; `POST /share/track` (`content_type: post`) counts it only
+  once the share sheet says it was used. `POST /posts/{id}/shares` is not
+  called: it counts when the link is handed out. Needs no sign-in.
+- A reel's link (`/open/reels/{id}`) opens Learn on For you, starting at
+  that reel (`start_post_id`); with the Learn tab off it opens Home.
+- Comments: only a full account writes one; guests and guest accounts get
+  the sign-in sheet (the server would accept a guest account's comment, so
+  the check is the app's). Anyone deletes their own; whoever may publish in
+  the reel's space (`can_create_content` from `groupMyPermissionProvider`)
+  deletes any.
+- Whose comment it is: the API sends no author id, so `isReelCommentMine`
+  goes by email, or by first and last name for a user without an email.
+  Two phone users with one name both see delete; the server refuses the
+  wrong one with 403, shown as "You can only delete your own comments".
+- The comments API returns commenters' emails. Never show, log or send
+  them to analytics: `reelCommentAuthorName` shows a name or "Member".
+- Guests watch and share; every other interaction opens `LoginDrawer`.
+  Following shows a sign-in prompt for guests and "Join practice spaces"
+  when empty.
 - View events (`view_started`, `engaged_view`, `watch_time`, `completed`,
   `full_teaching_tap`) are batched to `POST /posts/events` every 10 s.
 
@@ -91,6 +107,11 @@ learn/
 ## Cross-feature dependencies
 
 - **connect** — comment model and composer, relative time, Discover spaces
+- **core share services** — `resolveShareUrlRef` (short link),
+  `shareCountsProvider` (counting a share; `ReelActions` copies its count
+  onto the rail)
+- **core deep linking** — `DeepLinkUrlBuilder.reelLink`, the router's
+  `reelOpener`, wired in `main.dart`
 - **group_chat** — report sheet and reason wire values
 - **group_profile** — space page route, `GroupViewSource.learn`,
   `groupMyPermissionProvider` (who may delete others' comments)

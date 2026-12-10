@@ -37,6 +37,13 @@ final reelViewerSignedInProvider = Provider<bool>((ref) {
   return ref.watch(authProvider.select((a) => a.isLoggedIn && !a.isGuest));
 });
 
+/// Whether the viewer may comment: signed in with a full account. A guest
+/// account is asked to sign in like any guest; the server would take its
+/// comment, so this check is the app's.
+final reelViewerCanCommentProvider = Provider<bool>((ref) {
+  return ref.watch(authProvider.select((a) => a.hasFullAccount));
+});
+
 class ReelFeedState {
   const ReelFeedState({
     this.reels = const [],

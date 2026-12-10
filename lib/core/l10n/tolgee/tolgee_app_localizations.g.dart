@@ -11572,6 +11572,13 @@ class TolgeeAppLocalizations extends AppLocalizations {
   );
 
   @override
+  String get learn_comment_delete_not_yours => TolgeeBridge.get(
+    localeName,
+    'learn_comment_delete_not_yours',
+    () => _fallback.learn_comment_delete_not_yours,
+  );
+
+  @override
   String get learn_not_interested => TolgeeBridge.get(
     localeName,
     'learn_not_interested',

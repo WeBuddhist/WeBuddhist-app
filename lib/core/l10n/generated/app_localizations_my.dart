@@ -5842,6 +5842,10 @@ class AppLocalizationsMy extends AppLocalizations {
   String get learn_comment_delete => 'Delete comment';
 
   @override
+  String get learn_comment_delete_not_yours =>
+      'You can only delete your own comments';
+
+  @override
   String get learn_not_interested => 'Not interested';
 
   @override
