@@ -10,6 +10,26 @@ import 'package:flutter_test/flutter_test.dart';
 /// number out ("1 comment") is what these languages show for a count of 0.
 const _zeroIsOne = ['hi', 'si'];
 
+/// The text of each `=1` and `one` branch in [message], without the
+/// placeholders inside it: "1 person from {count}" gives "1 person from ".
+Iterable<String> _oneBranches(String message) sync* {
+  for (final branch in RegExp(r'(=1|\bone)\s*\{').allMatches(message)) {
+    final text = StringBuffer();
+    var depth = 1;
+    for (var i = branch.end; i < message.length && depth > 0; i++) {
+      final char = message[i];
+      if (char == '{') {
+        depth++;
+      } else if (char == '}') {
+        depth--;
+      } else if (depth == 1) {
+        text.write(char);
+      }
+    }
+    yield text.toString();
+  }
+}
+
 void main() {
   for (final language in _zeroIsOne) {
     test('$language: no plural spells out "1" where 0 also lands', () {
@@ -22,8 +42,7 @@ void main() {
         if (!value.contains('plural')) return;
         // An explicit zero case is used for 0 before the category is.
         if (RegExp(r'(=0|\bzero)\s*\{').hasMatch(value)) return;
-        final one = RegExp(r'(=1|\bone)\s*\{([^{}]*)\}');
-        if (one.allMatches(value).any((m) => m[2]!.contains(RegExp(r'\d')))) {
+        if (_oneBranches(value).any((text) => text.contains(RegExp(r'\d')))) {
           spelledOut.add(key);
         }
       });

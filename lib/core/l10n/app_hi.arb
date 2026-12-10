@@ -2260,7 +2260,7 @@
     }
   },
   "group_event_manage_attendees_add_pending": "प्रतिभागी ऐप में जोड़ेंगे",
-  "group_event_manage_attendees_add": "{people, plural,\n=1 {प्रतिभागी ऐप में जोड़ते हैं · 1 व्यक्ति से {count}}\nother {प्रतिभागी ऐप में जोड़ते हैं · {people} लोगों से {count}}\n}",
+  "group_event_manage_attendees_add": "{people, plural,\n=1 {प्रतिभागी ऐप में जोड़ते हैं · {people} व्यक्ति से {count}}\nother {प्रतिभागी ऐप में जोड़ते हैं · {people} लोगों से {count}}\n}",
   "@group_event_manage_attendees_add": {
     "placeholders": {
       "count": {

@@ -4621,7 +4621,7 @@ class AppLocalizationsSi extends AppLocalizations {
       people,
       locale: localeName,
       other: 'සහභාගිවන්නන් යෙදුමෙන් එක් කරයි · $people දෙනෙකුගෙන් $count',
-      one: 'සහභාගිවන්නන් යෙදුමෙන් එක් කරයි · එක් අයෙකුගෙන් $count',
+      one: 'සහභාගිවන්නන් යෙදුමෙන් එක් කරයි · $people දෙනෙකුගෙන් $count',
     );
     return '$_temp0';
   }

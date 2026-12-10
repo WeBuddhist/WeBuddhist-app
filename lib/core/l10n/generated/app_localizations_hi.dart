@@ -4610,7 +4610,7 @@ class AppLocalizationsHi extends AppLocalizations {
       people,
       locale: localeName,
       other: 'प्रतिभागी ऐप में जोड़ते हैं · $people लोगों से $count',
-      one: 'प्रतिभागी ऐप में जोड़ते हैं · 1 व्यक्ति से $count',
+      one: 'प्रतिभागी ऐप में जोड़ते हैं · $people व्यक्ति से $count',
     );
     return '$_temp0';
   }
