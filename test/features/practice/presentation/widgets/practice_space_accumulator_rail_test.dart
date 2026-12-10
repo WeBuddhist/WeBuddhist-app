@@ -20,16 +20,24 @@ class _NonlinearScaler extends TextScaler {
   double get textScaleFactor => 2;
 }
 
-GroupPractice _practice(String id, String title) => GroupPractice(
+GroupPractice _practice(
+  String id,
+  String title, {
+  String? groupName = 'Compassionate Youth Association',
+  int target = 100000,
+  int total = 2500,
+  DateTime? endDate,
+}) => GroupPractice(
   type: GroupPracticeType.accumulator,
-  groupName: 'Compassionate Youth Association',
+  groupName: groupName,
   accumulator: GroupAccumulator(
     id: id,
     presetAccumulatorId: 'preset-$id',
     groupId: 'g1',
     title: title,
-    targetCount: 100000,
-    totalCount: 2500,
+    targetCount: target,
+    totalCount: total,
+    endDate: endDate,
   ),
 );
 
@@ -38,10 +46,27 @@ final _practices = [
   _practice('a2', 'The 21 Taras for the Welfare of All Beings everywhere'),
 ];
 
+/// One of each card shape a row can mix: no space name, no target (no
+/// progress or count), a date badge, a long title, a large count.
+final _mixed = [
+  _practice('m1', 'Tara'),
+  _practice('m2', 'Medicine Buddha', groupName: null),
+  _practice('m3', 'Open practice with no target', target: 0),
+  _practice(
+    'm4',
+    '10,000,000 Mani Mantras for His Holiness the Dalai Lama long life',
+    target: 10000000,
+    total: 9876543,
+    endDate: DateTime(2026, 9, 30),
+  ),
+  _practice('m5', 'Vajrasattva', groupName: '', total: 100000),
+];
+
 Future<void> _pump(
   WidgetTester tester, {
   required TextScaler scaler,
   required String language,
+  List<GroupPractice>? practices,
 }) async {
   final locale = Locale(language);
   await tester.pumpWidget(
@@ -54,7 +79,9 @@ Future<void> _pump(
         data: MediaQueryData(size: const Size(400, 900), textScaler: scaler),
         child: Scaffold(
           body: SingleChildScrollView(
-            child: PracticeSpaceAccumulatorRail(practices: _practices),
+            child: PracticeSpaceAccumulatorRail(
+              practices: practices ?? _practices,
+            ),
           ),
         ),
       ),
@@ -113,6 +140,59 @@ void main() {
           _countRect(tester, cards.at(0)).top,
           _countRect(tester, cards.at(1)).top,
         );
+      });
+
+      testWidgets('a row of mixed cards fits at ${entry.key} ($language)', (
+        tester,
+      ) async {
+        await _pump(
+          tester,
+          scaler: entry.value,
+          language: language,
+          practices: _mixed,
+        );
+        expect(tester.takeException(), isNull);
+
+        final cards = find.byType(PracticeSpaceAccumulatorCard);
+        expect(cards, findsNWidgets(_mixed.length));
+        final rects = [
+          for (var i = 0; i < _mixed.length; i++) tester.getRect(cards.at(i)),
+        ];
+
+        // One height for the row, and the row is as tall as its cards.
+        for (final rect in rects) {
+          expect(rect.height, rects.first.height);
+        }
+        expect(
+          tester.getSize(find.byType(PracticeSpaceAccumulatorRail)).height,
+          rects.first.height,
+        );
+
+        // Every card with a target shows its count inside the card, and the
+        // counts sit on one line across the row.
+        final countTops = <double>[];
+        for (var i = 0; i < _mixed.length; i++) {
+          if (_mixed[i].accumulator!.targetCount <= 0) continue;
+          final count = _countRect(tester, cards.at(i));
+          expect(count.top, greaterThanOrEqualTo(rects[i].top));
+          expect(count.bottom, lessThanOrEqualTo(rects[i].bottom));
+          countTops.add(count.top);
+        }
+        expect(countTops, hasLength(4));
+        for (final top in countTops) {
+          expect(top, countTops.first);
+        }
+
+        // The row scrolls to its last card, which ends at the 16 px gutter.
+        final screenWidth = tester.getSize(find.byType(Scaffold)).width;
+        await tester.drag(
+          find.byType(PracticeSpaceAccumulatorRail),
+          const Offset(-3000, 0),
+        );
+        await tester.pumpAndSettle();
+        final last = tester.getRect(cards.last);
+        expect(last.right, screenWidth - 16);
+        expect(last.left, greaterThanOrEqualTo(0));
       });
     }
   }
