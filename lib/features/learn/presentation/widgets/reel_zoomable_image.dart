@@ -43,12 +43,10 @@ class _ReelZoomableImageState extends State<ReelZoomableImage>
         ..onStart = _start
         ..onUpdate = _update
         ..onEnd = _end;
-  late final _back =
-      AnimationController(vsync: this)
-        ..addListener(_onBack)
-        ..addStatusListener((status) {
-          if (status == AnimationStatus.completed) _settle();
-        });
+  /// Made in [initState], not on first use: a lazy one would first be made
+  /// by [dispose] for an image never zoomed, when its ticker can no longer
+  /// look up the tree.
+  late final AnimationController _back;
 
   OverlayEntry? _entry;
   RenderBox? _overlayBox;
@@ -63,6 +61,17 @@ class _ReelZoomableImageState extends State<ReelZoomableImage>
 
   bool get _lifted => _entry != null;
   bool _rebuildLiftedScheduled = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _back =
+        AnimationController(vsync: this)
+          ..addListener(_onBack)
+          ..addStatusListener((status) {
+            if (status == AnimationStatus.completed) _settle();
+          });
+  }
 
   @override
   void didUpdateWidget(covariant ReelZoomableImage oldWidget) {

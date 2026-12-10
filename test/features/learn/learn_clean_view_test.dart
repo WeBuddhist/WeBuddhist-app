@@ -131,8 +131,14 @@ void main() {
 
     await _pinch(tester, 0.6);
     _expectClean(true);
+    // The button's own label: matched on the widget, since some Flutter
+    // versions also report it on the page that holds it.
     expect(
-      find.bySemanticsLabel('Show post details and buttons'),
+      find.byWidgetPredicate(
+        (w) =>
+            w is Semantics &&
+            w.properties.label == 'Show post details and buttons',
+      ),
       findsOneWidget,
     );
 
