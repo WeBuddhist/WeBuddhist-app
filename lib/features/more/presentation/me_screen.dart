@@ -13,6 +13,7 @@ import 'package:flutter_pecha/features/auth/presentation/providers/state_provide
 import 'package:flutter_pecha/features/auth/presentation/utils/auth_analytics.dart';
 import 'package:flutter_pecha/features/auth/presentation/utils/start_sign_in.dart';
 import 'package:flutter_pecha/features/auth/presentation/widgets/login_form_widgets.dart';
+import 'package:flutter_pecha/features/home/presentation/screens/main_navigation_screen.dart';
 import 'package:flutter_pecha/features/more/domain/entities/user_stats.dart';
 import 'package:flutter_pecha/shared/utils/helper_functions.dart';
 import 'package:flutter_pecha/shared/widgets/main_tab_app_bar.dart';
@@ -124,6 +125,15 @@ class _LoggedInProfileState extends ConsumerState<_LoggedInProfile>
   Widget build(BuildContext context) {
     final user = ref.watch(userProvider).user;
     final statsAsync = ref.watch(userStatsFutureProvider);
+
+    // The tab stays alive between visits, so each return refreshes as a
+    // fresh mount used to.
+    ref.listen<bool>(
+      mainNavigationIndexProvider.select((index) => index == MainTab.me.index),
+      (_, isCurrent) {
+        if (isCurrent) _refreshStatsInBackground();
+      },
+    );
 
     if (user == null) {
       return const Center(child: CircularProgressIndicator());

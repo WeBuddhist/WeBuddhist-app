@@ -16,6 +16,7 @@ import 'package:flutter_pecha/features/home/presentation/utils/home_analytics.da
 import 'package:flutter_pecha/features/home/presentation/utils/home_live_event_navigation.dart';
 import 'package:flutter_pecha/features/home/presentation/widgets/verse_of_day_carousel.dart';
 import 'package:flutter_pecha/shared/widgets/reusable_youtube_player.dart';
+import 'package:flutter_pecha/features/home/presentation/screens/main_navigation_screen.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:visibility_detector/visibility_detector.dart';
 import 'package:youtube_player_flutter/youtube_player_flutter.dart';
@@ -82,6 +83,12 @@ class _HomeLiveEventsSectionState extends ConsumerState<HomeLiveEventsSection> {
     ];
     if (events.isEmpty) return const SizedBox.shrink();
     final page = _page.clamp(0, events.length - 1);
+    // Home stays alive behind the other tabs: its stream must not.
+    final isHomeTab = ref.watch(
+      mainNavigationIndexProvider.select(
+        (index) => index == MainTab.home.index,
+      ),
+    );
 
     return Padding(
       padding: const EdgeInsets.only(bottom: HomeScreenConstants.cardSpacing),
@@ -124,6 +131,7 @@ class _HomeLiveEventsSectionState extends ConsumerState<HomeLiveEventsSection> {
                       key: ValueKey(events[index].id),
                       event: events[index],
                       playing: index == page,
+                      active: isHomeTab,
                       muted: _muted,
                       onMutedChanged: (muted) => setState(() => _muted = muted),
                       onTap: () => _open(events[index], index),
@@ -151,6 +159,7 @@ class HomeLiveEventCard extends StatefulWidget {
     required this.event,
     this.onTap,
     this.playing = false,
+    this.active = true,
     this.muted = true,
     this.onMutedChanged,
   });
@@ -160,6 +169,10 @@ class HomeLiveEventCard extends StatefulWidget {
 
   /// The card in view: it plays its stream while on screen.
   final bool playing;
+
+  /// The card's tab is the one on screen. A stream that is [playing] pauses
+  /// while this is false and carries on when it is true again.
+  final bool active;
   final bool muted;
   final ValueChanged<bool>? onMutedChanged;
 
@@ -221,6 +234,7 @@ class _HomeLiveEventCardState extends State<HomeLiveEventCard> {
       final player = _player;
       if (player != null) widget.muted ? player.mute() : player.unMute();
     }
+    if (oldWidget.active != widget.active) _sync();
   }
 
   @override
@@ -229,13 +243,15 @@ class _HomeLiveEventCardState extends State<HomeLiveEventCard> {
     super.dispose();
   }
 
+  bool get _shown => _onScreen && _appShown && widget.active;
+
   /// Plays while the card is on screen and the app in front, pauses else:
   /// covered by another page, on another tab, scrolled away or in the
   /// background.
   void _sync() {
     final player = _player;
     if (player == null || !player.value.isReady) return;
-    if (_onScreen && _appShown) {
+    if (_shown) {
       player.play();
     } else {
       player.pause();
@@ -263,7 +279,7 @@ class _HomeLiveEventCardState extends State<HomeLiveEventCard> {
     if (!mounted) return;
     if (playing && !_started) setState(() => _started = true);
     // Autoplay can start before the card is known to be on screen.
-    if (playing && !(_onScreen && _appShown)) _player?.pause();
+    if (playing && !_shown) _player?.pause();
   }
 
   @override

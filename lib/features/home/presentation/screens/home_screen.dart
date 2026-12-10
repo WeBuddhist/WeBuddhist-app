@@ -58,14 +58,20 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   @override
   void initState() {
     super.initState();
-    _trackHomeViewed();
+    // Built while another tab is on screen (pulled in by a half swipe): not
+    // a view yet. Becoming the current tab is tracked in build.
+    if (ref.read(mainNavigationIndexProvider) == MainTab.home.index) {
+      _trackHomeViewed();
+    }
     // Request notification permissions when home screen loads
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _requestNotificationPermissionsIfNeeded();
     });
   }
 
-  /// Once per mount of the Home tab, with what the providers already hold.
+  /// Once each time Home becomes the tab on screen, with what the providers
+  /// already hold. The tab stays alive between visits, so mounting alone
+  /// would count one view per app run.
   void _trackHomeViewed() {
     final streak = ref.read(streakFutureProvider).valueOrNull;
     ref
@@ -306,6 +312,15 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     final l10n = context.l10n;
     final user = ref.watch(userProvider).user;
     final firstName = user?.visibleNameOrNull ?? user?.username;
+
+    ref.listen<bool>(
+      mainNavigationIndexProvider.select(
+        (index) => index == MainTab.home.index,
+      ),
+      (_, isCurrent) {
+        if (isCurrent) _trackHomeViewed();
+      },
+    );
 
     return Scaffold(
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
