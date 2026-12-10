@@ -1,0 +1,226 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_pecha/features/home/presentation/screens/main_navigation_screen.dart';
+import 'package:flutter_pecha/features/home/presentation/widgets/main_tab_pager.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+/// A stand-in tab: its label, and a counter that only survives if the tab's
+/// state is kept.
+class _Tab extends StatefulWidget {
+  const _Tab(this.index);
+
+  final int index;
+
+  @override
+  State<_Tab> createState() => _TabState();
+}
+
+class _TabState extends State<_Tab> {
+  int _count = 0;
+
+  @override
+  Widget build(BuildContext context) {
+    return Align(
+      alignment: Alignment.topLeft,
+      child: GestureDetector(
+        onTap: () => setState(() => _count++),
+        child: Text('tab${widget.index} count $_count'),
+      ),
+    );
+  }
+}
+
+Finder _tab(int index, {bool skipOffstage = true}) =>
+    find.textContaining('tab$index ', skipOffstage: skipOffstage);
+
+/// Whether the pager itself is hiding tab [index] (as opposed to a route
+/// covering the whole pager).
+bool _hiddenByPager(WidgetTester tester, int index) {
+  Offstage? nearest;
+  tester.element(_tab(index, skipOffstage: false)).visitAncestorElements((
+    ancestor,
+  ) {
+    final widget = ancestor.widget;
+    if (widget is! Offstage) return true;
+    nearest = widget;
+    return false;
+  });
+  return nearest!.offstage;
+}
+
+Future<ProviderContainer> _pump(
+  WidgetTester tester, {
+  bool disableAnimations = false,
+}) async {
+  final container = ProviderContainer();
+  addTearDown(container.dispose);
+  await tester.pumpWidget(
+    UncontrolledProviderScope(
+      container: container,
+      child: MaterialApp(
+        builder:
+            (context, child) => MediaQuery(
+              data: MediaQuery.of(
+                context,
+              ).copyWith(disableAnimations: disableAnimations),
+              child: child!,
+            ),
+        home: const Scaffold(
+          body: MainTabPager(tabs: [_Tab(0), _Tab(1), _Tab(2), _Tab(3)]),
+        ),
+      ),
+    ),
+  );
+  return container;
+}
+
+void _select(ProviderContainer container, int index) =>
+    container.read(mainNavigationIndexProvider.notifier).state = index;
+
+void main() {
+  const halfway = Duration(milliseconds: 150);
+
+  testWidgets('builds only the selected tab at start', (tester) async {
+    await _pump(tester);
+
+    expect(_tab(0), findsOneWidget);
+    for (final other in [1, 2, 3]) {
+      expect(_tab(other, skipOffstage: false), findsNothing);
+    }
+  });
+
+  testWidgets('slides the next tab in from the right', (tester) async {
+    final container = await _pump(tester);
+
+    _select(container, 1);
+    await tester.pump();
+    await tester.pump(halfway);
+
+    expect(_tab(0), findsOneWidget);
+    expect(_tab(1), findsOneWidget);
+    expect(tester.getTopLeft(_tab(0)).dx, lessThan(0));
+    expect(tester.getTopLeft(_tab(1)).dx, greaterThan(0));
+
+    await tester.pumpAndSettle();
+
+    expect(_tab(1), findsOneWidget);
+    expect(tester.getTopLeft(_tab(1)).dx, 0);
+    expect(_tab(0), findsNothing);
+    expect(_tab(0, skipOffstage: false), findsOneWidget);
+  });
+
+  testWidgets('slides an earlier tab in from the left', (tester) async {
+    final container = await _pump(tester);
+    _select(container, 1);
+    await tester.pumpAndSettle();
+
+    _select(container, 0);
+    await tester.pump();
+    await tester.pump(halfway);
+
+    expect(tester.getTopLeft(_tab(0)).dx, lessThan(0));
+    expect(tester.getTopLeft(_tab(1)).dx, greaterThan(0));
+
+    await tester.pumpAndSettle();
+
+    expect(_tab(0), findsOneWidget);
+    expect(_tab(1), findsNothing);
+  });
+
+  testWidgets('a far tab slides in directly, skipping the tabs between', (
+    tester,
+  ) async {
+    final container = await _pump(tester);
+    final width = tester.getSize(find.byType(MainTabPager)).width;
+
+    _select(container, 3);
+    await tester.pump();
+    await tester.pump(halfway);
+
+    // One page away, not three: it is already on screen at the halfway mark.
+    expect(tester.getTopLeft(_tab(3)).dx, inExclusiveRange(0, width));
+    expect(_tab(1, skipOffstage: false), findsNothing);
+    expect(_tab(2, skipOffstage: false), findsNothing);
+
+    await tester.pumpAndSettle();
+
+    expect(_tab(3), findsOneWidget);
+    expect(_tab(1, skipOffstage: false), findsNothing);
+    expect(_tab(2, skipOffstage: false), findsNothing);
+  });
+
+  testWidgets('keeps a tab\'s state after leaving and returning', (
+    tester,
+  ) async {
+    final container = await _pump(tester);
+    await tester.tap(_tab(0));
+    await tester.pump();
+    expect(find.text('tab0 count 1'), findsOneWidget);
+
+    _select(container, 2);
+    await tester.pumpAndSettle();
+    _select(container, 0);
+    await tester.pumpAndSettle();
+
+    expect(find.text('tab0 count 1'), findsOneWidget);
+  });
+
+  testWidgets('a new target during a slide finishes the first one at once', (
+    tester,
+  ) async {
+    final container = await _pump(tester);
+
+    _select(container, 1);
+    await tester.pump();
+    await tester.pump(halfway);
+    _select(container, 2);
+    await tester.pump();
+
+    expect(_hiddenByPager(tester, 0), isTrue);
+
+    await tester.pumpAndSettle();
+
+    expect(_tab(2), findsOneWidget);
+    expect(_tab(1), findsNothing);
+  });
+
+  testWidgets('swaps without a slide when animations are disabled', (
+    tester,
+  ) async {
+    final container = await _pump(tester, disableAnimations: true);
+
+    _select(container, 1);
+    await tester.pump();
+
+    expect(_tab(1), findsOneWidget);
+    expect(tester.getTopLeft(_tab(1)).dx, 0);
+    expect(_tab(0), findsNothing);
+    expect(tester.hasRunningAnimations, isFalse);
+  });
+
+  testWidgets('swaps without a slide while a pushed page covers it', (
+    tester,
+  ) async {
+    final container = await _pump(tester);
+    final navigator = tester.state<NavigatorState>(find.byType(Navigator));
+    navigator.push(
+      MaterialPageRoute<void>(
+        builder: (_) => const Scaffold(body: Text('cover')),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    _select(container, 1);
+    await tester.pump();
+
+    // Already swapped under the cover, so nothing is left to play on return.
+    expect(_hiddenByPager(tester, 0), isTrue);
+    expect(_hiddenByPager(tester, 1), isFalse);
+
+    navigator.pop();
+    await tester.pumpAndSettle();
+
+    expect(_tab(1), findsOneWidget);
+    expect(_tab(0), findsNothing);
+  });
+}
