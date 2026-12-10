@@ -122,6 +122,9 @@ class _PoemsContentState extends State<_PoemsContent> {
               ),
               child: PageView.builder(
                 controller: _pageController,
+                // Stops at its edge, so the rest of a swipe moves on to the next
+                // bottom tab (see MainTabPager).
+                physics: const ClampingScrollPhysics(),
                 // Pages start at the left edge, so the next card peeks in.
                 padEnds: false,
                 itemCount: widget.poems.length,

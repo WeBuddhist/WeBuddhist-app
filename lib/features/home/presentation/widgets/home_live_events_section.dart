@@ -120,6 +120,9 @@ class _HomeLiveEventsSectionState extends ConsumerState<HomeLiveEventsSection> {
             height: HomeLiveEventsSection.cardHeight,
             child: PageView.builder(
               controller: _controller,
+              // Stops at its edge, so the rest of a swipe moves on to the next
+              // bottom tab (see MainTabPager).
+              physics: const ClampingScrollPhysics(),
               itemCount: events.length,
               onPageChanged: (page) => setState(() => _page = page),
               itemBuilder:

@@ -62,6 +62,9 @@ class _VerseOfDayCarouselState extends State<VerseOfDayCarousel> {
           height: verseOfDayCardHeight,
           child: PageView.builder(
             controller: _controller,
+            // Stops at its edge, so the rest of a swipe moves on to the next
+            // bottom tab (see MainTabPager).
+            physics: const ClampingScrollPhysics(),
             itemCount: verses.length,
             onPageChanged: (page) => setState(() => _page = page),
             findChildIndexCallback: _indexOfKey,
