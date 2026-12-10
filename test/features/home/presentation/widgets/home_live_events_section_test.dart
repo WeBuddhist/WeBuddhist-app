@@ -138,6 +138,93 @@ void main() {
       await tester.tap(find.byType(HomeLiveEventCard));
       expect(taps, 1);
     });
+
+    testWidgets('shows the space avatar, title and description below', (
+      tester,
+    ) async {
+      var taps = 0;
+      await pumpCard(
+        tester,
+        HomeLiveEventCard(
+          event: const GroupEvent(
+            id: 'e3',
+            groupId: 'g1',
+            title: 'Morning prayers',
+            description: 'Chanting the Heart Sutra',
+            groupName: 'Sera Monastery',
+          ),
+          onTap: () => taps++,
+        ),
+      );
+      expect(find.byType(HomeLiveEventInfo), findsOneWidget);
+      expect(find.byType(CircleAvatar), findsOneWidget);
+      expect(find.text('Morning prayers'), findsOneWidget);
+      expect(find.text('Chanting the Heart Sutra'), findsOneWidget);
+      // The description wins over the space's name.
+      expect(find.text('Sera Monastery'), findsNothing);
+
+      await tester.tap(find.text('Chanting the Heart Sutra'));
+      expect(taps, 1);
+    });
+  });
+
+  group('HomeLiveEventInfo.subtitleOf', () {
+    test('puts the description on one run of text', () {
+      expect(
+        HomeLiveEventInfo.subtitleOf(
+          const GroupEvent(
+            id: 'e1',
+            groupId: 'g1',
+            title: 'Puja',
+            description: '  Chanting\n\nthe   sutra ',
+          ),
+        ),
+        'Chanting the sutra',
+      );
+    });
+
+    test("falls back to the space's name, then to nothing", () {
+      expect(
+        HomeLiveEventInfo.subtitleOf(
+          const GroupEvent(
+            id: 'e1',
+            groupId: 'g1',
+            title: 'Puja',
+            description: '  ',
+            groupName: 'Sera Monastery',
+          ),
+        ),
+        'Sera Monastery',
+      );
+      expect(
+        HomeLiveEventInfo.subtitleOf(
+          const GroupEvent(id: 'e1', groupId: 'g1', title: 'Puja'),
+        ),
+        isEmpty,
+      );
+    });
+  });
+
+  testWidgets('pages are as tall as the stream plus its tallest line', (
+    tester,
+  ) async {
+    await _pump(
+      tester,
+      const AsyncValue.data([
+        GroupEvent(id: 'e1', groupId: 'g1', title: 'Short'),
+        GroupEvent(
+          id: 'e2',
+          groupId: 'g1',
+          title: 'A much longer title that runs onto a second line for sure',
+          description:
+              'And a description long enough to need two lines of its own '
+              'under the title, cut after the second line',
+        ),
+      ]),
+    );
+    final pages = tester.getSize(find.byType(PageView)).height;
+    expect(pages, greaterThan(HomeLiveEventsSection.cardHeight + 36));
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('the live dot holds still when motion is reduced', (
