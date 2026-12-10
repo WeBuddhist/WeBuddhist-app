@@ -354,6 +354,33 @@ void main() {
       expect(_hiddenByPager(tester, 1), isTrue);
     });
 
+    testWidgets('tapping the tab that is sliding back out selects it', (
+      tester,
+    ) async {
+      final container = await _pump(tester);
+
+      // A swipe towards tab 1, taken back.
+      final gesture = await tester.startGesture(
+        tester.getCenter(find.byType(MainTabPager)),
+      );
+      await gesture.moveBy(const Offset(-50, 0));
+      await gesture.moveBy(const Offset(-400, 0));
+      await _moveTimed(gesture, 150);
+      await gesture.up(timeStamp: const Duration(milliseconds: 1050));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 30));
+      expect(selected(container), 0);
+      expect(_tab(1), findsOneWidget);
+
+      // Its tab is tapped while it is still on the way out.
+      _select(container, 1);
+      await tester.pumpAndSettle();
+
+      expect(_tab(1), findsOneWidget);
+      expect(tester.getTopLeft(_tab(1)).dx, 0);
+      expect(_tab(0), findsNothing);
+    });
+
     testWidgets('a tab dragged almost all the way back is not selected', (
       tester,
     ) async {

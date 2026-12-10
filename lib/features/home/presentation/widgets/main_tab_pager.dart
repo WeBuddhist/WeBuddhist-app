@@ -68,6 +68,9 @@ class _MainTabPagerState extends ConsumerState<MainTabPager>
   /// meanwhile: reaching either end mid-drag decides nothing.
   bool _dragging = false;
 
+  /// A swipe was taken back and the incoming tab is sliding out again.
+  bool _returning = false;
+
   /// Signed drag distance as a fraction of the width: positive pulls in the
   /// next tab, negative the previous one.
   double _dragExtent = 0;
@@ -122,6 +125,7 @@ class _MainTabPagerState extends ConsumerState<MainTabPager>
 
   /// Hides the tab that was pulled in but not selected.
   void _clearIncoming() {
+    _returning = false;
     if (_incoming == null) return;
     setState(() => _incoming = null);
   }
@@ -129,6 +133,7 @@ class _MainTabPagerState extends ConsumerState<MainTabPager>
   /// Makes the incoming tab the current one and hides the old one.
   void _settle() {
     final incoming = _incoming;
+    _returning = false;
     if (incoming == null) return;
     setState(() {
       _current = incoming;
@@ -139,8 +144,23 @@ class _MainTabPagerState extends ConsumerState<MainTabPager>
 
   void _goTo(int target) {
     assert(target >= 0 && target < widget.tabs.length);
-    // A swipe that was just decided: the slide to it is already running.
-    if (target == _incoming && !_dragging) return;
+    if (target == _incoming && !_dragging) {
+      // A swipe that was just decided: the slide to it is already running.
+      if (!_returning) return;
+      // It was on its way out after a swipe taken back, and has now been
+      // picked after all (a tap on its tab): turn the slide round.
+      _returning = false;
+      if (_canSlide) {
+        _slide.animateTo(
+          1,
+          duration: MainTabPager.slideDuration * (1 - _slide.value),
+          curve: Curves.easeOut,
+        );
+      } else {
+        _settle();
+      }
+      return;
+    }
     _dragging = false;
     _handedOff = false;
     if (_incoming != null) {
@@ -343,6 +363,7 @@ class _MainTabPagerState extends ConsumerState<MainTabPager>
       _slide.value = 0;
       _clearIncoming();
     } else {
+      _returning = true;
       _slide.animateBack(
         0,
         duration: MainTabPager.slideDuration * _slide.value,
