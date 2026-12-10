@@ -374,13 +374,16 @@ class _ReelFeed extends ConsumerStatefulWidget {
 }
 
 class _ReelFeedState extends ConsumerState<_ReelFeed> {
-  late final PageController _pages = PageController(
-    initialPage: ref.read(reelFeedProvider(widget.tab)).currentIndex,
-  );
+  late final PageController _pages;
 
   @override
   void initState() {
     super.initState();
+    // Made here, not on first use: an empty feed never builds the pager, and
+    // dispose would then be the first use, when `ref` can no longer be read.
+    _pages = PageController(
+      initialPage: ref.read(reelFeedProvider(widget.tab)).currentIndex,
+    );
     _ensureLoaded();
   }
 
