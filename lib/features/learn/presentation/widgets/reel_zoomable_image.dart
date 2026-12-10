@@ -342,17 +342,33 @@ class _PinchZoomRecognizer extends OneSequenceGestureRecognizer {
   double? _startSpread;
   bool _zooming = false;
 
+  /// The two fingers that started the zoom, while it lasts. Fingers that
+  /// land later are held (so they press nothing under the image) but don't
+  /// move it, and the zoom ends once both of these have lifted.
+  final _zoomFingers = <int>{};
+
+  /// The fingers the pinch is measured from: the zoom's own while zooming,
+  /// else the first two down.
+  Iterable<Offset> get _pinchPoints =>
+      _zooming
+          ? [
+            for (final pointer in _zoomFingers)
+              if (_points[pointer] case final at?) at,
+          ]
+          : _points.values.take(2);
+
   _Pinch get _pinch {
+    final points = _pinchPoints.toList();
+    final count = points.length;
+    if (count == 0) return const _Pinch(Offset.zero, 0, 0);
     var focal = Offset.zero;
-    for (final p in _points.values) {
+    for (final p in points) {
       focal += p;
     }
-    final count = _points.length;
-    if (count == 0) return const _Pinch(Offset.zero, 0, 0);
     focal /= count.toDouble();
     var spread = 0.0;
     if (count >= 2) {
-      for (final p in _points.values) {
+      for (final p in points) {
         spread += (p - focal).distance;
       }
       spread = 2 * spread / count;
@@ -402,9 +418,9 @@ class _PinchZoomRecognizer extends OneSequenceGestureRecognizer {
     _points[event.pointer] = event.position;
     _downAt[event.pointer] = event.position;
     if (_zooming) {
-      // A finger joining a zoom is part of it.
+      // A finger joining a zoom is held, so it presses nothing under the
+      // image, but it doesn't move the zoom.
       resolvePointer(event.pointer, GestureDisposition.accepted);
-      onUpdate?.call(_pinch);
     } else {
       _restartSpread();
     }
@@ -418,6 +434,7 @@ class _PinchZoomRecognizer extends OneSequenceGestureRecognizer {
       if (_zooming) {
         onUpdate?.call(_pinch);
       } else if (_shouldClaim) {
+        _zoomFingers.addAll(_points.keys.take(2));
         _zooming = true;
         resolve(GestureDisposition.accepted);
         onStart?.call(_pinch);
@@ -425,7 +442,16 @@ class _PinchZoomRecognizer extends OneSequenceGestureRecognizer {
     } else if (event is PointerUpEvent || event is PointerCancelEvent) {
       _forget(event.pointer);
       if (_zooming) {
-        if (_points.isNotEmpty) onUpdate?.call(_pinch);
+        if (_zoomFingers.remove(event.pointer)) {
+          if (_zoomFingers.isEmpty) {
+            // Both zoom fingers are up: the zoom is over, though held extra
+            // fingers stay held until they lift.
+            _zooming = false;
+            onEnd?.call();
+          } else {
+            onUpdate?.call(_pinch);
+          }
+        }
       } else {
         // Not a pinch: let go before the arena is swept, or a tap here would
         // be ours by default.
@@ -451,6 +477,7 @@ class _PinchZoomRecognizer extends OneSequenceGestureRecognizer {
   void didStopTrackingLastPointer(int pointer) {
     _points.clear();
     _downAt.clear();
+    _zoomFingers.clear();
     _gone = Offset.zero;
     _slop = null;
     _startSpread = null;

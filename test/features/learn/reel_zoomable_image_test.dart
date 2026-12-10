@@ -362,7 +362,38 @@ void main() {
     expect(tester.widget<ColoredBox>(_image0).color, Colors.black);
   });
 
-  testWidgets('a finger landing on the nav while zoomed joins the pinch', (
+  testWidgets('a third finger neither moves the zoom nor keeps it lifted', (
+    tester,
+  ) async {
+    final app = _Feed();
+    await tester.pumpWidget(app.build());
+    final (first, second) = await _staggeredPinch(tester);
+    final zoomed = tester.getRect(_image0);
+
+    final third = await tester.startGesture(
+      tester.getCenter(find.byKey(const ValueKey('nav'))),
+    );
+    await tester.pump(const Duration(milliseconds: 50));
+    for (var i = 0; i < 10; i++) {
+      await third.moveBy(const Offset(-12, -12));
+      await tester.pump(const Duration(milliseconds: 16));
+    }
+    expect(tester.getRect(_image0), zoomed);
+
+    // The two zoom fingers lift: it springs back with the third still down.
+    await first.up();
+    await second.up();
+    await tester.pumpAndSettle();
+    expect(_lifted(), isFalse);
+    expect(app.zoomEnds, 1);
+
+    await third.up();
+    await tester.pumpAndSettle();
+    expect(app.navTaps, 0);
+    expect(app.feed.page, 0);
+  });
+
+  testWidgets('a finger landing on the nav while zoomed is held', (
     tester,
   ) async {
     final app = _Feed();
