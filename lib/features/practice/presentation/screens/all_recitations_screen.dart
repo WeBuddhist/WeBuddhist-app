@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_pecha/core/constants/app_assets.dart';
 import 'package:flutter_pecha/core/error/failures.dart';
 import 'package:flutter_pecha/core/error/load_error_kind.dart';
+import 'package:flutter_pecha/core/error/user_error_text.dart';
 import 'package:flutter_pecha/core/extensions/context_ext.dart';
 import 'package:flutter_pecha/core/localization/content_language_picker_sheet.dart';
 import 'package:flutter_pecha/core/localization/languages_providers.dart';
@@ -520,6 +521,10 @@ class _AllRecitationsScreenState extends ConsumerState<AllRecitationsScreen> {
       ),
       LoadErrorKind.missing => (null, l10n.noContentAvailable),
       null => (null, null),
+      final LoadErrorKind kind => (
+        l10n.error_server_title,
+        loadErrorKindText(l10n, kind),
+      ),
     };
     return ErrorStateWidget(
       error: state.error!,

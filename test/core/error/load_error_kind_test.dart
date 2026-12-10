@@ -53,7 +53,10 @@ void main() {
         loadErrorKindOf(const SocketException('Failed host lookup')),
         LoadErrorKind.connection,
       );
-      expect(loadErrorKindOf(TimeoutException('slow')), LoadErrorKind.connection);
+      expect(
+        loadErrorKindOf(TimeoutException('slow')),
+        LoadErrorKind.connection,
+      );
       expect(
         loadErrorKindOf(const NetworkFailure('offline')),
         LoadErrorKind.connection,
@@ -77,7 +80,9 @@ void main() {
 
     test('a 5xx', () {
       expect(
-        loadErrorKindOf(_dio(status: 503, error: const ServerException('down'))),
+        loadErrorKindOf(
+          _dio(status: 503, error: const ServerException('down')),
+        ),
         LoadErrorKind.server,
       );
     });
@@ -106,6 +111,53 @@ void main() {
       expect(
         loadErrorKindOf(const NotFoundFailure('no such text')),
         LoadErrorKind.missing,
+      );
+    });
+  });
+
+  group('refused, not broken', () {
+    test('a 401 is a session the server no longer accepts', () {
+      expect(
+        loadErrorKindOf(
+          _dio(
+            status: 401,
+            error: const AuthenticationException('Unauthorized'),
+          ),
+        ),
+        LoadErrorKind.signedOut,
+      );
+      expect(loadErrorKindOf(_dio(status: 401)), LoadErrorKind.signedOut);
+      expect(
+        loadErrorKindOf(const AuthenticationFailure('Unauthorized')),
+        LoadErrorKind.signedOut,
+      );
+    });
+
+    test('a 403 is not allowed', () {
+      expect(
+        loadErrorKindOf(
+          _dio(status: 403, error: const AuthorizationException('Forbidden')),
+        ),
+        LoadErrorKind.forbidden,
+      );
+      expect(loadErrorKindOf(_dio(status: 403)), LoadErrorKind.forbidden);
+      expect(
+        loadErrorKindOf(const AuthorizationFailure('Forbidden')),
+        LoadErrorKind.forbidden,
+      );
+    });
+
+    test('a 429 is too many requests', () {
+      expect(
+        loadErrorKindOf(
+          _dio(status: 429, error: const RateLimitException('Slow down')),
+        ),
+        LoadErrorKind.rateLimited,
+      );
+      expect(loadErrorKindOf(_dio(status: 429)), LoadErrorKind.rateLimited);
+      expect(
+        loadErrorKindOf(const RateLimitFailure('Slow down')),
+        LoadErrorKind.rateLimited,
       );
     });
   });
