@@ -4,6 +4,7 @@ import 'package:flutter_pecha/core/extensions/context_ext.dart';
 import 'package:flutter_pecha/features/auth/presentation/providers/state_providers.dart';
 import 'package:flutter_pecha/features/group_profile/domain/entities/group_accumulator.dart';
 import 'package:flutter_pecha/features/group_profile/domain/entities/group_practice.dart';
+import 'package:flutter_pecha/features/group_profile/presentation/providers/group_accumulator_providers.dart';
 import 'package:flutter_pecha/features/practice/domain/entities/chant_book.dart';
 import 'package:flutter_pecha/features/practice/presentation/providers/chants_page_providers.dart';
 import 'package:flutter_pecha/features/practice/presentation/providers/practice_spaces_providers.dart';
@@ -287,7 +288,8 @@ class PracticeSpaceAccumulatorRail extends StatelessWidget {
       width: double.infinity,
       child: Stack(
         children: [
-          // Sizes the rail; never seen, tapped or read out.
+          // Sizes the rail; never seen, tapped or read out. Its total is
+          // given, so it fetches no accumulator.
           ExcludeSemantics(
             child: IgnorePointer(
               child: Visibility(
@@ -295,9 +297,16 @@ class PracticeSpaceAccumulatorRail extends StatelessWidget {
                 maintainSize: true,
                 maintainAnimation: true,
                 maintainState: true,
-                child: PracticeSpaceAccumulatorCard(
-                  practice: _prototype,
-                  accumulator: _prototype.accumulator!,
+                child: ProviderScope(
+                  overrides: [
+                    groupAccumulatorTotalCountProvider.overrideWith(
+                      (ref, _) => 0,
+                    ),
+                  ],
+                  child: PracticeSpaceAccumulatorCard(
+                    practice: _prototype,
+                    accumulator: _prototype.accumulator!,
+                  ),
                 ),
               ),
             ),

@@ -3,8 +3,10 @@ import 'package:flutter_pecha/core/l10n/generated/app_localizations.dart';
 import 'package:flutter_pecha/core/theme/app_theme.dart';
 import 'package:flutter_pecha/features/group_profile/domain/entities/group_accumulator.dart';
 import 'package:flutter_pecha/features/group_profile/domain/entities/group_practice.dart';
+import 'package:flutter_pecha/features/group_profile/presentation/providers/group_accumulator_providers.dart';
 import 'package:flutter_pecha/features/practice/presentation/widgets/practice_space_cards.dart';
 import 'package:flutter_pecha/features/practice/presentation/widgets/practice_spaces_section.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 /// Android 14+ style scaling: small text doubles, large text grows less.
@@ -74,17 +76,23 @@ Future<void> _pump(
   addTearDown(tester.view.reset);
   final locale = Locale(language);
   await tester.pumpWidget(
-    MaterialApp(
-      locale: locale,
-      theme: AppTheme.lightTheme(locale),
-      localizationsDelegates: AppLocalizations.localizationsDelegates,
-      supportedLocales: AppLocalizations.supportedLocales,
-      home: MediaQuery(
-        data: MediaQueryData(size: Size(width, 900), textScaler: scaler),
-        child: Scaffold(
-          body: SingleChildScrollView(
-            child: PracticeSpaceAccumulatorRail(
-              practices: practices ?? _practices,
+    ProviderScope(
+      // No detail loads, so each card shows the total the list sent.
+      overrides: [
+        groupAccumulatorTotalCountProvider.overrideWith((ref, _) => null),
+      ],
+      child: MaterialApp(
+        locale: locale,
+        theme: AppTheme.lightTheme(locale),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: MediaQuery(
+          data: MediaQueryData(size: Size(width, 900), textScaler: scaler),
+          child: Scaffold(
+            body: SingleChildScrollView(
+              child: PracticeSpaceAccumulatorRail(
+                practices: practices ?? _practices,
+              ),
             ),
           ),
         ),

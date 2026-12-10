@@ -16,7 +16,13 @@ class ScreenCacheStore {
 
   /// Entries kept per key group (one language/user of one screen).
   static const int defaultGroupLimit = 200;
-  static const Map<String, int> groupLimits = {'text_details': 50};
+  static const Map<String, int> groupLimits = {
+    'text_details': 50,
+    // Accumulation cards store a detail each to show their total, in the
+    // group the accumulation pages use. Room for both, so browsing cards
+    // does not push out the pages a user opens.
+    'group_accumulator': 600,
+  };
   static const String _indexPrefix = '${versionPrefix}__index:';
 
   final Map<String, Future<String>> _inFlight = {};

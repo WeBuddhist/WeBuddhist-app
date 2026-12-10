@@ -8,8 +8,10 @@ import 'package:flutter_pecha/features/connect/presentation/utils/connect_ended_
 import 'package:flutter_pecha/features/group_profile/domain/entities/group_accumulator.dart';
 import 'package:flutter_pecha/features/group_profile/domain/entities/group_practice.dart';
 import 'package:flutter_pecha/features/group_profile/domain/entities/group_profile.dart';
+import 'package:flutter_pecha/features/group_profile/presentation/providers/group_accumulator_providers.dart';
 import 'package:flutter_pecha/features/home/presentation/widgets/series_plan_card_widgets.dart';
 import 'package:flutter_pecha/features/plans/data/utils/plan_date_format.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
@@ -295,7 +297,13 @@ class PracticeSpacePlanListTile extends StatelessWidget {
 
 /// A space accumulation in a Practice tab rail: cover with its dates, the
 /// space, the title, and the progress toward the target.
-class PracticeSpaceAccumulatorCard extends StatelessWidget {
+///
+/// The feed that lists accumulations sends no total, so the card reads it
+/// from the accumulator's detail ([groupAccumulatorTotalCountProvider]),
+/// as its page does. Until that arrives, and if it fails, the card shows
+/// the list's total if it sent one; else the bar is empty and no numbers
+/// show: an unknown total is never drawn as 0.
+class PracticeSpaceAccumulatorCard extends ConsumerWidget {
   const PracticeSpaceAccumulatorCard({
     super.key,
     required this.practice,
@@ -341,7 +349,7 @@ class PracticeSpaceAccumulatorCard extends StatelessWidget {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final secondary =
         isDark ? AppColors.textTertiaryDark : AppColors.textSecondary;
@@ -359,8 +367,16 @@ class PracticeSpaceAccumulatorCard extends StatelessWidget {
       intlFormatLocaleOf(context),
     );
     final target = accumulator.targetCount;
+    // The detail's total, as the accumulator's page shows; a total the list
+    // sent stands in until it loads. A card without a target shows no
+    // progress, so it asks for nothing.
+    final total =
+        target <= 0
+            ? null
+            : ref.watch(groupAccumulatorTotalCountProvider(accumulator.id)) ??
+                accumulator.totalCount;
     final progress =
-        target > 0 ? (accumulator.totalCount / target).clamp(0.0, 1.0) : 0.0;
+        total != null && target > 0 ? (total / target).clamp(0.0, 1.0) : 0.0;
     final groupName = practice.groupName?.trim() ?? '';
 
     final details = Padding(
@@ -412,17 +428,20 @@ class PracticeSpaceAccumulatorCard extends StatelessWidget {
               children: [
                 Expanded(
                   child: Text(
-                    '${numberFormat.format(accumulator.totalCount)} / '
-                    '${numberFormat.format(target)}',
+                    total == null
+                        ? ''
+                        : '${numberFormat.format(total)} / '
+                            '${numberFormat.format(target)}',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(fontSize: 11, color: secondary),
                   ),
                 ),
-                Text(
-                  '${(progress * 100).floor()}%',
-                  style: TextStyle(fontSize: 11, color: secondary),
-                ),
+                if (total != null)
+                  Text(
+                    '${GroupAccumulator.percentOf(total, target)}%',
+                    style: TextStyle(fontSize: 11, color: secondary),
+                  ),
               ],
             ),
           ],
