@@ -4,6 +4,7 @@ import 'package:flutter_pecha/core/extensions/context_ext.dart';
 import 'package:flutter_pecha/core/theme/app_colors.dart';
 import 'package:flutter_pecha/core/widgets/error_state_widget.dart';
 import 'package:flutter_pecha/features/practice/presentation/providers/practice_recitations_paginated_provider.dart';
+import 'package:flutter_pecha/features/practice/presentation/widgets/chants/chant_load_notice.dart';
 import 'package:flutter_pecha/features/practice/presentation/widgets/practice_chant_list_tile.dart';
 import 'package:flutter_pecha/features/recitation/data/models/recitation_model.dart';
 import 'package:flutter_pecha/features/recitation/presentation/widgets/recitation_list_skeleton.dart';
@@ -244,8 +245,14 @@ class _AddChantsToCollectionScreenState
     }
 
     if (state.error != null && state.recitations.isEmpty) {
+      final (title, message) = chantLoadErrorText(
+        context.l10n,
+        state.errorKind,
+      );
       return ErrorStateWidget(
         error: state.error!,
+        customTitle: title,
+        customMessage: message,
         onRetry:
             () =>
                 ref
