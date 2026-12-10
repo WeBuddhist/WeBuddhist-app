@@ -320,14 +320,13 @@ class _ReelVideoPageState extends State<ReelVideoPage>
                           color: LearnStyle.scrim,
                           shape: BoxShape.circle,
                         ),
-                        child: Padding(
-                          // The play glyph sits 3pt right of centre, as drawn.
-                          padding: EdgeInsets.only(left: 6),
-                          child: Icon(
-                            AppAssets.play,
-                            size: 36,
-                            color: Colors.white,
-                          ),
+                        // Phosphor's play glyph is already optically
+                        // centred in its box (the triangle's centroid sits
+                        // on the box centre), so it needs no nudge.
+                        child: Icon(
+                          AppAssets.play,
+                          size: 36,
+                          color: Colors.white,
                         ),
                       ),
                     ),
