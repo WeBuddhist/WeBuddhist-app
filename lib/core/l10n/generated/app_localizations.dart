@@ -10172,6 +10172,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'2x'**
   String get learn_speed_2x;
+
+  /// Learn feed, clean view (pinched in so only the video shows): screen-reader label of the bottom-right button that brings the post details and buttons back
+  ///
+  /// In en, this message translates to:
+  /// **'Show post details and buttons'**
+  String get learn_clean_view_exit;
 }
 
 class _AppLocalizationsDelegate

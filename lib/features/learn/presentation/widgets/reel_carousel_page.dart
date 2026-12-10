@@ -26,6 +26,8 @@ class ReelCarouselPage extends StatefulWidget {
     required this.handlers,
     required this.events,
     required this.onFinished,
+    this.cleanView = false,
+    this.onCleanViewChanged,
   });
 
   final Reel reel;
@@ -42,6 +44,10 @@ class ReelCarouselPage extends StatefulWidget {
   /// The last slide has been shown for [lastSlideHold], with [autoAdvance]
   /// on.
   final VoidCallback onFinished;
+
+  /// Clean view is on (see [ReelChrome.cleanView]); held by the screen.
+  final bool cleanView;
+  final ValueChanged<bool>? onCleanViewChanged;
 
   static const lastSlideHold = Duration(seconds: 4);
 
@@ -221,6 +227,13 @@ class _ReelCarouselPageState extends State<ReelCarouselPage>
           );
         },
       ),
+      cleanView: widget.cleanView,
+      onCleanViewChanged: widget.onCleanViewChanged,
+      // Pinching out on a carousel is for zooming the image, so only the
+      // minimize button leaves clean view here. MERGE NOTE: the chrome
+      // claims only closing fingers, zoom only opening ones; see the note in
+      // ReelChrome's build.
+      pinchOutExits: false,
       topRight: many ? LearnPill(label: counter) : null,
       aboveInfo: many ? _Dots(count: images.length, index: _index) : null,
     );
