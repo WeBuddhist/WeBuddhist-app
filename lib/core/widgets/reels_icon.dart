@@ -1,10 +1,9 @@
 import 'package:flutter/widgets.dart';
 
-/// The Learn tab's reels glyph: a rounded square with a clapperboard band on
-/// top (split off by a line, two slashes in it) and a play triangle below.
-/// Phosphor doesn't ship one, so it is drawn on Phosphor's 256×256 grid,
-/// Regular at a 16 stroke with round caps and joins, and Fill as the solid
-/// square with the band line, slashes and triangle cut out of it.
+/// The Learn tab's reels glyph: a portrait rounded rectangle, like a phone
+/// screen, with a play triangle in the middle. Phosphor doesn't ship one, so
+/// it is drawn on Phosphor's 256×256 grid: Regular at a 16 stroke with round
+/// caps and joins, and Fill as the solid rectangle with the triangle cut out.
 ///
 /// Like [Icon], it takes its size and colour from the ambient [IconTheme]
 /// unless [size] or [color] is given.
@@ -34,20 +33,15 @@ class _ReelsPainter extends CustomPainter {
   final bool fill;
   final Color color;
 
-  // The band line and the slashes in the band above it.
-  static const _bandY = 92.0;
-  static const _slashes = [
-    (Offset(95, 40), Offset(117, _bandY)),
-    (Offset(146, 40), Offset(168, _bandY)),
-  ];
-
-  // The play triangle, centred (by eye) in the area under the band.
-  static final _play =
-      Path()
-        ..moveTo(110, 128)
-        ..lineTo(110, 180)
-        ..lineTo(155, 154)
-        ..close();
+  /// A play triangle pointing right, its centroid at the grid's centre.
+  static Path _play({required double width, required double height}) {
+    final left = 128 - width / 3;
+    return Path()
+      ..moveTo(left, 128 - height / 2)
+      ..lineTo(left, 128 + height / 2)
+      ..lineTo(left + width, 128)
+      ..close();
+  }
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -71,47 +65,30 @@ class _ReelsPainter extends CustomPainter {
           ..strokeJoin = StrokeJoin.round;
 
     canvas.drawRRect(
-      RRect.fromLTRBR(40, 40, 216, 216, const Radius.circular(44)),
+      RRect.fromLTRBR(56, 40, 200, 216, const Radius.circular(44)),
       paint,
     );
-    canvas.drawLine(const Offset(40, _bandY), const Offset(216, _bandY), paint);
-    for (final (from, to) in _slashes) {
-      canvas.drawLine(from, to, paint);
-    }
-    canvas.drawPath(_play, paint);
+    canvas.drawPath(_play(width: 46, height: 54), paint);
   }
 
   void _paintFill(Canvas canvas) {
-    // The square's outer edge matches the outline's, so the selected icon
+    // The rectangle's outer edge matches the outline's, so the selected icon
     // isn't smaller than the unselected one.
     canvas.saveLayer(const Rect.fromLTWH(0, 0, 256, 256), Paint());
     canvas.drawRRect(
-      RRect.fromLTRBR(32, 32, 224, 224, const Radius.circular(52)),
+      RRect.fromLTRBR(48, 32, 208, 224, const Radius.circular(52)),
       Paint()..color = color,
     );
 
-    final cut =
-        Paint()
-          ..blendMode = BlendMode.clear
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 16
-          ..strokeCap = StrokeCap.butt;
-    // Run the cuts past the edges so they go clean through.
-    canvas.drawLine(const Offset(0, _bandY), const Offset(256, _bandY), cut);
-    for (final (from, to) in _slashes) {
-      final step = (to - from) / (to.dy - from.dy);
-      canvas.drawLine(from - step * 16, to + step * 4, cut);
-    }
-
-    // A slightly smaller triangle, its corners rounded by a thinner stroke,
-    // so the hole reads the same size as the outline's triangle.
+    // The triangle's corners are rounded by stroking the hole as well.
     final hole =
         Paint()
           ..blendMode = BlendMode.clear
-          ..strokeWidth = 8
+          ..strokeWidth = 12
           ..strokeJoin = StrokeJoin.round;
-    canvas.drawPath(_play, hole..style = PaintingStyle.fill);
-    canvas.drawPath(_play, hole..style = PaintingStyle.stroke);
+    final play = _play(width: 50, height: 58);
+    canvas.drawPath(play, hole..style = PaintingStyle.fill);
+    canvas.drawPath(play, hole..style = PaintingStyle.stroke);
     canvas.restore();
   }
 

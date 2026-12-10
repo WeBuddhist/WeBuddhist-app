@@ -81,25 +81,22 @@ void main() {
   testWidgets('regular is an outline in the IconTheme colour', (tester) async {
     final pixels = await _pixels(tester, const ReelsIcon());
 
-    expect(_at(pixels, 40, 150), _red, reason: 'left side of the square');
-    expect(_at(pixels, 128, 92), _red, reason: 'the band line');
-    expect(_at(pixels, 106, 66), _red, reason: 'the first slash');
-    expect(_at(pixels, 110, 154), _red, reason: 'the play triangle');
-    expect(_at(pixels, 70, 190), _clear, reason: 'inside the square');
-    expect(_at(pixels, 10, 10), _clear, reason: 'outside the square');
+    expect(_at(pixels, 56, 128), _red, reason: 'left side of the rectangle');
+    expect(_at(pixels, 128, 40), _red, reason: 'top of the rectangle');
+    expect(_at(pixels, 113, 128), _red, reason: 'the play triangle');
+    expect(_at(pixels, 128, 128), _clear, reason: 'the triangle is open');
+    expect(_at(pixels, 80, 190), _clear, reason: 'inside the rectangle');
+    expect(_at(pixels, 30, 128), _clear, reason: 'beside it: it is portrait');
   });
 
-  testWidgets('fill is solid with the band, slashes and play cut out', (
-    tester,
-  ) async {
+  testWidgets('fill is solid with the play cut out', (tester) async {
     final pixels = await _pixels(tester, const ReelsIcon(fill: true));
 
-    expect(_at(pixels, 70, 190), _red, reason: 'the square is solid');
-    expect(_at(pixels, 70, 60), _red, reason: 'the band is solid');
-    expect(_at(pixels, 128, 92), _clear, reason: 'the band line is cut');
-    expect(_at(pixels, 106, 66), _clear, reason: 'the first slash is cut');
-    expect(_at(pixels, 157, 66), _clear, reason: 'the second slash is cut');
-    expect(_at(pixels, 125, 154), _clear, reason: 'the play is cut');
-    expect(_at(pixels, 10, 10), _clear, reason: 'outside the square');
+    expect(_at(pixels, 80, 190), _red, reason: 'the rectangle is solid');
+    expect(_at(pixels, 52, 128), _red, reason: 'as wide as the outline');
+    expect(_at(pixels, 128, 128), _clear, reason: 'the play is cut');
+    expect(_at(pixels, 150, 128), _clear, reason: 'up to its tip');
+    expect(_at(pixels, 40, 128), _clear, reason: 'beside it: it is portrait');
+    expect(_at(pixels, 10, 10), _clear, reason: 'outside the rectangle');
   });
 }
