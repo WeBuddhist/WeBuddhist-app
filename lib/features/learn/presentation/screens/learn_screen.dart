@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_pecha/core/analytics/share_analytics.dart';
 import 'package:flutter_pecha/core/config/router/app_routes.dart';
 import 'package:flutter_pecha/core/constants/app_assets.dart';
+import 'package:flutter_pecha/core/deep_linking/deep_link_url_builder.dart';
 import 'package:flutter_pecha/core/extensions/context_ext.dart';
 import 'package:flutter_pecha/core/utils/url_opener.dart';
 import 'package:flutter_pecha/features/auth/presentation/widgets/login_drawer.dart';
@@ -153,11 +154,25 @@ class _LearnScreenState extends ConsumerState<LearnScreen> {
       if (!await _actions.joinSpace(reel.space)) _failed();
     },
     onFullTeaching: (reel) async {
-      final url = reel.fullTeaching?.url;
-      if (url == null) return;
-      if (!await openLink(url)) _failed();
+      final teaching = reel.fullTeaching;
+      if (teaching == null) return;
+      if (!await openLink(_fullTeachingLink(teaching))) _failed();
     },
   );
+
+  /// A web link as it is. A plan or a text as the app's own link to it, so
+  /// it opens on top of the feed the way a plan or text linked from a post
+  /// does: the plan's preview, or the reader.
+  static String _fullTeachingLink(ReelFullTeaching teaching) {
+    final target = teaching.targetId ?? '';
+    return switch (teaching.type) {
+      ReelFullTeachingType.url => teaching.url ?? '',
+      ReelFullTeachingType.plan =>
+        DeepLinkUrlBuilder.planLink(planId: target).toString(),
+      ReelFullTeachingType.text =>
+        DeepLinkUrlBuilder.readerLink(textId: target).toString(),
+    };
+  }
 
   Future<void> _share(Reel reel) async {
     if (!_requireSignIn('share')) return;
@@ -239,6 +254,7 @@ class _LearnScreenState extends ConsumerState<LearnScreen> {
         key: ValueKey(tab),
         tab: tab,
         visible: visible,
+        holdAdvance: _sheetOpen,
         handlers: _handlers,
       );
     }
@@ -340,11 +356,17 @@ class _ReelFeed extends ConsumerStatefulWidget {
     super.key,
     required this.tab,
     required this.visible,
+    required this.holdAdvance,
     required this.handlers,
   });
 
   final ReelFeedTab tab;
   final bool visible;
+
+  /// One of the feed's sheets (comments, •••, report) is open over a reel
+  /// that keeps playing: it loops there instead of moving on, so the reel
+  /// under the sheet stays the one the sheet is about.
+  final bool holdAdvance;
   final ReelHandlers handlers;
 
   @override
@@ -403,7 +425,8 @@ class _ReelFeedState extends ConsumerState<_ReelFeed> {
     final state = ref.watch(reelFeedProvider(widget.tab));
     final notifier = ref.read(reelFeedProvider(widget.tab).notifier);
     final events = ref.watch(reelEventsQueueProvider);
-    final autoAdvance = ref.watch(reelAutoAdvanceProvider);
+    final autoAdvance =
+        ref.watch(reelAutoAdvanceProvider) && !widget.holdAdvance;
     final l10n = context.l10n;
 
     if (!state.hasLoaded && !state.isLoading) _ensureLoaded();

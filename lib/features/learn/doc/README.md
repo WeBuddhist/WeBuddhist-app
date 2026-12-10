@@ -39,8 +39,11 @@ routes use it. Sign in normally: the mock accepts any bearer token.
 - ••• sheet: Not interested (with Undo), Report (reuses the chat report
   sheet's reasons), Auto-advance (opt-in, on this device).
 - Space row: avatar and name open the space page; Join until joined.
-- Full teaching chip: opens `full_teaching.url`. Plan and text teachings
-  parse but don't show yet (their screens need data loaded first).
+- Full teaching chip: opens the web link, or the plan's preview or the
+  reader on top of the feed (through the app's own `/open/plan/…` and
+  `/open/reader/…` links, as a post's link card does).
+- Comments: anyone deletes their own; an owner or admin of the reel's space
+  deletes any (`groupMyPermissionProvider`).
 - Guests watch; every interaction opens `LoginDrawer`. Following shows a
   sign-in prompt for guests and "Join practice spaces" when empty.
 - View events (`view_started`, `engaged_view`, `watch_time`, `completed`,
@@ -60,6 +63,7 @@ learn/
     │   ├── reel_actions.dart      # optimistic like/save/join/not interested
     │   └── reel_events.dart       # event batching, per-reel view session
     ├── screens/learn_screen.dart  # tabs, feed pager, handlers, empty states
+    ├── utils/reel_wakelock.dart   # screen stays on while a reel plays
     └── widgets/
         ├── learn_style.dart       # motion tokens, Figma colours and type
         ├── reel_chrome.dart       # veils, rail, post info, gestures, heart
@@ -71,11 +75,16 @@ learn/
 ```
 
 - Feeds live for the app's lifetime (returning to the tab resumes in
-  place) and start over when the user signs in or out.
+  place) and start over when the user signs in or out. For you then opens
+  on the reel that was on screen (`start_post_id`), so a guest who signed in
+  to like a reel comes back to it. The like itself isn't repeated.
 - `PageView(allowImplicitScrolling: true)` keeps the visible reel and its
   neighbours built, so at most three video players exist.
 - Playback follows `ModalRoute.isCurrentOf`: a pushed page or the sign-in
-  sheet pauses it; the feed's own sheets don't.
+  sheet pauses it; the feed's own sheets don't. Auto-advance waits while one
+  of those sheets is open, so the reel under it stays the one it's about.
+- The screen stays on while a video plays and while a carousel waits to
+  move on (`wakelock_plus`); a paused or finished reel lets it sleep.
 - The tab is `MainTab.learn` (index 4, appended so older indexes keep their
   meaning) and drawn in the middle of the bar, which turns black on Learn.
 
@@ -83,7 +92,8 @@ learn/
 
 - **connect** — comment model and composer, relative time, Discover spaces
 - **group_chat** — report sheet and reason wire values
-- **group_profile** — space page route, `GroupViewSource.learn`
+- **group_profile** — space page route, `GroupViewSource.learn`,
+  `groupMyPermissionProvider` (who may delete others' comments)
 - **auth** — `LoginDrawer`, `authProvider`
 - **core** — Dio client and interceptors, `ProtectedRoutes`, l10n, url opener
 

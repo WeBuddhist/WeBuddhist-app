@@ -25,12 +25,7 @@ class ReelPostInfo extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // Plan and text teachings need their own screens loaded first; until
-    // those are wired, only web links show the chip.
-    final fullTeaching =
-        reel.fullTeaching?.type == ReelFullTeachingType.url
-            ? reel.fullTeaching
-            : null;
+    final fullTeaching = reel.fullTeaching;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,

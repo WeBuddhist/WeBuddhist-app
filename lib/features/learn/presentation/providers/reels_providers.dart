@@ -96,7 +96,8 @@ class ReelFeedState {
 /// One Learn feed. Pages with the server's cursor and loads the next page
 /// when [prefetchRemaining] reels are left. Kept for the app's lifetime so
 /// leaving and returning to the tab resumes in place; signing in or out
-/// starts it over (likes, saves and Following are the user's).
+/// starts it over (likes, saves and Following are the user's), with For you
+/// opening on the reel that was on screen.
 class ReelFeedNotifier extends StateNotifier<ReelFeedState> {
   ReelFeedNotifier({
     required this.tab,
@@ -117,10 +118,30 @@ class ReelFeedNotifier extends StateNotifier<ReelFeedState> {
   /// Bumped by every [refresh], so a page requested before it is dropped.
   int _generation = 0;
 
+  /// The reel to open on after [restartForViewer], until a page has loaded.
+  String? _resumeAt;
+
   /// Loads the first page unless one is already here or on its way.
   Future<void> ensureLoaded({String? startPostId}) async {
     if (state.hasLoaded || state.isLoading) return;
     await refresh(startPostId: startPostId);
+  }
+
+  /// The viewer signed in or out: everything here was the other viewer's
+  /// (likes, saves, Following), so the feed starts over. For you then opens
+  /// on the reel that was on screen, so a guest who signed in to like a reel
+  /// comes back to it. Following has no such start (`start_post_id` is For
+  /// you's only).
+  void restartForViewer() {
+    if (!mounted) return;
+    _generation++;
+    if (tab == ReelFeedTab.forYou) {
+      // Sign-in changes the account in more than one step; a restart of an
+      // already empty feed keeps the reel the first one noted.
+      final current = state.reels.elementAtOrNull(state.currentIndex)?.id;
+      _resumeAt = current ?? _resumeAt;
+    }
+    state = const ReelFeedState();
   }
 
   /// Starts the feed over (a new For you session on the server).
@@ -135,10 +156,11 @@ class ReelFeedNotifier extends StateNotifier<ReelFeedState> {
       final page = await _datasource.fetchFeed(
         tab: tab,
         limit: pageSize,
-        startPostId: startPostId,
+        startPostId: startPostId ?? _resumeAt,
         translationLanguage: _translationLanguage(),
       );
       if (!mounted || generation != _generation) return;
+      _resumeAt = null;
       state = ReelFeedState(
         reels: _dedupe(page.reels),
         nextCursor: page.nextCursor,
@@ -255,17 +277,19 @@ final reelFeedProvider =
       ref,
       tab,
     ) {
-      // Another account gets a fresh feed: its own likes, saves and
-      // Following. A guest account signing in to an existing account stays
-      // signed in, so the guest-account flag is part of the identity too.
-      ref.watch(
-        authProvider.select((a) => (a.isLoggedIn, a.isGuest, a.isGuestAccount)),
-      );
-      return ReelFeedNotifier(
+      final notifier = ReelFeedNotifier(
         tab: tab,
         datasource: ref.watch(reelsRemoteDatasourceProvider),
         translationLanguage: () => ref.read(contentLanguageProvider),
       );
+      // Another account gets a fresh feed: its own likes, saves and
+      // Following. A guest account signing in to an existing account stays
+      // signed in, so the guest-account flag is part of the identity too.
+      ref.listen(
+        authProvider.select((a) => (a.isLoggedIn, a.isGuest, a.isGuestAccount)),
+        (_, _) => notifier.restartForViewer(),
+      );
+      return notifier;
     });
 
 /// Opt-in, on this device: move to the next reel when a video ends or a

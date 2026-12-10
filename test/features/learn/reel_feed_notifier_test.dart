@@ -23,6 +23,9 @@ class _FakeDatasource extends ReelsRemoteDatasource {
 
   final Map<String?, ReelFeedPage> pages;
   final requests = <String?>[];
+
+  /// The `start_post_id` of each request, in order.
+  final starts = <String?>[];
   Object? failWith;
 
   /// When set, a request for this cursor waits for it.
@@ -39,17 +42,18 @@ class _FakeDatasource extends ReelsRemoteDatasource {
     String? translationLanguage,
   }) async {
     requests.add(cursor);
+    starts.add(startPostId);
     if (cursor == holdCursor) await hold?.future;
     if (failWith case final error?) throw error;
     return pages[cursor]!;
   }
 }
 
-ReelFeedNotifier _notifier(_FakeDatasource ds) => ReelFeedNotifier(
-  tab: ReelFeedTab.forYou,
-  datasource: ds,
-  translationLanguage: () => 'en',
-);
+ReelFeedNotifier _notifier(
+  _FakeDatasource ds, {
+  ReelFeedTab tab = ReelFeedTab.forYou,
+}) =>
+    ReelFeedNotifier(tab: tab, datasource: ds, translationLanguage: () => 'en');
 
 void main() {
   test('loads, pages when three are left, and shows a repeat once', () async {
@@ -182,5 +186,86 @@ void main() {
 
     feed.restoreReel(b, at);
     expect(feed.state.reels[feed.state.currentIndex].id, 'd');
+  });
+
+  group('a new viewer (sign-in or sign-out)', () {
+    _FakeDatasource fiveReels() => _FakeDatasource({
+      null: ReelFeedPage(
+        reels: [for (final id in 'abcde'.split('')) _reel(id)],
+      ),
+    });
+
+    test('For you starts over on the reel that was on screen', () async {
+      final ds = fiveReels();
+      final feed = _notifier(ds);
+      await feed.ensureLoaded();
+      feed.setCurrentIndex(2); // 'c'
+
+      feed.restartForViewer();
+      expect(feed.state.hasLoaded, isFalse);
+      expect(feed.state.reels, isEmpty);
+
+      await feed.ensureLoaded();
+      expect(ds.starts, [null, 'c']);
+      expect(feed.state.currentIndex, 0);
+
+      // Only that once: a later refresh is an ordinary new session.
+      await feed.refresh();
+      expect(ds.starts.last, isNull);
+    });
+
+    test('a second account change before the reload keeps the reel', () async {
+      final ds = fiveReels();
+      final feed = _notifier(ds);
+      await feed.ensureLoaded();
+      feed.setCurrentIndex(3); // 'd'
+
+      // Sign-in changes the account in steps; the reload the first step
+      // started is still out when the second arrives.
+      feed.restartForViewer();
+      ds
+        ..hold = Completer<void>()
+        ..holdCursor = null;
+      final first = feed.ensureLoaded();
+      feed.restartForViewer();
+      ds.hold!.complete();
+      await first;
+      expect(
+        feed.state.hasLoaded,
+        isFalse,
+        reason: 'the old reload is dropped',
+      );
+
+      await feed.ensureLoaded();
+      expect(ds.starts, [null, 'd', 'd']);
+      expect(feed.state.reels, hasLength(5));
+    });
+
+    test('a failed reload still opens on that reel when retried', () async {
+      final ds = fiveReels();
+      final feed = _notifier(ds);
+      await feed.ensureLoaded();
+      feed.setCurrentIndex(1); // 'b'
+
+      feed.restartForViewer();
+      ds.failWith = Exception('offline');
+      await feed.ensureLoaded();
+      expect(feed.state.error, isNotNull);
+
+      ds.failWith = null;
+      await feed.refresh();
+      expect(ds.starts, [null, 'b', 'b']);
+    });
+
+    test('Following starts over from the top', () async {
+      final ds = fiveReels();
+      final feed = _notifier(ds, tab: ReelFeedTab.following);
+      await feed.ensureLoaded();
+      feed.setCurrentIndex(2);
+
+      feed.restartForViewer();
+      await feed.ensureLoaded();
+      expect(ds.starts, [null, null]);
+    });
   });
 }

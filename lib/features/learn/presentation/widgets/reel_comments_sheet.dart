@@ -10,6 +10,7 @@ import 'package:flutter_pecha/features/connect/domain/entities/connect_post_comm
 import 'package:flutter_pecha/features/connect/presentation/utils/connect_comment_utils.dart';
 import 'package:flutter_pecha/features/connect/presentation/utils/connect_relative_time.dart';
 import 'package:flutter_pecha/features/connect/presentation/widgets/connect_comment_composer.dart';
+import 'package:flutter_pecha/features/group_profile/presentation/providers/group_post_providers.dart';
 import 'package:flutter_pecha/features/learn/domain/entities/reel.dart';
 import 'package:flutter_pecha/features/learn/presentation/providers/reel_actions.dart';
 import 'package:flutter_pecha/features/learn/presentation/providers/reels_providers.dart';
@@ -213,6 +214,16 @@ class _ReelCommentsSheetState extends ConsumerState<_ReelCommentsSheet> {
     final l10n = context.l10n;
     final theme = Theme.of(context);
     final email = ref.watch(userProvider).user?.email;
+    // An owner or admin of the reel's space can delete anyone's comment;
+    // everyone else only their own. Guests aren't asked.
+    final spaceId = widget.reel.space.id;
+    final moderates =
+        spaceId.isNotEmpty &&
+        (ref
+                .watch(groupMyPermissionProvider(spaceId))
+                .valueOrNull
+                ?.isGroupAdmin ??
+            false);
     final height = MediaQuery.sizeOf(context).height * 0.7;
 
     final Widget body;
@@ -266,7 +277,7 @@ class _ReelCommentsSheetState extends ConsumerState<_ReelCommentsSheet> {
             );
             return _CommentTile(
               comment: comment,
-              onDelete: own ? () => _delete(comment) : null,
+              onDelete: own || moderates ? () => _delete(comment) : null,
             );
           },
         ),

@@ -5,6 +5,7 @@ import 'package:flutter_pecha/core/utils/app_logger.dart';
 import 'package:flutter_pecha/core/widgets/cached_network_image_widget.dart';
 import 'package:flutter_pecha/features/learn/domain/entities/reel.dart';
 import 'package:flutter_pecha/features/learn/presentation/providers/reel_events.dart';
+import 'package:flutter_pecha/features/learn/presentation/utils/reel_wakelock.dart';
 import 'package:flutter_pecha/features/learn/presentation/widgets/learn_style.dart';
 import 'package:flutter_pecha/features/learn/presentation/widgets/reel_chrome.dart';
 import 'package:flutter_pecha/features/learn/presentation/widgets/reel_media_fit.dart';
@@ -156,7 +157,9 @@ class _ReelVideoPageState extends State<ReelVideoPage>
     if (_shouldPlay) {
       if (!controller.value.isPlaying) controller.play();
       _session?.resume();
+      ReelWakelock.hold(this);
     } else {
+      ReelWakelock.release(this);
       if (controller.value.isPlaying) controller.pause();
       _session?.pause();
       if (!widget.active) {
@@ -180,6 +183,9 @@ class _ReelVideoPageState extends State<ReelVideoPage>
         _lastPosition > duration - const Duration(milliseconds: 700) &&
         position < const Duration(seconds: 1);
     if (wrapped || value.isCompleted) _session?.markCompleted();
+    // Ended with nowhere to go (auto-advance on the last reel): the screen
+    // may sleep. Playing again holds it again.
+    if (value.isCompleted) ReelWakelock.release(this);
     _session?.tick();
     _lastPosition = position;
 
@@ -209,6 +215,7 @@ class _ReelVideoPageState extends State<ReelVideoPage>
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
+    ReelWakelock.release(this);
     _session?.end();
     _controller
       ?..removeListener(_onTick)

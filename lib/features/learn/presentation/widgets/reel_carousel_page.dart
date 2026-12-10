@@ -6,6 +6,7 @@ import 'package:flutter_pecha/core/utils/tibetan_numerals.dart';
 import 'package:flutter_pecha/core/widgets/cached_network_image_widget.dart';
 import 'package:flutter_pecha/features/learn/domain/entities/reel.dart';
 import 'package:flutter_pecha/features/learn/presentation/providers/reel_events.dart';
+import 'package:flutter_pecha/features/learn/presentation/utils/reel_wakelock.dart';
 import 'package:flutter_pecha/features/learn/presentation/widgets/learn_style.dart';
 import 'package:flutter_pecha/features/learn/presentation/widgets/reel_chrome.dart';
 import 'package:flutter_pecha/features/learn/presentation/widgets/reel_media_fit.dart';
@@ -104,22 +105,35 @@ class _ReelCarouselPageState extends State<ReelCarouselPage>
       _onSlide(_index);
     } else {
       _session?.pause();
-      _advance?.cancel();
+      _cancelAdvance();
       _dwell?.cancel();
     }
+  }
+
+  /// With nobody touching the screen it would sleep before a run of
+  /// carousels had moved on, so it stays on while this one waits to.
+  void _cancelAdvance() {
+    _advance?.cancel();
+    _advance = null;
+    ReelWakelock.release(this);
   }
 
   void _onSlide(int index) {
     if (index != _index) setState(() => _index = index);
     final session = _session;
-    _advance?.cancel();
+    _cancelAdvance();
     _dwell?.cancel();
     if (session == null || !_watching) return;
     if (index >= 1) session.markEngaged();
     if (index == _images.length - 1) {
       _dwell = Timer(ReelViewSession.engagedAfter, session.markCompleted);
       if (widget.autoAdvance) {
-        _advance = Timer(ReelCarouselPage.lastSlideHold, widget.onFinished);
+        ReelWakelock.hold(this);
+        _advance = Timer(ReelCarouselPage.lastSlideHold, () {
+          // On the last reel there's nowhere to go; let the screen sleep.
+          _cancelAdvance();
+          widget.onFinished();
+        });
       }
     }
   }
@@ -127,7 +141,7 @@ class _ReelCarouselPageState extends State<ReelCarouselPage>
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
-    _advance?.cancel();
+    _cancelAdvance();
     _dwell?.cancel();
     _session?.end();
     _pages.dispose();
