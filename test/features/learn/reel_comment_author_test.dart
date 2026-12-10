@@ -74,6 +74,14 @@ void main() {
       );
     });
 
+    test('a viewer with no email and no name owns nothing', () {
+      expect(isReelCommentMine(_comment(), const User()), isFalse);
+      expect(
+        isReelCommentMine(_comment(first: ' '), const User(firstName: '')),
+        isFalse,
+      );
+    });
+
     test('nobody signed in owns nothing', () {
       expect(isReelCommentMine(_comment(first: 'Tara'), null), isFalse);
     });

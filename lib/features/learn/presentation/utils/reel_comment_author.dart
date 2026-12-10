@@ -9,15 +9,21 @@ import 'package:flutter_pecha/features/connect/domain/entities/connect_post_comm
 /// first and last name both equal, a missing last name counting as empty.
 /// Two such users with one name both see delete on each other's comments;
 /// the server checks the real author and refuses the wrong one (403).
+///
+/// A viewer with no name at all is matched to nothing: every nameless
+/// comment would look like theirs. They can't delete their own comment
+/// until they have a name.
 bool isReelCommentMine(ConnectPostComment comment, User? viewer) {
   if (viewer == null) return false;
   final commentEmail = comment.user.email.trim().toLowerCase();
   final viewerEmail = viewer.email?.trim().toLowerCase() ?? '';
   if (viewerEmail.isNotEmpty) return commentEmail == viewerEmail;
   if (commentEmail.isNotEmpty) return false;
-  return (comment.user.firstName?.trim() ?? '') ==
-          (viewer.firstName?.trim() ?? '') &&
-      (comment.user.lastName?.trim() ?? '') == (viewer.lastName?.trim() ?? '');
+  final viewerFirst = viewer.firstName?.trim() ?? '';
+  final viewerLast = viewer.lastName?.trim() ?? '';
+  if (viewerFirst.isEmpty && viewerLast.isEmpty) return false;
+  return (comment.user.firstName?.trim() ?? '') == viewerFirst &&
+      (comment.user.lastName?.trim() ?? '') == viewerLast;
 }
 
 /// The commenter's name, or [fallback] when they have none. Never any part

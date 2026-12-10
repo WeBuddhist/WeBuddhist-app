@@ -116,6 +116,52 @@ void main() {
     expect(feed.state.reels.map((r) => r.id), ['a', 'b']);
   });
 
+  test('a page that adds nothing is followed by the next one', () async {
+    final ds = _FakeDatasource({
+      null: ReelFeedPage(reels: [_reel('a'), _reel('b')], nextCursor: 'c1'),
+      // Only repeats, but the server has more.
+      'c1': ReelFeedPage(reels: [_reel('a'), _reel('b')], nextCursor: 'c2'),
+      'c2': ReelFeedPage(reels: [_reel('c')]),
+    });
+    final feed = _notifier(ds);
+    await feed.ensureLoaded();
+
+    // A quick swipe to the loading page while c1 is on its way: no later
+    // page change would ask for c2.
+    feed.setCurrentIndex(1);
+    feed.setCurrentIndex(2);
+    await pumpEventQueue();
+
+    expect(ds.requests, [null, 'c1', 'c2']);
+    expect(feed.state.reels.map((r) => r.id), ['a', 'b', 'c']);
+    expect(feed.state.isLoadingMore, isFalse);
+    expect(feed.state.hasMore, isFalse);
+  });
+
+  test('pages that keep adding nothing stop with a retry', () async {
+    const limit = ReelFeedNotifier.maxEmptyPages;
+    final ds = _FakeDatasource({
+      null: ReelFeedPage(reels: [_reel('a')], nextCursor: 'c0'),
+      for (var i = 0; i <= limit; i++)
+        'c$i': ReelFeedPage(reels: [_reel('a')], nextCursor: 'c${i + 1}'),
+      'c${limit + 1}': ReelFeedPage(reels: [_reel('b')]),
+    });
+    final feed = _notifier(ds);
+    await feed.ensureLoaded();
+
+    await feed.loadMore();
+    expect(ds.requests.length, 1 + limit);
+    expect(feed.state.isLoadingMore, isFalse);
+    expect(feed.state.loadMoreFailed, isTrue);
+    expect(feed.state.hasMore, isTrue);
+
+    // The retry goes on from where it stopped, not from the start.
+    await feed.loadMore();
+    expect(ds.requests.last, 'c${limit + 1}');
+    expect(feed.state.reels.map((r) => r.id), ['a', 'b']);
+    expect(feed.state.loadMoreFailed, isFalse);
+  });
+
   test('removing and restoring a reel keeps its place', () async {
     final ds = _FakeDatasource({
       null: ReelFeedPage(reels: [_reel('a'), _reel('b'), _reel('c')]),

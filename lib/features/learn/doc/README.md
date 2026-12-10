@@ -57,6 +57,7 @@ routes use it. Sign in normally: the mock accepts any bearer token.
   goes by email, or by first and last name for a user without an email.
   Two phone users with one name both see delete; the server refuses the
   wrong one with 403, shown as "You can only delete your own comments".
+  A user with no email and no name is matched to nothing.
 - The comments API returns commenters' emails. Never show, log or send
   them to analytics: `reelCommentAuthorName` shows a name or "Member".
 - Guests watch and share; every other interaction opens `LoginDrawer`.

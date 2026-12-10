@@ -122,6 +122,10 @@ class ReelFeedNotifier extends StateNotifier<ReelFeedState> {
   static const pageSize = 10;
   static const prefetchRemaining = 3;
 
+  /// Pages in a row that may add nothing (only repeats, or reels the parser
+  /// skips) before [loadMore] stops and leaves a retry.
+  static const maxEmptyPages = 5;
+
   /// Bumped by every [refresh], so a page requested before it is dropped.
   int _generation = 0;
 
@@ -193,26 +197,41 @@ class ReelFeedNotifier extends StateNotifier<ReelFeedState> {
     }
   }
 
+  /// Loads the next page. A page that adds no reel while the server has
+  /// more is followed by the next one: nothing else would ask for it once
+  /// the viewer is on the loading page, which would spin for good. After
+  /// [maxEmptyPages] of those it stops with a retry instead.
   Future<void> loadMore() async {
-    final cursor = state.nextCursor;
+    var cursor = state.nextCursor;
     if (cursor == null || state.isLoadingMore || state.isLoading) return;
     final generation = _generation;
     state = state.copyWith(isLoadingMore: true, loadMoreFailed: false);
     try {
-      final page = await _datasource.fetchFeed(
-        tab: tab,
-        cursor: cursor,
-        limit: pageSize,
-        translationLanguage: _translationLanguage(),
-      );
-      // A refresh started over meanwhile: this page is the old session's.
-      if (!mounted || generation != _generation) return;
-      state = state.copyWith(
-        reels: _dedupe([...state.reels, ...page.reels]),
-        nextCursor: page.nextCursor,
-        clearCursor: page.nextCursor == null,
-        isLoadingMore: false,
-      );
+      for (var emptyPages = 0; cursor != null;) {
+        final page = await _datasource.fetchFeed(
+          tab: tab,
+          cursor: cursor,
+          limit: pageSize,
+          translationLanguage: _translationLanguage(),
+        );
+        // A refresh started over meanwhile: this page is the old session's.
+        if (!mounted || generation != _generation) return;
+        final reels = _dedupe([...state.reels, ...page.reels]);
+        final added = reels.length > state.reels.length;
+        cursor = page.nextCursor;
+        final gaveUp =
+            !added && cursor != null && ++emptyPages >= maxEmptyPages;
+        final done = added || cursor == null || gaveUp;
+        // The cursor is kept either way, so a retry goes on from here.
+        state = state.copyWith(
+          reels: reels,
+          nextCursor: cursor,
+          clearCursor: cursor == null,
+          isLoadingMore: !done,
+          loadMoreFailed: gaveUp,
+        );
+        if (done) return;
+      }
     } catch (e) {
       _logger.error('Failed to load more of the ${tab.apiValue} feed', e);
       if (mounted && generation == _generation) {
