@@ -11465,6 +11465,27 @@ class TolgeeAppLocalizations extends AppLocalizations {
   );
 
   @override
+  String get learn_description_open => TolgeeBridge.get(
+    localeName,
+    'learn_description_open',
+    () => _fallback.learn_description_open,
+  );
+
+  @override
+  String get learn_description_close => TolgeeBridge.get(
+    localeName,
+    'learn_description_close',
+    () => _fallback.learn_description_close,
+  );
+
+  @override
+  String get learn_description_likes => TolgeeBridge.get(
+    localeName,
+    'learn_description_likes',
+    () => _fallback.learn_description_likes,
+  );
+
+  @override
   String get learn_full_teaching => TolgeeBridge.get(
     localeName,
     'learn_full_teaching',

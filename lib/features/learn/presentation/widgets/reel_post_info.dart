@@ -16,12 +16,16 @@ class ReelPostInfo extends StatelessWidget {
     required this.onOpenSpace,
     required this.onJoin,
     required this.onFullTeaching,
+    this.onOpenDescription,
   });
 
   final Reel reel;
   final VoidCallback onOpenSpace;
   final VoidCallback onJoin;
   final VoidCallback onFullTeaching;
+
+  /// Tapping the caption: opens the description panel.
+  final VoidCallback? onOpenDescription;
 
   @override
   Widget build(BuildContext context) {
@@ -33,7 +37,7 @@ class ReelPostInfo extends StatelessWidget {
         _SpaceRow(space: reel.space, onOpen: onOpenSpace, onJoin: onJoin),
         if (reel.caption.trim().isNotEmpty) ...[
           const SizedBox(height: 10),
-          ReelCaption(text: reel.caption),
+          ReelCaption(text: reel.caption, onTap: onOpenDescription),
         ],
         if (fullTeaching != null) ...[
           const SizedBox(height: 10),
@@ -151,86 +155,77 @@ class _JoinPill extends StatelessWidget {
   }
 }
 
-/// Two lines, then "… more". Tapping opens the whole caption; tapping again
-/// closes it.
-class ReelCaption extends StatefulWidget {
-  const ReelCaption({super.key, required this.text});
+/// One line, ellipsized, with "… more" at its end (as YouTube Shorts draws
+/// it). Tapping it calls [onTap], which opens the description panel.
+class ReelCaption extends StatelessWidget {
+  const ReelCaption({super.key, required this.text, this.onTap});
 
   final String text;
-
-  @override
-  State<ReelCaption> createState() => _ReelCaptionState();
-}
-
-class _ReelCaptionState extends State<ReelCaption> {
-  static const _collapsedLines = 2;
-  bool _expanded = false;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
     final style = LearnStyle.caption(context);
     final more = context.l10n.learn_caption_more;
-    final motion = LearnMotion.of(context);
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final painter = TextPainter(
-          text: TextSpan(text: widget.text, style: style),
-          maxLines: _collapsedLines,
-          textDirection: Directionality.of(context),
-          textScaler: MediaQuery.textScalerOf(context),
-        )..layout(maxWidth: constraints.maxWidth);
-        final clipped = painter.didExceedMaxLines;
-        painter.dispose();
-
-        final Widget text;
-        if (!clipped || _expanded) {
-          text = Text(widget.text, style: style);
-        } else {
-          // Two lines of caption, then "… more" on the third, as drawn.
-          text = Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(
-                widget.text,
-                style: style,
-                maxLines: _collapsedLines,
-                overflow: TextOverflow.clip,
-              ),
-              Text('… $more', style: style),
-            ],
-          );
-        }
-
-        final body = AnimatedSize(
-          duration: motion(LearnMotion.resize),
-          curve: LearnMotion.inOut,
-          alignment: Alignment.bottomLeft,
-          child: ConstrainedBox(
-            constraints: BoxConstraints(
-              // Long captions scroll inside the open box rather than push the
-              // row off screen.
-              maxHeight: _expanded ? 220 : double.infinity,
-            ),
-            child: SingleChildScrollView(
-              physics:
-                  _expanded
-                      ? const ClampingScrollPhysics()
-                      : const NeverScrollableScrollPhysics(),
-              child: text,
-            ),
-          ),
-        );
-
-        if (!clipped) return body;
-        return GestureDetector(
-          behavior: HitTestBehavior.opaque,
-          onTap: () => setState(() => _expanded = !_expanded),
-          child: body,
-        );
-      },
+    return Semantics(
+      button: onTap != null,
+      hint: onTap == null ? null : context.l10n.learn_description_open,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: onTap,
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            final painter = TextPainter(
+              text: TextSpan(text: text, style: style),
+              maxLines: 1,
+              textDirection: Directionality.of(context),
+              textScaler: MediaQuery.textScalerOf(context),
+            )..layout(maxWidth: constraints.maxWidth);
+            final clipped = painter.didExceedMaxLines;
+            painter.dispose();
+            if (!clipped) return Text(text, style: style, maxLines: 1);
+            // The line's own ellipsis supplies the "…"; "more" follows it on
+            // the same line however short the first line is.
+            return Row(
+              children: [
+                Flexible(
+                  child: Text(
+                    text,
+                    style: style,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+                Text(
+                  ' $more',
+                  style: style.copyWith(fontWeight: FontWeight.w600),
+                ),
+              ],
+            );
+          },
+        ),
+      ),
     );
   }
+}
+
+/// The space row (avatar, name, Join pill) for use outside the post info:
+/// the description panel shows the same row.
+class ReelSpaceRow extends StatelessWidget {
+  const ReelSpaceRow({
+    super.key,
+    required this.space,
+    required this.onOpen,
+    required this.onJoin,
+  });
+
+  final ReelSpace space;
+  final VoidCallback onOpen;
+  final VoidCallback onJoin;
+
+  @override
+  Widget build(BuildContext context) =>
+      _SpaceRow(space: space, onOpen: onOpen, onJoin: onJoin);
 }
 
 /// White pill: book icon, "Full teaching · <title>", caret.
