@@ -12,6 +12,7 @@ import 'app_localizations_mn.dart';
 import 'app_localizations_mr.dart';
 import 'app_localizations_my.dart';
 import 'app_localizations_ne.dart';
+import 'app_localizations_si.dart';
 import 'app_localizations_th.dart';
 import 'app_localizations_vi.dart';
 import 'app_localizations_zh.dart';
@@ -109,6 +110,7 @@ abstract class AppLocalizations {
     Locale('mr'),
     Locale('my'),
     Locale('ne'),
+    Locale('si'),
     Locale('th'),
     Locale('vi'),
     Locale('zh'),
@@ -1776,6 +1778,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No comments yet. Start the conversation'**
   String get connect_post_comments_empty;
+
+  /// No description provided for @connect_post_unavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'This post is no longer available'**
+  String get connect_post_unavailable;
 
   /// No description provided for @connect_post_media_viewer_hint.
   ///
@@ -10240,6 +10248,7 @@ class _AppLocalizationsDelegate
     'mr',
     'my',
     'ne',
+    'si',
     'th',
     'vi',
     'zh',
@@ -10278,6 +10287,8 @@ AppLocalizations lookupAppLocalizations(Locale locale) {
       return AppLocalizationsMy();
     case 'ne':
       return AppLocalizationsNe();
+    case 'si':
+      return AppLocalizationsSi();
     case 'th':
       return AppLocalizationsTh();
     case 'vi':

@@ -65,6 +65,7 @@ The app requests `{TolgeeCdn.baseUrl}/{tag}.json` itself — see
 | `my.json` | `my` (Burmese) |
 | `vi-VN.json` | `vi` |
 | `mr.json` | `mr` (Marathi) |
+| `si.json` | `si` (Sinhala) |
 
 Requirements in Tolgee Content Delivery:
 
@@ -352,8 +353,8 @@ dart run tool/tolgee_sync.dart intentions
 
 #### 5. Pull dry-run
 
-Fetches all eleven Tolgee languages in one pass (`en`, `bo-IN`, `zh-Hant-TW`,
-`zh-Hans-CN`, `hi`, `mn`, `ne`, `th`, `my`, `vi-VN`, `mr`), compares them to each
+Fetches all twelve Tolgee languages in one pass (`en`, `bo-IN`, `zh-Hant-TW`,
+`zh-Hans-CN`, `hi`, `mn`, `ne`, `th`, `my`, `vi-VN`, `mr`, `si`), compares them to each
 `app_*.arb`, and prints per-locale
 counts of values that would update, keys that would insert (only when the key
 already exists in English), and keys left unchanged. No ARB files are written.

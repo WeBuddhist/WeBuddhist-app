@@ -1,6 +1,7 @@
 import 'package:flutter_pecha/core/cache/screen_cache/screen_cache_source.dart';
 import 'package:flutter_pecha/core/error/failures.dart';
 import 'package:flutter_pecha/features/connect/domain/entities/connect_feed_item.dart';
+import 'package:flutter_pecha/features/connect/domain/entities/connect_post.dart';
 import 'package:flutter_pecha/features/connect/domain/entities/connect_post_comment.dart';
 import 'package:flutter_pecha/features/connect/domain/entities/connect_post_liker.dart';
 import 'package:flutter_pecha/features/connect/domain/entities/discover_groups_page.dart';
@@ -82,6 +83,13 @@ abstract class ConnectRepository {
   Future<Either<Failure, void>> likePost(String postId);
 
   Future<Either<Failure, void>> unlikePost(String postId);
+
+  /// One post by id, for entries that carry only the id (a push).
+  /// A deleted or hidden post is a [NotFoundFailure].
+  Future<Either<Failure, ConnectPost>> getPost({
+    required String postId,
+    String? translationLanguage,
+  });
 
   Future<Either<Failure, ConnectPostLikersPage>> getPostLikers({
     required String postId,

@@ -89,12 +89,20 @@ class _ReelVideoPageState extends State<ReelVideoPage>
     _sync();
   }
 
-  Future<void> _open() async {
-    final sources = [
-      if (_video.hlsUrl case final hls?) (hls, VideoFormat.hls),
-      if (_video.mp4Url case final mp4?) (mp4, null),
-    ];
-    for (final (url, format) in sources) {
+  /// Which of [_sources] the player is on.
+  int _source = 0;
+
+  List<(String, VideoFormat?)> get _sources => [
+    if (_video.hlsUrl case final hls?) (hls, VideoFormat.hls),
+    if (_video.mp4Url case final mp4?) (mp4, null),
+  ];
+
+  /// Opens the first source that works, trying them in order from [from];
+  /// [startAt] is where a source that failed mid-play had got to.
+  Future<void> _open({int from = 0, Duration startAt = Duration.zero}) async {
+    final sources = _sources;
+    for (var i = from; i < sources.length; i++) {
+      final (url, format) = sources[i];
       final controller = VideoPlayerController.networkUrl(
         Uri.parse(url),
         formatHint: format,
@@ -111,17 +119,36 @@ class _ReelVideoPageState extends State<ReelVideoPage>
         return;
       }
       await controller.setLooping(!widget.autoAdvance);
-      // A fast swipe can close the page during that await too.
+      if (startAt > Duration.zero) await controller.seekTo(startAt);
+      // A fast swipe can close the page during those awaits too.
       if (!mounted) {
         await controller.dispose();
         return;
       }
+      _source = i;
       controller.addListener(_onTick);
       setState(() => _controller = controller);
       _sync();
       return;
     }
     if (mounted) setState(() => _failed = true);
+  }
+
+  /// The stream failed after it had opened (a later HLS segment, say), which
+  /// leaves the player stopped for good. Drops it and goes on from the same
+  /// place with the sources after it (the MP4); with none left, the reel
+  /// shows as failed.
+  Future<void> _recover(VideoPlayerController failed) async {
+    _logger.warning(
+      'Playback of ${widget.reel.id} failed: ${failed.value.errorDescription}',
+    );
+    failed.removeListener(_onTick);
+    final at = _lastPosition;
+    setState(() => _controller = null);
+    ReelWakelock.release(this);
+    _session?.pause();
+    await failed.dispose();
+    if (mounted) await _open(from: _source + 1, startAt: at);
   }
 
   @override
@@ -180,6 +207,10 @@ class _ReelVideoPageState extends State<ReelVideoPage>
     final controller = _controller;
     if (controller == null || !mounted) return;
     final value = controller.value;
+    if (value.hasError) {
+      _recover(controller);
+      return;
+    }
     final duration = value.duration;
     final position = value.position;
 

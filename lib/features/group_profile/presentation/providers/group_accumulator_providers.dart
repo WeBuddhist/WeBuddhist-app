@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter_pecha/core/cache/screen_cache/screen_cache_providers.dart';
 import 'package:flutter_pecha/core/config/locale/locale_notifier.dart';
@@ -85,6 +87,40 @@ final groupAccumulatorDetailProvider = AsyncNotifierProvider.autoDispose
           ),
         );
       });
+    });
+
+/// How long a card's total outlives the card. A card that scrolls away and
+/// back within this time finds its total still loaded.
+const Duration groupAccumulatorCardTotalCacheTime = Duration(minutes: 5);
+
+/// Everyone's count on an accumulator, for a list card.
+///
+/// The practices feed and the other public lists send no `total_count`,
+/// so a card reads it here, from the same detail the accumulator's page
+/// shows; the two then agree, also after a chant refreshes that detail.
+/// Null while the detail loads and when it fails: unknown, never zero.
+///
+/// Kept for [groupAccumulatorCardTotalCacheTime] after the last card stops
+/// listening, and the detail with it, as this provider watches it. Without
+/// that, the autoDispose detail would be dropped the moment a card scrolls
+/// off and fetched again when it scrolls back. A failed read is not kept,
+/// so the next card to show retries.
+final groupAccumulatorTotalCountProvider = Provider.autoDispose
+    .family<int?, String>((ref, accumulatorId) {
+      final total = ref
+          .watch(groupAccumulatorDetailProvider(accumulatorId))
+          .valueOrNull
+          ?.fold((_) => null, (detail) => detail.totalCount);
+      if (total != null) {
+        final link = ref.keepAlive();
+        Timer? timer;
+        ref.onCancel(() {
+          timer = Timer(groupAccumulatorCardTotalCacheTime, link.close);
+        });
+        ref.onResume(() => timer?.cancel());
+        ref.onDispose(() => timer?.cancel());
+      }
+      return total;
     });
 
 /// The server's detail, for anything that hands the user's count on (the

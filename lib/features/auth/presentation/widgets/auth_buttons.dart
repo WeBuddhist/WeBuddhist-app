@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_pecha/core/extensions/context_ext.dart';
 import 'package:flutter_pecha/features/auth/presentation/providers/state_providers.dart';
 import 'package:flutter_pecha/features/auth/presentation/utils/auth_analytics.dart';
+import 'package:flutter_pecha/features/auth/presentation/widgets/apple_button_colors.dart';
 import 'package:flutter_pecha/features/auth/presentation/widgets/guest_name_sheet.dart';
 import 'package:flutter_pecha/features/auth/presentation/widgets/login_form_widgets.dart';
 import 'package:flutter_pecha/features/auth/presentation/widgets/social_login_button.dart';
@@ -18,6 +19,7 @@ class AuthButtons extends ConsumerWidget {
     final isIOS = Platform.isIOS;
     final l10n = context.l10n;
     final loginError = ref.watch(authProvider.select((s) => s.loginError));
+    final apple = AppleButtonColors.of(context);
 
     return Column(
       children: [
@@ -26,11 +28,11 @@ class AuthButtons extends ConsumerWidget {
           SocialLoginButton(
             connection: 'apple',
             icon: Icons.apple,
-            iconColor: Colors.white,
+            iconColor: apple.foreground,
             label: l10n.continueWithApple,
-            backgroundColor: Colors.black,
-            foregroundColor: Colors.white,
-            iconWidget: const Icon(Icons.apple, color: Colors.white, size: 24),
+            backgroundColor: apple.background,
+            foregroundColor: apple.foreground,
+            iconWidget: Icon(Icons.apple, color: apple.foreground, size: 24),
             source: AuthSource.loginPage,
           ),
           const SizedBox(height: 12),

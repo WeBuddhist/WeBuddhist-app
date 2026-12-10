@@ -125,8 +125,8 @@ class AppLocalizationsBo extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'rounds',
-      one: 'round',
+      other: 'སྐོར་ཐེངས།',
+      one: 'སྐོར་ཐེངས།',
     );
     return '$_temp0';
   }
@@ -169,16 +169,16 @@ class AppLocalizationsBo extends AppLocalizations {
   }
 
   @override
-  String get mala_hand_layout_tooltip => 'Switch hand layout';
+  String get mala_hand_layout_tooltip => 'ལག་པའི་བཀོད་པ་བརྗེ།';
 
   @override
-  String get mala_settings_section => 'Mala settings';
+  String get mala_settings_section => 'ཕྲེང་བའི་སྒྲིག་འགོད།';
 
   @override
-  String get mala_speed_normal => 'Normal';
+  String get mala_speed_normal => 'སྤྱིར་བཏང་།';
 
   @override
-  String get mala_show_full_mantra => 'Show full mantra';
+  String get mala_show_full_mantra => 'སྔགས་ཆ་ཚང་སྟོན།';
 
   @override
   String mala_counter_semantics(int bead, int total, String rounds) {
@@ -791,24 +791,25 @@ class AppLocalizationsBo extends AppLocalizations {
   String get onboarding_tradition_show_all_title => 'ཡོངས་རྫོགས་སྟོན་རོགས།';
 
   @override
-  String get onboarding_live_events_title => 'Ongoing Events:';
+  String get onboarding_live_events_title => 'འགྲོ་བཞིན་པའི་བྱེད་སྒོ།';
 
   @override
-  String get onboarding_live_events_subtitle => 'Tap an event to join.';
+  String get onboarding_live_events_subtitle =>
+      'བྱེད་སྒོར་བསྣུན་ནས་མཉམ་ཞུགས་བྱོས།';
 
   @override
-  String get onboarding_live_events_live_now => 'Live now';
+  String get onboarding_live_events_live_now => 'ཐད་གཏོང་བྱེད་བཞིན་པ།';
 
   @override
-  String get onboarding_live_events_maybe_later => 'Maybe later';
+  String get onboarding_live_events_maybe_later => 'རྗེས་སུ་བལྟ།';
 
   @override
   String get onboarding_live_events_empty =>
-      'No events are live right now. You can find events later in Connect.';
+      'ད་ལྟ་ཐད་གཏོང་བྱེད་སྒོ་མི་འདུག རྗེས་སུ་མཉམ་ཞུགས་ནང་བྱེད་སྒོ་འཚོལ་ཐུབ།';
 
   @override
   String get onboarding_live_events_join_failed =>
-      'Couldn\'t join this event. Please try again.';
+      'བྱེད་སྒོ་འདིར་ཞུགས་ཐུབ་མ་སོང་། བསྐྱར་དུ་ཚོད་ལྟ་བྱོས།';
 
   @override
   String get plan_go_to_practice => 'ཉམས་ལེན་ཚན་པར་ཕེབས།';
@@ -853,7 +854,7 @@ class AppLocalizationsBo extends AppLocalizations {
   String get see_all => 'ཡོངས་ལ་གཟིགས།';
 
   @override
-  String get see_more => 'See more';
+  String get see_more => 'མང་ཙམ་གཟིགས།';
 
   @override
   String get connect_groups_load_error =>
@@ -875,7 +876,8 @@ class AppLocalizationsBo extends AppLocalizations {
   String get connect_tab_groups => 'ཚོགས་པ།';
 
   @override
-  String get connect_landing_title => 'Connect with your Buddhist community';
+  String get connect_landing_title =>
+      'ཁྱེད་ཀྱི་ནང་པའི་སྤྱི་ཚོགས་དང་འབྲེལ་མཐུད་བྱོས།';
 
   @override
   String get connect_looking_for => 'འཚོལ་བཞིན་པ།';
@@ -988,6 +990,9 @@ class AppLocalizationsBo extends AppLocalizations {
       'ད་དུང་བསམ་ཚུལ་མི་འདུག གླེང་མོལ་འགོ་བཙུགས།';
 
   @override
+  String get connect_post_unavailable => 'འགྲེམས་སྟོན་འདི་ད་ལྟ་མི་འདུག';
+
+  @override
   String get connect_post_media_viewer_hint =>
       'ཆེ་རུ་གཏོང་བར་མཛུབ་མོས་བསྐྱེད་པའམ་ཐེངས་གཉིས་རྡེབ། · པར་རྗེས་མར་སྤོ་བར་འདྲུད།';
 
@@ -995,11 +1000,11 @@ class AppLocalizationsBo extends AppLocalizations {
   String get connect_online => 'དྲ་ཐོག';
 
   @override
-  String get connect_ended => 'Ended';
+  String get connect_ended => 'མཇུག་སྒྲིལ་ཟིན།';
 
   @override
   String connect_ended_on(String date) {
-    return 'Ended $date';
+    return '$date ལ་མཇུག་སྒྲིལ།';
   }
 
   @override
@@ -1060,13 +1065,13 @@ class AppLocalizationsBo extends AppLocalizations {
   String get connect_event_view_online => 'དྲ་ཐོག་ལ་ལྟ།';
 
   @override
-  String get connect_event_accumulation_online => 'Online';
+  String get connect_event_accumulation_online => 'དྲ་ཐོག';
 
   @override
   String get connect_event_accumulation_in_person => 'ངོ་བཅར།';
 
   @override
-  String get connect_event_has_ended => 'This event has ended';
+  String get connect_event_has_ended => 'བྱེད་སྒོ་འདི་མཇུག་སྒྲིལ་ཟིན།';
 
   @override
   String get connect_event_join_to_practice => 'ཉམས་ལེན་ཆེད་བྱེད་སྒོར་ཞུགས།';
@@ -1090,7 +1095,7 @@ class AppLocalizationsBo extends AppLocalizations {
 
   @override
   String connect_event_participants_attended(int count) {
-    return '$count attended';
+    return 'མི་གྲངས་ $count ཞུགས་ཟིན།';
   }
 
   @override
@@ -1245,10 +1250,10 @@ class AppLocalizationsBo extends AppLocalizations {
   String get bookmark => 'དཔེ་རྟགས།';
 
   @override
-  String get collection_audio_versions => 'Audio versions';
+  String get collection_audio_versions => 'སྒྲ་ལྡན་པར་གཞི།';
 
   @override
-  String get playback_speed => 'Playback speed';
+  String get playback_speed => 'གཏོང་མགྱོགས་ཚད།';
 
   @override
   String get author => 'རྩོམ་སྒྲིག་པ།';
@@ -1663,16 +1668,19 @@ class AppLocalizationsBo extends AppLocalizations {
   String get settings_edit_profile => 'ངོ་སྤྲོད་བཟོ་བཅོས།';
 
   @override
-  String get settings_signed_in_with_google => 'Signed in with Google';
+  String get settings_signed_in_with_google =>
+      'Google བརྒྱུད་ནས་ནང་འཛུལ་བྱས་ཟིན།';
 
   @override
-  String get settings_signed_in_with_apple => 'Signed in with Apple';
+  String get settings_signed_in_with_apple =>
+      'Apple བརྒྱུད་ནས་ནང་འཛུལ་བྱས་ཟིན།';
 
   @override
-  String get settings_signed_in_with_phone => 'Signed in with phone number';
+  String get settings_signed_in_with_phone =>
+      'ཁ་པར་ཨང་གྲངས་བརྒྱུད་ནས་ནང་འཛུལ་བྱས་ཟིན།';
 
   @override
-  String get settings_signed_in_as => 'Signed in as';
+  String get settings_signed_in_as => 'ནང་འཛུལ་མིང་།';
 
   @override
   String get settings_theme => 'རྣམ་པ།';
@@ -2367,12 +2375,12 @@ class AppLocalizationsBo extends AppLocalizations {
 
   @override
   String group_remove_member_title(String name) {
-    return 'Remove $name';
+    return '$name ཕྱིར་འབུད་བྱོས།';
   }
 
   @override
   String group_remove_member_message(String duration) {
-    return 'ཁོང་ཚོགས་པ་འདི་ནས་ཕུད་འགྲོ་ཞིང་། $duration རིང་ཡང་བསྐྱར་ཞུགས་མི་ཐུབ།';
+    return 'ཁོང་ཚོགས་པ་འདི་ནས་ཕྱིར་འབུད་བྱེད་རྒྱུ་དང་། $duration རིང་བསྐྱར་དུ་ཞུགས་མི་ཐུབ།';
   }
 
   @override
@@ -2496,7 +2504,7 @@ class AppLocalizationsBo extends AppLocalizations {
 
   @override
   String get group_accumulator_practice_unavailable =>
-      'This practice can\'t be opened right now.';
+      'ད་ལྟ་ཉམས་ལེན་འདི་ཁ་འབྱེད་ཐུབ་ཀྱི་མི་འདུག';
 
   @override
   String get group_accumulator_join_before_practice =>
@@ -2536,7 +2544,7 @@ class AppLocalizationsBo extends AppLocalizations {
   String get group_accumulator_recite_now => 'ད་ལྟ་བཟླས་བརྗོད་གནང་།';
 
   @override
-  String get group_accumulator_view_practice => 'View practice';
+  String get group_accumulator_view_practice => 'ཉམས་ལེན་ལ་ལྟ།';
 
   @override
   String get group_accumulator_chant_again => 'ཡང་བསྐྱར་བཟླས།';
@@ -2546,25 +2554,25 @@ class AppLocalizationsBo extends AppLocalizations {
 
   @override
   String get group_accumulator_completed_recitations =>
-      'You completed recitations';
+      'ཁྱེད་ཀྱིས་ཞལ་འདོན་གསུངས་ཟིན་པ།';
 
   @override
-  String get group_accumulator_recite_again => 'Recite again';
+  String get group_accumulator_recite_again => 'བསྐྱར་དུ་འདོན།';
 
   @override
-  String get group_accumulator_finish_and_count => 'Finish and count';
+  String get group_accumulator_finish_and_count => 'མཇུག་སྒྲིལ་ནས་གྲངས་ཀ་རྩིས།';
 
   @override
   String get group_accumulator_finish_without_counting =>
-      'Finish without counting';
+      'གྲངས་ཀ་མ་བརྩིས་པར་མཇུག་སྒྲིལ།';
 
   @override
   String group_accumulator_recitations_counted(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count recitations counted',
-      one: '1 recitation counted',
+      other: 'ཞལ་འདོན་ཐེངས་ $count བགྲངས་ཟིན།',
+      one: 'ཞལ་འདོན་ཐེངས་ 1 བགྲངས་ཟིན།',
     );
     return '$_temp0';
   }
@@ -2575,7 +2583,7 @@ class AppLocalizationsBo extends AppLocalizations {
   }
 
   @override
-  String get undo => 'Undo';
+  String get undo => 'ཕྱིར་བསྡུ།';
 
   @override
   String get group_accumulator_offline_recitation =>
@@ -2633,12 +2641,12 @@ class AppLocalizationsBo extends AppLocalizations {
 
   @override
   String group_recitation_collection_completed_title(String collection) {
-    return '$collection completed';
+    return '$collection གྲུབ་ཟིན།';
   }
 
   @override
   String get group_recitation_collection_dedication =>
-      'By this merit, may all beings\nbe free from suffering';
+      'དགེ་བ་འདི་ཡིས་འགྲོ་བ་ཀུན།།\nསྡུག་བསྔལ་ཀུན་ལས་གྲོལ་བར་ཤོག།';
 
   @override
   String get share_this_verse => 'ཚིགས་བཅད་འདི་སྤེལ།';
@@ -2652,29 +2660,30 @@ class AppLocalizationsBo extends AppLocalizations {
 
   @override
   String verse_comments_title(int count) {
-    return 'Comments · $count';
+    return 'མཆན། · $count';
   }
 
   @override
   String verse_likes_title(int count) {
-    return 'Likes · $count';
+    return 'དགའ་རྟགས། · $count';
   }
 
   @override
-  String get likes_title => 'Likes';
+  String get likes_title => 'དགའ་རྟགས།';
 
   @override
-  String get likes_empty => 'No likes yet';
+  String get likes_empty => 'ད་དུང་དགའ་རྟགས་མེད།';
 
   @override
-  String get verse_like_failed => 'Unable to update like. Please try again';
+  String get verse_like_failed =>
+      'དགའ་རྟགས་གསར་སྒྱུར་བྱེད་མ་ཐུབ། བསྐྱར་དུ་ཚོད་ལྟ་བྱོས།';
 
   @override
-  String get verse_comment_failed => 'Unable to post comment. Please try again';
+  String get verse_comment_failed => 'མཆན་འགོད་མ་ཐུབ། བསྐྱར་དུ་ཚོད་ལྟ་བྱོས།';
 
   @override
   String verse_comment_replying_to(String name) {
-    return 'Replying to $name';
+    return '$name ལ་ལན་འདེབས་བཞིན་པ།';
   }
 
   @override
@@ -2699,7 +2708,7 @@ class AppLocalizationsBo extends AppLocalizations {
 
   @override
   String share_poem_title(String title) {
-    return '“$title”';
+    return '«$title»';
   }
 
   @override
@@ -2998,17 +3007,17 @@ class AppLocalizationsBo extends AppLocalizations {
   String get group_chat_load_failed => 'འཕྲིན་ཡིག་ལེན་ཐུབ་མ་སོང་།';
 
   @override
-  String get chat_room_closed => 'This chat has been closed.';
+  String get chat_room_closed => 'གླེང་མོལ་འདི་སྒོ་བརྒྱབ་ཟིན།';
 
   @override
   String get group_chat_message_not_found => 'འཕྲིན་ཡིག་འདི་ཁ་བརྡའི་ནང་མི་གནས།';
 
   @override
   String get group_chat_message_too_far_back =>
-      'This message is further back in the chat';
+      'འཕྲིན་ཐུང་འདི་གླེང་མོལ་གྱི་སྔོན་མའི་ནང་འདུག';
 
   @override
-  String get group_chat_keep_looking => 'Keep looking';
+  String get group_chat_keep_looking => 'མུ་མཐུད་འཚོལ།';
 
   @override
   String get group_chat_retry => 'བསྐྱར་དུ་ཚོད་ལྟ།';
@@ -3149,205 +3158,207 @@ class AppLocalizationsBo extends AppLocalizations {
       'འཕྲིན་ཡིག་དེ་ད་ལྟ་མི་འདུག་པས་ལུང་འདྲེན་བསུབ་ཟིན། ཁྱེད་ཀྱི་འཕྲིན་ཡིག་སྤེལ་བར་ཡང་བསྐྱར་གཏོང་རོགས།';
 
   @override
-  String get group_chat_preview_photo => 'Photo';
+  String get group_chat_preview_photo => 'འདྲ་པར།';
 
   @override
   String group_chat_preview_photos(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count photos',
-      one: '1 photo',
+      other: 'འདྲ་པར་ $count',
+      one: 'འདྲ་པར་ 1',
     );
     return '$_temp0';
   }
 
   @override
-  String get group_chat_preview_video => 'Video';
+  String get group_chat_preview_video => 'བརྙན་ཐུང་།';
 
   @override
   String group_chat_preview_videos(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count videos',
-      one: '1 video',
+      other: 'བརྙན་ཐུང་ $count',
+      one: 'བརྙན་ཐུང་ 1',
     );
     return '$_temp0';
   }
 
   @override
-  String get group_chat_preview_media => 'Media';
+  String get group_chat_preview_media => 'བརྙན་པར།';
 
   @override
   String get group_chat_media_upload_failed =>
-      'Couldn\'t upload media. Try again';
+      'བརྙན་པར་ཡར་འཇུག་བྱེད་མ་ཐུབ། བསྐྱར་དུ་ཚོད་ལྟ་བྱོས།';
 
   @override
   String group_chat_media_sending(int current, int total) {
-    return 'Sending $current of $total';
+    return '$total ནས་ $current གཏོང་བཞིན་པ།';
   }
 
   @override
-  String get group_chat_media_failed => 'Failed';
+  String get group_chat_media_failed => 'མ་འགྲུབ།';
 
   @override
-  String get group_chat_media_share_title => 'Share in chat';
+  String get group_chat_media_share_title => 'གླེང་མོལ་ནང་མཉམ་སྤྱོད།';
 
   @override
-  String get group_chat_media_gallery => 'Gallery';
+  String get group_chat_media_gallery => 'པར་མཛོད།';
 
   @override
-  String get group_chat_media_camera => 'Camera';
+  String get group_chat_media_camera => 'པར་ཆས།';
 
   @override
-  String get group_chat_media_photo => 'Photo';
+  String get group_chat_media_photo => 'འདྲ་པར།';
 
   @override
-  String get group_chat_media_video => 'Video';
+  String get group_chat_media_video => 'བརྙན་ཐུང་།';
 
   @override
-  String get group_chat_media_caption_hint => 'Message…';
+  String get group_chat_media_caption_hint => 'འཕྲིན་ཐུང་…';
 
   @override
-  String get group_chat_media_camera_caption_hint => 'Add a caption…';
+  String get group_chat_media_camera_caption_hint => 'འགྲེལ་བརྗོད་སྣོན་…';
 
   @override
-  String get group_chat_media_send => 'Send';
+  String get group_chat_media_send => 'གཏོང་།';
 
   @override
   String get group_chat_media_limited_access =>
-      'Only the photos you allowed are shown.';
+      'ཁྱེད་ཀྱིས་ཆོག་མཆན་སྤྲད་པའི་འདྲ་པར་ཁོ་ན་སྟོན་བཞིན་ཡོད།';
 
   @override
-  String get group_chat_media_select_more => 'Select more';
+  String get group_chat_media_select_more => 'མང་ཙམ་འདེམས།';
 
   @override
-  String get group_chat_media_permission_title => 'Allow photo access';
+  String get group_chat_media_permission_title =>
+      'པར་མཛོད་སྤྱོད་ཆོག་པའི་ཆོག་མཆན་སྤྲོད།';
 
   @override
   String get group_chat_media_permission_body =>
-      'Allow access to your photos in Settings to share photos and videos.';
+      'འདྲ་པར་དང་བརྙན་ཐུང་མཉམ་སྤྱོད་བྱེད་པར་སྒྲིག་འགོད་ནང་ནས་པར་མཛོད་སྤྱོད་ཆོག་པ་བཟོས།';
 
   @override
-  String get group_chat_media_open_settings => 'Open Settings';
+  String get group_chat_media_open_settings => 'སྒྲིག་འགོད་ཁ་ཕྱེས།';
 
   @override
   String get group_chat_media_empty =>
-      'No photos or videos found on this device.';
+      'ཡོ་བྱད་འདིའི་ནང་འདྲ་པར་དང་བརྙན་ཐུང་རྙེད་མ་སོང་།';
 
   @override
   String get group_chat_media_empty_limited =>
-      'None of the photos you allowed are here yet.';
+      'ཁྱེད་ཀྱིས་ཆོག་མཆན་སྤྲད་པའི་འདྲ་པར་འདིར་ད་དུང་མི་འདུག';
 
   @override
   String get group_chat_media_unreadable =>
-      'Some items couldn’t be loaded and were deselected. Select them again or send the rest.';
+      'རྣམ་གྲངས་ཁ་ཤས་ལེན་མ་ཐུབ་པས་འདེམས་ཤོར་སོང་། དེ་དག་བསྐྱར་དུ་འདེམས་སམ་ལྷག་མ་རྣམས་ཐོངས།';
 
   @override
   String group_chat_media_photo_limit(int count) {
-    return 'You can select up to $count photos.';
+    return 'ཁྱེད་ཀྱིས་མང་མཐར་འདྲ་པར་ $count འདེམས་ཐུབ།';
   }
 
   @override
   String group_chat_media_mixed_selection(int count) {
-    return 'Send up to $count photos, or one video on its own.';
+    return 'མང་མཐར་འདྲ་པར་ $count འམ། ཡང་ན་བརྙན་ཐུང་གཅིག་ལོགས་སུ་ཐོངས།';
   }
 
   @override
   String get group_chat_media_video_unreadable =>
-      'This video can’t be opened. Pick another one.';
+      'བརྙན་ཐུང་འདི་ཁ་འབྱེད་མི་ཐུབ། གཞན་ཞིག་འདེམས་རོགས།';
 
   @override
   String get group_chat_media_error_photo_too_large =>
-      'This photo is too large to send, even after compressing it.';
+      'འདྲ་པར་འདི་ཆུང་དུ་བཏང་ཡང་ཆེ་དྲགས་པས་གཏོང་མི་ཐུབ།';
 
   @override
   String get group_chat_media_error_too_large =>
-      'This file is too large to send.';
+      'ཡིག་ཆ་འདི་ཆེ་དྲགས་པས་གཏོང་མི་ཐུབ།';
 
   @override
   String group_chat_media_error_too_long(String max) {
-    return 'Videos can be up to $max.';
+    return 'བརྙན་ཐུང་གི་རིང་ཚད་མང་མཐར་ $max ཡིན་དགོས།';
   }
 
   @override
   String get group_chat_media_error_unsupported =>
-      'This file type can’t be sent.';
+      'ཡིག་ཆའི་རིགས་འདི་གཏོང་མི་ཐུབ།';
 
   @override
   String get group_chat_media_error_rate_limited =>
-      'You’ve shared a lot of photos and videos. Try again later.';
+      'ཁྱེད་ཀྱིས་འདྲ་པར་དང་བརྙན་ཐུང་མང་པོ་སྤེལ་འདུག ཅུང་ཙམ་རྗེས་ནས་བསྐྱར་དུ་ཚོད་ལྟ་བྱོས།';
 
   @override
   String get group_chat_media_error_disabled =>
-      'Photos and videos are turned off in this chat.';
+      'གླེང་མོལ་འདིའི་ནང་འདྲ་པར་དང་བརྙན་ཐུང་གཏོང་རྒྱུ་བཀག་འདུག';
 
   @override
   String get group_chat_media_video_busy =>
-      'Another video is still being prepared. Try again in a moment.';
+      'བརྙན་ཐུང་གཞན་ཞིག་གྲ་སྒྲིག་བྱེད་བཞིན་འདུག སྐར་ཆ་འགའི་རྗེས་བསྐྱར་དུ་ཚོད་ལྟ་བྱོས།';
 
   @override
   String group_chat_media_video_too_large(String size, int max) {
-    return 'This video is $size MB. Videos can be up to $max MB, so it can’t be added.';
+    return 'བརྙན་ཐུང་འདི་ $size MB རེད། བརྙན་ཐུང་མང་མཐར་ $max MB ལས་བརྒལ་མི་ཆོག་པས་ཁ་སྣོན་བྱེད་མི་ཐུབ།';
   }
 
   @override
   String group_chat_media_video_too_long(String duration, String max) {
-    return 'This video is $duration. Videos can be up to $max, so it can’t be added.';
+    return 'བརྙན་ཐུང་འདིའི་རིང་ཚད་ $duration རེད། བརྙན་ཐུང་མང་མཐར་ $max ལས་བརྒལ་མི་ཆོག་པས་ཁ་སྣོན་བྱེད་མི་ཐུབ།';
   }
 
   @override
   String group_chat_media_camera_too_large(String size, int max) {
-    return 'This video is $size MB. Videos can be up to $max MB. Record a shorter clip.';
+    return 'བརྙན་ཐུང་འདི་ $size MB རེད། བརྙན་ཐུང་མང་མཐར་ $max MB ཡིན། དེ་ལས་ཐུང་བ་ཞིག་ཕོབས།';
   }
 
   @override
   String group_chat_media_camera_too_long(String duration, String max) {
-    return 'This video is $duration. Videos can be up to $max. Record a shorter clip.';
+    return 'བརྙན་ཐུང་འདིའི་རིང་ཚད་ $duration རེད། བརྙན་ཐུང་མང་མཐར་ $max ཡིན། དེ་ལས་ཐུང་བ་ཞིག་ཕོབས།';
   }
 
   @override
   String group_chat_media_position(int index, int total) {
-    return '$index of $total';
+    return '$total ནས་ $index';
   }
 
   @override
-  String get group_chat_media_download => 'Download';
+  String get group_chat_media_download => 'ཕབ་ལེན།';
 
   @override
-  String get group_chat_media_saved => 'Saved to your photos';
+  String get group_chat_media_saved => 'ཁྱེད་ཀྱི་པར་མཛོད་ནང་ཉར་ཚགས་བྱས་ཟིན།';
 
   @override
-  String get group_chat_media_save_failed => 'Couldn\'t save. Try again';
+  String get group_chat_media_save_failed =>
+      'ཉར་ཚགས་བྱེད་མ་ཐུབ། བསྐྱར་དུ་ཚོད་ལྟ་བྱོས།';
 
   @override
   String get group_chat_media_save_denied =>
-      'Allow photo access in Settings to save';
+      'ཉར་ཚགས་བྱེད་པར་སྒྲིག་འགོད་ནང་པར་མཛོད་སྤྱོད་ཆོག་པ་བཟོས།';
 
   @override
-  String get group_chat_media_mute => 'Mute';
+  String get group_chat_media_mute => 'སྒྲ་འགོག';
 
   @override
-  String get group_chat_media_unmute => 'Unmute';
+  String get group_chat_media_unmute => 'སྒྲ་འབྱེད།';
 
   @override
-  String get group_chat_browser_open_external => 'Open in browser';
+  String get group_chat_browser_open_external => 'དྲ་བཤེར་ནང་ཁ་ཕྱེས།';
 
   @override
-  String get group_chat_browser_copy_link => 'Copy link';
+  String get group_chat_browser_copy_link => 'སྦྲེལ་ཐག་བཤུས།';
 
   @override
-  String get group_chat_browser_link_copied => 'Link copied';
+  String get group_chat_browser_link_copied => 'སྦྲེལ་ཐག་བཤུས་ཟིན།';
 
   @override
-  String get group_chat_browser_back => 'Back';
+  String get group_chat_browser_back => 'ཕྱིར་ལོག';
 
   @override
-  String get group_chat_browser_forward => 'Forward';
+  String get group_chat_browser_forward => 'མདུན་སྐྱོད།';
 
   @override
-  String get group_chat_browser_load_failed => 'This page couldn\'t be loaded';
+  String get group_chat_browser_load_failed => 'ཤོག་ངོས་འདི་ལེན་ཐུབ་མ་སོང་།';
 
   @override
   String get group_tab_posts => 'སྤེལ་བ།';
@@ -3447,13 +3458,14 @@ class AppLocalizationsBo extends AppLocalizations {
       'ཏག་ཏག་གི་སྦྲེལ་ཐག་འཇུག་རོགས། དཔེར་ན། https://example.com';
 
   @override
-  String get group_post_in_app_content => 'In-app content';
+  String get group_post_in_app_content => 'མཉེན་ཆས་ནང་གི་ནང་དོན།';
 
   @override
-  String get group_post_add_in_app_content_title => 'Add in-app content';
+  String get group_post_add_in_app_content_title =>
+      'མཉེན་ཆས་ནང་གི་ནང་དོན་ཁ་སྣོན།';
 
   @override
-  String get group_post_in_app_content_empty => 'Nothing to add yet';
+  String get group_post_in_app_content_empty => 'ད་དུང་ཁ་སྣོན་བྱེད་རྒྱུ་མེད།';
 
   @override
   String group_post_photo_limit(int count) {
@@ -3578,11 +3590,12 @@ class AppLocalizationsBo extends AppLocalizations {
   String get event_prayer_closed => 'ཐུགས་སྨོན་སྐྱབས་འཇུག་ཞུ་ས་སྒོ་བརྒྱབ་འདུག';
 
   @override
-  String get group_prayer_closed => 'Prayer requests are closed for this space';
+  String get group_prayer_closed =>
+      'ཚོགས་པ་འདིའི་བསྔོ་སྨོན་ཞུ་ཡིག་སྒོ་བརྒྱབ་ཟིན།';
 
   @override
   String get group_prayer_delete_body =>
-      'It will be removed for everyone in this space.';
+      'ཚོགས་པ་འདིའི་ཚོགས་མི་ཡོངས་ལ་འདི་བསུབ་རྒྱུ་རེད།';
 
   @override
   String get event_prayer_pray => 'སྨོན་ལམ་འདེབས།';
@@ -3596,18 +3609,17 @@ class AppLocalizationsBo extends AppLocalizations {
   String get event_prayer_new_request => 'ཐུགས་སྨོན་སྐྱབས་འཇུག་གསར་དུ་ཞུ་བ།';
 
   @override
-  String get event_prayer_edit_request => 'Edit prayer request';
+  String get event_prayer_edit_request => 'བསྔོ་སྨོན་ཞུ་ཡིག་བཟོ་བཅོས།';
 
   @override
-  String get event_prayer_delete_title => 'Delete prayer request?';
+  String get event_prayer_delete_title => 'བསྔོ་སྨོན་ཞུ་ཡིག་སུབ་རྒྱུ་ཡིན་ནམ།';
 
   @override
   String get event_prayer_delete_body =>
-      'It will be removed for everyone in this event.';
+      'བྱེད་སྒོ་འདིའི་ནང་གི་མི་ཚང་མར་འདི་བསུབ་རྒྱུ་རེད།';
 
   @override
-  String get event_prayer_delete_failed =>
-      'The prayer request couldn\'t be deleted';
+  String get event_prayer_delete_failed => 'བསྔོ་སྨོན་ཞུ་ཡིག་སུབ་ཐུབ་མ་སོང་།';
 
   @override
   String get event_prayer_choose_intention =>
@@ -3657,7 +3669,7 @@ class AppLocalizationsBo extends AppLocalizations {
       'ད་དུང་སུས་ཀྱང་སྨོན་ལམ་འདེབས་ཀྱི་མི་འདུག';
 
   @override
-  String get event_prayer_sort_by => 'Pray for';
+  String get event_prayer_sort_by => 'དམིགས་ཡུལ།';
 
   @override
   String get event_prayer_sort_needs_prayers => 'ཐུགས་སྨོན་གནང་དགོས་པ་ནས་སྟོན།';
@@ -3675,16 +3687,17 @@ class AppLocalizationsBo extends AppLocalizations {
   String get event_prayer_sort_by_intention => 'སྐྱབས་ཞུའི་དགོས་དམིགས་ནས།';
 
   @override
-  String get event_prayer_clear_intention => 'Clear intention';
+  String get event_prayer_clear_intention => 'དམིགས་ཡུལ་བསུབ།';
 
   @override
-  String get event_prayer_filter_empty_title => 'No requests match';
+  String get event_prayer_filter_empty_title => 'མཐུན་པའི་ཞུ་ཡིག་མི་འདུག';
 
   @override
-  String get event_prayer_filter_empty_body => 'Try another sort or intention';
+  String get event_prayer_filter_empty_body =>
+      'དབྱེ་འབྱེད་དམ་དམིགས་ཡུལ་གཞན་ཞིག་ཚོད་ལྟ་བྱོས།';
 
   @override
-  String get event_prayer_see_translation => 'See translation';
+  String get event_prayer_see_translation => 'འགྱུར་ལ་གཟིགས།';
 
   @override
   String get event_prayer_see_original => 'མ་ཡིག་སྟོན།';
@@ -3695,36 +3708,37 @@ class AppLocalizationsBo extends AppLocalizations {
   }
 
   @override
-  String get event_prayer_translated => 'Translated';
+  String get event_prayer_translated => 'བསྒྱུར་ཟིན།';
 
   @override
   String get event_prayer_sort_mine => 'ངའི་སྐྱབས་ཞུ།';
 
   @override
-  String get event_prayer_section_active => 'Active';
+  String get event_prayer_section_active => 'འགྲོ་བཞིན་པ།';
 
   @override
-  String get event_prayer_section_accomplished => 'Accomplished';
+  String get event_prayer_section_accomplished => 'གྲུབ་ཟིན་པ།';
 
   @override
-  String get event_prayer_mark_accomplished => 'Accomplished';
+  String get event_prayer_mark_accomplished => 'གྲུབ་ཟིན་པ།';
 
   @override
-  String get event_prayer_mark_active => 'Mark as active';
+  String get event_prayer_mark_active => 'འགྲོ་བཞིན་པར་རྟགས་རྒྱོབས།';
 
   @override
-  String get event_prayer_mine_empty_title => 'No prayer requests from you yet';
+  String get event_prayer_mine_empty_title =>
+      'ཁྱེད་ཀྱིས་བཏང་བའི་བསྔོ་སྨོན་ཞུ་ཡིག་ད་དུང་མེད།';
 
   @override
   String get event_prayer_mine_empty_body =>
-      'Requests you post here will appear in this list';
+      'ཁྱེད་ཀྱིས་འདིར་སྤེལ་བའི་ཞུ་ཡིག་རྣམས་ཐོ་གཞུང་འདིར་འཆར་ཡོང་།';
 
   @override
   String get event_prayer_update_failed =>
-      'The prayer request couldn\'t be updated';
+      'བསྔོ་སྨོན་ཞུ་ཡིག་གསར་སྒྱུར་བྱེད་ཐུབ་མ་སོང་།';
 
   @override
-  String get event_prayer_find => 'Find a prayer for you';
+  String get event_prayer_find => 'ཁྱེད་ལ་འཚམ་པའི་སྨོན་ལམ་འཚོལ།';
 
   @override
   String get event_prayer_random => 'གོ་རིམ་ངེས་མེད།';
@@ -3736,13 +3750,13 @@ class AppLocalizationsBo extends AppLocalizations {
   String get event_prayer_found => 'མི་འདི་ལ་ཐུགས་སྨོན་ཞིག་གནང་དགོས་འདུག';
 
   @override
-  String get event_prayer_skip => 'Skip';
+  String get event_prayer_skip => 'མཆོང་།';
 
   @override
   String get event_prayer_next => 'སྐྱབས་ཞུ་རྗེས་མ།';
 
   @override
-  String get event_prayer_be_first => 'Be the first to pray';
+  String get event_prayer_be_first => 'སྨོན་ལམ་འདེབས་མཁན་ཐོག་མ་དེ་བྱོས།';
 
   @override
   String get event_prayer_random_empty_title => 'བཙལ་བྱའི་སྐྱབས་ཞུ་མི་འདུག';
@@ -3759,8 +3773,8 @@ class AppLocalizationsBo extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count people',
-      one: '1 person',
+      other: 'མི་ $count',
+      one: 'མི་ 1',
     );
     return '$_temp0';
   }
@@ -3780,15 +3794,15 @@ class AppLocalizationsBo extends AppLocalizations {
   String get me_prayer_requests => 'ངའི་སྐྱབས་ཞུ།';
 
   @override
-  String get me_prayer_requests_empty_title => 'No prayer requests yet';
+  String get me_prayer_requests_empty_title => 'ད་དུང་བསྔོ་སྨོན་ཞུ་ཡིག་མེད།';
 
   @override
   String get me_prayer_requests_empty_body =>
-      'Requests you post in spaces and events will appear here';
+      'ཁྱེད་ཀྱིས་ཚོགས་པ་དང་བྱེད་སྒོའི་ནང་སྤེལ་བའི་ཞུ་ཡིག་རྣམས་འདིར་འཆར་ཡོང་།';
 
   @override
   String get me_prayer_delete_body =>
-      'It will be removed for everyone in that space or event.';
+      'ཚོགས་པའམ་བྱེད་སྒོ་དེའི་ནང་གི་མི་ཚང་མར་འདི་བསུབ་རྒྱུ་རེད།';
 
   @override
   String get recitation_live_sync => 'མཉམ་སྒྲིག';
@@ -3923,194 +3937,198 @@ class AppLocalizationsBo extends AppLocalizations {
 
   @override
   String get connect_failed_load_discover_groups_error =>
-      'Unable to load spaces';
+      'ཚོགས་པ་ལེན་ཐུབ་མ་སོང་།';
 
   @override
-  String get connect_failed_like_post_error => 'Unable to like post';
+  String get connect_failed_like_post_error => 'དགའ་རྟགས་སྤྲོད་ཐུབ་མ་སོང་།';
 
   @override
-  String get connect_failed_unlike_post_error => 'Unable to unlike post';
+  String get connect_failed_unlike_post_error =>
+      'དགའ་རྟགས་ཕྱིར་བསྡུ་བྱེད་ཐུབ་མ་སོང་།';
 
   @override
   String get group_events_load_error =>
-      'Unable to load events. Please try again.';
+      'བྱེད་སྒོ་ལེན་ཐུབ་མ་སོང་། བསྐྱར་དུ་ཚོད་ལྟ་བྱོས།';
 
   @override
-  String get group_events_empty => 'No events yet';
+  String get group_events_empty => 'ད་དུང་བྱེད་སྒོ་མེད།';
 
   @override
   String get group_events_empty_message =>
-      'Create your first gathering — members will be notified.';
+      'འདུ་འཛོམས་ཐོག་མ་དེ་གསར་བཟོ་བྱོས་དང་། ཚོགས་མི་རྣམས་ལ་བརྡ་ཐོ་འབྱོར་ངེས།';
 
   @override
-  String get group_event_create_button => 'Create event';
+  String get group_event_create_button => 'བྱེད་སྒོ་གསར་བཟོ།';
 
   @override
-  String get group_event_new_title => 'New event';
+  String get group_event_new_title => 'བྱེད་སྒོ་གསར་པ།';
 
   @override
   String group_event_step_of(int current, int total) {
-    return 'Step $current of $total';
+    return 'རིམ་པ་ $total ནས་ $current';
   }
 
   @override
-  String get group_event_step_about => 'About';
+  String get group_event_step_about => 'ངོ་སྤྲོད།';
 
   @override
-  String get group_event_cover_image => 'Cover image';
+  String get group_event_cover_image => 'མདུན་ཤོག་པར་རིས།';
 
   @override
-  String get group_event_add_cover_photo => 'Add cover photo';
+  String get group_event_add_cover_photo => 'མདུན་ཤོག་འདྲ་པར་ཁ་སྣོན།';
 
   @override
-  String get group_event_change_cover => 'Change';
+  String get group_event_change_cover => 'བརྗེ།';
 
   @override
-  String get group_event_name_and_description => 'Name & description';
+  String get group_event_name_and_description => 'མིང་དང་འགྲེལ་བཤད།';
 
   @override
-  String get group_event_name_label => 'Event name';
+  String get group_event_name_label => 'བྱེད་སྒོའི་མིང་།';
 
   @override
-  String get group_event_name_hint => 'e.g. Wednesday group practice';
+  String get group_event_name_hint => 'དཔེར་ན། གཟའ་ལྷག་པའི་མཉམ་ཚོགས་ཉམས་ལེན།';
 
   @override
-  String get group_event_description_label => 'Description (optional)';
+  String get group_event_description_label => 'འགྲེལ་བཤད། (མ་བྲིས་ཀྱང་ཆོག)';
 
   @override
   String get group_event_description_hint =>
-      'What will you practise together? Anything to bring?';
+      'མཉམ་དུ་ཉམས་ལེན་གང་གནང་རྒྱུ་ཡིན་ནམ། མཉམ་དུ་འཁྱེར་དགོས་པ་ཡོད་དམ།';
 
   @override
-  String get group_event_write => 'Write';
+  String get group_event_write => 'འབྲི།';
 
   @override
-  String get group_event_preview => 'Preview';
+  String get group_event_preview => 'སྔོན་ལྟ།';
 
   @override
-  String get group_event_preview_empty => 'Nothing to preview yet';
+  String get group_event_preview_empty => 'ད་དུང་སྔོན་ལྟ་བྱེད་རྒྱུ་མེད།';
 
   @override
-  String get group_event_continue => 'Continue';
+  String get group_event_continue => 'མུ་མཐུད།';
 
   @override
-  String get group_event_name_required_hint => 'Add an event name to continue';
+  String get group_event_name_required_hint =>
+      'མུ་མཐུད་པར་བྱེད་སྒོའི་མིང་ཞིག་སྣོན།';
 
   @override
-  String get group_event_languages_title => 'Event languages';
+  String get group_event_languages_title => 'བྱེད་སྒོའི་སྐད་ཡིག';
 
   @override
-  String get group_event_languages_add => 'Add language';
+  String get group_event_languages_add => 'སྐད་ཡིག་ཁ་སྣོན།';
 
   @override
   String get group_event_languages_hint =>
-      'Preselected from your space\'s languages. Readers see the event in their language when it\'s available.';
+      'ཁྱེད་ཀྱི་ཚོགས་པའི་སྐད་ཡིག་ལས་སྔོན་འདེམས་བྱས་ཡོད། ཀློག་མཁན་ཚོས་རང་ཉིད་ཀྱི་སྐད་ཡིག་ཡོད་ཚེ་དེའི་ཐོག་ནས་བྱེད་སྒོ་མཐོང་ཐུབ།';
 
   @override
-  String get group_event_discard_title => 'Discard event?';
+  String get group_event_discard_title => 'བྱེད་སྒོ་རྩིས་མེད་གཏོང་ངམ།';
 
   @override
-  String get group_event_discard_message => 'You\'ll lose what you\'ve entered';
+  String get group_event_discard_message =>
+      'ཁྱེད་ཀྱིས་བྲིས་ཟིན་པ་རྣམས་བརླག་འགྲོ་ངེས།';
 
   @override
-  String get group_event_format_bold => 'Bold';
+  String get group_event_format_bold => 'ཡིག་སྦོམ།';
 
   @override
-  String get group_event_format_italic => 'Italic';
+  String get group_event_format_italic => 'གསེག་ཡིག';
 
   @override
-  String get group_event_format_heading => 'Heading';
+  String get group_event_format_heading => 'འགོ་བརྗོད།';
 
   @override
-  String get group_event_format_bullet_list => 'Bullet list';
+  String get group_event_format_bullet_list => 'ཚེག་རྟགས་ཐོ་གཞུང་།';
 
   @override
-  String get group_event_format_numbered_list => 'Numbered list';
+  String get group_event_format_numbered_list => 'ཨང་གྲངས་ཐོ་གཞུང་།';
 
   @override
-  String get group_event_format_link => 'Link';
+  String get group_event_format_link => 'སྦྲེལ་ཐག';
 
   @override
-  String get group_event_link_title => 'Insert link';
+  String get group_event_link_title => 'སྦྲེལ་ཐག་འཇུག';
 
   @override
-  String get group_event_link_text_hint => 'Text';
+  String get group_event_link_text_hint => 'ཡི་གེ';
 
   @override
   String get group_event_link_url_hint => 'https://';
 
   @override
-  String get group_event_link_insert => 'Insert';
+  String get group_event_link_insert => 'འཇུག';
 
   @override
-  String get group_event_step_when_where => 'When & where';
+  String get group_event_step_when_where => 'དུས་ཚོད་དང་ས་གནས།';
 
   @override
-  String get group_event_when => 'When';
+  String get group_event_when => 'དུས་ཚོད།';
 
   @override
-  String get group_event_where => 'Where';
+  String get group_event_where => 'ས་གནས།';
 
   @override
-  String get group_event_one_time => 'One-time';
+  String get group_event_one_time => 'ཐེངས་གཅིག';
 
   @override
-  String get group_event_recurring => 'Recurring';
+  String get group_event_recurring => 'བསྐྱར་ཟློས།';
 
   @override
-  String get group_event_date => 'Date';
+  String get group_event_date => 'ཚེས་གྲངས།';
 
   @override
-  String get group_event_start_date => 'Start date';
+  String get group_event_start_date => 'འགོ་འཛུགས་ཚེས།';
 
   @override
-  String get group_event_end_date => 'End date';
+  String get group_event_end_date => 'མཇུག་སྒྲིལ་ཚེས།';
 
   @override
-  String get group_event_first_date => 'First date';
+  String get group_event_first_date => 'ཚེས་གྲངས་དང་པོ།';
 
   @override
-  String get group_event_choose_date => 'Choose a date';
+  String get group_event_choose_date => 'ཚེས་གྲངས་འདེམས།';
 
   @override
-  String get group_event_multi_day => 'Multi-day event';
+  String get group_event_multi_day => 'ཉིན་མང་བྱེད་སྒོ།';
 
   @override
-  String get group_event_all_day => 'All day';
+  String get group_event_all_day => 'ཉིན་གང་།';
 
   @override
-  String get group_event_all_day_hint => 'Shown as all day on the event page.';
+  String get group_event_all_day_hint =>
+      'བྱེད་སྒོའི་ཤོག་ངོས་སུ་ཉིན་གང་ཞེས་སྟོན་ཡོང་།';
 
   @override
-  String get group_event_start_time => 'Start time';
+  String get group_event_start_time => 'འགོ་འཛུགས་དུས་ཚོད།';
 
   @override
-  String get group_event_end_time => 'End time';
+  String get group_event_end_time => 'མཇུག་སྒྲིལ་དུས་ཚོད།';
 
   @override
-  String get group_event_add_start_time => 'Add start time';
+  String get group_event_add_start_time => 'འགོ་འཛུགས་དུས་ཚོད་ཁ་སྣོན།';
 
   @override
-  String get group_event_add_end_time => 'Add end time';
+  String get group_event_add_end_time => 'མཇུག་སྒྲིལ་དུས་ཚོད་ཁ་སྣོན།';
 
   @override
   String group_event_time_starts(String time) {
-    return 'starts $time';
+    return '$time ལ་འགོ་འཛུགས།';
   }
 
   @override
   String group_event_time_ends(String time) {
-    return 'ends $time';
+    return '$time ལ་མཇུག་སྒྲིལ།';
   }
 
   @override
-  String get group_event_timezone => 'Timezone';
+  String get group_event_timezone => 'དུས་ཁུལ།';
 
   @override
-  String get group_event_repeats => 'Repeats';
+  String get group_event_repeats => 'བསྐྱར་ཟློས།';
 
   @override
-  String get group_event_choose_repeats => 'Choose how it repeats';
+  String get group_event_choose_repeats => 'བསྐྱར་ཟློས་བྱེད་སྟངས་འདེམས།';
 
   @override
   String get group_event_duration => 'དུས་ཡུན།';
@@ -4126,330 +4144,337 @@ class AppLocalizationsBo extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count days',
-      one: '1 day',
+      other: 'ཉིན་ $count',
+      one: 'ཉིན་ 1',
     );
     return '$_temp0';
   }
 
   @override
   String group_event_repeats_weekly(String weekday) {
-    return 'Weekly on $weekday';
+    return 'བདུན་ཕྲག་རེའི་$weekdayལ།';
   }
 
   @override
   String group_event_repeats_monthly(String day) {
-    return 'Monthly on the $day';
+    return 'ཟླ་རེའི་ཚེས་ $day ལ།';
   }
 
   @override
   String group_event_repeats_monthly_lunar(String day) {
-    return 'Monthly on the $day lunar day';
+    return 'བོད་ཟླ་རེའི་ཚེས་ $day ལ།';
   }
 
   @override
   String group_event_repeats_yearly(String date) {
-    return 'Yearly on $date';
+    return 'ལོ་རེའི་ $date ལ།';
   }
 
   @override
-  String get group_event_repeats_yearly_lunar => 'Yearly on this lunar date';
+  String get group_event_repeats_yearly_lunar => 'ལོ་རེའི་བོད་ཚེས་འདིར།';
 
   @override
-  String get group_event_full_moon => 'Full moon';
+  String get group_event_full_moon => 'ཟླ་ཉ།';
 
   @override
-  String get group_event_new_moon => 'New moon';
+  String get group_event_new_moon => 'གནམ་སྟོང་།';
 
   @override
-  String get group_event_gregorian => 'Gregorian';
+  String get group_event_gregorian => 'ཕྱི་ལོ།';
 
   @override
-  String get group_event_tibetan_lunar => 'Tibetan Lunar';
+  String get group_event_tibetan_lunar => 'བོད་ལོ།';
 
   @override
-  String get group_event_next_dates => 'Next dates';
+  String get group_event_next_dates => 'རྗེས་མའི་ཚེས་གྲངས་ཁག';
 
   @override
-  String get group_event_repeats_hint => 'Options are based on the first date.';
+  String get group_event_repeats_hint =>
+      'གདམ་ཀ་རྣམས་ཚེས་གྲངས་དང་པོ་ལ་གཞི་བཅོལ་ཡོད།';
 
   @override
-  String get group_event_in_person => 'In person';
+  String get group_event_in_person => 'དངོས་ཞུགས།';
 
   @override
-  String get group_event_live => 'Live';
+  String get group_event_live => 'ཐད་གཏོང་།';
 
   @override
-  String get group_event_both => 'Both';
+  String get group_event_both => 'གཉིས་ཀ';
 
   @override
-  String get group_event_venue => 'Venue';
+  String get group_event_venue => 'ཚོགས་ཡུལ།';
 
   @override
-  String get group_event_add_venue => 'Add venue location';
+  String get group_event_add_venue => 'ཚོགས་ཡུལ་ས་གནས་ཁ་སྣོན།';
 
   @override
-  String get group_event_venue_search_hint => 'Search area, street or landmark';
+  String get group_event_venue_search_hint =>
+      'ས་ཁུལ་དང་སྲང་ལམ། ཡང་ན་མཚོན་རྟགས་འཚོལ།';
 
   @override
-  String get group_event_venue_no_results => 'No places found';
+  String get group_event_venue_no_results => 'ས་གནས་རྙེད་མ་སོང་།';
 
   @override
   String get group_event_venue_search_error =>
-      'Search isn\'t available right now';
+      'ད་ལྟ་འཚོལ་བཤེར་བྱེད་ཐུབ་ཀྱི་མི་འདུག';
 
   @override
-  String get group_event_drop_pin => 'Drop a pin';
+  String get group_event_drop_pin => 'ས་རྟགས་འཛུགས།';
 
   @override
-  String get group_event_drop_pin_hint => 'Choose the spot on a map';
+  String get group_event_drop_pin_hint => 'ས་ཁྲའི་སྟེང་ནས་ས་གནས་འདེམས།';
 
   @override
-  String get group_event_pin_marker => 'Event venue';
+  String get group_event_pin_marker => 'བྱེད་སྒོའི་ཚོགས་ཡུལ།';
 
   @override
-  String get group_event_selected_location => 'Selected location';
+  String get group_event_selected_location => 'བདམས་ཟིན་པའི་ས་གནས།';
 
   @override
-  String get group_event_pin_unnamed => 'Pinned location';
+  String get group_event_pin_unnamed => 'ས་རྟགས་བཙུགས་པའི་ས་གནས།';
 
   @override
-  String get group_event_confirm_location => 'Confirm location';
+  String get group_event_confirm_location => 'ས་གནས་གཏན་འཁེལ།';
 
   @override
-  String get group_event_name_location => 'Name the location';
+  String get group_event_name_location => 'ས་གནས་ཀྱི་མིང་ཐོགས།';
 
   @override
-  String get group_event_venue_name => 'Venue name';
+  String get group_event_venue_name => 'ཚོགས་ཡུལ་གྱི་མིང་།';
 
   @override
-  String get group_event_venue_name_hint => 'e.g. Vajrasattva Dharma Center';
+  String get group_event_venue_name_hint =>
+      'དཔེར་ན། རྡོ་རྗེ་སེམས་དཔའི་ཆོས་ཚོགས།';
 
   @override
-  String get group_event_save_venue => 'Save venue';
+  String get group_event_save_venue => 'ཚོགས་ཡུལ་ཉར་ཚགས།';
 
   @override
-  String get group_event_live_link => 'Live link';
+  String get group_event_live_link => 'ཐད་གཏོང་སྦྲེལ་ཐག';
 
   @override
-  String get group_event_live_link_hint => 'youtube.com/… or a meeting link';
+  String get group_event_live_link_hint =>
+      'youtube.com/… འམ་དྲ་ཐོག་ཚོགས་འདུའི་སྦྲེལ་ཐག';
 
   @override
-  String get group_event_use_channel_link => 'Use channel link';
+  String get group_event_use_channel_link => 'བརྙན་ལམ་གྱི་སྦྲེལ་ཐག་སྤྱོད།';
 
   @override
   String get group_event_live_link_youtube_help =>
-      'Your space\'s YouTube live. It plays inside WeBuddhist. Paste a different link to change it.';
+      'ཁྱེད་ཀྱི་ཚོགས་པའི་ YouTube ཐད་གཏོང་། WeBuddhist ནང་ཐད་ཀར་གཏོང་ཐུབ། བརྗེ་དགོས་ན་སྦྲེལ་ཐག་གཞན་ཞིག་སྦྱོར།';
 
   @override
   String get group_event_live_link_custom_help =>
-      'Custom link. Viewers open it outside WeBuddhist.';
+      'རང་མོས་སྦྲེལ་ཐག ལྟ་མཁན་ཚོས་ WeBuddhist ཕྱི་ལོགས་སུ་ཁ་འབྱེད་དགོས།';
 
   @override
   String get group_event_live_link_invalid =>
-      'That doesn\'t look like a link yet';
+      'འདི་སྦྲེལ་ཐག་ཅིག་དང་འདྲ་པོ་མི་འདུག';
 
   @override
-  String get group_event_pick_date_hint => 'Pick a date to continue';
+  String get group_event_pick_date_hint => 'མུ་མཐུད་པར་ཚེས་གྲངས་ཤིག་འདེམས།';
 
   @override
   String get group_event_pick_repeats_hint =>
-      'Choose how it repeats to continue';
+      'མུ་མཐུད་པར་བསྐྱར་ཟློས་བྱེད་སྟངས་འདེམས།';
 
   @override
   String get group_event_end_date_hint =>
-      'End date must be after the start date';
+      'མཇུག་སྒྲིལ་ཚེས་དེ་འགོ་འཛུགས་ཚེས་ཀྱི་རྗེས་སུ་ཡིན་དགོས།';
 
   @override
   String get group_event_end_time_hint =>
-      'End time must be after the start time';
+      'མཇུག་སྒྲིལ་དུས་ཚོད་དེ་འགོ་འཛུགས་དུས་ཚོད་ཀྱི་རྗེས་སུ་ཡིན་དགོས།';
 
   @override
-  String get group_event_venue_hint => 'Choose a venue to continue';
+  String get group_event_venue_hint => 'མུ་མཐུད་པར་ཚོགས་ཡུལ་ཞིག་འདེམས།';
 
   @override
-  String get group_event_link_required_hint => 'Add a meeting link to continue';
+  String get group_event_link_required_hint =>
+      'མུ་མཐུད་པར་ཚོགས་འདུའི་སྦྲེལ་ཐག་ཅིག་སྣོན།';
 
   @override
   String get group_event_map_attribution => '© OpenStreetMap contributors';
 
   @override
-  String get group_event_step_practices => 'Practices & videos';
+  String get group_event_step_practices => 'ཉམས་ལེན་དང་བརྙན་ཐུང་།';
 
   @override
   String get group_event_optional_note =>
-      'Everything here is optional. You can add these details later.';
+      'འདིའི་ནང་གི་ཆ་ཚང་མ་བྲིས་ཀྱང་ཆོག ཞིབ་ཕྲའི་ནང་དོན་འདི་དག་རྗེས་སུ་ཁ་སྣོན་བྱེད་ཐུབ།';
 
   @override
-  String get group_event_practices_section => 'Event practices';
+  String get group_event_practices_section => 'བྱེད་སྒོའི་ཉམས་ལེན།';
 
   @override
-  String get group_event_add_practice => 'Add practice';
+  String get group_event_add_practice => 'ཉམས་ལེན་ཁ་སྣོན།';
 
   @override
   String get group_event_practice_search_hint =>
-      'Search your space\'s practices';
+      'ཁྱེད་ཀྱི་ཚོགས་པའི་ཉམས་ལེན་འཚོལ།';
 
   @override
-  String get group_event_practice_filter_all => 'All';
+  String get group_event_practice_filter_all => 'ཚང་མ།';
 
   @override
-  String get group_event_practice_filter_content => 'Plans & series';
+  String get group_event_practice_filter_content => 'ཐུན་འཆར་དང་རྒྱུན་རིམ།';
 
   @override
-  String get group_event_practice_filter_collections => 'Chant books';
+  String get group_event_practice_filter_collections =>
+      'ཞལ་འདོན་ཕྱོགས་བསྒྲིགས།';
 
   @override
-  String get group_event_practice_filter_accumulators => 'Accumulations';
+  String get group_event_practice_filter_accumulators => 'བསགས་གྲངས།';
 
   @override
   String get group_event_practice_rule =>
-      'One plan or series and one chant collection per event. Add as many accumulations as you need.';
+      'བྱེད་སྒོ་རེར་ཐུན་འཆར་རམ་རྒྱུན་རིམ་གཅིག་དང་། ཞལ་འདོན་ཕྱོགས་བསྒྲིགས་གཅིག བསགས་གྲངས་ཇི་ཙམ་དགོས་པ་ཁ་སྣོན་བྱོས།';
 
   @override
   String group_event_practice_replaced(String chosen, String previous) {
-    return 'Choosing $chosen replaced $previous.';
+    return '$chosen བདམས་པས་ $previous ཡི་ཚབ་བྱས་སོང་།';
   }
 
   @override
-  String get group_event_practices_empty => 'No practices in this space yet';
+  String get group_event_practices_empty => 'ཚོགས་པ་འདིར་ད་དུང་ཉམས་ལེན་མེད།';
 
   @override
   String get group_event_practices_load_error =>
-      'Unable to load practices. Please try again.';
+      'ཉམས་ལེན་ལེན་ཐུབ་མ་སོང་། བསྐྱར་དུ་ཚོད་ལྟ་བྱོས།';
 
   @override
-  String get group_event_practices_none_match => 'No practices match';
+  String get group_event_practices_none_match => 'མཐུན་པའི་ཉམས་ལེན་མི་འདུག';
 
   @override
   String group_event_add_practices_count(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Add $count practices',
-      one: 'Add 1 practice',
-      zero: 'Add practices',
+      other: 'ཉམས་ལེན་ $count ཁ་སྣོན།',
+      one: 'ཉམས་ལེན་ 1 ཁ་སྣོན།',
+      zero: 'ཉམས་ལེན་ཁ་སྣོན།',
     );
     return '$_temp0';
   }
 
   @override
-  String get group_event_counted_by => 'Counted by';
+  String get group_event_counted_by => 'གྲངས་ཀ་འགོད་མཁན།';
 
   @override
-  String get group_event_count_mode_title => 'Who adds the count?';
+  String get group_event_count_mode_title => 'གྲངས་ཀ་སུས་སྣོན་ནམ།';
 
   @override
-  String get group_event_count_mode_attendees => 'Attendees add in app';
+  String get group_event_count_mode_attendees => 'མཉམ་ཞུགས་པས་མཉེན་ཆས་ནང་སྣོན།';
 
   @override
   String get group_event_count_mode_attendees_hint =>
-      'Each person adds their own recitations, during or after the event';
+      'བྱེད་སྒོའི་སྐབས་སམ་རྗེས་སུ། མི་རེ་རེས་རང་རང་གི་ཞལ་འདོན་གྲངས་ཀ་སྣོན་དགོས།';
 
   @override
   String get group_event_count_mode_admin =>
-      'Admin adds for in-person attendees';
+      'དངོས་ཞུགས་མཁན་རྣམས་ལ་དོ་དམ་པས་སྣོན་རྒྱུ།';
 
   @override
   String get group_event_count_mode_admin_hint =>
-      'You enter the group\'s count, i.e. people × rounds';
+      'ཁྱེད་ཀྱིས་ཚོགས་པའི་གྲངས་ཀ་འཇུག་དགོས། དཔེར་ན། མི་གྲངས་ × སྐོར་གྲངས།';
 
   @override
-  String get group_event_count_mode_admin_short => 'Admin adds';
+  String get group_event_count_mode_admin_short => 'དོ་དམ་པས་སྣོན།';
 
   @override
   String get group_event_count_mode_attendees_taken =>
-      'Another accumulation already uses this. Attendees can add counts to only one accumulation per event.';
+      'བསགས་གྲངས་གཞན་ཞིག་གིས་འདི་བེད་སྤྱོད་བྱེད་བཞིན་འདུག བྱེད་སྒོ་རེར་མཉམ་ཞུགས་པས་བསགས་གྲངས་གཅིག་ཁོ་ནའི་ནང་གྲངས་ཀ་སྣོན་ཐུབ།';
 
   @override
   String group_event_remove_practice(String title) {
-    return 'Remove $title';
+    return '$title བསུབ།';
   }
 
   @override
-  String get group_event_videos_section => 'About videos';
+  String get group_event_videos_section => 'ངོ་སྤྲོད་བརྙན་ཐུང་།';
 
   @override
   String get group_event_videos_hint =>
-      'Shown on the event\'s About page. Use them to introduce the event or explain what to expect.';
+      'བྱེད་སྒོའི་ངོ་སྤྲོད་ཤོག་ངོས་སུ་སྟོན་གྱི་ཡོད། བྱེད་སྒོ་ངོ་སྤྲོད་དམ་ནང་དོན་གསལ་བཤད་ཆེད་བེད་སྤྱོད་བྱོས།';
 
   @override
-  String get group_event_add_video => 'Add video';
+  String get group_event_add_video => 'བརྙན་ཐུང་ཁ་སྣོན།';
 
   @override
-  String get group_event_video_link => 'YouTube link';
+  String get group_event_video_link => 'YouTube སྦྲེལ་ཐག';
 
   @override
   String get group_event_video_link_hint => 'https://youtu.be/…';
 
   @override
-  String get group_event_paste => 'Paste';
+  String get group_event_paste => 'སྦྱར།';
 
   @override
-  String get group_event_video_loading => 'Getting video details…';
+  String get group_event_video_loading => 'བརྙན་ཐུང་གི་ཞིབ་ཕྲ་ལེན་བཞིན་པ་་་';
 
   @override
   String get group_event_video_invalid =>
-      'That doesn\'t look like a YouTube link. Paste a link from YouTube.';
+      'འདི་ YouTube སྦྲེལ་ཐག་ཅིག་མ་རེད། YouTube ནས་སྦྲེལ་ཐག་ཅིག་སྦྱོར་རོགས།';
 
   @override
   String get group_event_video_source => 'YouTube';
 
   @override
-  String get group_event_video_untitled => 'YouTube video';
+  String get group_event_video_untitled => 'YouTube བརྙན་ཐུང་།';
 
   @override
-  String get group_event_remove_video => 'Remove video';
+  String get group_event_remove_video => 'བརྙན་ཐུང་བསུབ།';
 
   @override
-  String get group_event_skip => 'Skip';
+  String get group_event_skip => 'མཆོངས།';
 
   @override
-  String get group_event_step_review => 'Review & publish';
+  String get group_event_step_review => 'བསྐྱར་ཞིབ་དང་ཡོངས་བསྒྲགས།';
 
   @override
-  String get group_event_review_event => 'Event';
+  String get group_event_review_event => 'བྱེད་སྒོ།';
 
   @override
-  String get group_event_review_settings => 'Settings';
+  String get group_event_review_settings => 'སྒྲིག་འགོད།';
 
   @override
-  String get group_event_review_name => 'Name';
+  String get group_event_review_name => 'མིང་།';
 
   @override
-  String get group_event_review_languages => 'Languages';
+  String get group_event_review_languages => 'སྐད་ཡིག';
 
   @override
-  String get group_event_review_when => 'When';
+  String get group_event_review_when => 'དུས་ཚོད།';
 
   @override
-  String get group_event_review_where => 'Where';
+  String get group_event_review_where => 'ས་གནས།';
 
   @override
-  String get group_event_review_live_link => 'Live link';
+  String get group_event_review_live_link => 'ཐད་གཏོང་སྦྲེལ་ཐག';
 
   @override
-  String get group_event_review_practices => 'Practices';
+  String get group_event_review_practices => 'འཆར་ཅན་ཉམས་ལེན།';
 
   @override
-  String get group_event_review_videos => 'About videos';
+  String get group_event_review_videos => 'ངོ་སྤྲོད་བརྙན་ཐུང་།';
 
   @override
-  String get group_event_review_event_settings => 'Event settings';
+  String get group_event_review_event_settings => 'བྱེད་སྒོའི་སྒྲིག་འགོད།';
 
   @override
-  String get group_event_review_none => 'None';
+  String get group_event_review_none => 'མེད།';
 
   @override
-  String get group_event_review_tap_hint => 'Tap any row to change it.';
+  String get group_event_review_tap_hint =>
+      'བཟོ་བཅོས་བྱེད་པར་ཕྲེང་གང་རུང་ལ་མནོན།';
 
   @override
   String get group_event_review_notify_hint =>
-      'Members are notified when you publish.';
+      'ཡོངས་བསྒྲགས་བྱས་རྗེས་ཚོགས་མི་རྣམས་ལ་གསར་བརྡ་གཏོང་གི་རེད།';
 
   @override
   String group_event_review_more(String first, int count) {
-    return '$first + $count more';
+    return '$first དང་གཞན་ $count';
   }
 
   @override
@@ -4458,324 +4483,329 @@ class AppLocalizationsBo extends AppLocalizations {
     String times,
     String date,
   ) {
-    return '$rule · $times · from $date';
+    return '$rule · $times · $date ནས།';
   }
 
   @override
-  String get group_event_review_youtube_live => 'YouTube live';
+  String get group_event_review_youtube_live => 'YouTube ཐད་གཏོང་།';
 
   @override
-  String get group_event_review_online => 'Online';
+  String get group_event_review_online => 'དྲ་ཐོག';
 
   @override
-  String get group_event_chat_on => 'Chat on';
+  String get group_event_chat_on => 'གླེང་མོལ་སྒོ་ཕྱེ་ཡོད།';
 
   @override
-  String get group_event_chat_off => 'Chat off';
+  String get group_event_chat_off => 'གླེང་མོལ་སྒོ་བརྒྱབ་ཡོད།';
 
   @override
-  String get group_event_notifications_on => 'Notifications on';
+  String get group_event_notifications_on => 'གསར་བརྡ་སྒོ་ཕྱེ་ཡོད།';
 
   @override
-  String get group_event_notifications_off => 'Notifications off';
+  String get group_event_notifications_off => 'གསར་བརྡ་སྒོ་བརྒྱབ་ཡོད།';
 
   @override
-  String get group_event_all_intentions => 'All intentions';
+  String get group_event_all_intentions => 'བསྔོ་སྨོན་ཆ་ཚང་།';
 
   @override
   String group_event_intentions_count(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count intentions',
-      one: '1 intention',
+      other: 'བསྔོ་སྨོན་ $count',
+      one: 'བསྔོ་སྨོན་ 1',
     );
     return '$_temp0';
   }
 
   @override
-  String get group_event_publish => 'Publish';
+  String get group_event_publish => 'ཡོངས་བསྒྲགས།';
 
   @override
   String get group_event_publish_error =>
-      'Unable to publish the event. Please try again';
+      'བྱེད་སྒོ་ཡོངས་བསྒྲགས་བྱེད་ཐུབ་མ་སོང་། བསྐྱར་དུ་ཚོད་ལྟ་བྱོས།';
 
   @override
-  String get group_event_settings_title => 'Event settings';
+  String get group_event_settings_title => 'བྱེད་སྒོའི་སྒྲིག་འགོད།';
 
   @override
-  String get group_event_settings_chat => 'Event chat';
+  String get group_event_settings_chat => 'བྱེད་སྒོའི་གླེང་མོལ།';
 
   @override
   String get group_event_settings_chat_hint =>
-      'Gives the event its own chat, where members can talk and post prayer requests.';
+      'བྱེད་སྒོར་གླེང་མོལ་ཁང་ཞིག་བཟོ་ངེས་ཤིང་། དེར་ཚོགས་མི་ཚོས་གླེང་མོལ་དང་བསྔོ་སྨོན་རེ་བ་འགོད་ཐུབ།';
 
   @override
-  String get group_event_settings_notifications => 'Notifications';
+  String get group_event_settings_notifications => 'གསར་བརྡ།';
 
   @override
   String get group_event_settings_notifications_hint =>
-      'The notice when you publish, the reminder before it starts, and any you send yourself.';
+      'ཡོངས་བསྒྲགས་སྐབས་ཀྱི་བརྡ་ཐོ་དང་། འགོ་མ་ཚུགས་གོང་གི་དྲན་སྐུལ། ཁྱེད་རང་གིས་བཏང་བའི་བརྡ་ཐོ་བཅས་ཡིན།';
 
   @override
-  String get group_event_settings_intentions => 'Prayer intentions';
+  String get group_event_settings_intentions => 'བསྔོ་སྨོན་དམིགས་ཡུལ།';
 
   @override
   String get group_event_settings_intentions_hint =>
-      'Leave all unchecked to allow every intention.';
+      'བསྔོ་སྨོན་ཚང་མ་འགོད་ཆོག་པར་ཚང་མ་སྟོང་པར་ཞོག';
 
   @override
   String get group_event_settings_intentions_error =>
-      'Unable to load intentions right now.';
+      'ད་ལྟ་བསྔོ་སྨོན་དམིགས་ཡུལ་ལེན་ཐུབ་མ་སོང་།';
 
   @override
-  String get group_event_published_title => 'Published';
+  String get group_event_published_title => 'ཡོངས་བསྒྲགས་ཟིན།';
 
   @override
   String group_event_published_headline(String name) {
-    return '$name is live';
+    return '$name འགོ་ཚུགས་ཟིན།';
   }
 
   @override
   String group_event_published_message(String group) {
-    return 'Members of $group have been notified. You can edit it any time from the event page.';
+    return '$group ཡི་ཚོགས་མི་རྣམས་ལ་གསར་བརྡ་བཏང་ཟིན། ཁྱེད་ཀྱིས་བྱེད་སྒོའི་ཤོག་ངོས་ནས་ནམ་ཡང་བཟོ་བཅོས་བྱེད་ཐུབ།';
   }
 
   @override
   String get group_event_published_message_silent =>
-      'You can edit it any time from the event page.';
+      'ཁྱེད་ཀྱིས་བྱེད་སྒོའི་ཤོག་ངོས་ནས་ནམ་ཡང་བཟོ་བཅོས་བྱེད་ཐུབ།';
 
   @override
-  String get group_event_view_event => 'View event';
+  String get group_event_view_event => 'བྱེད་སྒོར་ལྟ།';
 
   @override
-  String get group_event_drafts_section => 'Drafts';
+  String get group_event_drafts_section => 'ཟིན་བྲིས་ཁག';
 
   @override
-  String get group_event_draft_label => 'Draft';
+  String get group_event_draft_label => 'ཟིན་བྲིས།';
 
   @override
-  String get group_event_draft_untitled => 'Untitled event';
+  String get group_event_draft_untitled => 'མིང་མེད་བྱེད་སྒོ།';
 
   @override
-  String get group_event_draft_menu_continue => 'Continue editing';
+  String get group_event_draft_menu_continue => 'མུ་མཐུད་བཟོ་བཅོས་བྱོས།';
 
   @override
-  String get group_event_draft_menu_delete => 'Delete draft';
+  String get group_event_draft_menu_delete => 'ཟིན་བྲིས་སུབས།';
 
   @override
-  String get group_event_draft_menu_delete_hint => 'This can\'t be undone';
+  String get group_event_draft_menu_delete_hint => 'འདི་ཕྱིར་ལྡོག་བྱེད་མི་ཐུབ།';
 
   @override
-  String get group_event_draft_saved => 'Saved as draft';
+  String get group_event_draft_saved => 'ཟིན་བྲིས་སུ་ཉར་ཟིན།';
 
   @override
   String get group_event_draft_save_error =>
-      'Unable to save the draft. Please try again';
+      'ཟིན་བྲིས་ཉར་ཚགས་བྱེད་ཐུབ་མ་སོང་། བསྐྱར་དུ་ཚོད་ལྟ་བྱོས།';
 
   @override
-  String get group_event_draft_deleted => 'Draft deleted';
+  String get group_event_draft_deleted => 'ཟིན་བྲིས་བསུབས་ཟིན།';
 
   @override
   String get group_event_draft_delete_error =>
-      'Unable to delete the draft. Please try again';
+      'ཟིན་བྲིས་སུབ་ཐུབ་མ་སོང་། བསྐྱར་དུ་ཚོད་ལྟ་བྱོས།';
 
   @override
-  String get group_event_draft_delete_title => 'Delete draft?';
+  String get group_event_draft_delete_title => 'ཟིན་བྲིས་སུབ་རྒྱུ་ཡིན་ནམ།';
 
   @override
   String get group_event_draft_delete_message =>
-      'This draft will be permanently removed';
+      'ཟིན་བྲིས་འདི་གཏན་དུ་བསུབ་རྒྱུ་རེད།';
 
   @override
-  String get group_event_edit_draft_title => 'Edit draft';
+  String get group_event_edit_draft_title => 'ཟིན་བྲིས་བཟོ་བཅོས།';
 
   @override
-  String get group_event_edit_title => 'Edit event';
+  String get group_event_edit_title => 'བྱེད་སྒོ་བཟོ་བཅོས།';
 
   @override
-  String get group_event_save_changes => 'Save changes';
+  String get group_event_save_changes => 'བཟོ་བཅོས་ཉར་ཚགས།';
 
   @override
-  String get group_event_changes_saved => 'Changes saved';
+  String get group_event_changes_saved => 'བཟོ་བཅོས་ཉར་ཟིན།';
 
   @override
-  String get group_event_manage => 'Manage event';
+  String get group_event_manage => 'བྱེད་སྒོ་དོ་དམ།';
 
   @override
-  String get group_event_manage_details => 'Details';
+  String get group_event_manage_details => 'ཞིབ་ཕྲ།';
 
   @override
-  String get group_event_manage_counts => 'Counts';
+  String get group_event_manage_counts => 'གྲངས་ཀ';
 
   @override
-  String get group_event_manage_accumulations => 'Accumulations';
+  String get group_event_manage_accumulations => 'བསགས་གྲངས།';
 
   @override
-  String get group_event_manage_admin_adds_pending => 'Admin adds';
+  String get group_event_manage_admin_adds_pending => 'དོ་དམ་པས་སྣོན།';
 
   @override
   String group_event_manage_admin_adds(String count) {
-    return 'Admin adds · $count so far';
+    return 'དོ་དམ་པས་སྣོན། · ད་བར་ $count';
   }
 
   @override
-  String get group_event_manage_attendees_add_pending => 'Attendees add in app';
+  String get group_event_manage_attendees_add_pending =>
+      'མཉམ་ཞུགས་པས་མཉེན་ཆས་ནང་སྣོན།';
 
   @override
   String group_event_manage_attendees_add(String count, int people) {
     String _temp0 = intl.Intl.pluralLogic(
       people,
       locale: localeName,
-      other: 'Attendees add in app · $count from $people people',
-      one: 'Attendees add in app · $count from 1 person',
+      other: 'མཉམ་ཞུགས་པས་མཉེན་ཆས་ནང་སྣོན། · མི་ $people ནས་ $count',
+      one: 'མཉམ་ཞུགས་པས་མཉེན་ཆས་ནང་སྣོན། · མི་ 1 ནས་ $count',
     );
     return '$_temp0';
   }
 
   @override
-  String get group_event_manage_add_count => 'Add count';
+  String get group_event_manage_add_count => 'གྲངས་ཀ་སྣོན།';
 
   @override
   String get group_event_manage_no_accumulations =>
-      'This event has no accumulations.';
+      'བྱེད་སྒོ་འདིར་བསགས་གྲངས་མེད།';
 
   @override
   String get group_event_manage_recurring_note =>
-      'Attendee lists aren\'t kept for recurring events. Counts add up across all sessions.';
+      'བསྐྱར་ཟློས་བྱེད་སྒོར་མཉམ་ཞུགས་པའི་མིང་ཐོ་ཉར་གྱི་མེད། ཐུན་ཚང་མའི་གྲངས་ཀ་ཕྱོགས་བསྡོམས་བྱེད་ཀྱི་ཡོད།';
 
   @override
   String group_event_in_person_of_target(String count, String target) {
-    return '$count of $target';
+    return '$target ནས་ $count';
   }
 
   @override
   String group_event_in_person_in_total(String count) {
-    return '$count in total';
+    return 'ཁྱོན་བསྡོམས་ $count';
   }
 
   @override
-  String get group_event_in_person_legend_app => 'App';
+  String get group_event_in_person_legend_app => 'མཉེན་ཆས།';
 
   @override
-  String get group_event_in_person_legend_in_person => 'In person';
+  String get group_event_in_person_legend_in_person => 'དངོས་ཞུགས།';
 
   @override
-  String get group_event_in_person_add_day => 'Add day';
+  String get group_event_in_person_add_day => 'ཉིན་མོ་ཁ་སྣོན།';
 
   @override
-  String get group_event_in_person_day => 'Day';
+  String get group_event_in_person_day => 'ཉིན་མོ།';
 
   @override
-  String get group_event_in_person_count => 'Count';
+  String get group_event_in_person_count => 'གྲངས་ཀ';
 
   @override
-  String get group_event_in_person_empty => 'No in-person counts yet.';
+  String get group_event_in_person_empty => 'ད་དུང་དངོས་ཞུགས་གྲངས་ཀ་མེད།';
 
   @override
   String get group_event_in_person_invalid_count =>
-      'Enter a whole number of at least 1';
+      'ཉུང་མཐར་ 1 ཡིན་པའི་ཧྲིལ་གྲངས་ཤིག་འཇུག་རོགས།';
 
   @override
-  String get group_event_in_person_added => 'In-person count added';
+  String get group_event_in_person_added => 'དངོས་ཞུགས་གྲངས་ཀ་བསྣན་ཟིན།';
 
   @override
-  String get group_event_in_person_updated => 'In-person count updated';
+  String get group_event_in_person_updated => 'དངོས་ཞུགས་གྲངས་ཀ་གསར་སྒྱུར་ཟིན།';
 
   @override
-  String get group_event_in_person_deleted => 'In-person count deleted';
+  String get group_event_in_person_deleted => 'དངོས་ཞུགས་གྲངས་ཀ་བསུབས་ཟིན།';
 
   @override
-  String get group_event_in_person_delete_title => 'Delete in-person count?';
+  String get group_event_in_person_delete_title =>
+      'དངོས་ཞུགས་གྲངས་ཀ་སུབ་རྒྱུ་ཡིན་ནམ།';
 
   @override
   String group_event_in_person_delete_message(String count, String day) {
-    return '$count for $day will be taken off the accumulation\'s total.';
+    return '$day ཉིན་གྱི་ $count དེ་བསགས་གྲངས་ཁྱོན་བསྡོམས་ནས་འཕྲི་རྒྱུ་རེད།';
   }
 
   @override
   String get group_event_in_person_exists =>
-      'That day already has a count. Edit it instead.';
+      'ཉིན་དེར་གྲངས་ཀ་ཡོད་ཟིན་པས། དེ་ལ་བཟོ་བཅོས་བྱོས།';
 
   @override
   String get group_event_in_person_no_accumulation =>
-      'Link a group accumulation to this event to record in-person counts.';
+      'དངོས་ཞུགས་གྲངས་ཀ་འགོད་པར་བྱེད་སྒོ་འདིར་ཚོགས་པའི་བསགས་གྲངས་ཤིག་སྦྲེལ་རོགས།';
 
   @override
-  String get group_event_in_person_save_error => 'Could not save the count.';
+  String get group_event_in_person_save_error =>
+      'གྲངས་ཀ་ཉར་ཚགས་བྱེད་ཐུབ་མ་སོང་།';
 
   @override
-  String get group_event_in_person_load_more => 'Load more';
+  String get group_event_in_person_load_more => 'མང་ཙམ་ལེན།';
 
   @override
-  String get mala_failed_load_catalogue_error => 'Unable to load catalogue';
+  String get mala_failed_load_catalogue_error => 'དཀར་ཆག་ལེན་ཐུབ་མ་སོང་།';
 
   @override
   String get chant_collection_reload_error =>
-      'Unable to reload chant book to reorder';
+      'གོ་རིམ་བསྐྱར་སྒྲིག་ཆེད་ཞལ་འདོན་དེབ་བསྐྱར་ལེན་བྱེད་ཐུབ་མ་སོང་།';
 
   @override
-  String get chant_collection_reorder_error => 'Unable to reorder chants';
+  String get chant_collection_reorder_error =>
+      'ཞལ་འདོན་གོ་རིམ་བསྐྱར་སྒྲིག་བྱེད་ཐུབ་མ་སོང་།';
 
   @override
-  String get timer_duration_label => 'DURATION';
+  String get timer_duration_label => 'དུས་ཡུན།';
 
   @override
-  String get timer_ambient_sound_label => 'AMBIENT SOUND';
+  String get timer_ambient_sound_label => 'རྒྱབ་ལྗོངས་སྒྲ་དབྱངས།';
 
   @override
-  String get timer_begin_session => 'Begin session';
+  String get timer_begin_session => 'ཐུན་འགོ་རྩོམ།';
 
   @override
-  String get timer_save_changes => 'Save changes';
+  String get timer_save_changes => 'བཟོ་བཅོས་ཉར་ཚགས།';
 
   @override
-  String get timer_new_title => 'New timer';
+  String get timer_new_title => 'སྒོམ་ཡུན་གསར་པ།';
 
   @override
-  String get timer_title_hint => 'Title...';
+  String get timer_title_hint => 'ཁ་བྱང་་་';
 
   @override
-  String get timer_edit_title => 'Edit timer';
+  String get timer_edit_title => 'སྒོམ་ཡུན་བཟོ་བཅོས།';
 
   @override
-  String get timer_your_timers => 'Your timers';
+  String get timer_your_timers => 'ཁྱེད་ཀྱི་སྒོམ་ཡུན།';
 
   @override
-  String get timer_ambient_sounds_title => 'Ambient sounds';
+  String get timer_ambient_sounds_title => 'རྒྱབ་ལྗོངས་སྒྲ་དབྱངས།';
 
   @override
-  String get timer_ambient_sound_none => 'Default (no sound)';
+  String get timer_ambient_sound_none => 'སྔོན་སྒྲིག (སྒྲ་མེད་པ།)';
 
   @override
-  String get timer_ambient_sounds_load_error => 'Unable to load ambient sounds';
+  String get timer_ambient_sounds_load_error =>
+      'རྒྱབ་ལྗོངས་སྒྲ་དབྱངས་ལེན་ཐུབ་མ་སོང་།';
 
   @override
-  String get timer_volume_label => 'VOLUME';
+  String get timer_volume_label => 'སྒྲ་ཤུགས།';
 
   @override
-  String get timer_duration_title => 'Duration';
+  String get timer_duration_title => 'དུས་ཡུན།';
 
   @override
-  String get timer_edit => 'Edit timer';
+  String get timer_edit => 'སྒོམ་ཡུན་བཟོ་བཅོས།';
 
   @override
-  String get timer_delete => 'Delete timer';
+  String get timer_delete => 'སྒོམ་ཡུན་སུབས།';
 
   @override
-  String get timer_delete_title => 'Delete timer?';
+  String get timer_delete_title => 'སྒོམ་ཡུན་སུབ་རྒྱུ་ཡིན་ནམ།';
 
   @override
   String get timer_delete_message =>
-      'This timer will be removed from your timers.';
+      'སྒོམ་ཡུན་འདི་ཁྱེད་ཀྱི་སྒོམ་ཡུན་ཁྲོད་ནས་བསུབ་རྒྱུ་རེད།';
 
   @override
   String get timer_duration_must_be_greater_than_error =>
-      'Duration must be greater than 0';
+      'དུས་ཡུན་ 0 ལས་ཆེ་བ་དགོས།';
 
   @override
   String get timer_duplicate_setup =>
-      'A timer with this duration, sound, and title already exists.';
+      'དུས་ཡུན་དང་། སྒྲ་དབྱངས། ཁ་བྱང་འདི་དང་གཅིག་མཚུངས་ཀྱི་སྒོམ་ཡུན་ཞིག་ཡོད་ཟིན།';
 
   @override
   String get splash_tagline_1 => 'ང་ཚོ་ནང་པས་མཉམ་དུ་ཉམས་ལེན་བྱེད།';
@@ -4784,46 +4814,46 @@ class AppLocalizationsBo extends AppLocalizations {
   String get splash_tagline_2 => 'ང་ཚོ་ནང་པས་ཉིན་ལྟར་ཉམས་ལེན་བྱེད།';
 
   @override
-  String get timer_create_custom => 'Create a custom timer';
+  String get timer_create_custom => 'རང་མོས་སྒོམ་ཡུན་བཟོས།';
 
   @override
-  String get timer_starting => 'Starting...';
+  String get timer_starting => 'འགོ་རྩོམ་བཞིན་པ་་་';
 
   @override
   String get timer_duration_hours => 'ཆུ་ཚོད།';
 
   @override
-  String get timer_duration_hr => 'hr';
+  String get timer_duration_hr => 'ཆུ་ཚོད།';
 
   @override
-  String get timer_duration_sec => 'sec';
+  String get timer_duration_sec => 'སྐར་ཆ།';
 
   @override
-  String get timer_resume => 'Resume';
+  String get timer_resume => 'མུ་མཐུད།';
 
   @override
-  String get timer_paused_caption => 'Paused · tap to resume';
+  String get timer_paused_caption => 'མཚམས་བཞག་ཟིན། · མུ་མཐུད་པར་མནོན།';
 
   @override
-  String get timer_discard_title => 'Discard this session?';
+  String get timer_discard_title => 'ཐུན་འདི་རྩིས་མེད་གཏོང་རྒྱུ་ཡིན་ནམ།';
 
   @override
   String timer_discard_message(String elapsed) {
-    return 'Your $elapsed of practice won’t be saved';
+    return 'ཁྱེད་ཀྱི་ $elapsed རིང་གི་ཉམས་ལེན་ཉར་ཚགས་བྱེད་ཀྱི་མ་རེད།';
   }
 
   @override
-  String get timer_save_session => 'Save session';
+  String get timer_save_session => 'ཐུན་ཉར་ཚགས།';
 
   @override
-  String get timer_session_saved => 'Session saved';
+  String get timer_session_saved => 'ཐུན་ཉར་ཚགས་ཟིན།';
 
   @override
-  String get timer_session_complete => 'Session complete';
+  String get timer_session_complete => 'ཐུན་གྲུབ་ཟིན།';
 
   @override
   String timer_saved_to_practice(String elapsed) {
-    return '$elapsed · saved to your practice';
+    return '$elapsed · ཁྱེད་ཀྱི་ཉམས་ལེན་ནང་ཉར་ཟིན།';
   }
 
   @override
@@ -5188,7 +5218,7 @@ class AppLocalizationsBo extends AppLocalizations {
   String get space_create_tradition => 'ལུགས་སྲོལ།';
 
   @override
-  String get space_create_tradition_required => 'Choose a tradition';
+  String get space_create_tradition_required => 'ཆོས་བརྒྱུད་ཅིག་འདེམས་རོགས།';
 
   @override
   String space_create_terms_agree(String terms) {
@@ -5420,229 +5450,229 @@ class AppLocalizationsBo extends AppLocalizations {
       'ཟིན་བྲིས་ཀྱི་ཞལ་འདོན་དེབ་ཕབ་ལེན་བྱེད་མ་ཐུབ།';
 
   @override
-  String get calendar_settings_title => 'Calendar settings';
+  String get calendar_settings_title => 'ལོ་ཐོའི་སྒྲིག་འགོད།';
 
   @override
-  String get calendar_menu_calendars => 'Calendars';
+  String get calendar_menu_calendars => 'ལོ་ཐོ་ཁག';
 
   @override
-  String get calendar_menu_birthday => 'Birthday';
+  String get calendar_menu_birthday => 'སྐྱེས་སྐར།';
 
   @override
-  String get calendar_choose_calendars => 'Choose calendars';
+  String get calendar_choose_calendars => 'ལོ་ཐོ་འདེམས་རོགས།';
 
   @override
   String calendar_default_label(String name) {
-    return '$name (default)';
+    return '$name (སྔོན་སྒྲིག)';
   }
 
   @override
-  String get calendar_from_your_groups => 'From your groups';
+  String get calendar_from_your_groups => 'ཁྱེད་ཀྱི་ཚོགས་པ་ཁག་ནས།';
 
   @override
   String calendar_intro_calendars(String names, int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$names calendars',
-      one: '$names calendar',
+      other: '$names ལོ་ཐོ་ཁག',
+      one: '$names ལོ་ཐོ།',
     );
     return '$_temp0';
   }
 
   @override
   String calendar_list_and(String first, String last) {
-    return '$first and $last';
+    return '$first དང་ $last';
   }
 
   @override
-  String get calendar_change => 'Change';
+  String get calendar_change => 'བརྗེ་སྒྱུར།';
 
   @override
-  String get calendar_more_options => 'More options';
+  String get calendar_more_options => 'གདམ་ཀ་གཞན།';
 
   @override
-  String get calendar_todays_astrology => 'Today’s astrology';
+  String get calendar_todays_astrology => 'དེ་རིང་གི་སྐར་རྩིས།';
 
   @override
-  String get calendar_astrology => 'Astrology';
+  String get calendar_astrology => 'སྐར་རྩིས།';
 
   @override
   String calendar_day_repeated(String day) {
-    return 'Day $day (repeated)';
+    return 'ཚེས་ $day (ཞག་ལྷག)';
   }
 
   @override
   String calendar_day_number(String day) {
-    return 'Day $day';
+    return 'ཚེས་ $day';
   }
 
   @override
   String calendar_tibetan_year(String year) {
-    return 'Tibetan year $year';
+    return 'བོད་རྒྱལ་ལོ་ $year';
   }
 
   @override
   String calendar_show_more_count(int count) {
-    return 'Show $count more';
+    return 'གཞན་ $count སྟོན།';
   }
 
   @override
-  String get calendar_observance_medicine_buddha => 'Medicine Buddha Day';
+  String get calendar_observance_medicine_buddha => 'སྨན་བླའི་དུས་བཟང་།';
 
   @override
-  String get calendar_observance_guru_rinpoche => 'Guru Rinpoche Day';
+  String get calendar_observance_guru_rinpoche => 'ཚེས་བཅུའི་དུས་བཟང་།';
 
   @override
-  String get calendar_observance_dakini => 'Dakini Day';
+  String get calendar_observance_dakini => 'མཁའ་འགྲོ་འདུ་བའི་དུས་བཟང་།';
 
   @override
-  String get calendar_observance_losar => 'Losar · Tibetan New Year';
+  String get calendar_observance_losar => 'ལོ་གསར། · བོད་ཀྱི་ལོ་གསར།';
 
   @override
   String get calendar_observance_uposatha_eve => 'གསོ་སྦྱོང་གི་སྔ་ཉིན།';
 
   @override
-  String get calendar_astrology_yours => 'Your astrology';
+  String get calendar_astrology_yours => 'ཁྱེད་ཀྱི་སྐར་རྩིས།';
 
   @override
-  String get calendar_astrology_general => 'General astrology';
+  String get calendar_astrology_general => 'སྤྱིར་བཏང་སྐར་རྩིས།';
 
   @override
   String calendar_astrology_month(String designation) {
-    return 'Month: $designation';
+    return 'ཟླ་བ།: $designation';
   }
 
   @override
-  String get calendar_birth_sign => 'Birth sign';
+  String get calendar_birth_sign => 'སྐྱེས་རྟགས།';
 
   @override
-  String get calendar_tibetan_age => 'Tibetan age';
+  String get calendar_tibetan_age => 'བོད་ལུགས་ལོ་གྲངས།';
 
   @override
-  String get calendar_birth_mewa => 'Birth mewa';
+  String get calendar_birth_mewa => 'སྐྱེས་སྨེ།';
 
   @override
-  String get calendar_la_rests_at => 'La rests at';
+  String get calendar_la_rests_at => 'བླ་གནས།';
 
   @override
-  String get calendar_gu_mig_title => 'Gu-mig year';
+  String get calendar_gu_mig_title => 'དགུ་མིག་ལོ།';
 
   @override
   String get calendar_gu_mig_body =>
-      ' — a year traditionally met with extra care and protective practice.';
+      ' — སྲོལ་རྒྱུན་ལྟར་དམིགས་བསལ་གཟབ་ནན་དང་སྐུ་རིམ་བསྒྲུབ་དགོས་པའི་ལོ་ཞིག་ཡིན།';
 
   @override
-  String get calendar_five_energies => 'Your five energies';
+  String get calendar_five_energies => 'ཁྱེད་ཀྱི་ཁམས་ལྔ།';
 
   @override
-  String get calendar_energy => 'Energy';
+  String get calendar_energy => 'ཁམས།';
 
   @override
-  String get calendar_this_year => 'This year';
+  String get calendar_this_year => 'ད་ལོ།';
 
   @override
-  String get calendar_energy_life_force => 'Life force (sog)';
+  String get calendar_energy_life_force => 'སྲོག';
 
   @override
-  String get calendar_energy_body => 'Body (lü)';
+  String get calendar_energy_body => 'ལུས།';
 
   @override
-  String get calendar_energy_power => 'Power (wangthang)';
+  String get calendar_energy_power => 'དབང་ཐང་།';
 
   @override
-  String get calendar_energy_wind_horse => 'Wind horse (lungta)';
+  String get calendar_energy_wind_horse => 'རླུང་རྟ།';
 
   @override
-  String get calendar_energy_soul => 'Soul (la)';
+  String get calendar_energy_soul => 'བླ།';
 
   @override
-  String get calendar_rating_very_good => 'Very good';
+  String get calendar_rating_very_good => 'ཤིན་ཏུ་བཟང་།';
 
   @override
-  String get calendar_rating_good => 'Good';
+  String get calendar_rating_good => 'བཟང་།';
 
   @override
-  String get calendar_rating_neutral => 'Neutral';
+  String get calendar_rating_neutral => 'འབྲིང་།';
 
   @override
-  String get calendar_rating_bad => 'Bad';
+  String get calendar_rating_bad => 'ངན།';
 
   @override
-  String get calendar_rating_very_bad => 'Very bad';
+  String get calendar_rating_very_bad => 'ཤིན་ཏུ་ངན།';
 
   @override
-  String get calendar_days_of_week => 'Your days of the week';
+  String get calendar_days_of_week => 'ཁྱེད་ཀྱི་གཟའ་འཁོར་གཟའ་སྐར།';
 
   @override
-  String get calendar_soul_day => 'Soul day';
+  String get calendar_soul_day => 'བླ་གཟའ།';
 
   @override
-  String get calendar_life_force_day => 'Life-force day';
+  String get calendar_life_force_day => 'སྲོག་གཟའ།';
 
   @override
-  String get calendar_obstacle_day => 'Obstacle day';
+  String get calendar_obstacle_day => 'གཤེད་གཟའ།';
 
   @override
   String get calendar_add_birthday_prompt =>
-      'Add your birthday to see your birth sign, five energies and days of the week.';
+      'རང་གི་སྐྱེས་རྟགས་དང་། ཁམས་ལྔ། གཟའ་སྐར་བཅས་ལྟ་བར་སྐྱེས་སྐར་འགོད་རོགས།';
 
   @override
-  String get calendar_add_birthday => 'Add birthday';
+  String get calendar_add_birthday => 'སྐྱེས་སྐར་ཁ་སྣོན།';
 
   @override
-  String get calendar_daily_guidance => 'Daily guidance';
+  String get calendar_daily_guidance => 'ཉིན་རེའི་བླང་དོར།';
 
   @override
-  String get calendar_lunar_mansion => 'Lunar mansion';
+  String get calendar_lunar_mansion => 'རྒྱུ་སྐར།';
 
   @override
-  String get calendar_solar_term => 'Solar term';
+  String get calendar_solar_term => 'ཉི་མའི་དུས་ཚིགས།';
 
   @override
-  String get calendar_auspicious_times => 'Auspicious times';
+  String get calendar_auspicious_times => 'དུས་ཚོད་དགེ་བ།';
 
   @override
-  String get calendar_torma_offering => 'Torma offering';
+  String get calendar_torma_offering => 'གཏོར་མ་འབུལ་བ།';
 
   @override
-  String get calendar_empty_vase => 'Empty vase';
+  String get calendar_empty_vase => 'བུམ་སྟོང་།';
 
   @override
-  String get calendar_avoid => 'Avoid';
+  String get calendar_avoid => 'འཛེམ་བྱ།';
 
   @override
-  String get calendar_guidance_naga_day => 'Naga day';
+  String get calendar_guidance_naga_day => 'ཀླུ་ཐེབས་ཉིན།';
 
   @override
-  String get calendar_guidance_flag_day => 'Prayer flags';
+  String get calendar_guidance_flag_day => 'དར་ལྕོག་འཛུགས་པ།';
 
   @override
-  String get calendar_guidance_fire_ritual => 'Fire ritual';
+  String get calendar_guidance_fire_ritual => 'སྦྱིན་སྲེག';
 
   @override
-  String get calendar_guidance_hair_cutting => 'Hair cutting';
+  String get calendar_guidance_hair_cutting => 'སྐྲ་བཞར་བ།';
 
   @override
-  String get calendar_guidance_inauspicious_day => 'Inauspicious day';
+  String get calendar_guidance_inauspicious_day => 'ཉིན་ངན།';
 
   @override
-  String get calendar_status_very_auspicious => 'very auspicious';
+  String get calendar_status_very_auspicious => 'ཤིན་ཏུ་བཟང་།';
 
   @override
-  String get calendar_status_auspicious => 'auspicious';
+  String get calendar_status_auspicious => 'བཟང་།';
 
   @override
-  String get calendar_status_neutral => 'neutral';
+  String get calendar_status_neutral => 'འབྲིང་།';
 
   @override
-  String get calendar_status_avoid => 'avoid';
+  String get calendar_status_avoid => 'འཛེམ་དགོས།';
 
   @override
-  String get calendar_status_caution => 'caution';
+  String get calendar_status_caution => 'གཟབ་དགོས།';
 
   @override
-  String get calendar_status_not_recommended => 'not recommended';
+  String get calendar_status_not_recommended => 'མི་རུང་།';
 
   @override
   String calendar_guidance_tag(String type, String status) {
@@ -5651,29 +5681,30 @@ class AppLocalizationsBo extends AppLocalizations {
 
   @override
   String get calendar_astrology_unavailable =>
-      'Astrology isn’t available for this day yet.';
+      'ཉིན་འདིའི་སྐར་རྩིས་ད་དུང་མི་འདུག';
 
   @override
-  String get calendar_birthday_title => 'Birthday';
+  String get calendar_birthday_title => 'སྐྱེས་སྐར།';
 
   @override
   String get calendar_birthday_privacy =>
-      'Only you can see your birthday. It’s used for your astrology.';
+      'ཁྱེད་ཀྱི་སྐྱེས་སྐར་ཁྱེད་རང་ཁོ་ནས་མཐོང་ཐུབ། འདི་ཁྱེད་ཀྱི་སྐར་རྩིས་ཆེད་དུ་བེད་སྤྱོད་བྱེད་ཀྱི་ཡོད།';
 
   @override
-  String get calendar_remove_birthday => 'Remove birthday';
+  String get calendar_remove_birthday => 'སྐྱེས་སྐར་བསུབ།';
 
   @override
-  String get calendar_birthday_removed => 'Birthday removed';
+  String get calendar_birthday_removed => 'སྐྱེས་སྐར་བསུབས་ཟིན།';
 
   @override
-  String get calendar_offline_toast => 'You’re offline. Showing saved dates.';
+  String get calendar_offline_toast =>
+      'དྲ་ལམ་ཆད་འདུག ཉར་ཚགས་བྱས་པའི་ཚེས་གྲངས་སྟོན་བཞིན་ཡོད།';
 
   @override
-  String get calendar_load_failed_toast => 'Couldn’t load the calendar.';
+  String get calendar_load_failed_toast => 'ལོ་ཐོ་ལེན་ཐུབ་མ་སོང་།';
 
   @override
-  String get calendar_try_again => 'Try again';
+  String get calendar_try_again => 'བསྐྱར་དུ་ཚོད་ལྟ་བྱོས།';
 
   @override
   String get guest_name_title => 'ཁྱེད་ལ་མིང་ག་རེ་ཟེར་དགོས།';

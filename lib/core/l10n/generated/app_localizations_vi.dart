@@ -787,24 +787,24 @@ class AppLocalizationsVi extends AppLocalizations {
   String get onboarding_tradition_show_all_title => 'Hiển thị tất cả';
 
   @override
-  String get onboarding_live_events_title => 'Ongoing Events:';
+  String get onboarding_live_events_title => 'Sự kiện đang diễn ra:';
 
   @override
-  String get onboarding_live_events_subtitle => 'Tap an event to join.';
+  String get onboarding_live_events_subtitle => 'Chạm vào sự kiện để tham gia.';
 
   @override
-  String get onboarding_live_events_live_now => 'Live now';
+  String get onboarding_live_events_live_now => 'Đang trực tiếp';
 
   @override
-  String get onboarding_live_events_maybe_later => 'Maybe later';
+  String get onboarding_live_events_maybe_later => 'Để sau';
 
   @override
   String get onboarding_live_events_empty =>
-      'No events are live right now. You can find events later in Connect.';
+      'Hiện không có sự kiện nào đang trực tiếp. Bạn có thể tìm các sự kiện sau trong mục Kết nối.';
 
   @override
   String get onboarding_live_events_join_failed =>
-      'Couldn\'t join this event. Please try again.';
+      'Không thể tham gia sự kiện này. Vui lòng thử lại.';
 
   @override
   String get plan_go_to_practice => 'Vào tu tập';
@@ -848,7 +848,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get see_all => 'Xem tất cả';
 
   @override
-  String get see_more => 'See more';
+  String get see_more => 'Xem thêm';
 
   @override
   String get connect_groups_load_error =>
@@ -870,7 +870,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get connect_tab_groups => 'Nhóm';
 
   @override
-  String get connect_landing_title => 'Connect with your Buddhist community';
+  String get connect_landing_title => 'Kết nối với cộng đồng Phật giáo của bạn';
 
   @override
   String get connect_looking_for => 'Đang tìm kiếm';
@@ -985,6 +985,9 @@ class AppLocalizationsVi extends AppLocalizations {
       'Chưa có bình luận nào. Hãy bắt đầu cuộc trò chuyện';
 
   @override
+  String get connect_post_unavailable => 'Bài viết này không còn khả dụng';
+
+  @override
   String get connect_post_media_viewer_hint =>
       'Chụm hoặc chạm hai lần để thu phóng · vuốt để xem ảnh tiếp theo';
 
@@ -1003,7 +1006,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get home_group_events => 'Sự kiện nổi bật';
 
   @override
-  String get home_community_feed => 'From the community';
+  String get home_community_feed => 'Từ cộng đồng';
 
   @override
   String get home_poems => 'Thi kệ';
@@ -1242,7 +1245,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get collection_audio_versions => 'Bản âm thanh';
 
   @override
-  String get playback_speed => 'Playback speed';
+  String get playback_speed => 'Tốc độ phát';
 
   @override
   String get author => 'Tác giả';
@@ -1650,16 +1653,16 @@ class AppLocalizationsVi extends AppLocalizations {
   String get settings_edit_profile => 'Chỉnh sửa hồ sơ';
 
   @override
-  String get settings_signed_in_with_google => 'Signed in with Google';
+  String get settings_signed_in_with_google => 'Đã đăng nhập bằng Google';
 
   @override
-  String get settings_signed_in_with_apple => 'Signed in with Apple';
+  String get settings_signed_in_with_apple => 'Đã đăng nhập bằng Apple';
 
   @override
-  String get settings_signed_in_with_phone => 'Signed in with phone number';
+  String get settings_signed_in_with_phone => 'Đã đăng nhập bằng số điện thoại';
 
   @override
-  String get settings_signed_in_as => 'Signed in as';
+  String get settings_signed_in_as => 'Đã đăng nhập với tài khoản';
 
   @override
   String get settings_theme => 'Giao diện';
@@ -1898,7 +1901,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get calendar_choose_calendar => 'Chọn lịch';
 
   @override
-  String get settings_calendar_row => 'Calendar';
+  String get settings_calendar_row => 'Lịch';
 
   @override
   String get calendar_tradition_vajrayana => 'Kim Cương thừa';
@@ -2481,7 +2484,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get group_accumulator_practice_unavailable =>
-      'This practice can\'t be opened right now.';
+      'Hiện không thể mở pháp tu này.';
 
   @override
   String get group_accumulator_join_before_practice =>
@@ -2531,25 +2534,24 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get group_accumulator_completed_recitations =>
-      'You completed recitations';
+      'Bạn đã hoàn thành số biến tụng';
 
   @override
-  String get group_accumulator_recite_again => 'Recite again';
+  String get group_accumulator_recite_again => 'Tụng lại';
 
   @override
-  String get group_accumulator_finish_and_count => 'Finish and count';
+  String get group_accumulator_finish_and_count => 'Kết thúc và tính';
 
   @override
-  String get group_accumulator_finish_without_counting =>
-      'Finish without counting';
+  String get group_accumulator_finish_without_counting => 'Kết thúc không tính';
 
   @override
   String group_accumulator_recitations_counted(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count recitations counted',
-      one: '1 recitation counted',
+      other: 'Đã tính $count lần tụng',
+      one: 'Đã tính 1 lần tụng',
     );
     return '$_temp0';
   }
@@ -2560,7 +2562,7 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String get undo => 'Undo';
+  String get undo => 'Hoàn tác';
 
   @override
   String get group_accumulator_offline_recitation => 'Tụng ngoài ứng dụng';
@@ -2645,10 +2647,10 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String get likes_title => 'Likes';
+  String get likes_title => 'Lượt thích';
 
   @override
-  String get likes_empty => 'No likes yet';
+  String get likes_empty => 'Chưa có lượt thích nào';
 
   @override
   String get verse_like_failed =>
@@ -2980,7 +2982,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get group_chat_load_failed => 'Không thể tải tin nhắn';
 
   @override
-  String get chat_room_closed => 'This chat has been closed.';
+  String get chat_room_closed => 'Cuộc trò chuyện này đã đóng.';
 
   @override
   String get group_chat_message_not_found =>
@@ -3131,15 +3133,15 @@ class AppLocalizationsVi extends AppLocalizations {
       'Tin nhắn đó không còn nữa nên phần trích dẫn đã được gỡ bỏ. Hãy gửi lại để đăng tin nhắn của bạn';
 
   @override
-  String get group_chat_preview_photo => 'Photo';
+  String get group_chat_preview_photo => 'Ảnh';
 
   @override
   String group_chat_preview_photos(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count photos',
-      one: '1 photo',
+      other: '$count ảnh',
+      one: '1 ảnh',
     );
     return '$_temp0';
   }
@@ -3152,184 +3154,183 @@ class AppLocalizationsVi extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count videos',
+      other: '$count video',
       one: '1 video',
     );
     return '$_temp0';
   }
 
   @override
-  String get group_chat_preview_media => 'Media';
+  String get group_chat_preview_media => 'Phương tiện';
 
   @override
   String get group_chat_media_upload_failed =>
-      'Couldn\'t upload media. Try again';
+      'Không thể tải lên tệp phương tiện. Thử lại';
 
   @override
   String group_chat_media_sending(int current, int total) {
-    return 'Sending $current of $total';
+    return 'Đang gửi $current/$total';
   }
 
   @override
-  String get group_chat_media_failed => 'Failed';
+  String get group_chat_media_failed => 'Thất bại';
 
   @override
-  String get group_chat_media_share_title => 'Share in chat';
+  String get group_chat_media_share_title => 'Chia sẻ trong trò chuyện';
 
   @override
-  String get group_chat_media_gallery => 'Gallery';
+  String get group_chat_media_gallery => 'Thư viện';
 
   @override
-  String get group_chat_media_camera => 'Camera';
+  String get group_chat_media_camera => 'Máy ảnh';
 
   @override
-  String get group_chat_media_photo => 'Photo';
+  String get group_chat_media_photo => 'Ảnh';
 
   @override
   String get group_chat_media_video => 'Video';
 
   @override
-  String get group_chat_media_caption_hint => 'Message…';
+  String get group_chat_media_caption_hint => 'Tin nhắn…';
 
   @override
-  String get group_chat_media_camera_caption_hint => 'Add a caption…';
+  String get group_chat_media_camera_caption_hint => 'Thêm chú thích…';
 
   @override
-  String get group_chat_media_send => 'Send';
+  String get group_chat_media_send => 'Gửi';
 
   @override
   String get group_chat_media_limited_access =>
-      'Only the photos you allowed are shown.';
+      'Chỉ hiển thị những ảnh bạn đã cấp quyền.';
 
   @override
-  String get group_chat_media_select_more => 'Select more';
+  String get group_chat_media_select_more => 'Chọn thêm';
 
   @override
-  String get group_chat_media_permission_title => 'Allow photo access';
+  String get group_chat_media_permission_title => 'Cho phép truy cập ảnh';
 
   @override
   String get group_chat_media_permission_body =>
-      'Allow access to your photos in Settings to share photos and videos.';
+      'Cho phép truy cập ảnh trong Cài đặt để chia sẻ ảnh và video.';
 
   @override
-  String get group_chat_media_open_settings => 'Open Settings';
+  String get group_chat_media_open_settings => 'Mở Cài đặt';
 
   @override
   String get group_chat_media_empty =>
-      'No photos or videos found on this device.';
+      'Không tìm thấy ảnh hoặc video nào trên thiết bị này.';
 
   @override
   String get group_chat_media_empty_limited =>
-      'None of the photos you allowed are here yet.';
+      'Chưa có ảnh nào bạn cấp quyền ở đây.';
 
   @override
   String get group_chat_media_unreadable =>
-      'Some items couldn’t be loaded and were deselected. Select them again or send the rest.';
+      'Không thể tải một số mục nên đã bỏ chọn. Hãy chọn lại hoặc gửi các mục còn lại.';
 
   @override
   String group_chat_media_photo_limit(int count) {
-    return 'You can select up to $count photos.';
+    return 'Bạn có thể chọn tối đa $count ảnh.';
   }
 
   @override
   String group_chat_media_mixed_selection(int count) {
-    return 'Send up to $count photos, or one video on its own.';
+    return 'Gửi tối đa $count ảnh hoặc riêng một video.';
   }
 
   @override
   String get group_chat_media_video_unreadable =>
-      'This video can’t be opened. Pick another one.';
+      'Không thể mở video này. Hãy chọn video khác.';
 
   @override
   String get group_chat_media_error_photo_too_large =>
-      'This photo is too large to send, even after compressing it.';
+      'Ảnh này quá lớn để gửi, ngay cả sau khi đã nén.';
 
   @override
-  String get group_chat_media_error_too_large =>
-      'This file is too large to send.';
+  String get group_chat_media_error_too_large => 'Tệp này quá lớn để gửi.';
 
   @override
   String group_chat_media_error_too_long(String max) {
-    return 'Videos can be up to $max.';
+    return 'Video có thể dài tối đa $max.';
   }
 
   @override
   String get group_chat_media_error_unsupported =>
-      'This file type can’t be sent.';
+      'Không thể gửi loại tệp này.';
 
   @override
   String get group_chat_media_error_rate_limited =>
-      'You’ve shared a lot of photos and videos. Try again later.';
+      'Bạn đã chia sẻ rất nhiều ảnh và video. Vui lòng thử lại sau.';
 
   @override
   String get group_chat_media_error_disabled =>
-      'Photos and videos are turned off in this chat.';
+      'Tính năng gửi ảnh và video đã tắt trong cuộc trò chuyện này.';
 
   @override
   String get group_chat_media_video_busy =>
-      'Another video is still being prepared. Try again in a moment.';
+      'Một video khác vẫn đang được chuẩn bị. Vui lòng thử lại sau giây lát.';
 
   @override
   String group_chat_media_video_too_large(String size, int max) {
-    return 'This video is $size MB. Videos can be up to $max MB, so it can’t be added.';
+    return 'Video này có dung lượng $size MB. Video chỉ được tối đa $max MB nên không thể thêm.';
   }
 
   @override
   String group_chat_media_video_too_long(String duration, String max) {
-    return 'This video is $duration. Videos can be up to $max, so it can’t be added.';
+    return 'Video này dài $duration. Video chỉ được dài tối đa $max nên không thể thêm.';
   }
 
   @override
   String group_chat_media_camera_too_large(String size, int max) {
-    return 'This video is $size MB. Videos can be up to $max MB. Record a shorter clip.';
+    return 'Video này có dung lượng $size MB. Video chỉ được tối đa $max MB. Hãy quay đoạn ngắn hơn.';
   }
 
   @override
   String group_chat_media_camera_too_long(String duration, String max) {
-    return 'This video is $duration. Videos can be up to $max. Record a shorter clip.';
+    return 'Video này dài $duration. Video chỉ được dài tối đa $max. Hãy quay đoạn ngắn hơn.';
   }
 
   @override
   String group_chat_media_position(int index, int total) {
-    return '$index of $total';
+    return '$index / $total';
   }
 
   @override
-  String get group_chat_media_download => 'Download';
+  String get group_chat_media_download => 'Tải xuống';
 
   @override
-  String get group_chat_media_saved => 'Saved to your photos';
+  String get group_chat_media_saved => 'Đã lưu vào thư viện ảnh';
 
   @override
-  String get group_chat_media_save_failed => 'Couldn\'t save. Try again';
+  String get group_chat_media_save_failed => 'Không thể lưu. Thử lại';
 
   @override
   String get group_chat_media_save_denied =>
-      'Allow photo access in Settings to save';
+      'Cho phép truy cập ảnh trong Cài đặt để lưu';
 
   @override
-  String get group_chat_media_mute => 'Mute';
+  String get group_chat_media_mute => 'Tắt tiếng';
 
   @override
-  String get group_chat_media_unmute => 'Unmute';
+  String get group_chat_media_unmute => 'Bật tiếng';
 
   @override
-  String get group_chat_browser_open_external => 'Open in browser';
+  String get group_chat_browser_open_external => 'Mở bằng trình duyệt';
 
   @override
-  String get group_chat_browser_copy_link => 'Copy link';
+  String get group_chat_browser_copy_link => 'Sao chép liên kết';
 
   @override
-  String get group_chat_browser_link_copied => 'Link copied';
+  String get group_chat_browser_link_copied => 'Đã sao chép liên kết';
 
   @override
-  String get group_chat_browser_back => 'Back';
+  String get group_chat_browser_back => 'Quay lại';
 
   @override
-  String get group_chat_browser_forward => 'Forward';
+  String get group_chat_browser_forward => 'Tiến tới';
 
   @override
-  String get group_chat_browser_load_failed => 'This page couldn\'t be loaded';
+  String get group_chat_browser_load_failed => 'Không thể tải trang này';
 
   @override
   String get group_tab_posts => 'Bài đăng';
@@ -4764,7 +4765,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get timer_duplicate_setup =>
-      'A timer with this duration, sound, and title already exists.';
+      'Đã có bộ hẹn giờ với thời lượng, âm thanh và tiêu đề này.';
 
   @override
   String get splash_tagline_1 => 'Phật tử chúng ta cùng nhau tu tập';
@@ -4782,118 +4783,118 @@ class AppLocalizationsVi extends AppLocalizations {
   String get timer_duration_hours => 'giờ';
 
   @override
-  String get timer_duration_hr => 'hr';
+  String get timer_duration_hr => 'giờ';
 
   @override
   String get timer_duration_sec => 'giây';
 
   @override
-  String get timer_resume => 'Resume';
+  String get timer_resume => 'Tiếp tục';
 
   @override
-  String get timer_paused_caption => 'Paused · tap to resume';
+  String get timer_paused_caption => 'Đã tạm dừng · chạm để tiếp tục';
 
   @override
-  String get timer_discard_title => 'Discard this session?';
+  String get timer_discard_title => 'Bỏ buổi thiền này?';
 
   @override
   String timer_discard_message(String elapsed) {
-    return 'Your $elapsed of practice won’t be saved';
+    return 'Thời gian tu tập $elapsed của bạn sẽ không được lưu';
   }
 
   @override
-  String get timer_save_session => 'Save session';
+  String get timer_save_session => 'Lưu buổi thiền';
 
   @override
-  String get timer_session_saved => 'Session saved';
+  String get timer_session_saved => 'Đã lưu buổi thiền';
 
   @override
-  String get timer_session_complete => 'Session complete';
+  String get timer_session_complete => 'Hoàn thành buổi thiền';
 
   @override
   String timer_saved_to_practice(String elapsed) {
-    return '$elapsed · saved to your practice';
+    return '$elapsed · đã lưu vào phần tu tập của bạn';
   }
 
   @override
-  String get reader_display_title => 'Display';
+  String get reader_display_title => 'Hiển thị';
 
   @override
-  String get text_size => 'Text size';
+  String get text_size => 'Cỡ chữ';
 
   @override
-  String get reader_more_settings => 'More settings';
+  String get reader_more_settings => 'Cài đặt khác';
 
   @override
-  String get reader_spacing => 'Line spacing';
+  String get reader_spacing => 'Giãn dòng';
 
   @override
-  String get reader_spacing_compact => 'Compact';
+  String get reader_spacing_compact => 'Hẹp';
 
   @override
-  String get reader_spacing_normal => 'Normal';
+  String get reader_spacing_normal => 'Bình thường';
 
   @override
-  String get reader_spacing_relaxed => 'Relaxed';
+  String get reader_spacing_relaxed => 'Thoáng';
 
   @override
-  String get reader_background => 'Background';
+  String get reader_background => 'Màu nền';
 
   @override
-  String get reader_background_rice_paper => 'Rice Paper';
+  String get reader_background_rice_paper => 'Giấy dó';
 
   @override
-  String get reader_background_gold => 'Gold';
+  String get reader_background_gold => 'Vàng kim';
 
   @override
-  String get reader_background_sky => 'Sky';
+  String get reader_background_sky => 'Bầu trời';
 
   @override
-  String get reader_background_white => 'White';
+  String get reader_background_white => 'Trắng';
 
   @override
-  String get reader_background_plum => 'Plum';
+  String get reader_background_plum => 'Tím mận';
 
   @override
-  String get reader_background_temple_red => 'Temple Red';
+  String get reader_background_temple_red => 'Đỏ chùa';
 
   @override
-  String get reader_background_robe_saffron => 'Robe Saffron';
+  String get reader_background_robe_saffron => 'Vàng y';
 
   @override
-  String get reader_in_the_text => 'In the text';
+  String get reader_in_the_text => 'Trong văn bản';
 
   @override
-  String get reader_ritual_instructions => 'Ritual instructions';
+  String get reader_ritual_instructions => 'Hướng dẫn nghi lễ';
 
   @override
-  String get reader_verse_numbers => 'Verse numbers';
+  String get reader_verse_numbers => 'Số câu kệ';
 
   @override
-  String get reader_change_languages => 'Change languages';
+  String get reader_change_languages => 'Đổi ngôn ngữ';
 
   @override
-  String get reader_live_paused => 'Paused';
+  String get reader_live_paused => 'Đã tạm dừng';
 
   @override
-  String get reader_text_smaller => 'Smaller text';
+  String get reader_text_smaller => 'Giảm cỡ chữ';
 
   @override
-  String get reader_text_larger => 'Larger text';
+  String get reader_text_larger => 'Tăng cỡ chữ';
 
   @override
   String reader_section_position(String current, String total) {
-    return 'Section $current / $total';
+    return 'Phần $current / $total';
   }
 
   @override
   String reader_round_position(String current, String total) {
-    return 'Round $current / $total';
+    return 'Vòng $current / $total';
   }
 
   @override
   String reader_round_number(String current) {
-    return 'Round $current';
+    return 'Vòng $current';
   }
 
   @override
@@ -4903,77 +4904,79 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String reader_show_script_in(String language) {
-    return 'Show $language in';
+    return 'Hiển thị $language bằng';
   }
 
   @override
   String reader_verse_label(String number) {
-    return 'Verse $number';
+    return 'Câu kệ $number';
   }
 
   @override
-  String get reader_tab_commentary => 'Commentary';
+  String get reader_tab_commentary => 'Chú giải';
 
   @override
-  String get reader_tab_versions => 'Versions';
+  String get reader_tab_versions => 'Phiên bản';
 
   @override
-  String get chants_filter_all => 'All';
+  String get chants_filter_all => 'Tất cả';
 
   @override
-  String get chants_chant_books => 'Chant books';
+  String get chants_chant_books => 'Tập bài tụng';
 
   @override
-  String get chants_filter_single_chants => 'Single chants';
+  String get chants_filter_single_chants => 'Bài tụng lẻ';
 
   @override
-  String get chants_my_chant_books_title => 'My chant books';
+  String get chants_my_chant_books_title => 'Tập bài tụng của tôi';
 
   @override
-  String get chants_text_only => 'Text-only chants';
+  String get chants_text_only => 'Bài tụng chỉ có văn bản';
 
   @override
-  String get chants_from_your_spaces => 'From your spaces';
+  String get chants_from_your_spaces => 'Từ nhóm của bạn';
 
   @override
-  String get chants_explore_more => 'Explore more';
+  String get chants_explore_more => 'Khám phá thêm';
 
   @override
-  String get chants_create_chant_book => 'Chant book';
+  String get chants_create_chant_book => 'Tập bài tụng';
 
   @override
-  String get chants_open_chant => 'Open chant';
+  String get chants_open_chant => 'Mở bài tụng';
 
   @override
-  String get chants_your_spaces => 'Your spaces';
+  String get chants_your_spaces => 'Nhóm của bạn';
 
   @override
-  String get chants_other_spaces => 'Other spaces';
+  String get chants_other_spaces => 'Nhóm khác';
 
   @override
-  String get chants_search_hint_chant_books => 'Search chants and chant books';
+  String get chants_search_hint_chant_books =>
+      'Tìm kiếm bài tụng và tập bài tụng';
 
   @override
-  String get chants_cant_find => 'Can\'t find the text you\'re looking for?';
+  String get chants_cant_find => 'Không tìm thấy văn bản bạn đang tìm?';
 
   @override
-  String get chants_request_text => 'Request text';
+  String get chants_request_text => 'Yêu cầu văn bản';
 
   @override
-  String get chants_request_done => 'Requested';
+  String get chants_request_done => 'Đã yêu cầu';
 
   @override
-  String get chants_request_sent => 'Thanks. We\'ve received your request.';
+  String get chants_request_sent =>
+      'Cảm ơn bạn. Chúng tôi đã nhận được yêu cầu của bạn.';
 
   @override
   String get chants_request_limit =>
-      'You\'ve sent a lot of requests today. Please try again later.';
+      'Bạn đã gửi nhiều yêu cầu hôm nay. Vui lòng thử lại sau.';
 
   @override
-  String get chants_with_audio => 'Chants with audio';
+  String get chants_with_audio => 'Bài tụng có âm thanh';
 
   @override
-  String get chants_audio_chants => 'Audio chants';
+  String get chants_audio_chants => 'Bài tụng có âm thanh';
 
   @override
   String get reader_no_resources_title =>
@@ -5407,229 +5410,229 @@ class AppLocalizationsVi extends AppLocalizations {
       'Không tải được các tuyển tập nháp.';
 
   @override
-  String get calendar_settings_title => 'Calendar settings';
+  String get calendar_settings_title => 'Cài đặt lịch';
 
   @override
-  String get calendar_menu_calendars => 'Calendars';
+  String get calendar_menu_calendars => 'Các loại lịch';
 
   @override
-  String get calendar_menu_birthday => 'Birthday';
+  String get calendar_menu_birthday => 'Ngày sinh';
 
   @override
-  String get calendar_choose_calendars => 'Choose calendars';
+  String get calendar_choose_calendars => 'Chọn lịch';
 
   @override
   String calendar_default_label(String name) {
-    return '$name (default)';
+    return '$name (mặc định)';
   }
 
   @override
-  String get calendar_from_your_groups => 'From your groups';
+  String get calendar_from_your_groups => 'Từ nhóm của bạn';
 
   @override
   String calendar_intro_calendars(String names, int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$names calendars',
-      one: '$names calendar',
+      other: 'Các lịch $names',
+      one: 'Lịch $names',
     );
     return '$_temp0';
   }
 
   @override
   String calendar_list_and(String first, String last) {
-    return '$first and $last';
+    return '$first và $last';
   }
 
   @override
-  String get calendar_change => 'Change';
+  String get calendar_change => 'Thay đổi';
 
   @override
-  String get calendar_more_options => 'More options';
+  String get calendar_more_options => 'Tùy chọn khác';
 
   @override
-  String get calendar_todays_astrology => 'Today’s astrology';
+  String get calendar_todays_astrology => 'Chiêm tinh hôm nay';
 
   @override
-  String get calendar_astrology => 'Astrology';
+  String get calendar_astrology => 'Chiêm tinh';
 
   @override
   String calendar_day_repeated(String day) {
-    return 'Day $day (repeated)';
+    return 'Ngày $day (lặp)';
   }
 
   @override
   String calendar_day_number(String day) {
-    return 'Day $day';
+    return 'Ngày $day';
   }
 
   @override
   String calendar_tibetan_year(String year) {
-    return 'Tibetan year $year';
+    return 'Năm Tạng lịch $year';
   }
 
   @override
   String calendar_show_more_count(int count) {
-    return 'Show $count more';
+    return 'Xem thêm $count';
   }
 
   @override
-  String get calendar_observance_medicine_buddha => 'Medicine Buddha Day';
+  String get calendar_observance_medicine_buddha => 'Ngày Phật Dược Sư';
 
   @override
-  String get calendar_observance_guru_rinpoche => 'Guru Rinpoche Day';
+  String get calendar_observance_guru_rinpoche => 'Ngày Guru Rinpoche';
 
   @override
-  String get calendar_observance_dakini => 'Dakini Day';
+  String get calendar_observance_dakini => 'Ngày Dakini';
 
   @override
-  String get calendar_observance_losar => 'Losar · Tibetan New Year';
+  String get calendar_observance_losar => 'Losar · Tết Tây Tạng';
 
   @override
   String get calendar_observance_uposatha_eve => 'Trước ngày Bố-tát';
 
   @override
-  String get calendar_astrology_yours => 'Your astrology';
+  String get calendar_astrology_yours => 'Chiêm tinh của bạn';
 
   @override
-  String get calendar_astrology_general => 'General astrology';
+  String get calendar_astrology_general => 'Chiêm tinh chung';
 
   @override
   String calendar_astrology_month(String designation) {
-    return 'Month: $designation';
+    return 'Tháng: $designation';
   }
 
   @override
-  String get calendar_birth_sign => 'Birth sign';
+  String get calendar_birth_sign => 'Con giáp';
 
   @override
-  String get calendar_tibetan_age => 'Tibetan age';
+  String get calendar_tibetan_age => 'Tuổi Tạng lịch';
 
   @override
-  String get calendar_birth_mewa => 'Birth mewa';
+  String get calendar_birth_mewa => 'Mewa bản mệnh';
 
   @override
-  String get calendar_la_rests_at => 'La rests at';
+  String get calendar_la_rests_at => 'La an trú tại';
 
   @override
-  String get calendar_gu_mig_title => 'Gu-mig year';
+  String get calendar_gu_mig_title => 'Năm Gu-mig';
 
   @override
   String get calendar_gu_mig_body =>
-      ' — a year traditionally met with extra care and protective practice.';
+      ' — năm theo truyền thống cần thêm sự cẩn trọng và thực hành các pháp tu hộ trì.';
 
   @override
-  String get calendar_five_energies => 'Your five energies';
+  String get calendar_five_energies => 'Năm nguồn năng lượng của bạn';
 
   @override
-  String get calendar_energy => 'Energy';
+  String get calendar_energy => 'Năng lượng';
 
   @override
-  String get calendar_this_year => 'This year';
+  String get calendar_this_year => 'Năm nay';
 
   @override
-  String get calendar_energy_life_force => 'Life force (sog)';
+  String get calendar_energy_life_force => 'Sinh lực (sog)';
 
   @override
-  String get calendar_energy_body => 'Body (lü)';
+  String get calendar_energy_body => 'Thân thể (lü)';
 
   @override
-  String get calendar_energy_power => 'Power (wangthang)';
+  String get calendar_energy_power => 'Uy lực (wangthang)';
 
   @override
-  String get calendar_energy_wind_horse => 'Wind horse (lungta)';
+  String get calendar_energy_wind_horse => 'Phong mã (lungta)';
 
   @override
-  String get calendar_energy_soul => 'Soul (la)';
+  String get calendar_energy_soul => 'Tinh thần (la)';
 
   @override
-  String get calendar_rating_very_good => 'Very good';
+  String get calendar_rating_very_good => 'Rất tốt';
 
   @override
-  String get calendar_rating_good => 'Good';
+  String get calendar_rating_good => 'Tốt';
 
   @override
-  String get calendar_rating_neutral => 'Neutral';
+  String get calendar_rating_neutral => 'Trung bình';
 
   @override
-  String get calendar_rating_bad => 'Bad';
+  String get calendar_rating_bad => 'Xấu';
 
   @override
-  String get calendar_rating_very_bad => 'Very bad';
+  String get calendar_rating_very_bad => 'Rất xấu';
 
   @override
-  String get calendar_days_of_week => 'Your days of the week';
+  String get calendar_days_of_week => 'Các ngày trong tuần của bạn';
 
   @override
-  String get calendar_soul_day => 'Soul day';
+  String get calendar_soul_day => 'Ngày tinh thần';
 
   @override
-  String get calendar_life_force_day => 'Life-force day';
+  String get calendar_life_force_day => 'Ngày sinh lực';
 
   @override
-  String get calendar_obstacle_day => 'Obstacle day';
+  String get calendar_obstacle_day => 'Ngày chướng ngại';
 
   @override
   String get calendar_add_birthday_prompt =>
-      'Add your birthday to see your birth sign, five energies and days of the week.';
+      'Thêm ngày sinh của bạn để xem con giáp, năm nguồn năng lượng và các ngày trong tuần của bạn.';
 
   @override
-  String get calendar_add_birthday => 'Add birthday';
+  String get calendar_add_birthday => 'Thêm ngày sinh';
 
   @override
-  String get calendar_daily_guidance => 'Daily guidance';
+  String get calendar_daily_guidance => 'Hướng dẫn hằng ngày';
 
   @override
-  String get calendar_lunar_mansion => 'Lunar mansion';
+  String get calendar_lunar_mansion => 'Tinh tú';
 
   @override
-  String get calendar_solar_term => 'Solar term';
+  String get calendar_solar_term => 'Tiết khí';
 
   @override
-  String get calendar_auspicious_times => 'Auspicious times';
+  String get calendar_auspicious_times => 'Giờ cát tường';
 
   @override
-  String get calendar_torma_offering => 'Torma offering';
+  String get calendar_torma_offering => 'Cúng dường Torma';
 
   @override
-  String get calendar_empty_vase => 'Empty vase';
+  String get calendar_empty_vase => 'Bình rỗng';
 
   @override
-  String get calendar_avoid => 'Avoid';
+  String get calendar_avoid => 'Nên tránh';
 
   @override
-  String get calendar_guidance_naga_day => 'Naga day';
+  String get calendar_guidance_naga_day => 'Ngày Naga';
 
   @override
-  String get calendar_guidance_flag_day => 'Prayer flags';
+  String get calendar_guidance_flag_day => 'Cờ cầu nguyện';
 
   @override
-  String get calendar_guidance_fire_ritual => 'Fire ritual';
+  String get calendar_guidance_fire_ritual => 'Lễ cúng lửa';
 
   @override
-  String get calendar_guidance_hair_cutting => 'Hair cutting';
+  String get calendar_guidance_hair_cutting => 'Cắt tóc';
 
   @override
-  String get calendar_guidance_inauspicious_day => 'Inauspicious day';
+  String get calendar_guidance_inauspicious_day => 'Ngày bất tường';
 
   @override
-  String get calendar_status_very_auspicious => 'very auspicious';
+  String get calendar_status_very_auspicious => 'rất cát tường';
 
   @override
-  String get calendar_status_auspicious => 'auspicious';
+  String get calendar_status_auspicious => 'cát tường';
 
   @override
-  String get calendar_status_neutral => 'neutral';
+  String get calendar_status_neutral => 'bình thường';
 
   @override
-  String get calendar_status_avoid => 'avoid';
+  String get calendar_status_avoid => 'nên tránh';
 
   @override
-  String get calendar_status_caution => 'caution';
+  String get calendar_status_caution => 'cẩn trọng';
 
   @override
-  String get calendar_status_not_recommended => 'not recommended';
+  String get calendar_status_not_recommended => 'không nên';
 
   @override
   String calendar_guidance_tag(String type, String status) {
@@ -5638,29 +5641,30 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get calendar_astrology_unavailable =>
-      'Astrology isn’t available for this day yet.';
+      'Chưa có thông tin chiêm tinh cho ngày này.';
 
   @override
-  String get calendar_birthday_title => 'Birthday';
+  String get calendar_birthday_title => 'Ngày sinh';
 
   @override
   String get calendar_birthday_privacy =>
-      'Only you can see your birthday. It’s used for your astrology.';
+      'Chỉ mình bạn thấy ngày sinh của mình. Thông tin này dùng để xem chiêm tinh của bạn.';
 
   @override
-  String get calendar_remove_birthday => 'Remove birthday';
+  String get calendar_remove_birthday => 'Xóa ngày sinh';
 
   @override
-  String get calendar_birthday_removed => 'Birthday removed';
+  String get calendar_birthday_removed => 'Đã xóa ngày sinh';
 
   @override
-  String get calendar_offline_toast => 'You’re offline. Showing saved dates.';
+  String get calendar_offline_toast =>
+      'Bạn đang ngoại tuyến. Đang hiển thị các ngày đã lưu.';
 
   @override
-  String get calendar_load_failed_toast => 'Couldn’t load the calendar.';
+  String get calendar_load_failed_toast => 'Không thể tải lịch.';
 
   @override
-  String get calendar_try_again => 'Try again';
+  String get calendar_try_again => 'Thử lại';
 
   @override
   String get guest_name_title => 'Chúng tôi nên gọi bạn là gì?';

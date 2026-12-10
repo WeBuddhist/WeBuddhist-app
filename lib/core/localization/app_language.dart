@@ -122,5 +122,10 @@ class AppLanguage {
       name: 'Marathi',
       nativeName: 'मराठी',
     ),
+    AppLanguage(
+      code: AppConfig.sinhalaLanguageCode,
+      name: 'Sinhala',
+      nativeName: 'සිංහල',
+    ),
   ];
 }

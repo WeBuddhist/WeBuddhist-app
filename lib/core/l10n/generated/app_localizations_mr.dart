@@ -421,232 +421,235 @@ class AppLocalizationsMr extends AppLocalizations {
   String get chant_book_fallback_title => 'पठण पुस्तक';
 
   @override
-  String get chant_book_your_books => 'Your chant books';
+  String get chant_book_your_books => 'तुमच्या पठण पुस्तिका';
 
   @override
-  String get chant_book_name_hint => 'Chant book name';
+  String get chant_book_name_hint => 'पठण पुस्तिकेचे नाव';
 
   @override
   String chant_book_added_to(String book) {
-    return 'Added to $book';
+    return '$book मध्ये जोडले';
   }
 
   @override
-  String get chant_book_view => 'View';
+  String get chant_book_view => 'पहा';
 
   @override
-  String get chant_book_only_you => 'Only you';
+  String get chant_book_only_you => 'फक्त तुम्ही';
 
   @override
-  String get chant_book_private_note => 'Your chant books are private';
+  String get chant_book_private_note => 'तुमच्या पठण पुस्तिका खाजगी आहेत';
 
   @override
-  String get chant_book_status_draft => 'Draft';
+  String get chant_book_status_draft => 'मसुदा';
 
   @override
-  String get chant_book_status_draft_note => 'Only admins can see it';
+  String get chant_book_status_draft_note => 'फक्त अ‍ॅडमिन पाहू शकतात';
 
   @override
-  String get chant_book_status_members => 'Only members';
+  String get chant_book_status_members => 'फक्त सदस्य';
 
   @override
   String chant_book_status_members_note(String spaceName) {
-    return 'Members of $spaceName';
+    return '$spaceName चे सदस्य';
   }
 
   @override
-  String get chant_book_status_members_note_no_space => 'Members of this space';
+  String get chant_book_status_members_note_no_space => 'या स्पेसचे सदस्य';
 
   @override
-  String get chant_book_status_everyone => 'Everyone';
+  String get chant_book_status_everyone => 'सर्वजण';
 
   @override
   String get chant_book_status_everyone_note =>
-      'Anyone on WeBuddhist can find it';
+      'WeBuddhist वरील कोणीही हे शोधू शकते';
 
   @override
   String chant_book_add_chants_count(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Add $count chants',
-      one: 'Add 1 chant',
-      zero: 'Add chants',
+      other: '$count पठण जोडा',
+      one: '1 पठण जोडा',
+      zero: 'पठण जोडा',
     );
     return '$_temp0';
   }
 
   @override
-  String get chant_book_add_to_label => 'Add to';
+  String get chant_book_add_to_label => 'यामध्ये जोडा';
 
   @override
-  String get chant_book_just_me => 'Just me';
+  String get chant_book_just_me => 'फक्त मी';
 
   @override
   String chant_book_suggested_name(String chant) {
-    return '$chant chant book';
+    return '$chant पठण पुस्तिका';
   }
 
   @override
-  String get chant_book_remove_chant_short => 'Remove chant';
+  String get chant_book_remove_chant_short => 'पठण काढा';
 
   @override
   String chant_book_removed_chant(String chant) {
-    return 'Removed $chant';
+    return '$chant काढले';
   }
 
   @override
   String chant_book_empty_title(String name) {
-    return '$name will be empty';
+    return '$name रिकामी होईल';
   }
 
   @override
   String get chant_book_empty_message =>
-      'Delete the chant book, or keep it to add chants later. Deleting can\'t be undone.';
+      'पठण पुस्तिका हटवा किंवा नंतर पठण जोडण्यासाठी ती तशीच ठेवा. हटवल्यानंतर पुन्हा मिळवता येणार नाही.';
 
   @override
-  String get chant_book_keep_it => 'Keep it';
+  String get chant_book_keep_it => 'तशीच ठेवा';
 
   @override
-  String get chant_book_save_failed => 'Couldn\'t save. Check your connection.';
+  String get chant_book_save_failed =>
+      'जतन करता आले नाही. तुमचे कनेक्शन तपासा.';
 
   @override
-  String get chant_book_no_chants_yet => 'No chants yet';
+  String get chant_book_no_chants_yet => 'अजून कोणतेही पठण नाही';
 
   @override
-  String get chant_book_change => 'Change';
+  String get chant_book_change => 'बदला';
 
   @override
-  String get chant_book_who_can_see => 'Who can see it';
+  String get chant_book_who_can_see => 'कोण पाहू शकते';
 
   @override
   String chant_book_visible_members_toast(String spaceName) {
-    return '$spaceName members can now see it';
+    return '$spaceName चे सदस्य आता हे पाहू शकतात';
   }
 
   @override
   String get chant_book_visible_members_toast_no_space =>
-      'Members can now see it';
+      'सदस्य आता हे पाहू शकतात';
 
   @override
   String get chant_book_visible_everyone_toast =>
-      'Anyone on WeBuddhist can now find it';
+      'WeBuddhist वरील कोणीही आता हे शोधू शकते';
 
   @override
-  String get chant_book_visible_draft_toast => 'Only admins can see it now';
+  String get chant_book_visible_draft_toast => 'आता फक्त अ‍ॅडमिन हे पाहू शकतात';
 
   @override
   String chant_book_delete_named_title(String name) {
-    return 'Delete $name?';
+    return '$name हटवायची का?';
   }
 
   @override
   String get chant_book_delete_space_message =>
-      'Its chants and audio stay in the library. This can\'t be undone.';
+      'यातील पठण आणि ऑडिओ लायब्ररीमध्ये सुरक्षित राहतील. हे पूर्ववत करता येणार नाही.';
 
   @override
-  String get chant_book_audio => 'Audio';
+  String get chant_book_audio => 'ऑडिओ';
 
   @override
-  String get chant_book_add_audio => 'Add audio';
+  String get chant_book_add_audio => 'ऑडिओ जोडा';
 
   @override
-  String get chant_book_update_audio => 'Update audio';
+  String get chant_book_update_audio => 'ऑडिओ अपडेट करा';
 
   @override
-  String get chant_book_default_voice => 'Default voice';
+  String get chant_book_default_voice => 'डीफॉल्ट आवाज';
 
   @override
-  String get chant_book_choose_default => 'Choose default';
+  String get chant_book_choose_default => 'डीफॉल्ट निवडा';
 
   @override
-  String get chant_book_default_badge => 'Default';
+  String get chant_book_default_badge => 'डीफॉल्ट';
 
   @override
   String chant_book_now_default(String name) {
-    return '$name is now the default';
+    return 'आता $name डीफॉल्ट आहे';
   }
 
   @override
   String chant_book_audio_limit(int count) {
-    return 'A chant can offer up to $count recordings';
+    return 'एका पठणासाठी जास्तीत जास्त $count रेकॉर्डिंग ठेवता येतात';
   }
 
   @override
-  String get chant_book_no_recordings => 'No recordings in this space yet';
+  String get chant_book_no_recordings =>
+      'या स्पेसमध्ये अजून कोणतीही रेकॉर्डिंग नाही';
 
   @override
-  String get chant_book_upload_audio => 'Upload audio';
+  String get chant_book_upload_audio => 'ऑडिओ अपलोड करा';
 
   @override
   String chant_book_uploading(int percent) {
-    return 'Uploading… $percent%';
+    return 'अपलोड होत आहे… $percent%';
   }
 
   @override
-  String get chant_book_upload_failed => 'Couldn\'t upload · Tap to try again';
+  String get chant_book_upload_failed =>
+      'अपलोड झाले नाही · पुन्हा प्रयत्नासाठी टॅप करा';
 
   @override
   String chant_book_upload_too_large(int max) {
-    return 'Choose a file under $max MB';
+    return '$max MB पेक्षा कमी आकाराची फाइल निवडा';
   }
 
   @override
   String get chant_book_upload_wrong_type =>
-      'Choose an MP3, M4A, WAV, AAC or OGG file';
+      'MP3, M4A, WAV, AAC किंवा OGG फाइल निवडा';
 
   @override
   String chant_book_audio_added_to_space(String spaceName) {
-    return 'Added to $spaceName\'s audio';
+    return '$spaceName च्या ऑडिओमध्ये जोडले';
   }
 
   @override
-  String get chant_book_recording_name_hint => 'Recording name';
+  String get chant_book_recording_name_hint => 'रेकॉर्डिंगचे नाव';
 
   @override
-  String get chant_book_remove_file => 'Remove file';
+  String get chant_book_remove_file => 'फाइल काढा';
 
   @override
-  String get chant_book_yours => 'Your chant book';
+  String get chant_book_yours => 'तुमची पठण पुस्तिका';
 
   @override
-  String get chant_book_start => 'Start';
+  String get chant_book_start => 'सुरू करा';
 
   @override
-  String get chant_book_read_along => 'read along';
+  String get chant_book_read_along => 'वाचत पठण करा';
 
   @override
-  String get chant_book_remove_chant => 'Remove from chant book';
+  String get chant_book_remove_chant => 'पठण पुस्तिकेतून काढा';
 
   @override
-  String get chant_book_remove_chant_title => 'Remove chant?';
+  String get chant_book_remove_chant_title => 'पठण काढायचे का?';
 
   @override
   String chant_book_remove_chant_message(String chant) {
-    return '\"$chant\" will be removed from this chant book';
+    return '\"$chant\" या पठण पुस्तिकेतून काढले जाईल';
   }
 
   @override
-  String get chant_book_remove => 'Remove';
+  String get chant_book_remove => 'काढा';
 
   @override
-  String get chant_book_change_cover => 'Change cover';
+  String get chant_book_change_cover => 'कव्हर बदला';
 
   @override
-  String get chant_book_cover_image => 'Cover image';
+  String get chant_book_cover_image => 'कव्हर इमेज';
 
   @override
-  String get chant_book_rename => 'Rename chant book';
+  String get chant_book_rename => 'पठण पुस्तिकेचे नाव बदला';
 
   @override
-  String get chant_book_reorder_chant => 'Drag to reorder';
+  String get chant_book_reorder_chant => 'क्रम बदलण्यासाठी ड्रॅग करा';
 
   @override
-  String get chant_book_chant_options => 'Chant options';
+  String get chant_book_chant_options => 'पठण पर्याय';
 
   @override
   String chant_book_share_message(String name) {
-    return 'My chant book \"$name\" on WeBuddhist:';
+    return 'WeBuddhist वरील माझी पठण पुस्तिका \"$name\":';
   }
 
   @override
@@ -785,24 +788,25 @@ class AppLocalizationsMr extends AppLocalizations {
   String get onboarding_tradition_show_all_title => 'मला सर्व काही दाखवा';
 
   @override
-  String get onboarding_live_events_title => 'Ongoing Events:';
+  String get onboarding_live_events_title => 'सध्या सुरू असलेले कार्यक्रम:';
 
   @override
-  String get onboarding_live_events_subtitle => 'Tap an event to join.';
+  String get onboarding_live_events_subtitle =>
+      'सामील होण्यासाठी कार्यक्रमावर टॅप करा.';
 
   @override
-  String get onboarding_live_events_live_now => 'Live now';
+  String get onboarding_live_events_live_now => 'आता लाइव्ह';
 
   @override
-  String get onboarding_live_events_maybe_later => 'Maybe later';
+  String get onboarding_live_events_maybe_later => 'नंतर पाहू';
 
   @override
   String get onboarding_live_events_empty =>
-      'No events are live right now. You can find events later in Connect.';
+      'सध्या कोणताही कार्यक्रम लाइव्ह नाही. तुम्ही नंतर कनेक्ट मध्ये कार्यक्रम शोधू शकता.';
 
   @override
   String get onboarding_live_events_join_failed =>
-      'Couldn\'t join this event. Please try again.';
+      'या कार्यक्रमात सामील होता आले नाही. कृपया पुन्हा प्रयत्न करा.';
 
   @override
   String get plan_go_to_practice => 'साधनेकडे जा';
@@ -979,6 +983,9 @@ class AppLocalizationsMr extends AppLocalizations {
   @override
   String get connect_post_comments_empty =>
       'अद्याप कोणत्याही टिप्पण्या नाहीत. संवाद सुरू करा';
+
+  @override
+  String get connect_post_unavailable => 'ही पोस्ट आता उपलब्ध नाही';
 
   @override
   String get connect_post_media_viewer_hint =>
@@ -2654,10 +2661,10 @@ class AppLocalizationsMr extends AppLocalizations {
   }
 
   @override
-  String get likes_title => 'Likes';
+  String get likes_title => 'लाइक्स';
 
   @override
-  String get likes_empty => 'No likes yet';
+  String get likes_empty => 'अजून कोणतेही लाइक्स नाहीत';
 
   @override
   String get verse_like_failed =>
@@ -3143,205 +3150,207 @@ class AppLocalizationsMr extends AppLocalizations {
       'तो संदेश आता उपलब्ध नाही, म्हणून अवतरण काढून टाकले. तुमचा संदेश पोस्ट करण्यासाठी पुन्हा पाठवा';
 
   @override
-  String get group_chat_preview_photo => 'Photo';
+  String get group_chat_preview_photo => 'फोटो';
 
   @override
   String group_chat_preview_photos(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count photos',
-      one: '1 photo',
+      other: '$count फोटो',
+      one: '1 फोटो',
     );
     return '$_temp0';
   }
 
   @override
-  String get group_chat_preview_video => 'Video';
+  String get group_chat_preview_video => 'व्हिडिओ';
 
   @override
   String group_chat_preview_videos(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count videos',
-      one: '1 video',
+      other: '$count व्हिडिओ',
+      one: '1 व्हिडिओ',
     );
     return '$_temp0';
   }
 
   @override
-  String get group_chat_preview_media => 'Media';
+  String get group_chat_preview_media => 'मीडिया';
 
   @override
   String get group_chat_media_upload_failed =>
-      'Couldn\'t upload media. Try again';
+      'मीडिया अपलोड करता आला नाही. पुन्हा प्रयत्न करा';
 
   @override
   String group_chat_media_sending(int current, int total) {
-    return 'Sending $current of $total';
+    return '$total पैकी $current पाठवत आहे';
   }
 
   @override
-  String get group_chat_media_failed => 'Failed';
+  String get group_chat_media_failed => 'अयशस्वी';
 
   @override
-  String get group_chat_media_share_title => 'Share in chat';
+  String get group_chat_media_share_title => 'चॅटमध्ये शेअर करा';
 
   @override
-  String get group_chat_media_gallery => 'Gallery';
+  String get group_chat_media_gallery => 'गॅलरी';
 
   @override
-  String get group_chat_media_camera => 'Camera';
+  String get group_chat_media_camera => 'कॅमेरा';
 
   @override
-  String get group_chat_media_photo => 'Photo';
+  String get group_chat_media_photo => 'फोटो';
 
   @override
-  String get group_chat_media_video => 'Video';
+  String get group_chat_media_video => 'व्हिडिओ';
 
   @override
-  String get group_chat_media_caption_hint => 'Message…';
+  String get group_chat_media_caption_hint => 'संदेश…';
 
   @override
-  String get group_chat_media_camera_caption_hint => 'Add a caption…';
+  String get group_chat_media_camera_caption_hint => 'कॅप्शन जोडा…';
 
   @override
-  String get group_chat_media_send => 'Send';
+  String get group_chat_media_send => 'पाठवा';
 
   @override
   String get group_chat_media_limited_access =>
-      'Only the photos you allowed are shown.';
+      'तुम्ही परवानगी दिलेलेच फोटो दाखवले जात आहेत.';
 
   @override
-  String get group_chat_media_select_more => 'Select more';
+  String get group_chat_media_select_more => 'आणखी निवडा';
 
   @override
-  String get group_chat_media_permission_title => 'Allow photo access';
+  String get group_chat_media_permission_title =>
+      'फोटो अ‍ॅक्सेसला परवानगी द्या';
 
   @override
   String get group_chat_media_permission_body =>
-      'Allow access to your photos in Settings to share photos and videos.';
+      'फोटो आणि व्हिडिओ शेअर करण्यासाठी सेटिंग्जमध्ये जाऊन तुमच्या फोटोंना अ‍ॅक्सेस द्या.';
 
   @override
-  String get group_chat_media_open_settings => 'Open Settings';
+  String get group_chat_media_open_settings => 'सेटिंग्ज उघडा';
 
   @override
   String get group_chat_media_empty =>
-      'No photos or videos found on this device.';
+      'या डिव्हाइसवर कोणतेही फोटो किंवा व्हिडिओ सापडले नाहीत.';
 
   @override
   String get group_chat_media_empty_limited =>
-      'None of the photos you allowed are here yet.';
+      'तुम्ही परवानगी दिलेला कोणताही फोटो अजून येथे नाही.';
 
   @override
   String get group_chat_media_unreadable =>
-      'Some items couldn’t be loaded and were deselected. Select them again or send the rest.';
+      'काही आयटम लोड करता आले नाहीत आणि त्यांची निवड रद्द केली गेली. ते पुन्हा निवडा किंवा उर्वरित पाठवा.';
 
   @override
   String group_chat_media_photo_limit(int count) {
-    return 'You can select up to $count photos.';
+    return 'तुम्ही जास्तीत जास्त $count फोटो निवडू शकता.';
   }
 
   @override
   String group_chat_media_mixed_selection(int count) {
-    return 'Send up to $count photos, or one video on its own.';
+    return 'जास्तीत जास्त $count फोटो पाठवा, किंवा एकटाच एक व्हिडिओ पाठवा.';
   }
 
   @override
   String get group_chat_media_video_unreadable =>
-      'This video can’t be opened. Pick another one.';
+      'हा व्हिडिओ उघडता येत नाही. दुसरा निवडा.';
 
   @override
   String get group_chat_media_error_photo_too_large =>
-      'This photo is too large to send, even after compressing it.';
+      'हा फोटो कॉम्प्रेस केल्यानंतरही पाठवण्यासाठी खूप मोठा आहे.';
 
   @override
   String get group_chat_media_error_too_large =>
-      'This file is too large to send.';
+      'ही फाइल पाठवण्यासाठी खूप मोठी आहे.';
 
   @override
   String group_chat_media_error_too_long(String max) {
-    return 'Videos can be up to $max.';
+    return 'व्हिडिओ जास्तीत जास्त $max असू शकतात.';
   }
 
   @override
   String get group_chat_media_error_unsupported =>
-      'This file type can’t be sent.';
+      'या प्रकारची फाइल पाठवता येत नाही.';
 
   @override
   String get group_chat_media_error_rate_limited =>
-      'You’ve shared a lot of photos and videos. Try again later.';
+      'तुम्ही बरेच फोटो आणि व्हिडिओ शेअर केले आहेत. काही वेळाने पुन्हा प्रयत्न करा.';
 
   @override
   String get group_chat_media_error_disabled =>
-      'Photos and videos are turned off in this chat.';
+      'या चॅटमध्ये फोटो आणि व्हिडिओ बंद केले आहेत.';
 
   @override
   String get group_chat_media_video_busy =>
-      'Another video is still being prepared. Try again in a moment.';
+      'दुसरा व्हिडिओ अजून तयार होत आहे. थोड्या वेळाने पुन्हा प्रयत्न करा.';
 
   @override
   String group_chat_media_video_too_large(String size, int max) {
-    return 'This video is $size MB. Videos can be up to $max MB, so it can’t be added.';
+    return 'हा व्हिडिओ $size MB चा आहे. व्हिडिओ जास्तीत जास्त $max MB पर्यंत असू शकतात, त्यामुळे हा जोडता येणार नाही.';
   }
 
   @override
   String group_chat_media_video_too_long(String duration, String max) {
-    return 'This video is $duration. Videos can be up to $max, so it can’t be added.';
+    return 'हा व्हिडिओ $duration चा आहे. व्हिडिओ जास्तीत जास्त $max पर्यंत असू शकतात, त्यामुळे हा जोडता येणार नाही.';
   }
 
   @override
   String group_chat_media_camera_too_large(String size, int max) {
-    return 'This video is $size MB. Videos can be up to $max MB. Record a shorter clip.';
+    return 'हा व्हिडिओ $size MB चा आहे. व्हिडिओ जास्तीत जास्त $max MB पर्यंत असू शकतात. लहान क्लिप रेकॉर्ड करा.';
   }
 
   @override
   String group_chat_media_camera_too_long(String duration, String max) {
-    return 'This video is $duration. Videos can be up to $max. Record a shorter clip.';
+    return 'हा व्हिडिओ $duration चा आहे. व्हिडिओ जास्तीत जास्त $max पर्यंत असू शकतात. लहान क्लिप रेकॉर्ड करा.';
   }
 
   @override
   String group_chat_media_position(int index, int total) {
-    return '$index of $total';
+    return '$total पैकी $index';
   }
 
   @override
-  String get group_chat_media_download => 'Download';
+  String get group_chat_media_download => 'डाउनलोड करा';
 
   @override
-  String get group_chat_media_saved => 'Saved to your photos';
+  String get group_chat_media_saved => 'तुमच्या फोटोंमध्ये जतन केले';
 
   @override
-  String get group_chat_media_save_failed => 'Couldn\'t save. Try again';
+  String get group_chat_media_save_failed =>
+      'जतन करता आले नाही. पुन्हा प्रयत्न करा';
 
   @override
   String get group_chat_media_save_denied =>
-      'Allow photo access in Settings to save';
+      'जतन करण्यासाठी सेटिंग्जमध्ये फोटो अ‍ॅक्सेसला परवानगी द्या';
 
   @override
-  String get group_chat_media_mute => 'Mute';
+  String get group_chat_media_mute => 'म्यूट करा';
 
   @override
-  String get group_chat_media_unmute => 'Unmute';
+  String get group_chat_media_unmute => 'अनम्यूट करा';
 
   @override
-  String get group_chat_browser_open_external => 'Open in browser';
+  String get group_chat_browser_open_external => 'ब्राउझरमध्ये उघडा';
 
   @override
-  String get group_chat_browser_copy_link => 'Copy link';
+  String get group_chat_browser_copy_link => 'लिंक कॉपी करा';
 
   @override
-  String get group_chat_browser_link_copied => 'Link copied';
+  String get group_chat_browser_link_copied => 'लिंक कॉपी केली';
 
   @override
-  String get group_chat_browser_back => 'Back';
+  String get group_chat_browser_back => 'मागे';
 
   @override
-  String get group_chat_browser_forward => 'Forward';
+  String get group_chat_browser_forward => 'पुढे';
 
   @override
-  String get group_chat_browser_load_failed => 'This page couldn\'t be loaded';
+  String get group_chat_browser_load_failed => 'हे पेज लोड करता आले नाही';
 
   @override
   String get group_tab_posts => 'पोस्ट';
@@ -5427,229 +5436,229 @@ class AppLocalizationsMr extends AppLocalizations {
       'मसुदा पठण पुस्तके लोड करता आली नाहीत.';
 
   @override
-  String get calendar_settings_title => 'Calendar settings';
+  String get calendar_settings_title => 'कॅलेंडर सेटिंग्ज';
 
   @override
-  String get calendar_menu_calendars => 'Calendars';
+  String get calendar_menu_calendars => 'कॅलेंडर';
 
   @override
-  String get calendar_menu_birthday => 'Birthday';
+  String get calendar_menu_birthday => 'वाढदिवस';
 
   @override
-  String get calendar_choose_calendars => 'Choose calendars';
+  String get calendar_choose_calendars => 'कॅलेंडर निवडा';
 
   @override
   String calendar_default_label(String name) {
-    return '$name (default)';
+    return '$name (डीफॉल्ट)';
   }
 
   @override
-  String get calendar_from_your_groups => 'From your groups';
+  String get calendar_from_your_groups => 'तुमच्या ग्रुप्समधून';
 
   @override
   String calendar_intro_calendars(String names, int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$names calendars',
-      one: '$names calendar',
+      other: '$names कॅलेंडर',
+      one: '$names कॅलेंडर',
     );
     return '$_temp0';
   }
 
   @override
   String calendar_list_and(String first, String last) {
-    return '$first and $last';
+    return '$first आणि $last';
   }
 
   @override
-  String get calendar_change => 'Change';
+  String get calendar_change => 'बदला';
 
   @override
-  String get calendar_more_options => 'More options';
+  String get calendar_more_options => 'अधिक पर्याय';
 
   @override
-  String get calendar_todays_astrology => 'Today’s astrology';
+  String get calendar_todays_astrology => 'आजचे ज्योतिष';
 
   @override
-  String get calendar_astrology => 'Astrology';
+  String get calendar_astrology => 'ज्योतिष';
 
   @override
   String calendar_day_repeated(String day) {
-    return 'Day $day (repeated)';
+    return 'तिथी $day (पुनरावृत्ती)';
   }
 
   @override
   String calendar_day_number(String day) {
-    return 'Day $day';
+    return 'तिथी $day';
   }
 
   @override
   String calendar_tibetan_year(String year) {
-    return 'Tibetan year $year';
+    return 'तिबेटी वर्ष $year';
   }
 
   @override
   String calendar_show_more_count(int count) {
-    return 'Show $count more';
+    return 'आणखी $count दाखवा';
   }
 
   @override
-  String get calendar_observance_medicine_buddha => 'Medicine Buddha Day';
+  String get calendar_observance_medicine_buddha => 'भैषज्यगुरू बुद्ध दिन';
 
   @override
-  String get calendar_observance_guru_rinpoche => 'Guru Rinpoche Day';
+  String get calendar_observance_guru_rinpoche => 'गुरू रिनपोछे दिन';
 
   @override
-  String get calendar_observance_dakini => 'Dakini Day';
+  String get calendar_observance_dakini => 'डाकिनी दिन';
 
   @override
-  String get calendar_observance_losar => 'Losar · Tibetan New Year';
+  String get calendar_observance_losar => 'लोसार · तिबेटी नववर्ष';
 
   @override
   String get calendar_observance_uposatha_eve => 'उपोसथाची पूर्वसंध्या';
 
   @override
-  String get calendar_astrology_yours => 'Your astrology';
+  String get calendar_astrology_yours => 'तुमचे ज्योतिष';
 
   @override
-  String get calendar_astrology_general => 'General astrology';
+  String get calendar_astrology_general => 'सामान्य ज्योतिष';
 
   @override
   String calendar_astrology_month(String designation) {
-    return 'Month: $designation';
+    return 'महिना: $designation';
   }
 
   @override
-  String get calendar_birth_sign => 'Birth sign';
+  String get calendar_birth_sign => 'जन्म चिन्ह';
 
   @override
-  String get calendar_tibetan_age => 'Tibetan age';
+  String get calendar_tibetan_age => 'तिबेटी वय';
 
   @override
-  String get calendar_birth_mewa => 'Birth mewa';
+  String get calendar_birth_mewa => 'जन्म मेवा';
 
   @override
-  String get calendar_la_rests_at => 'La rests at';
+  String get calendar_la_rests_at => 'ला (प्राणशक्ती) चे स्थान';
 
   @override
-  String get calendar_gu_mig_title => 'Gu-mig year';
+  String get calendar_gu_mig_title => 'गु-मिग वर्ष';
 
   @override
   String get calendar_gu_mig_body =>
-      ' — a year traditionally met with extra care and protective practice.';
+      ' — पारंपरिकरीत्या अधिक काळजी घेण्याचे आणि संरक्षणात्मक साधना करण्याचे वर्ष.';
 
   @override
-  String get calendar_five_energies => 'Your five energies';
+  String get calendar_five_energies => 'तुमच्या पाच शक्ती';
 
   @override
-  String get calendar_energy => 'Energy';
+  String get calendar_energy => 'शक्ती';
 
   @override
-  String get calendar_this_year => 'This year';
+  String get calendar_this_year => 'या वर्षी';
 
   @override
-  String get calendar_energy_life_force => 'Life force (sog)';
+  String get calendar_energy_life_force => 'प्राणशक्ती (sog)';
 
   @override
-  String get calendar_energy_body => 'Body (lü)';
+  String get calendar_energy_body => 'शरीर (lü)';
 
   @override
-  String get calendar_energy_power => 'Power (wangthang)';
+  String get calendar_energy_power => 'सामर्थ्य (wangthang)';
 
   @override
-  String get calendar_energy_wind_horse => 'Wind horse (lungta)';
+  String get calendar_energy_wind_horse => 'वायुअश्व (lungta)';
 
   @override
-  String get calendar_energy_soul => 'Soul (la)';
+  String get calendar_energy_soul => 'आत्मशक्ती (la)';
 
   @override
-  String get calendar_rating_very_good => 'Very good';
+  String get calendar_rating_very_good => 'अतिउत्तम';
 
   @override
-  String get calendar_rating_good => 'Good';
+  String get calendar_rating_good => 'चांगले';
 
   @override
-  String get calendar_rating_neutral => 'Neutral';
+  String get calendar_rating_neutral => 'सामान्य';
 
   @override
-  String get calendar_rating_bad => 'Bad';
+  String get calendar_rating_bad => 'प्रतिकूल';
 
   @override
-  String get calendar_rating_very_bad => 'Very bad';
+  String get calendar_rating_very_bad => 'अतिप्रतिकूल';
 
   @override
-  String get calendar_days_of_week => 'Your days of the week';
+  String get calendar_days_of_week => 'तुमचे आठवड्याचे वार';
 
   @override
-  String get calendar_soul_day => 'Soul day';
+  String get calendar_soul_day => 'आत्मशक्तीचा दिवस';
 
   @override
-  String get calendar_life_force_day => 'Life-force day';
+  String get calendar_life_force_day => 'प्राणशक्तीचा दिवस';
 
   @override
-  String get calendar_obstacle_day => 'Obstacle day';
+  String get calendar_obstacle_day => 'अडथळ्याचा दिवस';
 
   @override
   String get calendar_add_birthday_prompt =>
-      'Add your birthday to see your birth sign, five energies and days of the week.';
+      'तुमचे जन्म चिन्ह, पाच शक्ती आणि आठवड्याचे वार पाहण्यासाठी तुमची जन्मतारीख जोडा.';
 
   @override
-  String get calendar_add_birthday => 'Add birthday';
+  String get calendar_add_birthday => 'जन्मतारीख जोडा';
 
   @override
-  String get calendar_daily_guidance => 'Daily guidance';
+  String get calendar_daily_guidance => 'दैनिक मार्गदर्शन';
 
   @override
-  String get calendar_lunar_mansion => 'Lunar mansion';
+  String get calendar_lunar_mansion => 'नक्षत्र';
 
   @override
-  String get calendar_solar_term => 'Solar term';
+  String get calendar_solar_term => 'सौर काळ';
 
   @override
-  String get calendar_auspicious_times => 'Auspicious times';
+  String get calendar_auspicious_times => 'शुभ वेळ';
 
   @override
-  String get calendar_torma_offering => 'Torma offering';
+  String get calendar_torma_offering => 'तोर्मा अर्पण';
 
   @override
-  String get calendar_empty_vase => 'Empty vase';
+  String get calendar_empty_vase => 'रिकामे कुंभ';
 
   @override
-  String get calendar_avoid => 'Avoid';
+  String get calendar_avoid => 'टाळा';
 
   @override
-  String get calendar_guidance_naga_day => 'Naga day';
+  String get calendar_guidance_naga_day => 'नाग दिन';
 
   @override
-  String get calendar_guidance_flag_day => 'Prayer flags';
+  String get calendar_guidance_flag_day => 'प्रार्थना ध्वज';
 
   @override
-  String get calendar_guidance_fire_ritual => 'Fire ritual';
+  String get calendar_guidance_fire_ritual => 'अग्निविधी';
 
   @override
-  String get calendar_guidance_hair_cutting => 'Hair cutting';
+  String get calendar_guidance_hair_cutting => 'केस कापणे';
 
   @override
-  String get calendar_guidance_inauspicious_day => 'Inauspicious day';
+  String get calendar_guidance_inauspicious_day => 'अशुभ दिवस';
 
   @override
-  String get calendar_status_very_auspicious => 'very auspicious';
+  String get calendar_status_very_auspicious => 'अतिशुभ';
 
   @override
-  String get calendar_status_auspicious => 'auspicious';
+  String get calendar_status_auspicious => 'शुभ';
 
   @override
-  String get calendar_status_neutral => 'neutral';
+  String get calendar_status_neutral => 'सामान्य';
 
   @override
-  String get calendar_status_avoid => 'avoid';
+  String get calendar_status_avoid => 'टाळा';
 
   @override
-  String get calendar_status_caution => 'caution';
+  String get calendar_status_caution => 'काळजी घ्या';
 
   @override
-  String get calendar_status_not_recommended => 'not recommended';
+  String get calendar_status_not_recommended => 'शिफारस नाही';
 
   @override
   String calendar_guidance_tag(String type, String status) {
@@ -5658,29 +5667,30 @@ class AppLocalizationsMr extends AppLocalizations {
 
   @override
   String get calendar_astrology_unavailable =>
-      'Astrology isn’t available for this day yet.';
+      'या दिवसाचे ज्योतिष अजून उपलब्ध नाही.';
 
   @override
-  String get calendar_birthday_title => 'Birthday';
+  String get calendar_birthday_title => 'वाढदिवस';
 
   @override
   String get calendar_birthday_privacy =>
-      'Only you can see your birthday. It’s used for your astrology.';
+      'फक्त तुम्हीच तुमची जन्मतारीख पाहू शकता. तिचा वापर तुमच्या ज्योतिषासाठी केला जातो.';
 
   @override
-  String get calendar_remove_birthday => 'Remove birthday';
+  String get calendar_remove_birthday => 'जन्मतारीख काढा';
 
   @override
-  String get calendar_birthday_removed => 'Birthday removed';
+  String get calendar_birthday_removed => 'जन्मतारीख काढली';
 
   @override
-  String get calendar_offline_toast => 'You’re offline. Showing saved dates.';
+  String get calendar_offline_toast =>
+      'तुम्ही ऑफलाइन आहात. जतन केलेल्या तारखा दाखवत आहे.';
 
   @override
-  String get calendar_load_failed_toast => 'Couldn’t load the calendar.';
+  String get calendar_load_failed_toast => 'कॅलेंडर लोड करता आले नाही.';
 
   @override
-  String get calendar_try_again => 'Try again';
+  String get calendar_try_again => 'पुन्हा प्रयत्न करा';
 
   @override
   String get guest_name_title => 'आम्ही तुम्हाला काय म्हणावे?';

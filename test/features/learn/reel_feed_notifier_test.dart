@@ -162,6 +162,42 @@ void main() {
     expect(feed.state.loadMoreFailed, isFalse);
   });
 
+  test(
+    'an empty first page is followed before the feed is called empty',
+    () async {
+      final ds = _FakeDatasource({
+        // Nothing the app can show (reels the parser skipped), but more to come.
+        null: const ReelFeedPage(reels: [], nextCursor: 'c1'),
+        'c1': const ReelFeedPage(reels: [], nextCursor: 'c2'),
+        'c2': ReelFeedPage(reels: [_reel('a')], nextCursor: 'c3'),
+      });
+      final feed = _notifier(ds);
+
+      await feed.ensureLoaded();
+
+      expect(ds.requests, [null, 'c1', 'c2']);
+      expect(feed.state.reels.map((r) => r.id), ['a']);
+      expect(feed.state.nextCursor, 'c3');
+      expect(feed.state.hasLoaded, isTrue);
+    },
+  );
+
+  test('first pages that stay empty stop after a few tries', () async {
+    const limit = ReelFeedNotifier.maxEmptyPages;
+    final ds = _FakeDatasource({
+      null: const ReelFeedPage(reels: [], nextCursor: 'c1'),
+      for (var i = 1; i <= limit; i++)
+        'c$i': ReelFeedPage(reels: const [], nextCursor: 'c${i + 1}'),
+    });
+    final feed = _notifier(ds);
+
+    await feed.ensureLoaded();
+
+    expect(ds.requests.length, limit);
+    expect(feed.state.reels, isEmpty);
+    expect(feed.state.hasLoaded, isTrue);
+  });
+
   test('removing and restoring a reel keeps its place', () async {
     final ds = _FakeDatasource({
       null: ReelFeedPage(reels: [_reel('a'), _reel('b'), _reel('c')]),
