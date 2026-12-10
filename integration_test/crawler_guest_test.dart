@@ -53,10 +53,22 @@ void main() {
     final container = await launchApp(tester);
     final router = container.read(appRouterProvider);
 
-    await tapIt(tester, find.text('Explore as a guest'), settle: 3);
-    // Since #1270 a guest is asked for a name first.
+    await tapIt(tester, find.text('Explore as a guest'));
+    // Since #1270 a guest is asked for a name first. The sheet opens only
+    // after the server answers, so wait for it or the tabs, whichever
+    // comes, rather than looking once after a fixed delay.
     final nameSheet = find.byType(GuestNameSheet);
+    final bottomBar = find.byType(MainNavigationBottomBar);
+    await waitFor(
+      tester,
+      find.byWidgetPredicate(
+        (w) => w is GuestNameSheet || w is MainNavigationBottomBar,
+      ),
+      timeout: 30,
+      reason: 'guest name sheet or main tabs',
+    );
     if (nameSheet.evaluate().isNotEmpty) {
+      await wait(tester, 1); // Let the sheet finish sliding up.
       await tester.enterText(
         find.descendant(of: nameSheet, matching: find.byType(TextField)),
         'Crawler',
@@ -68,7 +80,6 @@ void main() {
         settle: 3,
       );
     }
-    final bottomBar = find.byType(MainNavigationBottomBar);
     await waitFor(tester, bottomBar, timeout: 30, reason: 'main tabs');
     await wait(tester, 3);
 
