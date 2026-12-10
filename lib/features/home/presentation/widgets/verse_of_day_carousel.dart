@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_pecha/core/theme/app_colors.dart';
 import 'package:flutter_pecha/features/home/domain/entities/verse_of_day.dart';
 import 'package:flutter_pecha/features/home/presentation/widgets/verse_of_day_card.dart';
+import 'package:flutter_pecha/shared/widgets/easy_page_swipe.dart';
 
 /// The verse-of-the-day week: newest (today) first, swipe left for older
 /// days, with a page indicator under the cards.
@@ -60,22 +61,25 @@ class _VerseOfDayCarouselState extends State<VerseOfDayCarousel> {
       children: [
         SizedBox(
           height: verseOfDayCardHeight,
-          child: PageView.builder(
-            controller: _controller,
-            // Stops at its edge, so the rest of a swipe moves on to the next
-            // bottom tab (see MainTabPager).
-            physics: const ClampingScrollPhysics(),
-            itemCount: verses.length,
-            onPageChanged: (page) => setState(() => _page = page),
-            findChildIndexCallback: _indexOfKey,
-            itemBuilder:
-                (context, index) => _KeepAlive(
-                  key: ValueKey(verses[index].id),
-                  child: VerseOfDayCard(
-                    verseOfDay: verses[index],
-                    now: widget.now,
+          // A short swipe is enough to turn the page.
+          child: EasyPageSwipe(
+            child: PageView.builder(
+              controller: _controller,
+              // Stops at its edge, so the rest of a swipe moves on to the next
+              // bottom tab (see MainTabPager).
+              physics: const ClampingScrollPhysics(),
+              itemCount: verses.length,
+              onPageChanged: (page) => setState(() => _page = page),
+              findChildIndexCallback: _indexOfKey,
+              itemBuilder:
+                  (context, index) => _KeepAlive(
+                    key: ValueKey(verses[index].id),
+                    child: VerseOfDayCard(
+                      verseOfDay: verses[index],
+                      now: widget.now,
+                    ),
                   ),
-                ),
+            ),
           ),
         ),
         if (verses.length > 1) ...[

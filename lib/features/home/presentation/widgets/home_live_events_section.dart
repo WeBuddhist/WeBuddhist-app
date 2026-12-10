@@ -20,6 +20,7 @@ import 'package:flutter_pecha/features/home/presentation/screens/main_navigation
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:visibility_detector/visibility_detector.dart';
 import 'package:youtube_player_flutter/youtube_player_flutter.dart';
+import 'package:flutter_pecha/shared/widgets/easy_page_swipe.dart';
 
 /// "Live Events" at the top of Home: the sessions live now in the spaces the
 /// user is a member of, one card each. Nothing shows when none is live.
@@ -118,28 +119,32 @@ class _HomeLiveEventsSectionState extends ConsumerState<HomeLiveEventsSection> {
           ),
           SizedBox(
             height: HomeLiveEventsSection.cardHeight,
-            child: PageView.builder(
-              controller: _controller,
-              // Stops at its edge, so the rest of a swipe moves on to the next
-              // bottom tab (see MainTabPager).
-              physics: const ClampingScrollPhysics(),
-              itemCount: events.length,
-              onPageChanged: (page) => setState(() => _page = page),
-              itemBuilder:
-                  (context, index) => Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 16),
-                    child: HomeLiveEventCard(
-                      // A card stays with its event: when a session ends and
-                      // the others move up, none keeps another's player.
-                      key: ValueKey(events[index].id),
-                      event: events[index],
-                      playing: index == page,
-                      active: isHomeTab,
-                      muted: _muted,
-                      onMutedChanged: (muted) => setState(() => _muted = muted),
-                      onTap: () => _open(events[index], index),
+            // A short swipe is enough to turn the page.
+            child: EasyPageSwipe(
+              child: PageView.builder(
+                controller: _controller,
+                // Stops at its edge, so the rest of a swipe moves on to the next
+                // bottom tab (see MainTabPager).
+                physics: const ClampingScrollPhysics(),
+                itemCount: events.length,
+                onPageChanged: (page) => setState(() => _page = page),
+                itemBuilder:
+                    (context, index) => Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 16),
+                      child: HomeLiveEventCard(
+                        // A card stays with its event: when a session ends and
+                        // the others move up, none keeps another's player.
+                        key: ValueKey(events[index].id),
+                        event: events[index],
+                        playing: index == page,
+                        active: isHomeTab,
+                        muted: _muted,
+                        onMutedChanged:
+                            (muted) => setState(() => _muted = muted),
+                        onTap: () => _open(events[index], index),
+                      ),
                     ),
-                  ),
+              ),
             ),
           ),
           if (events.length > 1) ...[

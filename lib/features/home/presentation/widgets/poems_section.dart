@@ -9,6 +9,7 @@ import 'package:flutter_pecha/shared/utils/helper_functions.dart';
 import 'package:flutter_pecha/features/home/presentation/utils/home_analytics.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:flutter_pecha/shared/widgets/easy_page_swipe.dart';
 
 /// Home's "Poems" row inside the feed: a swipeable row of poem cards with
 /// the next card peeking in from the right (#1143 design).
@@ -120,29 +121,32 @@ class _PoemsContentState extends State<_PoemsContent> {
                 cardWidth,
                 MediaQuery.textScalerOf(context),
               ),
-              child: PageView.builder(
-                controller: _pageController,
-                // Stops at its edge, so the rest of a swipe moves on to the next
-                // bottom tab (see MainTabPager).
-                physics: const ClampingScrollPhysics(),
-                // Pages start at the left edge, so the next card peeks in.
-                padEnds: false,
-                itemCount: widget.poems.length,
-                itemBuilder:
-                    (context, index) => Padding(
-                      padding: const EdgeInsets.only(
-                        left: PoemsSection.horizontalPadding,
+              // A short swipe is enough to turn the page.
+              child: EasyPageSwipe(
+                child: PageView.builder(
+                  controller: _pageController,
+                  // Stops at its edge, so the rest of a swipe moves on to the next
+                  // bottom tab (see MainTabPager).
+                  physics: const ClampingScrollPhysics(),
+                  // Pages start at the left edge, so the next card peeks in.
+                  padEnds: false,
+                  itemCount: widget.poems.length,
+                  itemBuilder:
+                      (context, index) => Padding(
+                        padding: const EdgeInsets.only(
+                          left: PoemsSection.horizontalPadding,
+                        ),
+                        child: PoemPreviewCard(
+                          poem: widget.poems[index],
+                          onTap:
+                              () => _openViewer(
+                                context,
+                                initialPoemId: widget.poems[index].id,
+                                position: index,
+                              ),
+                        ),
                       ),
-                      child: PoemPreviewCard(
-                        poem: widget.poems[index],
-                        onTap:
-                            () => _openViewer(
-                              context,
-                              initialPoemId: widget.poems[index].id,
-                              position: index,
-                            ),
-                      ),
-                    ),
+                ),
               ),
             );
           },

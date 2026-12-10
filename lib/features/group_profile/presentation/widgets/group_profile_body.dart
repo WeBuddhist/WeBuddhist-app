@@ -67,6 +67,7 @@ import 'package:flutter_pecha/features/practice/domain/entities/chant_book.dart'
 import 'package:flutter_pecha/features/practice/presentation/providers/chants_page_providers.dart';
 import 'package:flutter_pecha/features/space_practices/presentation/widgets/space_chant_books_section.dart';
 import 'package:flutter_pecha/features/space_practices/presentation/widgets/space_practices_admin_tab.dart';
+import 'package:flutter_pecha/shared/widgets/easy_page_swipe.dart';
 
 class GroupProfileBody extends ConsumerStatefulWidget {
   final GroupProfile profile;
@@ -678,18 +679,21 @@ class _GroupProfileBodyState extends ConsumerState<GroupProfileBody>
                   variant: GroupProfileTabSkeletonVariant.feed,
                   itemCount: 2,
                 )
-              : TabBarView(
-                  controller: controller,
-                  children: [
-                    for (final tab in _visibleTabs)
-                      _buildTabContent(
-                        tab,
-                        profile,
-                        isDark,
-                        lineHeight,
-                        canPost: canPost,
-                      ),
-                  ],
+              // A short swipe is enough to change sub-tab.
+              : EasyPageSwipe(
+                  child: TabBarView(
+                    controller: controller,
+                    children: [
+                      for (final tab in _visibleTabs)
+                        _buildTabContent(
+                          tab,
+                          profile,
+                          isDark,
+                          lineHeight,
+                          canPost: canPost,
+                        ),
+                    ],
+                  ),
                 ),
         ),
       ),

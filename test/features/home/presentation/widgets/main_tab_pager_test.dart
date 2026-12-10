@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_pecha/features/home/presentation/screens/main_navigation_screen.dart';
 import 'package:flutter_pecha/features/home/presentation/widgets/main_tab_pager.dart';
+import 'package:flutter_pecha/shared/widgets/easy_page_swipe.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -617,6 +618,42 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(selected(container), 3);
+    });
+
+    testWidgets('a small swipe on easy-swipe cards turns the card, not the '
+        'tab', (tester) async {
+      final cards = PageController();
+      addTearDown(cards.dispose);
+      final container = await _pump(
+        tester,
+        tabs: [
+          EasyPageSwipe(
+            child: PageView(
+              controller: cards,
+              physics: const ClampingScrollPhysics(),
+              children: const [Text('card 0'), Text('card 1'), Text('card 2')],
+            ),
+          ),
+          const _Tab(1),
+          const _Tab(2),
+          const _Tab(3),
+        ],
+      );
+
+      await tester.drag(find.byType(MainTabPager), const Offset(-60, 0));
+      await tester.pumpAndSettle();
+
+      expect(cards.page, 1);
+      expect(selected(container), 0);
+      expect(_tab(1, skipOffstage: false), findsNothing);
+
+      // On the last card the same small swipe goes on to the next tab.
+      cards.jumpToPage(2);
+      await tester.pump();
+      await tester.drag(find.byType(MainTabPager), const Offset(-60, 0));
+      await tester.pumpAndSettle();
+
+      expect(selected(container), 1);
     });
   });
 }
