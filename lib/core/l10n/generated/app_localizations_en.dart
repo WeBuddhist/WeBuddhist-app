@@ -1320,6 +1320,14 @@ class AppLocalizationsEn extends AppLocalizations {
       'Unable to load. Check your connection and try again';
 
   @override
+  String get routine_time_conflict =>
+      'This time is already taken in your routine. Choose a different time.';
+
+  @override
+  String get routine_already_exists =>
+      'You already have a routine. Close this screen and open it again.';
+
+  @override
   String get routine_empty_block_title_singular => 'Empty time block';
 
   @override

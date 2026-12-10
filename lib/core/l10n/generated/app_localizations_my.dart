@@ -1332,6 +1332,14 @@ class AppLocalizationsMy extends AppLocalizations {
       'ဖွင့်၍ မရပါ။ အင်တာနက်ချိတ်ဆက်မှုကို စစ်ဆေးပြီး ထပ်ကြိုးစားပါ';
 
   @override
+  String get routine_time_conflict =>
+      'ဤအချိန်သည် သင့်နေ့စဉ်ကျင့်စဉ်တွင် ရှိပြီးသားဖြစ်သည်။ အခြားအချိန်တစ်ခု ရွေးပါ။';
+
+  @override
+  String get routine_already_exists =>
+      'သင့်တွင် နေ့စဉ်ကျင့်စဉ် ရှိပြီးသားဖြစ်သည်။ ဤစာမျက်နှာကို ပိတ်ပြီး ပြန်ဖွင့်ပါ။';
+
+  @override
   String get routine_empty_block_title_singular => 'ဗလာ အချိန်အပိုင်း';
 
   @override

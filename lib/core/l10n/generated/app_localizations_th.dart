@@ -1315,6 +1315,14 @@ class AppLocalizationsTh extends AppLocalizations {
       'ไม่สามารถโหลดได้ ตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง';
 
   @override
+  String get routine_time_conflict =>
+      'เวลานี้มีอยู่ในกิจวัตรของคุณแล้ว โปรดเลือกเวลาอื่น';
+
+  @override
+  String get routine_already_exists =>
+      'คุณมีกิจวัตรอยู่แล้ว ปิดหน้านี้แล้วเปิดใหม่อีกครั้ง';
+
+  @override
   String get routine_empty_block_title_singular => 'ช่วงเวลาว่าง';
 
   @override

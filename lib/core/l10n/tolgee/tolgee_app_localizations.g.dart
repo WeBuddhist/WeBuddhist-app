@@ -2576,6 +2576,20 @@ class TolgeeAppLocalizations extends AppLocalizations {
   );
 
   @override
+  String get routine_time_conflict => TolgeeBridge.get(
+    localeName,
+    'routine_time_conflict',
+    () => _fallback.routine_time_conflict,
+  );
+
+  @override
+  String get routine_already_exists => TolgeeBridge.get(
+    localeName,
+    'routine_already_exists',
+    () => _fallback.routine_already_exists,
+  );
+
+  @override
   String get routine_empty_block_title_singular => TolgeeBridge.get(
     localeName,
     'routine_empty_block_title_singular',

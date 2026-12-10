@@ -1327,6 +1327,14 @@ class AppLocalizationsMr extends AppLocalizations {
       'लोड करता आले नाही. तुमचे कनेक्शन तपासा आणि पुन्हा प्रयत्न करा';
 
   @override
+  String get routine_time_conflict =>
+      'ही वेळ तुमच्या दिनक्रमात आधीच आहे. दुसरी वेळ निवडा.';
+
+  @override
+  String get routine_already_exists =>
+      'तुमचा दिनक्रम आधीच अस्तित्वात आहे. ही स्क्रीन बंद करून पुन्हा उघडा.';
+
+  @override
   String get routine_empty_block_title_singular => 'रिकामा वेळ ब्लॉक';
 
   @override

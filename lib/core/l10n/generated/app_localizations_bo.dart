@@ -1332,6 +1332,14 @@ class AppLocalizationsBo extends AppLocalizations {
       'ལེན་ཐུབ་མ་སོང་། ཁྱེད་ཀྱིས་རང་གི་དྲ་རྒྱར་བསྐྱར་ཞིབ་བྱས་ཏེ། བསྐྱར་དུ་ཚོད་ལྟ་བྱོས།';
 
   @override
+  String get routine_time_conflict =>
+      'དུས་ཚོད་འདི་ཁྱེད་ཀྱི་འཆར་ཅན་ཉམས་ལེན་ནང་ཡོད་ཟིན། དུས་ཚོད་གཞན་ཞིག་འདེམས་རོགས།';
+
+  @override
+  String get routine_already_exists =>
+      'ཁྱེད་ལ་འཆར་ཅན་ཉམས་ལེན་ཡོད་ཟིན། ངོས་འདི་ཁ་བརྒྱབ་ནས་ཡང་བསྐྱར་ཁ་ཕྱེ་རོགས།';
+
+  @override
   String get routine_empty_block_title_singular => 'ཆུ་ཚོད་ཀྱི་ཚན་པ་སྟོང་བ།';
 
   @override

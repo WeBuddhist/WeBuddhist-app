@@ -1277,6 +1277,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get routine_load_error => '無法載入。請檢查您的網路連線，然後再試一次。';
 
   @override
+  String get routine_time_conflict => '此時間已在您的日常修持中，請選擇其他時間。';
+
+  @override
+  String get routine_already_exists => '您已有日常修持安排，請關閉此畫面後重新開啟。';
+
+  @override
   String get routine_empty_block_title_singular => '空白時段';
 
   @override
@@ -6765,6 +6771,12 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get routine_load_error => '无法加载。请检查您的网络连接，然后再试一次。';
+
+  @override
+  String get routine_time_conflict => '此时间已在您的日常修持中，请选择其他时间。';
+
+  @override
+  String get routine_already_exists => '您已有日常修持安排，请关闭此页面后重新打开。';
 
   @override
   String get routine_empty_block_title_singular => '空白时段';

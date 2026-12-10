@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_pecha/core/error/failures.dart';
 import 'package:flutter_pecha/core/error/user_error_text.dart';
 import 'package:flutter_pecha/core/config/locale/locale_notifier.dart';
 import 'package:flutter_pecha/core/extensions/context_ext.dart';
@@ -21,6 +22,7 @@ import 'package:flutter_pecha/features/home/presentation/providers/series_enroll
 import 'package:flutter_pecha/features/home/presentation/providers/use_case_providers.dart'
     show getSeriesByIdUseCaseProvider;
 import 'package:flutter_pecha/features/plans/plans.dart';
+import 'package:flutter_pecha/features/practice/data/repositories/routine_repository.dart';
 import 'package:flutter_pecha/features/practice/data/models/my_recitation_collection_models.dart';
 import 'package:flutter_pecha/features/recitation/data/models/my_recitation_list_collection_model.dart';
 import 'package:flutter_pecha/features/practice/data/models/routine_model.dart';
@@ -698,10 +700,8 @@ class _EditRoutineScreenState extends ConsumerState<EditRoutineScreen> {
 
   // ─── Error handling ───
 
-  /// What to tell the person, by the cause of [e]. Its own text (the
-  /// server's sentence, an exception name) is in the log, not on screen.
   String _mapError(Object e) =>
-      actionErrorText(AppLocalizations.of(context)!, e);
+      routineErrorText(AppLocalizations.of(context)!, e);
 
   void _showErrorSnackBar(String message) {
     ScaffoldMessenger.of(context).showSnackBar(
@@ -1966,4 +1966,19 @@ class _AddBlockButton extends StatelessWidget {
       ),
     );
   }
+}
+
+/// What to tell the person when a routine change failed with [e]. The
+/// refusals with a reason they can act on have their own message: a time
+/// another block already has, a routine that already exists, an item that
+/// is gone. Anything else reads by its cause. The error's own text (the
+/// server's sentence, an exception name) is in the log, not on screen.
+@visibleForTesting
+String routineErrorText(AppLocalizations l10n, Object e) {
+  if (e is ValidationFailure) {
+    if (e.code == routineTimeConflictCode) return l10n.routine_time_conflict;
+    if (e.code == routineAlreadyExistsCode) return l10n.routine_already_exists;
+  }
+  if (e is NotFoundFailure) return l10n.notFound;
+  return actionErrorText(l10n, e);
 }

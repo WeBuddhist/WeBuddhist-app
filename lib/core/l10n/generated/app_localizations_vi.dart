@@ -1326,6 +1326,14 @@ class AppLocalizationsVi extends AppLocalizations {
       'Không thể tải. Hãy kiểm tra kết nối và thử lại';
 
   @override
+  String get routine_time_conflict =>
+      'Thời gian này đã có trong thời khóa của bạn. Hãy chọn thời gian khác.';
+
+  @override
+  String get routine_already_exists =>
+      'Bạn đã có thời khóa. Hãy đóng màn hình này rồi mở lại.';
+
+  @override
   String get routine_empty_block_title_singular => 'Khung giờ trống';
 
   @override

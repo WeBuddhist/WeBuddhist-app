@@ -1328,6 +1328,14 @@ class AppLocalizationsHi extends AppLocalizations {
       'लोड नहीं हो सका। अपना कनेक्शन जाँचें और फिर से प्रयास करें';
 
   @override
+  String get routine_time_conflict =>
+      'यह समय आपकी दिनचर्या में पहले से है। कोई दूसरा समय चुनें।';
+
+  @override
+  String get routine_already_exists =>
+      'आपकी दिनचर्या पहले से मौजूद है। यह स्क्रीन बंद करके फिर से खोलें।';
+
+  @override
   String get routine_empty_block_title_singular => 'खाली टाइम ब्लॉक';
 
   @override

@@ -1339,6 +1339,14 @@ class AppLocalizationsNe extends AppLocalizations {
       'लोड गर्न सकिएन। आफ्नो जडान जाँच गरी फेरि प्रयास गर्नुहोस्';
 
   @override
+  String get routine_time_conflict =>
+      'यो समय तपाईंको दिनचर्यामा पहिले नै छ। अर्को समय छान्नुहोस्।';
+
+  @override
+  String get routine_already_exists =>
+      'तपाईंको दिनचर्या पहिले नै छ। यो स्क्रिन बन्द गरेर फेरि खोल्नुहोस्।';
+
+  @override
   String get routine_empty_block_title_singular => 'खाली समय ब्लक';
 
   @override

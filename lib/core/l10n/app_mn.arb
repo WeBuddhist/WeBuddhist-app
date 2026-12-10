@@ -381,6 +381,8 @@
   "routine_add_recitation": "Уншлага нэмэх",
   "routine_add_plan_to_routine": "Хэвшилд нэмэх",
   "routine_load_error": "Ачаалах боломжгүй. Холболтоо шалгаад дахин оролдоно уу",
+  "routine_time_conflict": "Энэ цаг таны хэвшилд аль хэдийн байна. Өөр цаг сонгоно уу.",
+  "routine_already_exists": "Танд хэвшил аль хэдийн байна. Энэ дэлгэцийг хаагаад дахин нээнэ үү.",
   "routine_empty_block_title_singular": "Хоосон цагийн блок",
   "routine_empty_block_title_plural": "Хоосон цагийн блокууд ({count})",
   "@routine_empty_block_title_plural": {

@@ -1333,6 +1333,14 @@ class AppLocalizationsMn extends AppLocalizations {
       'Ачаалах боломжгүй. Холболтоо шалгаад дахин оролдоно уу';
 
   @override
+  String get routine_time_conflict =>
+      'Энэ цаг таны хэвшилд аль хэдийн байна. Өөр цаг сонгоно уу.';
+
+  @override
+  String get routine_already_exists =>
+      'Танд хэвшил аль хэдийн байна. Энэ дэлгэцийг хаагаад дахин нээнэ үү.';
+
+  @override
   String get routine_empty_block_title_singular => 'Хоосон цагийн блок';
 
   @override

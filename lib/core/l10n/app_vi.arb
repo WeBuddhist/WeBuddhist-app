@@ -370,6 +370,8 @@
   "routine_add_recitation": "Thêm bài tụng",
   "routine_add_plan_to_routine": "Thêm vào thời khóa",
   "routine_load_error": "Không thể tải. Hãy kiểm tra kết nối và thử lại",
+  "routine_time_conflict": "Thời gian này đã có trong thời khóa của bạn. Hãy chọn thời gian khác.",
+  "routine_already_exists": "Bạn đã có thời khóa. Hãy đóng màn hình này rồi mở lại.",
   "routine_empty_block_title_singular": "Khung giờ trống",
   "routine_empty_block_title_plural": "Khung giờ trống ({count})",
   "routine_empty_block_message_singular": "Khung giờ này đang trống. Thêm một mục, hay xóa nó khỏi thời khóa?",

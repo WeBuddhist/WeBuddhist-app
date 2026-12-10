@@ -2395,6 +2395,18 @@ abstract class AppLocalizations {
   /// **'Unable to load. Check your connection and try again'**
   String get routine_load_error;
 
+  /// No description provided for @routine_time_conflict.
+  ///
+  /// In en, this message translates to:
+  /// **'This time is already taken in your routine. Choose a different time.'**
+  String get routine_time_conflict;
+
+  /// No description provided for @routine_already_exists.
+  ///
+  /// In en, this message translates to:
+  /// **'You already have a routine. Close this screen and open it again.'**
+  String get routine_already_exists;
+
   /// No description provided for @routine_empty_block_title_singular.
   ///
   /// In en, this message translates to:
