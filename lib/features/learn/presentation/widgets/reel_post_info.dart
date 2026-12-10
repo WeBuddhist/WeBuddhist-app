@@ -1,31 +1,26 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_pecha/core/constants/app_assets.dart';
 import 'package:flutter_pecha/core/extensions/context_ext.dart';
 import 'package:flutter_pecha/core/widgets/avatar_fallback.dart';
 import 'package:flutter_pecha/core/widgets/cached_network_image_widget.dart';
 import 'package:flutter_pecha/features/learn/domain/entities/reel.dart';
 import 'package:flutter_pecha/features/learn/presentation/widgets/learn_style.dart';
-import 'package:phosphor_flutter/phosphor_flutter.dart';
 
-/// Figma "Post info": the space row, the caption and the optional Full
-/// teaching chip, 10pt apart.
+/// Figma "Post info": the space row and the caption, 10pt apart. The
+/// source the reel was cut from opens from the rail.
 class ReelPostInfo extends StatelessWidget {
   const ReelPostInfo({
     super.key,
     required this.reel,
     required this.onOpenSpace,
     required this.onJoin,
-    required this.onFullTeaching,
   });
 
   final Reel reel;
   final VoidCallback onOpenSpace;
   final VoidCallback onJoin;
-  final VoidCallback onFullTeaching;
 
   @override
   Widget build(BuildContext context) {
-    final fullTeaching = reel.fullTeaching;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
@@ -34,10 +29,6 @@ class ReelPostInfo extends StatelessWidget {
         if (reel.caption.trim().isNotEmpty) ...[
           const SizedBox(height: 10),
           ReelCaption(text: reel.caption),
-        ],
-        if (fullTeaching != null) ...[
-          const SizedBox(height: 10),
-          _FullTeachingChip(title: fullTeaching.title, onTap: onFullTeaching),
         ],
       ],
     );
@@ -229,67 +220,6 @@ class _ReelCaptionState extends State<ReelCaption> {
           child: body,
         );
       },
-    );
-  }
-}
-
-/// White pill: book icon, "Full teaching · <title>", caret.
-class _FullTeachingChip extends StatelessWidget {
-  const _FullTeachingChip({required this.title, required this.onTap});
-
-  final String title;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final style = LearnStyle.smallButton(context, color: Colors.black);
-    return Semantics(
-      button: true,
-      child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        onTap: onTap,
-        child: Padding(
-          // 44pt tall target around the 30pt chip.
-          padding: const EdgeInsets.symmetric(vertical: 7),
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 280),
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                color: LearnStyle.chipFill,
-                borderRadius: BorderRadius.circular(999),
-              ),
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(10, 7, 8, 7),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    const Icon(
-                      AppAssets.bookOpen,
-                      size: 16,
-                      color: Colors.black,
-                    ),
-                    const SizedBox(width: 6),
-                    Flexible(
-                      child: Text(
-                        '${context.l10n.learn_full_teaching} · $title',
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: style,
-                      ),
-                    ),
-                    const SizedBox(width: 6),
-                    const Icon(
-                      PhosphorIconsRegular.caretRight,
-                      size: 14,
-                      color: Colors.black,
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ),
-        ),
-      ),
     );
   }
 }

@@ -32,6 +32,8 @@ class ReelHandlers {
   final void Function(Reel reel) onMore;
   final void Function(Reel reel) onOpenSpace;
   final void Function(Reel reel) onJoin;
+
+  /// Opens the source the reel was cut from (the rail's Source button).
   final void Function(Reel reel) onFullTeaching;
 }
 
@@ -197,6 +199,7 @@ class _ReelChromeState extends State<ReelChrome> {
                         onComments: () => handlers.onComments(reel),
                         onSave: () => handlers.onToggleSave(reel),
                         onShare: () => handlers.onShare(reel),
+                        onSource: () => handlers.onFullTeaching(reel),
                         onMore: () => handlers.onMore(reel),
                       ),
                     ),
@@ -219,8 +222,6 @@ class _ReelChromeState extends State<ReelChrome> {
                               reel: reel,
                               onOpenSpace: () => handlers.onOpenSpace(reel),
                               onJoin: () => handlers.onJoin(reel),
-                              onFullTeaching:
-                                  () => handlers.onFullTeaching(reel),
                             ),
                           ),
                         ],

@@ -104,6 +104,9 @@ class AppAssets {
   static const IconData heartFill = PhosphorIconsFill.heart;
   static const IconData chatCircle = PhosphorIconsRegular.chatCircle;
   static const IconData chatCircleDots = PhosphorIconsRegular.chatCircleDots;
+
+  /// Learn reel rail: opens the source a reel was cut from.
+  static const IconData reelSource = PhosphorIconsRegular.bookOpenText;
   static const IconData rows = PhosphorIconsRegular.rows;
   static const IconData x = PhosphorIconsRegular.x;
   static const IconData microphone = PhosphorIconsFill.microphone;

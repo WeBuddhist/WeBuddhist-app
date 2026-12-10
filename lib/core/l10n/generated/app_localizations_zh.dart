@@ -5535,7 +5535,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get learn_caption_more => 'more';
 
   @override
-  String get learn_full_teaching => 'Full teaching';
+  String get learn_source => 'Source';
+
+  @override
+  String learn_source_named(String title) {
+    return 'Source: $title';
+  }
 
   @override
   String get learn_join => 'Join';
