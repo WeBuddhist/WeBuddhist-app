@@ -44,6 +44,8 @@ import 'package:flutter_pecha/features/auth/presentation/providers/firebase_sess
 import 'package:flutter_pecha/features/auth/presentation/providers/state_providers.dart';
 import 'package:flutter_pecha/features/auth/presentation/providers/user_session_bootstrap.dart';
 import 'package:flutter_pecha/features/home/presentation/screens/main_navigation_screen.dart';
+import 'package:flutter_pecha/features/learn/domain/entities/reel.dart';
+import 'package:flutter_pecha/features/learn/presentation/providers/reels_providers.dart';
 import 'package:flutter_pecha/features/home/presentation/utils/home_analytics.dart';
 import 'package:flutter_pecha/features/mala/data/datasources/mala_local_datasource.dart';
 import 'package:flutter_pecha/features/mala/presentation/providers/mala_providers.dart';
@@ -476,6 +478,17 @@ class _MyAppState extends ConsumerState<MyApp> with WidgetsBindingObserver {
         AppLinksDeepLinkService.instance.setRouter(router);
         AppLinksDeepLinkService.instance.setTabSetter((int tabIndex) {
           ref.read(mainNavigationIndexProvider.notifier).state = tabIndex;
+        });
+        // A shared reel's link: Learn opens on For you, starting at that
+        // reel. With the Learn tab off the link only opens Home.
+        AppLinksDeepLinkService.instance.setReelOpener((String reelId) {
+          if (!Env.learnTabEnabled) return;
+          ref.read(reelFeedTabProvider.notifier).state = ReelFeedTab.forYou;
+          ref
+              .read(reelFeedProvider(ReelFeedTab.forYou).notifier)
+              .refresh(startPostId: reelId);
+          ref.read(mainNavigationIndexProvider.notifier).state =
+              MainTab.learn.index;
         });
         // Plan deep links resolve the specific plan the same way a PLAN push
         // does: seed the pending nav, switch to the Practice tab, then open My

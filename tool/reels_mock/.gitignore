@@ -1,0 +1,4 @@
+# Generated media (HLS, MP4, covers, carousel images) is large; rebuild it with build_media.py.
+media/
+# Build output log.
+build_media.log

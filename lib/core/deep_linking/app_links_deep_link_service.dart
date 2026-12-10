@@ -29,6 +29,7 @@ class AppLinksDeepLinkService {
       _planNavigator;
   void Function(String planId, int? dayNumber, String? planLanguage)?
       _inAppPlanNavigator;
+  void Function(String reelId)? _reelOpener;
 
   static const Duration _duplicateDispatchWindow = Duration(seconds: 5);
 
@@ -88,6 +89,11 @@ class AppLinksDeepLinkService {
     _inAppPlanNavigator = navigator;
   }
 
+  /// Shows a shared reel in the Learn feed (`/open/reels/{id}`).
+  void setReelOpener(void Function(String reelId) opener) {
+    _reelOpener = opener;
+  }
+
   bool drainPendingLink() {
     final router = _router;
     if (router == null) return false;
@@ -144,6 +150,7 @@ class AppLinksDeepLinkService {
       analytics: _analytics,
       tabSetter: _tabSetter,
       planNavigator: _inAppPlanNavigator,
+      reelOpener: _reelOpener,
     );
   }
 
@@ -200,6 +207,7 @@ class AppLinksDeepLinkService {
       baseLocation: baseLocation,
       tabSetter: _tabSetter,
       planNavigator: _planNavigator,
+      reelOpener: _reelOpener,
     );
     if (routed) {
       _lastDispatchedUri = uri;
