@@ -1,4 +1,7 @@
+import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_pecha/core/error/exceptions.dart';
+import 'package:flutter_pecha/core/error/failures.dart';
 import 'package:flutter_pecha/core/error/load_error_kind.dart';
 import 'package:flutter_pecha/core/error/user_error_text.dart';
 import 'package:flutter_pecha/core/extensions/context_ext.dart';
@@ -105,14 +108,22 @@ class ErrorStateWidget extends StatelessWidget {
     );
   }
 
-  /// The cause of [error]. Many providers keep only the error's text, so a
-  /// `String` is read for the fixed wording the error interceptor gives a
-  /// failed connection, a 401, a 403, a 404 and a 429. Any other text is the
-  /// server's or the app's fault, never the person's connection.
+  /// The cause of [error]. A typed error (a [DioException], an
+  /// [AppException], a [Failure]) says its cause by its type. Many providers
+  /// keep only the error's text, as a `String` or inside a plain
+  /// `Exception(failure.message)`: that text is read for the fixed wording
+  /// the error interceptor gives a failed connection, a 401, a 403, a 404
+  /// and a 429. Any other text is the server's or the app's fault, never the
+  /// person's connection.
   @visibleForTesting
   static LoadErrorKind errorKindOf(Object error) {
-    if (error is! String) return loadErrorKindOf(error);
-    final text = error.toLowerCase();
+    if (error is DioException || error is AppException || error is Failure) {
+      return loadErrorKindOf(error);
+    }
+    final kind = error is String ? null : loadErrorKindOf(error);
+    // A socket or timeout error is typed too; only "server" may be a guess.
+    if (kind != null && kind != LoadErrorKind.server) return kind;
+    final text = error.toString().toLowerCase();
     const offline = [
       'no internet',
       'network error',

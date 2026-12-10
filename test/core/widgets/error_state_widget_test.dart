@@ -65,6 +65,10 @@ void main() {
       const NetworkFailure('No internet connection'),
       'Failed to load plans: No internet connection',
       'getPlans: Connection timeout',
+      // A provider that rethrew the failure's text: the type is gone, the
+      // wording is not.
+      Exception('No internet connection'),
+      Exception('Failed to load groups: Connection timeout'),
     ]) {
       await _pump(tester, error);
       expect(find.text(_l10n.error_offline_title), findsOneWidget);
@@ -76,6 +80,7 @@ void main() {
     for (final error in <Object>[
       const NotFoundFailure('Resource not found'),
       'Failed to load post: 404',
+      Exception('Resource not found'),
     ]) {
       await _pump(tester, error);
       expect(find.text(_l10n.error), findsOneWidget);
@@ -94,6 +99,15 @@ void main() {
 
     await _pump(tester, const RateLimitFailure('Too many requests'));
     expect(find.text(_l10n.error_too_many_requests), findsOneWidget);
+  });
+
+  testWidgets('a typed error is not second-guessed by its text', (
+    tester,
+  ) async {
+    // "timeout" is in the text, but the type says the server answered.
+    await _pump(tester, const ServerFailure('Gateway timeout (504)'));
+    expect(find.text(_l10n.error_server_title), findsOneWidget);
+    expect(find.text(_l10n.error_server_message), findsOneWidget);
   });
 
   testWidgets('the caller\'s own text wins', (tester) async {
