@@ -9975,11 +9975,17 @@ abstract class AppLocalizations {
   /// **'more'**
   String get learn_caption_more;
 
-  /// Learn reel: button that opens the full talk the reel was cut from
+  /// Learn reel rail button that opens the source the reel was cut from — a text, a plan or the full video
   ///
   /// In en, this message translates to:
-  /// **'Full teaching'**
-  String get learn_full_teaching;
+  /// **'Source'**
+  String get learn_source;
+
+  /// Learn reel rail: screen-reader label for the Source button, with the source's title
+  ///
+  /// In en, this message translates to:
+  /// **'Source: {title}'**
+  String learn_source_named(String title);
 
   /// Learn reel: join the space that posted the reel
   ///

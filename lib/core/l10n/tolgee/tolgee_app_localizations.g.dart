@@ -11465,10 +11465,18 @@ class TolgeeAppLocalizations extends AppLocalizations {
   );
 
   @override
-  String get learn_full_teaching => TolgeeBridge.get(
+  String get learn_source => TolgeeBridge.get(
     localeName,
-    'learn_full_teaching',
-    () => _fallback.learn_full_teaching,
+    'learn_source',
+    () => _fallback.learn_source,
+  );
+
+  @override
+  String learn_source_named(String title) => TolgeeBridge.format(
+    localeName,
+    'learn_source_named',
+    <String, Object>{'title': title},
+    () => _fallback.learn_source_named(title),
   );
 
   @override
