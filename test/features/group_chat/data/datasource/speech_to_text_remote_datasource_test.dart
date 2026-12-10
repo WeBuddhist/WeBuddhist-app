@@ -3,6 +3,7 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
+import 'package:flutter_pecha/core/error/load_error_kind.dart';
 import 'package:flutter_pecha/core/network/token_provider.dart';
 import 'package:flutter_pecha/features/group_chat/data/datasource/speech_to_text_remote_datasource.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -210,6 +211,50 @@ void main() {
         throwsA(isA<SpeechToTextException>()),
       );
       expect(calls, 1);
+    });
+  });
+
+  group('a failure says why, for the screen to choose its message', () {
+    Future<LoadErrorKind?> kindOf(
+      Future<ResponseBody> Function(RequestOptions) onFetch,
+    ) async {
+      try {
+        await datasource(onFetch).transcribe(audioPath);
+      } on SpeechToTextException catch (e) {
+        return e.kind;
+      }
+      fail('expected the transcription to fail');
+    }
+
+    test('too many recordings', () async {
+      expect(
+        await kindOf((_) async => _json(429, {'detail': 'Slow down'})),
+        LoadErrorKind.rateLimited,
+      );
+    });
+
+    test('no connection', () async {
+      expect(
+        await kindOf(
+          (options) async =>
+              throw DioException.connectionError(
+                requestOptions: options,
+                reason: 'offline',
+              ),
+        ),
+        LoadErrorKind.connection,
+      );
+    });
+
+    test('the worker\'s fault', () async {
+      expect(
+        await kindOf((_) async => _json(500, {'detail': 'boom'})),
+        LoadErrorKind.server,
+      );
+    });
+
+    test('an answer without text has no cause', () async {
+      expect(await kindOf((_) async => _json(200, {'oops': true})), isNull);
     });
   });
 

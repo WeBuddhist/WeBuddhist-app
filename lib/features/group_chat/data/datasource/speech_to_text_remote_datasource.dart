@@ -1,15 +1,21 @@
 import 'package:dio/dio.dart';
+import 'package:flutter_pecha/core/error/load_error_kind.dart';
 import 'package:flutter_pecha/core/network/token_provider.dart';
 import 'package:flutter_pecha/core/utils/app_logger.dart';
 
 /// Why a recording came back without text.
 class SpeechToTextException implements Exception {
-  const SpeechToTextException({this.detail});
+  const SpeechToTextException({this.detail, this.kind});
 
   /// The worker's `detail`, for the log. Null when the request never got an
   /// answer (offline, timeout) or the answer had none. The user reads the
   /// app's own translated message, never this.
   final String? detail;
+
+  /// Why the request failed (no connection, too many requests, the
+  /// worker's fault), for the screen to choose its message by. Null when
+  /// the worker answered but gave no text, or the upload was cancelled.
+  final LoadErrorKind? kind;
 
   @override
   String toString() => 'SpeechToTextException(${detail ?? 'no detail'})';
@@ -106,6 +112,7 @@ class SpeechToTextRemoteDatasource {
       );
       throw SpeechToTextException(
         detail: detail == null || detail.isEmpty ? null : detail,
+        kind: loadErrorKindOf(e),
       );
     }
   }
