@@ -27,7 +27,8 @@ double splashTaglineLineHeight(String languageCode) {
     AppConfig.thaiLanguageCode => 1.7,
     AppConfig.hindiLanguageCode ||
     AppConfig.nepaliLanguageCode ||
-    AppConfig.marathiLanguageCode => 1.6,
+    AppConfig.marathiLanguageCode ||
+    AppConfig.sinhalaLanguageCode => 1.6,
     _ => 1.4,
   };
 }

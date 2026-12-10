@@ -52,6 +52,7 @@ const Map<String, String> _nativeLanguageNames = {
   'pi': 'Pāḷi',
   'ru': 'Русский',
   'sa': 'संस्कृतम्',
+  'si': 'සිංහල',
   'th': 'ไทย',
   'vi': 'Tiếng Việt',
   'zh': '中文',
