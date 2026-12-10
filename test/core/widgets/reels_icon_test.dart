@@ -83,7 +83,7 @@ void main() {
 
     expect(_at(pixels, 56, 128), _red, reason: 'left side of the rectangle');
     expect(_at(pixels, 128, 40), _red, reason: 'top of the rectangle');
-    expect(_at(pixels, 113, 128), _red, reason: 'the play triangle');
+    expect(_at(pixels, 108, 128), _red, reason: 'the play triangle');
     expect(_at(pixels, 128, 128), _clear, reason: 'the triangle is open');
     expect(_at(pixels, 80, 190), _clear, reason: 'inside the rectangle');
     expect(_at(pixels, 30, 128), _clear, reason: 'beside it: it is portrait');

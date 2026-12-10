@@ -68,7 +68,9 @@ class _ReelsPainter extends CustomPainter {
       RRect.fromLTRBR(56, 40, 200, 216, const Radius.circular(44)),
       paint,
     );
-    canvas.drawPath(_play(width: 46, height: 54), paint);
+    // Big enough that the triangle stays open at 24pt; the Fill hole runs
+    // along this triangle's centre line.
+    canvas.drawPath(_play(width: 60, height: 70), paint);
   }
 
   void _paintFill(Canvas canvas) {
