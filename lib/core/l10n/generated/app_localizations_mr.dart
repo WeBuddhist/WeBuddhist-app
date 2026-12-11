@@ -4946,6 +4946,10 @@ class AppLocalizationsMr extends AppLocalizations {
   }
 
   @override
+  String get reader_transliteration_stale =>
+      'This transliteration may be out of date.';
+
+  @override
   String reader_show_script_in(String language) {
     return '$language या लिपीत दाखवा';
   }

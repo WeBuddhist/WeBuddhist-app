@@ -61,6 +61,16 @@ class LibraryRemoteDatasource {
     return LibraryEdition.fromJson(_asMap(response.data, '/v2/editions/{id}'));
   }
 
+  /// The stored transliterations that render [editionId], with their
+  /// script, audience and staleness.
+  Future<List<LibraryEdition>> fetchTransliterations(String editionId) async {
+    final response = await dio.get('/v2/editions/$editionId/transliterations');
+    return _asList(
+      response.data,
+      '/v2/editions/{id}/transliterations',
+    ).map(LibraryEdition.fromJson).toList(growable: false);
+  }
+
   Future<LibrarySegmentPage> fetchEditionSegments(
     String editionId, {
     int limit = 500,

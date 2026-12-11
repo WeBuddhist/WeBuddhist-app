@@ -7,12 +7,15 @@ import 'package:flutter_pecha/features/reader/data/models/reader_language_option
 import 'package:flutter_pecha/features/reader/data/models/reader_settings_scope.dart';
 import 'package:flutter_pecha/features/reader/data/models/reader_slot_config.dart';
 import 'package:flutter_pecha/features/reader/domain/transliteration/script_converter.dart';
+import 'package:flutter_pecha/features/reader/domain/transliteration/stored_transliteration.dart';
 import 'package:flutter_pecha/features/reader/presentation/providers/reader_dual_settings_provider.dart';
 import 'package:flutter_pecha/features/reader/presentation/providers/reader_script_preference_provider.dart'
     show transliterationServiceProvider;
 import 'package:flutter_pecha/features/reader/presentation/providers/reader_settings_providers.dart';
+import 'package:flutter_pecha/features/reader/presentation/providers/reader_stored_transliteration_provider.dart';
 import 'package:flutter_pecha/features/reader/presentation/style/reader_style.dart';
 import 'package:flutter_pecha/features/reader/presentation/utils/reader_secondary_version.dart';
+import 'package:flutter_pecha/features/reader/presentation/utils/reader_stored_transliteration_label.dart';
 import 'package:flutter_pecha/features/reader/presentation/widgets/reader_app_bar/reader_font_size_bottom_sheet.dart'
     show readerOriginalTitle, readerShownLines;
 import 'package:flutter_pecha/features/reader/presentation/widgets/reader_settings/picker_state_views.dart';
@@ -32,10 +35,14 @@ class ReaderLanguagesText {
   });
 }
 
-/// The Languages sheet (WF21/WF22/WF32): the original with its switch and,
-/// when its language can be transliterated on the phone, a chip for each
-/// script it can be shown in; then the translation with its switch and a
-/// chip for each language. One translation per language: a language picks
+/// The Languages sheet (WF21/WF22/WF32): the original with its switch and a
+/// chip for each way it can be shown; then the translation with its switch
+/// and a chip for each language.
+///
+/// The ways to show the original are the transliterations the library
+/// stores for the text, when it has any (a publisher's own phonetics, named
+/// by the language each is written for); only a text with none offers the
+/// scripts its language can be transliterated into on the phone. One translation per language: a language picks
 /// its translation as the app does, with no list of editions. At least one
 /// line stays on: the only one on has a locked, dimmed switch.
 ///
@@ -265,17 +272,30 @@ class _ReaderLanguagesSheetState extends ConsumerState<ReaderLanguagesSheet> {
     final converter = ref
         .watch(transliterationServiceProvider)
         .converterFor(primary.languageCode);
+    final editionId = primary.versionId;
+    final scriptScope = ReaderScriptScope(
+      scope: _scope,
+      language: primary.languageCode,
+      editionId: editionId,
+    );
+    // A text with transliterations of its own offers those and nothing from
+    // the converter.
+    final storedOptions =
+        editionId == null
+            ? const <StoredTransliteration>[]
+            : ref
+                    .watch(readerStoredTransliterationsProvider(editionId))
+                    .valueOrNull ??
+                const <StoredTransliteration>[];
+    final hasStored = storedOptions.isNotEmpty;
+    final storedChoice =
+        hasStored
+            ? ref.watch(readerStoredTransliterationProvider(scriptScope))
+            : null;
     final selectedScript =
-        converter == null
+        converter == null || hasStored
             ? null
-            : ref.watch(
-              readerOriginalScriptProvider(
-                ReaderScriptScope(
-                  scope: _scope,
-                  language: primary.languageCode,
-                ),
-              ),
-            );
+            : ref.watch(readerOriginalScriptProvider(scriptScope));
     final sourceScript = converter?.detectScript(widget.sourceSample ?? '');
     final enabled = settings.secondaryEnabled;
     final busy = resolving || _filling;
@@ -284,14 +304,22 @@ class _ReaderLanguagesSheetState extends ConsumerState<ReaderLanguagesSheet> {
     final secondary = settings.secondary;
 
     final shownScript =
-        converter
-            ?.scriptById(
-              activeScriptRow(
-                selectedScriptId: selectedScript,
-                sourceScriptId: sourceScript,
-              ),
-            )
-            ?.label;
+        hasStored
+            ? (storedChoice == null
+                ? null
+                : storedTransliterationLabel(
+                  context,
+                  storedChoice,
+                  storedOptions,
+                ))
+            : converter
+                ?.scriptById(
+                  activeScriptRow(
+                    selectedScriptId: selectedScript,
+                    sourceScriptId: sourceScript,
+                  ),
+                )
+                ?.label;
 
     return ReaderSheet(
       semanticLabel: l10n.reader_languages_title,
@@ -313,7 +341,33 @@ class _ReaderLanguagesSheetState extends ConsumerState<ReaderLanguagesSheet> {
               onChanged: busy ? null : _onOriginalToggle,
             ),
           ),
-          if (converter != null && shown.original) ...[
+          if (hasStored && shown.original) ...[
+            ReaderSheetCapsLabel(l10n.reader_show_script_in(originalLanguage)),
+            _StoredTransliterationChips(
+              asWrittenLabel:
+                  converter?.scriptById(sourceScript)?.label ??
+                  l10n.reader_original_label,
+              options: storedOptions,
+              selected: storedChoice,
+              onTap:
+                  (option) =>
+                      _onScriptTap(primary.languageCode, option?.pickId),
+            ),
+            // The original was edited after this one was made and no editor
+            // has confirmed it since.
+            if (storedChoice?.stale ?? false)
+              Padding(
+                padding: const EdgeInsets.only(top: 4),
+                child: Text(
+                  l10n.reader_transliteration_stale,
+                  style: readerSheetText(
+                    context,
+                    ReaderSheetTextRole.label,
+                    color: palette.sheetMuted,
+                  ),
+                ),
+              ),
+          ] else if (converter != null && shown.original) ...[
             ReaderSheetCapsLabel(l10n.reader_show_script_in(originalLanguage)),
             _ScriptChips(
               converter: converter,
@@ -480,6 +534,46 @@ class _ScriptChips extends StatelessWidget {
               selected: script.id == picked,
               onTap: () => onTap(script.id),
             ),
+      ],
+    );
+  }
+}
+
+/// The ways to show a text that has transliterations stored in the library,
+/// as chips: first the text as written, then each stored one, named by the
+/// language it is written for ([storedTransliterationLabel]). The on-phone
+/// scripts are not offered for such a text.
+class _StoredTransliterationChips extends StatelessWidget {
+  const _StoredTransliterationChips({
+    required this.asWrittenLabel,
+    required this.options,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final String asWrittenLabel;
+  final List<StoredTransliteration> options;
+
+  /// Null means the text is shown as written.
+  final StoredTransliteration? selected;
+  final ValueChanged<StoredTransliteration?> onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return ReaderSheetChips(
+      spacing: 8,
+      children: [
+        ReaderSheetChip(
+          label: asWrittenLabel,
+          selected: selected == null,
+          onTap: () => onTap(null),
+        ),
+        for (final option in options)
+          ReaderSheetChip(
+            label: storedTransliterationLabel(context, option, options),
+            selected: option.editionId == selected?.editionId,
+            onTap: () => onTap(option),
+          ),
       ],
     );
   }

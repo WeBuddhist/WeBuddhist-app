@@ -35,7 +35,27 @@ String sliceLibraryHtml(
   List<LibraryLineSpan> yigchungs = const [],
 }) {
   if (lines.isEmpty) return '';
-  final runes = content.runes.toList(growable: false);
+  return sliceLibraryRunesHtml(
+    libraryContentRunes(content),
+    lines,
+    spanStart: spanStart,
+    yigchungs: yigchungs,
+  );
+}
+
+/// [content] as the code points spans count in. Taken once for a text that
+/// many verses are cut from ([sliceLibraryRunesHtml]): decoding it again for
+/// each verse costs the whole text every time.
+List<int> libraryContentRunes(String content) =>
+    content.runes.toList(growable: false);
+
+/// [sliceLibraryHtml] over content already decoded by [libraryContentRunes].
+String sliceLibraryRunesHtml(
+  List<int> runes,
+  List<LibraryLineSpan> lines, {
+  int spanStart = 0,
+  List<LibraryLineSpan> yigchungs = const [],
+}) {
   final parts = <String>[];
   for (final line in lines) {
     var start = _clamp(line.start - spanStart, 0, runes.length);

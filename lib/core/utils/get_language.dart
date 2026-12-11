@@ -40,9 +40,12 @@ String? getNativeLanguageName(String code) =>
 /// serves. The app's own languages match the names its language picker shows.
 const Map<String, String> _nativeLanguageNames = {
   'bo': 'བོད་ཡིག',
+  'de': 'Deutsch',
   'en': 'English',
+  'es': 'Español',
   'fr': 'Français',
   'hi': 'हिन्दी',
+  'it': 'Italiano',
   'ja': '日本語',
   'lzh': '文言文',
   'mn': 'Монгол',

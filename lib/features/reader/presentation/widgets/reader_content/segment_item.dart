@@ -16,6 +16,10 @@ class SegmentItem extends ConsumerWidget {
 
   /// The reader this line is shown in; decides which script pick applies.
   final ReaderSettingsScope scope;
+
+  /// The edition [segment] belongs to, for the transliterations the library
+  /// stores for it; null leaves the on-phone scripts only.
+  final String? editionId;
   final bool isSelected;
   final bool isGreyedOut;
 
@@ -32,6 +36,7 @@ class SegmentItem extends ConsumerWidget {
     required this.depth,
     required this.language,
     required this.scope,
+    this.editionId,
     this.isSelected = false,
     this.isGreyedOut = false,
     this.isLive = false,
@@ -47,6 +52,8 @@ class SegmentItem extends ConsumerWidget {
       content: segment.content,
       language: language,
       scope: scope,
+      editionId: editionId,
+      segmentId: segment.segmentId,
     );
     final typeStyle = SegmentTypeStyle.of(segment.type);
     final script = ReaderScript.of(
