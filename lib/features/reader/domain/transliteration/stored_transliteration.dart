@@ -243,6 +243,23 @@ bool storedTransliterationNeedsSource(
   return false;
 }
 
+/// Whether [option] needs its script in its name: another of [options] is
+/// written for the same audience in a different script (Chinese readers given
+/// both characters and pinyin).
+bool storedTransliterationNeedsScript(
+  StoredTransliteration option,
+  List<StoredTransliteration> options,
+) {
+  for (final other in options) {
+    if (other.editionId != option.editionId &&
+        other.audience == option.audience &&
+        other.script != option.script) {
+      return true;
+    }
+  }
+  return false;
+}
+
 /// A source as a chip can carry it: a link's host without `www.`
 /// (`kagyumonlam.org`), any other text as it is.
 String storedTransliterationSourceLabel(String source) {

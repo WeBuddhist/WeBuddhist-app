@@ -167,6 +167,24 @@ void main() {
       expect(storedTransliterationNeedsSource(ours, [ours, theirs]), isTrue);
     });
 
+    test('a script is named only between two for the same readers', () {
+      final characters = _stored('a', 'zh', script: 'Hant');
+      final pinyin = _stored('b', 'zh', script: 'Latn');
+      final english = _stored('c', 'en', script: 'Latn');
+      expect(
+        storedTransliterationNeedsScript(characters, [characters, english]),
+        isFalse,
+      );
+      expect(
+        storedTransliterationNeedsScript(characters, [characters, pinyin]),
+        isTrue,
+      );
+      expect(
+        storedTransliterationNeedsSource(characters, [characters, pinyin]),
+        isFalse,
+      );
+    });
+
     test('a link is named by its host', () {
       expect(
         storedTransliterationSourceLabel('https://www.kagyumonlam.org/books'),
