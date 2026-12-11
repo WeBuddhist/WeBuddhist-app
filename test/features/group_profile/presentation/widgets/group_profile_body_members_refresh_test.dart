@@ -22,6 +22,9 @@ import 'package:flutter_pecha/features/group_profile/presentation/widgets/group_
 import 'package:flutter_pecha/features/mala/domain/entities/space_mala.dart';
 import 'package:flutter_pecha/features/mala/presentation/providers/space_malas_providers.dart';
 import 'package:flutter_pecha/features/mala/presentation/widgets/space_malas_section.dart';
+import 'package:flutter_pecha/features/practice/domain/entities/chant_book.dart';
+import 'package:flutter_pecha/features/practice/presentation/providers/chants_page_providers.dart';
+import 'package:flutter_pecha/features/practice/presentation/providers/space_chant_book_admin_providers.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_pecha/features/group_profile/domain/entities/group_practice.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -130,6 +133,16 @@ const _profile = GroupProfile(
   joinerCount: 2,
 );
 
+GroupProfile _spaceIn(String traditionCode) => GroupProfile(
+  id: 'g1',
+  title: 'Semkyed',
+  groupType: GroupType.community,
+  isPublic: true,
+  isFollowing: true,
+  joinerCount: 2,
+  traditionCode: traditionCode,
+);
+
 const _followKey = GroupFollowKey(
   groupId: 'g1',
   groupType: GroupType.community,
@@ -139,13 +152,32 @@ void main() {
   late _FakeRemote remote;
   late ProviderContainer container;
   late List<SpaceMala> malas;
+  late String? role;
+  late int malaReads;
+  late int requestReads;
 
   setUp(() {
     remote = _FakeRemote();
     malas = const [];
+    role = null;
+    malaReads = 0;
+    requestReads = 0;
     container = ProviderContainer(
       overrides: [
-        spaceMalasProvider.overrideWith((ref, groupId) async => Right(malas)),
+        spaceMalasProvider.overrideWith((ref, groupId) async {
+          malaReads++;
+          return Right(malas);
+        }),
+        spaceMalaRequestsInReviewProvider.overrideWith((ref, groupId) async {
+          requestReads++;
+          return const Right([]);
+        }),
+        spaceChantBooksForEditorsProvider.overrideWith(
+          (ref, spaceId) async => const Right([]),
+        ),
+        chantBooksOfSpaceProvider.overrideWith(
+          (ref, spaceId) async => const Right(SpaceChantBooks.empty),
+        ),
         authProvider.overrideWith((ref) => _SignedInAuth()),
         userProvider.overrideWith((ref) => _NoUser()),
         contentLanguageProvider.overrideWith((ref) => _FixedContentLanguage()),
@@ -158,8 +190,11 @@ void main() {
         ),
         groupMyPermissionProvider.overrideWith(
           () => GroupMyPermissionNotifier(
-            (ref, groupId, bind) =>
-                GroupPostPermission(groupId: groupId, role: null),
+            (ref, groupId, bind) => GroupPostPermission(
+              groupId: groupId,
+              role: role,
+              canCreateContent: role != null,
+            ),
           ),
         ),
         groupPostsProvider.overrideWith(
@@ -179,7 +214,10 @@ void main() {
     addTearDown(container.dispose);
   });
 
-  Future<void> pump(WidgetTester tester) async {
+  Future<void> pump(
+    WidgetTester tester, {
+    GroupProfile profile = _profile,
+  }) async {
     await tester.pumpWidget(
       UncontrolledProviderScope(
         container: container,
@@ -187,8 +225,8 @@ void main() {
           locale: const Locale('en'),
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
-          home: const Scaffold(
-            body: GroupProfileBody(profile: _profile, isDark: false),
+          home: Scaffold(
+            body: GroupProfileBody(profile: profile, isDark: false),
           ),
         ),
       ),
@@ -235,6 +273,74 @@ void main() {
     final l10n = lookupAppLocalizations(const Locale('en'));
     expect(find.text(l10n.tab_practices), findsNothing);
     await unmount(tester);
+  });
+
+  group('space malas by tradition', () {
+    const greenTara = [SpaceMala(id: 'm1', title: 'Green Tara', text: 'x')];
+    final l10n = lookupAppLocalizations(const Locale('en'));
+
+    testWidgets('a Theravada space hides its malas from a member', (
+      tester,
+    ) async {
+      malas = greenTara;
+      await pump(tester, profile: _spaceIn('pali'));
+
+      expect(find.text(l10n.tab_practices), findsNothing);
+      expect(find.byType(SpaceMalasSection), findsNothing);
+      expect(find.text('Green Tara'), findsNothing);
+      expect(malaReads, 0);
+      await unmount(tester);
+    });
+
+    testWidgets('a Theravada space hides malas and their request from admins', (
+      tester,
+    ) async {
+      role = 'ADMIN';
+      malas = greenTara;
+      await pump(tester, profile: _spaceIn('pali'));
+
+      await tester.tap(find.text(l10n.tab_practices));
+      await tester.pumpAndSettle();
+      expect(find.byType(SpaceMalasSection), findsNothing);
+      expect(find.text('Green Tara'), findsNothing);
+      expect(malaReads, 0);
+      expect(requestReads, 0);
+
+      await tester.tap(find.text(l10n.space_practices_add));
+      await tester.pumpAndSettle();
+      expect(find.text(l10n.space_practices_add_accumulator), findsOneWidget);
+      expect(find.text(l10n.space_mala_request_row), findsNothing);
+      await unmount(tester);
+    });
+
+    testWidgets('a Tibetan space shows its malas to a member', (tester) async {
+      malas = greenTara;
+      await pump(tester, profile: _spaceIn('tibetan'));
+
+      expect(find.text(l10n.tab_practices), findsOneWidget);
+      expect(find.byType(SpaceMalasSection), findsOneWidget);
+      expect(find.text('Green Tara'), findsOneWidget);
+      expect(malaReads, greaterThan(0));
+      await unmount(tester);
+    });
+
+    testWidgets('a Tibetan space shows admins its malas and their request', (
+      tester,
+    ) async {
+      role = 'ADMIN';
+      malas = greenTara;
+      await pump(tester, profile: _spaceIn('tibetan'));
+
+      await tester.tap(find.text(l10n.tab_practices));
+      await tester.pumpAndSettle();
+      expect(find.text('Green Tara'), findsOneWidget);
+      expect(requestReads, greaterThan(0));
+
+      await tester.tap(find.text(l10n.space_practices_add));
+      await tester.pumpAndSettle();
+      expect(find.text(l10n.space_mala_request_row), findsOneWidget);
+      await unmount(tester);
+    });
   });
 
   testWidgets('leaving refetches the members list in place', (tester) async {
