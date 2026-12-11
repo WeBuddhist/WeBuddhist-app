@@ -327,6 +327,48 @@ void main() {
       await tester.pumpWidget(const SizedBox());
     });
 
+    testWidgets('clean view gives the back button back on the Retry page', (
+      tester,
+    ) async {
+      // One page of reels, and a next page that fails: the pager ends on
+      // Retry, which has no button that leaves clean view.
+      final ds =
+          FakeSpaceReelsDatasource(
+              reels: [for (var i = 0; i < 30; i++) _reel('r$i')],
+            )
+            ..failWith = const ServerException('down')
+            ..failFromSkip = 21;
+      await pumpViewer(tester, ds, initialIndex: 20);
+
+      double backBarOpacity() =>
+          tester
+              .widget<AnimatedOpacity>(
+                find.ancestor(
+                  of: find.byType(SpaceReelsBackBar),
+                  matching: find.byType(AnimatedOpacity),
+                ),
+              )
+              .opacity;
+
+      tester
+          .widget<ReelCarouselPage>(find.byType(ReelCarouselPage).hitTestable())
+          .onCleanViewChanged!(true);
+      await tester.pumpAndSettle();
+      expect(backBarOpacity(), 0, reason: 'clean view hides it over a reel');
+
+      await tester.drag(find.byType(PageView).first, const Offset(0, -600));
+      await tester.pumpAndSettle();
+      expect(find.text('Try again'), findsOneWidget);
+      expect(backBarOpacity(), 1);
+
+      // Back on a reel, clean view is still on.
+      await tester.drag(find.byType(PageView).first, const Offset(0, 600));
+      await tester.pumpAndSettle();
+      expect(backBarOpacity(), 0);
+
+      await tester.pumpWidget(const SizedBox());
+    });
+
     testWidgets("tapping the reel's space goes back to its profile", (
       tester,
     ) async {

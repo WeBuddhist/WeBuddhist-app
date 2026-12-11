@@ -1,6 +1,9 @@
 import 'package:flutter_pecha/core/utils/local_storage_service.dart';
+import 'package:flutter_pecha/features/reader/data/models/navigation_context.dart';
 import 'package:flutter_pecha/features/reader/data/models/reader_state.dart';
+import 'package:flutter_pecha/features/reader/domain/layout/reader_layout_context.dart';
 import 'package:flutter_pecha/features/reader/domain/transliteration/stored_transliteration.dart';
+import 'package:flutter_pecha/features/reader/presentation/providers/reader_context_layout_provider.dart';
 import 'package:flutter_pecha/features/reader/presentation/providers/reader_notifier.dart';
 import 'package:flutter_pecha/features/reader/presentation/providers/reader_script_preference_provider.dart';
 import 'package:flutter_pecha/features/reader/presentation/providers/reader_settings_providers.dart';
@@ -147,5 +150,83 @@ void main() {
           .valueOrNull,
       {'v1': 'bö kyong'},
     );
+  });
+  group('a first visit from an event, with no script saved', () {
+    const eventParams = ReaderParams(
+      textId: 'T',
+      navigationContext: NavigationContext(
+        source: NavigationSource.plan,
+        eventId: 'event-1',
+      ),
+    );
+    final lines = readerStoredTransliterationLinesProvider((
+      editionId: 'T',
+      transliterationId: 'T-en',
+    ));
+
+    Future<ProviderContainer> openFromEvent(WidgetTester tester) async {
+      final settings =
+          FakeReaderSettingsDatasource(languages: const [], versions: const {})
+            ..transliterations['T'] = const [_english]
+            ..transliterationLines['T-en'] = const {'v1': 'bö kyong'}
+            ..transliterationsDelay = const Duration(seconds: 1)
+            ..transliterationLinesDelay = const Duration(seconds: 1);
+      final container = ProviderContainer(
+        overrides: [
+          localStorageServiceProvider.overrideWithValue(FakeLocalStorage()),
+          readerSettingsRemoteDatasourceProvider.overrideWithValue(settings),
+          textDetailsFutureProvider.overrideWith(
+            (ref, params) async => Right<Failure, ReaderResponse>(_page),
+          ),
+        ],
+      );
+      addTearDown(container.dispose);
+      return container;
+    }
+
+    testWidgets('the page opens with the default one already in', (
+      tester,
+    ) async {
+      final container = await openFromEvent(tester);
+      final sub = container.listen(
+        readerNotifierProvider(eventParams),
+        (_, __) {},
+      );
+      addTearDown(sub.close);
+
+      await tester.pump(const Duration(milliseconds: 1900));
+      expect(
+        container.read(readerNotifierProvider(eventParams)).status,
+        isNot(ReaderStatus.loaded),
+      );
+      await tester.pump(const Duration(milliseconds: 200));
+      expect(
+        container.read(readerNotifierProvider(eventParams)).status,
+        ReaderStatus.loaded,
+      );
+      expect(container.read(lines).valueOrNull, {'v1': 'bö kyong'});
+    });
+
+    testWidgets('a saved "as written" asks for no lines', (tester) async {
+      final container = await openFromEvent(tester);
+      final store = container.read(
+        readerContextLayoutProvider(ReaderLayoutContext.event).notifier,
+      );
+      await store.loaded;
+      store.setScript('bo', null);
+      final sub = container.listen(
+        readerNotifierProvider(eventParams),
+        (_, __) {},
+      );
+      addTearDown(sub.close);
+
+      // Only the list is waited for.
+      await tester.pump(const Duration(milliseconds: 1100));
+      expect(
+        container.read(readerNotifierProvider(eventParams)).status,
+        ReaderStatus.loaded,
+      );
+      expect(container.exists(lines), isFalse);
+    });
   });
 }

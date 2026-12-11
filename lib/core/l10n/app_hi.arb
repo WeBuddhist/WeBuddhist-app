@@ -33,7 +33,7 @@
       }
     }
   },
-  "home_practices_sessions": "{count, plural,\n=1 {1 सत्र}\nother {{count} सत्र}\n}",
+  "home_practices_sessions": "{count, plural,\n=1 {{count} सत्र}\nother {{count} सत्र}\n}",
   "@home_practices_sessions": {
     "placeholders": {
       "count": {
@@ -764,7 +764,7 @@
   "group_reports_section_posts": "पोस्ट",
   "group_reports_section_comments": "टिप्पणियाँ",
   "group_reports_section_messages": "संदेश",
-  "group_reports_count": "{count, plural,\n=1 {1 रिपोर्ट}\nother {{count} रिपोर्ट}\n}",
+  "group_reports_count": "{count, plural,\n=1 {{count} रिपोर्ट}\nother {{count} रिपोर्ट}\n}",
   "@group_reports_count": {
     "placeholders": {
       "count": {
@@ -929,7 +929,7 @@
   "session_no_malas": "कोई माला नहीं मिली",
   "session_timers_load_error": "टाइमर लोड करने में असमर्थ",
   "session_no_timers": "कोई टाइमर नहीं मिला",
-  "days_count": "{count, plural,\n=1 {1 दिन}\nother {{count} दिन}\n}",
+  "days_count": "{count, plural,\n=1 {{count} दिन}\nother {{count} दिन}\n}",
   "timer_minute_session": "{minutes} मिनट का सत्र",
   "plan_day_of": "दिन {day} / {total}",
   "pagination_position": "{current} / {total}",
@@ -975,7 +975,7 @@
   "connect_comment_delete_title": "टिप्पणी हटाएँ?",
   "connect_comment_delete_message": "यह टिप्पणी स्थायी रूप से हटा दी जाएगी",
   "connect_comment_delete_failed": "टिप्पणी हटाने में असमर्थ",
-  "connect_post_comments_count": "{count, plural,\n=1 {1 टिप्पणी}\nother {{count} टिप्पणियाँ}\n}",
+  "connect_post_comments_count": "{count, plural,\n=1 {{count} टिप्पणी}\nother {{count} टिप्पणियाँ}\n}",
   "@connect_post_comments_count": {
     "placeholders": {
       "count": {
@@ -1085,7 +1085,7 @@
   "group_chat_notifications_unmuted": "चैट नोटिफिकेशन चालू हैं",
   "group_chat_message_deleted_by_sender": "यह संदेश हटा दिया गया",
   "group_chat_reaction_failed": "आपकी प्रतिक्रिया सहेजी नहीं जा सकी",
-  "group_chat_reactions_count": "{count, plural,\n=1 {1 प्रतिक्रिया}\nother {{count} प्रतिक्रियाएँ}\n}",
+  "group_chat_reactions_count": "{count, plural,\n=1 {{count} प्रतिक्रिया}\nother {{count} प्रतिक्रियाएँ}\n}",
   "@group_chat_reactions_count": {
     "placeholders": {
       "count": {
@@ -1139,7 +1139,7 @@
   "event_prayer_closed": "इस कार्यक्रम के लिए प्रार्थना अनुरोध बंद हैं",
   "event_prayer_pray": "प्रार्थना करें",
   "connect_event_organizer": "आयोजक",
-  "event_prayer_request_count": "{count, plural,\nother {{count} अनुरोध}\n=1 {1 अनुरोध}\none {1 अनुरोध}\n}",
+  "event_prayer_request_count": "{count, plural,\nother {{count} अनुरोध}\n=1 {{count} अनुरोध}\none {{count} अनुरोध}\n}",
   "@event_prayer_request_count": {
     "placeholders": {
       "count": {
@@ -1178,7 +1178,7 @@
   "help_contact_your_request": "आपका अनुरोध",
   "help_contact_open_chat": "चैट खोलें",
   "help_context_sent_from": "सहायता और संपर्क से भेजा गया",
-  "help_context_photos": "{count, plural,\n=1 {1 फ़ोटो}\nother {{count} फ़ोटो}\n}",
+  "help_context_photos": "{count, plural,\n=1 {{count} फ़ोटो}\nother {{count} फ़ोटो}\n}",
   "chat_official_badge": "आधिकारिक",
   "chat_team_reply_time": "आमतौर पर 1 दिन के भीतर जवाब देते हैं",
   "connect_event_participation_prompt": "आप कैसे शामिल हो रहे हैं?",
@@ -1640,7 +1640,7 @@
   "@group_accumulator_finish_without_counting": {
     "description": "Ends the chant session without counting the recitation just finished"
   },
-  "group_accumulator_recitations_counted": "{count, plural,\n=1 {1 पाठ गिना गया}\nother {{count} पाठ गिने गए}\n}",
+  "group_accumulator_recitations_counted": "{count, plural,\n=1 {{count} पाठ गिना गया}\nother {{count} पाठ गिने गए}\n}",
   "@group_accumulator_recitations_counted": {
     "description": "Toast after Recite again; count is the recitations counted so far in this visit",
     "placeholders": {
@@ -1700,7 +1700,7 @@
   "group_chat_message_too_far_back": "यह संदेश चैट में काफ़ी पीछे है",
   "group_chat_keep_looking": "खोजते रहें",
   "group_chat_preview_photo": "फ़ोटो",
-  "group_chat_preview_photos": "{count, plural,\n=1 {1 फ़ोटो}\nother {{count} फ़ोटो}\n}",
+  "group_chat_preview_photos": "{count, plural,\n=1 {{count} फ़ोटो}\nother {{count} फ़ोटो}\n}",
   "@group_chat_preview_photos": {
     "placeholders": {
       "count": {
@@ -1709,7 +1709,7 @@
     }
   },
   "group_chat_preview_video": "वीडियो",
-  "group_chat_preview_videos": "{count, plural,\n=1 {1 वीडियो}\nother {{count} वीडियो}\n}",
+  "group_chat_preview_videos": "{count, plural,\n=1 {{count} वीडियो}\nother {{count} वीडियो}\n}",
   "@group_chat_preview_videos": {
     "placeholders": {
       "count": {
@@ -1908,7 +1908,7 @@
   "event_prayer_random_empty_title": "अभी खोजने के लिए कोई प्रार्थना नहीं है",
   "event_prayer_random_empty_body": "अभी तक किसी और ने यहाँ कोई अनुरोध पोस्ट नहीं किया है",
   "event_prayer_random_failed": "कोई प्रार्थना नहीं मिल सकी",
-  "event_prayer_people_count": "{count, plural,\n=1 {1 व्यक्ति}\nother {{count} लोग}\n}",
+  "event_prayer_people_count": "{count, plural,\n=1 {{count} व्यक्ति}\nother {{count} लोग}\n}",
   "@event_prayer_people_count": {
     "placeholders": {
       "count": {
@@ -1916,7 +1916,7 @@
       }
     }
   },
-  "event_prayer_prayers_count": "{count, plural,\n=1 {1 प्रार्थना}\nother {{count} प्रार्थनाएँ}\n}",
+  "event_prayer_prayers_count": "{count, plural,\n=1 {{count} प्रार्थना}\nother {{count} प्रार्थनाएँ}\n}",
   "@event_prayer_prayers_count": {
     "placeholders": {
       "count": {
@@ -2015,7 +2015,7 @@
   "group_event_duration": "अवधि",
   "group_event_duration_decrease": "अवधि घटाएँ",
   "group_event_duration_increase": "अवधि बढ़ाएँ",
-  "group_event_duration_days": "{count, plural,\n=1 {1 दिन}\nother {{count} दिन}\n}",
+  "group_event_duration_days": "{count, plural,\n=1 {{count} दिन}\nother {{count} दिन}\n}",
   "@group_event_duration_days": {
     "placeholders": {
       "count": {
@@ -2199,7 +2199,7 @@
   "group_event_notifications_on": "नोटिफिकेशन चालू",
   "group_event_notifications_off": "नोटिफिकेशन बंद",
   "group_event_all_intentions": "सभी संकल्प",
-  "group_event_intentions_count": "{count, plural,\n=1 {1 संकल्प}\nother {{count} संकल्प}\n}",
+  "group_event_intentions_count": "{count, plural,\n=1 {{count} संकल्प}\nother {{count} संकल्प}\n}",
   "@group_event_intentions_count": {
     "placeholders": {
       "count": {
@@ -2266,7 +2266,7 @@
     }
   },
   "group_event_manage_attendees_add_pending": "प्रतिभागी ऐप में जोड़ेंगे",
-  "group_event_manage_attendees_add": "{people, plural,\n=1 {प्रतिभागी ऐप में जोड़ते हैं · 1 व्यक्ति से {count}}\nother {प्रतिभागी ऐप में जोड़ते हैं · {people} लोगों से {count}}\n}",
+  "group_event_manage_attendees_add": "{people, plural,\n=1 {प्रतिभागी ऐप में जोड़ते हैं · {people} व्यक्ति से {count}}\nother {प्रतिभागी ऐप में जोड़ते हैं · {people} लोगों से {count}}\n}",
   "@group_event_manage_attendees_add": {
     "placeholders": {
       "count": {

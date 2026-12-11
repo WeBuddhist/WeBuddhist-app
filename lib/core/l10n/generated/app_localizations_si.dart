@@ -78,7 +78,7 @@ class AppLocalizationsSi extends AppLocalizations {
       count,
       locale: localeName,
       other: 'සැසි $count',
-      one: 'සැසි 1',
+      one: 'සැසි $count',
     );
     return '$_temp0';
   }
@@ -977,7 +977,7 @@ class AppLocalizationsSi extends AppLocalizations {
       count,
       locale: localeName,
       other: 'අදහස් $count',
-      one: 'අදහස් 1',
+      one: 'අදහස් $count',
     );
     return '$_temp0';
   }
@@ -2314,7 +2314,7 @@ class AppLocalizationsSi extends AppLocalizations {
       count,
       locale: localeName,
       other: 'වාර්තා කිරීම් $countයි',
-      one: 'වාර්තා කිරීම 1යි',
+      one: 'වාර්තා කිරීම $countයි',
     );
     return '$_temp0';
   }
@@ -2593,7 +2593,7 @@ class AppLocalizationsSi extends AppLocalizations {
       count,
       locale: localeName,
       other: 'සජ්ඣායනා $countක් ගණන් ගැනිණි',
-      one: 'සජ්ඣායනා 1ක් ගණන් ගැනිණි',
+      one: 'සජ්ඣායනා $countක් ගණන් ගැනිණි',
     );
     return '$_temp0';
   }
@@ -2923,7 +2923,7 @@ class AppLocalizationsSi extends AppLocalizations {
       count,
       locale: localeName,
       other: 'දින $count',
-      one: 'දින 1',
+      one: 'දින $count',
     );
     return '$_temp0';
   }
@@ -3164,7 +3164,7 @@ class AppLocalizationsSi extends AppLocalizations {
       count,
       locale: localeName,
       other: 'ප්‍රතිචාර $count',
-      one: 'ප්‍රතිචාර 1',
+      one: 'ප්‍රතිචාර $count',
     );
     return '$_temp0';
   }
@@ -3188,7 +3188,7 @@ class AppLocalizationsSi extends AppLocalizations {
       count,
       locale: localeName,
       other: 'ඡායාරූප $count',
-      one: 'ඡායාරූප 1',
+      one: 'ඡායාරූප $count',
     );
     return '$_temp0';
   }
@@ -3202,7 +3202,7 @@ class AppLocalizationsSi extends AppLocalizations {
       count,
       locale: localeName,
       other: 'වීඩියෝ $count',
-      one: 'වීඩියෝ 1',
+      one: 'වීඩියෝ $count',
     );
     return '$_temp0';
   }
@@ -3579,8 +3579,8 @@ class AppLocalizationsSi extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      one: 'ඉල්ලීම් 1',
       other: 'ඉල්ලීම් $count',
+      one: 'ඉල්ලීම් $count',
     );
     return '$_temp0';
   }
@@ -3792,7 +3792,7 @@ class AppLocalizationsSi extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count දෙනෙක්',
-      one: '1 අයෙක්',
+      one: '$count අයෙක්',
     );
     return '$_temp0';
   }
@@ -3803,7 +3803,7 @@ class AppLocalizationsSi extends AppLocalizations {
       count,
       locale: localeName,
       other: 'ප්‍රාර්ථනා $countක්',
-      one: 'ප්‍රාර්ථනා 1ක්',
+      one: 'ප්‍රාර්ථනා $countක්',
     );
     return '$_temp0';
   }
@@ -3943,7 +3943,7 @@ class AppLocalizationsSi extends AppLocalizations {
       count,
       locale: localeName,
       other: 'ඡායාරූප $countක්',
-      one: 'ඡායාරූප 1ක්',
+      one: 'ඡායාරූප $countක්',
     );
     return '$_temp0';
   }
@@ -4164,7 +4164,7 @@ class AppLocalizationsSi extends AppLocalizations {
       count,
       locale: localeName,
       other: 'දින $countක්',
-      one: 'දින 1ක්',
+      one: 'දින $countක්',
     );
     return '$_temp0';
   }
@@ -4527,7 +4527,7 @@ class AppLocalizationsSi extends AppLocalizations {
       count,
       locale: localeName,
       other: 'ප්‍රාර්ථනා $countක්',
-      one: 'ප්‍රාර්ථනා 1ක්',
+      one: 'ප්‍රාර්ථනා $countක්',
     );
     return '$_temp0';
   }
@@ -4668,7 +4668,7 @@ class AppLocalizationsSi extends AppLocalizations {
       people,
       locale: localeName,
       other: 'සහභාගිවන්නන් යෙදුමෙන් එක් කරයි · $people දෙනෙකුගෙන් $count',
-      one: 'සහභාගිවන්නන් යෙදුමෙන් එක් කරයි · එක් අයෙකුගෙන් $count',
+      one: 'සහභාගිවන්නන් යෙදුමෙන් එක් කරයි · $people දෙනෙකුගෙන් $count',
     );
     return '$_temp0';
   }
@@ -5122,7 +5122,7 @@ class AppLocalizationsSi extends AppLocalizations {
       count,
       locale: localeName,
       other: 'සෙවීමට අවම වශයෙන් අකුරු $countක් ටයිප් කරන්න',
-      one: 'සෙවීමට අවම වශයෙන් අකුරු 1ක් ටයිප් කරන්න',
+      one: 'සෙවීමට අවම වශයෙන් අකුරු $countක් ටයිප් කරන්න',
     );
     return '$_temp0';
   }

@@ -74,6 +74,16 @@ class _LearnScreenState extends ConsumerState<LearnScreen> {
     if (mounted && clean != _cleanView) setState(() => _cleanView = clean);
   }
 
+  /// The space viewer's pager is on a reel, not on its "loading more" or
+  /// Retry page.
+  bool _spaceOnReel = true;
+
+  void _onSpaceReelChanged(bool onReel) {
+    if (mounted && onReel != _spaceOnReel) {
+      setState(() => _spaceOnReel = onReel);
+    }
+  }
+
   /// The feed shows its pager of reels (not a spinner, an empty or error
   /// message).
   static bool _hasReels(ReelFeedState feed) =>
@@ -305,7 +315,7 @@ class _LearnScreenState extends ConsumerState<LearnScreen> {
       hasReels = ref.watch(
         spaceReels.select((s) => s.hasLoaded && s.reels.isNotEmpty),
       );
-      onReel = hasReels;
+      onReel = hasReels && _spaceOnReel;
     } else {
       hasReels =
           !guestFollowing && ref.watch(reelFeedProvider(tab).select(_hasReels));
@@ -329,6 +339,7 @@ class _LearnScreenState extends ConsumerState<LearnScreen> {
           handlers: _handlers,
           cleanView: clean,
           onCleanViewChanged: _setCleanView,
+          onReelChanged: _onSpaceReelChanged,
         ),
       );
     } else if (guestFollowing) {

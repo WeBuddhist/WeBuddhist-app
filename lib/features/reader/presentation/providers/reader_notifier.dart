@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_pecha/core/error/failures.dart';
 import 'package:flutter_pecha/core/error/load_error_kind.dart';
+import 'package:flutter_pecha/core/config/locale/locale_notifier.dart';
 import 'package:flutter_pecha/core/utils/app_logger.dart';
 import 'package:flutter_pecha/features/reader/constants/reader_constants.dart';
 import 'package:flutter_pecha/features/reader/data/models/flattened_content.dart';
@@ -14,10 +15,15 @@ import 'package:flutter_pecha/features/reader/data/models/reader_slot_config.dar
 import 'package:flutter_pecha/features/reader/data/models/reader_state.dart';
 import 'package:flutter_pecha/features/reader/data/models/reader_version_detail.dart';
 import 'package:flutter_pecha/features/reader/data/models/secondary_reader_state.dart';
+import 'package:flutter_pecha/features/reader/domain/layout/reader_initial_layout.dart';
 import 'package:flutter_pecha/features/reader/domain/layout/reader_layout_context.dart';
 import 'package:flutter_pecha/features/reader/domain/services/section_flattener_service.dart';
 import 'package:flutter_pecha/features/reader/domain/services/section_merger_service.dart';
+import 'package:flutter_pecha/features/reader/domain/transliteration/stored_transliteration.dart';
+import 'package:flutter_pecha/features/reader/domain/transliteration/transliteration_service.dart';
+import 'package:flutter_pecha/features/reader/presentation/providers/reader_context_layout_provider.dart';
 import 'package:flutter_pecha/features/reader/presentation/providers/reader_dual_settings_provider.dart';
+import 'package:flutter_pecha/features/reader/presentation/providers/reader_script_preference_provider.dart';
 import 'package:flutter_pecha/features/reader/presentation/providers/reader_secondary_content_provider.dart';
 import 'package:flutter_pecha/features/reader/presentation/providers/reader_settings_providers.dart';
 import 'package:flutter_pecha/features/reader/presentation/providers/reader_stored_transliteration_provider.dart';
@@ -295,15 +301,26 @@ class ReaderNotifier extends StateNotifier<ReaderState>
     if (_heldTransliterations.add(text.id)) _ref.listen(list, (_, __) {});
     final options = await _ref.read(list.future);
     if (_isDisposed || options.isEmpty) return;
-    final shown = _ref.read(
-      readerStoredTransliterationProvider(
-        ReaderScriptScope(
-          scope: _params.settingsScope,
-          language: text.language,
-          editionId: text.id,
-        ),
-      ),
-    );
+    final scope = _params.settingsScope;
+    // A pick saved for this context is read from storage; until it is in,
+    // it would look like no pick at all.
+    if (scope.context != ReaderLayoutContext.library) {
+      await _ref
+          .read(readerContextLayoutProvider(scope.context).notifier)
+          .loaded;
+      if (_isDisposed) return;
+    }
+    final shown =
+        _ref.read(
+          readerStoredTransliterationProvider(
+            ReaderScriptScope(
+              scope: scope,
+              language: text.language,
+              editionId: text.id,
+            ),
+          ),
+        ) ??
+        _defaultStoredTransliteration(text, options);
     if (shown == null) return;
     final lines = readerStoredTransliterationLinesProvider((
       editionId: text.id,
@@ -313,6 +330,48 @@ class ReaderNotifier extends StateNotifier<ReaderState>
       _ref.listen(lines, (_, __) {});
     }
     await _ref.read(lines.future);
+  }
+
+  /// The one of [options] this visit's defaults will show [text] in, where
+  /// the reader has saved no pick of their own for this context.
+  ///
+  /// Those defaults are seeded once the text is on screen
+  /// (`ReaderInitialLayoutApplier`), after this runs. Without this, a first
+  /// visit to an event would open as written and change once the default
+  /// and its lines came. Null in the library, which has no defaults, and
+  /// where the default is not a stored transliteration.
+  StoredTransliteration? _defaultStoredTransliteration(
+    TextDetail text,
+    List<StoredTransliteration> options,
+  ) {
+    final scope = _params.settingsScope;
+    if (scope.context == ReaderLayoutContext.library) return null;
+    final language = TransliterationService.normalizeLanguage(text.language);
+    final prefs = _ref.read(readerContextLayoutProvider(scope.context));
+    // A saved pick decides, "as written" included.
+    if (prefs.hasScriptFor(language)) return null;
+    final uiLanguage = _ref.read(contentLanguageProvider);
+    final service = _ref.read(transliterationServiceProvider);
+    final pick =
+        resolveInitialLayout(
+          context: scope.context,
+          textLanguage: text.language,
+          uiLanguage: uiLanguage,
+          // The script does not depend on the translations on offer.
+          translationLanguages: const [],
+          converterScripts:
+              service.converterFor(text.language)?.scripts ?? const [],
+          storedTransliterations: options,
+          listLanguage: _params.language,
+        )?.originalScriptId;
+    if (pick == null) return null;
+    final own = service.script(language, pick);
+    return resolveStoredTransliteration(
+      options: options,
+      pick: pick,
+      uiLanguage: uiLanguage,
+      pickIsAsWritten: own != null && !own.roman && own.fontLanguage == null,
+    );
   }
 
   /// A translation opens as the Translation layer of its root text: the root

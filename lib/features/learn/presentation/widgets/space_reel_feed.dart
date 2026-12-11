@@ -32,6 +32,7 @@ class SpaceReelFeed extends ConsumerStatefulWidget {
     required this.handlers,
     this.cleanView = false,
     this.onCleanViewChanged,
+    this.onReelChanged,
   });
 
   final SpaceReelsArgs args;
@@ -47,6 +48,11 @@ class SpaceReelFeed extends ConsumerStatefulWidget {
   /// Clean view (pinched in), held by the screen; see the Learn feed's own.
   final bool cleanView;
   final ValueChanged<bool>? onCleanViewChanged;
+
+  /// Told when the pager moves between a reel and its "loading more" or
+  /// Retry page (false there). Those pages have no way out of clean view, so
+  /// the screen shows its chrome over them.
+  final ValueChanged<bool>? onReelChanged;
 
   @override
   ConsumerState<SpaceReelFeed> createState() => _SpaceReelFeedState();
@@ -80,6 +86,18 @@ class _SpaceReelFeedState extends ConsumerState<SpaceReelFeed> {
   void _onPageChanged(int index) {
     setState(() => _current = index);
     _prefetchNear(index);
+  }
+
+  /// What [SpaceReelFeed.onReelChanged] was last told; a viewer opens on a
+  /// reel.
+  bool _reportedOnReel = true;
+
+  void _reportOnReel(bool onReel) {
+    if (onReel == _reportedOnReel) return;
+    _reportedOnReel = onReel;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) widget.onReelChanged?.call(onReel);
+    });
   }
 
   /// Loads the next page when [_prefetchRemaining] reels are left. Not
@@ -122,6 +140,7 @@ class _SpaceReelFeedState extends ConsumerState<SpaceReelFeed> {
     final reels = state.reels;
     final pageCount = reels.length + (state.hasMore ? 1 : 0);
     final current = _current.clamp(0, pageCount - 1);
+    _reportOnReel(current < reels.length);
     return PageView.builder(
       controller: _pages,
       scrollDirection: Axis.vertical,
