@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_pecha/core/error/failures.dart';
 import 'package:flutter_pecha/core/l10n/generated/app_localizations.dart';
@@ -247,7 +248,7 @@ class _SiblingEditionAligner implements TextsRepository {
 const _pageSize = 20;
 
 /// Verses per text in a paged plan; ids are `<text>-<number>`.
-const _planTotals = {'A': 80, 'B': 20, 'C': 20, 'D': 20};
+const _planTotals = {'A': 80, 'B': 20, 'C': 20, 'D': 20, 'E': 100};
 
 /// A page of [_pageSize] verses from the anchor, like the library serves;
 /// going `previous`, the verses before it.
@@ -326,6 +327,7 @@ Future<(RecitationLiveNotifier, List<TextDetailsParams>)> _pumpLivePlan(
   void Function()? onFrame,
   List<bool>? bars,
   Future<void> Function()? fonts,
+  ValueListenable<int>? remount,
 }) async {
   final channel = _FakeChannel();
   final live = RecitationLiveNotifier(
@@ -375,18 +377,25 @@ Future<(RecitationLiveNotifier, List<TextDetailsParams>)> _pumpLivePlan(
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         home: Scaffold(
-          body: ReaderContentPart(
-            sources: [
-              for (final source in item.sources)
-                ReaderParams(
-                  textId: source.textId,
-                  segmentId: source.firstSegmentId,
-                  segmentIds: source.segmentIds,
-                  navigationContext: ctx,
+          // Bumping [remount] draws the page afresh in the same route, as
+          // the reader screen does when it rebuilds its content.
+          body: ValueListenableBuilder<int>(
+            valueListenable: remount ?? ValueNotifier(0),
+            builder:
+                (context, generation, _) => ReaderContentPart(
+                  key: ValueKey(generation),
+                  sources: [
+                    for (final source in item.sources)
+                      ReaderParams(
+                        textId: source.textId,
+                        segmentId: source.firstSegmentId,
+                        segmentIds: source.segmentIds,
+                        navigationContext: ctx,
+                      ),
+                  ],
+                  progress: progress,
+                  onScrollDirectionChanged: bars?.add,
                 ),
-            ],
-            progress: progress,
-            onScrollDirectionChanged: bars?.add,
           ),
         ),
       ),
@@ -1018,6 +1027,45 @@ void main() {
         await tester.pumpWidget(const SizedBox.shrink());
       },
     );
+
+    testWidgets('drawn afresh in the same route, it opens at the live verse', (
+      tester,
+    ) async {
+      // The page opened in text A and followed the room into text E, so A's
+      // rows are drawn above it. Drawn afresh, the page holds A back above
+      // the live verse: the list it opens must not start at the row number
+      // the last one left off at, which is that many rows further down E.
+      final remount = ValueNotifier(0);
+      final shown = <double?>[];
+      final (live, _) = await _pumpLivePlan(
+        tester,
+        {'A': null, 'E': null},
+        verse: 20,
+        then: [
+          for (var verse = 25; verse <= 80; verse += 5) _position(verse),
+          for (var verse = 3; verse <= 63; verse += 5)
+            _position(verse, text: 'E', revision: 100 + verse),
+        ],
+        remount: remount,
+      );
+      expect(live.state.isFollowing, isTrue);
+      expect(_shownAt(tester, 'E verse 63.'), isNot(-1));
+
+      // Frame by frame: the page puts the verse back within a few, so a
+      // coarser step would pass over the ones that show it elsewhere.
+      remount.value++;
+      for (var frame = 0; frame < 150; frame++) {
+        await tester.pump(const Duration(milliseconds: 16));
+        shown.add(_shownAt(tester, 'E verse 63.'));
+      }
+
+      final visible = shown.whereType<double>().toList();
+      expect(visible, isNotEmpty);
+      for (final at in visible) {
+        expect(at, closeTo(liveHoldFraction, 0.1));
+      }
+      await tester.pumpWidget(const SizedBox.shrink());
+    });
 
     testWidgets('the verse waits for its fonts before it shows', (
       tester,
