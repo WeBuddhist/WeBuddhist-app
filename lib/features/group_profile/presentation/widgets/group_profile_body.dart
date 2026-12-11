@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_pecha/core/error/user_error_text.dart';
 import 'package:flutter_pecha/core/analytics/share_analytics.dart';
 import 'package:flutter_pecha/core/constants/app_assets.dart';
 import 'package:flutter_pecha/core/deep_linking/deep_link_url_builder.dart';
@@ -1834,9 +1835,11 @@ class _GroupProfileBodyState extends ConsumerState<GroupProfileBody>
     }
 
     final state = ref.read(seriesEnrollmentProvider(series.id));
-    final message = state is SeriesEnrollmentFailure
-        ? state.failure.message
-        : context.l10n.series_enroll_error;
+    final message = actionErrorTextOr(
+      context.l10n,
+      state is SeriesEnrollmentFailure ? state.failure : null,
+      context.l10n.series_enroll_error,
+    );
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(content: Text(message), backgroundColor: Colors.red),
     );

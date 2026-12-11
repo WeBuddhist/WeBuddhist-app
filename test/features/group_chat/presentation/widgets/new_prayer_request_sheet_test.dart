@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_pecha/core/error/load_error_kind.dart';
 import 'package:flutter_pecha/core/l10n/generated/app_localizations.dart';
 import 'package:flutter_pecha/features/group_chat/data/models/chat_message_dto.dart';
 import 'package:flutter_pecha/features/group_chat/data/models/chat_prayer_intention_dto.dart';
@@ -262,6 +263,51 @@ void main() {
     expect(find.text('280/280'), findsOneWidget);
     expect(find.text(_en.event_prayer_too_long), findsNothing);
     expect(_sendEnabled(tester), isTrue);
+  });
+
+  group('a recording that did not become text', () {
+    final l10n = lookupAppLocalizations(const Locale('en'));
+
+    test('no connection and too many recordings say so', () {
+      expect(
+        prayerVoiceFailureText(
+          l10n,
+          const SpeechToTextException(kind: LoadErrorKind.connection),
+        ),
+        l10n.error_offline_message,
+      );
+      expect(
+        prayerVoiceFailureText(
+          l10n,
+          const SpeechToTextException(
+            detail: 'Too many recordings today.',
+            kind: LoadErrorKind.rateLimited,
+          ),
+        ),
+        l10n.error_too_many_requests,
+      );
+    });
+
+    test('anything else is the app\'s message, never the worker\'s', () {
+      for (final error in <Object>[
+        const SpeechToTextException(
+          detail: 'Please sign in again',
+          kind: LoadErrorKind.signedOut,
+        ),
+        const SpeechToTextException(
+          detail: 'Recording is too long.',
+          kind: LoadErrorKind.server,
+        ),
+        const SpeechToTextException(),
+        StateError('recorder stopped'),
+      ]) {
+        expect(
+          prayerVoiceFailureText(l10n, error),
+          l10n.event_prayer_voice_failed,
+          reason: '$error',
+        );
+      }
+    });
   });
 
   testWidgets('no speech-to-text worker: no mic', (tester) async {

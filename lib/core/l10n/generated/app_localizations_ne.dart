@@ -1340,6 +1340,14 @@ class AppLocalizationsNe extends AppLocalizations {
       'लोड गर्न सकिएन। आफ्नो जडान जाँच गरी फेरि प्रयास गर्नुहोस्';
 
   @override
+  String get routine_time_conflict =>
+      'यो समय तपाईंको दिनचर्यामा पहिले नै छ। अर्को समय छान्नुहोस्।';
+
+  @override
+  String get routine_already_exists =>
+      'तपाईंको दिनचर्या पहिले नै छ। यो स्क्रिन बन्द गरेर फेरि खोल्नुहोस्।';
+
+  @override
   String get routine_empty_block_title_singular => 'खाली समय ब्लक';
 
   @override
@@ -1529,6 +1537,21 @@ class AppLocalizationsNe extends AppLocalizations {
   @override
   String get chants_error_server_message =>
       'जपहरू अहिले लोड गर्न सकिएन। कृपया पछि फेरि प्रयास गर्नुहोस्।';
+
+  @override
+  String get error_offline_message =>
+      'जडान छैन। आफ्नो इन्टरनेट जडान जाँचेर फेरि प्रयास गर्नुहोस्।';
+
+  @override
+  String get error_server_message =>
+      'हाम्रो तर्फबाट केही गडबड भयो। कृपया पछि फेरि प्रयास गर्नुहोस्।';
+
+  @override
+  String get error_no_permission => 'तपाईंलाई यो गर्ने अनुमति छैन।';
+
+  @override
+  String get error_too_many_requests =>
+      'धेरै पटक प्रयास भयो। कृपया एकछिन पर्खेर फेरि प्रयास गर्नुहोस्।';
 
   @override
   String get somethingWrong =>

@@ -2397,6 +2397,18 @@ abstract class AppLocalizations {
   /// **'Unable to load. Check your connection and try again'**
   String get routine_load_error;
 
+  /// No description provided for @routine_time_conflict.
+  ///
+  /// In en, this message translates to:
+  /// **'This time is already taken in your routine. Choose a different time.'**
+  String get routine_time_conflict;
+
+  /// No description provided for @routine_already_exists.
+  ///
+  /// In en, this message translates to:
+  /// **'You already have a routine. Close this screen and open it again.'**
+  String get routine_already_exists;
+
   /// No description provided for @routine_empty_block_title_singular.
   ///
   /// In en, this message translates to:
@@ -2732,6 +2744,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Chants can\'t be loaded right now. Please try again later.'**
   String get chants_error_server_message;
+
+  /// No description provided for @error_offline_message.
+  ///
+  /// In en, this message translates to:
+  /// **'No connection. Check your internet and try again.'**
+  String get error_offline_message;
+
+  /// No description provided for @error_server_message.
+  ///
+  /// In en, this message translates to:
+  /// **'Something went wrong on our side. Please try again later.'**
+  String get error_server_message;
+
+  /// No description provided for @error_no_permission.
+  ///
+  /// In en, this message translates to:
+  /// **'You don\'t have permission to do this.'**
+  String get error_no_permission;
+
+  /// No description provided for @error_too_many_requests.
+  ///
+  /// In en, this message translates to:
+  /// **'Too many attempts. Please wait a moment and try again.'**
+  String get error_too_many_requests;
 
   /// No description provided for @somethingWrong.
   ///

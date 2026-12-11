@@ -1331,6 +1331,14 @@ class AppLocalizationsMr extends AppLocalizations {
       'लोड करता आले नाही. तुमचे कनेक्शन तपासा आणि पुन्हा प्रयत्न करा';
 
   @override
+  String get routine_time_conflict =>
+      'ही वेळ तुमच्या दिनक्रमात आधीच आहे. दुसरी वेळ निवडा.';
+
+  @override
+  String get routine_already_exists =>
+      'तुमचा दिनक्रम आधीच अस्तित्वात आहे. ही स्क्रीन बंद करून पुन्हा उघडा.';
+
+  @override
   String get routine_empty_block_title_singular => 'रिकामा वेळ ब्लॉक';
 
   @override
@@ -1519,6 +1527,21 @@ class AppLocalizationsMr extends AppLocalizations {
   @override
   String get chants_error_server_message =>
       'सध्या पठण लोड करता येत नाहीत. कृपया नंतर पुन्हा प्रयत्न करा.';
+
+  @override
+  String get error_offline_message =>
+      'कनेक्शन नाही. तुमचे इंटरनेट कनेक्शन तपासा आणि पुन्हा प्रयत्न करा.';
+
+  @override
+  String get error_server_message =>
+      'आमच्या बाजूने काहीतरी चुकले. कृपया नंतर पुन्हा प्रयत्न करा.';
+
+  @override
+  String get error_no_permission => 'तुम्हाला हे करण्याची परवानगी नाही.';
+
+  @override
+  String get error_too_many_requests =>
+      'खूप जास्त प्रयत्न झाले. कृपया थोडा वेळ थांबून पुन्हा प्रयत्न करा.';
 
   @override
   String get somethingWrong =>

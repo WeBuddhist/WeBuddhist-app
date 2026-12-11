@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_pecha/core/constants/app_assets.dart';
 import 'package:flutter_pecha/core/error/failures.dart';
+import 'package:flutter_pecha/core/error/user_error_text.dart';
 import 'package:flutter_pecha/core/extensions/context_ext.dart';
 import 'package:flutter_pecha/core/theme/app_colors.dart';
 import 'package:flutter_pecha/features/practice/presentation/providers/routine_refresh.dart';
@@ -148,7 +149,8 @@ class _NewTimerScreenState extends ConsumerState<NewTimerScreen> {
         return context.l10n.timer_duplicate_setup;
       }
     }
-    return failure.message;
+    // Any other failure: the app's message by its cause, never its own text.
+    return actionErrorText(context.l10n, failure);
   }
 
   Future<PresetTimer?> _createTimer() async {

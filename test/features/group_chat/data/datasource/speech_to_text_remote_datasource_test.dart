@@ -3,6 +3,7 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
+import 'package:flutter_pecha/core/error/load_error_kind.dart';
 import 'package:flutter_pecha/core/network/token_provider.dart';
 import 'package:flutter_pecha/features/group_chat/data/datasource/speech_to_text_remote_datasource.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -139,7 +140,125 @@ void main() {
     expect(await stt.transcribe(audioPath), isEmpty);
   });
 
-  test('a refusal carries the worker detail', () async {
+  group('a token the worker refuses (401)', () {
+    test('the clip goes once more without it and gives the text', () async {
+      final sent = <Object?>[];
+      final stt = datasource((options) async {
+        sent.add(options.headers['Authorization']);
+        return options.headers['Authorization'] == null
+            ? _json(200, {'text': 'hello', 'language': 'en'})
+            : _json(401, {'detail': 'Please sign in again'});
+      }, token: _Token(() async => 'access-1'));
+
+      expect(await stt.transcribe(audioPath, language: 'en'), 'hello');
+      expect(sent, ['Bearer access-1', null]);
+    });
+
+    test('the second attempt carries the whole recording again', () async {
+      final forms = <FormData>[];
+      final stt = datasource((options) async {
+        forms.add(options.data as FormData);
+        return forms.length == 1
+            ? _json(401, {'detail': 'Please sign in again'})
+            : _json(200, {'text': 'hello', 'language': 'en'});
+      }, token: _Token(() async => 'access-1'));
+
+      await stt.transcribe(audioPath, language: 'en');
+
+      expect(forms, hasLength(2));
+      expect(forms.last, isNot(same(forms.first)));
+      expect(Map.fromEntries(forms.last.fields), {'language': 'en'});
+      expect(forms.last.files.single.value.filename, 'prayer.m4a');
+    });
+
+    test('without a token there is nothing to drop: no second try', () async {
+      var calls = 0;
+      final stt = datasource((_) async {
+        calls++;
+        return _json(401, {'detail': 'Please sign in again'});
+      });
+
+      await expectLater(
+        stt.transcribe(audioPath),
+        throwsA(isA<SpeechToTextException>()),
+      );
+      expect(calls, 1);
+    });
+
+    test('a second refusal is a failure, not a third try', () async {
+      var calls = 0;
+      final stt = datasource((_) async {
+        calls++;
+        return _json(401, {'detail': 'Please sign in again'});
+      }, token: _Token(() async => 'access-1'));
+
+      await expectLater(
+        stt.transcribe(audioPath),
+        throwsA(isA<SpeechToTextException>()),
+      );
+      expect(calls, 2);
+    });
+
+    test('any other refusal is not tried again', () async {
+      var calls = 0;
+      final stt = datasource((_) async {
+        calls++;
+        return _json(413, {'detail': 'Recording is too long.'});
+      }, token: _Token(() async => 'access-1'));
+
+      await expectLater(
+        stt.transcribe(audioPath),
+        throwsA(isA<SpeechToTextException>()),
+      );
+      expect(calls, 1);
+    });
+  });
+
+  group('a failure says why, for the screen to choose its message', () {
+    Future<LoadErrorKind?> kindOf(
+      Future<ResponseBody> Function(RequestOptions) onFetch,
+    ) async {
+      try {
+        await datasource(onFetch).transcribe(audioPath);
+      } on SpeechToTextException catch (e) {
+        return e.kind;
+      }
+      fail('expected the transcription to fail');
+    }
+
+    test('too many recordings', () async {
+      expect(
+        await kindOf((_) async => _json(429, {'detail': 'Slow down'})),
+        LoadErrorKind.rateLimited,
+      );
+    });
+
+    test('no connection', () async {
+      expect(
+        await kindOf(
+          (options) async =>
+              throw DioException.connectionError(
+                requestOptions: options,
+                reason: 'offline',
+              ),
+        ),
+        LoadErrorKind.connection,
+      );
+    });
+
+    test('the worker\'s fault', () async {
+      expect(
+        await kindOf((_) async => _json(500, {'detail': 'boom'})),
+        LoadErrorKind.server,
+      );
+    });
+
+    test('an answer without text has no cause', () async {
+      expect(await kindOf((_) async => _json(200, {'oops': true})), isNull);
+    });
+  });
+
+  test('a refusal carries the worker detail, for the log', () async {
     final stt = datasource(
       (_) async => _json(413, {'detail': 'Recording is too long.'}),
     );

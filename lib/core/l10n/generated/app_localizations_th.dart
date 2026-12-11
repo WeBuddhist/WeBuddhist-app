@@ -1315,6 +1315,14 @@ class AppLocalizationsTh extends AppLocalizations {
       'ไม่สามารถโหลดได้ ตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง';
 
   @override
+  String get routine_time_conflict =>
+      'เวลานี้มีอยู่ในกิจวัตรของคุณแล้ว โปรดเลือกเวลาอื่น';
+
+  @override
+  String get routine_already_exists =>
+      'คุณมีกิจวัตรอยู่แล้ว ปิดหน้านี้แล้วเปิดใหม่อีกครั้ง';
+
+  @override
   String get routine_empty_block_title_singular => 'ช่วงเวลาว่าง';
 
   @override
@@ -1501,6 +1509,21 @@ class AppLocalizationsTh extends AppLocalizations {
   @override
   String get chants_error_server_message =>
       'ไม่สามารถโหลดบทสวดได้ในขณะนี้ โปรดลองอีกครั้งภายหลัง';
+
+  @override
+  String get error_offline_message =>
+      'ไม่มีการเชื่อมต่อ กรุณาตรวจสอบการเชื่อมต่ออินเทอร์เน็ตแล้วลองอีกครั้ง';
+
+  @override
+  String get error_server_message =>
+      'เกิดข้อผิดพลาดจากฝั่งของเรา โปรดลองอีกครั้งภายหลัง';
+
+  @override
+  String get error_no_permission => 'คุณไม่มีสิทธิ์ทำสิ่งนี้';
+
+  @override
+  String get error_too_many_requests =>
+      'ลองหลายครั้งเกินไป กรุณารอสักครู่แล้วลองอีกครั้ง';
 
   @override
   String get somethingWrong =>

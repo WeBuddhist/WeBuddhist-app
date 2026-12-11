@@ -2576,6 +2576,20 @@ class TolgeeAppLocalizations extends AppLocalizations {
   );
 
   @override
+  String get routine_time_conflict => TolgeeBridge.get(
+    localeName,
+    'routine_time_conflict',
+    () => _fallback.routine_time_conflict,
+  );
+
+  @override
+  String get routine_already_exists => TolgeeBridge.get(
+    localeName,
+    'routine_already_exists',
+    () => _fallback.routine_already_exists,
+  );
+
+  @override
   String get routine_empty_block_title_singular => TolgeeBridge.get(
     localeName,
     'routine_empty_block_title_singular',
@@ -2942,6 +2956,34 @@ class TolgeeAppLocalizations extends AppLocalizations {
     localeName,
     'chants_error_server_message',
     () => _fallback.chants_error_server_message,
+  );
+
+  @override
+  String get error_offline_message => TolgeeBridge.get(
+    localeName,
+    'error_offline_message',
+    () => _fallback.error_offline_message,
+  );
+
+  @override
+  String get error_server_message => TolgeeBridge.get(
+    localeName,
+    'error_server_message',
+    () => _fallback.error_server_message,
+  );
+
+  @override
+  String get error_no_permission => TolgeeBridge.get(
+    localeName,
+    'error_no_permission',
+    () => _fallback.error_no_permission,
+  );
+
+  @override
+  String get error_too_many_requests => TolgeeBridge.get(
+    localeName,
+    'error_too_many_requests',
+    () => _fallback.error_too_many_requests,
   );
 
   @override

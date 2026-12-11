@@ -1334,6 +1334,14 @@ class AppLocalizationsMn extends AppLocalizations {
       'Ачаалах боломжгүй. Холболтоо шалгаад дахин оролдоно уу';
 
   @override
+  String get routine_time_conflict =>
+      'Энэ цаг таны хэвшилд аль хэдийн байна. Өөр цаг сонгоно уу.';
+
+  @override
+  String get routine_already_exists =>
+      'Танд хэвшил аль хэдийн байна. Энэ дэлгэцийг хаагаад дахин нээнэ үү.';
+
+  @override
   String get routine_empty_block_title_singular => 'Хоосон цагийн блок';
 
   @override
@@ -1521,6 +1529,21 @@ class AppLocalizationsMn extends AppLocalizations {
   @override
   String get chants_error_server_message =>
       'Магтаалуудыг одоогоор ачаалах боломжгүй. Дараа дахин оролдоно уу.';
+
+  @override
+  String get error_offline_message =>
+      'Холболт алга. Интернэт холболтоо шалгаад дахин оролдоно уу.';
+
+  @override
+  String get error_server_message =>
+      'Манай талд алдаа гарлаа. Дараа дахин оролдоно уу.';
+
+  @override
+  String get error_no_permission => 'Танд үүнийг хийх зөвшөөрөл алга.';
+
+  @override
+  String get error_too_many_requests =>
+      'Хэт олон удаа оролдлоо. Түр хүлээгээд дахин оролдоно уу.';
 
   @override
   String get somethingWrong =>

@@ -70,8 +70,11 @@ class PlansRemoteDatasource {
         throw Exception('Failed to load plans: ${response.statusCode}');
       }
     } catch (e) {
+      // Rethrown as it is: wrapped in a new Exception it would be only text,
+      // and the repository could not tell "no connection" from a server
+      // error.
       _logger.error('Error in fetchPlans', e);
-      throw Exception('Failed to load plans: $e');
+      rethrow;
     }
   }
 
@@ -85,7 +88,8 @@ class PlansRemoteDatasource {
         throw Exception('Failed to load plan: ${response.statusCode}');
       }
     } catch (e) {
-      throw Exception('Failed to load plan: $e');
+      _logger.error('Error in getPlanById', e);
+      rethrow;
     }
   }
 }

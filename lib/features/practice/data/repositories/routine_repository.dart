@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:fpdart/fpdart.dart';
 import 'package:flutter_pecha/core/cache/screen_cache/screen_cache_key.dart';
 import 'package:flutter_pecha/core/cache/screen_cache/screen_cache_source.dart';
@@ -152,26 +153,40 @@ class RoutineApiRepositoryImpl implements RoutineApiRepository {
 
   // ─── Exception → Failure mapping ───
 
-  Failure _toFailure(Object e) {
-    if (e is RoutineAlreadyExistsException) {
-      return ValidationFailure(e.message);
-    }
-    if (e is RoutineTimeConflictException) {
-      return ValidationFailure(e.message);
-    }
-    if (e is RoutineValidationException) {
-      return ValidationFailure(e.message);
-    }
-    if (e is RoutineNotFoundException) {
-      return NotFoundFailure(e.message);
-    }
-    if (e is RoutineApiException) {
-      return ServerFailure(e.message);
-    }
-    // Everything else is a transport/HTTP error already typed by
-    // ErrorInterceptor. Delegate instead of collapsing it into one generic
-    // message: a 500, an offline device, and an expired session are different
-    // failures and callers (and users) need to tell them apart.
-    return ExceptionMapper.map(e);
+  Failure _toFailure(Object e) => routineFailureOf(e);
+}
+
+/// [ValidationFailure.code] of a time block whose time another block in the
+/// routine already has (409).
+const routineTimeConflictCode = 'routine_time_conflict';
+
+/// [ValidationFailure.code] of creating a routine for a user who has one
+/// (409).
+const routineAlreadyExistsCode = 'routine_already_exists';
+
+/// The [Failure] for what a routine request threw. The two refusals the
+/// screen has its own message for carry a code; the server's sentence stays
+/// in the message, for the log.
+@visibleForTesting
+Failure routineFailureOf(Object e) {
+  if (e is RoutineAlreadyExistsException) {
+    return ValidationFailure(e.message, code: routineAlreadyExistsCode);
   }
+  if (e is RoutineTimeConflictException) {
+    return ValidationFailure(e.message, code: routineTimeConflictCode);
+  }
+  if (e is RoutineValidationException) {
+    return ValidationFailure(e.message);
+  }
+  if (e is RoutineNotFoundException) {
+    return NotFoundFailure(e.message);
+  }
+  if (e is RoutineApiException) {
+    return ServerFailure(e.message);
+  }
+  // Everything else is a transport/HTTP error already typed by
+  // ErrorInterceptor. Delegate instead of collapsing it into one generic
+  // message: a 500, an offline device, and an expired session are different
+  // failures and callers (and users) need to tell them apart.
+  return ExceptionMapper.map(e);
 }

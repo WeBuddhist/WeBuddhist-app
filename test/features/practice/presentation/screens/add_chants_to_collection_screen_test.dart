@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_pecha/core/config/locale/locale_notifier.dart';
+import 'package:flutter_pecha/core/error/load_error_kind.dart';
 import 'package:flutter_pecha/core/l10n/generated/app_localizations.dart';
 import 'package:flutter_pecha/features/practice/presentation/providers/practice_recitations_paginated_provider.dart';
 import 'package:flutter_pecha/features/practice/presentation/screens/add_chants_to_collection_screen.dart';
@@ -42,6 +43,7 @@ final _chants = [
 Future<Future<List<RecitationModel>?>> _open(
   WidgetTester tester, {
   Set<String>? alreadyAdded,
+  PracticeRecitationsState? state,
 }) async {
   final navigatorKey = GlobalKey<NavigatorState>();
   await tester.pumpWidget(
@@ -50,7 +52,8 @@ Future<Future<List<RecitationModel>?>> _open(
         contentLanguageProvider.overrideWith((ref) => _FixedContentLanguage()),
         practiceRecitationsPaginatedProvider('en').overrideWith(
           (ref) => _FixedRecitations(
-            PracticeRecitationsState(recitations: _chants, hasMore: false),
+            state ??
+                PracticeRecitationsState(recitations: _chants, hasMore: false),
           ),
         ),
         practiceRecitationSearchProvider(
@@ -75,6 +78,44 @@ Future<Future<List<RecitationModel>?>> _open(
 }
 
 void main() {
+  group('the chants could not be loaded', () {
+    final l10n = lookupAppLocalizations(const Locale('en'));
+
+    testWidgets('a server error says so, without the technical text', (
+      tester,
+    ) async {
+      await _open(
+        tester,
+        state: const PracticeRecitationsState(
+          error:
+              'DioException [bad response]: HTTP 422: Server error\n'
+              'Error: HTTP 422: Server error',
+          errorKind: LoadErrorKind.server,
+        ),
+      );
+
+      expect(find.text(l10n.error_server_title), findsOneWidget);
+      expect(find.text(l10n.chants_error_server_message), findsOneWidget);
+      expect(find.text(l10n.tryAgain), findsOneWidget);
+      expect(find.textContaining('HTTP'), findsNothing);
+      expect(find.textContaining('DioException'), findsNothing);
+      expect(find.textContaining('connection'), findsNothing);
+    });
+
+    testWidgets('no connection says to check the connection', (tester) async {
+      await _open(
+        tester,
+        state: const PracticeRecitationsState(
+          error: 'No internet connection',
+          errorKind: LoadErrorKind.connection,
+        ),
+      );
+
+      expect(find.text(l10n.error_offline_title), findsOneWidget);
+      expect(find.text(l10n.unableToLoad), findsOneWidget);
+    });
+  });
+
   testWidgets('a chant already in the book is locked and not returned', (
     tester,
   ) async {
