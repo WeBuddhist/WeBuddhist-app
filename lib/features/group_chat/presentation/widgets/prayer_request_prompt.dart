@@ -1,11 +1,12 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_pecha/core/constants/app_assets.dart';
 import 'package:flutter_pecha/core/extensions/context_ext.dart';
 import 'package:flutter_pecha/core/theme/app_colors.dart';
 import 'package:flutter_pecha/features/group_chat/presentation/widgets/prayer_voice_controls.dart';
 
 /// Looks like the composer pill but only opens the new-request sheet; its
 /// mic, when given, opens the sheet already recording.
+///
+/// Measurements follow the design's "Prayer requests · mic entry" frame.
 class PrayerRequestPrompt extends StatelessWidget {
   const PrayerRequestPrompt({
     super.key,
@@ -20,22 +21,37 @@ class PrayerRequestPrompt extends StatelessWidget {
   /// Null hides the mic: no speech-to-text worker is configured.
   final VoidCallback? onMic;
 
-  static const double _height = 44;
+  static const double _height = 48;
+  static const double _micSize = 36;
+  static const double _micIconSize = 20;
+
+  /// The design's `stroke/color` and `text-color/secondary`, which
+  /// [AppColors] has no equal for. The design has no dark frame.
+  static const Color _stroke = Color(0xFFD3D3D3);
+  static const Color _text = Color(0xFF4E4E4E);
 
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final borderColor = isDark ? AppColors.grey800 : AppColors.grey300;
-    final fillColor =
-        isDark ? AppColors.surfaceVariantDark : AppColors.surfaceWhite;
-    final foreground =
-        isDark ? AppColors.textTertiaryDark : AppColors.textSecondary;
+    final borderColor = isDark ? AppColors.grey800 : _stroke;
+    final foreground = isDark ? AppColors.textTertiaryDark : _text;
+    final mic = onMic;
 
-    final prompt = Semantics(
+    final label = Text(
+      hintText,
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
+      strutStyle: context.tibetanStrutStyle(14, compact: true),
+      style: TextStyle(fontSize: 14, height: 19.5 / 14, color: foreground),
+    );
+
+    // The pill is one button; the mic sits on it as a second one, so its
+    // tap never falls through to the pill.
+    return Semantics(
       button: true,
       label: hintText,
       child: Material(
-        color: fillColor,
+        color: isDark ? AppColors.surfaceVariantDark : Colors.transparent,
         shape: StadiumBorder(side: BorderSide(color: borderColor)),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
@@ -43,44 +59,25 @@ class PrayerRequestPrompt extends StatelessWidget {
           child: SizedBox(
             height: _height,
             child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 14),
+              padding: const EdgeInsets.only(left: 16, right: 8),
               child: Row(
                 children: [
-                  Icon(AppAssets.plus, size: 18, color: foreground),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: Text(
-                      hintText,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      strutStyle: context.tibetanStrutStyle(15, compact: true),
-                      style: TextStyle(fontSize: 15, color: foreground),
+                  Expanded(child: ExcludeSemantics(child: label)),
+                  if (mic != null) ...[
+                    const SizedBox(width: 8),
+                    PrayerMicButton(
+                      size: _micSize,
+                      iconSize: _micIconSize,
+                      onPressed: mic,
+                      tooltip: context.l10n.event_prayer_voice_start,
                     ),
-                  ),
-                  // Room for the mic, which sits on top of the pill.
-                  if (onMic != null) const SizedBox(width: 30),
+                  ],
                 ],
               ),
             ),
           ),
         ),
       ),
-    );
-    final mic = onMic;
-    if (mic == null) return prompt;
-    return Stack(
-      alignment: Alignment.centerRight,
-      children: [
-        prompt,
-        Padding(
-          padding: const EdgeInsets.only(right: 4),
-          child: PrayerMicButton(
-            size: 36,
-            onPressed: mic,
-            tooltip: context.l10n.event_prayer_voice_start,
-          ),
-        ),
-      ],
     );
   }
 }
