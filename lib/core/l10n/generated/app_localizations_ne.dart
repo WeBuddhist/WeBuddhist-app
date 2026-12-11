@@ -1340,6 +1340,14 @@ class AppLocalizationsNe extends AppLocalizations {
       'लोड गर्न सकिएन। आफ्नो जडान जाँच गरी फेरि प्रयास गर्नुहोस्';
 
   @override
+  String get routine_time_conflict =>
+      'यो समय तपाईंको दिनचर्यामा पहिले नै छ। अर्को समय छान्नुहोस्।';
+
+  @override
+  String get routine_already_exists =>
+      'तपाईंको दिनचर्या पहिले नै छ। यो स्क्रिन बन्द गरेर फेरि खोल्नुहोस्।';
+
+  @override
   String get routine_empty_block_title_singular => 'खाली समय ब्लक';
 
   @override
@@ -1529,6 +1537,21 @@ class AppLocalizationsNe extends AppLocalizations {
   @override
   String get chants_error_server_message =>
       'जपहरू अहिले लोड गर्न सकिएन। कृपया पछि फेरि प्रयास गर्नुहोस्।';
+
+  @override
+  String get error_offline_message =>
+      'जडान छैन। आफ्नो इन्टरनेट जडान जाँचेर फेरि प्रयास गर्नुहोस्।';
+
+  @override
+  String get error_server_message =>
+      'हाम्रो तर्फबाट केही गडबड भयो। कृपया पछि फेरि प्रयास गर्नुहोस्।';
+
+  @override
+  String get error_no_permission => 'तपाईंलाई यो गर्ने अनुमति छैन।';
+
+  @override
+  String get error_too_many_requests =>
+      'धेरै पटक प्रयास भयो। कृपया एकछिन पर्खेर फेरि प्रयास गर्नुहोस्।';
 
   @override
   String get somethingWrong =>
@@ -3369,6 +3392,30 @@ class AppLocalizationsNe extends AppLocalizations {
 
   @override
   String get group_tab_events => 'कार्यक्रम';
+
+  @override
+  String get group_tab_learn => 'Learn';
+
+  @override
+  String get group_learn_empty_title => 'No reels yet';
+
+  @override
+  String get group_learn_empty_message =>
+      'Short videos and carousels this space publishes appear here';
+
+  @override
+  String get group_learn_load_error => 'Unable to load reels. Please try again';
+
+  @override
+  String get group_learn_reel => 'Reel';
+
+  @override
+  String group_learn_views(String count) {
+    return '$count views';
+  }
+
+  @override
+  String get learn_just_watched => 'Just watched';
 
   @override
   String get group_posts_empty_title => 'अहिलेसम्म कुनै पोस्ट छैन';
@@ -5784,7 +5831,21 @@ class AppLocalizationsNe extends AppLocalizations {
   String get learn_caption_more => 'more';
 
   @override
-  String get learn_full_teaching => 'Full teaching';
+  String get learn_source => 'Source';
+
+  @override
+  String learn_source_named(String title) {
+    return 'Source: $title';
+  }
+
+  @override
+  String get learn_description_open => 'Opens the description';
+
+  @override
+  String get learn_description_close => 'Close description';
+
+  @override
+  String get learn_description_likes => 'Likes';
 
   @override
   String get learn_join => 'Join';
@@ -5878,4 +5939,7 @@ class AppLocalizationsNe extends AppLocalizations {
 
   @override
   String get learn_speed_2x => '2x';
+
+  @override
+  String get learn_clean_view_exit => 'Show post details and buttons';
 }

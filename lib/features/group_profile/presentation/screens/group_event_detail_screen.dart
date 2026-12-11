@@ -12,6 +12,7 @@ import 'package:flutter_pecha/core/deep_linking/deep_link_url_builder.dart';
 import 'package:flutter_pecha/core/deep_linking/space_entry_coordinator.dart';
 import 'package:flutter_pecha/core/deep_linking/space_entry_link.dart';
 import 'package:flutter_pecha/core/error/failures.dart';
+import 'package:flutter_pecha/core/error/user_error_text.dart';
 import 'package:flutter_pecha/core/extensions/context_ext.dart';
 import 'package:flutter_pecha/core/services/share_url/share_url_service.dart';
 import 'package:flutter_pecha/core/l10n/intl_format_locale.dart';
@@ -874,7 +875,13 @@ class _GroupEventDetailScreenState
     if (!mounted) return false;
     return result.fold(
       (failure) {
-        _showError(failure.message);
+        _showError(
+          actionErrorTextOr(
+            context.l10n,
+            failure,
+            context.l10n.onboarding_live_events_join_failed,
+          ),
+        );
         return false;
       },
       (_) {
@@ -1022,9 +1029,11 @@ class _GroupEventDetailScreenState
         if (!ok) {
           final state = ref.read(seriesEnrollmentProvider(seriesId));
           _showError(
-            state is SeriesEnrollmentFailure
-                ? state.failure.message
-                : context.l10n.series_enroll_error,
+            actionErrorTextOr(
+              context.l10n,
+              state is SeriesEnrollmentFailure ? state.failure : null,
+              context.l10n.series_enroll_error,
+            ),
           );
           return false;
         }
@@ -1095,7 +1104,13 @@ class _GroupEventDetailScreenState
 
     final joined = result.fold(
       (failure) {
-        _showError(failure.message);
+        _showError(
+          actionErrorTextOr(
+            context.l10n,
+            failure,
+            context.l10n.onboarding_live_events_join_failed,
+          ),
+        );
         return false;
       },
       (_) {
@@ -1148,7 +1163,7 @@ class _GroupEventDetailScreenState
             .read(groupProfileRepositoryProvider)
             .leaveGroupEvent(event.id);
         return result.fold((failure) {
-          error = failure.message;
+          error = actionErrorText(l10n, failure);
           return false;
         }, (_) => true);
       },

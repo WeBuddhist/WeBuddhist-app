@@ -111,6 +111,14 @@ class _ReaderContentPartState extends ConsumerState<ReaderContentPart> {
   /// Counts the lists drawn afresh; keys the list so a new one starts at
   /// [_listStart] rather than where the last one stood.
   int _listGeneration = 0;
+
+  /// Where this page's lists store their place: its own, not the route's.
+  /// A page drawn afresh in the same route (the reader screen rebuilding
+  /// its content) counts its lists from 0 again, and in the route's store
+  /// would find the row the last page left off at under the same key: the
+  /// list opened there, far from the live verse when the texts above it
+  /// differ, not at [_listStart].
+  final PageStorageBucket _listStorage = PageStorageBucket();
   LiveScrollTarget _listStart = (index: 0, alignment: 0);
   final _logger = AppLogger('ReaderContent');
 
@@ -3349,28 +3357,35 @@ class _ReaderContentPartState extends ConsumerState<ReaderContentPart> {
               },
               // Keyed by generation, so a list drawn afresh starts at
               // [_listStart] and not at the place the last one stored.
-              child: ScrollablePositionedList.builder(
-                key: PageStorageKey(('reader-list', _listGeneration)),
-                itemScrollController: _itemScrollController,
-                itemPositionsListener: _itemPositionsListener,
-                initialScrollIndex: _listStart.index,
-                initialAlignment: _listStart.alignment,
-                // Loading next, a page or the next source's first one, as
-                // the list's last row: below it, its coming and going would
-                // resize the list and move every verse on screen.
-                itemCount: entries.length + (isLoadingTail ? 1 : 0),
-                padding: EdgeInsets.only(
-                  top: ReaderConstants.contentTopPadding,
-                  bottom: widget.bottomPadding,
+              child: PageStorage(
+                bucket: _listStorage,
+                child: ScrollablePositionedList.builder(
+                  key: PageStorageKey(('reader-list', _listGeneration)),
+                  itemScrollController: _itemScrollController,
+                  itemPositionsListener: _itemPositionsListener,
+                  initialScrollIndex: _listStart.index,
+                  initialAlignment: _listStart.alignment,
+                  // Loading next, a page or the next source's first one, as
+                  // the list's last row: below it, its coming and going would
+                  // resize the list and move every verse on screen.
+                  itemCount: entries.length + (isLoadingTail ? 1 : 0),
+                  padding: EdgeInsets.only(
+                    top: ReaderConstants.contentTopPadding,
+                    bottom: widget.bottomPadding,
+                  ),
+                  itemBuilder:
+                      (context, index) =>
+                          index < entries.length
+                              ? _buildEntry(
+                                entries[index],
+                                views,
+                                liveSegmentId,
+                              )
+                              : const SegmentSkeletonList(
+                                count: 1,
+                                linesPerSegment: 2,
+                              ),
                 ),
-                itemBuilder:
-                    (context, index) =>
-                        index < entries.length
-                            ? _buildEntry(entries[index], views, liveSegmentId)
-                            : const SegmentSkeletonList(
-                              count: 1,
-                              linesPerSegment: 2,
-                            ),
               ),
             ),
           ),

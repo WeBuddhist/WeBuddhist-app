@@ -4,6 +4,7 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_pecha/core/constants/app_assets.dart';
 import 'package:flutter_pecha/core/error/failures.dart';
+import 'package:flutter_pecha/core/error/user_error_text.dart';
 import 'package:flutter_pecha/core/extensions/context_ext.dart';
 import 'package:flutter_pecha/core/l10n/generated/app_localizations.dart';
 import 'package:flutter_pecha/core/l10n/intl_format_locale.dart';
@@ -302,7 +303,7 @@ class _GroupEventInPersonCountsScreenState
         );
     if (!mounted) return;
     if (failure != null) {
-      _showError(_failureMessage(l10n, failure));
+      _showError(inPersonCountFailureText(l10n, failure));
       return;
     }
     _cancelDraft();
@@ -343,22 +344,10 @@ class _GroupEventInPersonCountsScreenState
         SnackBar(content: Text(l10n.group_event_in_person_deleted)),
       );
     } else if (failure != null) {
-      _showError(_failureMessage(l10n, failure!));
+      _showError(inPersonCountFailureText(l10n, failure!));
     }
   }
 
-  /// The API names the reason in `detail`; the rest reads as it came.
-  static String _failureMessage(AppLocalizations l10n, Failure failure) {
-    return switch (failure.message) {
-      'IN_PERSON_COUNT_EXISTS' => l10n.group_event_in_person_exists,
-      'EVENT_HAS_NO_GROUP_ACCUMULATOR' ||
-      'NO_MANUAL_EVENT_ACCUMULATION' ||
-      'EVENT_ACCUMULATION_ID_REQUIRED' =>
-        l10n.group_event_in_person_no_accumulation,
-      final message when message.isNotEmpty => message,
-      _ => l10n.group_event_in_person_save_error,
-    };
-  }
 
   void _showError(String message) {
     ScaffoldMessenger.of(context).showSnackBar(
@@ -900,4 +889,23 @@ class _DaySheetState extends State<_DaySheet> {
       ),
     );
   }
+}
+
+/// What to tell the person when an in-person count could not be saved or
+/// deleted. The API names the reasons the app knows in `detail`; any other
+/// failure reads as the app's own message, by its cause, never as it came.
+@visibleForTesting
+String inPersonCountFailureText(AppLocalizations l10n, Failure failure) {
+  return switch (failure.message) {
+    'IN_PERSON_COUNT_EXISTS' => l10n.group_event_in_person_exists,
+    'EVENT_HAS_NO_GROUP_ACCUMULATOR' ||
+    'NO_MANUAL_EVENT_ACCUMULATION' ||
+    'EVENT_ACCUMULATION_ID_REQUIRED' =>
+      l10n.group_event_in_person_no_accumulation,
+    _ => actionErrorTextOr(
+      l10n,
+      failure,
+      l10n.group_event_in_person_save_error,
+    ),
+  };
 }

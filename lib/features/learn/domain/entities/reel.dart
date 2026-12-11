@@ -170,16 +170,26 @@ enum ReelFullTeachingType {
 }
 
 class ReelCounts {
-  const ReelCounts({this.likes = 0, this.comments = 0, this.shares = 0});
+  const ReelCounts({
+    this.likes = 0,
+    this.comments = 0,
+    this.shares = 0,
+    this.views,
+  });
 
   final int likes;
   final int comments;
   final int shares;
 
+  /// Times the reel was watched. Null where the server doesn't send it (so
+  /// far only a space admin's `view=manage` lists carry it).
+  final int? views;
+
   ReelCounts copyWith({int? likes, int? comments, int? shares}) => ReelCounts(
     likes: likes ?? this.likes,
     comments: comments ?? this.comments,
     shares: shares ?? this.shares,
+    views: views,
   );
 }
 
@@ -202,6 +212,40 @@ class ReelFeedPage {
 
   /// Null once there's nothing more.
   final String? nextCursor;
+}
+
+/// One page of `GET /posts?format=REEL&space_id=…` (skip/limit paging).
+class ReelListPage {
+  const ReelListPage({
+    required this.reels,
+    required this.skip,
+    required this.limit,
+    required this.received,
+    this.total,
+  });
+
+  final List<Reel> reels;
+
+  /// The skip and limit this page was asked for (not the server's echo, so
+  /// a reply without them still pages on).
+  final int skip;
+  final int limit;
+
+  /// Reels the server sent, counting any the parser skipped, so the next
+  /// page starts after them.
+  final int received;
+
+  /// All of the space's reels; null when the server doesn't say.
+  final int? total;
+
+  int get nextSkip => skip + received;
+
+  /// Without a total, a full page means there may be more.
+  bool get hasMore {
+    if (received == 0) return false;
+    final total = this.total;
+    return total != null ? nextSkip < total : received >= limit;
+  }
 }
 
 /// The two Learn feeds.

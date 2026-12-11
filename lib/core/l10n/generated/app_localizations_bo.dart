@@ -1334,6 +1334,14 @@ class AppLocalizationsBo extends AppLocalizations {
       'ལེན་ཐུབ་མ་སོང་། ཁྱེད་ཀྱིས་རང་གི་དྲ་རྒྱར་བསྐྱར་ཞིབ་བྱས་ཏེ། བསྐྱར་དུ་ཚོད་ལྟ་བྱོས།';
 
   @override
+  String get routine_time_conflict =>
+      'དུས་ཚོད་འདི་ཁྱེད་ཀྱི་འཆར་ཅན་ཉམས་ལེན་ནང་ཡོད་ཟིན། དུས་ཚོད་གཞན་ཞིག་འདེམས་རོགས།';
+
+  @override
+  String get routine_already_exists =>
+      'ཁྱེད་ལ་འཆར་ཅན་ཉམས་ལེན་ཡོད་ཟིན། ངོས་འདི་ཁ་བརྒྱབ་ནས་ཡང་བསྐྱར་ཁ་ཕྱེ་རོགས།';
+
+  @override
   String get routine_empty_block_title_singular => 'ཆུ་ཚོད་ཀྱི་ཚན་པ་སྟོང་བ།';
 
   @override
@@ -1522,6 +1530,21 @@ class AppLocalizationsBo extends AppLocalizations {
   @override
   String get chants_error_server_message =>
       'ཞལ་འདོན་ད་ལྟ་སྟོན་ཐུབ་མ་སོང་། རྗེས་སུ་བསྐྱར་དུ་ཚོད་ལྟ་བྱོས།';
+
+  @override
+  String get error_offline_message =>
+      'དྲ་རྒྱ་མཐུད་མེད། དྲ་རྒྱའི་འབྲེལ་མཐུད་ལ་ཞིབ་བཤེར་བྱས་ནས་བསྐྱར་དུ་ཚོད་ལྟ་བྱོས།';
+
+  @override
+  String get error_server_message =>
+      'ང་ཚོའི་ཕྱོགས་ནས་སྐྱོན་ཞིག་བྱུང་སོང་། རྗེས་སུ་བསྐྱར་དུ་ཚོད་ལྟ་བྱོས།';
+
+  @override
+  String get error_no_permission => 'ཁྱེད་ལ་འདི་བྱེད་པའི་དབང་ཚད་མི་འདུག';
+
+  @override
+  String get error_too_many_requests =>
+      'ཚོད་ལྟ་ཐེངས་མང་དྲགས་སོང་། ཅུང་ཙམ་སྒུག་ནས་བསྐྱར་དུ་ཚོད་ལྟ་བྱོས།';
 
   @override
   String get somethingWrong =>
@@ -3365,6 +3388,30 @@ class AppLocalizationsBo extends AppLocalizations {
 
   @override
   String get group_tab_events => 'བྱེད་སྒོ།';
+
+  @override
+  String get group_tab_learn => 'Learn';
+
+  @override
+  String get group_learn_empty_title => 'No reels yet';
+
+  @override
+  String get group_learn_empty_message =>
+      'Short videos and carousels this space publishes appear here';
+
+  @override
+  String get group_learn_load_error => 'Unable to load reels. Please try again';
+
+  @override
+  String get group_learn_reel => 'Reel';
+
+  @override
+  String group_learn_views(String count) {
+    return '$count views';
+  }
+
+  @override
+  String get learn_just_watched => 'Just watched';
 
   @override
   String get group_posts_empty_title => 'ད་དུང་སྤེལ་བ་མི་འདུག';
@@ -5786,7 +5833,21 @@ class AppLocalizationsBo extends AppLocalizations {
   String get learn_caption_more => 'more';
 
   @override
-  String get learn_full_teaching => 'Full teaching';
+  String get learn_source => 'Source';
+
+  @override
+  String learn_source_named(String title) {
+    return 'Source: $title';
+  }
+
+  @override
+  String get learn_description_open => 'Opens the description';
+
+  @override
+  String get learn_description_close => 'Close description';
+
+  @override
+  String get learn_description_likes => 'Likes';
 
   @override
   String get learn_join => 'Join';
@@ -5880,4 +5941,7 @@ class AppLocalizationsBo extends AppLocalizations {
 
   @override
   String get learn_speed_2x => '2x';
+
+  @override
+  String get learn_clean_view_exit => 'Show post details and buttons';
 }

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_pecha/core/config/locale/locale_notifier.dart';
 import 'package:flutter_pecha/core/constants/app_assets.dart';
 import 'package:flutter_pecha/core/constants/app_config.dart';
+import 'package:flutter_pecha/core/error/user_error_text.dart';
 import 'package:flutter_pecha/core/extensions/context_ext.dart';
 import 'package:flutter_pecha/core/l10n/generated/app_localizations.dart';
 import 'package:flutter_pecha/core/localization/app_language.dart';
@@ -423,7 +424,13 @@ class _GroupEventComposerScreenState
         );
         locationId = created.fold((_) => null, (id) => id);
         if (locationId == null) {
-          _publishFailed(created.fold((f) => f.message, (_) => ''));
+          _publishFailed(
+            actionErrorTextOr(
+              l10n,
+              created.fold((f) => f, (_) => null),
+              _saveFailedText(l10n, status),
+            ),
+          );
           return null;
         }
         _createdLocation = (venue: venue, id: locationId);
@@ -464,11 +471,7 @@ class _GroupEventComposerScreenState
     if (!mounted) return null;
     return result.fold((failure) {
       _publishFailed(
-        failure.message.isNotEmpty
-            ? failure.message
-            : status == 'draft'
-            ? l10n.group_event_draft_save_error
-            : l10n.group_event_publish_error,
+        actionErrorTextOr(l10n, failure, _saveFailedText(l10n, status)),
       );
       return null;
     }, (event) {
@@ -485,6 +488,13 @@ class _GroupEventComposerScreenState
       a.name == b.name &&
       a.latitude == b.latitude &&
       a.longitude == b.longitude;
+
+  /// What failed, for a draft or for publishing. The server's own reason
+  /// is in the log.
+  static String _saveFailedText(AppLocalizations l10n, String status) =>
+      status == 'draft'
+          ? l10n.group_event_draft_save_error
+          : l10n.group_event_publish_error;
 
   void _publishFailed(String message) {
     if (!mounted) return;

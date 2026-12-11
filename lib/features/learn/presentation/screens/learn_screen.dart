@@ -16,12 +16,15 @@ import 'package:flutter_pecha/features/learn/domain/entities/reel.dart';
 import 'package:flutter_pecha/features/learn/presentation/providers/reel_actions.dart';
 import 'package:flutter_pecha/features/learn/presentation/providers/reel_events.dart';
 import 'package:flutter_pecha/features/learn/presentation/providers/reels_providers.dart';
+import 'package:flutter_pecha/features/learn/presentation/providers/space_reels_providers.dart';
 import 'package:flutter_pecha/features/learn/presentation/widgets/learn_style.dart';
 import 'package:flutter_pecha/features/learn/presentation/widgets/reel_carousel_page.dart';
 import 'package:flutter_pecha/features/learn/presentation/widgets/reel_chrome.dart';
 import 'package:flutter_pecha/features/learn/presentation/widgets/reel_comments_sheet.dart';
+import 'package:flutter_pecha/features/learn/presentation/widgets/reel_description_panel.dart';
 import 'package:flutter_pecha/features/learn/presentation/widgets/reel_more_sheet.dart';
 import 'package:flutter_pecha/features/learn/presentation/widgets/reel_video_page.dart';
+import 'package:flutter_pecha/features/learn/presentation/widgets/space_reel_feed.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:share_plus/share_plus.dart';
@@ -29,8 +32,14 @@ import 'package:share_plus/share_plus.dart';
 /// The Learn tab: a full-screen vertical feed of short videos and image
 /// carousels from practice spaces, with Following and For you feeds (Figma
 /// "Learn feed — Watch").
+///
+/// With [space], it shows that space's reels instead, opened from its
+/// profile's Learn grid: the same pages and actions, a back button in place
+/// of the feed tabs.
 class LearnScreen extends ConsumerStatefulWidget {
-  const LearnScreen({super.key});
+  const LearnScreen({super.key, this.space});
+
+  final SpaceReelsArgs? space;
 
   @override
   ConsumerState<LearnScreen> createState() => _LearnScreenState();
@@ -45,6 +54,35 @@ class _LearnScreenState extends ConsumerState<LearnScreen> {
   /// Something opened from one of those sheets (the sign-in drawer) covers
   /// it, so playback pauses after all.
   bool _sheetCovered = false;
+
+  /// A reel's description panel is open: the feed doesn't page, the reel
+  /// loops instead of moving on, and the feed tabs step aside.
+  bool _descriptionOpen = false;
+
+  void _onDescriptionChanged(bool open) {
+    if (mounted && open != _descriptionOpen) {
+      setState(() => _descriptionOpen = open);
+    }
+  }
+
+  /// Clean view (pinched in): only the media and the nav show. It stays on
+  /// from reel to reel; leaving the tab disposes this screen, which turns it
+  /// off.
+  bool _cleanView = false;
+
+  void _setCleanView(bool clean) {
+    if (mounted && clean != _cleanView) setState(() => _cleanView = clean);
+  }
+
+  /// The feed shows its pager of reels (not a spinner, an empty or error
+  /// message).
+  static bool _hasReels(ReelFeedState feed) =>
+      feed.hasLoaded && feed.reels.isNotEmpty;
+
+  /// The pager is on a reel, not on its "loading more" page.
+  static bool _onReel(ReelFeedState feed) =>
+      _hasReels(feed) &&
+      (feed.currentIndex < feed.reels.length || !feed.hasMore);
 
   void _onSheetCovered(bool covered) {
     if (mounted && covered != _sheetCovered) {
@@ -143,13 +181,20 @@ class _LearnScreenState extends ConsumerState<LearnScreen> {
     },
     onShare: _share,
     onMore: _more,
-    onOpenSpace:
-        (reel) => context.push(
-          AppRoutes.groupProfilePath(
-            reel.space.id,
-            source: GroupViewSource.learn,
-          ),
+    onOpenSpace: (reel) {
+      // Opened from that space's profile: go back to it.
+      if (widget.space?.spaceId == reel.space.id) {
+        Navigator.of(context).maybePop();
+        return;
+      }
+      context.push(
+        AppRoutes.groupProfilePath(
+          reel.space.id,
+          source: GroupViewSource.learn,
+          justWatchedReelId: reel.id,
         ),
+      );
+    },
     onJoin: (reel) async {
       if (!_requireSignIn('join')) return;
       if (!await _actions.joinSpace(reel.space)) _failed();
@@ -247,8 +292,46 @@ class _LearnScreenState extends ConsumerState<LearnScreen> {
     final visible =
         !hostCovered && (onScreen || (_sheetOpen && !_sheetCovered));
 
+    // Clean view hides the tabs, and only a reel has the button that leaves
+    // it, so it applies only while a reel is on screen. With no reels to
+    // show (signing in reloaded an empty feed, an error) it turns off.
+    final space = widget.space;
+    final guestFollowing =
+        space == null && tab == ReelFeedTab.following && !signedIn;
+    final bool hasReels;
+    final bool onReel;
+    if (space != null) {
+      final spaceReels = spaceReelsProvider(space.spaceId);
+      hasReels = ref.watch(
+        spaceReels.select((s) => s.hasLoaded && s.reels.isNotEmpty),
+      );
+      onReel = hasReels;
+    } else {
+      hasReels =
+          !guestFollowing && ref.watch(reelFeedProvider(tab).select(_hasReels));
+      onReel = hasReels && ref.watch(reelFeedProvider(tab).select(_onReel));
+    }
+    final clean = _cleanView && onReel;
+    if (_cleanView && !hasReels) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => _setCleanView(false));
+    }
+
     final Widget body;
-    if (tab == ReelFeedTab.following && !signedIn) {
+    if (space != null) {
+      // No nav bar under it: keep the chrome above the home indicator.
+      body = Padding(
+        padding: EdgeInsets.only(bottom: MediaQuery.paddingOf(context).bottom),
+        child: SpaceReelFeed(
+          args: space,
+          visible: visible,
+          holdAdvance: _sheetOpen || _descriptionOpen,
+          lockPaging: _descriptionOpen,
+          handlers: _handlers,
+          cleanView: clean,
+          onCleanViewChanged: _setCleanView,
+        ),
+      );
+    } else if (guestFollowing) {
       body = _Message(
         icon: AppAssets.connectUnselected,
         title: context.l10n.learn_following_guest_title,
@@ -262,8 +345,11 @@ class _LearnScreenState extends ConsumerState<LearnScreen> {
         key: ValueKey(tab),
         tab: tab,
         visible: visible,
-        holdAdvance: _sheetOpen,
+        holdAdvance: _sheetOpen || _descriptionOpen,
+        lockPaging: _descriptionOpen,
         handlers: _handlers,
+        cleanView: clean,
+        onCleanViewChanged: _setCleanView,
       );
     }
 
@@ -274,20 +360,55 @@ class _LearnScreenState extends ConsumerState<LearnScreen> {
         body: Stack(
           fit: StackFit.expand,
           children: [
-            body,
-            Positioned(
-              top: 0,
-              left: 0,
-              right: 0,
-              child: SafeArea(
-                bottom: false,
-                child: _FeedTabs(
-                  selected: tab,
-                  onSelect:
-                      (t) => ref.read(reelFeedTabProvider.notifier).state = t,
+            ReelDescriptionHost(onChanged: _onDescriptionChanged, child: body),
+            if (space != null)
+              Positioned(
+                top: 0,
+                left: 0,
+                right: 0,
+                child: SafeArea(
+                  bottom: false,
+                  child: IgnorePointer(
+                    ignoring: clean || _descriptionOpen,
+                    child: AnimatedOpacity(
+                      opacity: clean || _descriptionOpen ? 0 : 1,
+                      duration: LearnMotion.of(context)(
+                        clean || _descriptionOpen
+                            ? LearnMotion.leave
+                            : LearnMotion.appear,
+                      ),
+                      child: const SpaceReelsBackBar(),
+                    ),
+                  ),
                 ),
               ),
-            ),
+            if (space == null)
+              Positioned(
+                top: 0,
+                left: 0,
+                right: 0,
+                child: SafeArea(
+                  bottom: false,
+                  child: IgnorePointer(
+                    ignoring: clean || _descriptionOpen,
+                    child: AnimatedOpacity(
+                      opacity: clean || _descriptionOpen ? 0 : 1,
+                      duration: LearnMotion.of(context)(
+                        clean || _descriptionOpen
+                            ? LearnMotion.leave
+                            : LearnMotion.appear,
+                      ),
+                      child: _FeedTabs(
+                        selected: tab,
+                        onSelect:
+                            (t) =>
+                                ref.read(reelFeedTabProvider.notifier).state =
+                                    t,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
           ],
         ),
       ),
@@ -365,7 +486,10 @@ class _ReelFeed extends ConsumerStatefulWidget {
     required this.tab,
     required this.visible,
     required this.holdAdvance,
+    this.lockPaging = false,
     required this.handlers,
+    required this.cleanView,
+    required this.onCleanViewChanged,
   });
 
   final ReelFeedTab tab;
@@ -375,7 +499,12 @@ class _ReelFeed extends ConsumerStatefulWidget {
   /// that keeps playing: it loops there instead of moving on, so the reel
   /// under the sheet stays the one the sheet is about.
   final bool holdAdvance;
+
+  /// A reel's description panel is open: swiping doesn't page.
+  final bool lockPaging;
   final ReelHandlers handlers;
+  final bool cleanView;
+  final ValueChanged<bool> onCleanViewChanged;
 
   @override
   ConsumerState<_ReelFeed> createState() => _ReelFeedState();
@@ -490,6 +619,8 @@ class _ReelFeedState extends ConsumerState<_ReelFeed> {
       child: PageView.builder(
         controller: _pages,
         scrollDirection: Axis.vertical,
+        physics:
+            widget.lockPaging ? const NeverScrollableScrollPhysics() : null,
         // Builds the next and previous reel, so they're ready when swiped
         // to; with the visible one, at most three players exist.
         allowImplicitScrolling: true,
@@ -521,6 +652,8 @@ class _ReelFeedState extends ConsumerState<_ReelFeed> {
                 handlers: widget.handlers,
                 events: events,
                 onFinished: _next,
+                cleanView: widget.cleanView,
+                onCleanViewChanged: widget.onCleanViewChanged,
               )
               : ReelCarouselPage(
                 key: ValueKey(reel.id),
@@ -531,6 +664,8 @@ class _ReelFeedState extends ConsumerState<_ReelFeed> {
                 handlers: widget.handlers,
                 events: events,
                 onFinished: _next,
+                cleanView: widget.cleanView,
+                onCleanViewChanged: widget.onCleanViewChanged,
               );
         },
       ),

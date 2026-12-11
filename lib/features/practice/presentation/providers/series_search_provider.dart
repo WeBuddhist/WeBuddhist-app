@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter_pecha/core/error/load_error_kind.dart';
 import 'package:flutter_pecha/core/config/locale/locale_notifier.dart';
 import 'package:flutter_pecha/core/di/core_providers.dart';
 import 'package:flutter_pecha/features/auth/presentation/providers/state_providers.dart';
@@ -12,13 +13,20 @@ class SeriesSearchState {
   final String query;
   final List<Series> results;
   final bool isLoading;
+
+  /// The error's text, for the log and as the "it failed" flag. The screen
+  /// shows a message by [errorKind], never this.
   final String? error;
+
+  /// Why the search failed: no connection, the server, ...
+  final LoadErrorKind? errorKind;
 
   const SeriesSearchState({
     this.query = '',
     this.results = const [],
     this.isLoading = false,
     this.error,
+    this.errorKind,
   });
 
   SeriesSearchState copyWith({
@@ -26,12 +34,14 @@ class SeriesSearchState {
     List<Series>? results,
     bool? isLoading,
     String? error,
+    LoadErrorKind? errorKind,
   }) {
     return SeriesSearchState(
       query: query ?? this.query,
       results: results ?? this.results,
       isLoading: isLoading ?? this.isLoading,
       error: error,
+      errorKind: errorKind,
     );
   }
 }
@@ -103,6 +113,7 @@ class SeriesSearchNotifier extends StateNotifier<SeriesSearchState> {
       state = state.copyWith(
         isLoading: false,
         error: 'Failed to search plans: $e',
+        errorKind: loadErrorKindOf(e),
       );
     }
   }

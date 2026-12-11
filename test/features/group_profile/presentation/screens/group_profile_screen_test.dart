@@ -25,12 +25,14 @@ import 'package:flutter_pecha/features/group_profile/presentation/providers/grou
 import 'package:flutter_pecha/features/group_profile/presentation/providers/group_reports_providers.dart';
 import 'package:flutter_pecha/features/group_profile/presentation/screens/group_profile_screen.dart';
 import 'package:flutter_pecha/features/group_profile/presentation/widgets/group_profile_drawer.dart';
+import 'package:flutter_pecha/features/learn/presentation/providers/reels_providers.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_pecha/features/group_profile/domain/entities/group_practice.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../../../core/analytics/recording_analytics_service.dart';
 import '../../../../helpers/fake_screen_cache_store.dart';
+import '../../../../helpers/fake_space_reels_datasource.dart';
 
 class _SignedInAuth extends StateNotifier<AuthState> implements AuthNotifier {
   _SignedInAuth() : super(const AuthState(isLoggedIn: true));
@@ -145,6 +147,9 @@ void main() {
   }) async {
     final container = ProviderContainer(
       overrides: [
+        reelsRemoteDatasourceProvider.overrideWithValue(
+          FakeSpaceReelsDatasource(),
+        ),
         authProvider.overrideWith((ref) => _SignedInAuth()),
         userProvider.overrideWith((ref) => _NoUser()),
         contentLanguageProvider.overrideWith((ref) => _FixedContentLanguage()),

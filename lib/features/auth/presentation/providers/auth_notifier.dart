@@ -1017,8 +1017,9 @@ class AuthNotifier extends StateNotifier<AuthState> {
   /// Permanently deletes the user's account via DELETE /users/info, then clears
   /// all local data and logs out.
   ///
-  /// Returns `null` on success or an error message string on failure.
-  Future<String?> deleteAccount() async {
+  /// Returns `null` on success or the failure, for the screen to put into
+  /// words: its message is for the log, not for the person.
+  Future<Failure?> deleteAccount() async {
     state = state.copyWith(isLoading: true, errorMessage: null);
 
     final deleteResult = await ref
@@ -1029,7 +1030,7 @@ class AuthNotifier extends StateNotifier<AuthState> {
       (failure) {
         state = state.copyWith(isLoading: false, errorMessage: failure.message);
         _logger.error('Failed to delete account: ${failure.message}');
-        return failure.message;
+        return failure;
       },
       (_) async {
         _logger.info('Account deleted — clearing local data and logging out');

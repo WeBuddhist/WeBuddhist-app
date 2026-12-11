@@ -1333,6 +1333,14 @@ class AppLocalizationsMy extends AppLocalizations {
       'ဖွင့်၍ မရပါ။ အင်တာနက်ချိတ်ဆက်မှုကို စစ်ဆေးပြီး ထပ်ကြိုးစားပါ';
 
   @override
+  String get routine_time_conflict =>
+      'ဤအချိန်သည် သင့်နေ့စဉ်ကျင့်စဉ်တွင် ရှိပြီးသားဖြစ်သည်။ အခြားအချိန်တစ်ခု ရွေးပါ။';
+
+  @override
+  String get routine_already_exists =>
+      'သင့်တွင် နေ့စဉ်ကျင့်စဉ် ရှိပြီးသားဖြစ်သည်။ ဤစာမျက်နှာကို ပိတ်ပြီး ပြန်ဖွင့်ပါ။';
+
+  @override
   String get routine_empty_block_title_singular => 'ဗလာ အချိန်အပိုင်း';
 
   @override
@@ -1521,6 +1529,22 @@ class AppLocalizationsMy extends AppLocalizations {
   @override
   String get chants_error_server_message =>
       'ရွတ်ဆိုရန်စာများကို ယခု ဖွင့်၍ မရပါ။ နောက်မှ ထပ်ကြိုးစားပါ။';
+
+  @override
+  String get error_offline_message =>
+      'အင်တာနက် ချိတ်ဆက်မှု မရှိပါ။ အင်တာနက်ချိတ်ဆက်မှုကို စစ်ဆေးပြီး ထပ်ကြိုးစားပါ။';
+
+  @override
+  String get error_server_message =>
+      'ကျွန်ုပ်တို့ဘက်မှ တစ်ခုခု မှားယွင်းသွားပါသည်။ နောက်မှ ထပ်ကြိုးစားပါ။';
+
+  @override
+  String get error_no_permission =>
+      'ဤအရာကို လုပ်ဆောင်ရန် သင့်တွင် ခွင့်ပြုချက် မရှိပါ။';
+
+  @override
+  String get error_too_many_requests =>
+      'ကြိုးစားမှုအကြိမ်ရေ များလွန်းပါသည်။ ခဏစောင့်ပြီး ထပ်ကြိုးစားပါ။';
 
   @override
   String get somethingWrong =>
@@ -3362,6 +3386,30 @@ class AppLocalizationsMy extends AppLocalizations {
 
   @override
   String get group_tab_events => 'ပွဲများ';
+
+  @override
+  String get group_tab_learn => 'Learn';
+
+  @override
+  String get group_learn_empty_title => 'No reels yet';
+
+  @override
+  String get group_learn_empty_message =>
+      'Short videos and carousels this space publishes appear here';
+
+  @override
+  String get group_learn_load_error => 'Unable to load reels. Please try again';
+
+  @override
+  String get group_learn_reel => 'Reel';
+
+  @override
+  String group_learn_views(String count) {
+    return '$count views';
+  }
+
+  @override
+  String get learn_just_watched => 'Just watched';
 
   @override
   String get group_posts_empty_title => 'ပို့စ် မရှိသေးပါ';
@@ -5796,7 +5844,21 @@ class AppLocalizationsMy extends AppLocalizations {
   String get learn_caption_more => 'more';
 
   @override
-  String get learn_full_teaching => 'Full teaching';
+  String get learn_source => 'Source';
+
+  @override
+  String learn_source_named(String title) {
+    return 'Source: $title';
+  }
+
+  @override
+  String get learn_description_open => 'Opens the description';
+
+  @override
+  String get learn_description_close => 'Close description';
+
+  @override
+  String get learn_description_likes => 'Likes';
 
   @override
   String get learn_join => 'Join';
@@ -5890,4 +5952,7 @@ class AppLocalizationsMy extends AppLocalizations {
 
   @override
   String get learn_speed_2x => '2x';
+
+  @override
+  String get learn_clean_view_exit => 'Show post details and buttons';
 }

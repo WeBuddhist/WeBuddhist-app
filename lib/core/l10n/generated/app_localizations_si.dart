@@ -1329,6 +1329,14 @@ class AppLocalizationsSi extends AppLocalizations {
       'පූරණය කිරීමට නොහැකි විය. ඔබේ සම්බන්ධතාව පරීක්ෂා කර නැවත උත්සාහ කරන්න';
 
   @override
+  String get routine_time_conflict =>
+      'මෙම වේලාව දැනටමත් ඔබේ දිනචර්යාවේ ඇත. වෙනත් වේලාවක් තෝරන්න.';
+
+  @override
+  String get routine_already_exists =>
+      'ඔබට දැනටමත් දිනචර්යාවක් ඇත. මෙම තිරය වසා නැවත විවෘත කරන්න.';
+
+  @override
   String get routine_empty_block_title_singular => 'හිස් කාල කොටසකි';
 
   @override
@@ -1517,6 +1525,21 @@ class AppLocalizationsSi extends AppLocalizations {
   @override
   String get chants_error_server_message =>
       'පිරිත් සහ සජ්ඣායනා දැන් පූරණය කළ නොහැක. කරුණාකර පසුව නැවත උත්සාහ කරන්න.';
+
+  @override
+  String get error_offline_message =>
+      'සම්බන්ධතාවක් නැත. ඔබේ අන්තර්ජාලය පරීක්ෂා කර නැවත උත්සාහ කරන්න.';
+
+  @override
+  String get error_server_message =>
+      'අපගේ පැත්තෙන් දෝෂයක් සිදු විය. කරුණාකර පසුව නැවත උත්සාහ කරන්න.';
+
+  @override
+  String get error_no_permission => 'මෙය කිරීමට ඔබට අවසර නැත.';
+
+  @override
+  String get error_too_many_requests =>
+      'උත්සාහ කිරීම් වැඩිය. කරුණාකර මොහොතක් රැඳී සිට නැවත උත්සාහ කරන්න.';
 
   @override
   String get somethingWrong =>
@@ -3363,6 +3386,30 @@ class AppLocalizationsSi extends AppLocalizations {
 
   @override
   String get group_tab_events => 'සිදුවීම්';
+
+  @override
+  String get group_tab_learn => 'Learn';
+
+  @override
+  String get group_learn_empty_title => 'No reels yet';
+
+  @override
+  String get group_learn_empty_message =>
+      'Short videos and carousels this space publishes appear here';
+
+  @override
+  String get group_learn_load_error => 'Unable to load reels. Please try again';
+
+  @override
+  String get group_learn_reel => 'Reel';
+
+  @override
+  String group_learn_views(String count) {
+    return '$count views';
+  }
+
+  @override
+  String get learn_just_watched => 'Just watched';
 
   @override
   String get group_posts_empty_title => 'තවම සටහන් නැත';
@@ -5786,7 +5833,21 @@ class AppLocalizationsSi extends AppLocalizations {
   String get learn_caption_more => 'more';
 
   @override
-  String get learn_full_teaching => 'Full teaching';
+  String get learn_source => 'Source';
+
+  @override
+  String learn_source_named(String title) {
+    return 'Source: $title';
+  }
+
+  @override
+  String get learn_description_open => 'Opens the description';
+
+  @override
+  String get learn_description_close => 'Close description';
+
+  @override
+  String get learn_description_likes => 'Likes';
 
   @override
   String get learn_join => 'Join';
@@ -5880,4 +5941,7 @@ class AppLocalizationsSi extends AppLocalizations {
 
   @override
   String get learn_speed_2x => '2x';
+
+  @override
+  String get learn_clean_view_exit => 'Show post details and buttons';
 }

@@ -179,8 +179,11 @@ class _ChantsSeeAllScreenState extends ConsumerState<ChantsSeeAllScreen> {
     } else if (state.error != null &&
         state.recitations.isEmpty &&
         others.isEmpty) {
+      final (title, message) = chantLoadErrorText(l10n, state.errorKind);
       list = ErrorStateWidget(
         error: state.error!,
+        customTitle: title,
+        customMessage: message,
         onRetry: () {
           ref.read(provider.notifier).retry();
           if (spacesFailed) ref.invalidate(spaceChantBooksProvider);
@@ -202,7 +205,7 @@ class _ChantsSeeAllScreenState extends ConsumerState<ChantsSeeAllScreen> {
               )
               : state.error != null
               ? ChantLoadNotice(
-                message: state.error!,
+                message: chantLoadErrorText(l10n, state.errorKind).$2,
                 padding: EdgeInsets.zero,
                 onRetry:
                     () =>

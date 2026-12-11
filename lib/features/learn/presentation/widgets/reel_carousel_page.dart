@@ -10,10 +10,12 @@ import 'package:flutter_pecha/features/learn/presentation/utils/reel_wakelock.da
 import 'package:flutter_pecha/features/learn/presentation/widgets/learn_style.dart';
 import 'package:flutter_pecha/features/learn/presentation/widgets/reel_chrome.dart';
 import 'package:flutter_pecha/features/learn/presentation/widgets/reel_media_fit.dart';
+import 'package:flutter_pecha/features/learn/presentation/widgets/reel_zoomable_image.dart';
 
 /// An image carousel (Figma L3): swipe sideways through 1–10 images, with the
 /// "2/6" counter under the tabs and dots over the post info. All slides
-/// share the first image's shape.
+/// share the first image's shape. Pinch an image to zoom it
+/// ([ReelZoomableImage]).
 class ReelCarouselPage extends StatefulWidget {
   const ReelCarouselPage({
     super.key,
@@ -24,6 +26,8 @@ class ReelCarouselPage extends StatefulWidget {
     required this.handlers,
     required this.events,
     required this.onFinished,
+    this.cleanView = false,
+    this.onCleanViewChanged,
   });
 
   final Reel reel;
@@ -40,6 +44,10 @@ class ReelCarouselPage extends StatefulWidget {
   /// The last slide has been shown for [lastSlideHold], with [autoAdvance]
   /// on.
   final VoidCallback onFinished;
+
+  /// Clean view is on (see [ReelChrome.cleanView]); held by the screen.
+  final bool cleanView;
+  final ValueChanged<bool>? onCleanViewChanged;
 
   static const lastSlideHold = Duration(seconds: 4);
 
@@ -127,15 +135,39 @@ class _ReelCarouselPageState extends State<ReelCarouselPage>
     if (index >= 1) session.markEngaged();
     if (index == _images.length - 1) {
       _dwell = Timer(ReelViewSession.engagedAfter, session.markCompleted);
-      if (widget.autoAdvance) {
-        ReelWakelock.hold(this);
-        _advance = Timer(ReelCarouselPage.lastSlideHold, () {
-          // On the last reel there's nowhere to go; let the screen sleep.
-          _cancelAdvance();
-          widget.onFinished();
-        });
-      }
+      _scheduleAdvance();
     }
+  }
+
+  void _scheduleAdvance() {
+    if (!widget.autoAdvance ||
+        _zooming ||
+        !_watching ||
+        _session == null ||
+        _index != _images.length - 1) {
+      return;
+    }
+    ReelWakelock.hold(this);
+    _advance = Timer(ReelCarouselPage.lastSlideHold, () {
+      // On the last reel there's nowhere to go; let the screen sleep.
+      _cancelAdvance();
+      widget.onFinished();
+    });
+  }
+
+  /// An image is lifted to zoom; the feed doesn't move on under it.
+  bool _zooming = false;
+
+  void _onZoomStart() {
+    _zooming = true;
+    _cancelAdvance();
+  }
+
+  /// The last slide's hold starts again once the image is back.
+  void _onZoomEnd() {
+    _zooming = false;
+    _cancelAdvance();
+    _scheduleAdvance();
   }
 
   @override
@@ -159,6 +191,7 @@ class _ReelCarouselPageState extends State<ReelCarouselPage>
 
     return ReelChrome(
       reel: widget.reel,
+      active: widget.active,
       handlers: ReelHandlers(
         onToggleLike: widget.handlers.onToggleLike,
         onDoubleTapLike: widget.handlers.onDoubleTapLike,
@@ -183,13 +216,24 @@ class _ReelCarouselPageState extends State<ReelCarouselPage>
             image: true,
             label:
                 image.altText ?? l10n.learn_image_label(i + 1, images.length),
-            child: ReelMediaFit(
-              aspectRatio: ratio,
-              child: CachedNetworkImageWidget(imageUrl: image.url),
+            child: ReelZoomableImage(
+              onZoomStart: _onZoomStart,
+              onZoomEnd: _onZoomEnd,
+              child: ReelMediaFit(
+                aspectRatio: ratio,
+                child: CachedNetworkImageWidget(imageUrl: image.url),
+              ),
             ),
           );
         },
       ),
+      cleanView: widget.cleanView,
+      onCleanViewChanged: widget.onCleanViewChanged,
+      // Pinching out on a carousel is for zooming the image, so only the
+      // minimize button leaves clean view here. MERGE NOTE: the chrome
+      // claims only closing fingers, zoom only opening ones; see the note in
+      // ReelChrome's build.
+      pinchOutExits: false,
       topRight: many ? LearnPill(label: counter) : null,
       aboveInfo: many ? _Dots(count: images.length, index: _index) : null,
     );
