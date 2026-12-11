@@ -286,12 +286,14 @@ class LibraryRepository {
           for (final segment in segments)
             if (segment.reference.isNotEmpty) segment.reference: segment,
         };
+        // Decoded once for the whole text, not again for each verse.
+        final runes = libraryContentRunes(content);
         final lines = <String, String>{};
         for (final verse in source) {
           final match = byReference[verse.reference];
           if (match == null) continue;
-          final html = sliceLibraryHtml(
-            content,
+          final html = sliceLibraryRunesHtml(
+            runes,
             match.lines,
             spanStart: spanStart,
           );

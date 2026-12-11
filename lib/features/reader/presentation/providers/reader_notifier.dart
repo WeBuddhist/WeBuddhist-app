@@ -263,7 +263,8 @@ class ReaderNotifier extends StateNotifier<ReaderState>
     }
   }
 
-  /// How long the first page waits for the text's stored transliteration.
+  /// How long the first page waits for the text's stored transliteration,
+  /// its list and the shown one's lines together.
   static const Duration _storedTransliterationWait = Duration(seconds: 4);
 
   /// Editions whose stored transliterations this reader holds.
@@ -273,38 +274,45 @@ class ReaderNotifier extends StateNotifier<ReaderState>
   /// lines of the one its original is shown in, before the page opens:
   /// otherwise the page would open in the on-phone script, or as written,
   /// and change under the reader. A text with none costs no request, and
-  /// nothing here fails or long delays the page: a slow or failed
-  /// transliteration arrives after it.
+  /// nothing here fails the page or holds it past
+  /// [_storedTransliterationWait]: a slow or failed transliteration arrives
+  /// after it.
   Future<void> _primeStoredTransliteration(TextDetail text) async {
     try {
-      final list = readerStoredTransliterationsProvider(text.id);
-      // Held for this reader's life, so the page finds them loaded.
-      if (_heldTransliterations.add(text.id)) _ref.listen(list, (_, __) {});
-      final options = await _ref
-          .read(list.future)
-          .timeout(_storedTransliterationWait);
-      if (_isDisposed || options.isEmpty) return;
-      final shown = _ref.read(
-        readerStoredTransliterationProvider(
-          ReaderScriptScope(
-            scope: _params.settingsScope,
-            language: text.language,
-            editionId: text.id,
-          ),
-        ),
-      );
-      if (shown == null) return;
-      final lines = readerStoredTransliterationLinesProvider((
-        editionId: text.id,
-        transliterationId: shown.editionId,
-      ));
-      if (_heldTransliterations.add('${text.id}>${shown.editionId}')) {
-        _ref.listen(lines, (_, __) {});
-      }
-      await _ref.read(lines.future).timeout(_storedTransliterationWait);
+      await _loadStoredTransliteration(
+        text,
+      ).timeout(_storedTransliterationWait);
     } catch (e) {
       _logger.warning('Stored transliteration of ${text.id} not ready', e);
     }
+  }
+
+  /// The loading behind [_primeStoredTransliteration]; it carries on after
+  /// that one stops waiting, so the page gets the lines when they come.
+  Future<void> _loadStoredTransliteration(TextDetail text) async {
+    final list = readerStoredTransliterationsProvider(text.id);
+    // Held for this reader's life, so the page finds them loaded.
+    if (_heldTransliterations.add(text.id)) _ref.listen(list, (_, __) {});
+    final options = await _ref.read(list.future);
+    if (_isDisposed || options.isEmpty) return;
+    final shown = _ref.read(
+      readerStoredTransliterationProvider(
+        ReaderScriptScope(
+          scope: _params.settingsScope,
+          language: text.language,
+          editionId: text.id,
+        ),
+      ),
+    );
+    if (shown == null) return;
+    final lines = readerStoredTransliterationLinesProvider((
+      editionId: text.id,
+      transliterationId: shown.editionId,
+    ));
+    if (_heldTransliterations.add('${text.id}>${shown.editionId}')) {
+      _ref.listen(lines, (_, __) {});
+    }
+    await _ref.read(lines.future);
   }
 
   /// A translation opens as the Translation layer of its root text: the root

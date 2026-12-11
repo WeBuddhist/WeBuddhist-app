@@ -15,16 +15,30 @@ class FakeReaderSettingsDatasource implements ReaderSettingsRemoteDatasource {
   /// Lines by transliteration edition id, each by verse segment id.
   final Map<String, Map<String, String>> transliterationLines = {};
 
+  /// How long the list of stored transliterations takes; null answers at once.
+  Duration? transliterationsDelay;
+
+  /// How long a transliteration's lines take; null answers at once.
+  Duration? transliterationLinesDelay;
+
   @override
   Future<List<StoredTransliteration>> fetchTransliterations({
     required String textId,
-  }) async => transliterations[textId] ?? const [];
+  }) async {
+    final delay = transliterationsDelay;
+    if (delay != null) await Future<void>.delayed(delay);
+    return transliterations[textId] ?? const [];
+  }
 
   @override
   Future<Map<String, String>> fetchTransliterationLines({
     required String textId,
     required String transliterationId,
-  }) async => transliterationLines[transliterationId] ?? const {};
+  }) async {
+    final delay = transliterationLinesDelay;
+    if (delay != null) await Future<void>.delayed(delay);
+    return transliterationLines[transliterationId] ?? const {};
+  }
 
   FakeReaderSettingsDatasource({
     required this.languages,

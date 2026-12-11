@@ -130,6 +130,7 @@ class ReaderInitialLayoutApplier {
       if (scope.context != ReaderLayoutContext.library) {
         _seed(
           ref: ref,
+          context: context,
           params: params,
           textLanguage: textLanguage,
           textVersionId: textVersionId,
@@ -195,20 +196,35 @@ class ReaderInitialLayoutApplier {
     );
   }
 
+  /// Counts [_seed] calls, so a seed waiting on the stored transliterations
+  /// does not land over a later one.
+  int _seedGeneration = 0;
+
   /// Seeds this visit's defaults for a text in [textLanguage] into the
   /// context's dual settings. Null in the library, whose settings are left
   /// alone.
+  ///
+  /// The text's stored transliterations load with the first page
+  /// (`ReaderNotifier`), which stops waiting for a slow list. Seeded without
+  /// them, the default has no stored transliteration to name, and a reader
+  /// whose language has no on-phone script (Chinese) would stay on the text
+  /// as written. So a seed made while the list is on its way is made again
+  /// when it arrives; a pick made meanwhile still wins over it.
   ReaderInitialLayout? _seed({
     required WidgetRef ref,
+    required BuildContext context,
     required ReaderParams params,
     required String textLanguage,
     required String textVersionId,
     required List<String> translationLanguages,
   }) {
+    final generation = ++_seedGeneration;
     final scope = params.settingsScope;
     // The chant list and collection items pass the language the chant was
     // picked in; for a chant it wins over the app language.
     final listLanguage = params.language;
+    final storedProvider = readerStoredTransliterationsProvider(textVersionId);
+    final stored = ref.read(storedProvider);
     final layout = resolveInitialLayout(
       context: scope.context,
       textLanguage: textLanguage,
@@ -220,19 +236,34 @@ class ReaderInitialLayoutApplier {
               .converterFor(textLanguage)
               ?.scripts ??
           const [],
-      // Loaded with the first page (`ReaderNotifier`); a list still on its
-      // way only costs the default its stored transliteration.
-      storedTransliterations:
-          ref
-              .read(readerStoredTransliterationsProvider(textVersionId))
-              .valueOrNull ??
-          const [],
+      storedTransliterations: stored.valueOrNull ?? const [],
       listLanguage: listLanguage,
     );
     if (layout == null) return null;
     ref
         .read(readerDualSettingsProvider(scope).notifier)
         .seed(layout, language: textLanguage, listLanguage: listLanguage);
+    if (stored.isLoading && !stored.hasValue) {
+      ref
+          .read(storedProvider.future)
+          .then((late) {
+            if (late.isEmpty ||
+                generation != _seedGeneration ||
+                !context.mounted) {
+              return;
+            }
+            _seed(
+              ref: ref,
+              context: context,
+              params: params,
+              textLanguage: textLanguage,
+              textVersionId: textVersionId,
+              translationLanguages: translationLanguages,
+            );
+          })
+          // A list that failed leaves the seed as it is.
+          .catchError((Object _) {});
+    }
     return layout;
   }
 
@@ -247,6 +278,7 @@ class ReaderInitialLayoutApplier {
     final scope = params.settingsScope;
     final layout = _seed(
       ref: ref,
+      context: context,
       params: params,
       textLanguage: textLanguage,
       textVersionId: textVersionId,
