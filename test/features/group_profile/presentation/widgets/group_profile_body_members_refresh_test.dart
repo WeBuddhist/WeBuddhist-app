@@ -19,6 +19,7 @@ import 'package:flutter_pecha/features/group_profile/domain/repositories/group_p
 import 'package:flutter_pecha/features/group_profile/presentation/providers/group_post_providers.dart';
 import 'package:flutter_pecha/features/group_profile/presentation/providers/group_profile_providers.dart';
 import 'package:flutter_pecha/features/group_profile/presentation/widgets/group_profile_body.dart';
+import 'package:flutter_pecha/features/mala/domain/entities/mala_request.dart';
 import 'package:flutter_pecha/features/mala/domain/entities/space_mala.dart';
 import 'package:flutter_pecha/features/mala/presentation/providers/space_malas_providers.dart';
 import 'package:flutter_pecha/features/mala/presentation/widgets/space_malas_section.dart';
@@ -152,6 +153,7 @@ void main() {
   late _FakeRemote remote;
   late ProviderContainer container;
   late List<SpaceMala> malas;
+  late List<MalaRequest> requests;
   late String? role;
   late int malaReads;
   late int requestReads;
@@ -159,6 +161,7 @@ void main() {
   setUp(() {
     remote = _FakeRemote();
     malas = const [];
+    requests = const [];
     role = null;
     malaReads = 0;
     requestReads = 0;
@@ -170,7 +173,7 @@ void main() {
         }),
         spaceMalaRequestsInReviewProvider.overrideWith((ref, groupId) async {
           requestReads++;
-          return const Right([]);
+          return Right(requests);
         }),
         spaceChantBooksForEditorsProvider.overrideWith(
           (ref, spaceId) async => const Right([]),
@@ -252,16 +255,18 @@ void main() {
     await unmount(tester);
   });
 
-  testWidgets('a space with malas and no practices still gets Practices', (
+  testWidgets('a member sees no malas and no Practices tab', (
     tester,
   ) async {
     malas = const [SpaceMala(id: 'm1', title: 'Green Tara', text: 'x')];
     await pump(tester);
 
     final l10n = lookupAppLocalizations(const Locale('en'));
-    expect(find.text(l10n.tab_practices), findsOneWidget);
-    expect(find.byType(SpaceMalasSection), findsOneWidget);
-    expect(find.text('Green Tara'), findsOneWidget);
+    expect(find.text(l10n.tab_practices), findsNothing);
+    expect(find.byType(SpaceMalasSection), findsNothing);
+    expect(find.text('Green Tara'), findsNothing);
+    expect(malaReads, 0);
+    expect(requestReads, 0);
     await unmount(tester);
   });
 
@@ -277,6 +282,15 @@ void main() {
 
   group('space malas by tradition', () {
     const greenTara = [SpaceMala(id: 'm1', title: 'Green Tara', text: 'x')];
+    const inReview = [
+      MalaRequest(
+        id: 'r1',
+        spaceId: 'g1',
+        status: MalaRequestStatus.inReview,
+        name: 'Test Tara',
+        beadsPerRound: 108,
+      ),
+    ];
     final l10n = lookupAppLocalizations(const Locale('en'));
 
     testWidgets('a Theravada space hides its malas from a member', (
@@ -292,48 +306,38 @@ void main() {
       await unmount(tester);
     });
 
-    testWidgets('a Theravada space hides malas and their request from admins', (
-      tester,
-    ) async {
+    testWidgets('a Theravada space lets admins request malas', (tester) async {
       role = 'ADMIN';
       malas = greenTara;
+      requests = inReview;
       await pump(tester, profile: _spaceIn('pali'));
 
       await tester.tap(find.text(l10n.tab_practices));
       await tester.pumpAndSettle();
-      expect(find.byType(SpaceMalasSection), findsNothing);
+      expect(find.text('Test Tara'), findsOneWidget);
       expect(find.text('Green Tara'), findsNothing);
       expect(malaReads, 0);
-      expect(requestReads, 0);
 
       await tester.tap(find.text(l10n.space_practices_add));
       await tester.pumpAndSettle();
-      expect(find.text(l10n.space_practices_add_accumulator), findsOneWidget);
-      expect(find.text(l10n.space_mala_request_row), findsNothing);
+      expect(find.text(l10n.space_mala_request_row), findsOneWidget);
       await unmount(tester);
     });
 
-    testWidgets('a Tibetan space shows its malas to a member', (tester) async {
-      malas = greenTara;
-      await pump(tester, profile: _spaceIn('tibetan'));
-
-      expect(find.text(l10n.tab_practices), findsOneWidget);
-      expect(find.byType(SpaceMalasSection), findsOneWidget);
-      expect(find.text('Green Tara'), findsOneWidget);
-      expect(malaReads, greaterThan(0));
-      await unmount(tester);
-    });
-
-    testWidgets('a Tibetan space shows admins its malas and their request', (
+    testWidgets('a Tibetan space shows admins requests, not malas', (
       tester,
     ) async {
       role = 'ADMIN';
       malas = greenTara;
+      requests = inReview;
       await pump(tester, profile: _spaceIn('tibetan'));
 
       await tester.tap(find.text(l10n.tab_practices));
       await tester.pumpAndSettle();
-      expect(find.text('Green Tara'), findsOneWidget);
+      expect(find.byType(SpaceMalasSection), findsOneWidget);
+      expect(find.text('Test Tara'), findsOneWidget);
+      expect(find.text('Green Tara'), findsNothing);
+      expect(malaReads, 0);
       expect(requestReads, greaterThan(0));
 
       await tester.tap(find.text(l10n.space_practices_add));

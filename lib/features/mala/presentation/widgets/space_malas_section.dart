@@ -25,11 +25,11 @@ List<MalaRequest> spaceMalaRequestsShown(
       const [];
 }
 
-/// The space's own malas above its practices: a "Malas" heading and a
-/// two-column grid of tiles. With [showsRequests] (the space's admins) its
-/// requests still in review follow, each with an "In review" badge. Draws
-/// nothing while loading, on a failure (a non-member gets one, since the
-/// list is for members) or with nothing to show, so the practices below
+/// The malas a space's admins asked for, above its practices: a "Malas"
+/// heading and a two-column grid of the requests still in review, each with
+/// an "In review" badge. Only with [showsRequests] (the space's admins).
+/// The space's own malas are not shown here for now. Draws nothing while
+/// loading, on a failure or with nothing to show, so the practices below
 /// never shift for it.
 class SpaceMalasSection extends ConsumerWidget {
   const SpaceMalasSection({
@@ -43,18 +43,12 @@ class SpaceMalasSection extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final malas =
-        ref
-            .watch(spaceMalasProvider(spaceId))
-            .valueOrNull
-            ?.getOrElse((_) => const []) ??
-        const <SpaceMala>[];
     final requests = spaceMalaRequestsShown(
       ref,
       spaceId,
       showsRequests: showsRequests,
     );
-    if (malas.isEmpty && requests.isEmpty) return const SizedBox.shrink();
+    if (requests.isEmpty) return const SizedBox.shrink();
 
     return Padding(
       padding: const EdgeInsets.fromLTRB(20, 16, 20, 8),
@@ -75,8 +69,6 @@ class SpaceMalasSection extends ConsumerWidget {
                 spacing: spacing,
                 runSpacing: spacing,
                 children: [
-                  for (final mala in malas)
-                    SizedBox(width: width, child: SpaceMalaTile(mala: mala)),
                   for (final request in requests)
                     SizedBox(
                       width: width,

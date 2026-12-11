@@ -47,65 +47,40 @@ Future<void> _pump(
 }
 
 void main() {
-  testWidgets('shows a heading and one tile per mala', (tester) async {
-    await _pump(
-      tester,
-      const Right([
-        SpaceMala(id: 'a', title: 'Medicine Buddha', text: 'x'),
-        SpaceMala(id: 'b', title: 'Green Tara', text: 'y'),
-      ]),
-    );
+  const malas = [
+    SpaceMala(id: 'a', title: 'Medicine Buddha', text: 'x'),
+    SpaceMala(id: 'b', title: 'Green Tara', text: 'y'),
+  ];
 
-    expect(find.text(_en.space_malas_heading), findsOneWidget);
-    expect(find.byType(SpaceMalaTile), findsNWidgets(2));
-    expect(find.text('Medicine Buddha'), findsOneWidget);
-    expect(find.text('Green Tara'), findsOneWidget);
-  });
-
-  testWidgets('draws nothing with no malas', (tester) async {
-    await _pump(tester, const Right([]));
+  testWidgets('never shows the space\'s own malas', (tester) async {
+    await _pump(tester, const Right(malas), showsRequests: true);
 
     expect(find.text(_en.space_malas_heading), findsNothing);
     expect(find.byType(SpaceMalaTile), findsNothing);
+    expect(find.text('Medicine Buddha'), findsNothing);
   });
 
-  testWidgets('draws nothing when the list fails', (tester) async {
-    await _pump(tester, const Left(NotFoundFailure('not a member')));
-
-    expect(find.text(_en.space_malas_heading), findsNothing);
-  });
-
-  testWidgets('admins see requests in review after the malas', (
+  testWidgets('admins see requests in review, not the space\'s malas', (
     tester,
   ) async {
     await _pump(
       tester,
-      const Right([SpaceMala(id: 'a', title: 'Medicine Buddha', text: 'x')]),
+      const Right(malas),
       requests: const [_tara],
       showsRequests: true,
     );
 
-    expect(find.byType(SpaceMalaTile), findsOneWidget);
+    expect(find.text(_en.space_malas_heading), findsOneWidget);
+    expect(find.byType(SpaceMalaTile), findsNothing);
+    expect(find.text('Green Tara'), findsNothing);
     expect(find.byType(SpaceMalaRequestTile), findsOneWidget);
     expect(find.text('Test Tara'), findsOneWidget);
     expect(find.byType(MalaInReviewBadge), findsOneWidget);
     expect(find.text(_en.space_mala_in_review), findsOneWidget);
   });
 
-  testWidgets('a request alone still shows the section', (tester) async {
-    await _pump(
-      tester,
-      const Right([]),
-      requests: const [_tara],
-      showsRequests: true,
-    );
-
-    expect(find.text(_en.space_malas_heading), findsOneWidget);
-    expect(find.byType(SpaceMalaRequestTile), findsOneWidget);
-  });
-
   testWidgets('others never see requests', (tester) async {
-    await _pump(tester, const Right([]), requests: const [_tara]);
+    await _pump(tester, const Right(malas), requests: const [_tara]);
 
     expect(find.text(_en.space_malas_heading), findsNothing);
     expect(find.byType(SpaceMalaRequestTile), findsNothing);
