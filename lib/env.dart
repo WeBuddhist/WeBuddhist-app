@@ -42,8 +42,9 @@ class Env {
 
   /// Shows the Learn tab (short videos and carousels from spaces) in the
   /// bottom nav. Off unless `LEARN_TAB_ENABLED=true`. CI builds set it per
-  /// server in `ci/scripts/create_env_files.sh`: on for testing and prod,
-  /// off for dev, whose API has no reel routes.
+  /// server in `ci/scripts/create_env_files.sh`: off everywhere for now
+  /// (testing and prod until a bug in the tab is solved, dev because its API
+  /// has no reel routes).
   static bool get learnTabEnabled =>
       dotenv.isInitialized &&
       (_nonEmpty('LEARN_TAB_ENABLED')?.toLowerCase() == 'true');
