@@ -245,11 +245,12 @@ void main() {
   });
 
   test(
-    'a reconnect snapshot is taken even when the server counts from 1 again',
+    'a reconnect snapshot is taken even when the count has started over',
     () async {
-      // A restarted server (or a new session) numbers its revisions afresh.
-      // Holding out for one above the kept position froze the page on the
-      // old verse while the operator moved on.
+      // The server's count starts over if its store loses it (wiped, or
+      // the room idle past the counter's expiry). Holding out for one above
+      // the kept position froze the page on the old verse while the
+      // operator moved on.
       final h = _Harness();
       await h.settle();
       await h.push(_sessionInfo);
@@ -307,6 +308,24 @@ void main() {
     remove();
     h.notifier.dispose();
   });
+
+  test(
+    'a socket that closes before its snapshot leaves no snapshot waiting',
+    () async {
+      final h = _Harness();
+      await h.settle();
+      await h.push(_sessionInfo);
+      await h.push(_position('s5', 5));
+      // Closed between session_info and the snapshot it promised.
+      await h.push(_sessionInfo);
+      await h.serverCloses();
+      await h.waitForChannels(2);
+      // A frame ahead of the new socket's session_info is ordered as usual.
+      await h.push(_position('s1', 1));
+      expect(h.notifier.state.position?.segmentId, 's5');
+      h.notifier.dispose();
+    },
+  );
 
   test('a reconnect with no snapshot drops the stale position', () async {
     final h = _Harness();
