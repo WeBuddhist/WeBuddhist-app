@@ -324,11 +324,16 @@ void main() {
     await tester.pumpAndSettle();
     final sheet = find.byType(NewPrayerRequestSheet);
     final place = tester.getRect(sheet);
+    bool? cursor() =>
+        tester.widget<TextField>(find.byType(TextField)).showCursor;
+    expect(cursor(), isTrue);
 
     await tester.tap(find.byType(PrayerMicButton));
     await tester.pumpAndSettle();
 
     expect(tester.testTextInput.isVisible, isTrue);
+    // No cursor blinking in a field that takes no typing.
+    expect(cursor(), isFalse);
     expect(tester.getRect(sheet), place);
     tester.testTextInput.enterText('typed while recording');
     await tester.pump();

@@ -531,13 +531,15 @@ class _NewPrayerRequestSheetState extends ConsumerState<NewPrayerRequestSheet> {
     final voiceBusy = _voiceBusy;
     // While a recording runs the field stays focused, which keeps the
     // keyboard, but takes no taps and no typing: disabling it would drop
-    // the focus and the keyboard with it.
+    // the focus and the keyboard with it. Its cursor is hidden for that
+    // time, or it would blink as if the field were waiting for typing.
     return IgnorePointer(
       ignoring: voiceBusy,
       child: TextField(
         controller: _bodyController,
         focusNode: _bodyFocusNode,
         enabled: !_sending,
+        showCursor: !voiceBusy,
         minLines: 4,
         maxLines: 8,
         keyboardType: TextInputType.multiline,
