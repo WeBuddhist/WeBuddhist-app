@@ -148,14 +148,16 @@ class _NewPrayerRequestSheetState extends ConsumerState<NewPrayerRequestSheet> {
     }
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
-      // No focus on open: the sheet is a half-height card until the text
-      // is tapped. From then on nothing here lets the keyboard go, so the
-      // sheet rises once and never drops and comes back.
+      // The keyboard comes with the sheet, so typing takes one tap, not
+      // two; opened from the mic it stays down while the person speaks.
+      // From then on nothing here lets the keyboard go, so the sheet never
+      // drops and comes back.
       if (widget.startListening && _voice != null) {
         unawaited(_startVoice());
       } else {
         // Shows the mic as off from the start when only Settings can help.
         unawaited(_voice?.refreshPermission());
+        _bodyFocusNode.requestFocus();
       }
     });
   }
@@ -533,55 +535,67 @@ class _NewPrayerRequestSheetState extends ConsumerState<NewPrayerRequestSheet> {
     // keyboard, but takes no taps and no typing: disabling it would drop
     // the focus and the keyboard with it. Its cursor is hidden for that
     // time, or it would blink as if the field were waiting for typing.
-    return IgnorePointer(
-      ignoring: voiceBusy,
-      child: TextField(
-        controller: _bodyController,
-        focusNode: _bodyFocusNode,
-        enabled: !_sending,
-        showCursor: !voiceBusy,
-        minLines: 4,
-        maxLines: 8,
-        keyboardType: TextInputType.multiline,
-        textInputAction: TextInputAction.newline,
-        textCapitalization: TextCapitalization.sentences,
-        inputFormatters: [
-          if (voiceBusy)
-            TextInputFormatter.withFunction((oldValue, _) => oldValue),
-          const PrayerRequestLengthFormatter(),
-        ],
-        style: TextStyle(fontSize: 15, height: 1.4, color: textColor),
-        decoration: InputDecoration(
-          hintText:
-              voiceBusy
-                  ? context.l10n.event_prayer_voice_listening
-                  : _bodyHint(context),
-          // Counted as the backend counts, which can run ahead of the
-          // characters on screen in Tibetan.
-          counterText: '$length/$prayerRequestMaxLength',
-          counterStyle: TextStyle(
-            fontSize: 12,
-            color: tooLong ? AppColors.error : hintColor,
+    //
+    // VoiceOver and TalkBack pass by IgnorePointer, so for that time they
+    // get the text to read but nothing to focus or type into. The tree
+    // keeps its shape either way: a field rebuilt would drop the keyboard.
+    return Semantics(
+      container: true,
+      excludeSemantics: voiceBusy,
+      textField: voiceBusy ? true : null,
+      readOnly: voiceBusy ? true : null,
+      label: voiceBusy ? context.l10n.event_prayer_voice_listening : null,
+      value: voiceBusy ? _bodyController.text : null,
+      child: IgnorePointer(
+        ignoring: voiceBusy,
+        child: TextField(
+          controller: _bodyController,
+          focusNode: _bodyFocusNode,
+          enabled: !_sending,
+          showCursor: !voiceBusy,
+          minLines: 4,
+          maxLines: 8,
+          keyboardType: TextInputType.multiline,
+          textInputAction: TextInputAction.newline,
+          textCapitalization: TextCapitalization.sentences,
+          inputFormatters: [
+            if (voiceBusy)
+              TextInputFormatter.withFunction((oldValue, _) => oldValue),
+            const PrayerRequestLengthFormatter(),
+          ],
+          style: TextStyle(fontSize: 15, height: 1.4, color: textColor),
+          decoration: InputDecoration(
+            hintText:
+                voiceBusy
+                    ? context.l10n.event_prayer_voice_listening
+                    : _bodyHint(context),
+            // Counted as the backend counts, which can run ahead of the
+            // characters on screen in Tibetan.
+            counterText: '$length/$prayerRequestMaxLength',
+            counterStyle: TextStyle(
+              fontSize: 12,
+              color: tooLong ? AppColors.error : hintColor,
+            ),
+            // Speech runs past the limit easily; say why Request is off.
+            errorText: tooLong ? context.l10n.event_prayer_too_long : null,
+            errorMaxLines: 2,
+            errorStyle: const TextStyle(fontSize: 12, color: AppColors.error),
+            hintStyle: TextStyle(
+              fontSize: 15,
+              height: 1.4,
+              color: hintColor,
+              fontStyle: voiceBusy ? FontStyle.italic : null,
+            ),
+            isDense: true,
+            filled: false,
+            border: InputBorder.none,
+            enabledBorder: InputBorder.none,
+            focusedBorder: InputBorder.none,
+            disabledBorder: InputBorder.none,
+            errorBorder: InputBorder.none,
+            focusedErrorBorder: InputBorder.none,
+            contentPadding: const EdgeInsets.symmetric(vertical: 8),
           ),
-          // Speech runs past the limit easily; say why Request is off.
-          errorText: tooLong ? context.l10n.event_prayer_too_long : null,
-          errorMaxLines: 2,
-          errorStyle: const TextStyle(fontSize: 12, color: AppColors.error),
-          hintStyle: TextStyle(
-            fontSize: 15,
-            height: 1.4,
-            color: hintColor,
-            fontStyle: voiceBusy ? FontStyle.italic : null,
-          ),
-          isDense: true,
-          filled: false,
-          border: InputBorder.none,
-          enabledBorder: InputBorder.none,
-          focusedBorder: InputBorder.none,
-          disabledBorder: InputBorder.none,
-          errorBorder: InputBorder.none,
-          focusedErrorBorder: InputBorder.none,
-          contentPadding: const EdgeInsets.symmetric(vertical: 8),
         ),
       ),
     );

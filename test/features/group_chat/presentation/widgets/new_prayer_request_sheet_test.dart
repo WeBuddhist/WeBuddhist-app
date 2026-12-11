@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_pecha/core/error/load_error_kind.dart';
 import 'package:flutter_pecha/core/l10n/generated/app_localizations.dart';
@@ -196,9 +197,9 @@ Future<void> _openOnPhone(
   );
   await tester.tap(find.text('open'));
   await tester.pumpAndSettle();
+  // [keyboard] false leaves the screen at full height, as before the
+  // keyboard has risen.
   if (!keyboard) return;
-  // The keyboard comes only when the text is tapped.
-  await tester.tap(find.byType(TextField));
   tester.view.viewInsets = const FakeViewPadding(bottom: 336);
   await tester.pumpAndSettle();
 }
@@ -270,24 +271,20 @@ void main() {
     expect(tester.getTopLeft(button).dy, buttonY);
   });
 
-  testWidgets('opens as a half-height card without the keyboard, and the '
-      'mic or an intention does not bring it up', (tester) async {
+  testWidgets('opens with the keyboard up, ready for typing, and the mic '
+      'or an intention keeps it', (tester) async {
     _mockMicrophonePermission(tester, status: 0, onRequest: 0);
     await _openOnPhone(tester, statusBar: 59, voice: true, keyboard: false);
-    final sheet = find.byType(NewPrayerRequestSheet);
 
-    expect(tester.testTextInput.isVisible, isFalse);
-    // Sized to its content, far from the status bar.
-    expect(tester.getRect(sheet).top, greaterThan(852 / 3));
-    expect(tester.getRect(sheet).bottom, 852);
+    expect(tester.testTextInput.isVisible, isTrue);
+    expect(
+      tester.widget<TextField>(find.byType(TextField)).focusNode!.hasFocus,
+      isTrue,
+    );
 
     await tester.tap(find.text('Intention 2'));
     await tester.pumpAndSettle();
     await tester.tap(find.byType(PrayerMicButton));
-    await tester.pumpAndSettle();
-    expect(tester.testTextInput.isVisible, isFalse);
-
-    await tester.tap(find.byType(TextField));
     await tester.pumpAndSettle();
     expect(tester.testTextInput.isVisible, isTrue);
   });
@@ -341,6 +338,36 @@ void main() {
       tester.widget<TextField>(find.byType(TextField)).controller!.text,
       'May all be well',
     );
+  });
+
+  testWidgets('while the mic is busy a screen reader reads the text but '
+      'cannot focus or type into it', (tester) async {
+    const channel = MethodChannel('flutter.baseflow.com/permissions/methods');
+    final messenger = tester.binding.defaultBinaryMessenger;
+    messenger.setMockMethodCallHandler(
+      channel,
+      (call) => Completer<Object?>().future,
+    );
+    addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
+    final semantics = tester.ensureSemantics();
+
+    await _openOnPhone(tester, statusBar: 59, voice: true);
+    await tester.enterText(find.byType(TextField), 'May all be well');
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byType(PrayerMicButton));
+    await tester.pumpAndSettle();
+
+    final node = tester.getSemantics(find.byType(EditableText));
+    final data = node.getSemanticsData();
+    expect(data.value, 'May all be well');
+    expect(data.flagsCollection.isReadOnly, isTrue);
+    expect(data.hasAction(SemanticsAction.tap), isFalse);
+    expect(data.hasAction(SemanticsAction.focus), isFalse);
+    expect(data.hasAction(SemanticsAction.setText), isFalse);
+    // The keyboard stays all the same.
+    expect(tester.testTextInput.isVisible, isTrue);
+    semantics.dispose();
   });
 
   testWidgets('an edit opens the row on its intention, however far along', (
