@@ -144,6 +144,16 @@ const _profile = GroupProfile(
   joinerCount: 2,
 );
 
+GroupProfile _spaceIn(String traditionCode) => GroupProfile(
+  id: 'g1',
+  title: 'Semkyed',
+  groupType: GroupType.community,
+  isPublic: true,
+  isFollowing: true,
+  joinerCount: 2,
+  traditionCode: traditionCode,
+);
+
 const _followKey = GroupFollowKey(
   groupId: 'g1',
   groupType: GroupType.community,
@@ -220,7 +230,10 @@ void main() {
     addTearDown(container.dispose);
   });
 
-  Future<void> pump(WidgetTester tester) async {
+  Future<void> pump(
+    WidgetTester tester, {
+    GroupProfile profile = _profile,
+  }) async {
     await tester.pumpWidget(
       UncontrolledProviderScope(
         container: container,
@@ -228,8 +241,8 @@ void main() {
           locale: const Locale('en'),
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
-          home: const Scaffold(
-            body: GroupProfileBody(profile: _profile, isDark: false),
+          home: Scaffold(
+            body: GroupProfileBody(profile: profile, isDark: false),
           ),
         ),
       ),
@@ -334,6 +347,60 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text(l10n.space_mala_request_row), findsOneWidget);
     await unmount(tester);
+  });
+
+  group('mala requests by tradition', () {
+    const inReview = [
+      MalaRequest(
+        id: 'r1',
+        spaceId: 'g1',
+        status: MalaRequestStatus.inReview,
+        name: 'Test Tara',
+        beadsPerRound: 108,
+      ),
+    ];
+    final l10n = lookupAppLocalizations(const Locale('en'));
+
+    testWidgets('a Theravada space has no mala requests, even for admins', (
+      tester,
+    ) async {
+      role = 'ADMIN';
+      requests = inReview;
+      await pump(tester, profile: _spaceIn('pali'));
+
+      await tester.tap(find.text(l10n.tab_practices));
+      await tester.pumpAndSettle();
+      expect(find.byType(SpaceMalasSection), findsNothing);
+      expect(find.text('Test Tara'), findsNothing);
+      expect(malaReads, 0);
+      expect(requestReads, 0);
+
+      // The + sheet still adds practices, without "Request a new mala".
+      await tester.tap(find.text(l10n.space_practices_add));
+      await tester.pumpAndSettle();
+      expect(find.text(l10n.space_practices_add_accumulator), findsOneWidget);
+      expect(find.text(l10n.space_mala_request_row), findsNothing);
+      await unmount(tester);
+    });
+
+    testWidgets('a Tibetan space shows admins their requests in review', (
+      tester,
+    ) async {
+      role = 'ADMIN';
+      requests = inReview;
+      await pump(tester, profile: _spaceIn('tibetan'));
+
+      await tester.tap(find.text(l10n.tab_practices));
+      await tester.pumpAndSettle();
+      expect(find.byType(SpaceMalasSection), findsOneWidget);
+      expect(find.text('Test Tara'), findsOneWidget);
+      expect(requestReads, greaterThan(0));
+
+      await tester.tap(find.text(l10n.space_practices_add));
+      await tester.pumpAndSettle();
+      expect(find.text(l10n.space_mala_request_row), findsOneWidget);
+      await unmount(tester);
+    });
   });
 
   testWidgets('leaving refetches the members list in place', (tester) async {

@@ -188,12 +188,17 @@ class _GroupProfileBodyState extends ConsumerState<GroupProfileBody>
     );
   }
 
+  /// Whether the space can ask the WeBuddhist team for malas: a community
+  /// space, and not a Theravada one, which has no malas.
+  bool _hasMalaRequests(GroupProfile profile) =>
+      _isCommunityGroup(profile) && !profile.isTheravada;
+
   /// Whether the malas the space asked the WeBuddhist team for, still in
   /// review, are shown: to a signed-in member the server confirmed (the ⋮
-  /// menu's rule) who manages a community space's practices. The space's
-  /// own malas are not shown for now.
+  /// menu's rule) who manages the practices of a space that
+  /// [_hasMalaRequests]. The space's own malas are not shown for now.
   bool _showsMalaRequests(GroupProfile profile) {
-    if (!_isCommunityGroup(profile) || profile.isTheravada) return false;
+    if (!_hasMalaRequests(profile)) return false;
     if (!ref.watch(canManageSpacePracticesProvider(profile.id))) return false;
     final authState = ref.watch(authProvider);
     return showsGroupMemberMenu(
@@ -1625,7 +1630,7 @@ class _GroupProfileBodyState extends ConsumerState<GroupProfileBody>
                       child: SpaceMalasSection(spaceId: profile.id),
                     )
                   : null,
-              onRequestMala: _isCommunityGroup(profile)
+              onRequestMala: _hasMalaRequests(profile)
                   ? () => openAddSpaceMala(context, profile.id)
                   : null,
             )
