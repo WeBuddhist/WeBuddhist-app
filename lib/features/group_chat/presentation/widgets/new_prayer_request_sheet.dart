@@ -681,7 +681,12 @@ class _NewPrayerRequestSheetState extends ConsumerState<NewPrayerRequestSheet> {
                     onTap:
                         _sending
                             ? null
-                            : () => setState(() => _intention = item),
+                            : () => setState(() {
+                              _intention = item;
+                              // The person's own pick is under their
+                              // finger: no reveal after it.
+                              _intentionRevealed = true;
+                            }),
                   ),
                 ),
             ],
@@ -701,9 +706,16 @@ class _NewPrayerRequestSheetState extends ConsumerState<NewPrayerRequestSheet> {
     double rowWidth,
   ) {
     if (_intentionRevealed || items.isEmpty) return;
-    _intentionRevealed = true;
+    // Only an edit starts with an intention to show.
+    if (widget.editing == null) {
+      _intentionRevealed = true;
+      return;
+    }
+    // The saved list shows first and may lack the intention; the reveal
+    // waits for the list that has it.
     final index = items.indexWhere((item) => item.slug == selectedSlug);
     if (index < 0) return;
+    _intentionRevealed = true;
     final target = index * itemWidth - (rowWidth - itemWidth) / 2;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted || !_intentionScroll.hasClients) return;

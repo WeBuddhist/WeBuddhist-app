@@ -379,6 +379,45 @@ void main() {
     expect(chosen.right, lessThanOrEqualTo(393));
   });
 
+  testWidgets('an edit whose saved list lacks its intention opens on it once '
+      'the refreshed list has it', (tester) async {
+    // What the screen cache does: the saved list first, then the fresh one.
+    await _openOnPhone(
+      tester,
+      statusBar: 59,
+      keyboard: false,
+      editing: _editing(_twoRows[9]),
+      intentions: Future.value(_twoRows.sublist(0, 9)),
+    );
+    expect(find.text('Intention 10'), findsNothing);
+
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(NewPrayerRequestSheet)),
+    );
+    container
+        .read(
+          prayerIntentionsProvider(
+            const PrayerRoomScope.event('event-1'),
+          ).notifier,
+        )
+        .state = AsyncData(_twoRows);
+    await tester.pumpAndSettle();
+
+    final chosen = tester.getRect(find.text('Intention 10'));
+    expect(chosen.left, greaterThanOrEqualTo(0));
+    expect(chosen.right, lessThanOrEqualTo(393));
+  });
+
+  testWidgets('a new request never moves the row by itself, whatever is '
+      'picked', (tester) async {
+    await _openOnPhone(tester, statusBar: 59, keyboard: false);
+    final first = tester.getTopLeft(find.text('Intention 1')).dx;
+
+    await tester.tap(find.text('Intention 5'));
+    await tester.pumpAndSettle();
+    expect(tester.getTopLeft(find.text('Intention 1')).dx, first);
+  });
+
   testWidgets('the row stays at its start for an early intention, and for '
       'a new request whatever is picked', (tester) async {
     await _openOnPhone(
