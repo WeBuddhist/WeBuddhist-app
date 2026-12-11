@@ -34,6 +34,11 @@ class _FakePermission implements MicrophonePermission {
 class _HangingAdapter implements HttpClientAdapter {
   var fetched = 0;
 
+  /// Completes when the first request reaches the adapter. The upload reads
+  /// the recording from disk first, so a fixed number of event-loop turns
+  /// is not enough on a slow machine.
+  final reached = Completer<void>();
+
   @override
   Future<ResponseBody> fetch(
     RequestOptions options,
@@ -41,6 +46,7 @@ class _HangingAdapter implements HttpClientAdapter {
     Future<void>? cancelFuture,
   ) async {
     fetched++;
+    if (!reached.isCompleted) reached.complete();
     await cancelFuture;
     throw DioException.requestCancelled(
       requestOptions: options,
@@ -167,7 +173,7 @@ void main() {
 
     expect(await recorder.start(), PrayerVoiceStart.started);
     final sent = recorder.finish(language: 'en');
-    await pumpEventQueue();
+    await adapter.reached.future.timeout(const Duration(seconds: 5));
     expect(adapter.fetched, 1);
     // The player behind may be heard again while the text is on its way.
     expect(microphoneInUse.value, isFalse);
