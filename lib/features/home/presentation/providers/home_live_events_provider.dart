@@ -45,6 +45,37 @@ final homeLiveEventsProvider =
           );
     });
 
+/// [homeLiveEventsProvider]'s events whose session is on now, looked at
+/// again every minute: a session can end while Home stays open. Empty while
+/// they load. The live section shows these, and Home leads with the verse of
+/// the day when there are none.
+final homeLiveNowProvider = Provider.autoDispose<List<GroupEvent>>((ref) {
+  final timer = Timer(const Duration(minutes: 1), ref.invalidateSelf);
+  ref.onDispose(timer.cancel);
+  final now = DateTime.now();
+  return [
+    for (final event
+        in ref.watch(homeLiveEventsProvider).valueOrNull ??
+            const <GroupEvent>[])
+      if (event.isLiveAt(now)) event,
+  ];
+});
+
+/// How long Home waits to learn whether a session is live before it shows
+/// the verse of the day on top anyway: a slow network shouldn't leave the top
+/// of Home as a placeholder.
+const homeLiveSettleTimeout = Duration(seconds: 3);
+
+/// Whether Home knows yet if a session is live: today's events are read (or
+/// failed) and the spaces the user is in are known. Until then Home holds a
+/// placeholder where the verse of the day goes, so the verse doesn't show on
+/// top and then move below My practices when a live session turns up.
+final homeLiveSettledProvider = Provider.autoDispose<bool>((ref) {
+  final events = ref.watch(homeLiveEventsProvider);
+  if (!events.hasValue && !events.hasError) return false;
+  return !ref.watch(joinedSpacesProvider.select((spaces) => spaces.isLoading));
+});
+
 /// [events] that belong to one of [joinedSpaceIds] or that the user joined.
 @visibleForTesting
 List<GroupEvent> myLiveEvents(
