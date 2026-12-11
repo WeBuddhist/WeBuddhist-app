@@ -349,9 +349,18 @@ class _ReaderLanguagesSheetState extends ConsumerState<ReaderLanguagesSheet> {
                   l10n.reader_original_label,
               options: storedOptions,
               selected: storedChoice,
-              onTap:
-                  (option) =>
-                      _onScriptTap(primary.languageCode, option?.pickId),
+              onTap: (option) {
+                // Picking one whose lines failed to load asks for them
+                // again now, without waiting for the next try.
+                if (option != null && editionId != null) {
+                  final lines = readerStoredTransliterationLinesProvider((
+                    editionId: editionId,
+                    transliterationId: option.editionId,
+                  ));
+                  if (ref.read(lines).hasError) ref.invalidate(lines);
+                }
+                _onScriptTap(primary.languageCode, option?.pickId);
+              },
             ),
             // The original was edited after this one was made and no editor
             // has confirmed it since.

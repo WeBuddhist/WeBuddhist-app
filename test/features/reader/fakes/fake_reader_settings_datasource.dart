@@ -21,6 +21,12 @@ class FakeReaderSettingsDatasource implements ReaderSettingsRemoteDatasource {
   /// How long a transliteration's lines take; null answers at once.
   Duration? transliterationLinesDelay;
 
+  /// How many more requests for lines fail, as a dropped connection would.
+  int transliterationLinesFailures = 0;
+
+  /// Every request for lines made, by transliteration edition id.
+  final List<String> transliterationLinesRequests = [];
+
   @override
   Future<List<StoredTransliteration>> fetchTransliterations({
     required String textId,
@@ -35,8 +41,13 @@ class FakeReaderSettingsDatasource implements ReaderSettingsRemoteDatasource {
     required String textId,
     required String transliterationId,
   }) async {
+    transliterationLinesRequests.add(transliterationId);
     final delay = transliterationLinesDelay;
     if (delay != null) await Future<void>.delayed(delay);
+    if (transliterationLinesFailures > 0) {
+      transliterationLinesFailures--;
+      throw StateError('lines of $transliterationId failed');
+    }
     return transliterationLines[transliterationId] ?? const {};
   }
 

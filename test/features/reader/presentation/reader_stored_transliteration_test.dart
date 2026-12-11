@@ -8,6 +8,7 @@ import 'package:flutter_pecha/features/reader/domain/transliteration/stored_tran
 import 'package:flutter_pecha/features/reader/presentation/providers/reader_dual_settings_provider.dart';
 import 'package:flutter_pecha/features/reader/presentation/providers/reader_script_preference_provider.dart';
 import 'package:flutter_pecha/features/reader/presentation/providers/reader_settings_providers.dart';
+import 'package:flutter_pecha/features/reader/presentation/providers/reader_stored_transliteration_provider.dart';
 import 'package:flutter_pecha/features/reader/presentation/utils/reader_transliteration.dart';
 import 'package:flutter_pecha/features/reader/presentation/widgets/reader_settings/reader_languages_sheet.dart';
 import 'package:flutter_pecha/features/reader/presentation/widgets/reader_settings/reader_sheet.dart';
@@ -84,12 +85,18 @@ Future<void> _settle(WidgetTester tester) async {
   }
 }
 
-Widget _app(Widget home, {FakeLocalStorage? storage}) => ProviderScope(
+Widget _app(
+  Widget home, {
+  FakeLocalStorage? storage,
+  FakeReaderSettingsDatasource? settings,
+}) => ProviderScope(
   overrides: [
     localStorageServiceProvider.overrideWithValue(
       storage ?? FakeLocalStorage(),
     ),
-    readerSettingsRemoteDatasourceProvider.overrideWithValue(_settings()),
+    readerSettingsRemoteDatasourceProvider.overrideWithValue(
+      settings ?? _settings(),
+    ),
   ],
   child: MaterialApp(
     locale: const Locale('en'),
@@ -130,8 +137,9 @@ ReaderSlotConfig _tibetan(String id) => ReaderSlotConfig(
 
 Future<ProviderContainer> _pumpSheet(
   WidgetTester tester,
-  ReaderSettingsScope scope,
-) async {
+  ReaderSettingsScope scope, {
+  FakeReaderSettingsDatasource? settings,
+}) async {
   await tester.pumpWidget(
     _app(
       ReaderLanguagesSheet(
@@ -139,6 +147,7 @@ Future<ProviderContainer> _pumpSheet(
         primaryDisplay: _tibetan(scope.textId),
         sourceSample: _tibetanLine,
       ),
+      settings: settings,
     ),
   );
   await _settle(tester);
@@ -217,6 +226,30 @@ void main() {
       expect(find.text('Roman'), findsNothing);
       expect(find.text('देवनागरी'), findsNothing);
       expect(_isSelected(tester, 'བོད་ཡིག'), isTrue);
+    });
+
+    testWidgets('picking one again asks at once for lines that failed', (
+      tester,
+    ) async {
+      final settings = _settings()..transliterationLinesFailures = 1;
+      final container = await _pumpSheet(tester, _monlam, settings: settings);
+      final lines = readerStoredTransliterationLinesProvider((
+        editionId: 'monlam',
+        transliterationId: 'monlam-en',
+      ));
+      // Held as the open reader holds the shown one's lines.
+      final held = container.listen(lines, (_, __) {});
+      addTearDown(held.close);
+
+      await _settle(tester);
+      expect(container.read(lines).hasError, isTrue);
+      expect(settings.transliterationLinesRequests, ['monlam-en']);
+
+      // Well before the reader would ask again by itself.
+      await tester.tap(find.text('English'));
+      await _settle(tester);
+      expect(settings.transliterationLinesRequests, ['monlam-en', 'monlam-en']);
+      expect(container.read(lines).valueOrNull, {'v1': 'bö kyong (theirs)'});
     });
 
     testWidgets('a text with none keeps the on-phone scripts', (tester) async {
