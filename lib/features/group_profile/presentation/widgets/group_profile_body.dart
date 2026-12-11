@@ -38,6 +38,7 @@ import 'package:flutter_pecha/features/group_profile/presentation/widgets/group_
 import 'package:flutter_pecha/features/group_profile/presentation/widgets/group_notification_settings_drawer.dart';
 import 'package:flutter_pecha/features/group_profile/presentation/widgets/group_join_requests_row.dart';
 import 'package:flutter_pecha/features/group_profile/presentation/widgets/group_reports_row.dart';
+import 'package:flutter_pecha/env.dart';
 import 'package:flutter_pecha/features/group_profile/presentation/widgets/group_profile_events_tab.dart';
 import 'package:flutter_pecha/features/group_profile/presentation/widgets/group_profile_learn_tab.dart';
 import 'package:flutter_pecha/features/learn/presentation/providers/space_reels_providers.dart';
@@ -633,11 +634,22 @@ class _GroupProfileBodyState extends ConsumerState<GroupProfileBody>
     // everywhere yet, so a failure must not add a tab for every reader).
     // Only what the tab set needs, so a like or a page loading in the grid
     // doesn't rebuild the page.
-    final (reelsLoaded, reelsRequested, hasReels) = ref.watch(
-      spaceReelsProvider(profile.id).select(
-        (s) => (s.hasLoaded, s.hasLoaded || s.isLoading, s.reels.isNotEmpty),
-      ),
-    );
+    //
+    // Where Learn is switched off (LEARN_TAB_ENABLED; dev has no reel
+    // routes) there is no Learn tab and no request, so the tabs don't wait
+    // on reels and admins don't get an empty tab.
+    final learnEnabled = Env.learnTabEnabled;
+    final (reelsLoaded, reelsRequested, hasReels) = learnEnabled
+        ? ref.watch(
+            spaceReelsProvider(profile.id).select(
+              (s) => (
+                s.hasLoaded,
+                s.hasLoaded || s.isLoading,
+                s.reels.isNotEmpty,
+              ),
+            ),
+          )
+        : (true, true, false);
     if (!reelsRequested) {
       Future.microtask(() {
         if (mounted) {
@@ -657,7 +669,7 @@ class _GroupProfileBodyState extends ConsumerState<GroupProfileBody>
         isReelsLoading;
     final tabs = <_GroupProfileTab>[
       if (hasPosts || canPost) _GroupProfileTab.posts,
-      if (hasReels || canPost) _GroupProfileTab.learn,
+      if (learnEnabled && (hasReels || canPost)) _GroupProfileTab.learn,
       if (hasEvents || canPost) _GroupProfileTab.events,
       if (hasPractices || hasMalas || canManagePractices)
         _GroupProfileTab.practices,

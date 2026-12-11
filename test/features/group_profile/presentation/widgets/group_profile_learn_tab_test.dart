@@ -1,5 +1,6 @@
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:flutter_pecha/core/analytics/analytics_providers.dart';
 import 'package:flutter_pecha/core/analytics/analytics_service.dart';
 import 'package:flutter_pecha/core/config/locale/locale_notifier.dart';
@@ -193,6 +194,8 @@ void main() {
   }
 
   setUp(() {
+    // The space's Learn tab follows the app's Learn tab.
+    dotenv.testLoad(fileInput: 'LEARN_TAB_ENABLED=true\n');
     reels = FakeSpaceReelsDatasource();
     canCreate = false;
   });
@@ -256,6 +259,20 @@ void main() {
     reels.reels = [_video('r1')];
     await pump(tester);
     expect(tabLabels(tester), contains(l10n.group_tab_learn));
+    await unmount(tester);
+  });
+
+  testWidgets('with Learn switched off there is no tab and no request', (
+    tester,
+  ) async {
+    dotenv.testLoad(fileInput: 'LEARN_TAB_ENABLED=false\n');
+    canCreate = true;
+    reels.reels = [_video('r1')];
+    await pump(tester, justWatched: 'r1');
+
+    expect(tabLabels(tester), isNot(contains(l10n.group_tab_learn)));
+    expect(tabLabels(tester).first, l10n.group_tab_posts);
+    expect(reels.requests, isEmpty);
     await unmount(tester);
   });
 
