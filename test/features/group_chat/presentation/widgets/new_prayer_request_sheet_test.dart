@@ -102,6 +102,7 @@ Future<void> _pump(
   PrayerRoomScope? scope = const PrayerRoomScope.event('event-1'),
   List<PrayerRoomScope?>? asked,
   bool voice = false,
+  Widget? home,
 }) {
   return tester.pumpWidget(
     ProviderScope(
@@ -126,19 +127,67 @@ Future<void> _pump(
         locale: const Locale('en'),
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
-        home: Scaffold(
-          body: NewPrayerRequestSheet(
-            scope: scope,
-            editing: editing,
-            submit:
-                scope == null
-                    ? (body, intention) async => Right(editing!)
-                    : null,
-          ),
-        ),
+        home:
+            home ??
+            Scaffold(
+              body: NewPrayerRequestSheet(
+                scope: scope,
+                editing: editing,
+                submit:
+                    scope == null
+                        ? (body, intention) async => Right(editing!)
+                        : null,
+              ),
+            ),
       ),
     ),
   );
+}
+
+/// Ten intentions: two rows, as an event with a full catalog offers.
+final _twoRows = [
+  for (var i = 1; i <= 10; i++)
+    ChatPrayerIntentionDTO(
+      slug: 'intention-$i',
+      label: 'Intention $i',
+      color: '#4A78C2',
+    ),
+];
+
+/// Opens the sheet the way the app does, through [NewPrayerRequestSheet.show],
+/// on a phone-sized screen with a status bar of [statusBar] and the keyboard
+/// up. The route decides how high the sheet may grow, so pumping the widget
+/// alone would not show it.
+Future<void> _openOnPhone(
+  WidgetTester tester, {
+  required double statusBar,
+}) async {
+  tester.view.devicePixelRatio = 1;
+  tester.view.physicalSize = const Size(393, 852);
+  tester.view.padding = FakeViewPadding(top: statusBar);
+  tester.view.viewPadding = FakeViewPadding(top: statusBar);
+  tester.view.viewInsets = const FakeViewPadding(bottom: 336);
+  addTearDown(tester.view.reset);
+
+  await _pump(
+    tester,
+    intentions: Future.value(_twoRows),
+    home: Scaffold(
+      body: Builder(
+        builder:
+            (context) => TextButton(
+              onPressed:
+                  () => NewPrayerRequestSheet.show(
+                    context,
+                    scope: const PrayerRoomScope.event('event-1'),
+                  ),
+              child: const Text('open'),
+            ),
+      ),
+    ),
+  );
+  await tester.tap(find.text('open'));
+  await tester.pumpAndSettle();
 }
 
 bool _sendEnabled(WidgetTester tester) =>
@@ -148,6 +197,27 @@ String? _hint(WidgetTester tester) =>
     tester.widget<TextField>(find.byType(TextField)).decoration?.hintText;
 
 void main() {
+  for (final (name, statusBar) in [('iPhone 16', 59.0), ('Android', 24.0)]) {
+    testWidgets('with the keyboard up the sheet stays below the status bar '
+        'and the last intention can be reached ($name)', (tester) async {
+      await _openOnPhone(tester, statusBar: statusBar);
+
+      final sheet = tester.getRect(find.byType(NewPrayerRequestSheet));
+      expect(sheet.top, greaterThanOrEqualTo(statusBar));
+
+      final last = find.text('Intention 10');
+      await tester.ensureVisible(last);
+      await tester.pumpAndSettle();
+      final submitTop = tester.getTopLeft(find.byType(ElevatedButton)).dy;
+      expect(tester.getBottomLeft(last).dy, lessThanOrEqualTo(submitTop));
+      // The button itself stays above the keyboard.
+      expect(
+        tester.getBottomLeft(find.byType(ElevatedButton)).dy,
+        lessThanOrEqualTo(852 - 336),
+      );
+    });
+  }
+
   testWidgets('the hint follows the selected intention', (tester) async {
     await _pump(tester, intentions: Future.value([_calm, _overcome]));
     await tester.pumpAndSettle();

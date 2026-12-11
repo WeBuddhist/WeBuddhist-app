@@ -70,6 +70,9 @@ class NewPrayerRequestSheet extends ConsumerStatefulWidget {
       context: context,
       useRootNavigator: true,
       isScrollControlled: true,
+      // Keeps the sheet below the status bar: without it the route hides
+      // the top inset and the sheet can grow behind the clock on iPhone.
+      useSafeArea: true,
       backgroundColor: Colors.transparent,
       barrierColor: Colors.black.withValues(alpha: 0.5),
       builder:
@@ -329,47 +332,41 @@ class _NewPrayerRequestSheetState extends ConsumerState<NewPrayerRequestSheet> {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final size = MediaQuery.sizeOf(context);
     final keyboardInset = MediaQuery.viewInsetsOf(context).bottom;
-    final topInset = MediaQuery.viewPaddingOf(context).top;
-    // Sized to content; capped so the keyboard can never push it past the
-    // status bar, and the middle scrolls when that cap bites.
-    final maxHeight = size.height - topInset - keyboardInset - 24;
 
+    // Sized to content. The route's safe area stops it below the status
+    // bar, and the middle scrolls when the keyboard leaves too little room.
     return Padding(
       padding: EdgeInsets.only(bottom: keyboardInset),
-      child: ConstrainedBox(
-        constraints: BoxConstraints(maxHeight: maxHeight),
-        child: Container(
-          decoration: BoxDecoration(
-            color: isDark ? AppColors.cardDark : AppColors.surfaceWhite,
-            borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
-          ),
-          child: SafeArea(
-            top: false,
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                _buildHeader(context, isDark),
-                Flexible(
-                  child: SingleChildScrollView(
-                    keyboardDismissBehavior:
-                        ScrollViewKeyboardDismissBehavior.onDrag,
-                    padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        _buildBodyField(context, isDark),
-                        const SizedBox(height: 20),
-                        _buildIntentionSection(context, isDark),
-                      ],
-                    ),
+      child: Container(
+        decoration: BoxDecoration(
+          color: isDark ? AppColors.cardDark : AppColors.surfaceWhite,
+          borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
+        ),
+        child: SafeArea(
+          top: false,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              _buildHeader(context, isDark),
+              Flexible(
+                child: SingleChildScrollView(
+                  keyboardDismissBehavior:
+                      ScrollViewKeyboardDismissBehavior.onDrag,
+                  padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      _buildBodyField(context, isDark),
+                      const SizedBox(height: 20),
+                      _buildIntentionSection(context, isDark),
+                    ],
                   ),
                 ),
-                _buildSubmit(context, isDark),
-              ],
-            ),
+              ),
+              _buildSubmit(context, isDark),
+            ],
           ),
         ),
       ),
