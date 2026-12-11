@@ -1446,28 +1446,21 @@ class _GroupProfileBodyState extends ConsumerState<GroupProfileBody>
 
     // Its admins see the malas they asked the WeBuddhist team for above its
     // practices, while those are in review, and nothing until there are
-    // some. The space's own malas are not shown for now.
-    final showsRequests = _showsMalaRequests(profile);
-    final malasSection = SliverToBoxAdapter(
-      child:
-          showsRequests
-              ? SpaceMalasSection(spaceId: profile.id, showsRequests: true)
-              : const SizedBox.shrink(),
-    );
+    // some. Nobody else gets a Malas section: the space's own malas are not
+    // shown for now.
     final hasMalas =
-        spaceMalaRequestsShown(
-          ref,
-          profile.id,
-          showsRequests: showsRequests,
-        ).isNotEmpty;
+        _showsMalaRequests(profile) &&
+        spaceMalaRequestsShown(ref, profile.id).isNotEmpty;
 
+    // Nothing to show a member: the tab is on its way out, and stays empty
+    // until the tab set catches up.
     if (practices.isEmpty &&
         chantBooks.isEmpty &&
         !chantBooksFailed &&
         !canManage) {
       return GroupProfileNestedTabScrollView(
         pageStorageKey: pageStorageKey,
-        slivers: [malasSection],
+        slivers: const [],
       );
     }
 
@@ -1544,14 +1537,18 @@ class _GroupProfileBodyState extends ConsumerState<GroupProfileBody>
                   practicesState.error != null &&
                   practicesState.practices.isEmpty,
               onRetryPractices: () => refreshGroupPractices(ref, profile.id),
-              header: hasMalas ? malasSection : null,
+              header: hasMalas
+                  ? SliverToBoxAdapter(
+                      child: SpaceMalasSection(spaceId: profile.id),
+                    )
+                  : null,
               onRequestMala: _isCommunityGroup(profile)
                   ? () => openAddSpaceMala(context, profile.id)
                   : null,
             )
           : GroupProfileNestedTabScrollView(
               pageStorageKey: pageStorageKey,
-              slivers: [malasSection, sections],
+              slivers: [sections],
             ),
     );
   }

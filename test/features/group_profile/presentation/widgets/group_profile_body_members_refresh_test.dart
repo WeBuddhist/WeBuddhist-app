@@ -67,6 +67,7 @@ class _FakeRemote extends GroupProfileRemoteDatasource {
   _FakeRemote() : super(dio: Dio());
 
   List<String> members = const [];
+  List<String> practices = const [];
   int memberCalls = 0;
   bool isMember = true;
 
@@ -90,7 +91,14 @@ class _FakeRemote extends GroupProfileRemoteDatasource {
     required int skip,
     required int limit,
     List<GroupPracticeType>? types,
-  }) async => {'practices': [], 'total': 0, 'skip': 0, 'limit': 20};
+  }) async => {
+    'practices': [
+      for (final name in practices) {'type': 'SERIES', 'group_name': name},
+    ],
+    'total': practices.length,
+    'skip': 0,
+    'limit': 20,
+  };
 
   @override
   Future<Map<String, dynamic>> fetchGroupMembersJson(
@@ -252,6 +260,31 @@ void main() {
     expect(find.text(l10n.tab_practices), findsNothing);
     expect(find.byType(SpaceMalasSection), findsNothing);
     expect(find.text('Green Tara'), findsNothing);
+    expect(malaReads, 0);
+    expect(requestReads, 0);
+    await unmount(tester);
+  });
+
+  testWidgets('a member sees the practices with no Malas section', (
+    tester,
+  ) async {
+    remote.practices = ['Morning sit'];
+    requests = const [
+      MalaRequest(
+        id: 'r1',
+        spaceId: 'g1',
+        status: MalaRequestStatus.inReview,
+        name: 'Test Tara',
+        beadsPerRound: 108,
+      ),
+    ];
+    await pump(tester);
+
+    final l10n = lookupAppLocalizations(const Locale('en'));
+    await tester.tap(find.text(l10n.tab_practices));
+    await tester.pumpAndSettle();
+    expect(find.byType(SpaceMalasSection), findsNothing);
+    expect(find.text('Test Tara'), findsNothing);
     expect(malaReads, 0);
     expect(requestReads, 0);
     await unmount(tester);
