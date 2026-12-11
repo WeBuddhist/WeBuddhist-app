@@ -314,7 +314,16 @@ class RecitationLiveNotifier extends StateNotifier<RecitationLiveState>
         // differently when it lands on another text.
         final isSnapshot = _awaitingSnapshot;
         _awaitingSnapshot = false;
-        if (!position.isValid || !position.isNewerThan(state.position)) return;
+        // The connect snapshot is where the room is now, whatever its
+        // revision: a restarted server or a new session counts again from
+        // the start, and waiting for a higher one than the position kept
+        // from before would leave the page on that old verse, ignoring the
+        // operator, until the count caught up.
+        final stale =
+            isSnapshot
+                ? position == state.position
+                : !position.isNewerThan(state.position);
+        if (!position.isValid || stale) return;
         state = state.copyWith(
           connection: RecitationLiveConnection.connected,
           position: position,
