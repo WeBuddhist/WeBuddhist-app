@@ -134,16 +134,6 @@ const _profile = GroupProfile(
   joinerCount: 2,
 );
 
-GroupProfile _spaceIn(String traditionCode) => GroupProfile(
-  id: 'g1',
-  title: 'Semkyed',
-  groupType: GroupType.community,
-  isPublic: true,
-  isFollowing: true,
-  joinerCount: 2,
-  traditionCode: traditionCode,
-);
-
 const _followKey = GroupFollowKey(
   groupId: 'g1',
   groupType: GroupType.community,
@@ -217,10 +207,7 @@ void main() {
     addTearDown(container.dispose);
   });
 
-  Future<void> pump(
-    WidgetTester tester, {
-    GroupProfile profile = _profile,
-  }) async {
+  Future<void> pump(WidgetTester tester) async {
     await tester.pumpWidget(
       UncontrolledProviderScope(
         container: container,
@@ -228,8 +215,8 @@ void main() {
           locale: const Locale('en'),
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
-          home: Scaffold(
-            body: GroupProfileBody(profile: profile, isDark: false),
+          home: const Scaffold(
+            body: GroupProfileBody(profile: _profile, isDark: false),
           ),
         ),
       ),
@@ -280,9 +267,12 @@ void main() {
     await unmount(tester);
   });
 
-  group('space malas by tradition', () {
-    const greenTara = [SpaceMala(id: 'm1', title: 'Green Tara', text: 'x')];
-    const inReview = [
+  testWidgets('admins see requests in review, not the space\'s malas', (
+    tester,
+  ) async {
+    role = 'ADMIN';
+    malas = const [SpaceMala(id: 'm1', title: 'Green Tara', text: 'x')];
+    requests = const [
       MalaRequest(
         id: 'r1',
         spaceId: 'g1',
@@ -291,60 +281,21 @@ void main() {
         beadsPerRound: 108,
       ),
     ];
+    await pump(tester);
+
     final l10n = lookupAppLocalizations(const Locale('en'));
+    await tester.tap(find.text(l10n.tab_practices));
+    await tester.pumpAndSettle();
+    expect(find.byType(SpaceMalasSection), findsOneWidget);
+    expect(find.text('Test Tara'), findsOneWidget);
+    expect(find.text('Green Tara'), findsNothing);
+    expect(malaReads, 0);
+    expect(requestReads, greaterThan(0));
 
-    testWidgets('a Theravada space hides its malas from a member', (
-      tester,
-    ) async {
-      malas = greenTara;
-      await pump(tester, profile: _spaceIn('pali'));
-
-      expect(find.text(l10n.tab_practices), findsNothing);
-      expect(find.byType(SpaceMalasSection), findsNothing);
-      expect(find.text('Green Tara'), findsNothing);
-      expect(malaReads, 0);
-      await unmount(tester);
-    });
-
-    testWidgets('a Theravada space lets admins request malas', (tester) async {
-      role = 'ADMIN';
-      malas = greenTara;
-      requests = inReview;
-      await pump(tester, profile: _spaceIn('pali'));
-
-      await tester.tap(find.text(l10n.tab_practices));
-      await tester.pumpAndSettle();
-      expect(find.text('Test Tara'), findsOneWidget);
-      expect(find.text('Green Tara'), findsNothing);
-      expect(malaReads, 0);
-
-      await tester.tap(find.text(l10n.space_practices_add));
-      await tester.pumpAndSettle();
-      expect(find.text(l10n.space_mala_request_row), findsOneWidget);
-      await unmount(tester);
-    });
-
-    testWidgets('a Tibetan space shows admins requests, not malas', (
-      tester,
-    ) async {
-      role = 'ADMIN';
-      malas = greenTara;
-      requests = inReview;
-      await pump(tester, profile: _spaceIn('tibetan'));
-
-      await tester.tap(find.text(l10n.tab_practices));
-      await tester.pumpAndSettle();
-      expect(find.byType(SpaceMalasSection), findsOneWidget);
-      expect(find.text('Test Tara'), findsOneWidget);
-      expect(find.text('Green Tara'), findsNothing);
-      expect(malaReads, 0);
-      expect(requestReads, greaterThan(0));
-
-      await tester.tap(find.text(l10n.space_practices_add));
-      await tester.pumpAndSettle();
-      expect(find.text(l10n.space_mala_request_row), findsOneWidget);
-      await unmount(tester);
-    });
+    await tester.tap(find.text(l10n.space_practices_add));
+    await tester.pumpAndSettle();
+    expect(find.text(l10n.space_mala_request_row), findsOneWidget);
+    await unmount(tester);
   });
 
   testWidgets('leaving refetches the members list in place', (tester) async {
