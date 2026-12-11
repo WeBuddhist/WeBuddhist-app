@@ -14,6 +14,7 @@ import 'package:flutter_pecha/features/reader/presentation/providers/reader_sett
 import 'package:flutter_pecha/features/reader/presentation/widgets/reader_settings/reader_languages_sheet.dart';
 import 'package:flutter_pecha/features/reader/presentation/widgets/reader_settings/reader_sheet.dart';
 import 'package:flutter_pecha/shared/widgets/app_toggle_switch.dart';
+import 'package:flutter_pecha/features/reader/domain/transliteration/stored_transliteration.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -45,6 +46,17 @@ const _mongolian = ReaderLanguageOption(
 /// Languages and editions per text: the refuge prayer is translated into
 /// Chinese only; the aspiration prayer into Chinese and Mongolian.
 class _FakeSettings implements ReaderSettingsRemoteDatasource {
+  @override
+  Future<List<StoredTransliteration>> fetchTransliterations({
+    required String textId,
+  }) async => const [];
+
+  @override
+  Future<Map<String, String>> fetchTransliterationLines({
+    required String textId,
+    required String transliterationId,
+  }) async => const {};
+
   final languages = <String, List<ReaderLanguageOption>>{
     'refuge': const [_chinese],
     'aspiration': const [_chinese, _mongolian],

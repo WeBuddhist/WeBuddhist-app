@@ -22,6 +22,7 @@ import 'package:flutter_pecha/features/texts/presentation/providers/texts_provid
 import 'package:flutter_pecha/features/texts/presentation/providers/use_case_providers.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_pecha/features/reader/constants/reader_constants.dart';
+import 'package:flutter_pecha/features/reader/domain/transliteration/stored_transliteration.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fpdart/fpdart.dart';
 
@@ -29,6 +30,17 @@ import 'fakes/fake_local_storage.dart';
 
 /// E1 is the English translation of the Tibetan root edition E2.
 class _FakeSettings implements ReaderSettingsRemoteDatasource {
+  @override
+  Future<List<StoredTransliteration>> fetchTransliterations({
+    required String textId,
+  }) async => const [];
+
+  @override
+  Future<Map<String, String>> fetchTransliterationLines({
+    required String textId,
+    required String transliterationId,
+  }) async => const {};
+
   /// Editions listed per language, first one first.
   final versions = <String, List<ReaderVersionDetail>>{};
 

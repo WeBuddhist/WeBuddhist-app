@@ -112,7 +112,11 @@ class _SwipeNavigationWrapperState
     final scope = widget.params.settingsScope;
     final scriptId = ref.watch(
       readerOriginalScriptProvider(
-        ReaderScriptScope(scope: scope, language: language),
+        ReaderScriptScope(
+          scope: scope,
+          language: language,
+          editionId: widget.textDetail.id,
+        ),
       ),
     );
     final dualSettings = ref.watch(readerDualSettingsProvider(scope));

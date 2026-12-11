@@ -9731,6 +9731,13 @@ class TolgeeAppLocalizations extends AppLocalizations {
       );
 
   @override
+  String get reader_transliteration_stale => TolgeeBridge.get(
+    localeName,
+    'reader_transliteration_stale',
+    () => _fallback.reader_transliteration_stale,
+  );
+
+  @override
   String reader_show_script_in(String language) => TolgeeBridge.format(
     localeName,
     'reader_show_script_in',

@@ -11,6 +11,7 @@ import 'package:flutter_pecha/features/reader/presentation/providers/reader_dual
 import 'package:flutter_pecha/features/reader/presentation/providers/reader_notifier.dart';
 import 'package:flutter_pecha/features/reader/presentation/providers/reader_script_preference_provider.dart';
 import 'package:flutter_pecha/features/reader/presentation/providers/reader_settings_providers.dart';
+import 'package:flutter_pecha/features/reader/presentation/providers/reader_stored_transliteration_provider.dart';
 import 'package:flutter_pecha/features/reader/presentation/utils/reader_secondary_version.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -131,6 +132,7 @@ class ReaderInitialLayoutApplier {
           ref: ref,
           params: params,
           textLanguage: textLanguage,
+          textVersionId: textVersionId,
           translationLanguages: const [],
         );
       }
@@ -200,6 +202,7 @@ class ReaderInitialLayoutApplier {
     required WidgetRef ref,
     required ReaderParams params,
     required String textLanguage,
+    required String textVersionId,
     required List<String> translationLanguages,
   }) {
     final scope = params.settingsScope;
@@ -216,6 +219,13 @@ class ReaderInitialLayoutApplier {
               .read(transliterationServiceProvider)
               .converterFor(textLanguage)
               ?.scripts ??
+          const [],
+      // Loaded with the first page (`ReaderNotifier`); a list still on its
+      // way only costs the default its stored transliteration.
+      storedTransliterations:
+          ref
+              .read(readerStoredTransliterationsProvider(textVersionId))
+              .valueOrNull ??
           const [],
       listLanguage: listLanguage,
     );
@@ -239,6 +249,7 @@ class ReaderInitialLayoutApplier {
       ref: ref,
       params: params,
       textLanguage: textLanguage,
+      textVersionId: textVersionId,
       translationLanguages: translationLanguages,
     );
     if (layout == null) return;

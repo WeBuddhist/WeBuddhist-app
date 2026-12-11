@@ -1478,6 +1478,7 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen>
       context,
       scope: _activeParams.settingsScope,
       originalLanguage: state.textDetail?.language,
+      originalEditionId: state.textDetail?.id,
       onChangeLanguages: () => _openLanguagesSheet(context),
     );
   }

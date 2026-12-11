@@ -8495,6 +8495,12 @@ abstract class AppLocalizations {
   /// **'{current} / {total}'**
   String reader_count_position(String current, String total);
 
+  /// Note under the script chips of the reader's Languages sheet when the chosen stored transliteration was made before the original text was last edited
+  ///
+  /// In en, this message translates to:
+  /// **'This transliteration may be out of date.'**
+  String get reader_transliteration_stale;
+
   /// No description provided for @reader_show_script_in.
   ///
   /// In en, this message translates to:

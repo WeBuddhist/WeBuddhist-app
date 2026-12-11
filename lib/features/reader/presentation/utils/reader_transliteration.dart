@@ -3,6 +3,7 @@ import 'package:flutter_pecha/features/reader/data/models/reader_settings_scope.
 import 'package:flutter_pecha/features/reader/domain/transliteration/transliteration_service.dart';
 import 'package:flutter_pecha/features/reader/presentation/providers/reader_dual_settings_provider.dart';
 import 'package:flutter_pecha/features/reader/presentation/providers/reader_script_preference_provider.dart';
+import 'package:flutter_pecha/features/reader/presentation/providers/reader_stored_transliteration_provider.dart';
 import 'package:flutter_pecha/shared/utils/helper_functions.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -17,21 +18,53 @@ class PrimarySegmentHtml {
   final String fontLanguage;
 }
 
-/// Normalises [content] and transliterates it into the script the user picked
-/// for [language] in the reader [scope], when they picked one. Watches only
-/// that language's pick.
+/// Normalises [content] and shows it the way the user picked for [language]
+/// in the reader [scope]: in a transliteration the library stores for
+/// [editionId], when the text has any; else transliterated on the phone into
+/// the script they picked, when they picked one. Watches only that
+/// language's pick, and of a stored transliteration only this verse's line.
+///
+/// [editionId] is the edition on screen as the original and [segmentId] the
+/// verse's id in it; without them only the on-phone scripts apply. A verse
+/// the stored transliteration has no line for (a yig-chung instruction), or
+/// whose lines are still on their way, is shown as written.
 PrimarySegmentHtml primarySegmentHtml(
   WidgetRef ref, {
   required String? content,
   required String language,
   required ReaderSettingsScope scope,
+  String? editionId,
+  String? segmentId,
 }) {
   final html = normalizeSegmentHtml(content);
-  final scriptId = ref.watch(
-    readerOriginalScriptProvider(
-      ReaderScriptScope(scope: scope, language: language),
-    ),
+  final scriptScope = ReaderScriptScope(
+    scope: scope,
+    language: language,
+    editionId: editionId,
   );
+  final stored =
+      editionId == null
+          ? null
+          : ref.watch(readerStoredTransliterationProvider(scriptScope));
+  if (stored != null) {
+    final line =
+        segmentId == null
+            ? null
+            : ref.watch(
+              readerStoredTransliterationLinesProvider((
+                editionId: editionId!,
+                transliterationId: stored.editionId,
+              )).select((lines) => lines.valueOrNull?[segmentId]),
+            );
+    if (line == null) {
+      return PrimarySegmentHtml(html: html, fontLanguage: language);
+    }
+    return PrimarySegmentHtml(
+      html: normalizeSegmentHtml(line),
+      fontLanguage: stored.fontLanguage,
+    );
+  }
+  final scriptId = ref.watch(readerOriginalScriptProvider(scriptScope));
   if (scriptId == null) {
     return PrimarySegmentHtml(html: html, fontLanguage: language);
   }

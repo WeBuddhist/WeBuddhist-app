@@ -2750,6 +2750,10 @@
       }
     }
   },
+  "reader_transliteration_stale": "This transliteration may be out of date.",
+  "@reader_transliteration_stale": {
+    "description": "Note under the script chips of the reader's Languages sheet when the chosen stored transliteration was made before the original text was last edited"
+  },
   "reader_show_script_in": "Show {language} in",
   "@reader_show_script_in": {
     "placeholders": {

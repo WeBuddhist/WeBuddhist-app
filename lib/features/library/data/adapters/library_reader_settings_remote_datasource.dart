@@ -4,6 +4,7 @@ import 'package:flutter_pecha/features/reader/data/datasource/reader_settings_re
 import 'package:flutter_pecha/features/reader/data/models/reader_language_option.dart';
 import 'package:flutter_pecha/features/reader/data/models/reader_script_option.dart';
 import 'package:flutter_pecha/features/reader/data/models/reader_version_detail.dart';
+import 'package:flutter_pecha/features/reader/domain/transliteration/stored_transliteration.dart';
 
 /// The share of the original's verses a translation edition must have a
 /// counterpart for to be offered. A few lines (a homage the library holds in
@@ -155,6 +156,32 @@ class LibraryReaderSettingsRemoteDatasource
       parentId: await _rootEditionId(text),
       sourceLink: edition.source,
     );
+  }
+
+  @override
+  Future<List<StoredTransliteration>> fetchTransliterations({
+    required String textId,
+  }) async {
+    final editions = await _library.getTransliterations(textId);
+    return [
+      for (final edition in editions)
+        StoredTransliteration.fromLibrary(
+          editionId: edition.id,
+          script: edition.script,
+          phoneticsFor: edition.phoneticsFor,
+          source: edition.source,
+          stale: edition.transliterationOf?.stale ?? false,
+        ),
+    ];
+  }
+
+  @override
+  Future<Map<String, String>> fetchTransliterationLines({
+    required String textId,
+    required String transliterationId,
+  }) async {
+    final edition = await _library.resolveEdition(textId);
+    return _library.getTransliterationLines(edition.id, transliterationId);
   }
 
   static bool _isRoot(LibraryText text) =>

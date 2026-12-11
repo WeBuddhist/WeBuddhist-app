@@ -2,6 +2,7 @@ import 'package:flutter_pecha/features/reader/domain/layout/reader_initial_layou
 import 'package:flutter_pecha/features/reader/domain/layout/reader_layout_context.dart';
 import 'package:flutter_pecha/features/reader/domain/transliteration/script_converter.dart';
 import 'package:flutter_pecha/features/reader/domain/transliteration/transliteration_service.dart';
+import 'package:flutter_pecha/features/reader/domain/transliteration/stored_transliteration.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -602,6 +603,44 @@ void main() {
 
     test('a blank fallback yields nothing to try', () {
       expect(translationCandidates(fallback: ' '), isEmpty);
+    });
+  });
+
+  group('stored transliterations', () {
+    const chinese = StoredTransliteration(
+      editionId: 'zh-ed',
+      script: 'Hant',
+      audience: 'zh',
+    );
+    const english = StoredTransliteration(
+      editionId: 'en-ed',
+      script: 'Latn',
+      audience: 'en',
+    );
+
+    ReaderInitialLayout? event(String ui) => resolveInitialLayout(
+      context: ReaderLayoutContext.event,
+      textLanguage: 'bo',
+      uiLanguage: ui,
+      translationLanguages: const ['en', 'zh'],
+      converterScripts: tibetanScripts,
+      storedTransliterations: const [chinese, english],
+    );
+
+    test('an event shows the one written for the reader\'s language', () {
+      // No converter writes Tibetan in Chinese characters; the library's
+      // reviewed transliteration does.
+      expect(event('zh')!.originalScriptId, chinese.pickId);
+      expect(event('en')!.originalScriptId, english.pickId);
+    });
+
+    test('a reader it has none for keeps the on-phone default', () {
+      // The page then resolves that pick against what the text does have.
+      expect(event('hi')!.originalScriptId, startsWith('phonetic'));
+    });
+
+    test('a Tibetan reader still reads the text as written', () {
+      expect(event('bo'), const ReaderInitialLayout.asWritten());
     });
   });
 }

@@ -8,7 +8,15 @@ class LibraryText {
   final String? commentaryOf;
   final String? translationOf;
   final String? license;
+
+  /// The editions the text is read in. The library also lists the text's
+  /// [transliterations] among its editions (and first); they are left out
+  /// here, since a transliteration is shown through the edition it renders,
+  /// never opened or counted as an edition of its own.
   final List<String> editions;
+
+  /// Ids of the text's stored transliteration editions.
+  final List<String> transliterations;
   final List<String> translations;
   final List<String> commentaries;
   final List<String> tagIds;
@@ -24,6 +32,7 @@ class LibraryText {
     this.translationOf,
     this.license,
     this.editions = const [],
+    this.transliterations = const [],
     this.translations = const [],
     this.commentaries = const [],
     this.tagIds = const [],
@@ -31,6 +40,8 @@ class LibraryText {
   });
 
   factory LibraryText.fromJson(Map<String, dynamic> json) {
+    final transliterations = stringListFromJson(json['transliterations']);
+    final skipped = transliterations.toSet();
     return LibraryText(
       id: json['id'] as String,
       title: stringMapFromJson(json['title']),
@@ -38,7 +49,11 @@ class LibraryText {
       commentaryOf: json['commentary_of'] as String?,
       translationOf: json['translation_of'] as String?,
       license: json['license'] as String?,
-      editions: stringListFromJson(json['editions']),
+      editions: [
+        for (final id in stringListFromJson(json['editions']))
+          if (!skipped.contains(id)) id,
+      ],
+      transliterations: transliterations,
       translations: stringListFromJson(json['translations']),
       commentaries: stringListFromJson(json['commentaries']),
       tagIds: stringListFromJson(json['tag_ids']),

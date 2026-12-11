@@ -4,10 +4,28 @@ import 'package:flutter_pecha/features/reader/data/datasource/reader_settings_re
 import 'package:flutter_pecha/features/reader/data/models/reader_language_option.dart';
 import 'package:flutter_pecha/features/reader/data/models/reader_script_option.dart';
 import 'package:flutter_pecha/features/reader/data/models/reader_version_detail.dart';
+import 'package:flutter_pecha/features/reader/domain/transliteration/stored_transliteration.dart';
 
 /// Languages and versions served from memory. A language missing from
 /// [versions] fails the way a network error would.
 class FakeReaderSettingsDatasource implements ReaderSettingsRemoteDatasource {
+  /// Stored transliterations by edition id; an edition not listed has none.
+  final Map<String, List<StoredTransliteration>> transliterations = {};
+
+  /// Lines by transliteration edition id, each by verse segment id.
+  final Map<String, Map<String, String>> transliterationLines = {};
+
+  @override
+  Future<List<StoredTransliteration>> fetchTransliterations({
+    required String textId,
+  }) async => transliterations[textId] ?? const [];
+
+  @override
+  Future<Map<String, String>> fetchTransliterationLines({
+    required String textId,
+    required String transliterationId,
+  }) async => transliterationLines[transliterationId] ?? const {};
+
   FakeReaderSettingsDatasource({
     required this.languages,
     required this.versions,
