@@ -172,7 +172,9 @@ class _GroupProfileBodyState extends ConsumerState<GroupProfileBody>
 
   /// Whether the space's own malas are asked for. They are for members, so
   /// only a signed-in member the server confirmed asks (the ⋮ menu's rule).
+  /// A Theravada space has none.
   bool _showsSpaceMalas(GroupProfile profile) {
+    if (profile.isTheravada) return false;
     final authState = ref.watch(authProvider);
     return showsGroupMemberMenu(
       followState: ref.watch(
@@ -1566,7 +1568,8 @@ class _GroupProfileBodyState extends ConsumerState<GroupProfileBody>
                   practicesState.practices.isEmpty,
               onRetryPractices: () => refreshGroupPractices(ref, profile.id),
               header: hasMalas ? malasSection : null,
-              onRequestMala: _isCommunityGroup(profile)
+              onRequestMala:
+                  _isCommunityGroup(profile) && !profile.isTheravada
                   ? () => openAddSpaceMala(context, profile.id)
                   : null,
             )

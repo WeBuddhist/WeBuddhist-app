@@ -17,6 +17,7 @@ class GroupProfileModel {
   final int followerCount;
   final int memberCount;
   final GroupJoinRequestStatus? myJoinRequestStatus;
+  final String? traditionCode;
 
   GroupProfileModel({
     required this.id,
@@ -34,9 +35,11 @@ class GroupProfileModel {
     this.followerCount = 0,
     this.memberCount = 0,
     this.myJoinRequestStatus,
+    this.traditionCode,
   });
 
   factory GroupProfileModel.fromJson(Map<String, dynamic> json) {
+    final tradition = json['tradition'];
     return GroupProfileModel(
       id: json['id'] as String? ?? '',
       slug: json['slug'] as String? ?? '',
@@ -68,6 +71,10 @@ class GroupProfileModel {
       myJoinRequestStatus: GroupJoinRequestStatus.fromApi(
         json['my_join_request_status'] as String?,
       ),
+      traditionCode:
+          tradition is Map<String, dynamic>
+              ? tradition['code'] as String?
+              : null,
     );
   }
 
@@ -91,6 +98,7 @@ class GroupProfileModel {
       followerCount: followerCount,
       memberCount: memberCount,
       myJoinRequestStatus: myJoinRequestStatus,
+      traditionCode: traditionCode,
     );
   }
 
