@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_pecha/core/error/user_error_text.dart';
 import 'package:flutter_pecha/core/analytics/share_analytics.dart';
 import 'package:flutter_pecha/core/constants/app_assets.dart';
 import 'package:flutter_pecha/core/deep_linking/deep_link_url_builder.dart';
@@ -38,7 +39,12 @@ import 'package:flutter_pecha/features/group_profile/presentation/widgets/group_
 import 'package:flutter_pecha/features/group_profile/presentation/widgets/group_notification_settings_drawer.dart';
 import 'package:flutter_pecha/features/group_profile/presentation/widgets/group_join_requests_row.dart';
 import 'package:flutter_pecha/features/group_profile/presentation/widgets/group_reports_row.dart';
+import 'package:flutter_pecha/env.dart';
 import 'package:flutter_pecha/features/group_profile/presentation/widgets/group_profile_events_tab.dart';
+import 'package:flutter_pecha/features/group_profile/presentation/widgets/group_profile_learn_tab.dart';
+import 'package:flutter_pecha/features/learn/presentation/providers/space_reels_providers.dart';
+import 'package:flutter_pecha/features/learn/presentation/screens/learn_screen.dart';
+import 'package:flutter_pecha/features/learn/presentation/widgets/space_reel_feed.dart';
 import 'package:flutter_pecha/features/group_profile/presentation/utils/group_event_draft_mapper.dart';
 import 'package:flutter_pecha/features/group_profile/presentation/utils/group_profile_link_utils.dart';
 import 'package:flutter_pecha/features/group_profile/presentation/widgets/group_profile_links_drawer.dart';
@@ -79,19 +85,25 @@ class GroupProfileBody extends ConsumerStatefulWidget {
   /// Read once, when the tabs are first laid out.
   final bool startCollapsed;
 
+  /// Set when the space was opened from a reel in the Learn feed: the page
+  /// opens on its Learn tab with that reel marked "Just watched". Read once,
+  /// when the tabs are first laid out.
+  final String? justWatchedReelId;
+
   const GroupProfileBody({
     super.key,
     required this.profile,
     required this.isDark,
     this.onSeriesTap,
     this.startCollapsed = false,
+    this.justWatchedReelId,
   });
 
   @override
   ConsumerState<GroupProfileBody> createState() => _GroupProfileBodyState();
 }
 
-enum _GroupProfileTab { posts, events, practices, members }
+enum _GroupProfileTab { posts, learn, events, practices, members }
 
 /// Matches the back-button row height in [GroupProfileScreen].
 const _groupProfileAppBarHeight = 56.0;
@@ -114,6 +126,10 @@ class _GroupProfileBodyState extends ConsumerState<GroupProfileBody>
   /// Set once the member scrolls the collapsed page (or scrolled before it
   /// could collapse), so [startCollapsed] never fights their own scrolling.
   bool _collapseSettled = false;
+
+  /// The Learn tab has tried to bring [GroupProfileBody.justWatchedReelId]
+  /// on screen. Kept here, as the tab itself is rebuilt on every visit.
+  bool _justWatchedRevealTried = false;
 
   /// Last tab reported, so settling twice or rebuilding the controller when
   /// the tab set changes does not report the same tab again.
@@ -161,8 +177,10 @@ class _GroupProfileBodyState extends ConsumerState<GroupProfileBody>
     if (ref.exists(groupReportsProvider(profile.id))) {
       ref.read(groupReportsProvider(profile.id).notifier).loadInitial();
     }
-    ref.invalidate(spaceMalasProvider(profile.id));
     ref.invalidate(spaceMalaRequestsInReviewProvider(profile.id));
+    if (ref.exists(spaceReelsProvider(profile.id))) {
+      ref.read(spaceReelsProvider(profile.id).notifier).refresh();
+    }
     return refreshGroupProfilePage(
       ref: ref,
       groupId: profile.id,
@@ -170,9 +188,18 @@ class _GroupProfileBodyState extends ConsumerState<GroupProfileBody>
     );
   }
 
-  /// Whether the space's own malas are asked for. They are for members, so
-  /// only a signed-in member the server confirmed asks (the ⋮ menu's rule).
-  bool _showsSpaceMalas(GroupProfile profile) {
+  /// Whether the space can ask the WeBuddhist team for malas: a community
+  /// space, and not a Theravada one, which has no malas.
+  bool _hasMalaRequests(GroupProfile profile) =>
+      _isCommunityGroup(profile) && !profile.isTheravada;
+
+  /// Whether the malas the space asked the WeBuddhist team for, still in
+  /// review, are shown: to a signed-in member the server confirmed (the ⋮
+  /// menu's rule) who manages the practices of a space that
+  /// [_hasMalaRequests]. The space's own malas are not shown for now.
+  bool _showsMalaRequests(GroupProfile profile) {
+    if (!_hasMalaRequests(profile)) return false;
+    if (!ref.watch(canManageSpacePracticesProvider(profile.id))) return false;
     final authState = ref.watch(authProvider);
     return showsGroupMemberMenu(
       followState: ref.watch(
@@ -233,6 +260,12 @@ class _GroupProfileBodyState extends ConsumerState<GroupProfileBody>
         ? _visibleTabs[previous.index]
         : null;
     var initialIndex = selectedTab == null ? -1 : tabs.indexOf(selectedTab);
+    // Opened from a reel in the Learn feed: start on its Learn tab.
+    if (initialIndex < 0 &&
+        previous == null &&
+        widget.justWatchedReelId != null) {
+      initialIndex = tabs.indexOf(_GroupProfileTab.learn);
+    }
     if (initialIndex < 0) initialIndex = tabs.indexOf(_GroupProfileTab.posts);
     if (initialIndex < 0) {
       initialIndex = tabs.indexOf(_GroupProfileTab.practices);
@@ -551,19 +584,6 @@ class _GroupProfileBodyState extends ConsumerState<GroupProfileBody>
         (chantBooksAsync.isLoading &&
             !chantBooksAsync.hasValue &&
             !chantBooksAsync.hasError);
-    // The space's malas live in the Practices tab too, so a space with malas
-    // and no practices still gets the tab. A failed list counts as none.
-    final showsMalas = _showsSpaceMalas(profile);
-    final malasAsync =
-        showsMalas ? ref.watch(spaceMalasProvider(profile.id)) : null;
-    final hasMalas =
-        malasAsync?.valueOrNull?.fold((_) => false, (m) => m.isNotEmpty) ??
-        false;
-    final isMalasLoading =
-        malasAsync != null &&
-        malasAsync.isLoading &&
-        !malasAsync.hasValue &&
-        !malasAsync.hasError;
     // Admins keep the tab without practices, to add the first one.
     final canManagePractices = ref.watch(
       canManageSpacePracticesProvider(profile.id),
@@ -605,17 +625,48 @@ class _GroupProfileBodyState extends ConsumerState<GroupProfileBody>
             !permissionAsync.hasError) ||
         (hasCreatePermission && isPrivateGroupMembershipLoading(followState));
 
+    // The space's reels. A failed list counts as none, except for those who
+    // may post, who keep the tab to retry (reel routes are not live
+    // everywhere yet, so a failure must not add a tab for every reader).
+    // Only what the tab set needs, so a like or a page loading in the grid
+    // doesn't rebuild the page.
+    //
+    // Where Learn is switched off (LEARN_TAB_ENABLED; dev has no reel
+    // routes) there is no Learn tab and no request, so the tabs don't wait
+    // on reels and admins don't get an empty tab.
+    final learnEnabled = Env.learnTabEnabled;
+    final (reelsLoaded, reelsRequested, hasReels) = learnEnabled
+        ? ref.watch(
+            spaceReelsProvider(profile.id).select(
+              (s) => (
+                s.hasLoaded,
+                s.hasLoaded || s.isLoading,
+                s.reels.isNotEmpty,
+              ),
+            ),
+          )
+        : (true, true, false);
+    if (!reelsRequested) {
+      Future.microtask(() {
+        if (mounted) {
+          ref.read(spaceReelsProvider(profile.id).notifier).ensureLoaded();
+        }
+      });
+    }
+    final isReelsLoading = !reelsLoaded;
+
     // Wait for every section before laying out the tabs, otherwise tabs would
     // pop in and out as each request settles.
     final isTabDataLoading =
         isPracticesLoading ||
         isEventsLoading ||
         isPostsLoading ||
-        isMalasLoading;
+        isReelsLoading;
     final tabs = <_GroupProfileTab>[
       if (hasPosts || canPost) _GroupProfileTab.posts,
+      if (learnEnabled && (hasReels || canPost)) _GroupProfileTab.learn,
       if (hasEvents || canPost) _GroupProfileTab.events,
-      if (hasPractices || hasMalas || canManagePractices)
+      if (hasPractices || canManagePractices)
         _GroupProfileTab.practices,
       _GroupProfileTab.members,
     ];
@@ -927,6 +978,18 @@ class _GroupProfileBodyState extends ConsumerState<GroupProfileBody>
         onCreatePost: () => _onCreatePost(profile),
         onEditPost: (post) => _onEditPost(profile, post),
       ),
+      _GroupProfileTab.learn => GroupProfileLearnTab(
+        spaceId: profile.id,
+        isDark: isDark,
+        lineHeight: lineHeight,
+        pageStorageKey: pageStorageKey,
+        justWatchedReelId: widget.justWatchedReelId,
+        claimReveal: () {
+          if (_justWatchedRevealTried) return false;
+          return _justWatchedRevealTried = true;
+        },
+        onOpenReel: (index) => _openSpaceReels(profile, index),
+      ),
       _GroupProfileTab.events => GroupProfileEventsTab(
         groupId: profile.id,
         isDark: isDark,
@@ -950,6 +1013,19 @@ class _GroupProfileBodyState extends ConsumerState<GroupProfileBody>
         pageStorageKey: pageStorageKey,
       ),
     };
+  }
+
+  /// The space's reels full screen, from the tapped one, with the Learn
+  /// feed's pages and actions.
+  void _openSpaceReels(GroupProfile profile, int index) {
+    Navigator.of(context, rootNavigator: true).push(
+      MaterialPageRoute<void>(
+        builder:
+            (_) => LearnScreen(
+              space: SpaceReelsArgs(spaceId: profile.id, initialIndex: index),
+            ),
+      ),
+    );
   }
 
   bool _canPublishPosts(GroupProfile profile) {
@@ -1413,6 +1489,7 @@ class _GroupProfileBodyState extends ConsumerState<GroupProfileBody>
   String _tabLabel(_GroupProfileTab tab, GroupProfile profile) {
     return switch (tab) {
       _GroupProfileTab.posts => context.l10n.group_tab_posts,
+      _GroupProfileTab.learn => context.l10n.group_tab_learn,
       _GroupProfileTab.events => context.l10n.group_tab_events,
       _GroupProfileTab.practices => context.l10n.tab_practices,
       _GroupProfileTab.members =>
@@ -1455,40 +1532,23 @@ class _GroupProfileBodyState extends ConsumerState<GroupProfileBody>
       );
     }
 
-    // The space's own malas sit above its practices, and draw nothing
-    // until there are some. Its admins also see the malas they asked the
-    // WeBuddhist team for, while those are in review.
-    final showsMalas = _showsSpaceMalas(profile);
-    final showsRequests = showsMalas && canManage && _isCommunityGroup(profile);
-    final malasSection = SliverToBoxAdapter(
-      child:
-          showsMalas
-              ? SpaceMalasSection(
-                spaceId: profile.id,
-                showsRequests: showsRequests,
-              )
-              : const SizedBox.shrink(),
-    );
+    // Its admins see the malas they asked the WeBuddhist team for above its
+    // practices, while those are in review, and nothing until there are
+    // some. Nobody else gets a Malas section: the space's own malas are not
+    // shown for now.
     final hasMalas =
-        showsMalas &&
-        ((ref
-                    .watch(spaceMalasProvider(profile.id))
-                    .valueOrNull
-                    ?.fold((_) => false, (malas) => malas.isNotEmpty) ??
-                false) ||
-            spaceMalaRequestsShown(
-              ref,
-              profile.id,
-              showsRequests: showsRequests,
-            ).isNotEmpty);
+        _showsMalaRequests(profile) &&
+        spaceMalaRequestsShown(ref, profile.id).isNotEmpty;
 
+    // Nothing to show a member: the tab is on its way out, and stays empty
+    // until the tab set catches up.
     if (practices.isEmpty &&
         chantBooks.isEmpty &&
         !chantBooksFailed &&
         !canManage) {
       return GroupProfileNestedTabScrollView(
         pageStorageKey: pageStorageKey,
-        slivers: [malasSection],
+        slivers: const [],
       );
     }
 
@@ -1565,14 +1625,18 @@ class _GroupProfileBodyState extends ConsumerState<GroupProfileBody>
                   practicesState.error != null &&
                   practicesState.practices.isEmpty,
               onRetryPractices: () => refreshGroupPractices(ref, profile.id),
-              header: hasMalas ? malasSection : null,
-              onRequestMala: _isCommunityGroup(profile)
+              header: hasMalas
+                  ? SliverToBoxAdapter(
+                      child: SpaceMalasSection(spaceId: profile.id),
+                    )
+                  : null,
+              onRequestMala: _hasMalaRequests(profile)
                   ? () => openAddSpaceMala(context, profile.id)
                   : null,
             )
           : GroupProfileNestedTabScrollView(
               pageStorageKey: pageStorageKey,
-              slivers: [malasSection, sections],
+              slivers: [sections],
             ),
     );
   }
@@ -1834,9 +1898,11 @@ class _GroupProfileBodyState extends ConsumerState<GroupProfileBody>
     }
 
     final state = ref.read(seriesEnrollmentProvider(series.id));
-    final message = state is SeriesEnrollmentFailure
-        ? state.failure.message
-        : context.l10n.series_enroll_error;
+    final message = actionErrorTextOr(
+      context.l10n,
+      state is SeriesEnrollmentFailure ? state.failure : null,
+      context.l10n.series_enroll_error,
+    );
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(content: Text(message), backgroundColor: Colors.red),
     );

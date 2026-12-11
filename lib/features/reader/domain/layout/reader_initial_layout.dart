@@ -1,6 +1,7 @@
 import 'package:equatable/equatable.dart';
 import 'package:flutter_pecha/features/reader/domain/layout/reader_layout_context.dart';
 import 'package:flutter_pecha/features/reader/domain/transliteration/script_converter.dart';
+import 'package:flutter_pecha/features/reader/domain/transliteration/stored_transliteration.dart';
 
 /// How the reader is set up the first time a text opens in a
 /// [ReaderLayoutContext]: which layers are on, the script the original is
@@ -80,6 +81,20 @@ String? scriptIdForUiLanguage(
   return null;
 }
 
+/// The pick for the transliteration of [stored] written for readers of
+/// [uiLanguage], or null when the text has none for them.
+String? storedPickForUiLanguage(
+  String uiLanguage,
+  Iterable<StoredTransliteration> stored,
+) {
+  final ui = normalizeAudience(uiLanguage);
+  if (ui.isEmpty) return null;
+  for (final option in stored) {
+    if (option.audience == ui) return option.pickId;
+  }
+  return null;
+}
+
 /// The initial layout for a text of [textLanguage] opened in [context] by a
 /// reader whose app language is [uiLanguage]. Null for the library, whose
 /// settings are left alone.
@@ -87,6 +102,10 @@ String? scriptIdForUiLanguage(
 /// [translationLanguages] are the languages the text offers a translation in.
 /// [converterScripts] are the scripts the text's language can be
 /// transliterated into on the phone (empty when there is no converter).
+/// [storedTransliterations] are the transliterations the library stores for
+/// the text: one written for the reader's language is what an event shows
+/// the original in, whatever the phone could have written (Chinese readers
+/// get the Chinese transliteration, which no converter makes).
 /// [listLanguage] is the language the chant was picked in (the chant list or
 /// a recitation collection item); only chants use it.
 ///
@@ -108,6 +127,7 @@ ReaderInitialLayout? resolveInitialLayout({
   required String uiLanguage,
   required Iterable<String> translationLanguages,
   Iterable<TransliterationScript> converterScripts = const [],
+  Iterable<StoredTransliteration> storedTransliterations = const [],
   String? listLanguage,
 }) {
   final text = normalizeReaderLayoutLanguage(textLanguage);
@@ -140,7 +160,9 @@ ReaderInitialLayout? resolveInitialLayout({
       final translation = _translationFor(text: text, ui: ui, offered: offered);
       return ReaderInitialLayout(
         originalVisible: true,
-        originalScriptId: scriptIdForUiLanguage(ui, converterScripts),
+        originalScriptId:
+            storedPickForUiLanguage(ui, storedTransliterations) ??
+            scriptIdForUiLanguage(ui, converterScripts),
         translationOn: translation != null,
         translationLanguage: translation,
       );

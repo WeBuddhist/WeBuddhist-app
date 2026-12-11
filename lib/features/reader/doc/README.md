@@ -66,7 +66,9 @@ No barrel file — import files directly.
   `ReaderResponse` (reader text ids and version ids are library edition ids)
 - **Reader settings** — `readerSettingsRemoteDatasourceProvider` →
   `LibraryReaderSettingsRemoteDatasource`: languages and versions from the
-  text's translation family; scripts are client-side transliteration
+  text's translation family; scripts are client-side transliteration, except
+  for a text the library stores transliterations for (see *Stored
+  transliterations*)
 - **Local storage** — global secondary-layout toggles and script map (library);
   `reader_layout_<context>` JSON for event / chant / plan picks
 - Segment commentary/translation via **texts** segment providers
@@ -163,6 +165,52 @@ or `plan`. The library keeps the app-wide settings untouched. The others:
    remembered language never replaces the picked edition. When the original
    cannot be loaded, the edition opens as the text itself.
 
+
+---
+
+## Stored transliterations
+
+The library can hold transliterations people made for a text: a publisher's
+own phonetics (Kagyu Monlam: English, French, Spanish…), a reviewed Chinese
+transliteration. Each is an edition of the same text that renders its
+critical edition verse by verse, matched by `reference` (app issue #1337).
+
+**The rule: a text that has any is never transliterated on the phone.** The
+Languages sheet lists them in place of the converter's scripts ("as written"
+first, then one chip per transliteration, named by the language it is
+written for), and the chosen one replaces the original line. A text with
+none works as before.
+
+- `domain/transliteration/stored_transliteration.dart` — the model, the pick
+  format and the rules, all pure: `normalizeAudience` (the library's
+  `phonetics_for` is free text, `english` as well as `en`),
+  `resolveStoredTransliteration`, `StoredTransliterationPick`.
+- `readerStoredTransliterationsProvider(editionId)` and
+  `readerStoredTransliterationLinesProvider` load the list and one
+  transliteration's lines (HTML by the verse's segment id). `ReaderNotifier`
+  loads both before the first page opens and holds them for its life, so the
+  page does not open in one script and change.
+- **Three providers, keyed by `ReaderScriptScope`** (which carries the
+  edition on screen as the original — not always the scope's text):
+  `readerOriginalScriptPickProvider` is the pick as made;
+  `readerStoredTransliterationProvider` is the stored transliteration it
+  shows on this text, if any; `readerOriginalScriptProvider` is the on-phone
+  script in force, always null for a text with stored ones. Lines go through
+  `primarySegmentHtml`, which needs the edition and segment ids.
+- The pick is stored where script picks always were (app-wide in the
+  library, per context elsewhere) as `library:<audience>:<script>:<source>`,
+  so it names who the transliteration is for, not one text's edition, and
+  holds on the next text that has the same. Across the two kinds of text: a
+  converter pick on a text with stored ones shows the one for the app
+  language, else English, else the text as written; a stored pick on a text
+  with none shows the converter's Roman.
+- A verse the transliteration has no line for (a yig-chung instruction) is
+  shown as written. Section titles are too: the library stores none.
+- `stale` (the original was edited after the transliteration was made) is
+  still shown, with one note in the Languages sheet.
+- In an event the default is the transliteration written for the app
+  language (`storedPickForUiLanguage`), which is how Chinese readers get
+  one; otherwise the usual on-phone default, resolved as above.
 
 ---
 

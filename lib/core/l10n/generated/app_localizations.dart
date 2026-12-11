@@ -2397,6 +2397,18 @@ abstract class AppLocalizations {
   /// **'Unable to load. Check your connection and try again'**
   String get routine_load_error;
 
+  /// No description provided for @routine_time_conflict.
+  ///
+  /// In en, this message translates to:
+  /// **'This time is already taken in your routine. Choose a different time.'**
+  String get routine_time_conflict;
+
+  /// No description provided for @routine_already_exists.
+  ///
+  /// In en, this message translates to:
+  /// **'You already have a routine. Close this screen and open it again.'**
+  String get routine_already_exists;
+
   /// No description provided for @routine_empty_block_title_singular.
   ///
   /// In en, this message translates to:
@@ -2732,6 +2744,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Chants can\'t be loaded right now. Please try again later.'**
   String get chants_error_server_message;
+
+  /// No description provided for @error_offline_message.
+  ///
+  /// In en, this message translates to:
+  /// **'No connection. Check your internet and try again.'**
+  String get error_offline_message;
+
+  /// No description provided for @error_server_message.
+  ///
+  /// In en, this message translates to:
+  /// **'Something went wrong on our side. Please try again later.'**
+  String get error_server_message;
+
+  /// No description provided for @error_no_permission.
+  ///
+  /// In en, this message translates to:
+  /// **'You don\'t have permission to do this.'**
+  String get error_no_permission;
+
+  /// No description provided for @error_too_many_requests.
+  ///
+  /// In en, this message translates to:
+  /// **'Too many attempts. Please wait a moment and try again.'**
+  String get error_too_many_requests;
 
   /// No description provided for @somethingWrong.
   ///
@@ -5779,6 +5815,48 @@ abstract class AppLocalizations {
   /// **'Events'**
   String get group_tab_events;
 
+  /// Space profile: tab with the space's reels (short videos and image carousels) as a grid
+  ///
+  /// In en, this message translates to:
+  /// **'Learn'**
+  String get group_tab_learn;
+
+  /// Space profile, Learn tab: title when the space has published no reels
+  ///
+  /// In en, this message translates to:
+  /// **'No reels yet'**
+  String get group_learn_empty_title;
+
+  /// Space profile, Learn tab: line under the empty title
+  ///
+  /// In en, this message translates to:
+  /// **'Short videos and carousels this space publishes appear here'**
+  String get group_learn_empty_message;
+
+  /// Space profile, Learn tab: the reels failed to load
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to load reels. Please try again'**
+  String get group_learn_load_error;
+
+  /// Space profile, Learn tab: screen-reader label of a grid tile whose reel has no caption
+  ///
+  /// In en, this message translates to:
+  /// **'Reel'**
+  String get group_learn_reel;
+
+  /// Space profile, Learn tab: screen-reader label of a tile's view count; count is already formatted (1.2K)
+  ///
+  /// In en, this message translates to:
+  /// **'{count} views'**
+  String group_learn_views(String count);
+
+  /// Space profile, Learn tab: label over the reel the viewer was watching in the Learn feed before opening the space
+  ///
+  /// In en, this message translates to:
+  /// **'Just watched'**
+  String get learn_just_watched;
+
   /// No description provided for @group_posts_empty_title.
   ///
   /// In en, this message translates to:
@@ -8417,6 +8495,12 @@ abstract class AppLocalizations {
   /// **'{current} / {total}'**
   String reader_count_position(String current, String total);
 
+  /// Note under the script chips of the reader's Languages sheet when the chosen stored transliteration was made before the original text was last edited
+  ///
+  /// In en, this message translates to:
+  /// **'This transliteration may be out of date.'**
+  String get reader_transliteration_stale;
+
   /// No description provided for @reader_show_script_in.
   ///
   /// In en, this message translates to:
@@ -9983,11 +10067,35 @@ abstract class AppLocalizations {
   /// **'more'**
   String get learn_caption_more;
 
-  /// Learn reel: button that opens the full talk the reel was cut from
+  /// Learn reel rail button that opens the source the reel was cut from — a text, a plan or the full video
   ///
   /// In en, this message translates to:
-  /// **'Full teaching'**
-  String get learn_full_teaching;
+  /// **'Source'**
+  String get learn_source;
+
+  /// Learn reel rail: screen-reader label for the Source button, with the source's title
+  ///
+  /// In en, this message translates to:
+  /// **'Source: {title}'**
+  String learn_source_named(String title);
+
+  /// Learn reel caption: screen reader hint for tapping the one-line caption, which opens the description panel
+  ///
+  /// In en, this message translates to:
+  /// **'Opens the description'**
+  String get learn_description_open;
+
+  /// Learn reel description panel: the X button, and tapping the shrunken video above the panel
+  ///
+  /// In en, this message translates to:
+  /// **'Close description'**
+  String get learn_description_close;
+
+  /// Learn reel description panel: label under the like count in the stats row
+  ///
+  /// In en, this message translates to:
+  /// **'Likes'**
+  String get learn_description_likes;
 
   /// Learn reel: join the space that posted the reel
   ///
@@ -10156,6 +10264,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'2x'**
   String get learn_speed_2x;
+
+  /// Learn feed, clean view (pinched in so only the video shows): screen-reader label of the bottom-right button that brings the post details and buttons back
+  ///
+  /// In en, this message translates to:
+  /// **'Show post details and buttons'**
+  String get learn_clean_view_exit;
 }
 
 class _AppLocalizationsDelegate

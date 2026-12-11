@@ -1,6 +1,8 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_pecha/core/error/load_error_kind.dart';
+import 'package:flutter_pecha/core/error/user_error_text.dart';
 import 'package:flutter_pecha/core/analytics/search_analytics.dart';
 import 'package:flutter_pecha/core/constants/app_assets.dart';
 import 'package:flutter_pecha/core/error/failures.dart';
@@ -307,15 +309,20 @@ class _RecitationsSearchScreenState
       // Nothing to show: a source that failed may have held the match, so
       // offer a retry of every failed source rather than "Can't find".
       final chantError = wantsText ? chantState.error : null;
-      final bookError = wantsBooks ? _failureMessage(bookAsync) : null;
+      final bookError = wantsBooks ? _failureOf(bookAsync) : null;
       final spaceError =
           wantsText || wantsAudio
-              ? _failureMessage(ref.watch(spaceChantsProvider))
+              ? _failureOf(ref.watch(spaceChantsProvider))
               : null;
-      final error = chantError ?? bookError ?? spaceError;
-      if (error != null) {
+      if (chantError != null || bookError != null || spaceError != null) {
+        // Says why, by the cause of the first source that failed. The
+        // failure's own text is in the log.
+        final kind =
+            chantError != null
+                ? chantState.errorKind ?? LoadErrorKind.server
+                : loadErrorKindOf(bookError ?? spaceError);
         return _SearchError(
-          message: error,
+          message: loadErrorKindText(context.l10n, kind),
           onRetry: () {
             if (chantError != null) _searchNotifier.retry();
             // The book search reads the space books too, so this
@@ -396,12 +403,12 @@ class _RecitationsSearchScreenState
     );
   }
 
-  /// The message of a failed load, whether it threw or returned a failure;
-  /// null while loading or when it succeeded.
-  static String? _failureMessage<T>(AsyncValue<Either<Failure, T>> async) {
+  /// What a failed load threw or returned as its failure; null while
+  /// loading or when it succeeded.
+  static Object? _failureOf<T>(AsyncValue<Either<Failure, T>> async) {
     if (async.isLoading) return null;
-    if (async.hasError) return async.error.toString();
-    return async.valueOrNull?.fold((failure) => failure.message, (_) => null);
+    if (async.hasError) return async.error;
+    return async.valueOrNull?.fold((failure) => failure, (_) => null);
   }
 
   _RequestStatus get _requestStatus {

@@ -33,6 +33,17 @@ library/
 - **Text vs edition.** A text has editions; the app's "text id" everywhere
   (reader, chants, bookmarks) is an **edition id**. `resolveEdition` still
   accepts a text id and falls back to its first edition for old links.
+- **Transliterations are editions too, and are kept out of the list.** A
+  stored transliteration (a publisher's phonetics) is an edition of the same
+  text with `type: transliteration`, `script`, `phonetics_for` and
+  `transliteration_of: {edition_id, stale}`. The library lists them in the
+  text's `editions` (first) as well as in `transliterations`;
+  `LibraryText.editions` leaves them out, so nothing opens, counts or
+  measures one as an edition, and `resolveEdition` turns a transliteration's
+  id into the edition it renders. `getTransliterations(editionId)` lists
+  them (no request when the edition has none) and
+  `getTransliterationLines` matches their segments to the edition's by
+  `reference`. `/related` and search never return them.
 - **Families.** Translations chain via `translation_of`; `getTextFamily`
   walks up to the root and back down. Reader languages/versions are the
   family's editions.

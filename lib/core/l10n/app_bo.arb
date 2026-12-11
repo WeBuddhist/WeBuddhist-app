@@ -374,6 +374,8 @@
   "routine_add_recitation": "ཞལ་འདོན་ཁ་སྣོན།",
   "routine_add_plan_to_routine": "འཆར་ཅན་ཉམས་ལེན་ནང་སྣོན།",
   "routine_load_error": "ལེན་ཐུབ་མ་སོང་། ཁྱེད་ཀྱིས་རང་གི་དྲ་རྒྱར་བསྐྱར་ཞིབ་བྱས་ཏེ། བསྐྱར་དུ་ཚོད་ལྟ་བྱོས།",
+  "routine_time_conflict": "དུས་ཚོད་འདི་ཁྱེད་ཀྱི་འཆར་ཅན་ཉམས་ལེན་ནང་ཡོད་ཟིན། དུས་ཚོད་གཞན་ཞིག་འདེམས་རོགས།",
+  "routine_already_exists": "ཁྱེད་ལ་འཆར་ཅན་ཉམས་ལེན་ཡོད་ཟིན། ངོས་འདི་ཁ་བརྒྱབ་ནས་ཡང་བསྐྱར་ཁ་ཕྱེ་རོགས།",
   "routine_empty_block_title_singular": "ཆུ་ཚོད་ཀྱི་ཚན་པ་སྟོང་བ།",
   "routine_empty_block_title_plural": "ཆུ་ཚོད་ཀྱི་ཚན་པ་ ({count}) སྟོང་བ།",
   "@routine_empty_block_title_plural": {
@@ -454,6 +456,10 @@
   "error_server_title": "ད་ལྟ་སྟོན་ཐུབ་མ་སོང་།",
   "reader_error_server_message": "དཔེ་ཆ་འདི་ད་ལྟ་སྟོན་ཐུབ་མ་སོང་། རྗེས་སུ་བསྐྱར་དུ་ཚོད་ལྟ་བྱོས།",
   "chants_error_server_message": "ཞལ་འདོན་ད་ལྟ་སྟོན་ཐུབ་མ་སོང་། རྗེས་སུ་བསྐྱར་དུ་ཚོད་ལྟ་བྱོས།",
+  "error_offline_message": "དྲ་རྒྱ་མཐུད་མེད། དྲ་རྒྱའི་འབྲེལ་མཐུད་ལ་ཞིབ་བཤེར་བྱས་ནས་བསྐྱར་དུ་ཚོད་ལྟ་བྱོས།",
+  "error_server_message": "ང་ཚོའི་ཕྱོགས་ནས་སྐྱོན་ཞིག་བྱུང་སོང་། རྗེས་སུ་བསྐྱར་དུ་ཚོད་ལྟ་བྱོས།",
+  "error_no_permission": "ཁྱེད་ལ་འདི་བྱེད་པའི་དབང་ཚད་མི་འདུག",
+  "error_too_many_requests": "ཚོད་ལྟ་ཐེངས་མང་དྲགས་སོང་། ཅུང་ཙམ་སྒུག་ནས་བསྐྱར་དུ་ཚོད་ལྟ་བྱོས།",
   "somethingWrong": "ཅིག་འགྲིག་མ་སོང་། རང་གི་དྲ་རྒྱར་བསྐྱར་ཞིབ་བྱས་ཏེ་བསྐྱར་དུ་ཚོད་ལྟ་བྱོས།",
   "source": "ཡོང་ཁུངས།",
   "noTasks": "ལས་དོན་མི་འདུག",
@@ -2503,5 +2509,162 @@
   "calendar_birthday_removed": "སྐྱེས་སྐར་བསུབས་ཟིན།",
   "calendar_offline_toast": "དྲ་ལམ་ཆད་འདུག ཉར་ཚགས་བྱས་པའི་ཚེས་གྲངས་སྟོན་བཞིན་ཡོད།",
   "calendar_load_failed_toast": "ལོ་ཐོ་ལེན་ཐུབ་མ་སོང་།",
-  "calendar_try_again": "བསྐྱར་དུ་ཚོད་ལྟ་བྱོས།"
+  "calendar_try_again": "བསྐྱར་དུ་ཚོད་ལྟ་བྱོས།",
+  "learn_tab_for_you": "ཁྱེད་ཀྱི་ཆེད།",
+  "@learn_tab_for_you": {
+    "description": "Learn feed tab: ranked reels from all spaces"
+  },
+  "learn_tab_following": "རྗེས་འབྲང་བཞིན་པ།",
+  "@learn_tab_following": {
+    "description": "Learn feed tab: reels from spaces the user joined"
+  },
+  "learn_like": "དགའ་རྟགས།",
+  "@learn_like": {
+    "description": "Learn reel rail: like button label for screen readers"
+  },
+  "learn_comments": "མཆན་བུ།",
+  "@learn_comments": {
+    "description": "Learn reel rail and comments sheet title"
+  },
+  "learn_save": "ཉར་ཚགས།",
+  "@learn_save": {
+    "description": "Learn reel rail: save button label"
+  },
+  "learn_saved": "ཉར་ཟིན།",
+  "@learn_saved": {
+    "description": "Learn reel rail: save button label once saved"
+  },
+  "learn_share": "མཉམ་སྤྱོད།",
+  "@learn_share": {
+    "description": "Learn reel rail: share button label"
+  },
+  "learn_more_options": "གདམ་ཀ་གཞན།",
+  "@learn_more_options": {
+    "description": "Learn reel rail: the ••• button, for screen readers"
+  },
+  "learn_caption_more": "མང་ཙམ།",
+  "@learn_caption_more": {
+    "description": "Learn reel caption: expands a clipped caption, after an ellipsis"
+  },
+  "learn_join": "ཞུགས།",
+  "@learn_join": {
+    "description": "Learn reel: join the space that posted the reel"
+  },
+  "learn_open_space": "{space} ཁ་ཕྱེ།",
+  "@learn_open_space": {
+    "description": "Learn reel: screen-reader label for the space avatar and name",
+    "placeholders": {
+      "space": {
+        "type": "String"
+      }
+    }
+  },
+  "learn_following_empty_title": "ཉམས་ལེན་ཚོགས་པར་ཞུགས།",
+  "@learn_following_empty_title": {
+    "description": "Learn Following tab: empty state title"
+  },
+  "learn_following_empty_body": "ཁྱེད་ཞུགས་པའི་ཚོགས་པའི་བརྙན་ཐུང་གསར་ཤོས་རྣམས་འདིར་སྟོན་གྱི་རེད།",
+  "@learn_following_empty_body": {
+    "description": "Learn Following tab: empty state text"
+  },
+  "learn_discover_spaces": "ཚོགས་པ་འཚོལ།",
+  "@learn_discover_spaces": {
+    "description": "Learn Following tab: button to the space list"
+  },
+  "learn_following_guest_title": "ཚོགས་པའི་རྗེས་སུ་འབྲང་བར་ནང་འཛུལ་བྱོས།",
+  "@learn_following_guest_title": {
+    "description": "Learn Following tab for guests: title"
+  },
+  "learn_following_guest_body": "ཁྱེད་ཞུགས་པའི་ཚོགས་པའི་བརྙན་ཐུང་རྣམས་འདིར་སྟོན་གྱི་རེད།",
+  "@learn_following_guest_body": {
+    "description": "Learn Following tab for guests: text"
+  },
+  "learn_sign_in": "ནང་འཛུལ།",
+  "@learn_sign_in": {
+    "description": "Learn Following tab for guests: button"
+  },
+  "learn_feed_empty_title": "ད་དུང་བལྟ་རྒྱུ་གང་ཡང་མི་འདུག",
+  "@learn_feed_empty_title": {
+    "description": "Learn For you tab: no reels at all"
+  },
+  "learn_feed_empty_body": "ཉམས་ལེན་ཚོགས་པ་ཁག་གི་གསུང་ཆོས་ཐུང་ངུ་རྣམས་འདིར་སྟོན་གྱི་རེད།",
+  "@learn_feed_empty_body": {
+    "description": "Learn For you tab: no reels at all, text"
+  },
+  "learn_feed_error": "གསུང་ཆོས་ལེན་ཐུབ་མ་སོང་།",
+  "@learn_feed_error": {
+    "description": "Learn feed: the first page failed"
+  },
+  "learn_retry": "བསྐྱར་དུ་ཚོད་ལྟ་བྱོས།",
+  "@learn_retry": {
+    "description": "Learn feed: retry button"
+  },
+  "learn_comments_empty": "ད་དུང་མཆན་བུ་མི་འདུག གླེང་མོལ་འགོ་རྩོམ་རོགས།",
+  "@learn_comments_empty": {
+    "description": "Learn comments sheet: no comments"
+  },
+  "learn_comments_error": "མཆན་བུ་ལེན་ཐུབ་མ་སོང་།",
+  "@learn_comments_error": {
+    "description": "Learn comments sheet: load failed"
+  },
+  "learn_comment_delete": "མཆན་བུ་སུབས།",
+  "@learn_comment_delete": {
+    "description": "Learn comments sheet: delete your own comment"
+  },
+  "learn_not_interested": "དོ་སྣང་མེད།",
+  "@learn_not_interested": {
+    "description": "Learn more sheet: hide this reel and show fewer like it"
+  },
+  "learn_not_interested_done": "འདི་ལྟ་བུའི་ནང་དོན་ཉུང་དུ་སྟོན་གྱི་རེད།",
+  "@learn_not_interested_done": {
+    "description": "Learn: snackbar after Not interested"
+  },
+  "learn_undo": "ཕྱིར་ལྡོག",
+  "@learn_undo": {
+    "description": "Learn: undo button in a snackbar"
+  },
+  "learn_report": "ཞུ་གཏུག",
+  "@learn_report": {
+    "description": "Learn more sheet: report the reel"
+  },
+  "learn_report_sent": "ཐུགས་རྗེ་ཆེ། ཚོགས་པའི་དོ་དམ་པས་འདིར་ཞིབ་བཤེར་བྱེད་ཀྱི་རེད།",
+  "@learn_report_sent": {
+    "description": "Learn: snackbar after a report is sent"
+  },
+  "learn_auto_advance": "རང་འགུལ་མདུན་སྐྱོད།",
+  "@learn_auto_advance": {
+    "description": "Learn more sheet: setting title"
+  },
+  "learn_auto_advance_body": "གཅིག་རྫོགས་མཚམས་རྗེས་མར་རང་འགུལ་གྱིས་སྐྱོད།",
+  "@learn_auto_advance_body": {
+    "description": "Learn more sheet: setting subtitle"
+  },
+  "learn_action_failed": "གནད་དོན་ཞིག་བྱུང་སོང་། བསྐྱར་དུ་ཚོད་ལྟ་བྱོས།",
+  "@learn_action_failed": {
+    "description": "Learn: an action (like, save, join, comment) failed"
+  },
+  "learn_image_label": "པར་རིས་ {total} ནས་ {index}",
+  "@learn_image_label": {
+    "description": "Learn carousel: screen-reader label for an image with no alt text",
+    "placeholders": {
+      "index": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "learn_play": "གཏོང་།",
+  "@learn_play": {
+    "description": "Learn video: screen-reader label of the play button"
+  },
+  "learn_scrub_hint": "དུས་མཚམས་འཚོལ་བར་འདྲུད། · མགྱོགས་ཚད་ 2x ཆེད་གཡས་ཟུར་མནན་ནས་སྡོད།",
+  "@learn_scrub_hint": {
+    "description": "Learn video, paused: how to seek and speed up"
+  },
+  "learn_speed_2x": "2x",
+  "@learn_speed_2x": {
+    "description": "Learn video: badge while the right edge is held for double speed"
+  }
 }

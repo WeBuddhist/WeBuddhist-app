@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_pecha/core/analytics/share_analytics.dart';
 import 'package:flutter_pecha/core/constants/app_assets.dart';
 import 'package:flutter_pecha/core/deep_linking/deep_link_url_builder.dart';
+import 'package:flutter_pecha/core/error/user_error_text.dart';
 import 'package:flutter_pecha/core/extensions/context_ext.dart';
 import 'package:flutter_pecha/core/services/share_url/share_url_service.dart';
 import 'package:flutter_pecha/core/theme/app_colors.dart';
@@ -130,7 +131,7 @@ class _TimerMoreBottomSheetState extends ConsumerState<TimerMoreBottomSheet> {
 
           return deleteResult.fold(
             (failure) {
-              failureMessage = failure.message;
+              failureMessage = actionErrorText(l10n, failure);
               return false;
             },
             (_) {

@@ -18,6 +18,7 @@ import 'package:flutter_pecha/features/reader/presentation/providers/reader_dual
 import 'package:flutter_pecha/features/reader/presentation/providers/reader_fonts_provider.dart';
 import 'package:flutter_pecha/features/reader/presentation/providers/reader_notifier.dart';
 import 'package:flutter_pecha/features/reader/presentation/providers/reader_script_preference_provider.dart';
+import 'package:flutter_pecha/features/reader/presentation/providers/reader_stored_transliteration_provider.dart';
 import 'package:flutter_pecha/features/reader/presentation/providers/reader_secondary_content_provider.dart';
 import 'package:flutter_pecha/features/reader/presentation/providers/reader_settings_providers.dart';
 import 'package:flutter_pecha/features/reader/presentation/providers/reader_text_size_provider.dart';
@@ -111,6 +112,14 @@ class _ReaderContentPartState extends ConsumerState<ReaderContentPart> {
   /// Counts the lists drawn afresh; keys the list so a new one starts at
   /// [_listStart] rather than where the last one stood.
   int _listGeneration = 0;
+
+  /// Where this page's lists store their place: its own, not the route's.
+  /// A page drawn afresh in the same route (the reader screen rebuilding
+  /// its content) counts its lists from 0 again, and in the route's store
+  /// would find the row the last page left off at under the same key: the
+  /// list opened there, far from the live verse when the texts above it
+  /// differ, not at [_listStart].
+  final PageStorageBucket _listStorage = PageStorageBucket();
   LiveScrollTarget _listStart = (index: 0, alignment: 0);
   final _logger = AppLogger('ReaderContent');
 
@@ -2817,6 +2826,10 @@ class _ReaderContentPartState extends ConsumerState<ReaderContentPart> {
   String _numeralLanguage(_SourceView view) {
     if (view.secondaryActive) return view.dualSettings.secondary.languageCode;
     // The original shown in another script counts in that script's numerals.
+    final stored = ref.read(
+      readerStoredTransliterationProvider(_scriptScopeOf(view)),
+    );
+    if (stored != null) return stored.fontLanguage;
     final scriptId = view.originalScriptId;
     if (scriptId == null) return view.language;
     return ref
@@ -2830,9 +2843,11 @@ class _ReaderContentPartState extends ConsumerState<ReaderContentPart> {
   /// the page waits for the font the verses actually use.
   ReaderScript _shownOriginalScript(_SourceView view) {
     String? content;
+    String? segmentId;
     for (final item in view.items) {
       if (item.isSegment) {
         content = item.segment?.content;
+        segmentId = item.segment?.segmentId;
         break;
       }
     }
@@ -2842,6 +2857,8 @@ class _ReaderContentPartState extends ConsumerState<ReaderContentPart> {
       content: content,
       language: view.language,
       scope: view.params.settingsScope,
+      editionId: view.editionId,
+      segmentId: segmentId,
     );
     return ReaderScript.of(primary.html, language: primary.fontLanguage);
   }
@@ -3029,11 +3046,19 @@ class _ReaderContentPartState extends ConsumerState<ReaderContentPart> {
           ReaderScriptScope(
             scope: params.settingsScope,
             language: state.textDetail?.language ?? 'en',
+            editionId: state.textDetail?.id,
           ),
         ),
       ),
     );
   }
+
+  /// [view]'s original as the script providers know it.
+  ReaderScriptScope _scriptScopeOf(_SourceView view) => ReaderScriptScope(
+    scope: view.params.settingsScope,
+    language: view.language,
+    editionId: view.editionId,
+  );
 
   /// A text's title as the page reads it: its translation's when one shows.
   (String, String) _titleOf(_SourceView view) {
@@ -3155,11 +3180,28 @@ class _ReaderContentPartState extends ConsumerState<ReaderContentPart> {
         (_, __) => _holdPlace(),
       );
       ref.listen(
-        readerOriginalScriptProvider(
-          ReaderScriptScope(scope: scope, language: view.language),
-        ),
+        readerOriginalScriptProvider(_scriptScopeOf(view)),
         (_, __) => _holdPlace(),
       );
+      // A stored transliteration changes every line's height as well, when
+      // it is picked and again when its lines arrive.
+      ref.listen(
+        readerStoredTransliterationProvider(_scriptScopeOf(view)),
+        (_, __) => _holdPlace(),
+      );
+      final editionId = view.editionId;
+      final stored = ref.watch(
+        readerStoredTransliterationProvider(_scriptScopeOf(view)),
+      );
+      if (editionId != null && stored != null) {
+        ref.listen(
+          readerStoredTransliterationLinesProvider((
+            editionId: editionId,
+            transliterationId: stored.editionId,
+          )).select((lines) => lines.hasValue),
+          (_, __) => _holdPlace(),
+        );
+      }
     }
 
     // First live evaluation once content is on screen: lands a late joiner
@@ -3349,28 +3391,35 @@ class _ReaderContentPartState extends ConsumerState<ReaderContentPart> {
               },
               // Keyed by generation, so a list drawn afresh starts at
               // [_listStart] and not at the place the last one stored.
-              child: ScrollablePositionedList.builder(
-                key: PageStorageKey(('reader-list', _listGeneration)),
-                itemScrollController: _itemScrollController,
-                itemPositionsListener: _itemPositionsListener,
-                initialScrollIndex: _listStart.index,
-                initialAlignment: _listStart.alignment,
-                // Loading next, a page or the next source's first one, as
-                // the list's last row: below it, its coming and going would
-                // resize the list and move every verse on screen.
-                itemCount: entries.length + (isLoadingTail ? 1 : 0),
-                padding: EdgeInsets.only(
-                  top: ReaderConstants.contentTopPadding,
-                  bottom: widget.bottomPadding,
+              child: PageStorage(
+                bucket: _listStorage,
+                child: ScrollablePositionedList.builder(
+                  key: PageStorageKey(('reader-list', _listGeneration)),
+                  itemScrollController: _itemScrollController,
+                  itemPositionsListener: _itemPositionsListener,
+                  initialScrollIndex: _listStart.index,
+                  initialAlignment: _listStart.alignment,
+                  // Loading next, a page or the next source's first one, as
+                  // the list's last row: below it, its coming and going would
+                  // resize the list and move every verse on screen.
+                  itemCount: entries.length + (isLoadingTail ? 1 : 0),
+                  padding: EdgeInsets.only(
+                    top: ReaderConstants.contentTopPadding,
+                    bottom: widget.bottomPadding,
+                  ),
+                  itemBuilder:
+                      (context, index) =>
+                          index < entries.length
+                              ? _buildEntry(
+                                entries[index],
+                                views,
+                                liveSegmentId,
+                              )
+                              : const SegmentSkeletonList(
+                                count: 1,
+                                linesPerSegment: 2,
+                              ),
                 ),
-                itemBuilder:
-                    (context, index) =>
-                        index < entries.length
-                            ? _buildEntry(entries[index], views, liveSegmentId)
-                            : const SegmentSkeletonList(
-                              count: 1,
-                              linesPerSegment: 2,
-                            ),
               ),
             ),
           ),
@@ -3609,6 +3658,7 @@ class _ReaderContentPartState extends ConsumerState<ReaderContentPart> {
             depth: depth,
             primaryLanguage: language,
             scope: view.params.settingsScope,
+            editionId: view.editionId,
             showPrimary: view.showOriginal,
             secondarySlot: secondarySlot,
             secondaryContentBySegmentNumber:
@@ -3699,6 +3749,7 @@ class _ReaderContentPartState extends ConsumerState<ReaderContentPart> {
           depth: depth,
           language: language,
           scope: view.params.settingsScope,
+          editionId: view.editionId,
           isSelected: isSelected,
           isLive: isLive,
           followingLive: _followingLive,
@@ -3734,7 +3785,8 @@ class _SourceView {
   /// The translation's title for each section, by the original's id.
   final Map<String, String> translationTitles;
 
-  /// The script the original is shown in; null as written.
+  /// The on-phone script the original is shown in; null as written, and
+  /// for a text shown through a transliteration the library stores.
   final String? originalScriptId;
 
   const _SourceView({
@@ -3754,6 +3806,9 @@ class _SourceView {
   });
 
   String get language => state.textDetail?.language ?? 'en';
+
+  /// The edition shown as the original; null until it has loaded.
+  String? get editionId => state.textDetail?.id;
 }
 
 enum _EntryKind { item, title, divider, error, footer }

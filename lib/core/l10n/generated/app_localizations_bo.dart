@@ -1334,6 +1334,14 @@ class AppLocalizationsBo extends AppLocalizations {
       'ལེན་ཐུབ་མ་སོང་། ཁྱེད་ཀྱིས་རང་གི་དྲ་རྒྱར་བསྐྱར་ཞིབ་བྱས་ཏེ། བསྐྱར་དུ་ཚོད་ལྟ་བྱོས།';
 
   @override
+  String get routine_time_conflict =>
+      'དུས་ཚོད་འདི་ཁྱེད་ཀྱི་འཆར་ཅན་ཉམས་ལེན་ནང་ཡོད་ཟིན། དུས་ཚོད་གཞན་ཞིག་འདེམས་རོགས།';
+
+  @override
+  String get routine_already_exists =>
+      'ཁྱེད་ལ་འཆར་ཅན་ཉམས་ལེན་ཡོད་ཟིན། ངོས་འདི་ཁ་བརྒྱབ་ནས་ཡང་བསྐྱར་ཁ་ཕྱེ་རོགས།';
+
+  @override
   String get routine_empty_block_title_singular => 'ཆུ་ཚོད་ཀྱི་ཚན་པ་སྟོང་བ།';
 
   @override
@@ -1522,6 +1530,21 @@ class AppLocalizationsBo extends AppLocalizations {
   @override
   String get chants_error_server_message =>
       'ཞལ་འདོན་ད་ལྟ་སྟོན་ཐུབ་མ་སོང་། རྗེས་སུ་བསྐྱར་དུ་ཚོད་ལྟ་བྱོས།';
+
+  @override
+  String get error_offline_message =>
+      'དྲ་རྒྱ་མཐུད་མེད། དྲ་རྒྱའི་འབྲེལ་མཐུད་ལ་ཞིབ་བཤེར་བྱས་ནས་བསྐྱར་དུ་ཚོད་ལྟ་བྱོས།';
+
+  @override
+  String get error_server_message =>
+      'ང་ཚོའི་ཕྱོགས་ནས་སྐྱོན་ཞིག་བྱུང་སོང་། རྗེས་སུ་བསྐྱར་དུ་ཚོད་ལྟ་བྱོས།';
+
+  @override
+  String get error_no_permission => 'ཁྱེད་ལ་འདི་བྱེད་པའི་དབང་ཚད་མི་འདུག';
+
+  @override
+  String get error_too_many_requests =>
+      'ཚོད་ལྟ་ཐེངས་མང་དྲགས་སོང་། ཅུང་ཙམ་སྒུག་ནས་བསྐྱར་དུ་ཚོད་ལྟ་བྱོས།';
 
   @override
   String get somethingWrong =>
@@ -3367,6 +3390,30 @@ class AppLocalizationsBo extends AppLocalizations {
   String get group_tab_events => 'བྱེད་སྒོ།';
 
   @override
+  String get group_tab_learn => 'Learn';
+
+  @override
+  String get group_learn_empty_title => 'No reels yet';
+
+  @override
+  String get group_learn_empty_message =>
+      'Short videos and carousels this space publishes appear here';
+
+  @override
+  String get group_learn_load_error => 'Unable to load reels. Please try again';
+
+  @override
+  String get group_learn_reel => 'Reel';
+
+  @override
+  String group_learn_views(String count) {
+    return '$count views';
+  }
+
+  @override
+  String get learn_just_watched => 'Just watched';
+
+  @override
   String get group_posts_empty_title => 'ད་དུང་སྤེལ་བ་མི་འདུག';
 
   @override
@@ -4919,6 +4966,10 @@ class AppLocalizationsBo extends AppLocalizations {
   }
 
   @override
+  String get reader_transliteration_stale =>
+      'This transliteration may be out of date.';
+
+  @override
   String reader_show_script_in(String language) {
     return '$language སྟོན་སྟངས།';
   }
@@ -5759,125 +5810,148 @@ class AppLocalizationsBo extends AppLocalizations {
   String get event_prayer_too_long => 'ཧ་ཅང་རིང་། ཞུ་ཡིག་ཐུང་དུ་གཏོང་རོགས།';
 
   @override
-  String get learn_tab_for_you => 'For you';
+  String get learn_tab_for_you => 'ཁྱེད་ཀྱི་ཆེད།';
 
   @override
-  String get learn_tab_following => 'Following';
+  String get learn_tab_following => 'རྗེས་འབྲང་བཞིན་པ།';
 
   @override
-  String get learn_like => 'Like';
+  String get learn_like => 'དགའ་རྟགས།';
 
   @override
-  String get learn_comments => 'Comments';
+  String get learn_comments => 'མཆན་བུ།';
 
   @override
-  String get learn_save => 'Save';
+  String get learn_save => 'ཉར་ཚགས།';
 
   @override
-  String get learn_saved => 'Saved';
+  String get learn_saved => 'ཉར་ཟིན།';
 
   @override
-  String get learn_share => 'Share';
+  String get learn_share => 'མཉམ་སྤྱོད།';
 
   @override
-  String get learn_more_options => 'More options';
+  String get learn_more_options => 'གདམ་ཀ་གཞན།';
 
   @override
-  String get learn_caption_more => 'more';
+  String get learn_caption_more => 'མང་ཙམ།';
 
   @override
-  String get learn_full_teaching => 'Full teaching';
+  String get learn_source => 'Source';
 
   @override
-  String get learn_join => 'Join';
-
-  @override
-  String learn_open_space(String space) {
-    return 'Open $space';
+  String learn_source_named(String title) {
+    return 'Source: $title';
   }
 
   @override
-  String get learn_following_empty_title => 'Join practice spaces';
+  String get learn_description_open => 'Opens the description';
+
+  @override
+  String get learn_description_close => 'Close description';
+
+  @override
+  String get learn_description_likes => 'Likes';
+
+  @override
+  String get learn_join => 'ཞུགས།';
+
+  @override
+  String learn_open_space(String space) {
+    return '$space ཁ་ཕྱེ།';
+  }
+
+  @override
+  String get learn_following_empty_title => 'ཉམས་ལེན་ཚོགས་པར་ཞུགས།';
 
   @override
   String get learn_following_empty_body =>
-      'Posts from spaces you join show here, newest first.';
+      'ཁྱེད་ཞུགས་པའི་ཚོགས་པའི་བརྙན་ཐུང་གསར་ཤོས་རྣམས་འདིར་སྟོན་གྱི་རེད།';
 
   @override
-  String get learn_discover_spaces => 'Discover spaces';
+  String get learn_discover_spaces => 'ཚོགས་པ་འཚོལ།';
 
   @override
-  String get learn_following_guest_title => 'Sign in to follow spaces';
+  String get learn_following_guest_title =>
+      'ཚོགས་པའི་རྗེས་སུ་འབྲང་བར་ནང་འཛུལ་བྱོས།';
 
   @override
   String get learn_following_guest_body =>
-      'Reels from the spaces you join show here.';
+      'ཁྱེད་ཞུགས་པའི་ཚོགས་པའི་བརྙན་ཐུང་རྣམས་འདིར་སྟོན་གྱི་རེད།';
 
   @override
-  String get learn_sign_in => 'Sign in';
+  String get learn_sign_in => 'ནང་འཛུལ།';
 
   @override
-  String get learn_feed_empty_title => 'Nothing to watch yet';
+  String get learn_feed_empty_title => 'ད་དུང་བལྟ་རྒྱུ་གང་ཡང་མི་འདུག';
 
   @override
   String get learn_feed_empty_body =>
-      'Short teachings from practice spaces will show here.';
+      'ཉམས་ལེན་ཚོགས་པ་ཁག་གི་གསུང་ཆོས་ཐུང་ངུ་རྣམས་འདིར་སྟོན་གྱི་རེད།';
 
   @override
-  String get learn_feed_error => 'Couldn\'t load teachings';
+  String get learn_feed_error => 'གསུང་ཆོས་ལེན་ཐུབ་མ་སོང་།';
 
   @override
-  String get learn_retry => 'Try again';
+  String get learn_retry => 'བསྐྱར་དུ་ཚོད་ལྟ་བྱོས།';
 
   @override
-  String get learn_comments_empty => 'No comments yet. Start the conversation.';
+  String get learn_comments_empty =>
+      'ད་དུང་མཆན་བུ་མི་འདུག གླེང་མོལ་འགོ་རྩོམ་རོགས།';
 
   @override
-  String get learn_comments_error => 'Couldn\'t load comments';
+  String get learn_comments_error => 'མཆན་བུ་ལེན་ཐུབ་མ་སོང་།';
 
   @override
-  String get learn_comment_delete => 'Delete comment';
+  String get learn_comment_delete => 'མཆན་བུ་སུབས།';
 
   @override
   String get learn_comment_delete_not_yours =>
       'You can only delete your own comments';
 
   @override
-  String get learn_not_interested => 'Not interested';
+  String get learn_not_interested => 'དོ་སྣང་མེད།';
 
   @override
-  String get learn_not_interested_done => 'You\'ll see fewer posts like this';
+  String get learn_not_interested_done =>
+      'འདི་ལྟ་བུའི་ནང་དོན་ཉུང་དུ་སྟོན་གྱི་རེད།';
 
   @override
-  String get learn_undo => 'Undo';
+  String get learn_undo => 'ཕྱིར་ལྡོག';
 
   @override
-  String get learn_report => 'Report';
+  String get learn_report => 'ཞུ་གཏུག';
 
   @override
   String get learn_report_sent =>
-      'Thanks. The space\'s moderators will review it.';
+      'ཐུགས་རྗེ་ཆེ། ཚོགས་པའི་དོ་དམ་པས་འདིར་ཞིབ་བཤེར་བྱེད་ཀྱི་རེད།';
 
   @override
-  String get learn_auto_advance => 'Auto-advance';
+  String get learn_auto_advance => 'རང་འགུལ་མདུན་སྐྱོད།';
 
   @override
-  String get learn_auto_advance_body => 'Go to the next post when one ends';
+  String get learn_auto_advance_body =>
+      'གཅིག་རྫོགས་མཚམས་རྗེས་མར་རང་འགུལ་གྱིས་སྐྱོད།';
 
   @override
-  String get learn_action_failed => 'Something went wrong. Please try again.';
+  String get learn_action_failed =>
+      'གནད་དོན་ཞིག་བྱུང་སོང་། བསྐྱར་དུ་ཚོད་ལྟ་བྱོས།';
 
   @override
   String learn_image_label(int index, int total) {
-    return 'Image $index of $total';
+    return 'པར་རིས་ $total ནས་ $index';
   }
 
   @override
-  String get learn_play => 'Play';
+  String get learn_play => 'གཏོང་།';
 
   @override
-  String get learn_scrub_hint => 'Drag to seek · hold right edge for 2x';
+  String get learn_scrub_hint =>
+      'དུས་མཚམས་འཚོལ་བར་འདྲུད། · མགྱོགས་ཚད་ 2x ཆེད་གཡས་ཟུར་མནན་ནས་སྡོད།';
 
   @override
   String get learn_speed_2x => '2x';
+
+  @override
+  String get learn_clean_view_exit => 'Show post details and buttons';
 }

@@ -46,8 +46,10 @@ ScreenCacheSource<T> _panel<T extends Object>(
   );
 }
 
+/// Throws the failure itself, not its text: the panels tell a failed
+/// connection from a server error by the failure's type.
 T _orThrow<T extends Object>(Either<Failure, T> result) =>
-    result.fold((failure) => throw Exception(failure.message), (v) => v);
+    result.fold((failure) => throw failure, (v) => v);
 
 typedef _PanelNotifier<T extends Object> =
     ScreenCacheFamilyNotifier<T, T, String>;

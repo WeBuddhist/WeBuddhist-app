@@ -640,7 +640,12 @@ void draftTests() {
     await tester.tap(find.byTooltip('Cancel'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Validation failed'), findsOneWidget);
+    // The app's own message; the server's "Validation failed" is logged.
+    expect(
+      find.text('Unable to save the draft. Please try again'),
+      findsOneWidget,
+    );
+    expect(find.text('Validation failed'), findsNothing);
     expect(find.text('Discard event?'), findsOneWidget);
     expect(_lastResult, isNull);
   });

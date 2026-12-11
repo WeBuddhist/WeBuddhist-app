@@ -374,6 +374,8 @@
   "routine_add_recitation": "添加持誦",
   "routine_add_plan_to_routine": "新增至日常修持",
   "routine_load_error": "無法載入。請檢查您的網路連線，然後再試一次。",
+  "routine_time_conflict": "此時間已在您的日常修持中，請選擇其他時間。",
+  "routine_already_exists": "您已有日常修持安排，請關閉此畫面後重新開啟。",
   "routine_empty_block_title_singular": "空白時段",
   "routine_empty_block_title_plural": "空白時段 ({count})",
   "@routine_empty_block_title_plural": {
@@ -454,6 +456,10 @@
   "error_server_title": "目前無法載入",
   "reader_error_server_message": "目前無法載入此經文，請稍後再試。",
   "chants_error_server_message": "目前無法載入持誦，請稍後再試。",
+  "error_offline_message": "沒有網路連線。請檢查您的網路連線後再試一次。",
+  "error_server_message": "我們這邊出了點問題，請稍後再試。",
+  "error_no_permission": "您沒有執行此操作的權限。",
+  "error_too_many_requests": "嘗試次數過多，請稍候片刻再試。",
   "somethingWrong": "出了點問題，請檢查您的連接並重試",
   "source": "來源",
   "noTasks": "沒有可用任務",
@@ -2497,5 +2503,162 @@
   "calendar_birthday_removed": "已移除生日",
   "calendar_offline_toast": "您目前處於離線狀態，正在顯示已儲存的日期。",
   "calendar_load_failed_toast": "無法載入日曆。",
-  "calendar_try_again": "再試一次"
+  "calendar_try_again": "再試一次",
+  "learn_tab_for_you": "為您推薦",
+  "@learn_tab_for_you": {
+    "description": "Learn feed tab: ranked reels from all spaces"
+  },
+  "learn_tab_following": "追蹤中",
+  "@learn_tab_following": {
+    "description": "Learn feed tab: reels from spaces the user joined"
+  },
+  "learn_like": "喜歡",
+  "@learn_like": {
+    "description": "Learn reel rail: like button label for screen readers"
+  },
+  "learn_comments": "留言",
+  "@learn_comments": {
+    "description": "Learn reel rail and comments sheet title"
+  },
+  "learn_save": "儲存",
+  "@learn_save": {
+    "description": "Learn reel rail: save button label"
+  },
+  "learn_saved": "已儲存",
+  "@learn_saved": {
+    "description": "Learn reel rail: save button label once saved"
+  },
+  "learn_share": "分享",
+  "@learn_share": {
+    "description": "Learn reel rail: share button label"
+  },
+  "learn_more_options": "更多選項",
+  "@learn_more_options": {
+    "description": "Learn reel rail: the ••• button, for screen readers"
+  },
+  "learn_caption_more": "更多",
+  "@learn_caption_more": {
+    "description": "Learn reel caption: expands a clipped caption, after an ellipsis"
+  },
+  "learn_join": "加入",
+  "@learn_join": {
+    "description": "Learn reel: join the space that posted the reel"
+  },
+  "learn_open_space": "開啟 {space}",
+  "@learn_open_space": {
+    "description": "Learn reel: screen-reader label for the space avatar and name",
+    "placeholders": {
+      "space": {
+        "type": "String"
+      }
+    }
+  },
+  "learn_following_empty_title": "加入修持社群",
+  "@learn_following_empty_title": {
+    "description": "Learn Following tab: empty state title"
+  },
+  "learn_following_empty_body": "您加入的社群所發布的內容會依最新順序顯示於此。",
+  "@learn_following_empty_body": {
+    "description": "Learn Following tab: empty state text"
+  },
+  "learn_discover_spaces": "探索社群",
+  "@learn_discover_spaces": {
+    "description": "Learn Following tab: button to the space list"
+  },
+  "learn_following_guest_title": "登入以追蹤社群",
+  "@learn_following_guest_title": {
+    "description": "Learn Following tab for guests: title"
+  },
+  "learn_following_guest_body": "您加入的社群所發布的短片會顯示於此。",
+  "@learn_following_guest_body": {
+    "description": "Learn Following tab for guests: text"
+  },
+  "learn_sign_in": "登入",
+  "@learn_sign_in": {
+    "description": "Learn Following tab for guests: button"
+  },
+  "learn_feed_empty_title": "尚無可觀看的影片",
+  "@learn_feed_empty_title": {
+    "description": "Learn For you tab: no reels at all"
+  },
+  "learn_feed_empty_body": "修持社群發布的法教短片將會顯示於此。",
+  "@learn_feed_empty_body": {
+    "description": "Learn For you tab: no reels at all, text"
+  },
+  "learn_feed_error": "無法載入法教內容",
+  "@learn_feed_error": {
+    "description": "Learn feed: the first page failed"
+  },
+  "learn_retry": "再試一次",
+  "@learn_retry": {
+    "description": "Learn feed: retry button"
+  },
+  "learn_comments_empty": "尚無留言，成為第一個分享法喜的人吧。",
+  "@learn_comments_empty": {
+    "description": "Learn comments sheet: no comments"
+  },
+  "learn_comments_error": "無法載入留言",
+  "@learn_comments_error": {
+    "description": "Learn comments sheet: load failed"
+  },
+  "learn_comment_delete": "刪除留言",
+  "@learn_comment_delete": {
+    "description": "Learn comments sheet: delete your own comment"
+  },
+  "learn_not_interested": "不感興趣",
+  "@learn_not_interested": {
+    "description": "Learn more sheet: hide this reel and show fewer like it"
+  },
+  "learn_not_interested_done": "系統將減少推薦此類貼文",
+  "@learn_not_interested_done": {
+    "description": "Learn: snackbar after Not interested"
+  },
+  "learn_undo": "復原",
+  "@learn_undo": {
+    "description": "Learn: undo button in a snackbar"
+  },
+  "learn_report": "檢舉",
+  "@learn_report": {
+    "description": "Learn more sheet: report the reel"
+  },
+  "learn_report_sent": "感謝你的回報，社群管理員將會進行審核。",
+  "@learn_report_sent": {
+    "description": "Learn: snackbar after a report is sent"
+  },
+  "learn_auto_advance": "自動播放下一則",
+  "@learn_auto_advance": {
+    "description": "Learn more sheet: setting title"
+  },
+  "learn_auto_advance_body": "播放結束後自動跳至下一則貼文",
+  "@learn_auto_advance_body": {
+    "description": "Learn more sheet: setting subtitle"
+  },
+  "learn_action_failed": "發生錯誤，請再試一次。",
+  "@learn_action_failed": {
+    "description": "Learn: an action (like, save, join, comment) failed"
+  },
+  "learn_image_label": "第 {index} 張圖片，共 {total} 張",
+  "@learn_image_label": {
+    "description": "Learn carousel: screen-reader label for an image with no alt text",
+    "placeholders": {
+      "index": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "learn_play": "播放",
+  "@learn_play": {
+    "description": "Learn video: screen-reader label of the play button"
+  },
+  "learn_scrub_hint": "拖曳以調整進度 · 長按右側邊緣可 2 倍速播放",
+  "@learn_scrub_hint": {
+    "description": "Learn video, paused: how to seek and speed up"
+  },
+  "learn_speed_2x": "2x",
+  "@learn_speed_2x": {
+    "description": "Learn video: badge while the right edge is held for double speed"
+  }
 }

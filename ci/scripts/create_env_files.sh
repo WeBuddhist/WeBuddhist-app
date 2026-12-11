@@ -49,7 +49,8 @@ case "$server" in
     library_api_url="https://testing.library.webuddhist.com/api"
     # From the STT_API_URL secret, shared with prod.
     stt_api_url="${STT_API_URL:-}"
-    learn_tab_enabled="true"
+    # Off for this release: the tab has a bug to solve first.
+    learn_tab_enabled="false"
     ;;
   prod)
     prefix=""
@@ -61,9 +62,10 @@ case "$server" in
     # answers must declare voice recordings; see "Before setting STT_API_URL"
     # in lib/features/group_chat/doc/README.md.
     stt_api_url="${STT_API_URL:-}"
-    # The tab shows an error until the prod API serves the reel routes
-    # (GET /api/v2/feed/reels).
-    learn_tab_enabled="true"
+    # Off for this release: the tab has a bug to solve first. Before turning
+    # it on, the prod API must also serve the reel routes
+    # (GET /api/v2/feed/reels), or the tab shows an error.
+    learn_tab_enabled="false"
     ;;
   *)
     echo "::error::Usage: create_env_files.sh <dev|staging|prod> (got '${server}')"

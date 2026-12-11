@@ -22,8 +22,9 @@ enum _PracticeKind { accumulator, chantBook, requestMala }
 /// The Practices sheet behind "Add practice" and the + button: Add
 /// accumulator, or New chant book.
 ///
-/// [onRequestMala], given only for a space (not a Page), adds "Request a
-/// new mala" and runs once the sheet has closed.
+/// [onRequestMala], given only for a space that can ask for malas (not a
+/// Page, not a Theravada space), adds "Request a new mala" and runs once the
+/// sheet has closed.
 Future<void> showAddSpacePracticeSheet(
   BuildContext context,
   WidgetRef ref, {

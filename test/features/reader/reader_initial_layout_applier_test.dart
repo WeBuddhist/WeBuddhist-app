@@ -6,10 +6,12 @@ import 'package:flutter_pecha/features/reader/data/models/reader_language_option
 import 'package:flutter_pecha/features/reader/data/models/reader_slot_config.dart';
 import 'package:flutter_pecha/features/reader/data/models/reader_version_detail.dart';
 import 'package:flutter_pecha/features/reader/domain/layout/reader_layout_context.dart';
+import 'package:flutter_pecha/features/reader/domain/transliteration/stored_transliteration.dart';
 import 'package:flutter_pecha/features/reader/presentation/providers/reader_context_layout_provider.dart';
 import 'package:flutter_pecha/features/reader/presentation/providers/reader_dual_settings_provider.dart';
 import 'package:flutter_pecha/features/reader/presentation/providers/reader_notifier.dart';
 import 'package:flutter_pecha/features/reader/presentation/providers/reader_settings_providers.dart';
+import 'package:flutter_pecha/features/reader/presentation/providers/reader_stored_transliteration_provider.dart';
 import 'package:flutter_pecha/features/reader/presentation/utils/reader_initial_layout_applier.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -327,6 +329,59 @@ void main() {
       expect(settings.secondary.versionId, 'v-en');
       expect(settings.secondary.versionUnavailable, isFalse);
       expect(settings.secondaryEnabled, isTrue);
+    });
+  });
+
+  group('stored transliterations that arrive after the first page', () {
+    const stored = StoredTransliteration(
+      editionId: 'bo-root-en',
+      script: 'Latn',
+      audience: 'en',
+      source: 'https://kagyumonlam.org',
+      stale: false,
+    );
+
+    /// The event's prayer, whose list of stored transliterations is slower
+    /// than the reader waits for; held as `ReaderNotifier` holds it.
+    Future<Element> openWithSlowList(WidgetTester tester) async {
+      final datasource =
+          FakeReaderSettingsDatasource(
+              languages: [_english],
+              versions: {
+                'en': [_englishVersion],
+              },
+            )
+            ..transliterations['bo-root'] = const [stored]
+            ..transliterationsDelay = const Duration(seconds: 6);
+      final host = await _openEnglishUnderRoot(tester, datasource);
+      final held = ProviderScope.containerOf(
+        host,
+      ).listen(readerStoredTransliterationsProvider('bo-root'), (_, __) {});
+      addTearDown(held.close);
+      return host;
+    }
+
+    testWidgets('the default moves to the one for the app language', (
+      tester,
+    ) async {
+      final host = await openWithSlowList(tester);
+
+      await _apply(host);
+      final early = _settingsOf(host).originalScriptId;
+      expect(StoredTransliterationPick.parse(early ?? ''), isNull);
+
+      await tester.pump(const Duration(seconds: 6));
+      expect(_settingsOf(host).originalScriptId, stored.pickId);
+    });
+
+    testWidgets('a script picked meanwhile is kept', (tester) async {
+      final host = await openWithSlowList(tester);
+
+      await _apply(host);
+      _dualOf(host).setOriginalScript('bo', null);
+
+      await tester.pump(const Duration(seconds: 6));
+      expect(_settingsOf(host).originalScriptId, isNull);
     });
   });
 }

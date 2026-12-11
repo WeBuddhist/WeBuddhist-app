@@ -191,6 +191,7 @@ class RecitationLiveNotifier extends StateNotifier<RecitationLiveState>
       _following.stop();
     }
   }
+
   int _pausedCount = 0;
   int _resumedCount = 0;
 
@@ -314,7 +315,19 @@ class RecitationLiveNotifier extends StateNotifier<RecitationLiveState>
         // differently when it lands on another text.
         final isSnapshot = _awaitingSnapshot;
         _awaitingSnapshot = false;
-        if (!position.isValid || !position.isNewerThan(state.position)) return;
+        // The connect snapshot is where the room is now, whatever its
+        // revision. The server keeps the count rising across restarts and
+        // sessions, but starts it over if its store loses the count (wiped,
+        // or the room idle past the counter's expiry): waiting then for a
+        // higher one than the position kept from before would leave the
+        // page on that old verse, ignoring the operator, until the count
+        // caught up. The server saves a snapshot and its revision in one
+        // step, so it is never behind a frame this socket already relayed.
+        final stale =
+            isSnapshot
+                ? position == state.position
+                : !position.isNewerThan(state.position);
+        if (!position.isValid || stale) return;
         state = state.copyWith(
           connection: RecitationLiveConnection.connected,
           position: position,
@@ -377,6 +390,9 @@ class RecitationLiveNotifier extends StateNotifier<RecitationLiveState>
     _pingTimer?.cancel();
     _pingTimer = null;
     _snapshotTimer?.cancel();
+    // A frame on the next socket is a snapshot only after its own
+    // `session_info`, never one left waiting from this socket.
+    _awaitingSnapshot = false;
     final sub = _sub;
     final client = _client;
     _sub = null;

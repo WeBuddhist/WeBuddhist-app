@@ -1,3 +1,4 @@
+import 'package:flutter_pecha/features/home/domain/utils/verse_of_day_tradition.dart';
 import 'package:flutter_pecha/shared/domain/value_objects/responsive_image.dart';
 
 enum GroupType {
@@ -102,6 +103,10 @@ class GroupProfile {
   final int memberCount;
   final GroupJoinRequestStatus? myJoinRequestStatus;
 
+  /// The space's tradition code from `GET /traditions` (`pali`, `chinese`,
+  /// `tibetan`). Null when the profile didn't say.
+  final String? traditionCode;
+
   const GroupProfile({
     required this.id,
     this.slug = '',
@@ -121,12 +126,15 @@ class GroupProfile {
     this.followerCount = 0,
     this.memberCount = 0,
     this.myJoinRequestStatus,
+    this.traditionCode,
   });
 
   bool get isPrivateCommunity => groupType == GroupType.community && !isPublic;
 
   int get memberOrFollowerCount =>
       groupType.isPage ? followerCount : joinerCount;
+
+  bool get isTheravada => traditionCode == TraditionCodes.theravada;
 
   GroupProfile copyWith({
     bool? isFollowing,
@@ -154,6 +162,7 @@ class GroupProfile {
       followerCount: followerCount ?? this.followerCount,
       memberCount: memberCount ?? this.memberCount,
       myJoinRequestStatus: myJoinRequestStatus ?? this.myJoinRequestStatus,
+      traditionCode: traditionCode,
     );
   }
 

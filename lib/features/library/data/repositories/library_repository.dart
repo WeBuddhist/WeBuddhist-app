@@ -58,6 +58,9 @@ class LibraryRepository {
   final Map<String, Future<Map<String, List<String>>>> _alignments = {};
   final Map<String, Future<List<LibraryRecording>>> _recordings = {};
 
+  final Map<String, Future<List<LibraryEdition>>> _transliterations = {};
+  final Map<String, Future<Map<String, String>>> _transliterationLines = {};
+
   /// Coverage by `original>translation`: a number each, so not capped.
   final Map<String, Future<double>> _coverages = {};
   Future<Map<String, String>>? _languageNames;
@@ -90,10 +93,16 @@ class LibraryRepository {
 
   /// Ids handed to the reader are edition ids; a text id still resolves to
   /// that text's first edition so older links keep working.
+  ///
+  /// A stored transliteration is never read on its own: its id resolves to
+  /// the edition it renders, which offers it as a way to show the original.
   Future<LibraryEdition> resolveEdition(String id) {
     return _memo(_resolvedEditions, id, () async {
       try {
-        return await getEdition(id);
+        final edition = await getEdition(id);
+        final rendered = edition.transliterationOf?.editionId;
+        if (rendered == null || rendered == id) return edition;
+        return await getEdition(rendered);
       } catch (e) {
         if (!_isNotFound(e)) rethrow;
       }
@@ -221,6 +230,78 @@ class LibraryRepository {
         rethrow;
       }
     }();
+  }
+
+  /// How many transliterations keep their lines in memory: the one on
+  /// screen and the ones the reader just switched between.
+  static const int _transliterationLinesCacheSize = 4;
+
+  /// The stored transliterations that render [id]'s edition (an edition id,
+  /// or a text id from older links), as the library sorts them: by script,
+  /// then by who they are written for. Empty when it has none, which costs
+  /// no request: the edition itself says so.
+  Future<List<LibraryEdition>> getTransliterations(String id) async {
+    final edition = await resolveEdition(id);
+    if (edition.transliterations.isEmpty) return const [];
+    return _memo(_transliterations, edition.id, () async {
+      final listed = await _datasource.fetchTransliterations(edition.id);
+      return listed
+          .where((t) => t.transliterationOf?.editionId == edition.id)
+          .toList(growable: false);
+    });
+  }
+
+  /// The lines of [transliterationId] for each verse of [editionId], as
+  /// HTML keyed by the verse's own segment id. A transliteration segment
+  /// carries the `reference` of the verse it renders, so the two are matched
+  /// by it. A verse with no counterpart (a yig-chung instruction) has no
+  /// entry, and a reference the edition no longer has (a transliteration
+  /// gone stale) is left out.
+  Future<Map<String, String>> getTransliterationLines(
+    String editionId,
+    String transliterationId,
+  ) {
+    return _memo(
+      _transliterationLines,
+      '$editionId>$transliterationId',
+      capacity: _transliterationLinesCacheSize,
+      () async {
+        final sourceFuture = getEditionSegments(editionId);
+        // Not kept with the reader's editions: it would push one of them out.
+        final segments = await _fetchEditionSegments(transliterationId);
+        final source = await sourceFuture;
+        if (segments.isEmpty) return const <String, String>{};
+        final spanStart = segments
+            .map((s) => s.spanStart!)
+            .reduce((a, b) => a < b ? a : b);
+        final spanEnd = segments
+            .map((s) => s.spanEnd!)
+            .reduce((a, b) => a > b ? a : b);
+        final content = await _datasource.fetchEditionContent(
+          transliterationId,
+          spanStart: spanStart,
+          spanEnd: spanEnd,
+        );
+        final byReference = <String, LibrarySegment>{
+          for (final segment in segments)
+            if (segment.reference.isNotEmpty) segment.reference: segment,
+        };
+        // Decoded once for the whole text, not again for each verse.
+        final runes = libraryContentRunes(content);
+        final lines = <String, String>{};
+        for (final verse in source) {
+          final match = byReference[verse.reference];
+          if (match == null) continue;
+          final html = sliceLibraryRunesHtml(
+            runes,
+            match.lines,
+            spanStart: spanStart,
+          );
+          if (html.isNotEmpty) lines[verse.id] = html;
+        }
+        return lines;
+      },
+    );
   }
 
   /// Every segment of [editionId] that has lines, in reading order.

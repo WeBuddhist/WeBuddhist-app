@@ -16,12 +16,16 @@ class PrayerMicButton extends StatelessWidget {
     required this.onPressed,
     required this.tooltip,
     this.size = 40,
+    this.iconSize,
     this.off = false,
   });
 
   final VoidCallback? onPressed;
   final String tooltip;
   final double size;
+
+  /// The icon inside the circle; a little under half of [size] when null.
+  final double? iconSize;
 
   /// The microphone was refused; shows the crossed-out mic.
   final bool off;
@@ -52,7 +56,7 @@ class PrayerMicButton extends StatelessWidget {
               height: size,
               child: Icon(
                 off ? AppAssets.microphoneSlash : AppAssets.microphone,
-                size: size * 0.45,
+                size: iconSize ?? size * 0.45,
                 color: AppColors.onPrimary,
               ),
             ),

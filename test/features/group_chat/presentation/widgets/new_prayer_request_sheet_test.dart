@@ -1,7 +1,9 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_pecha/core/error/load_error_kind.dart';
 import 'package:flutter_pecha/core/l10n/generated/app_localizations.dart';
 import 'package:flutter_pecha/features/group_chat/data/models/chat_message_dto.dart';
 import 'package:flutter_pecha/features/group_chat/data/models/chat_prayer_intention_dto.dart';
@@ -102,6 +104,7 @@ Future<void> _pump(
   PrayerRoomScope? scope = const PrayerRoomScope.event('event-1'),
   List<PrayerRoomScope?>? asked,
   bool voice = false,
+  Widget? home,
 }) {
   return tester.pumpWidget(
     ProviderScope(
@@ -126,19 +129,79 @@ Future<void> _pump(
         locale: const Locale('en'),
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
-        home: Scaffold(
-          body: NewPrayerRequestSheet(
-            scope: scope,
-            editing: editing,
-            submit:
-                scope == null
-                    ? (body, intention) async => Right(editing!)
-                    : null,
-          ),
-        ),
+        home:
+            home ??
+            Scaffold(
+              body: NewPrayerRequestSheet(
+                scope: scope,
+                editing: editing,
+                submit:
+                    scope == null
+                        ? (body, intention) async => Right(editing!)
+                        : null,
+              ),
+            ),
       ),
     ),
   );
+}
+
+/// Ten intentions: twice what fits side by side.
+final _twoRows = [
+  for (var i = 1; i <= 10; i++)
+    ChatPrayerIntentionDTO(
+      slug: 'intention-$i',
+      label: 'Intention $i',
+      color: '#4A78C2',
+    ),
+];
+
+/// Opens the sheet the way the app does, through [NewPrayerRequestSheet.show],
+/// on a phone-sized screen with a status bar of [statusBar] and the keyboard
+/// up. The route decides how high the sheet may grow, so pumping the widget
+/// alone would not show it.
+Future<void> _openOnPhone(
+  WidgetTester tester, {
+  required double statusBar,
+  bool voice = false,
+  bool startListening = false,
+  bool keyboard = true,
+  ChatMessageDTO? editing,
+  Future<List<ChatPrayerIntentionDTO>>? intentions,
+}) async {
+  tester.view.devicePixelRatio = 1;
+  tester.view.physicalSize = const Size(393, 852);
+  tester.view.padding = FakeViewPadding(top: statusBar);
+  tester.view.viewPadding = FakeViewPadding(top: statusBar);
+  addTearDown(tester.view.reset);
+
+  await _pump(
+    tester,
+    intentions: intentions ?? Future.value(_twoRows),
+    voice: voice,
+    home: Scaffold(
+      body: Builder(
+        builder:
+            (context) => TextButton(
+              onPressed:
+                  () => NewPrayerRequestSheet.show(
+                    context,
+                    scope: const PrayerRoomScope.event('event-1'),
+                    startListening: startListening,
+                    editing: editing,
+                  ),
+              child: const Text('open'),
+            ),
+      ),
+    ),
+  );
+  await tester.tap(find.text('open'));
+  await tester.pumpAndSettle();
+  // [keyboard] false leaves the screen at full height, as before the
+  // keyboard has risen.
+  if (!keyboard) return;
+  tester.view.viewInsets = const FakeViewPadding(bottom: 336);
+  await tester.pumpAndSettle();
 }
 
 bool _sendEnabled(WidgetTester tester) =>
@@ -148,6 +211,289 @@ String? _hint(WidgetTester tester) =>
     tester.widget<TextField>(find.byType(TextField)).decoration?.hintText;
 
 void main() {
+  for (final (name, statusBar) in [('iPhone 16', 59.0), ('Android', 24.0)]) {
+    testWidgets('with the keyboard up the sheet stays below the status bar '
+        'and the last intention can be reached ($name)', (tester) async {
+      await _openOnPhone(tester, statusBar: statusBar);
+
+      final sheet = tester.getRect(find.byType(NewPrayerRequestSheet));
+      expect(sheet.top, greaterThanOrEqualTo(statusBar));
+
+      final last = find.text('Intention 10');
+      await tester.ensureVisible(last);
+      await tester.pumpAndSettle();
+      final submitTop = tester.getTopLeft(find.byType(ElevatedButton)).dy;
+      expect(tester.getBottomLeft(last).dy, lessThanOrEqualTo(submitTop));
+      // The button itself stays above the keyboard.
+      expect(
+        tester.getBottomLeft(find.byType(ElevatedButton)).dy,
+        lessThanOrEqualTo(852 - 336),
+      );
+    });
+  }
+
+  testWidgets('with the keyboard up on an iPhone the intention names show '
+      'whole above the button, without scrolling', (tester) async {
+    _mockMicrophonePermission(tester, status: 1, onRequest: 1);
+    await _openOnPhone(tester, statusBar: 59, voice: true);
+    expect(find.byType(PrayerMicButton), findsOneWidget);
+
+    final submitTop = tester.getTopLeft(find.byType(ElevatedButton)).dy;
+    for (var i = 1; i <= 5; i++) {
+      expect(
+        tester.getBottomLeft(find.text('Intention $i')).dy,
+        lessThanOrEqualTo(submitTop),
+        reason: 'Intention $i is cut by the button',
+      );
+    }
+  });
+
+  testWidgets('more intentions than fit stay on one row that scrolls '
+      'sideways', (tester) async {
+    await _openOnPhone(tester, statusBar: 59);
+
+    final rowY = tester.getTopLeft(find.text('Intention 1')).dy;
+    for (var i = 2; i <= 10; i++) {
+      expect(tester.getTopLeft(find.text('Intention $i')).dy, rowY);
+    }
+    // The sixth shows in part, the last is off to the right.
+    expect(tester.getTopLeft(find.text('Intention 6')).dx, lessThan(393));
+    expect(tester.getTopLeft(find.text('Intention 10')).dx, greaterThan(393));
+
+    await tester.ensureVisible(find.text('Intention 10'));
+    await tester.pumpAndSettle();
+    expect(tester.getTopRight(find.text('Intention 10')).dx, lessThan(393));
+    expect(tester.getTopLeft(find.text('Intention 10')).dy, rowY);
+  });
+
+  testWidgets('scrolling and choosing an intention keep the keyboard, '
+      'and the sheet where it is', (tester) async {
+    await _openOnPhone(tester, statusBar: 59);
+    final sheet = find.byType(NewPrayerRequestSheet);
+    final button = find.byType(ElevatedButton);
+    expect(tester.testTextInput.isVisible, isTrue);
+    final top = tester.getRect(sheet).top;
+    final buttonY = tester.getTopLeft(button).dy;
+
+    await tester.drag(find.byType(TextField), const Offset(0, -80));
+    await tester.pumpAndSettle();
+    await tester.drag(find.text('Intention 2'), const Offset(-200, 0));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Intention 5'));
+    await tester.pumpAndSettle();
+
+    expect(tester.testTextInput.isVisible, isTrue);
+    expect(tester.getRect(sheet).top, top);
+    expect(tester.getTopLeft(button).dy, buttonY);
+  });
+
+  testWidgets('opens with the keyboard up, ready for typing, and the mic '
+      'or an intention keeps it', (tester) async {
+    _mockMicrophonePermission(tester, status: 0, onRequest: 0);
+    await _openOnPhone(tester, statusBar: 59, voice: true, keyboard: false);
+
+    expect(tester.testTextInput.isVisible, isTrue);
+    expect(
+      tester.widget<TextField>(find.byType(TextField)).focusNode!.hasFocus,
+      isTrue,
+    );
+
+    await tester.tap(find.text('Intention 2'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byType(PrayerMicButton));
+    await tester.pumpAndSettle();
+    expect(tester.testTextInput.isVisible, isTrue);
+  });
+
+  testWidgets('opened from the mic, there is no keyboard either', (
+    tester,
+  ) async {
+    _mockMicrophonePermission(tester, status: 0, onRequest: 0);
+    await _openOnPhone(
+      tester,
+      statusBar: 59,
+      voice: true,
+      startListening: true,
+      keyboard: false,
+    );
+
+    expect(tester.testTextInput.isVisible, isFalse);
+  });
+
+  testWidgets('while the mic is busy the keyboard and the sheet stay, '
+      'and typing is not taken', (tester) async {
+    // The system never answers about the microphone, so the tap on the mic
+    // leaves the recorder busy: what the field sees through a recording.
+    const channel = MethodChannel('flutter.baseflow.com/permissions/methods');
+    final messenger = tester.binding.defaultBinaryMessenger;
+    messenger.setMockMethodCallHandler(
+      channel,
+      (call) => Completer<Object?>().future,
+    );
+    addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
+
+    await _openOnPhone(tester, statusBar: 59, voice: true);
+    await tester.enterText(find.byType(TextField), 'May all be well');
+    await tester.pumpAndSettle();
+    final sheet = find.byType(NewPrayerRequestSheet);
+    final place = tester.getRect(sheet);
+    bool? cursor() =>
+        tester.widget<TextField>(find.byType(TextField)).showCursor;
+    expect(cursor(), isTrue);
+
+    await tester.tap(find.byType(PrayerMicButton));
+    await tester.pumpAndSettle();
+
+    expect(tester.testTextInput.isVisible, isTrue);
+    // No cursor blinking in a field that takes no typing.
+    expect(cursor(), isFalse);
+    expect(tester.getRect(sheet), place);
+    tester.testTextInput.enterText('typed while recording');
+    await tester.pump();
+    expect(
+      tester.widget<TextField>(find.byType(TextField)).controller!.text,
+      'May all be well',
+    );
+  });
+
+  testWidgets('while the mic is busy a screen reader reads the text but '
+      'cannot focus or type into it', (tester) async {
+    const channel = MethodChannel('flutter.baseflow.com/permissions/methods');
+    final messenger = tester.binding.defaultBinaryMessenger;
+    messenger.setMockMethodCallHandler(
+      channel,
+      (call) => Completer<Object?>().future,
+    );
+    addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
+    final semantics = tester.ensureSemantics();
+
+    await _openOnPhone(tester, statusBar: 59, voice: true);
+    await tester.enterText(find.byType(TextField), 'May all be well');
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byType(PrayerMicButton));
+    await tester.pumpAndSettle();
+
+    final node = tester.getSemantics(find.byType(EditableText));
+    final data = node.getSemanticsData();
+    expect(data.value, 'May all be well');
+    expect(data.flagsCollection.isReadOnly, isTrue);
+    expect(data.hasAction(SemanticsAction.tap), isFalse);
+    expect(data.hasAction(SemanticsAction.focus), isFalse);
+    expect(data.hasAction(SemanticsAction.setText), isFalse);
+    // The keyboard stays all the same.
+    expect(tester.testTextInput.isVisible, isTrue);
+    semantics.dispose();
+  });
+
+  testWidgets('an edit opens the row on its intention, however far along', (
+    tester,
+  ) async {
+    await _openOnPhone(
+      tester,
+      statusBar: 59,
+      keyboard: false,
+      editing: _editing(_twoRows[5]),
+    );
+
+    final chosen = tester.getRect(find.text('Intention 6'));
+    expect(chosen.left, greaterThanOrEqualTo(0));
+    expect(chosen.right, lessThanOrEqualTo(393));
+    // Centred, so it is clear there is more on both sides.
+    expect(chosen.center.dx, moreOrLessEquals(393 / 2, epsilon: 1));
+  });
+
+  testWidgets('an edit whose catalog arrives late still opens on its '
+      'intention', (tester) async {
+    // The sheet is up, spinner turning, before the intentions arrive.
+    await _openOnPhone(
+      tester,
+      statusBar: 59,
+      keyboard: false,
+      editing: _editing(_twoRows[9]),
+      intentions: Future.delayed(
+        const Duration(milliseconds: 600),
+        () => _twoRows,
+      ),
+    );
+
+    final chosen = tester.getRect(find.text('Intention 10'));
+    expect(chosen.left, greaterThanOrEqualTo(0));
+    expect(chosen.right, lessThanOrEqualTo(393));
+  });
+
+  testWidgets('an edit whose saved list lacks its intention opens on it once '
+      'the refreshed list has it', (tester) async {
+    // What the screen cache does: the saved list first, then the fresh one.
+    await _openOnPhone(
+      tester,
+      statusBar: 59,
+      keyboard: false,
+      editing: _editing(_twoRows[9]),
+      intentions: Future.value(_twoRows.sublist(0, 9)),
+    );
+    expect(find.text('Intention 10'), findsNothing);
+
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(NewPrayerRequestSheet)),
+    );
+    container
+        .read(
+          prayerIntentionsProvider(
+            const PrayerRoomScope.event('event-1'),
+          ).notifier,
+        )
+        .state = AsyncData(_twoRows);
+    await tester.pumpAndSettle();
+
+    final chosen = tester.getRect(find.text('Intention 10'));
+    expect(chosen.left, greaterThanOrEqualTo(0));
+    expect(chosen.right, lessThanOrEqualTo(393));
+  });
+
+  testWidgets('a new request never moves the row by itself, whatever is '
+      'picked', (tester) async {
+    await _openOnPhone(tester, statusBar: 59, keyboard: false);
+    final first = tester.getTopLeft(find.text('Intention 1')).dx;
+
+    await tester.tap(find.text('Intention 5'));
+    await tester.pumpAndSettle();
+    expect(tester.getTopLeft(find.text('Intention 1')).dx, first);
+  });
+
+  testWidgets('the row stays at its start for an early intention, and for '
+      'a new request whatever is picked', (tester) async {
+    await _openOnPhone(
+      tester,
+      statusBar: 59,
+      keyboard: false,
+      editing: _editing(_twoRows[1]),
+    );
+    final first = tester.getTopLeft(find.text('Intention 1')).dx;
+    expect(first, greaterThanOrEqualTo(0));
+
+    await tester.tap(find.text('Intention 5'));
+    await tester.pumpAndSettle();
+    expect(tester.getTopLeft(find.text('Intention 1')).dx, first);
+  });
+
+  testWidgets('only the mic row eases its size, not the text above it', (
+    tester,
+  ) async {
+    await _pump(tester, intentions: Future.value([_calm]), voice: true);
+    await tester.pumpAndSettle();
+
+    final eased = find.byType(AnimatedSize);
+    expect(
+      find.descendant(of: eased, matching: find.byType(PrayerVoiceToolbar)),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(of: eased, matching: find.byType(TextField)),
+      findsNothing,
+    );
+  });
+
   testWidgets('the hint follows the selected intention', (tester) async {
     await _pump(tester, intentions: Future.value([_calm, _overcome]));
     await tester.pumpAndSettle();
@@ -262,6 +608,51 @@ void main() {
     expect(find.text('280/280'), findsOneWidget);
     expect(find.text(_en.event_prayer_too_long), findsNothing);
     expect(_sendEnabled(tester), isTrue);
+  });
+
+  group('a recording that did not become text', () {
+    final l10n = lookupAppLocalizations(const Locale('en'));
+
+    test('no connection and too many recordings say so', () {
+      expect(
+        prayerVoiceFailureText(
+          l10n,
+          const SpeechToTextException(kind: LoadErrorKind.connection),
+        ),
+        l10n.error_offline_message,
+      );
+      expect(
+        prayerVoiceFailureText(
+          l10n,
+          const SpeechToTextException(
+            detail: 'Too many recordings today.',
+            kind: LoadErrorKind.rateLimited,
+          ),
+        ),
+        l10n.error_too_many_requests,
+      );
+    });
+
+    test('anything else is the app\'s message, never the worker\'s', () {
+      for (final error in <Object>[
+        const SpeechToTextException(
+          detail: 'Please sign in again',
+          kind: LoadErrorKind.signedOut,
+        ),
+        const SpeechToTextException(
+          detail: 'Recording is too long.',
+          kind: LoadErrorKind.server,
+        ),
+        const SpeechToTextException(),
+        StateError('recorder stopped'),
+      ]) {
+        expect(
+          prayerVoiceFailureText(l10n, error),
+          l10n.event_prayer_voice_failed,
+          reason: '$error',
+        );
+      }
+    });
   });
 
   testWidgets('no speech-to-text worker: no mic', (tester) async {

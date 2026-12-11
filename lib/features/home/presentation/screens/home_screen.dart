@@ -18,7 +18,7 @@ import 'package:flutter_pecha/features/home/presentation/utils/home_analytics.da
 import 'package:flutter_pecha/features/home/presentation/utils/home_live_event_navigation.dart';
 import 'package:flutter_pecha/features/home/presentation/widgets/home_header.dart';
 import 'package:flutter_pecha/features/home/presentation/widgets/home_feed_sliver.dart';
-import 'package:flutter_pecha/features/home/presentation/widgets/home_live_events_section.dart';
+import 'package:flutter_pecha/features/home/presentation/widgets/home_lead_sections.dart';
 import 'package:flutter_pecha/features/home/presentation/widgets/home_my_events_section.dart';
 import 'package:flutter_pecha/features/home/presentation/widgets/home_shortcuts_row.dart';
 import 'package:flutter_pecha/features/home/presentation/providers/home_feed_provider.dart';
@@ -402,33 +402,23 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             physics: const AlwaysScrollableScrollPhysics(),
             slivers: [
               SliverToBoxAdapter(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    const SizedBox(height: 8),
-                    // Shows only when something is live, with its own
-                    // spacing below.
-                    const HomeLiveEventsSection(),
-                    HomeShortcutsRow(
-                      onTimerTap:
-                          () => _openGatedFeature(
-                            '/home/timers',
-                            feature: 'timer',
-                          ),
-                      onMalaTap:
-                          () => _openGatedFeature(
-                            '/mala',
-                            feature: 'mala',
-                            extra: {'source': MalaOpenSource.home},
-                          ),
-                    ),
-                    const SizedBox(height: HomeScreenConstants.cardSpacing),
-                    _buildMyPracticesSection(),
-                    const SizedBox(height: HomeScreenConstants.cardSpacing),
-                    _buildVerseOfDaySection(),
-                    const SizedBox(height: HomeScreenConstants.cardSpacing),
-                    const HomeMyEventsSection(),
-                  ],
+                // Live Events or Verse of the day first, as sessions come
+                // and go.
+                child: HomeLeadSections(
+                  verseOfDay: _buildVerseOfDaySection(),
+                  shortcuts: HomeShortcutsRow(
+                    onTimerTap:
+                        () =>
+                            _openGatedFeature('/home/timers', feature: 'timer'),
+                    onMalaTap:
+                        () => _openGatedFeature(
+                          '/mala',
+                          feature: 'mala',
+                          extra: {'source': MalaOpenSource.home},
+                        ),
+                  ),
+                  myPractices: _buildMyPracticesSection(),
+                  myEvents: const HomeMyEventsSection(),
                 ),
               ),
               const HomeFeedSliver(),

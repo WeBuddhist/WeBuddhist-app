@@ -29,7 +29,9 @@ class PracticeAccumulationsSection extends ConsumerWidget {
 
     if (accumulationsAsync.isLoading && !accumulationsAsync.hasValue) {
       return PracticeSectionSkeleton(
-        height: PracticeSpaceAccumulatorCard.railImageHeight + 110,
+        height: PracticeSpaceAccumulatorCard.skeletonRailHeight(
+          MediaQuery.textScalerOf(context),
+        ),
         axis: Axis.horizontal,
         itemCount: 2,
         itemWidth: 300,

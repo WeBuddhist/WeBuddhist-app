@@ -48,6 +48,23 @@ void main() {
   });
 
   group('sliceLibraryHtml', () {
+    test('content decoded once cuts the same verses', () {
+      const content = '😀a<b\ncd ef';
+      final runes = libraryContentRunes(content);
+      for (final lines in [
+        [_span(0, 5)],
+        [_span(5, 8), _span(8, 11)],
+        [_span(103, 106)],
+      ]) {
+        final spanStart = lines.first.start >= 100 ? 100 : 0;
+        expect(
+          sliceLibraryRunesHtml(runes, lines, spanStart: spanStart),
+          sliceLibraryHtml(content, lines, spanStart: spanStart),
+        );
+      }
+      expect(sliceLibraryRunesHtml(runes, [_span(0, 5)]), '😀a&lt;b');
+    });
+
     test('without yigchungs matches the plain lines, escaped', () {
       final html = sliceLibraryHtml('a<b\n\ncd ', [
         _span(0, 3),

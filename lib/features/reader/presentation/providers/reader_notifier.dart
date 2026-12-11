@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_pecha/core/error/failures.dart';
 import 'package:flutter_pecha/core/error/load_error_kind.dart';
+import 'package:flutter_pecha/core/config/locale/locale_notifier.dart';
 import 'package:flutter_pecha/core/utils/app_logger.dart';
 import 'package:flutter_pecha/features/reader/constants/reader_constants.dart';
 import 'package:flutter_pecha/features/reader/data/models/flattened_content.dart';
@@ -14,12 +15,18 @@ import 'package:flutter_pecha/features/reader/data/models/reader_slot_config.dar
 import 'package:flutter_pecha/features/reader/data/models/reader_state.dart';
 import 'package:flutter_pecha/features/reader/data/models/reader_version_detail.dart';
 import 'package:flutter_pecha/features/reader/data/models/secondary_reader_state.dart';
+import 'package:flutter_pecha/features/reader/domain/layout/reader_initial_layout.dart';
 import 'package:flutter_pecha/features/reader/domain/layout/reader_layout_context.dart';
 import 'package:flutter_pecha/features/reader/domain/services/section_flattener_service.dart';
 import 'package:flutter_pecha/features/reader/domain/services/section_merger_service.dart';
+import 'package:flutter_pecha/features/reader/domain/transliteration/stored_transliteration.dart';
+import 'package:flutter_pecha/features/reader/domain/transliteration/transliteration_service.dart';
+import 'package:flutter_pecha/features/reader/presentation/providers/reader_context_layout_provider.dart';
 import 'package:flutter_pecha/features/reader/presentation/providers/reader_dual_settings_provider.dart';
+import 'package:flutter_pecha/features/reader/presentation/providers/reader_script_preference_provider.dart';
 import 'package:flutter_pecha/features/reader/presentation/providers/reader_secondary_content_provider.dart';
 import 'package:flutter_pecha/features/reader/presentation/providers/reader_settings_providers.dart';
+import 'package:flutter_pecha/features/reader/presentation/providers/reader_stored_transliteration_provider.dart';
 import 'package:flutter_pecha/features/reader/presentation/utils/reader_analytics.dart';
 import 'package:flutter_pecha/features/texts/presentation/providers/texts_provider.dart';
 import 'package:flutter_pecha/features/texts/presentation/providers/use_case_providers.dart';
@@ -227,6 +234,8 @@ class ReaderNotifier extends StateNotifier<ReaderState>
       }
       final response = window.response;
       _logger.debug('ReaderNotifier initialized with response: $response');
+      await _primeStoredTransliteration(response.textDetail);
+      if (_isDisposed) return;
 
       state = state.copyWith(
         status: ReaderStatus.loaded,
@@ -258,6 +267,111 @@ class ReaderNotifier extends StateNotifier<ReaderState>
         errorKind: loadErrorKindOf(e),
       );
     }
+  }
+
+  /// How long the first page waits for the text's stored transliteration,
+  /// its list and the shown one's lines together.
+  static const Duration _storedTransliterationWait = Duration(seconds: 4);
+
+  /// Editions whose stored transliterations this reader holds.
+  final Set<String> _heldTransliterations = {};
+
+  /// Brings in the transliterations the library stores for [text], and the
+  /// lines of the one its original is shown in, before the page opens:
+  /// otherwise the page would open in the on-phone script, or as written,
+  /// and change under the reader. A text with none costs no request, and
+  /// nothing here fails the page or holds it past
+  /// [_storedTransliterationWait]: a slow or failed transliteration arrives
+  /// after it.
+  Future<void> _primeStoredTransliteration(TextDetail text) async {
+    try {
+      await _loadStoredTransliteration(
+        text,
+      ).timeout(_storedTransliterationWait);
+    } catch (e) {
+      _logger.warning('Stored transliteration of ${text.id} not ready', e);
+    }
+  }
+
+  /// The loading behind [_primeStoredTransliteration]; it carries on after
+  /// that one stops waiting, so the page gets the lines when they come.
+  Future<void> _loadStoredTransliteration(TextDetail text) async {
+    final list = readerStoredTransliterationsProvider(text.id);
+    // Held for this reader's life, so the page finds them loaded.
+    if (_heldTransliterations.add(text.id)) _ref.listen(list, (_, __) {});
+    final options = await _ref.read(list.future);
+    if (_isDisposed || options.isEmpty) return;
+    final scope = _params.settingsScope;
+    // A pick saved for this context is read from storage; until it is in,
+    // it would look like no pick at all.
+    if (scope.context != ReaderLayoutContext.library) {
+      await _ref
+          .read(readerContextLayoutProvider(scope.context).notifier)
+          .loaded;
+      if (_isDisposed) return;
+    }
+    final shown =
+        _ref.read(
+          readerStoredTransliterationProvider(
+            ReaderScriptScope(
+              scope: scope,
+              language: text.language,
+              editionId: text.id,
+            ),
+          ),
+        ) ??
+        _defaultStoredTransliteration(text, options);
+    if (shown == null) return;
+    final lines = readerStoredTransliterationLinesProvider((
+      editionId: text.id,
+      transliterationId: shown.editionId,
+    ));
+    if (_heldTransliterations.add('${text.id}>${shown.editionId}')) {
+      _ref.listen(lines, (_, __) {});
+    }
+    await _ref.read(lines.future);
+  }
+
+  /// The one of [options] this visit's defaults will show [text] in, where
+  /// the reader has saved no pick of their own for this context.
+  ///
+  /// Those defaults are seeded once the text is on screen
+  /// (`ReaderInitialLayoutApplier`), after this runs. Without this, a first
+  /// visit to an event would open as written and change once the default
+  /// and its lines came. Null in the library, which has no defaults, and
+  /// where the default is not a stored transliteration.
+  StoredTransliteration? _defaultStoredTransliteration(
+    TextDetail text,
+    List<StoredTransliteration> options,
+  ) {
+    final scope = _params.settingsScope;
+    if (scope.context == ReaderLayoutContext.library) return null;
+    final language = TransliterationService.normalizeLanguage(text.language);
+    final prefs = _ref.read(readerContextLayoutProvider(scope.context));
+    // A saved pick decides, "as written" included.
+    if (prefs.hasScriptFor(language)) return null;
+    final uiLanguage = _ref.read(contentLanguageProvider);
+    final service = _ref.read(transliterationServiceProvider);
+    final pick =
+        resolveInitialLayout(
+          context: scope.context,
+          textLanguage: text.language,
+          uiLanguage: uiLanguage,
+          // The script does not depend on the translations on offer.
+          translationLanguages: const [],
+          converterScripts:
+              service.converterFor(text.language)?.scripts ?? const [],
+          storedTransliterations: options,
+          listLanguage: _params.language,
+        )?.originalScriptId;
+    if (pick == null) return null;
+    final own = service.script(language, pick);
+    return resolveStoredTransliteration(
+      options: options,
+      pick: pick,
+      uiLanguage: uiLanguage,
+      pickIsAsWritten: own != null && !own.roman && own.fontLanguage == null,
+    );
   }
 
   /// A translation opens as the Translation layer of its root text: the root
@@ -728,7 +842,7 @@ class ReaderNotifier extends StateNotifier<ReaderState>
       language: textDetail.language,
       versionId: textDetail.id,
       script: _ref.read(
-        readerOriginalScriptProvider(
+        readerOriginalScriptPickProvider(
           ReaderScriptScope(
             scope: _params.settingsScope,
             language: textDetail.language,

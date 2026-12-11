@@ -15,6 +15,7 @@ import 'package:flutter_pecha/features/reader/data/models/reader_state.dart';
 import 'package:flutter_pecha/features/reader/data/models/secondary_reader_state.dart';
 import 'package:flutter_pecha/features/reader/presentation/providers/reader_dual_settings_provider.dart';
 import 'package:flutter_pecha/features/reader/presentation/providers/reader_notifier.dart';
+import 'package:flutter_pecha/features/reader/presentation/providers/reader_stored_transliteration_provider.dart';
 import 'package:flutter_pecha/features/reader/presentation/providers/reader_script_preference_provider.dart';
 import 'package:flutter_pecha/features/reader/presentation/providers/reader_secondary_content_provider.dart';
 import 'package:flutter_pecha/features/reader/presentation/style/reader_style.dart';
@@ -529,6 +530,40 @@ class _VerseHeaderState extends ConsumerState<_VerseHeader> {
     );
   }
 
+  /// The verse's original as the page draws it: its line in the stored
+  /// transliteration picked for it, else transliterated on the phone when a
+  /// script is picked for its language, else as written.
+  String _originalAsShown(String content) {
+    final editionId = ref
+        .read(readerNotifierProvider(widget.params))
+        .textDetail
+        ?.id;
+    final scriptScope = ReaderScriptScope(
+      scope: widget.params.settingsScope,
+      language: widget.language,
+      editionId: editionId,
+    );
+    final stored = ref.read(readerStoredTransliterationProvider(scriptScope));
+    if (stored != null && editionId != null) {
+      final line =
+          ref
+              .read(
+                readerStoredTransliterationLinesProvider((
+                  editionId: editionId,
+                  transliterationId: stored.editionId,
+                )),
+              )
+              .valueOrNull?[_segment.segmentId];
+      return normalizeSegmentHtml(line ?? content);
+    }
+    return transliterateSegmentHtml(
+      ref.read(transliterationServiceProvider),
+      html: normalizeSegmentHtml(content),
+      language: widget.language,
+      scriptId: ref.read(readerOriginalScriptProvider(scriptScope)),
+    );
+  }
+
   /// Copies the verse as shown, with line breaks kept: its translation when
   /// that stands in for a hidden original, otherwise the original,
   /// transliterated when a script is picked for its language.
@@ -540,19 +575,7 @@ class _VerseHeaderState extends ConsumerState<_VerseHeader> {
     final html =
         translation != null
             ? normalizeSegmentHtml(translation)
-            : transliterateSegmentHtml(
-              ref.read(transliterationServiceProvider),
-              html: normalizeSegmentHtml(content),
-              language: widget.language,
-              scriptId: ref.read(
-                readerOriginalScriptProvider(
-                  ReaderScriptScope(
-                    scope: widget.params.settingsScope,
-                    language: widget.language,
-                  ),
-                ),
-              ),
-            );
+            : _originalAsShown(content);
     Clipboard.setData(
       ClipboardData(text: readerPlainText(html.replaceAll('<br>', '\n'))),
     );

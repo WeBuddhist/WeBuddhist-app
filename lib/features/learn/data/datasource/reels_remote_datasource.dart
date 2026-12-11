@@ -50,6 +50,33 @@ class ReelsRemoteDatasource {
     return ReelModel.pageFromJson(response.data ?? const {});
   }
 
+  /// `GET /posts?format=REEL&space_id=…`: a space's published reels, newest
+  /// first, for its profile's Learn tab.
+  Future<ReelListPage> fetchSpaceReels(
+    String spaceId, {
+    int skip = 0,
+    int limit = 21,
+    String? translationLanguage,
+  }) async {
+    final response = await dio.get<Map<String, dynamic>>(
+      ApiConfig.postsV2Path,
+      queryParameters: {
+        'format': 'REEL',
+        'space_id': spaceId,
+        'skip': skip,
+        'limit': limit,
+        if (translationLanguage != null)
+          'translation_language': translationLanguage,
+      },
+      options: Options(extra: _noCache),
+    );
+    return ReelModel.listPageFromJson(
+      response.data ?? const {},
+      skip: skip,
+      limit: limit,
+    );
+  }
+
   /// `GET /posts/{id}`: one reel, for deep links.
   Future<Reel?> fetchReel(String reelId) async {
     final response = await dio.get<Map<String, dynamic>>(

@@ -4,6 +4,7 @@ import 'package:flutter_pecha/features/reader/presentation/providers/reader_noti
 import 'package:flutter_pecha/features/reader/presentation/utils/reader_shown_translation.dart';
 import 'package:flutter_pecha/features/reader/presentation/widgets/reader_commentary/commentary_skeleton.dart';
 import 'package:flutter_pecha/features/reader/presentation/widgets/reader_panels/reader_panel_constants.dart';
+import 'package:flutter_pecha/features/reader/presentation/widgets/reader_panels/reader_panel_error.dart';
 import 'package:flutter_pecha/features/reader/presentation/widgets/reader_panels/reader_resource_list.dart';
 import 'package:flutter_pecha/features/reader/presentation/widgets/reader_translation/translation_list_order.dart';
 import 'package:flutter_pecha/features/texts/data/models/translation/segment_translation.dart';
@@ -59,7 +60,7 @@ class ReaderTranslationPanel extends ConsumerWidget {
                     : params.navigationContext?.currentItem?.translationTextId,
           ),
       error:
-          (error, _) => _ErrorState(
+          (error, _) => ReaderPanelError(
             error: error,
             onRetry: () => ref.invalidate(provider),
           ),
@@ -148,54 +149,6 @@ class _EmptyState extends StatelessWidget {
                 color: theme.colorScheme.onSurface.withValues(alpha: 0.7),
               ),
               textAlign: TextAlign.center,
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _ErrorState extends StatelessWidget {
-  final Object error;
-  final VoidCallback onRetry;
-
-  const _ErrorState({required this.error, required this.onRetry});
-
-  @override
-  Widget build(BuildContext context) {
-    final localizations = context.l10n;
-    final theme = Theme.of(context);
-    return SingleChildScrollView(
-      child: Padding(
-        padding: const EdgeInsets.all(
-          ReaderPanelConstants.horizontalPadding * 2,
-        ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(Icons.error_outline, size: 48, color: theme.colorScheme.error),
-            const SizedBox(height: 16),
-            Text(
-              localizations.something_went_wrong,
-              style: theme.textTheme.titleSmall,
-              textAlign: TextAlign.center,
-            ),
-            const SizedBox(height: 8),
-            Text(
-              error.toString(),
-              style: theme.textTheme.bodySmall?.copyWith(
-                color: theme.colorScheme.onSurface.withValues(alpha: 0.7),
-              ),
-              textAlign: TextAlign.center,
-              maxLines: 3,
-              overflow: TextOverflow.ellipsis,
-            ),
-            const SizedBox(height: 16),
-            ElevatedButton.icon(
-              onPressed: onRetry,
-              icon: const Icon(Icons.refresh, size: 18),
-              label: Text(localizations.retry),
             ),
           ],
         ),

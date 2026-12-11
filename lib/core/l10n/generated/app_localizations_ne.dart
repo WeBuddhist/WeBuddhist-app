@@ -1340,6 +1340,14 @@ class AppLocalizationsNe extends AppLocalizations {
       'लोड गर्न सकिएन। आफ्नो जडान जाँच गरी फेरि प्रयास गर्नुहोस्';
 
   @override
+  String get routine_time_conflict =>
+      'यो समय तपाईंको दिनचर्यामा पहिले नै छ। अर्को समय छान्नुहोस्।';
+
+  @override
+  String get routine_already_exists =>
+      'तपाईंको दिनचर्या पहिले नै छ। यो स्क्रिन बन्द गरेर फेरि खोल्नुहोस्।';
+
+  @override
   String get routine_empty_block_title_singular => 'खाली समय ब्लक';
 
   @override
@@ -1529,6 +1537,21 @@ class AppLocalizationsNe extends AppLocalizations {
   @override
   String get chants_error_server_message =>
       'जपहरू अहिले लोड गर्न सकिएन। कृपया पछि फेरि प्रयास गर्नुहोस्।';
+
+  @override
+  String get error_offline_message =>
+      'जडान छैन। आफ्नो इन्टरनेट जडान जाँचेर फेरि प्रयास गर्नुहोस्।';
+
+  @override
+  String get error_server_message =>
+      'हाम्रो तर्फबाट केही गडबड भयो। कृपया पछि फेरि प्रयास गर्नुहोस्।';
+
+  @override
+  String get error_no_permission => 'तपाईंलाई यो गर्ने अनुमति छैन।';
+
+  @override
+  String get error_too_many_requests =>
+      'धेरै पटक प्रयास भयो। कृपया एकछिन पर्खेर फेरि प्रयास गर्नुहोस्।';
 
   @override
   String get somethingWrong =>
@@ -3371,6 +3394,30 @@ class AppLocalizationsNe extends AppLocalizations {
   String get group_tab_events => 'कार्यक्रम';
 
   @override
+  String get group_tab_learn => 'Learn';
+
+  @override
+  String get group_learn_empty_title => 'No reels yet';
+
+  @override
+  String get group_learn_empty_message =>
+      'Short videos and carousels this space publishes appear here';
+
+  @override
+  String get group_learn_load_error => 'Unable to load reels. Please try again';
+
+  @override
+  String get group_learn_reel => 'Reel';
+
+  @override
+  String group_learn_views(String count) {
+    return '$count views';
+  }
+
+  @override
+  String get learn_just_watched => 'Just watched';
+
+  @override
   String get group_posts_empty_title => 'अहिलेसम्म कुनै पोस्ट छैन';
 
   @override
@@ -4916,6 +4963,10 @@ class AppLocalizationsNe extends AppLocalizations {
   }
 
   @override
+  String get reader_transliteration_stale =>
+      'This transliteration may be out of date.';
+
+  @override
   String reader_show_script_in(String language) {
     return '$language यसमा देखाउनुहोस्';
   }
@@ -5757,125 +5808,147 @@ class AppLocalizationsNe extends AppLocalizations {
       'धेरै लामो भयो — कृपया आफ्नो अनुरोध छोटो बनाउनुहोस्';
 
   @override
-  String get learn_tab_for_you => 'For you';
+  String get learn_tab_for_you => 'तपाईंको लागि';
 
   @override
-  String get learn_tab_following => 'Following';
+  String get learn_tab_following => 'फलो गरिएका';
 
   @override
-  String get learn_like => 'Like';
+  String get learn_like => 'मन पराउनुहोस्';
 
   @override
-  String get learn_comments => 'Comments';
+  String get learn_comments => 'टिप्पणीहरू';
 
   @override
-  String get learn_save => 'Save';
+  String get learn_save => 'सेभ गर्नुहोस्';
 
   @override
-  String get learn_saved => 'Saved';
+  String get learn_saved => 'सेभ गरियो';
 
   @override
-  String get learn_share => 'Share';
+  String get learn_share => 'साझा गर्नुहोस्';
 
   @override
-  String get learn_more_options => 'More options';
+  String get learn_more_options => 'थप विकल्पहरू';
 
   @override
-  String get learn_caption_more => 'more';
+  String get learn_caption_more => 'थप';
 
   @override
-  String get learn_full_teaching => 'Full teaching';
+  String get learn_source => 'Source';
 
   @override
-  String get learn_join => 'Join';
-
-  @override
-  String learn_open_space(String space) {
-    return 'Open $space';
+  String learn_source_named(String title) {
+    return 'Source: $title';
   }
 
   @override
-  String get learn_following_empty_title => 'Join practice spaces';
+  String get learn_description_open => 'Opens the description';
+
+  @override
+  String get learn_description_close => 'Close description';
+
+  @override
+  String get learn_description_likes => 'Likes';
+
+  @override
+  String get learn_join => 'सामेल हुनुहोस्';
+
+  @override
+  String learn_open_space(String space) {
+    return '$space खोल्नुहोस्';
+  }
+
+  @override
+  String get learn_following_empty_title => 'अभ्यास समूहहरूमा सामेल हुनुहोस्';
 
   @override
   String get learn_following_empty_body =>
-      'Posts from spaces you join show here, newest first.';
+      'तपाईं सामेल हुनुभएका समूहहरूका पोस्टहरू यहाँ देखिन्छन्, सबैभन्दा नयाँ पहिले।';
 
   @override
-  String get learn_discover_spaces => 'Discover spaces';
+  String get learn_discover_spaces => 'समूहहरू खोज्नुहोस्';
 
   @override
-  String get learn_following_guest_title => 'Sign in to follow spaces';
+  String get learn_following_guest_title =>
+      'स्पेसहरू फलो गर्न साइन इन गर्नुहोस्';
 
   @override
   String get learn_following_guest_body =>
-      'Reels from the spaces you join show here.';
+      'तपाईं सामेल हुनुभएका स्पेसका रिलहरू यहाँ देखिनेछन्।';
 
   @override
-  String get learn_sign_in => 'Sign in';
+  String get learn_sign_in => 'साइन इन गर्नुहोस्';
 
   @override
-  String get learn_feed_empty_title => 'Nothing to watch yet';
+  String get learn_feed_empty_title => 'अहिले हेर्नको लागि केही छैन';
 
   @override
   String get learn_feed_empty_body =>
-      'Short teachings from practice spaces will show here.';
+      'अभ्यास स्पेसहरूका छोटा शिक्षाहरू यहाँ देखिनेछन्।';
 
   @override
-  String get learn_feed_error => 'Couldn\'t load teachings';
+  String get learn_feed_error => 'शिक्षाहरू लोड गर्न सकिएन';
 
   @override
-  String get learn_retry => 'Try again';
+  String get learn_retry => 'फेरि प्रयास गर्नुहोस्';
 
   @override
-  String get learn_comments_empty => 'No comments yet. Start the conversation.';
+  String get learn_comments_empty =>
+      'अहिलेसम्म कुनै प्रतिक्रिया छैन। कुराकानी सुरु गर्नुहोस्।';
 
   @override
-  String get learn_comments_error => 'Couldn\'t load comments';
+  String get learn_comments_error => 'प्रतिक्रियाहरू लोड गर्न सकिएन';
 
   @override
-  String get learn_comment_delete => 'Delete comment';
+  String get learn_comment_delete => 'प्रतिक्रिया मेट्नुहोस्';
 
   @override
   String get learn_comment_delete_not_yours =>
       'You can only delete your own comments';
 
   @override
-  String get learn_not_interested => 'Not interested';
+  String get learn_not_interested => 'रुचि छैन';
 
   @override
-  String get learn_not_interested_done => 'You\'ll see fewer posts like this';
+  String get learn_not_interested_done =>
+      'तपाईंले यस्ता पोस्टहरू कम देख्नुहुनेछ';
 
   @override
-  String get learn_undo => 'Undo';
+  String get learn_undo => 'पूर्ववत';
 
   @override
-  String get learn_report => 'Report';
+  String get learn_report => 'रिपोर्ट गर्नुहोस्';
 
   @override
   String get learn_report_sent =>
-      'Thanks. The space\'s moderators will review it.';
+      'धन्यवाद। स्पेसका मोडरेटरहरूले यसको समीक्षा गर्नेछन्।';
 
   @override
-  String get learn_auto_advance => 'Auto-advance';
+  String get learn_auto_advance => 'स्वतः अर्कोमा जाने';
 
   @override
-  String get learn_auto_advance_body => 'Go to the next post when one ends';
+  String get learn_auto_advance_body => 'एउटा पोस्ट सकिएपछि अर्कोमा जानुहोस्';
 
   @override
-  String get learn_action_failed => 'Something went wrong. Please try again.';
+  String get learn_action_failed =>
+      'केही समस्या भयो। कृपया फेरि प्रयास गर्नुहोस्।';
 
   @override
   String learn_image_label(int index, int total) {
-    return 'Image $index of $total';
+    return '$total मध्ये $index तस्बिर';
   }
 
   @override
-  String get learn_play => 'Play';
+  String get learn_play => 'चलाउनुहोस्';
 
   @override
-  String get learn_scrub_hint => 'Drag to seek · hold right edge for 2x';
+  String get learn_scrub_hint =>
+      'अघि-पछि सार्न तान्नुहोस् · 2x का लागि दायाँ छेउमा थिचिरहनुहोस्';
 
   @override
   String get learn_speed_2x => '2x';
+
+  @override
+  String get learn_clean_view_exit => 'Show post details and buttons';
 }

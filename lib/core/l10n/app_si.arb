@@ -53,7 +53,7 @@
   "mala_add_mala_round": "ජපමාලා වටයක් එක් කරන්න",
   "mala_add_rounds_title": "ජපමාලා වට එක් කරන්න:",
   "mala_add_rounds_message": "යෙදුමෙන් පිටත ඔබ කළ ජපමාලා වට එක් කරන්න",
-  "mala_rounds_unit": "{count, plural, =1 {වටය} other {වට}}",
+  "mala_rounds_unit": "{count, plural,\n=1 {වටය}\nother {වට}\n}",
   "@mala_rounds_unit": {
     "description": "Unit shown beside the number picked in the add mala rounds wheel",
     "placeholders": {
@@ -70,7 +70,7 @@
   "mala_reset_count_confirm": "ඔබේ වත්මන් ගණන බිංදුවට යනු ඇත, නමුත් මෙතෙක් කළ එකතුව ඔබේ සමස්ත එකතුවේ සුරැකී පවතී",
   "mala_reset_confirm": "මුල සිට අරඹන්න",
   "mala_action_coming_soon": "ළඟදීම",
-  "mala_rounds_count": "{count, plural, =0 {වට 0} =1 {වට 1} other {වට {count}}}",
+  "mala_rounds_count": "{count, plural,\n=0 {වට 0}\n=1 {වට 1}\nother {වට {count}}\n}",
   "@mala_rounds_count": {
     "placeholders": {
       "count": {
@@ -261,7 +261,7 @@
   "@chant_book_status_everyone_note": {
     "description": "Line under Everyone on a space chant book."
   },
-  "chant_book_add_chants_count": "{count, plural, =0 {සජ්ඣායනා එක් කරන්න} =1 {සජ්ඣායනා 1ක් එක් කරන්න} other {සජ්ඣායනා {count}ක් එක් කරන්න}}",
+  "chant_book_add_chants_count": "{count, plural,\n=0 {සජ්ඣායනා එක් කරන්න}\n=1 {සජ්ඣායනා 1ක් එක් කරන්න}\nother {සජ්ඣායනා {count}ක් එක් කරන්න}\n}",
   "@chant_book_add_chants_count": {
     "description": "Button on Add chants for a space chant book: how many new chants it adds.",
     "placeholders": {
@@ -523,7 +523,7 @@
     }
   },
   "my_recitation_collection_unavailable": "තවදුරටත් ලබාගත නොහැක",
-  "my_recitation_collection_chant_count": "{count, plural, =0 {සජ්ඣායනා 0} =1 {සජ්ඣායනා 1} other {සජ්ඣායනා {count}}}",
+  "my_recitation_collection_chant_count": "{count, plural,\n=0 {සජ්ඣායනා 0}\n=1 {සජ්ඣායනා 1}\nother {සජ්ඣායනා {count}}\n}",
   "@my_recitation_collection_chant_count": {
     "placeholders": {
       "count": {
@@ -531,7 +531,7 @@
       }
     }
   },
-  "my_recitation_collection_chant_count_owner": "{count, plural, =0 {සජ්ඣායනා 0 • මම} =1 {සජ්ඣායනා 1 • මම} other {සජ්ඣායනා {count} • මම}}",
+  "my_recitation_collection_chant_count_owner": "{count, plural,\n=0 {සජ්ඣායනා 0 • මම}\n=1 {සජ්ඣායනා 1 • මම}\nother {සජ්ඣායනා {count} • මම}\n}",
   "@my_recitation_collection_chant_count_owner": {
     "placeholders": {
       "count": {
@@ -834,6 +834,8 @@
   "routine_add_recitation": "සජ්ඣායනාවක් එක් කරන්න",
   "routine_add_plan_to_routine": "දිනචර්යාවට එක් කරන්න",
   "routine_load_error": "පූරණය කිරීමට නොහැකි විය. ඔබේ සම්බන්ධතාව පරීක්ෂා කර නැවත උත්සාහ කරන්න",
+  "routine_time_conflict": "මෙම වේලාව දැනටමත් ඔබේ දිනචර්යාවේ ඇත. වෙනත් වේලාවක් තෝරන්න.",
+  "routine_already_exists": "ඔබට දැනටමත් දිනචර්යාවක් ඇත. මෙම තිරය වසා නැවත විවෘත කරන්න.",
   "routine_empty_block_title_singular": "හිස් කාල කොටසකි",
   "routine_empty_block_title_plural": "හිස් කාල කොටස් ({count})",
   "@routine_empty_block_title_plural": {
@@ -931,6 +933,10 @@
   "error_server_title": "දැන් පූරණය කළ නොහැක",
   "reader_error_server_message": "මෙම පාඨය දැන් පූරණය කළ නොහැක. කරුණාකර පසුව නැවත උත්සාහ කරන්න.",
   "chants_error_server_message": "පිරිත් සහ සජ්ඣායනා දැන් පූරණය කළ නොහැක. කරුණාකර පසුව නැවත උත්සාහ කරන්න.",
+  "error_offline_message": "සම්බන්ධතාවක් නැත. ඔබේ අන්තර්ජාලය පරීක්ෂා කර නැවත උත්සාහ කරන්න.",
+  "error_server_message": "අපගේ පැත්තෙන් දෝෂයක් සිදු විය. කරුණාකර පසුව නැවත උත්සාහ කරන්න.",
+  "error_no_permission": "මෙය කිරීමට ඔබට අවසර නැත.",
+  "error_too_many_requests": "උත්සාහ කිරීම් වැඩිය. කරුණාකර මොහොතක් රැඳී සිට නැවත උත්සාහ කරන්න.",
   "somethingWrong": "කිසියම් දෝෂයක් සිදු විය. ඔබේ සම්බන්ධතාව පරීක්ෂා කර නැවත උත්සාහ කරන්න",
   "source": "මූලාශ්‍රය",
   "noTasks": "කාර්යයන් නොමැත",
@@ -985,7 +991,7 @@
       }
     }
   },
-  "missedDaysCount": "{count, plural, =0 {මඟහැරුණු දින 0} =1 {මඟහැරුණු දින 1} other {මඟහැරුණු දින {count}}}",
+  "missedDaysCount": "{count, plural,\n=0 {මඟහැරුණු දින 0}\n=1 {මඟහැරුණු දින 1}\nother {මඟහැරුණු දින {count}}\n}",
   "@missedDaysCount": {
     "placeholders": {
       "count": {
@@ -1790,7 +1796,7 @@
       }
     }
   },
-  "group_chat_delete_confirm_body": "{count, plural, =1 {මෙම පණිවිඩය සියලු දෙනාගේම සංවාදයෙන් ඉවත් කෙරේ} other {මෙම පණිවිඩ සියලු දෙනාගේම සංවාදයෙන් ඉවත් කෙරේ}}",
+  "group_chat_delete_confirm_body": "{count, plural,\n=1 {මෙම පණිවිඩය සියලු දෙනාගේම සංවාදයෙන් ඉවත් කෙරේ}\nother {මෙම පණිවිඩ සියලු දෙනාගේම සංවාදයෙන් ඉවත් කෙරේ}\n}",
   "@group_chat_delete_confirm_body": {
     "placeholders": {
       "count": {
@@ -1798,7 +1804,7 @@
       }
     }
   },
-  "group_chat_delete_failed": "{count, plural, =1 {පණිවිඩය මැකීමට නොහැකි විය} other {පණිවිඩ {count}ක් මැකීමට නොහැකි විය}}",
+  "group_chat_delete_failed": "{count, plural,\n=1 {පණිවිඩය මැකීමට නොහැකි විය}\nother {පණිවිඩ {count}ක් මැකීමට නොහැකි විය}\n}",
   "@group_chat_delete_failed": {
     "placeholders": {
       "count": {
@@ -2092,7 +2098,7 @@
       }
     }
   },
-  "event_prayer_people_praying": "{count, plural, =1 {ආශීර්වාද {count}ක්} other {තවත් ආශීර්වාද {count}ක්}}",
+  "event_prayer_people_praying": "{count, plural,\n=1 {ආශීර්වාද {count}ක්}\nother {තවත් ආශීර්වාද {count}ක්}\n}",
   "@event_prayer_people_praying": {
     "placeholders": {
       "count": {
@@ -2408,7 +2414,7 @@
   "group_event_practices_empty": "මෙම අවකාශයේ තවම පිළිවෙත් නොමැත",
   "group_event_practices_load_error": "පිළිවෙත් පූරණය කිරීමට නොහැකි විය. කරුණාකර නැවත උත්සාහ කරන්න.",
   "group_event_practices_none_match": "ගැළපෙන පිළිවෙත් නොමැත",
-  "group_event_add_practices_count": "{count, plural, =0 {පිළිවෙත් එක් කරන්න} =1 {පිළිවෙත් 1ක් එක් කරන්න} other {පිළිවෙත් {count}ක් එක් කරන්න}}",
+  "group_event_add_practices_count": "{count, plural,\n=0 {පිළිවෙත් එක් කරන්න}\n=1 {පිළිවෙත් 1ක් එක් කරන්න}\nother {පිළිවෙත් {count}ක් එක් කරන්න}\n}",
   "@group_event_add_practices_count": {
     "placeholders": {
       "count": {
@@ -2986,7 +2992,7 @@
     }
   },
   "calendar_from_your_groups": "ඔබේ කණ්ඩායම්වලින්",
-  "calendar_intro_calendars": "{count, plural, =1 {{names} දින දර්ශනය} other {{names} දින දර්ශන}}",
+  "calendar_intro_calendars": "{count, plural,\n=1 {{names} දින දර්ශනය}\nother {{names} දින දර්ශන}\n}",
   "@calendar_intro_calendars": {
     "placeholders": {
       "names": {
@@ -3195,5 +3201,162 @@
   "event_prayer_too_long": "දිග වැඩියි — කරුණාකර ඔබේ ඉල්ලීම කෙටි කරන්න",
   "@event_prayer_too_long": {
     "description": "Under the request box when the text is over the length limit"
+  },
+  "learn_tab_for_you": "ඔබ සඳහා",
+  "@learn_tab_for_you": {
+    "description": "Learn feed tab: ranked reels from all spaces"
+  },
+  "learn_tab_following": "සම්බන්ධ වූ",
+  "@learn_tab_following": {
+    "description": "Learn feed tab: reels from spaces the user joined"
+  },
+  "learn_like": "කැමතියි",
+  "@learn_like": {
+    "description": "Learn reel rail: like button label for screen readers"
+  },
+  "learn_comments": "අදහස්",
+  "@learn_comments": {
+    "description": "Learn reel rail and comments sheet title"
+  },
+  "learn_save": "සුරකින්න",
+  "@learn_save": {
+    "description": "Learn reel rail: save button label"
+  },
+  "learn_saved": "සුරැකිණි",
+  "@learn_saved": {
+    "description": "Learn reel rail: save button label once saved"
+  },
+  "learn_share": "බෙදාගන්න",
+  "@learn_share": {
+    "description": "Learn reel rail: share button label"
+  },
+  "learn_more_options": "තවත් විකල්ප",
+  "@learn_more_options": {
+    "description": "Learn reel rail: the ••• button, for screen readers"
+  },
+  "learn_caption_more": "තවත්",
+  "@learn_caption_more": {
+    "description": "Learn reel caption: expands a clipped caption, after an ellipsis"
+  },
+  "learn_join": "එක්වන්න",
+  "@learn_join": {
+    "description": "Learn reel: join the space that posted the reel"
+  },
+  "learn_open_space": "{space} විවෘත කරන්න",
+  "@learn_open_space": {
+    "description": "Learn reel: screen-reader label for the space avatar and name",
+    "placeholders": {
+      "space": {
+        "type": "String"
+      }
+    }
+  },
+  "learn_following_empty_title": "පිළිවෙත් අවකාශවලට එක්වන්න",
+  "@learn_following_empty_title": {
+    "description": "Learn Following tab: empty state title"
+  },
+  "learn_following_empty_body": "ඔබ එක්වන අවකාශවල පළකිරීම් අලුත්ම ඒවා මුලින් පෙනෙන සේ මෙහි දිස්වේ.",
+  "@learn_following_empty_body": {
+    "description": "Learn Following tab: empty state text"
+  },
+  "learn_discover_spaces": "අවකාශ ගවේෂණය කරන්න",
+  "@learn_discover_spaces": {
+    "description": "Learn Following tab: button to the space list"
+  },
+  "learn_following_guest_title": "අවකාශ හා සම්බන්ධ වීමට පිවිසෙන්න",
+  "@learn_following_guest_title": {
+    "description": "Learn Following tab for guests: title"
+  },
+  "learn_following_guest_body": "ඔබ එක්වන අවකාශවල කෙටි වීඩියෝ මෙහි දිස්වේ.",
+  "@learn_following_guest_body": {
+    "description": "Learn Following tab for guests: text"
+  },
+  "learn_sign_in": "පිවිසෙන්න",
+  "@learn_sign_in": {
+    "description": "Learn Following tab for guests: button"
+  },
+  "learn_feed_empty_title": "නැරඹීමට තවම කිසිවක් නැත",
+  "@learn_feed_empty_title": {
+    "description": "Learn For you tab: no reels at all"
+  },
+  "learn_feed_empty_body": "පිළිවෙත් අවකාශවල කෙටි ධර්ම දේශනා මෙහි දිස්වනු ඇත.",
+  "@learn_feed_empty_body": {
+    "description": "Learn For you tab: no reels at all, text"
+  },
+  "learn_feed_error": "දේශනා පූරණය කරගත නොහැකි විය",
+  "@learn_feed_error": {
+    "description": "Learn feed: the first page failed"
+  },
+  "learn_retry": "යළි උත්සාහ කරන්න",
+  "@learn_retry": {
+    "description": "Learn feed: retry button"
+  },
+  "learn_comments_empty": "තවම අදහස් කිසිවක් නැත. සංවාදය ආරම්භ කරන්න.",
+  "@learn_comments_empty": {
+    "description": "Learn comments sheet: no comments"
+  },
+  "learn_comments_error": "අදහස් පූරණය කරගත නොහැකි විය",
+  "@learn_comments_error": {
+    "description": "Learn comments sheet: load failed"
+  },
+  "learn_comment_delete": "අදහස මකන්න",
+  "@learn_comment_delete": {
+    "description": "Learn comments sheet: delete your own comment"
+  },
+  "learn_not_interested": "උනන්දුවක් නැත",
+  "@learn_not_interested": {
+    "description": "Learn more sheet: hide this reel and show fewer like it"
+  },
+  "learn_not_interested_done": "මෙවැනි පළකිරීම් ඔබට අඩුවෙන් දිස්වනු ඇත",
+  "@learn_not_interested_done": {
+    "description": "Learn: snackbar after Not interested"
+  },
+  "learn_undo": "අහෝසි කරන්න",
+  "@learn_undo": {
+    "description": "Learn: undo button in a snackbar"
+  },
+  "learn_report": "වාර්තා කරන්න",
+  "@learn_report": {
+    "description": "Learn more sheet: report the reel"
+  },
+  "learn_report_sent": "ස්තුතියි. අවකාශයේ පරිපාලකයන් එය පරීක්ෂා කරනු ඇත.",
+  "@learn_report_sent": {
+    "description": "Learn: snackbar after a report is sent"
+  },
+  "learn_auto_advance": "ස්වයංක්‍රීයව ඊළඟට යන්න",
+  "@learn_auto_advance": {
+    "description": "Learn more sheet: setting title"
+  },
+  "learn_auto_advance_body": "එක් පළකිරීමක් අවසන් වූ විට ඊළඟට යන්න",
+  "@learn_auto_advance_body": {
+    "description": "Learn more sheet: setting subtitle"
+  },
+  "learn_action_failed": "යම් දෝෂයක් සිදු විය. කරුණාකර යළි උත්සාහ කරන්න.",
+  "@learn_action_failed": {
+    "description": "Learn: an action (like, save, join, comment) failed"
+  },
+  "learn_image_label": "රූප {total}න් {index} වැන්න",
+  "@learn_image_label": {
+    "description": "Learn carousel: screen-reader label for an image with no alt text",
+    "placeholders": {
+      "index": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "learn_play": "වාදනය කරන්න",
+  "@learn_play": {
+    "description": "Learn video: screen-reader label of the play button"
+  },
+  "learn_scrub_hint": "ඉදිරියට/පසුපසට යාමට අදින්න · 2x වේගය සඳහා දකුණු දාරය ඔබාගෙන සිටින්න",
+  "@learn_scrub_hint": {
+    "description": "Learn video, paused: how to seek and speed up"
+  },
+  "learn_speed_2x": "2x",
+  "@learn_speed_2x": {
+    "description": "Learn video: badge while the right edge is held for double speed"
   }
 }

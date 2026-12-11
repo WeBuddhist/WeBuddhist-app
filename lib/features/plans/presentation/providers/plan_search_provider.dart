@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'package:flutter_pecha/core/error/load_error_kind.dart';
 import 'package:flutter_pecha/features/plans/domain/entities/plan.dart';
 import 'package:flutter_pecha/features/plans/domain/usecases/plans_usecases.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -9,7 +10,13 @@ class PlanSearchState {
   final List<Plan> results;
   final bool isLoading;
   final bool isLoadingMore;
+
+  /// The failure's text, for the log and as the "it failed" flag. The screen
+  /// shows a message by [errorKind], never this.
   final String? error;
+
+  /// Why the search failed: no connection, the server, ...
+  final LoadErrorKind? errorKind;
   final bool hasMore;
   final int skip;
 
@@ -19,6 +26,7 @@ class PlanSearchState {
     this.isLoading = false,
     this.isLoadingMore = false,
     this.error,
+    this.errorKind,
     this.hasMore = true,
     this.skip = 0,
   });
@@ -29,6 +37,7 @@ class PlanSearchState {
     bool? isLoading,
     bool? isLoadingMore,
     String? error,
+    LoadErrorKind? errorKind,
     bool? hasMore,
     int? skip,
   }) {
@@ -38,6 +47,7 @@ class PlanSearchState {
       isLoading: isLoading ?? this.isLoading,
       isLoadingMore: isLoadingMore ?? this.isLoadingMore,
       error: error,
+      errorKind: errorKind,
       hasMore: hasMore ?? this.hasMore,
       skip: skip ?? this.skip,
     );
@@ -110,6 +120,7 @@ class PlanSearchNotifier extends StateNotifier<PlanSearchState> {
             isLoading: false,
             isLoadingMore: false,
             error: failure.message,
+            errorKind: loadErrorKindOf(failure),
           );
         }
       },

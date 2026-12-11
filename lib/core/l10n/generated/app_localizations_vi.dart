@@ -1326,6 +1326,14 @@ class AppLocalizationsVi extends AppLocalizations {
       'Không thể tải. Hãy kiểm tra kết nối và thử lại';
 
   @override
+  String get routine_time_conflict =>
+      'Thời gian này đã có trong thời khóa của bạn. Hãy chọn thời gian khác.';
+
+  @override
+  String get routine_already_exists =>
+      'Bạn đã có thời khóa. Hãy đóng màn hình này rồi mở lại.';
+
+  @override
   String get routine_empty_block_title_singular => 'Khung giờ trống';
 
   @override
@@ -1510,6 +1518,21 @@ class AppLocalizationsVi extends AppLocalizations {
   @override
   String get chants_error_server_message =>
       'Hiện không thể tải các bài tụng. Vui lòng thử lại sau.';
+
+  @override
+  String get error_offline_message =>
+      'Không có kết nối. Hãy kiểm tra kết nối internet và thử lại.';
+
+  @override
+  String get error_server_message =>
+      'Đã xảy ra lỗi ở phía chúng tôi. Vui lòng thử lại sau.';
+
+  @override
+  String get error_no_permission => 'Bạn không có quyền thực hiện việc này.';
+
+  @override
+  String get error_too_many_requests =>
+      'Quá nhiều lần thử. Vui lòng đợi một lát rồi thử lại.';
 
   @override
   String get somethingWrong => 'Đã xảy ra lỗi. Hãy kiểm tra kết nối và thử lại';
@@ -3339,6 +3362,30 @@ class AppLocalizationsVi extends AppLocalizations {
   String get group_tab_events => 'Sự kiện';
 
   @override
+  String get group_tab_learn => 'Learn';
+
+  @override
+  String get group_learn_empty_title => 'No reels yet';
+
+  @override
+  String get group_learn_empty_message =>
+      'Short videos and carousels this space publishes appear here';
+
+  @override
+  String get group_learn_load_error => 'Unable to load reels. Please try again';
+
+  @override
+  String get group_learn_reel => 'Reel';
+
+  @override
+  String group_learn_views(String count) {
+    return '$count views';
+  }
+
+  @override
+  String get learn_just_watched => 'Just watched';
+
+  @override
   String get group_posts_empty_title => 'Chưa có bài đăng nào';
 
   @override
@@ -4879,6 +4926,10 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
+  String get reader_transliteration_stale =>
+      'This transliteration may be out of date.';
+
+  @override
   String reader_show_script_in(String language) {
     return 'Hiển thị $language bằng';
   }
@@ -5719,125 +5770,145 @@ class AppLocalizationsVi extends AppLocalizations {
       'Quá dài — vui lòng rút ngắn lời nhờ của bạn';
 
   @override
-  String get learn_tab_for_you => 'For you';
+  String get learn_tab_for_you => 'Dành cho bạn';
 
   @override
-  String get learn_tab_following => 'Following';
+  String get learn_tab_following => 'Đang theo dõi';
 
   @override
-  String get learn_like => 'Like';
+  String get learn_like => 'Thích';
 
   @override
-  String get learn_comments => 'Comments';
+  String get learn_comments => 'Bình luận';
 
   @override
-  String get learn_save => 'Save';
+  String get learn_save => 'Lưu';
 
   @override
-  String get learn_saved => 'Saved';
+  String get learn_saved => 'Đã lưu';
 
   @override
-  String get learn_share => 'Share';
+  String get learn_share => 'Chia sẻ';
 
   @override
-  String get learn_more_options => 'More options';
+  String get learn_more_options => 'Tùy chọn khác';
 
   @override
-  String get learn_caption_more => 'more';
+  String get learn_caption_more => 'thêm';
 
   @override
-  String get learn_full_teaching => 'Full teaching';
+  String get learn_source => 'Source';
 
   @override
-  String get learn_join => 'Join';
-
-  @override
-  String learn_open_space(String space) {
-    return 'Open $space';
+  String learn_source_named(String title) {
+    return 'Source: $title';
   }
 
   @override
-  String get learn_following_empty_title => 'Join practice spaces';
+  String get learn_description_open => 'Opens the description';
+
+  @override
+  String get learn_description_close => 'Close description';
+
+  @override
+  String get learn_description_likes => 'Likes';
+
+  @override
+  String get learn_join => 'Tham gia';
+
+  @override
+  String learn_open_space(String space) {
+    return 'Mở $space';
+  }
+
+  @override
+  String get learn_following_empty_title => 'Tham gia các nhóm tu tập';
 
   @override
   String get learn_following_empty_body =>
-      'Posts from spaces you join show here, newest first.';
+      'Bài đăng từ các nhóm bạn tham gia sẽ hiển thị tại đây, mới nhất trước.';
 
   @override
-  String get learn_discover_spaces => 'Discover spaces';
+  String get learn_discover_spaces => 'Khám phá nhóm';
 
   @override
-  String get learn_following_guest_title => 'Sign in to follow spaces';
+  String get learn_following_guest_title => 'Đăng nhập để theo dõi các nhóm';
 
   @override
   String get learn_following_guest_body =>
-      'Reels from the spaces you join show here.';
+      'Video ngắn từ các nhóm bạn tham gia sẽ hiển thị tại đây.';
 
   @override
-  String get learn_sign_in => 'Sign in';
+  String get learn_sign_in => 'Đăng nhập';
 
   @override
-  String get learn_feed_empty_title => 'Nothing to watch yet';
+  String get learn_feed_empty_title => 'Chưa có nội dung để xem';
 
   @override
   String get learn_feed_empty_body =>
-      'Short teachings from practice spaces will show here.';
+      'Các bài pháp ngắn từ những nhóm tu tập sẽ hiển thị tại đây.';
 
   @override
-  String get learn_feed_error => 'Couldn\'t load teachings';
+  String get learn_feed_error => 'Không thể tải các bài pháp';
 
   @override
-  String get learn_retry => 'Try again';
+  String get learn_retry => 'Thử lại';
 
   @override
-  String get learn_comments_empty => 'No comments yet. Start the conversation.';
+  String get learn_comments_empty =>
+      'Chưa có bình luận nào. Hãy bắt đầu trò chuyện.';
 
   @override
-  String get learn_comments_error => 'Couldn\'t load comments';
+  String get learn_comments_error => 'Không thể tải bình luận';
 
   @override
-  String get learn_comment_delete => 'Delete comment';
+  String get learn_comment_delete => 'Xóa bình luận';
 
   @override
   String get learn_comment_delete_not_yours =>
       'You can only delete your own comments';
 
   @override
-  String get learn_not_interested => 'Not interested';
+  String get learn_not_interested => 'Không quan tâm';
 
   @override
-  String get learn_not_interested_done => 'You\'ll see fewer posts like this';
+  String get learn_not_interested_done =>
+      'Bạn sẽ thấy ít bài đăng tương tự hơn';
 
   @override
-  String get learn_undo => 'Undo';
+  String get learn_undo => 'Hoàn tác';
 
   @override
-  String get learn_report => 'Report';
+  String get learn_report => 'Báo cáo';
 
   @override
   String get learn_report_sent =>
-      'Thanks. The space\'s moderators will review it.';
+      'Cảm ơn bạn. Quản trị viên của nhóm sẽ xem xét báo cáo này.';
 
   @override
-  String get learn_auto_advance => 'Auto-advance';
+  String get learn_auto_advance => 'Tự động chuyển tiếp';
 
   @override
-  String get learn_auto_advance_body => 'Go to the next post when one ends';
+  String get learn_auto_advance_body =>
+      'Chuyển sang bài đăng tiếp theo khi kết thúc';
 
   @override
-  String get learn_action_failed => 'Something went wrong. Please try again.';
+  String get learn_action_failed => 'Đã xảy ra lỗi. Vui lòng thử lại.';
 
   @override
   String learn_image_label(int index, int total) {
-    return 'Image $index of $total';
+    return 'Ảnh $index trên $total';
   }
 
   @override
-  String get learn_play => 'Play';
+  String get learn_play => 'Phát';
 
   @override
-  String get learn_scrub_hint => 'Drag to seek · hold right edge for 2x';
+  String get learn_scrub_hint => 'Kéo để tua · giữ cạnh phải để phát 2x';
 
   @override
   String get learn_speed_2x => '2x';
+
+  @override
+  String get learn_clean_view_exit => 'Show post details and buttons';
 }

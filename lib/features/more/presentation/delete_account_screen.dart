@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_pecha/core/constants/app_assets.dart';
+import 'package:flutter_pecha/core/error/user_error_text.dart';
 import 'package:flutter_pecha/core/extensions/context_ext.dart';
 import 'package:flutter_pecha/core/l10n/generated/app_localizations.dart';
 import 'package:flutter_pecha/core/theme/app_colors.dart';
@@ -35,15 +36,14 @@ class _DeleteAccountScreenState extends ConsumerState<DeleteAccountScreen> {
         if (_isDeleting) return false;
         setState(() => _isDeleting = true);
 
-        final errorMessage =
-            await ref.read(authProvider.notifier).deleteAccount();
+        final failure = await ref.read(authProvider.notifier).deleteAccount();
 
         if (!mounted) return false;
 
         setState(() => _isDeleting = false);
 
-        if (errorMessage != null) {
-          deleteError = errorMessage;
+        if (failure != null) {
+          deleteError = actionErrorText(l10n, failure);
           return false;
         }
         // On success the auth state listener in GoRouter navigates to login

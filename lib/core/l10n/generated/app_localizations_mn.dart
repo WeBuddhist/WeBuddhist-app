@@ -1334,6 +1334,14 @@ class AppLocalizationsMn extends AppLocalizations {
       'Ачаалах боломжгүй. Холболтоо шалгаад дахин оролдоно уу';
 
   @override
+  String get routine_time_conflict =>
+      'Энэ цаг таны хэвшилд аль хэдийн байна. Өөр цаг сонгоно уу.';
+
+  @override
+  String get routine_already_exists =>
+      'Танд хэвшил аль хэдийн байна. Энэ дэлгэцийг хаагаад дахин нээнэ үү.';
+
+  @override
   String get routine_empty_block_title_singular => 'Хоосон цагийн блок';
 
   @override
@@ -1521,6 +1529,21 @@ class AppLocalizationsMn extends AppLocalizations {
   @override
   String get chants_error_server_message =>
       'Магтаалуудыг одоогоор ачаалах боломжгүй. Дараа дахин оролдоно уу.';
+
+  @override
+  String get error_offline_message =>
+      'Холболт алга. Интернэт холболтоо шалгаад дахин оролдоно уу.';
+
+  @override
+  String get error_server_message =>
+      'Манай талд алдаа гарлаа. Дараа дахин оролдоно уу.';
+
+  @override
+  String get error_no_permission => 'Танд үүнийг хийх зөвшөөрөл алга.';
+
+  @override
+  String get error_too_many_requests =>
+      'Хэт олон удаа оролдлоо. Түр хүлээгээд дахин оролдоно уу.';
 
   @override
   String get somethingWrong =>
@@ -3369,6 +3392,30 @@ class AppLocalizationsMn extends AppLocalizations {
   String get group_tab_events => 'Арга хэмжээ';
 
   @override
+  String get group_tab_learn => 'Learn';
+
+  @override
+  String get group_learn_empty_title => 'No reels yet';
+
+  @override
+  String get group_learn_empty_message =>
+      'Short videos and carousels this space publishes appear here';
+
+  @override
+  String get group_learn_load_error => 'Unable to load reels. Please try again';
+
+  @override
+  String get group_learn_reel => 'Reel';
+
+  @override
+  String group_learn_views(String count) {
+    return '$count views';
+  }
+
+  @override
+  String get learn_just_watched => 'Just watched';
+
+  @override
   String get group_posts_empty_title => 'Одоогоор нийтлэл алга';
 
   @override
@@ -4928,6 +4975,10 @@ class AppLocalizationsMn extends AppLocalizations {
   }
 
   @override
+  String get reader_transliteration_stale =>
+      'This transliteration may be out of date.';
+
+  @override
   String reader_show_script_in(String language) {
     return '$language-г харуулах';
   }
@@ -5769,125 +5820,145 @@ class AppLocalizationsMn extends AppLocalizations {
   String get event_prayer_too_long => 'Хэт урт байна — хүсэлтээ богиносгоно уу';
 
   @override
-  String get learn_tab_for_you => 'For you';
+  String get learn_tab_for_you => 'Танд';
 
   @override
-  String get learn_tab_following => 'Following';
+  String get learn_tab_following => 'Дагасан';
 
   @override
-  String get learn_like => 'Like';
+  String get learn_like => 'Таалагдлаа';
 
   @override
-  String get learn_comments => 'Comments';
+  String get learn_comments => 'Сэтгэгдэл';
 
   @override
-  String get learn_save => 'Save';
+  String get learn_save => 'Хадгалах';
 
   @override
-  String get learn_saved => 'Saved';
+  String get learn_saved => 'Хадгалсан';
 
   @override
-  String get learn_share => 'Share';
+  String get learn_share => 'Хуваалцах';
 
   @override
-  String get learn_more_options => 'More options';
+  String get learn_more_options => 'Бусад сонголт';
 
   @override
-  String get learn_caption_more => 'more';
+  String get learn_caption_more => 'цааш';
 
   @override
-  String get learn_full_teaching => 'Full teaching';
+  String get learn_source => 'Source';
 
   @override
-  String get learn_join => 'Join';
-
-  @override
-  String learn_open_space(String space) {
-    return 'Open $space';
+  String learn_source_named(String title) {
+    return 'Source: $title';
   }
 
   @override
-  String get learn_following_empty_title => 'Join practice spaces';
+  String get learn_description_open => 'Opens the description';
+
+  @override
+  String get learn_description_close => 'Close description';
+
+  @override
+  String get learn_description_likes => 'Likes';
+
+  @override
+  String get learn_join => 'Нэгдэх';
+
+  @override
+  String learn_open_space(String space) {
+    return '$space-г нээх';
+  }
+
+  @override
+  String get learn_following_empty_title => 'Дадлагын орон зайд нэгдээрэй';
 
   @override
   String get learn_following_empty_body =>
-      'Posts from spaces you join show here, newest first.';
+      'Таны нэгдсэн орон зайнуудын нийтлэлүүд шинээсээ эхлэн энд харагдана.';
 
   @override
-  String get learn_discover_spaces => 'Discover spaces';
+  String get learn_discover_spaces => 'Бүлэг хайх';
 
   @override
-  String get learn_following_guest_title => 'Sign in to follow spaces';
+  String get learn_following_guest_title => 'Бүлгүүд дагахын тулд нэвтэрнэ үү';
 
   @override
   String get learn_following_guest_body =>
-      'Reels from the spaces you join show here.';
+      'Таны нэгдсэн бүлгүүдийн богино бичлэгүүд энд харагдана.';
 
   @override
-  String get learn_sign_in => 'Sign in';
+  String get learn_sign_in => 'Нэвтрэх';
 
   @override
-  String get learn_feed_empty_title => 'Nothing to watch yet';
+  String get learn_feed_empty_title => 'Одоогоор үзэх зүйл алга';
 
   @override
   String get learn_feed_empty_body =>
-      'Short teachings from practice spaces will show here.';
+      'Дадлагын бүлгүүдийн богино сургаалууд энд харагдана.';
 
   @override
-  String get learn_feed_error => 'Couldn\'t load teachings';
+  String get learn_feed_error => 'Сургаалыг ачаалж чадсангүй';
 
   @override
-  String get learn_retry => 'Try again';
+  String get learn_retry => 'Дахин оролдох';
 
   @override
-  String get learn_comments_empty => 'No comments yet. Start the conversation.';
+  String get learn_comments_empty =>
+      'Сэтгэгдэл хараахан алга. Яриа эхлүүлээрэй.';
 
   @override
-  String get learn_comments_error => 'Couldn\'t load comments';
+  String get learn_comments_error => 'Сэтгэгдэл ачаалж чадсангүй';
 
   @override
-  String get learn_comment_delete => 'Delete comment';
+  String get learn_comment_delete => 'Сэтгэгдэл устгах';
 
   @override
   String get learn_comment_delete_not_yours =>
       'You can only delete your own comments';
 
   @override
-  String get learn_not_interested => 'Not interested';
+  String get learn_not_interested => 'Сонирхохгүй байна';
 
   @override
-  String get learn_not_interested_done => 'You\'ll see fewer posts like this';
+  String get learn_not_interested_done =>
+      'Ийм төрлийн нийтлэл бага харагдах болно';
 
   @override
-  String get learn_undo => 'Undo';
+  String get learn_undo => 'Буцаах';
 
   @override
-  String get learn_report => 'Report';
+  String get learn_report => 'Мэдэгдэх';
 
   @override
   String get learn_report_sent =>
-      'Thanks. The space\'s moderators will review it.';
+      'Баярлалаа. Бүлгийн зохицуулагчид шалгах болно.';
 
   @override
-  String get learn_auto_advance => 'Auto-advance';
+  String get learn_auto_advance => 'Автоматаар шилжих';
 
   @override
-  String get learn_auto_advance_body => 'Go to the next post when one ends';
+  String get learn_auto_advance_body => 'Дуусмагц дараагийн нийтлэл рүү шилжих';
 
   @override
-  String get learn_action_failed => 'Something went wrong. Please try again.';
+  String get learn_action_failed => 'Алдаа гарлаа. Дахин оролдоно уу.';
 
   @override
   String learn_image_label(int index, int total) {
-    return 'Image $index of $total';
+    return 'Зураг $index / $total';
   }
 
   @override
-  String get learn_play => 'Play';
+  String get learn_play => 'Тоглуулах';
 
   @override
-  String get learn_scrub_hint => 'Drag to seek · hold right edge for 2x';
+  String get learn_scrub_hint =>
+      'Гүйлгэхдээ чирнэ · 2x болгохдоо баруун ирмэгийг дарж барина';
 
   @override
   String get learn_speed_2x => '2x';
+
+  @override
+  String get learn_clean_view_exit => 'Show post details and buttons';
 }

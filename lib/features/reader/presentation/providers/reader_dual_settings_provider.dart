@@ -5,9 +5,13 @@ import 'package:flutter_pecha/features/reader/data/models/reader_settings_scope.
 import 'package:flutter_pecha/features/reader/data/models/reader_slot_config.dart';
 import 'package:flutter_pecha/features/reader/domain/layout/reader_initial_layout.dart';
 import 'package:flutter_pecha/features/reader/domain/layout/reader_layout_context.dart';
+import 'package:flutter_pecha/core/config/locale/locale_notifier.dart';
+import 'package:flutter_pecha/features/reader/domain/transliteration/script_converter.dart';
+import 'package:flutter_pecha/features/reader/domain/transliteration/stored_transliteration.dart';
 import 'package:flutter_pecha/features/reader/domain/transliteration/transliteration_service.dart';
 import 'package:flutter_pecha/features/reader/presentation/providers/reader_context_layout_provider.dart';
 import 'package:flutter_pecha/features/reader/presentation/providers/reader_script_preference_provider.dart';
+import 'package:flutter_pecha/features/reader/presentation/providers/reader_stored_transliteration_provider.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// Global on/off for the dual-slot reader layout. Persisted because it's a
@@ -531,33 +535,52 @@ final readerSecondaryResolvingProvider = StateProvider.autoDispose
     .family<bool, ReaderSettingsScope>((ref, _) => false);
 
 /// One language's script pick as seen from one reader (text + context).
+///
+/// [editionId] is the edition on screen as the original, when the caller
+/// knows it. It is not always the scope's text: a translation opens under
+/// its original, and the reader can be switched to another edition. Only
+/// with it can the text's stored transliterations be found; without it the
+/// original is taken to have none.
 class ReaderScriptScope {
-  ReaderScriptScope({required this.scope, required String language})
-    : language = TransliterationService.normalizeLanguage(language);
+  ReaderScriptScope({
+    required this.scope,
+    required String language,
+    this.editionId,
+  }) : language = TransliterationService.normalizeLanguage(language);
 
   final ReaderSettingsScope scope;
 
   /// Normalised language code.
   final String language;
 
+  /// The edition shown as the original; null when unknown.
+  final String? editionId;
+
   @override
   bool operator ==(Object other) =>
       other is ReaderScriptScope &&
       other.scope == scope &&
-      other.language == language;
+      other.language == language &&
+      other.editionId == editionId;
 
   @override
-  int get hashCode => Object.hash(scope, language);
+  int get hashCode => Object.hash(scope, language, editionId);
 }
 
-/// The script the original is shown in for [ReaderScriptScope.language] in
-/// the reader [ReaderScriptScope.scope]; null shows the text as written.
+/// What the person (or this visit's default) picked for the original of
+/// [ReaderScriptScope.language] in the reader [ReaderScriptScope.scope]:
+/// a script of the on-phone converter, a stored transliteration
+/// ([StoredTransliterationPick]), or null for the text as written.
+///
+/// This is the pick as it was made. What a text shows for it is
+/// [readerStoredTransliterationProvider] when the text has transliterations
+/// of its own, else [readerOriginalScriptProvider].
 ///
 /// A stored pick applies from the first frame: the library reads the
 /// app-wide script map, every other context its own store. Only where that
 /// store has no pick does a context fall back to this visit's seed, which
 /// waits for the text's list of translations.
-final readerOriginalScriptProvider = Provider.autoDispose
+final readerOriginalScriptPickProvider = Provider.autoDispose
     .family<String?, ReaderScriptScope>((ref, scriptScope) {
       if (scriptScope.scope.context == ReaderLayoutContext.library) {
         return ref.watch(readerScriptForLanguageProvider(scriptScope.language));
@@ -577,4 +600,64 @@ final readerOriginalScriptProvider = Provider.autoDispose
           scriptScope.scope,
         ).select((settings) => settings.originalScriptId),
       );
+    });
+
+/// The stored transliteration the original of [ReaderScriptScope.editionId]
+/// is shown in, or null: the text has none, its list has not arrived, or
+/// the pick is the text as written ([resolveStoredTransliteration]).
+final readerStoredTransliterationProvider = Provider.autoDispose
+    .family<StoredTransliteration?, ReaderScriptScope>((ref, scriptScope) {
+      final editionId = scriptScope.editionId;
+      if (editionId == null) return null;
+      final options =
+          ref.watch(readerStoredTransliterationsProvider(editionId)).valueOrNull;
+      if (options == null || options.isEmpty) return null;
+      final pick = ref.watch(readerOriginalScriptPickProvider(scriptScope));
+      if (pick == null) return null;
+      // The converter lists the language's own script (བོད་ཡིག) so a text
+      // romanised at the source can be shown in it. On a text written in it,
+      // that pick is the text as written.
+      final own = ref
+          .watch(transliterationServiceProvider)
+          .script(scriptScope.language, pick);
+      return resolveStoredTransliteration(
+        options: options,
+        pick: pick,
+        uiLanguage: ref.watch(contentLanguageProvider),
+        pickIsAsWritten: own != null && !own.roman && own.fontLanguage == null,
+      );
+    });
+
+/// The on-phone script the original is shown in for
+/// [ReaderScriptScope.language] in the reader [ReaderScriptScope.scope];
+/// null shows the text as written.
+///
+/// Always null for a text with stored transliterations: those are people's
+/// work, and the text is shown through them
+/// ([readerStoredTransliterationProvider]) or as written, never through the
+/// converter. A stored pick made on such a text carries to a text without
+/// any as the converter's Roman, the nearest thing it has (for a pick in
+/// Latin letters; any other is as written).
+final readerOriginalScriptProvider = Provider.autoDispose
+    .family<String?, ReaderScriptScope>((ref, scriptScope) {
+      final editionId = scriptScope.editionId;
+      if (editionId != null) {
+        final hasStored = ref.watch(
+          readerStoredTransliterationsProvider(
+            editionId,
+          ).select((list) => list.valueOrNull?.isNotEmpty ?? false),
+        );
+        if (hasStored) return null;
+      }
+      final pick = ref.watch(readerOriginalScriptPickProvider(scriptScope));
+      final stored = StoredTransliterationPick.parse(pick);
+      if (stored == null) return pick;
+      if (!stored.isLatin) return null;
+      final converter = ref
+          .watch(transliterationServiceProvider)
+          .converterFor(scriptScope.language);
+      for (final script in converter?.scripts ?? const <TransliterationScript>[]) {
+        if (script.roman) return script.id;
+      }
+      return null;
     });

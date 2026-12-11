@@ -10,14 +10,9 @@ import 'package:flutter_pecha/features/mala/presentation/widgets/mala_beads.dart
 import 'package:flutter_pecha/features/mala/presentation/widgets/mala_in_review_badge.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-/// The space's malas in review, for its admins only: none for anyone else,
-/// and none while loading or when the list fails.
-List<MalaRequest> spaceMalaRequestsShown(
-  WidgetRef ref,
-  String spaceId, {
-  required bool showsRequests,
-}) {
-  if (!showsRequests) return const [];
+/// The space's malas in review: none while loading or when the list fails.
+/// They are for the space's admins only, so only ask for an admin.
+List<MalaRequest> spaceMalaRequestsShown(WidgetRef ref, String spaceId) {
   return ref
           .watch(spaceMalaRequestsInReviewProvider(spaceId))
           .valueOrNull
@@ -25,36 +20,20 @@ List<MalaRequest> spaceMalaRequestsShown(
       const [];
 }
 
-/// The space's own malas above its practices: a "Malas" heading and a
-/// two-column grid of tiles. With [showsRequests] (the space's admins) its
-/// requests still in review follow, each with an "In review" badge. Draws
-/// nothing while loading, on a failure (a non-member gets one, since the
-/// list is for members) or with nothing to show, so the practices below
-/// never shift for it.
+/// The malas a space's admins asked for, above its practices: a "Malas"
+/// heading and a two-column grid of the requests still in review, each with
+/// an "In review" badge. For the space's admins only, so only build it for
+/// one. The space's own malas are not shown here for now. Draws nothing
+/// while loading, on a failure or with nothing to show.
 class SpaceMalasSection extends ConsumerWidget {
-  const SpaceMalasSection({
-    super.key,
-    required this.spaceId,
-    this.showsRequests = false,
-  });
+  const SpaceMalasSection({super.key, required this.spaceId});
 
   final String spaceId;
-  final bool showsRequests;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final malas =
-        ref
-            .watch(spaceMalasProvider(spaceId))
-            .valueOrNull
-            ?.getOrElse((_) => const []) ??
-        const <SpaceMala>[];
-    final requests = spaceMalaRequestsShown(
-      ref,
-      spaceId,
-      showsRequests: showsRequests,
-    );
-    if (malas.isEmpty && requests.isEmpty) return const SizedBox.shrink();
+    final requests = spaceMalaRequestsShown(ref, spaceId);
+    if (requests.isEmpty) return const SizedBox.shrink();
 
     return Padding(
       padding: const EdgeInsets.fromLTRB(20, 16, 20, 8),
@@ -75,8 +54,6 @@ class SpaceMalasSection extends ConsumerWidget {
                 spacing: spacing,
                 runSpacing: spacing,
                 children: [
-                  for (final mala in malas)
-                    SizedBox(width: width, child: SpaceMalaTile(mala: mala)),
                   for (final request in requests)
                     SizedBox(
                       width: width,

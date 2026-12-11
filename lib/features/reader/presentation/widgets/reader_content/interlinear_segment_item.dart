@@ -57,6 +57,7 @@ class InterlinearSegmentItem extends ConsumerWidget {
     required this.depth,
     required this.primaryLanguage,
     required this.scope,
+    this.editionId,
     this.showPrimary = true,
     required this.secondarySlot,
     this.secondaryContentBySegmentNumber,
@@ -77,6 +78,10 @@ class InterlinearSegmentItem extends ConsumerWidget {
 
   /// The reader this line is shown in; decides which script pick applies.
   final ReaderSettingsScope scope;
+
+  /// The edition [segment] belongs to, for the transliterations the library
+  /// stores for it; null leaves the on-phone scripts only.
+  final String? editionId;
 
   /// False for "translation only": the primary line is left out and the
   /// translation is drawn as the main text rather than in the muted tone.
@@ -117,6 +122,8 @@ class InterlinearSegmentItem extends ConsumerWidget {
       content: segment.content,
       language: primaryLanguage,
       scope: scope,
+      editionId: editionId,
+      segmentId: segment.segmentId,
     );
     final secondary =
         untranslated

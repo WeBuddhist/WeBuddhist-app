@@ -2,6 +2,9 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_pecha/core/error/load_error_kind.dart';
+import 'package:flutter_pecha/core/l10n/generated/app_localizations.dart';
 import 'package:flutter_pecha/core/constants/app_assets.dart';
 import 'package:flutter_pecha/core/error/failures.dart';
 import 'package:flutter_pecha/core/extensions/context_ext.dart';
@@ -70,6 +73,9 @@ class NewPrayerRequestSheet extends ConsumerStatefulWidget {
       context: context,
       useRootNavigator: true,
       isScrollControlled: true,
+      // Keeps the sheet below the status bar: without it the route hides
+      // the top inset and the sheet can grow behind the clock on iPhone.
+      useSafeArea: true,
       backgroundColor: Colors.transparent,
       barrierColor: Colors.black.withValues(alpha: 0.5),
       builder:
@@ -91,6 +97,13 @@ class _NewPrayerRequestSheetState extends ConsumerState<NewPrayerRequestSheet> {
   final _bodyController = TextEditingController();
   final _bodyFocusNode = FocusNode();
   ChatPrayerIntentionDTO? _intention;
+
+  /// The sideways row of intentions.
+  final _intentionScroll = ScrollController();
+
+  /// Whether the row has been brought to the intention an edit starts
+  /// with. Once only: after that the row moves under the finger alone.
+  bool _intentionRevealed = false;
   bool _sending = false;
 
   /// Null when no speech-to-text worker is configured: typing only.
@@ -135,6 +148,10 @@ class _NewPrayerRequestSheetState extends ConsumerState<NewPrayerRequestSheet> {
     }
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
+      // The keyboard comes with the sheet, so typing takes one tap, not
+      // two; opened from the mic it stays down while the person speaks.
+      // From then on nothing here lets the keyboard go, so the sheet never
+      // drops and comes back.
       if (widget.startListening && _voice != null) {
         unawaited(_startVoice());
       } else {
@@ -154,6 +171,7 @@ class _NewPrayerRequestSheetState extends ConsumerState<NewPrayerRequestSheet> {
     _bodyController.removeListener(_onBodyChanged);
     _bodyController.dispose();
     _bodyFocusNode.dispose();
+    _intentionScroll.dispose();
     super.dispose();
   }
 
@@ -176,7 +194,8 @@ class _NewPrayerRequestSheetState extends ConsumerState<NewPrayerRequestSheet> {
     final l10n = context.l10n;
     // The "microphone is off" hint was already on screen.
     final toldMicOff = voice.permissionDenied;
-    _bodyFocusNode.unfocus();
+    // The focus is left as it is: no keyboard if there was none, and the
+    // keyboard kept if it was up.
     setState(() => _voiceNotice = null);
     final result = await voice.start();
     if (!mounted) return;
@@ -209,10 +228,8 @@ class _NewPrayerRequestSheetState extends ConsumerState<NewPrayerRequestSheet> {
     try {
       text = await voice.finish(language: language);
       if (text.isEmpty) failure = l10n.event_prayer_voice_nothing_heard;
-    } on SpeechToTextException catch (e) {
-      failure = e.detail ?? l10n.event_prayer_voice_failed;
-    } catch (_) {
-      failure = l10n.event_prayer_voice_failed;
+    } catch (e) {
+      failure = prayerVoiceFailureText(l10n, e);
     }
     if (!mounted) return;
     if (failure != null) {
@@ -329,47 +346,43 @@ class _NewPrayerRequestSheetState extends ConsumerState<NewPrayerRequestSheet> {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final size = MediaQuery.sizeOf(context);
     final keyboardInset = MediaQuery.viewInsetsOf(context).bottom;
-    final topInset = MediaQuery.viewPaddingOf(context).top;
-    // Sized to content; capped so the keyboard can never push it past the
-    // status bar, and the middle scrolls when that cap bites.
-    final maxHeight = size.height - topInset - keyboardInset - 24;
 
+    // Sized to content. The route's safe area stops it below the status
+    // bar, and the middle scrolls when the keyboard leaves too little room.
     return Padding(
       padding: EdgeInsets.only(bottom: keyboardInset),
-      child: ConstrainedBox(
-        constraints: BoxConstraints(maxHeight: maxHeight),
-        child: Container(
-          decoration: BoxDecoration(
-            color: isDark ? AppColors.cardDark : AppColors.surfaceWhite,
-            borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
-          ),
-          child: SafeArea(
-            top: false,
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                _buildHeader(context, isDark),
-                Flexible(
-                  child: SingleChildScrollView(
-                    keyboardDismissBehavior:
-                        ScrollViewKeyboardDismissBehavior.onDrag,
-                    padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        _buildBodyField(context, isDark),
-                        const SizedBox(height: 20),
-                        _buildIntentionSection(context, isDark),
-                      ],
-                    ),
+      child: Container(
+        decoration: BoxDecoration(
+          color: isDark ? AppColors.cardDark : AppColors.surfaceWhite,
+          borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
+        ),
+        child: SafeArea(
+          top: false,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              _buildHeader(context, isDark),
+              Flexible(
+                // No dismiss-on-drag: once up, the keyboard stays until the
+                // sheet closes, so the sheet never drops and jumps back.
+                child: SingleChildScrollView(
+                  // Tight enough that, on an iPhone with the keyboard up,
+                  // the intention names show whole above the button.
+                  padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      _buildBodyField(context, isDark),
+                      const SizedBox(height: 12),
+                      _buildIntentionSection(context, isDark),
+                    ],
                   ),
                 ),
-                _buildSubmit(context, isDark),
-              ],
-            ),
+              ),
+              _buildSubmit(context, isDark),
+            ],
           ),
         ),
       ),
@@ -441,6 +454,11 @@ class _NewPrayerRequestSheetState extends ConsumerState<NewPrayerRequestSheet> {
       decoration: BoxDecoration(
         color: prayerIntentionCardColor(_intention, isDark),
         borderRadius: BorderRadius.circular(14),
+      ),
+      // Drawn on top, not as part of the box: a border that comes and goes
+      // with the intention or a recording would resize the whole sheet.
+      foregroundDecoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(14),
         border: Border.fromBorderSide(
           recording
               ? const BorderSide(color: prayerVoiceAccent, width: 1.5)
@@ -455,7 +473,15 @@ class _NewPrayerRequestSheetState extends ConsumerState<NewPrayerRequestSheet> {
           _buildBodyInput(context, isDark, length, tooLong),
           if (voice != null) ...[
             const SizedBox(height: 4),
-            _buildVoiceRow(context, isDark, voice),
+            // The recording bar differs in height from the mic row: glide,
+            // don't snap. Only this row: the text above must grow at once,
+            // or the line being typed scrolls into view too short.
+            AnimatedSize(
+              duration: const Duration(milliseconds: 180),
+              curve: Curves.easeOut,
+              alignment: Alignment.topCenter,
+              child: _buildVoiceRow(context, isDark, voice),
+            ),
           ],
         ],
       ),
@@ -507,48 +533,74 @@ class _NewPrayerRequestSheetState extends ConsumerState<NewPrayerRequestSheet> {
     final hintColor =
         isDark ? AppColors.textTertiaryDark : AppColors.textSecondary;
     final voiceBusy = _voiceBusy;
-    return TextField(
-      controller: _bodyController,
-      focusNode: _bodyFocusNode,
-      enabled: !_sending && !voiceBusy,
-      minLines: 4,
-      maxLines: 8,
-      keyboardType: TextInputType.multiline,
-      textInputAction: TextInputAction.newline,
-      textCapitalization: TextCapitalization.sentences,
-      inputFormatters: const [PrayerRequestLengthFormatter()],
-      style: TextStyle(fontSize: 15, height: 1.4, color: textColor),
-      decoration: InputDecoration(
-        hintText:
-            voiceBusy
-                ? context.l10n.event_prayer_voice_listening
-                : _bodyHint(context),
-        // Counted as the backend counts, which can run ahead of the
-        // characters on screen in Tibetan.
-        counterText: '$length/$prayerRequestMaxLength',
-        counterStyle: TextStyle(
-          fontSize: 12,
-          color: tooLong ? AppColors.error : hintColor,
+    // While a recording runs the field stays focused, which keeps the
+    // keyboard, but takes no taps and no typing: disabling it would drop
+    // the focus and the keyboard with it. Its cursor is hidden for that
+    // time, or it would blink as if the field were waiting for typing.
+    //
+    // VoiceOver and TalkBack pass by IgnorePointer, so for that time they
+    // get the text to read but nothing to focus or type into. The tree
+    // keeps its shape either way: a field rebuilt would drop the keyboard.
+    return Semantics(
+      container: true,
+      excludeSemantics: voiceBusy,
+      textField: voiceBusy ? true : null,
+      readOnly: voiceBusy ? true : null,
+      label: voiceBusy ? context.l10n.event_prayer_voice_listening : null,
+      value: voiceBusy ? _bodyController.text : null,
+      child: IgnorePointer(
+        ignoring: voiceBusy,
+        child: TextField(
+          controller: _bodyController,
+          focusNode: _bodyFocusNode,
+          enabled: !_sending,
+          showCursor: !voiceBusy,
+          // Three empty lines leave the intentions room above the keyboard;
+          // the box grows as the text does.
+          minLines: 3,
+          maxLines: 8,
+          keyboardType: TextInputType.multiline,
+          textInputAction: TextInputAction.newline,
+          textCapitalization: TextCapitalization.sentences,
+          inputFormatters: [
+            if (voiceBusy)
+              TextInputFormatter.withFunction((oldValue, _) => oldValue),
+            const PrayerRequestLengthFormatter(),
+          ],
+          style: TextStyle(fontSize: 15, height: 1.4, color: textColor),
+          decoration: InputDecoration(
+            hintText:
+                voiceBusy
+                    ? context.l10n.event_prayer_voice_listening
+                    : _bodyHint(context),
+            // Counted as the backend counts, which can run ahead of the
+            // characters on screen in Tibetan.
+            counterText: '$length/$prayerRequestMaxLength',
+            counterStyle: TextStyle(
+              fontSize: 12,
+              color: tooLong ? AppColors.error : hintColor,
+            ),
+            // Speech runs past the limit easily; say why Request is off.
+            errorText: tooLong ? context.l10n.event_prayer_too_long : null,
+            errorMaxLines: 2,
+            errorStyle: const TextStyle(fontSize: 12, color: AppColors.error),
+            hintStyle: TextStyle(
+              fontSize: 15,
+              height: 1.4,
+              color: hintColor,
+              fontStyle: voiceBusy ? FontStyle.italic : null,
+            ),
+            isDense: true,
+            filled: false,
+            border: InputBorder.none,
+            enabledBorder: InputBorder.none,
+            focusedBorder: InputBorder.none,
+            disabledBorder: InputBorder.none,
+            errorBorder: InputBorder.none,
+            focusedErrorBorder: InputBorder.none,
+            contentPadding: const EdgeInsets.symmetric(vertical: 8),
+          ),
         ),
-        // Speech runs past the limit easily; say why Request is off.
-        errorText: tooLong ? context.l10n.event_prayer_too_long : null,
-        errorMaxLines: 2,
-        errorStyle: const TextStyle(fontSize: 12, color: AppColors.error),
-        hintStyle: TextStyle(
-          fontSize: 15,
-          height: 1.4,
-          color: hintColor,
-          fontStyle: voiceBusy ? FontStyle.italic : null,
-        ),
-        isDense: true,
-        filled: false,
-        border: InputBorder.none,
-        enabledBorder: InputBorder.none,
-        focusedBorder: InputBorder.none,
-        disabledBorder: InputBorder.none,
-        errorBorder: InputBorder.none,
-        focusedErrorBorder: InputBorder.none,
-        contentPadding: const EdgeInsets.symmetric(vertical: 8),
       ),
     );
   }
@@ -616,36 +668,78 @@ class _NewPrayerRequestSheetState extends ConsumerState<NewPrayerRequestSheet> {
     List<ChatPrayerIntentionDTO> items,
   ) {
     final selectedSlug = _intention?.slug;
-    // Five share the row as in the design; a larger catalog wraps
-    // rather than squeezing every circle thinner.
+    // Five share the row as in the design. A larger catalog stays on one
+    // row and scrolls sideways, so the sheet keeps its height above the
+    // keyboard; the next circle shows half, to say there is more.
     return LayoutBuilder(
       builder: (context, constraints) {
-        final perRow = math.min(
-          items.length,
-          NewPrayerRequestSheet._choicesPerRow,
-        );
+        final scrolls = items.length > NewPrayerRequestSheet._choicesPerRow;
+        final perRow =
+            scrolls
+                ? NewPrayerRequestSheet._choicesPerRow + 0.5
+                : math.max(items.length, 1);
         final width = math.max(
           NewPrayerRequestSheet._minChoiceWidth,
-          constraints.maxWidth / math.max(perRow, 1),
+          constraints.maxWidth / perRow,
         );
-        return Wrap(
-          runSpacing: 8,
-          children: [
-            for (final item in items)
-              SizedBox(
-                width: width,
-                child: _IntentionChoice(
-                  intention: item,
-                  selected: item.slug == selectedSlug,
-                  isDark: isDark,
-                  onTap:
-                      _sending ? null : () => setState(() => _intention = item),
+        _revealIntention(items, selectedSlug, width, constraints.maxWidth);
+        return SingleChildScrollView(
+          controller: _intentionScroll,
+          scrollDirection: Axis.horizontal,
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              for (final item in items)
+                SizedBox(
+                  width: width,
+                  child: _IntentionChoice(
+                    intention: item,
+                    selected: item.slug == selectedSlug,
+                    isDark: isDark,
+                    onTap:
+                        _sending
+                            ? null
+                            : () => setState(() {
+                              _intention = item;
+                              // The person's own pick is under their
+                              // finger: no reveal after it.
+                              _intentionRevealed = true;
+                            }),
+                  ),
                 ),
-              ),
-          ],
+            ],
+          ),
         );
       },
     );
+  }
+
+  /// Centres the intention an edit starts with, which may sit beyond the
+  /// circles that fit: the row would otherwise open with no ring in sight,
+  /// as if nothing were chosen.
+  void _revealIntention(
+    List<ChatPrayerIntentionDTO> items,
+    String? selectedSlug,
+    double itemWidth,
+    double rowWidth,
+  ) {
+    if (_intentionRevealed || items.isEmpty) return;
+    // Only an edit starts with an intention to show.
+    if (widget.editing == null) {
+      _intentionRevealed = true;
+      return;
+    }
+    // The saved list shows first and may lack the intention; the reveal
+    // waits for the list that has it.
+    final index = items.indexWhere((item) => item.slug == selectedSlug);
+    if (index < 0) return;
+    _intentionRevealed = true;
+    final target = index * itemWidth - (rowWidth - itemWidth) / 2;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || !_intentionScroll.hasClients) return;
+      final position = _intentionScroll.position;
+      _intentionScroll.jumpTo(target.clamp(0.0, position.maxScrollExtent));
+    });
   }
 
   Widget _buildSubmit(BuildContext context, bool isDark) {
@@ -779,4 +873,18 @@ class _IntentionChoice extends StatelessWidget {
       ),
     );
   }
+}
+
+/// What to tell someone whose recording did not become text. A cause they
+/// can act on says so: no connection, or too many recordings in a short
+/// time. Anything else is the plain "couldn't turn your voice into text".
+/// The worker's own reason is in the log, never on screen.
+@visibleForTesting
+String prayerVoiceFailureText(AppLocalizations l10n, Object error) {
+  final kind = error is SpeechToTextException ? error.kind : null;
+  return switch (kind) {
+    LoadErrorKind.connection => l10n.error_offline_message,
+    LoadErrorKind.rateLimited => l10n.error_too_many_requests,
+    _ => l10n.event_prayer_voice_failed,
+  };
 }

@@ -3,6 +3,7 @@ import 'package:flutter_pecha/core/constants/app_assets.dart';
 import 'package:flutter_pecha/core/extensions/context_ext.dart';
 import 'package:flutter_pecha/core/l10n/generated/app_localizations.dart';
 import 'package:flutter_pecha/core/utils/get_language.dart';
+import 'package:flutter_pecha/features/reader/domain/transliteration/stored_transliteration.dart';
 import 'package:flutter_pecha/features/reader/data/models/reader_settings_scope.dart';
 import 'package:flutter_pecha/features/reader/data/models/reader_slot_config.dart';
 import 'package:flutter_pecha/features/reader/presentation/providers/reader_background_provider.dart';
@@ -11,6 +12,8 @@ import 'package:flutter_pecha/features/reader/presentation/providers/reader_font
 import 'package:flutter_pecha/features/reader/presentation/providers/reader_script_preference_provider.dart';
 import 'package:flutter_pecha/features/reader/presentation/providers/reader_text_size_provider.dart';
 import 'package:flutter_pecha/features/reader/presentation/providers/reader_verse_numbers_provider.dart';
+import 'package:flutter_pecha/features/reader/presentation/providers/reader_stored_transliteration_provider.dart';
+import 'package:flutter_pecha/features/reader/presentation/utils/reader_stored_transliteration_label.dart';
 import 'package:flutter_pecha/features/reader/presentation/style/reader_background.dart';
 import 'package:flutter_pecha/features/reader/presentation/style/reader_fonts.dart';
 import 'package:flutter_pecha/features/reader/presentation/style/reader_style.dart';
@@ -57,11 +60,16 @@ class ReaderDisplaySheet extends ConsumerStatefulWidget {
     super.key,
     this.scope,
     this.originalLanguage,
+    this.originalEditionId,
     this.onChangeLanguages,
   });
 
   final ReaderSettingsScope? scope;
   final String? originalLanguage;
+
+  /// The edition shown as the original, for the transliterations the
+  /// library stores for it; null leaves the on-phone scripts only.
+  final String? originalEditionId;
 
   /// Opens the Languages sheet once this one has closed; "Change
   /// languages →" is left out without it.
@@ -171,7 +179,13 @@ class _ReaderDisplaySheetState extends ConsumerState<ReaderDisplaySheet> {
       if (shown.original) {
         final language =
             widget.originalLanguage ?? settings.primary.languageCode;
-        final original = _originalScript(ref, scope, language);
+        final original = _originalScript(
+          context,
+          ref,
+          scope,
+          language,
+          widget.originalEditionId,
+        );
         groups.add(
           _LineGroup(
             title: readerOriginalTitle(
@@ -240,20 +254,35 @@ class _ReaderDisplaySheetState extends ConsumerState<ReaderDisplaySheet> {
   /// The script the original is shown in, and the picked transliteration's
   /// name; no name when it is shown as written.
   static ({ReaderScript script, String? scriptName}) _originalScript(
+    BuildContext context,
     WidgetRef ref,
     ReaderSettingsScope scope,
     String language,
+    String? editionId,
   ) {
+    final scriptScope = ReaderScriptScope(
+      scope: scope,
+      language: language,
+      editionId: editionId,
+    );
+    final stored = ref.watch(readerStoredTransliterationProvider(scriptScope));
+    if (stored != null && editionId != null) {
+      final options =
+          ref
+              .watch(readerStoredTransliterationsProvider(editionId))
+              .valueOrNull ??
+          const <StoredTransliteration>[];
+      return (
+        script: ReaderScript.ofLanguage(stored.fontLanguage),
+        scriptName: storedTransliterationLabel(context, stored, options),
+      );
+    }
     final service = ref.watch(transliterationServiceProvider);
     final converter = service.converterFor(language);
     final scriptId =
         converter == null
             ? null
-            : ref.watch(
-              readerOriginalScriptProvider(
-                ReaderScriptScope(scope: scope, language: language),
-              ),
-            );
+            : ref.watch(readerOriginalScriptProvider(scriptScope));
     final picked = converter?.scriptById(scriptId);
     if (picked == null) {
       return (script: ReaderScript.ofLanguage(language), scriptName: null);
@@ -549,6 +578,7 @@ void showReaderDisplaySheet(
   BuildContext context, {
   ReaderSettingsScope? scope,
   String? originalLanguage,
+  String? originalEditionId,
   VoidCallback? onChangeLanguages,
 }) {
   showReaderSheet<void>(
@@ -558,6 +588,7 @@ void showReaderDisplaySheet(
         (_) => ReaderDisplaySheet(
           scope: scope,
           originalLanguage: originalLanguage,
+          originalEditionId: originalEditionId,
           onChangeLanguages: onChangeLanguages,
         ),
   );

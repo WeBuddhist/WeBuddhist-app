@@ -19,15 +19,21 @@ import 'package:flutter_pecha/features/group_profile/domain/repositories/group_p
 import 'package:flutter_pecha/features/group_profile/presentation/providers/group_post_providers.dart';
 import 'package:flutter_pecha/features/group_profile/presentation/providers/group_profile_providers.dart';
 import 'package:flutter_pecha/features/group_profile/presentation/widgets/group_profile_body.dart';
+import 'package:flutter_pecha/features/learn/presentation/providers/reels_providers.dart';
+import 'package:flutter_pecha/features/mala/domain/entities/mala_request.dart';
 import 'package:flutter_pecha/features/mala/domain/entities/space_mala.dart';
 import 'package:flutter_pecha/features/mala/presentation/providers/space_malas_providers.dart';
 import 'package:flutter_pecha/features/mala/presentation/widgets/space_malas_section.dart';
+import 'package:flutter_pecha/features/practice/domain/entities/chant_book.dart';
+import 'package:flutter_pecha/features/practice/presentation/providers/chants_page_providers.dart';
+import 'package:flutter_pecha/features/practice/presentation/providers/space_chant_book_admin_providers.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_pecha/features/group_profile/domain/entities/group_practice.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fpdart/fpdart.dart';
 
 import '../../../../helpers/fake_screen_cache_store.dart';
+import '../../../../helpers/fake_space_reels_datasource.dart';
 
 class _SignedInAuth extends StateNotifier<AuthState> implements AuthNotifier {
   _SignedInAuth() : super(const AuthState(isLoggedIn: true));
@@ -63,6 +69,7 @@ class _FakeRemote extends GroupProfileRemoteDatasource {
   _FakeRemote() : super(dio: Dio());
 
   List<String> members = const [];
+  List<String> practices = const [];
   int memberCalls = 0;
   bool isMember = true;
 
@@ -86,7 +93,14 @@ class _FakeRemote extends GroupProfileRemoteDatasource {
     required int skip,
     required int limit,
     List<GroupPracticeType>? types,
-  }) async => {'practices': [], 'total': 0, 'skip': 0, 'limit': 20};
+  }) async => {
+    'practices': [
+      for (final name in practices) {'type': 'SERIES', 'group_name': name},
+    ],
+    'total': practices.length,
+    'skip': 0,
+    'limit': 20,
+  };
 
   @override
   Future<Map<String, dynamic>> fetchGroupMembersJson(
@@ -130,6 +144,16 @@ const _profile = GroupProfile(
   joinerCount: 2,
 );
 
+GroupProfile _spaceIn(String traditionCode) => GroupProfile(
+  id: 'g1',
+  title: 'Semkyed',
+  groupType: GroupType.community,
+  isPublic: true,
+  isFollowing: true,
+  joinerCount: 2,
+  traditionCode: traditionCode,
+);
+
 const _followKey = GroupFollowKey(
   groupId: 'g1',
   groupType: GroupType.community,
@@ -139,17 +163,41 @@ void main() {
   late _FakeRemote remote;
   late ProviderContainer container;
   late List<SpaceMala> malas;
+  late List<MalaRequest> requests;
+  late String? role;
+  late int malaReads;
+  late int requestReads;
 
   setUp(() {
     remote = _FakeRemote();
     malas = const [];
+    requests = const [];
+    role = null;
+    malaReads = 0;
+    requestReads = 0;
     container = ProviderContainer(
       overrides: [
-        spaceMalasProvider.overrideWith((ref, groupId) async => Right(malas)),
+        spaceMalasProvider.overrideWith((ref, groupId) async {
+          malaReads++;
+          return Right(malas);
+        }),
+        spaceMalaRequestsInReviewProvider.overrideWith((ref, groupId) async {
+          requestReads++;
+          return Right(requests);
+        }),
+        spaceChantBooksForEditorsProvider.overrideWith(
+          (ref, spaceId) async => const Right([]),
+        ),
+        chantBooksOfSpaceProvider.overrideWith(
+          (ref, spaceId) async => const Right(SpaceChantBooks.empty),
+        ),
         authProvider.overrideWith((ref) => _SignedInAuth()),
         userProvider.overrideWith((ref) => _NoUser()),
         contentLanguageProvider.overrideWith((ref) => _FixedContentLanguage()),
         analyticsServiceProvider.overrideWithValue(_NoopAnalytics()),
+        reelsRemoteDatasourceProvider.overrideWithValue(
+          FakeSpaceReelsDatasource(),
+        ),
         groupProfileRepositoryProvider.overrideWithValue(
           GroupProfileRepositoryImpl(
             remote: remote,
@@ -158,8 +206,11 @@ void main() {
         ),
         groupMyPermissionProvider.overrideWith(
           () => GroupMyPermissionNotifier(
-            (ref, groupId, bind) =>
-                GroupPostPermission(groupId: groupId, role: null),
+            (ref, groupId, bind) => GroupPostPermission(
+              groupId: groupId,
+              role: role,
+              canCreateContent: role != null,
+            ),
           ),
         ),
         groupPostsProvider.overrideWith(
@@ -179,7 +230,10 @@ void main() {
     addTearDown(container.dispose);
   });
 
-  Future<void> pump(WidgetTester tester) async {
+  Future<void> pump(
+    WidgetTester tester, {
+    GroupProfile profile = _profile,
+  }) async {
     await tester.pumpWidget(
       UncontrolledProviderScope(
         container: container,
@@ -187,8 +241,8 @@ void main() {
           locale: const Locale('en'),
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
-          home: const Scaffold(
-            body: GroupProfileBody(profile: _profile, isDark: false),
+          home: Scaffold(
+            body: GroupProfileBody(profile: profile, isDark: false),
           ),
         ),
       ),
@@ -214,16 +268,43 @@ void main() {
     await unmount(tester);
   });
 
-  testWidgets('a space with malas and no practices still gets Practices', (
+  testWidgets('a member sees no malas and no Practices tab', (
     tester,
   ) async {
     malas = const [SpaceMala(id: 'm1', title: 'Green Tara', text: 'x')];
     await pump(tester);
 
     final l10n = lookupAppLocalizations(const Locale('en'));
-    expect(find.text(l10n.tab_practices), findsOneWidget);
-    expect(find.byType(SpaceMalasSection), findsOneWidget);
-    expect(find.text('Green Tara'), findsOneWidget);
+    expect(find.text(l10n.tab_practices), findsNothing);
+    expect(find.byType(SpaceMalasSection), findsNothing);
+    expect(find.text('Green Tara'), findsNothing);
+    expect(malaReads, 0);
+    expect(requestReads, 0);
+    await unmount(tester);
+  });
+
+  testWidgets('a member sees the practices with no Malas section', (
+    tester,
+  ) async {
+    remote.practices = ['Morning sit'];
+    requests = const [
+      MalaRequest(
+        id: 'r1',
+        spaceId: 'g1',
+        status: MalaRequestStatus.inReview,
+        name: 'Test Tara',
+        beadsPerRound: 108,
+      ),
+    ];
+    await pump(tester);
+
+    final l10n = lookupAppLocalizations(const Locale('en'));
+    await tester.tap(find.text(l10n.tab_practices));
+    await tester.pumpAndSettle();
+    expect(find.byType(SpaceMalasSection), findsNothing);
+    expect(find.text('Test Tara'), findsNothing);
+    expect(malaReads, 0);
+    expect(requestReads, 0);
     await unmount(tester);
   });
 
@@ -235,6 +316,91 @@ void main() {
     final l10n = lookupAppLocalizations(const Locale('en'));
     expect(find.text(l10n.tab_practices), findsNothing);
     await unmount(tester);
+  });
+
+  testWidgets('admins see requests in review, not the space\'s malas', (
+    tester,
+  ) async {
+    role = 'ADMIN';
+    malas = const [SpaceMala(id: 'm1', title: 'Green Tara', text: 'x')];
+    requests = const [
+      MalaRequest(
+        id: 'r1',
+        spaceId: 'g1',
+        status: MalaRequestStatus.inReview,
+        name: 'Test Tara',
+        beadsPerRound: 108,
+      ),
+    ];
+    await pump(tester);
+
+    final l10n = lookupAppLocalizations(const Locale('en'));
+    await tester.tap(find.text(l10n.tab_practices));
+    await tester.pumpAndSettle();
+    expect(find.byType(SpaceMalasSection), findsOneWidget);
+    expect(find.text('Test Tara'), findsOneWidget);
+    expect(find.text('Green Tara'), findsNothing);
+    expect(malaReads, 0);
+    expect(requestReads, greaterThan(0));
+
+    await tester.tap(find.text(l10n.space_practices_add));
+    await tester.pumpAndSettle();
+    expect(find.text(l10n.space_mala_request_row), findsOneWidget);
+    await unmount(tester);
+  });
+
+  group('mala requests by tradition', () {
+    const inReview = [
+      MalaRequest(
+        id: 'r1',
+        spaceId: 'g1',
+        status: MalaRequestStatus.inReview,
+        name: 'Test Tara',
+        beadsPerRound: 108,
+      ),
+    ];
+    final l10n = lookupAppLocalizations(const Locale('en'));
+
+    testWidgets('a Theravada space has no mala requests, even for admins', (
+      tester,
+    ) async {
+      role = 'ADMIN';
+      requests = inReview;
+      await pump(tester, profile: _spaceIn('pali'));
+
+      await tester.tap(find.text(l10n.tab_practices));
+      await tester.pumpAndSettle();
+      expect(find.byType(SpaceMalasSection), findsNothing);
+      expect(find.text('Test Tara'), findsNothing);
+      expect(malaReads, 0);
+      expect(requestReads, 0);
+
+      // The + sheet still adds practices, without "Request a new mala".
+      await tester.tap(find.text(l10n.space_practices_add));
+      await tester.pumpAndSettle();
+      expect(find.text(l10n.space_practices_add_accumulator), findsOneWidget);
+      expect(find.text(l10n.space_mala_request_row), findsNothing);
+      await unmount(tester);
+    });
+
+    testWidgets('a Tibetan space shows admins their requests in review', (
+      tester,
+    ) async {
+      role = 'ADMIN';
+      requests = inReview;
+      await pump(tester, profile: _spaceIn('tibetan'));
+
+      await tester.tap(find.text(l10n.tab_practices));
+      await tester.pumpAndSettle();
+      expect(find.byType(SpaceMalasSection), findsOneWidget);
+      expect(find.text('Test Tara'), findsOneWidget);
+      expect(requestReads, greaterThan(0));
+
+      await tester.tap(find.text(l10n.space_practices_add));
+      await tester.pumpAndSettle();
+      expect(find.text(l10n.space_mala_request_row), findsOneWidget);
+      await unmount(tester);
+    });
   });
 
   testWidgets('leaving refetches the members list in place', (tester) async {

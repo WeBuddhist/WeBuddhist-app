@@ -26,6 +26,8 @@ class ReelVideoPage extends StatefulWidget {
     required this.handlers,
     required this.events,
     required this.onFinished,
+    this.cleanView = false,
+    this.onCleanViewChanged,
   });
 
   final Reel reel;
@@ -42,6 +44,10 @@ class ReelVideoPage extends StatefulWidget {
 
   /// The video ended with [autoAdvance] on.
   final VoidCallback onFinished;
+
+  /// Clean view is on (see [ReelChrome.cleanView]); held by the screen.
+  final bool cleanView;
+  final ValueChanged<bool>? onCleanViewChanged;
 
   @override
   State<ReelVideoPage> createState() => _ReelVideoPageState();
@@ -290,7 +296,15 @@ class _ReelVideoPageState extends State<ReelVideoPage>
       reel: widget.reel,
       handlers: _handlersWithEvents,
       media: media,
+      active: widget.active,
+      // Scrubbing clears the rail and post info. Paused, only the post info
+      // steps aside, as the hint and the seek bar's time sit where the space
+      // row and caption are; the rail stays, so a paused reel can still be
+      // liked, shared or opened at its source.
       hideInfo: _scrubbing,
+      hidePostInfo: paused,
+      cleanView: widget.cleanView,
+      onCleanViewChanged: widget.onCleanViewChanged,
       onTap: ready ? _togglePause : null,
       onLongPressStart: ready ? (rightEdge) => _setFast(rightEdge) : null,
       onLongPressEnd: ready ? () => _setFast(false) : null,
@@ -351,14 +365,13 @@ class _ReelVideoPageState extends State<ReelVideoPage>
                           color: LearnStyle.scrim,
                           shape: BoxShape.circle,
                         ),
-                        child: Padding(
-                          // The play glyph sits 3pt right of centre, as drawn.
-                          padding: EdgeInsets.only(left: 6),
-                          child: Icon(
-                            AppAssets.play,
-                            size: 36,
-                            color: Colors.white,
-                          ),
+                        // Phosphor's play glyph is already optically
+                        // centred in its box (the triangle's centroid sits
+                        // on the box centre), so it needs no nudge.
+                        child: Icon(
+                          AppAssets.play,
+                          size: 36,
+                          color: Colors.white,
                         ),
                       ),
                     ),

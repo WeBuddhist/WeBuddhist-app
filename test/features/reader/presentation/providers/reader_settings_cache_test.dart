@@ -12,8 +12,20 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../../../../helpers/fake_screen_cache_store.dart';
 import 'package:flutter_pecha/core/cache/screen_cache/screen_cache_providers.dart';
+import 'package:flutter_pecha/features/reader/domain/transliteration/stored_transliteration.dart';
 
 class _FakeSettings implements ReaderSettingsRemoteDatasource {
+  @override
+  Future<List<StoredTransliteration>> fetchTransliterations({
+    required String textId,
+  }) async => const [];
+
+  @override
+  Future<Map<String, String>> fetchTransliterationLines({
+    required String textId,
+    required String transliterationId,
+  }) async => const {};
+
   ReaderVersionDetail version = const ReaderVersionDetail(
     id: 'v1',
     title: 'Fresh',
