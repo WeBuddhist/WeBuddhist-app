@@ -232,6 +232,22 @@ void main() {
     });
   }
 
+  testWidgets('with the keyboard up on an iPhone the intention names show '
+      'whole above the button, without scrolling', (tester) async {
+    _mockMicrophonePermission(tester, status: 1, onRequest: 1);
+    await _openOnPhone(tester, statusBar: 59, voice: true);
+    expect(find.byType(PrayerMicButton), findsOneWidget);
+
+    final submitTop = tester.getTopLeft(find.byType(ElevatedButton)).dy;
+    for (var i = 1; i <= 5; i++) {
+      expect(
+        tester.getBottomLeft(find.text('Intention $i')).dy,
+        lessThanOrEqualTo(submitTop),
+        reason: 'Intention $i is cut by the button',
+      );
+    }
+  });
+
   testWidgets('more intentions than fit stay on one row that scrolls '
       'sideways', (tester) async {
     await _openOnPhone(tester, statusBar: 59);

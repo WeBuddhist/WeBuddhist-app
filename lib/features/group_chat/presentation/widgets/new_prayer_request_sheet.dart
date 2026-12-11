@@ -367,13 +367,15 @@ class _NewPrayerRequestSheetState extends ConsumerState<NewPrayerRequestSheet> {
                 // No dismiss-on-drag: once up, the keyboard stays until the
                 // sheet closes, so the sheet never drops and jumps back.
                 child: SingleChildScrollView(
-                  padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
+                  // Tight enough that, on an iPhone with the keyboard up,
+                  // the intention names show whole above the button.
+                  padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       _buildBodyField(context, isDark),
-                      const SizedBox(height: 20),
+                      const SizedBox(height: 12),
                       _buildIntentionSection(context, isDark),
                     ],
                   ),
@@ -553,7 +555,9 @@ class _NewPrayerRequestSheetState extends ConsumerState<NewPrayerRequestSheet> {
           focusNode: _bodyFocusNode,
           enabled: !_sending,
           showCursor: !voiceBusy,
-          minLines: 4,
+          // Three empty lines leave the intentions room above the keyboard;
+          // the box grows as the text does.
+          minLines: 3,
           maxLines: 8,
           keyboardType: TextInputType.multiline,
           textInputAction: TextInputAction.newline,
