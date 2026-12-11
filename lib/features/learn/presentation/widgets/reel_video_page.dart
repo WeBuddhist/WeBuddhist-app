@@ -297,10 +297,12 @@ class _ReelVideoPageState extends State<ReelVideoPage>
       handlers: _handlersWithEvents,
       media: media,
       active: widget.active,
-      // The paused hint and the seek bar's time sit where the space row and
-      // caption are, so the post info steps aside while paused, as it does
-      // while scrubbing.
-      hideInfo: _scrubbing || paused,
+      // Scrubbing clears the rail and post info. Paused, only the post info
+      // steps aside, as the hint and the seek bar's time sit where the space
+      // row and caption are; the rail stays, so a paused reel can still be
+      // liked, shared or opened at its source.
+      hideInfo: _scrubbing,
+      hidePostInfo: paused,
       cleanView: widget.cleanView,
       onCleanViewChanged: widget.onCleanViewChanged,
       onTap: ready ? _togglePause : null,

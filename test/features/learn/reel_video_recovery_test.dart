@@ -16,11 +16,11 @@ import 'package:video_player_platform_interface/video_player_platform_interface.
 const _hls = 'https://cdn.example/r1/master.m3u8';
 const _mp4 = 'https://cdn.example/r1/1080.mp4';
 
-Reel _reel({String? mp4 = _mp4}) => Reel(
+Reel _reel({String? mp4 = _mp4, String caption = ''}) => Reel(
   id: 'r1',
   type: ReelType.video,
   space: const ReelSpace(id: 's', name: 'S'),
-  caption: '',
+  caption: caption,
   language: 'EN',
   video: ReelVideo(
     hlsUrl: _hls,
@@ -109,7 +109,11 @@ void main() {
 
   tearDown(() => events.dispose());
 
-  Future<void> show(WidgetTester tester, Reel reel) async {
+  Future<void> show(
+    WidgetTester tester,
+    Reel reel, {
+    void Function(Reel reel)? onShare,
+  }) async {
     await tester.pumpWidget(
       ProviderScope(
         child: MaterialApp(
@@ -127,7 +131,7 @@ void main() {
                 onDoubleTapLike: (_) => false,
                 onComments: (_) {},
                 onToggleSave: (_) {},
-                onShare: (_) {},
+                onShare: onShare ?? (_) {},
                 onMore: (_) {},
                 onOpenSpace: (_) {},
                 onJoin: (_) {},
@@ -174,6 +178,35 @@ void main() {
     expect(players.closed, contains(0));
     expect(players.opened, [_hls]);
     expect(tester.takeException(), isNull);
+
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('paused, the rail stays usable while the post info steps aside', (
+    tester,
+  ) async {
+    var shares = 0;
+    await show(
+      tester,
+      _reel(caption: 'A short teaching'),
+      onShare: (_) => shares++,
+    );
+
+    double postInfoOpacity() =>
+        tester
+            .widget<AnimatedOpacity>(
+              find.byKey(const ValueKey('reel-post-info-fade')),
+            )
+            .opacity;
+    expect(postInfoOpacity(), 1);
+
+    // A single tap on the media pauses (after the double-tap window).
+    await tester.tapAt(tester.getCenter(find.byType(ReelVideoPage)));
+    await tester.pump(const Duration(milliseconds: 400));
+    await tester.pump(const Duration(seconds: 1));
+    expect(postInfoOpacity(), 0, reason: 'paused');
+    await tester.tap(find.text('Share'));
+    expect(shares, 1);
 
     await tester.pumpWidget(const SizedBox());
   });

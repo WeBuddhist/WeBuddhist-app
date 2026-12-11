@@ -57,6 +57,7 @@ class ReelChrome extends StatefulWidget {
     this.topRight,
     this.overlays = const [],
     this.hideInfo = false,
+    this.hidePostInfo = false,
     this.cleanView = false,
     this.onCleanViewChanged,
     this.pinchOutExits = true,
@@ -87,6 +88,11 @@ class ReelChrome extends StatefulWidget {
 
   /// Hide the rail and post info (while scrubbing).
   final bool hideInfo;
+
+  /// Hide only the post info (space row, caption, [aboveInfo]) and keep the
+  /// rail, so its buttons still work (a paused video, whose hint sits where
+  /// the caption is).
+  final bool hidePostInfo;
 
   /// Clean view (YouTube Shorts style): only the media, the progress bar
   /// and the bottom nav show. The rail, post info, [aboveInfo], [topRight]
@@ -196,6 +202,8 @@ class _ReelChromeState extends State<ReelChrome> {
         // While the description is open the rail, post info and progress
         // bar fade out; the page shrinks above the panel.
         final hideInfo = widget.hideInfo || clean || _descriptionOpen;
+        // Faded on its own, inside [hideInfo]'s fade, so the two never stack.
+        final hidePostInfo = widget.hidePostInfo;
         final page = Stack(
           fit: StackFit.expand,
           children: [
@@ -321,26 +329,36 @@ class _ReelChromeState extends State<ReelChrome> {
                       left: 16,
                       right: 16,
                       bottom: 20,
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          if (widget.aboveInfo case final above?) ...[
-                            Center(child: above),
-                            const SizedBox(height: 14),
-                          ],
-                          SizedBox(
-                            // 290pt in a 390pt frame: clear of the rail.
-                            width: (width - 100).clamp(0.0, 290.0),
-                            child: ReelPostInfo(
-                              reel: reel,
-                              onOpenSpace: () => handlers.onOpenSpace(reel),
-                              onJoin: () => handlers.onJoin(reel),
-                              onOpenDescription:
-                                  () => _setDescriptionOpen(true),
-                            ),
+                      child: AnimatedOpacity(
+                        key: const ValueKey('reel-post-info-fade'),
+                        opacity: hidePostInfo ? 0 : 1,
+                        duration: motion(
+                          hidePostInfo ? LearnMotion.leave : LearnMotion.appear,
+                        ),
+                        child: IgnorePointer(
+                          ignoring: hidePostInfo,
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              if (widget.aboveInfo case final above?) ...[
+                                Center(child: above),
+                                const SizedBox(height: 14),
+                              ],
+                              SizedBox(
+                                // 290pt in a 390pt frame: clear of the rail.
+                                width: (width - 100).clamp(0.0, 290.0),
+                                child: ReelPostInfo(
+                                  reel: reel,
+                                  onOpenSpace: () => handlers.onOpenSpace(reel),
+                                  onJoin: () => handlers.onJoin(reel),
+                                  onOpenDescription:
+                                      () => _setDescriptionOpen(true),
+                                ),
+                              ),
+                            ],
                           ),
-                        ],
+                        ),
                       ),
                     ),
                   ],
