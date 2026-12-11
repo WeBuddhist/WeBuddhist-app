@@ -71,8 +71,12 @@ class TimerPickerCard extends StatelessWidget {
                       Expanded(child: duration),
                       const SizedBox(width: 12),
                       Expanded(
+                        // Against the card's trailing edge: the row splits
+                        // the card in half, so start-aligned text would sit
+                        // in the middle of it.
                         child: Text(
                           title,
+                          textAlign: TextAlign.end,
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(

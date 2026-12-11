@@ -310,6 +310,7 @@ class PracticeSpaceAccumulatorCard extends ConsumerWidget {
     required this.accumulator,
     this.width = 300,
     this.imageHeight = railImageHeight,
+    this.fillHeight = false,
   });
 
   final GroupPractice practice;
@@ -317,8 +318,24 @@ class PracticeSpaceAccumulatorCard extends ConsumerWidget {
   final double width;
   final double imageHeight;
 
+  /// Fill a bounded height, with the progress at the bottom, so cards of
+  /// one rail line up. Needs a bounded height, so leave it off in a
+  /// vertical list.
+  final bool fillHeight;
+
   /// Cover height in a horizontal rail.
   static const double railImageHeight = 120;
+
+  /// About how tall a rail card is at [scaler], for the loading skeleton:
+  /// the cover, padding and gaps (46), then the space name, a 2-line title
+  /// and the count, each through the text scaler so nonlinear scaling grows
+  /// them as the text grows. 233 at 1×. The rail itself sizes to its cards.
+  static double skeletonRailHeight(TextScaler scaler) =>
+      railImageHeight +
+      46 +
+      scaler.scale(11) * 1.4 +
+      scaler.scale(14) * 1.3 * 2 +
+      scaler.scale(11) * 1.4;
 
   void _open(BuildContext context) {
     final groupName = practice.groupName?.trim();
@@ -362,6 +379,93 @@ class PracticeSpaceAccumulatorCard extends ConsumerWidget {
         total != null && target > 0 ? (total / target).clamp(0.0, 1.0) : 0.0;
     final groupName = practice.groupName?.trim() ?? '';
 
+    // Each line is pinned to its own style's line height. Without the strut
+    // a name or title in a script the app font lacks takes the line height
+    // of whatever font the platform falls back to, so one card could grow
+    // taller than the rail that was sized for it and lose its count.
+    final defaultStyle = DefaultTextStyle.of(context).style;
+    StrutStyle pinned(TextStyle style) => StrutStyle.fromTextStyle(
+      defaultStyle.merge(style),
+      forceStrutHeight: true,
+    );
+    final smallStyle = TextStyle(fontSize: 11, color: secondary);
+    final smallStrut = pinned(smallStyle);
+    const titleStyle = TextStyle(
+      fontSize: 14,
+      fontWeight: FontWeight.w600,
+      height: 1.3,
+    );
+
+    final details = Padding(
+      padding: const EdgeInsets.fromLTRB(10, 10, 10, 10),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          if (groupName.isNotEmpty) ...[
+            Row(
+              children: [
+                _Avatar(url: practice.groupAvatarUrl, size: 16),
+                const SizedBox(width: 6),
+                Expanded(
+                  child: Text(
+                    groupName,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: smallStyle,
+                    strutStyle: smallStrut,
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 6),
+          ],
+          Text(
+            accumulator.title,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: titleStyle,
+            strutStyle: pinned(titleStyle),
+          ),
+          if (target > 0) ...[
+            if (fillHeight) const Spacer(),
+            const SizedBox(height: 10),
+            ClipRRect(
+              borderRadius: BorderRadius.circular(4),
+              child: LinearProgressIndicator(
+                value: progress,
+                minHeight: 4,
+                backgroundColor: isDark ? AppColors.grey800 : AppColors.grey100,
+                valueColor: const AlwaysStoppedAnimation(AppColors.accentGold),
+              ),
+            ),
+            const SizedBox(height: 6),
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    total == null
+                        ? ''
+                        : '${numberFormat.format(total)} / '
+                            '${numberFormat.format(target)}',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: smallStyle,
+                    strutStyle: smallStrut,
+                  ),
+                ),
+                if (total != null)
+                  Text(
+                    '${GroupAccumulator.percentOf(total, target)}%',
+                    style: smallStyle,
+                    strutStyle: smallStrut,
+                  ),
+              ],
+            ),
+          ],
+        ],
+      ),
+    );
+
     return GestureDetector(
       onTap: () => _open(context),
       child: Container(
@@ -398,77 +502,7 @@ class PracticeSpaceAccumulatorCard extends ConsumerWidget {
                 ),
               ),
             ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(10, 10, 10, 10),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  if (groupName.isNotEmpty) ...[
-                    Row(
-                      children: [
-                        _Avatar(url: practice.groupAvatarUrl, size: 16),
-                        const SizedBox(width: 6),
-                        Expanded(
-                          child: Text(
-                            groupName,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(fontSize: 11, color: secondary),
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 6),
-                  ],
-                  Text(
-                    accumulator.title,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w600,
-                      height: 1.3,
-                    ),
-                  ),
-                  if (target > 0) ...[
-                    const SizedBox(height: 10),
-                    ClipRRect(
-                      borderRadius: BorderRadius.circular(4),
-                      child: LinearProgressIndicator(
-                        value: progress,
-                        minHeight: 4,
-                        backgroundColor:
-                            isDark ? AppColors.grey800 : AppColors.grey100,
-                        valueColor: const AlwaysStoppedAnimation(
-                          AppColors.accentGold,
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: 6),
-                    Row(
-                      children: [
-                        Expanded(
-                          child: Text(
-                            total == null
-                                ? ''
-                                : '${numberFormat.format(total)} / '
-                                    '${numberFormat.format(target)}',
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(fontSize: 11, color: secondary),
-                          ),
-                        ),
-                        if (total != null)
-                          Text(
-                            '${GroupAccumulator.percentOf(total, target)}%',
-                            style: TextStyle(fontSize: 11, color: secondary),
-                          ),
-                      ],
-                    ),
-                  ],
-                ],
-              ),
-            ),
+            if (fillHeight) Expanded(child: details) else details,
           ],
         ),
       ),

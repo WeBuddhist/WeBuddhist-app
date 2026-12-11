@@ -26,6 +26,15 @@ void main() {
     });
   });
 
+  group('DeepLinkUrlBuilder.reelLink', () {
+    test('builds a first-party link to the reel', () {
+      final uri = DeepLinkUrlBuilder.reelLink(reelId: 'reel-9');
+
+      expect(uri.toString(), 'https://webuddhist.com/open/reels/reel-9');
+      expect(DeepLinkRouter.isFirstPartyAppLink(uri), isTrue);
+    });
+  });
+
   group('DeepLinkUrlBuilder.poemLink', () {
     test('builds poem link with poem id', () {
       final uri = DeepLinkUrlBuilder.poemLink(poemId: 'poem-42');

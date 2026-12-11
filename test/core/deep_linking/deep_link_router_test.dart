@@ -303,4 +303,46 @@ void main() {
       expect(find.text('home'), findsOneWidget);
     });
   });
+
+  group('DeepLinkRouter reel links', () {
+    testWidgets('opens Home, then hands the reel to the opener', (
+      tester,
+    ) async {
+      final router = _buildTestRouter();
+      String? opened;
+      int? selectedTab;
+      await tester.pumpWidget(MaterialApp.router(routerConfig: router));
+
+      final routed = DeepLinkRouter.route(
+        Uri.parse('https://webuddhist.com/open/reels/reel-9'),
+        router,
+        source: 'test',
+        baseLocation: '/home',
+        tabSetter: (index) => selectedTab = index,
+        reelOpener: (reelId) => opened = reelId,
+      );
+      await tester.pumpAndSettle();
+
+      expect(routed, isTrue);
+      expect(find.text('home'), findsOneWidget);
+      expect(opened, 'reel-9');
+      // The opener picks the tab: with Learn off, the link must stay on Home.
+      expect(selectedTab, isNull);
+    });
+
+    testWidgets('without an opener it only opens Home', (tester) async {
+      final router = _buildTestRouter();
+      await tester.pumpWidget(MaterialApp.router(routerConfig: router));
+
+      final routed = DeepLinkRouter.route(
+        Uri.parse('https://webuddhist.com/open/reels/reel-9'),
+        router,
+        source: 'test',
+      );
+      await tester.pumpAndSettle();
+
+      expect(routed, isTrue);
+      expect(find.text('home'), findsOneWidget);
+    });
+  });
 }

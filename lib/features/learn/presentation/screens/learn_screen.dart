@@ -1,45 +1,615 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_pecha/core/analytics/share_analytics.dart';
+import 'package:flutter_pecha/core/config/router/app_routes.dart';
+import 'package:flutter_pecha/core/constants/app_assets.dart';
+import 'package:flutter_pecha/core/deep_linking/deep_link_url_builder.dart';
+import 'package:flutter_pecha/core/services/share_url/share_url_service.dart';
 import 'package:flutter_pecha/core/extensions/context_ext.dart';
+import 'package:flutter_pecha/core/utils/url_opener.dart';
+import 'package:flutter_pecha/features/auth/presentation/widgets/login_drawer.dart';
+import 'package:flutter_pecha/features/connect/presentation/screens/discover_groups_screen.dart';
+import 'package:flutter_pecha/features/group_chat/presentation/utils/chat_report_reason.dart';
+import 'package:flutter_pecha/features/group_chat/presentation/widgets/group_chat_report_sheet.dart';
+import 'package:flutter_pecha/features/group_profile/presentation/utils/group_analytics.dart';
+import 'package:flutter_pecha/features/learn/domain/entities/reel.dart';
+import 'package:flutter_pecha/features/learn/presentation/providers/reel_actions.dart';
+import 'package:flutter_pecha/features/learn/presentation/providers/reel_events.dart';
+import 'package:flutter_pecha/features/learn/presentation/providers/reels_providers.dart';
+import 'package:flutter_pecha/features/learn/presentation/widgets/learn_style.dart';
+import 'package:flutter_pecha/features/learn/presentation/widgets/reel_carousel_page.dart';
+import 'package:flutter_pecha/features/learn/presentation/widgets/reel_chrome.dart';
+import 'package:flutter_pecha/features/learn/presentation/widgets/reel_comments_sheet.dart';
+import 'package:flutter_pecha/features/learn/presentation/widgets/reel_more_sheet.dart';
+import 'package:flutter_pecha/features/learn/presentation/widgets/reel_video_page.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:share_plus/share_plus.dart';
 
-class LearnScreen extends StatelessWidget {
+/// The Learn tab: a full-screen vertical feed of short videos and image
+/// carousels from practice spaces, with Following and For you feeds (Figma
+/// "Learn feed — Watch").
+class LearnScreen extends ConsumerStatefulWidget {
   const LearnScreen({super.key});
+
+  @override
+  ConsumerState<LearnScreen> createState() => _LearnScreenState();
+}
+
+class _LearnScreenState extends ConsumerState<LearnScreen> {
+  /// One of the feed's own sheets is open. Video keeps playing under those;
+  /// anything else covering the tab (a pushed page, the sign-in sheet)
+  /// pauses it.
+  bool _sheetOpen = false;
+
+  /// Something opened from one of those sheets (the sign-in drawer) covers
+  /// it, so playback pauses after all.
+  bool _sheetCovered = false;
+
+  void _onSheetCovered(bool covered) {
+    if (mounted && covered != _sheetCovered) {
+      setState(() => _sheetCovered = covered);
+    }
+  }
+
+  /// The root-navigator route that hosts the tab shell. Space pages and
+  /// other full-screen routes open on the root navigator, above the shell,
+  /// so the shell's own route stays current under them; this one doesn't.
+  ModalRoute<Object?>? _shellHost;
+  GoRouterDelegate? _router;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final shell = Navigator.maybeOf(context);
+    final host = shell == null ? null : ModalRoute.of(shell.context);
+    if (!identical(host, _shellHost)) {
+      _shellHost?.secondaryAnimation?.removeStatusListener(_onCoverChange);
+      _shellHost = host;
+      host?.secondaryAnimation?.addStatusListener(_onCoverChange);
+    }
+    final router = GoRouter.maybeOf(context)?.routerDelegate;
+    if (!identical(router, _router)) {
+      _router?.removeListener(_onRouteChange);
+      _router = router;
+      router?.addListener(_onRouteChange);
+    }
+  }
+
+  void _onCoverChange(AnimationStatus _) => _onRouteChange();
+
+  void _onRouteChange() {
+    if (mounted) setState(() {});
+  }
+
+  @override
+  void dispose() {
+    _shellHost?.secondaryAnimation?.removeStatusListener(_onCoverChange);
+    _router?.removeListener(_onRouteChange);
+    super.dispose();
+  }
+
+  bool get _signedIn => ref.read(reelViewerSignedInProvider);
+
+  /// Asks a guest to sign in; true when already signed in.
+  bool _requireSignIn(String feature) {
+    if (_signedIn) return true;
+    LoginDrawer.show(context, ref, feature: 'learn_$feature');
+    return false;
+  }
+
+  void _failed() {
+    if (!mounted) return;
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(context.l10n.learn_action_failed)));
+  }
+
+  Future<T?> _withSheet<T>(Future<T?> Function() show) async {
+    setState(() => _sheetOpen = true);
+    try {
+      return await show();
+    } finally {
+      if (mounted) {
+        setState(() {
+          _sheetOpen = false;
+          _sheetCovered = false;
+        });
+      }
+    }
+  }
+
+  ReelActions get _actions => ref.read(reelActionsProvider);
+
+  late final ReelHandlers _handlers = ReelHandlers(
+    onToggleLike: (reel) async {
+      if (!_requireSignIn('like')) return;
+      if (!await _actions.toggleLike(reel)) _failed();
+    },
+    onDoubleTapLike: (reel) {
+      if (!_requireSignIn('like')) return false;
+      _actions.like(reel).then((ok) {
+        if (!ok) _failed();
+      });
+      return true;
+    },
+    onComments:
+        (reel) => _withSheet(
+          () => showReelComments(context, reel, onCovered: _onSheetCovered),
+        ),
+    onToggleSave: (reel) async {
+      if (!_requireSignIn('save')) return;
+      if (!await _actions.toggleSave(reel)) _failed();
+    },
+    onShare: _share,
+    onMore: _more,
+    onOpenSpace:
+        (reel) => context.push(
+          AppRoutes.groupProfilePath(
+            reel.space.id,
+            source: GroupViewSource.learn,
+          ),
+        ),
+    onJoin: (reel) async {
+      if (!_requireSignIn('join')) return;
+      if (!await _actions.joinSpace(reel.space)) _failed();
+    },
+    onFullTeaching: (reel) async {
+      final teaching = reel.fullTeaching;
+      if (teaching == null) return;
+      if (!await openLink(_fullTeachingLink(teaching))) _failed();
+    },
+  );
+
+  /// A web link as it is. A plan or a text as the app's own link to it, so
+  /// it opens on top of the feed the way a plan or text linked from a post
+  /// does: the plan's preview, or the reader.
+  static String _fullTeachingLink(ReelFullTeaching teaching) {
+    final target = teaching.targetId ?? '';
+    return switch (teaching.type) {
+      ReelFullTeachingType.url => teaching.url ?? '',
+      ReelFullTeachingType.plan =>
+        DeepLinkUrlBuilder.planLink(planId: target).toString(),
+      ReelFullTeachingType.text =>
+        DeepLinkUrlBuilder.readerLink(textId: target).toString(),
+    };
+  }
+
+  /// Shared the way a post is: a short link that opens the reel in the app
+  /// (For you, starting at it), counted only once the share sheet says it
+  /// was used. Needs no sign-in, like the app's other shares.
+  Future<void> _share(Reel reel) async {
+    final actions = _actions;
+    final url = await resolveShareUrlRef(
+      ref,
+      DeepLinkUrlBuilder.reelLink(reelId: reel.id).toString(),
+    );
+    if (!mounted) return;
+    final caption = reel.caption.trim();
+    final result = await SharePlus.instance.share(
+      ShareParams(text: caption.isEmpty ? url : '$caption\n\n$url'),
+    );
+    if (ShareAnalytics.wasUsed(result)) {
+      actions.recordShare(reel, channel: result.raw);
+    }
+  }
+
+  Future<void> _more(Reel reel) async {
+    final choice = await _withSheet(() => showReelMoreSheet(context));
+    if (!mounted || choice == null) return;
+    switch (choice) {
+      case ReelMoreChoice.notInterested:
+        if (!_requireSignIn('not_interested')) return;
+        final undo = await _actions.markNotInterested(reel);
+        if (!mounted) return;
+        if (undo == null) return _failed();
+        final l10n = context.l10n;
+        ScaffoldMessenger.of(context)
+          ..hideCurrentSnackBar()
+          ..showSnackBar(
+            SnackBar(
+              content: Text(l10n.learn_not_interested_done),
+              duration: const Duration(seconds: 5),
+              action: SnackBarAction(label: l10n.learn_undo, onPressed: undo),
+            ),
+          );
+      case ReelMoreChoice.report:
+        if (!_requireSignIn('report')) return;
+        final submission = await _withSheet(() => showChatReportSheet(context));
+        if (!mounted || submission == null) return;
+        final l10n = context.l10n;
+        final sent = await _actions.report(
+          reel,
+          reason: chatReportReasonWireValue(submission.reason),
+          note: chatReportDescription(
+            submission.reason,
+            note: submission.note,
+            offTopicLabel: l10n.group_chat_report_reason_off_topic,
+          ),
+        );
+        if (!mounted) return;
+        if (!sent) return _failed();
+        ScaffoldMessenger.of(context)
+          ..hideCurrentSnackBar()
+          ..showSnackBar(SnackBar(content: Text(l10n.learn_report_sent)));
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final tab = ref.watch(reelFeedTabProvider);
+    final signedIn = ref.watch(reelViewerSignedInProvider);
+    // Something pushed over the tab (a space page, the sign-in sheet) pauses
+    // playback; the feed's own sheets don't. A page on the root navigator
+    // covers the whole shell, so it pauses even with one of those open.
+    final hostCovered = !(_shellHost?.isCurrent ?? true);
+    final onScreen = ModalRoute.isCurrentOf(context) ?? true;
+    final visible =
+        !hostCovered && (onScreen || (_sheetOpen && !_sheetCovered));
+
+    final Widget body;
+    if (tab == ReelFeedTab.following && !signedIn) {
+      body = _Message(
+        icon: AppAssets.connectUnselected,
+        title: context.l10n.learn_following_guest_title,
+        body: context.l10n.learn_following_guest_body,
+        action: context.l10n.learn_sign_in,
+        onAction:
+            () => LoginDrawer.show(context, ref, feature: 'learn_following'),
+      );
+    } else {
+      body = _ReelFeed(
+        key: ValueKey(tab),
+        tab: tab,
+        visible: visible,
+        holdAdvance: _sheetOpen,
+        handlers: _handlers,
+      );
+    }
+
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: SystemUiOverlayStyle.light,
+      child: Scaffold(
+        backgroundColor: LearnStyle.background,
+        body: Stack(
+          fit: StackFit.expand,
+          children: [
+            body,
+            Positioned(
+              top: 0,
+              left: 0,
+              right: 0,
+              child: SafeArea(
+                bottom: false,
+                child: _FeedTabs(
+                  selected: tab,
+                  onSelect:
+                      (t) => ref.read(reelFeedTabProvider.notifier).state = t,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Figma "Learn / Top bar": Following and For you, centred, 20pt apart, a
+/// 20×2pt bar under the selected one. No search for now.
+class _FeedTabs extends StatelessWidget {
+  const _FeedTabs({required this.selected, required this.onSelect});
+
+  final ReelFeedTab selected;
+  final ValueChanged<ReelFeedTab> onSelect;
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    final motion = LearnMotion.of(context);
+    Widget item(ReelFeedTab tab, String label) {
+      final isSelected = tab == selected;
+      return Semantics(
+        button: true,
+        selected: isSelected,
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: () => onSelect(tab),
+          child: Padding(
+            // 10pt each side: the 20pt gap, and a 44pt tall target.
+            padding: const EdgeInsets.fromLTRB(10, 8, 10, 6),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  label,
+                  style: LearnStyle.tab(context, selected: isSelected),
+                ),
+                const SizedBox(height: 4),
+                AnimatedContainer(
+                  duration: motion(LearnMotion.press),
+                  width: 20,
+                  height: 2,
+                  decoration: BoxDecoration(
+                    color: isSelected ? Colors.white : Colors.transparent,
+                    borderRadius: BorderRadius.circular(1),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+    }
 
-    return Scaffold(
-      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
-      appBar: AppBar(
-        scrolledUnderElevation: 0,
-        centerTitle: false,
-        backgroundColor: Theme.of(context).scaffoldBackgroundColor,
-        title: Text(
-          l10n.nav_learn,
-          style: Theme.of(
-            context,
-          ).textTheme.headlineMedium?.copyWith(fontWeight: FontWeight.bold),
+    return SizedBox(
+      height: ReelChrome.topBarHeight,
+      child: Center(
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            item(ReelFeedTab.following, l10n.learn_tab_following),
+            item(ReelFeedTab.forYou, l10n.learn_tab_for_you),
+          ],
         ),
       ),
-      body: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 34.0),
-        child: Center(
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Text(
-                '${l10n.comingSoonHeadline}...',
-                style: Theme.of(
-                  context,
-                ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),
+    );
+  }
+}
+
+/// One feed: a vertical pager of reels that loads the next page when three
+/// are left and keeps the reel on screen when you come back to the tab.
+class _ReelFeed extends ConsumerStatefulWidget {
+  const _ReelFeed({
+    super.key,
+    required this.tab,
+    required this.visible,
+    required this.holdAdvance,
+    required this.handlers,
+  });
+
+  final ReelFeedTab tab;
+  final bool visible;
+
+  /// One of the feed's sheets (comments, •••, report) is open over a reel
+  /// that keeps playing: it loops there instead of moving on, so the reel
+  /// under the sheet stays the one the sheet is about.
+  final bool holdAdvance;
+  final ReelHandlers handlers;
+
+  @override
+  ConsumerState<_ReelFeed> createState() => _ReelFeedState();
+}
+
+class _ReelFeedState extends ConsumerState<_ReelFeed> {
+  late final PageController _pages;
+
+  @override
+  void initState() {
+    super.initState();
+    // Made here, not on first use: an empty feed never builds the pager, and
+    // dispose would then be the first use, when `ref` can no longer be read.
+    _pages = PageController(
+      initialPage: ref.read(reelFeedProvider(widget.tab)).currentIndex,
+    );
+    _ensureLoaded();
+  }
+
+  /// Loads the first page; also when the feed is made afresh while this
+  /// stays on screen (signing in or out rebuilds it).
+  void _ensureLoaded() {
+    Future.microtask(() {
+      if (mounted) {
+        ref.read(reelFeedProvider(widget.tab).notifier).ensureLoaded();
+      }
+    });
+  }
+
+  @override
+  void dispose() {
+    _pages.dispose();
+    super.dispose();
+  }
+
+  /// A refresh (sign-in, joining a space, pull to refresh) or a re-attached
+  /// pager can leave the page shown and [ReelFeedState.currentIndex] apart;
+  /// bring the pager back to the feed's reel once nothing is scrolling.
+  void _keepPagerOnCurrent(int current) {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || !_pages.hasClients) return;
+      final position = _pages.position;
+      if (position.isScrollingNotifier.value) return;
+      if ((_pages.page ?? 0).round() != current) _pages.jumpToPage(current);
+    });
+  }
+
+  void _next() {
+    if (!_pages.hasClients) return;
+    _pages.nextPage(
+      duration: LearnMotion.of(context)(const Duration(milliseconds: 350)),
+      curve: LearnMotion.inOut,
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final state = ref.watch(reelFeedProvider(widget.tab));
+    final notifier = ref.read(reelFeedProvider(widget.tab).notifier);
+    final events = ref.watch(reelEventsQueueProvider);
+    final autoAdvance =
+        ref.watch(reelAutoAdvanceProvider) && !widget.holdAdvance;
+    final l10n = context.l10n;
+
+    if (!state.hasLoaded && !state.isLoading) _ensureLoaded();
+    if (!state.hasLoaded || (state.isLoading && state.reels.isEmpty)) {
+      return const Center(
+        child: CircularProgressIndicator(color: Colors.white),
+      );
+    }
+    if (state.reels.isEmpty) {
+      if (state.error != null) {
+        return _Message(
+          icon: AppAssets.monitorPlay,
+          title: l10n.learn_feed_error,
+          action: l10n.learn_retry,
+          onAction: notifier.refresh,
+        );
+      }
+      return widget.tab == ReelFeedTab.following
+          ? _Message(
+            icon: AppAssets.connectUnselected,
+            title: l10n.learn_following_empty_title,
+            body: l10n.learn_following_empty_body,
+            action: l10n.learn_discover_spaces,
+            onAction:
+                () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => const DiscoverGroupsScreen(),
+                  ),
+                ),
+          )
+          : _Message(
+            icon: AppAssets.monitorPlay,
+            title: l10n.learn_feed_empty_title,
+            body: l10n.learn_feed_empty_body,
+            action: l10n.learn_retry,
+            onAction: notifier.refresh,
+          );
+    }
+
+    final reels = state.reels;
+    final pageCount = reels.length + (state.hasMore ? 1 : 0);
+    // Not clamped to the reels: on the "loading more" page no reel plays.
+    final current = state.currentIndex.clamp(0, pageCount - 1);
+    _keepPagerOnCurrent(current);
+    return RefreshIndicator(
+      onRefresh: () async {
+        await notifier.refresh();
+        if (_pages.hasClients) _pages.jumpToPage(0);
+      },
+      child: PageView.builder(
+        controller: _pages,
+        scrollDirection: Axis.vertical,
+        // Builds the next and previous reel, so they're ready when swiped
+        // to; with the visible one, at most three players exist.
+        allowImplicitScrolling: true,
+        itemCount: pageCount,
+        onPageChanged: notifier.setCurrentIndex,
+        itemBuilder: (context, i) {
+          if (i >= reels.length) {
+            if (state.loadMoreFailed && !state.isLoadingMore) {
+              return _Message(
+                icon: AppAssets.monitorPlay,
+                title: l10n.learn_feed_error,
+                action: l10n.learn_retry,
+                onAction: notifier.loadMore,
+              );
+            }
+            return const Center(
+              child: CircularProgressIndicator(color: Colors.white),
+            );
+          }
+          final reel = reels[i];
+          final active = i == current;
+          return reel.isVideo
+              ? ReelVideoPage(
+                key: ValueKey(reel.id),
+                reel: reel,
+                active: active,
+                visible: widget.visible,
+                autoAdvance: autoAdvance,
+                handlers: widget.handlers,
+                events: events,
+                onFinished: _next,
+              )
+              : ReelCarouselPage(
+                key: ValueKey(reel.id),
+                reel: reel,
+                active: active,
+                visible: widget.visible,
+                autoAdvance: autoAdvance,
+                handlers: widget.handlers,
+                events: events,
+                onFinished: _next,
+              );
+        },
+      ),
+    );
+  }
+}
+
+/// Empty, guest and error states (Figma L5): a 56pt icon, a title, a line
+/// of text and a plum pill button, centred on the dark feed.
+class _Message extends StatelessWidget {
+  const _Message({
+    required this.icon,
+    required this.title,
+    this.body,
+    required this.action,
+    required this.onAction,
+  });
+
+  final IconData icon;
+  final String title;
+  final String? body;
+  final String action;
+  final VoidCallback onAction;
+
+  @override
+  Widget build(BuildContext context) {
+    final base = Theme.of(context).textTheme.bodyMedium ?? const TextStyle();
+    final body = this.body;
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 65),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(icon, size: 56, color: Colors.white),
+            const SizedBox(height: 12),
+            Text(
+              title,
+              textAlign: TextAlign.center,
+              style: base.copyWith(
+                fontSize: 20,
+                height: 24 / 20,
+                fontWeight: FontWeight.w600,
+                color: Colors.white,
               ),
-              const SizedBox(height: 6),
+            ),
+            if (body != null) ...[
+              const SizedBox(height: 12),
               Text(
-                l10n.learn_coming_soon_subtitle,
+                body,
                 textAlign: TextAlign.center,
+                style: base.copyWith(
+                  fontSize: 14,
+                  height: 18 / 14,
+                  color: LearnStyle.bodyDim,
+                ),
               ),
             ],
-          ),
+            const SizedBox(height: 12),
+            FilledButton(
+              onPressed: onAction,
+              style: FilledButton.styleFrom(
+                backgroundColor: LearnStyle.primaryButton,
+                foregroundColor: Colors.white,
+                shape: const StadiumBorder(),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 24,
+                  vertical: 12,
+                ),
+                minimumSize: const Size(0, 44),
+                textStyle: base.copyWith(
+                  fontSize: 16,
+                  height: 20 / 16,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+              child: Text(action),
+            ),
+          ],
         ),
       ),
     );

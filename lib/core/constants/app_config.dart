@@ -35,6 +35,7 @@ class AppConfig {
   static const String simplifiedChineseLanguageCode = 'zh-Hans';
   static const String hindiLanguageCode = 'hi';
   static const String marathiLanguageCode = 'mr';
+  static const String sinhalaLanguageCode = 'si';
   static const String mongolianLanguageCode = 'mn';
   static const String nepaliLanguageCode = 'ne';
   static const String thaiLanguageCode = 'th';
@@ -54,6 +55,7 @@ class AppConfig {
     'th',
     'my',
     'vi',
+    'si',
   ];
 
   /// Maps a language [localeCode] onto a bundled UI locale.

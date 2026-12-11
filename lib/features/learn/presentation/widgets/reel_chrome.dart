@@ -1,0 +1,345 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_pecha/core/constants/app_assets.dart';
+import 'package:flutter_pecha/core/theme/app_colors.dart';
+import 'package:flutter_pecha/features/learn/domain/entities/reel.dart';
+import 'package:flutter_pecha/features/learn/presentation/widgets/learn_style.dart';
+import 'package:flutter_pecha/features/learn/presentation/widgets/reel_post_info.dart';
+import 'package:flutter_pecha/features/learn/presentation/widgets/reel_rail.dart';
+
+/// What the feed does when the viewer acts on a reel. The screen supplies
+/// these, so sign-in prompts, sheets and navigation live in one place.
+class ReelHandlers {
+  const ReelHandlers({
+    required this.onToggleLike,
+    required this.onDoubleTapLike,
+    required this.onComments,
+    required this.onToggleSave,
+    required this.onShare,
+    required this.onMore,
+    required this.onOpenSpace,
+    required this.onJoin,
+    required this.onFullTeaching,
+  });
+
+  final void Function(Reel reel) onToggleLike;
+
+  /// Only ever likes. Returns false when a guest was asked to sign in, so
+  /// no heart is drawn.
+  final bool Function(Reel reel) onDoubleTapLike;
+  final void Function(Reel reel) onComments;
+  final void Function(Reel reel) onToggleSave;
+  final void Function(Reel reel) onShare;
+  final void Function(Reel reel) onMore;
+  final void Function(Reel reel) onOpenSpace;
+  final void Function(Reel reel) onJoin;
+  final void Function(Reel reel) onFullTeaching;
+}
+
+/// One page of the feed: [media] under the veils, the rail and the post
+/// info, with taps, double-taps and long presses on the media area. Offsets
+/// are measured from the bottom of the body (the nav's top edge), from the
+/// Figma "Learn feed — Watch" frames.
+class ReelChrome extends StatefulWidget {
+  const ReelChrome({
+    super.key,
+    required this.reel,
+    required this.handlers,
+    required this.media,
+    this.progress,
+    this.aboveInfo,
+    this.topRight,
+    this.overlays = const [],
+    this.hideInfo = false,
+    this.onTap,
+    this.onLongPressStart,
+    this.onLongPressEnd,
+  });
+
+  final Reel reel;
+  final ReelHandlers handlers;
+  final Widget media;
+
+  /// The progress bar, 20pt in from each side, 2pt above the nav.
+  final Widget? progress;
+
+  /// Centred just above the post info (carousel dots).
+  final Widget? aboveInfo;
+
+  /// Under the top bar on the right (carousel counter).
+  final Widget? topRight;
+
+  /// Extra layers over the media and under the rail (play button, hints).
+  final List<Widget> overlays;
+
+  /// Hide the rail and post info (while scrubbing).
+  final bool hideInfo;
+  final VoidCallback? onTap;
+
+  /// [rightEdge] is true when the press began on the right quarter.
+  final void Function(bool rightEdge)? onLongPressStart;
+  final VoidCallback? onLongPressEnd;
+
+  /// Height of the feed tabs under the status bar.
+  static const topBarHeight = 44.0;
+
+  @override
+  State<ReelChrome> createState() => _ReelChromeState();
+}
+
+class _ReelChromeState extends State<ReelChrome> {
+  final _hearts = <_HeartBurst>[];
+  int _nextHeart = 0;
+  Offset? _doubleTapAt;
+
+  void _doubleTap() {
+    final at = _doubleTapAt;
+    if (!widget.handlers.onDoubleTapLike(widget.reel) || at == null) return;
+    setState(() => _hearts.add(_HeartBurst(_nextHeart++, at)));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final motion = LearnMotion.of(context);
+    final topInset = MediaQuery.paddingOf(context).top;
+    final reel = widget.reel;
+    final handlers = widget.handlers;
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final width = constraints.maxWidth;
+        return Stack(
+          fit: StackFit.expand,
+          children: [
+            // Taps, double-taps and long presses on the media. The media is
+            // the detector's child, so a pager inside it still pages.
+            Positioned.fill(
+              child: GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onTap: widget.onTap,
+                onDoubleTapDown: (d) => _doubleTapAt = d.localPosition,
+                onDoubleTap: _doubleTap,
+                onLongPressStart:
+                    widget.onLongPressStart == null
+                        ? null
+                        : (d) => widget.onLongPressStart!(
+                          d.localPosition.dx > width * 0.75,
+                        ),
+                onLongPressEnd:
+                    widget.onLongPressEnd == null
+                        ? null
+                        : (_) => widget.onLongPressEnd!(),
+                child: ColoredBox(
+                  color: LearnStyle.background,
+                  child: widget.media,
+                ),
+              ),
+            ),
+            // Veils so white text reads over any frame.
+            const Positioned(
+              left: 0,
+              right: 0,
+              top: 0,
+              height: 150,
+              child: IgnorePointer(
+                child: DecoratedBox(
+                  decoration: BoxDecoration(gradient: LearnStyle.topVeil),
+                ),
+              ),
+            ),
+            const Positioned(
+              left: 0,
+              right: 0,
+              bottom: 0,
+              // The Figma veil is 380pt and runs under the 86pt nav; this is
+              // the part above it.
+              height: 294,
+              child: IgnorePointer(
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: [Color(0x00000000), Color(0x9E000000)],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+            ...widget.overlays,
+            for (final heart in _hearts)
+              _HeartBurstView(
+                key: ValueKey(heart.id),
+                at: heart.at,
+                reduced: motion.reduced,
+                onDone: () => setState(() => _hearts.remove(heart)),
+              ),
+            if (widget.topRight case final topRight?)
+              Positioned(
+                top: topInset + ReelChrome.topBarHeight + 12,
+                right: 16,
+                child: topRight,
+              ),
+            AnimatedOpacity(
+              opacity: widget.hideInfo ? 0 : 1,
+              duration: motion(
+                widget.hideInfo ? LearnMotion.leave : LearnMotion.appear,
+              ),
+              child: IgnorePointer(
+                ignoring: widget.hideInfo,
+                child: Stack(
+                  fit: StackFit.expand,
+                  children: [
+                    Positioned(
+                      right: 9, // 16pt to the icons, less the 7pt touch pad
+                      bottom: 38,
+                      child: ReelRail(
+                        reel: reel,
+                        onLike: () => handlers.onToggleLike(reel),
+                        onComments: () => handlers.onComments(reel),
+                        onSave: () => handlers.onToggleSave(reel),
+                        onShare: () => handlers.onShare(reel),
+                        onMore: () => handlers.onMore(reel),
+                      ),
+                    ),
+                    Positioned(
+                      left: 16,
+                      right: 16,
+                      bottom: 20,
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          if (widget.aboveInfo case final above?) ...[
+                            Center(child: above),
+                            const SizedBox(height: 14),
+                          ],
+                          SizedBox(
+                            // 290pt in a 390pt frame: clear of the rail.
+                            width: (width - 100).clamp(0.0, 290.0),
+                            child: ReelPostInfo(
+                              reel: reel,
+                              onOpenSpace: () => handlers.onOpenSpace(reel),
+                              onJoin: () => handlers.onJoin(reel),
+                              onFullTeaching:
+                                  () => handlers.onFullTeaching(reel),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            if (widget.progress case final progress?)
+              Positioned(left: 20, right: 20, bottom: 2, child: progress),
+          ],
+        );
+      },
+    );
+  }
+}
+
+class _HeartBurst {
+  _HeartBurst(this.id, this.at);
+  final int id;
+  final Offset at;
+}
+
+/// The double-tap heart (Figma L4, 124pt): pops in where the finger landed,
+/// holds, then floats up and fades.
+class _HeartBurstView extends StatefulWidget {
+  const _HeartBurstView({
+    super.key,
+    required this.at,
+    required this.reduced,
+    required this.onDone,
+  });
+
+  final Offset at;
+  final bool reduced;
+  final VoidCallback onDone;
+
+  @override
+  State<_HeartBurstView> createState() => _HeartBurstViewState();
+}
+
+class _HeartBurstViewState extends State<_HeartBurstView>
+    with SingleTickerProviderStateMixin {
+  static const _size = 124.0;
+  late final AnimationController _controller;
+
+  // 0–250ms pop in, 250–500ms hold, 500–800ms float up and fade.
+  late final Animation<double> _scale = TweenSequence([
+    TweenSequenceItem(
+      tween: Tween(
+        begin: 0.6,
+        end: 1.1,
+      ).chain(CurveTween(curve: LearnMotion.enter)),
+      weight: 20,
+    ),
+    TweenSequenceItem(
+      tween: Tween(
+        begin: 1.1,
+        end: 1.0,
+      ).chain(CurveTween(curve: LearnMotion.inOut)),
+      weight: 11,
+    ),
+    TweenSequenceItem(tween: ConstantTween(1.0), weight: 69),
+  ]).animate(_controller);
+
+  late final Animation<double> _fade = CurvedAnimation(
+    parent: _controller,
+    curve: const Interval(0.625, 1, curve: LearnMotion.exit),
+  );
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = AnimationController(
+      vsync: this,
+      // Reduced motion: shown, then gone, with no movement.
+      duration: Duration(milliseconds: widget.reduced ? 500 : 800),
+    )..forward().whenComplete(widget.onDone);
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Positioned(
+      left: widget.at.dx - _size / 2,
+      top: widget.at.dy - _size / 2,
+      child: IgnorePointer(
+        child: AnimatedBuilder(
+          animation: _controller,
+          builder: (context, child) {
+            final fade = widget.reduced ? 0.0 : _fade.value;
+            return Transform.translate(
+              offset: Offset(0, -40 * fade),
+              child: Transform.scale(
+                scale: widget.reduced ? 1 : _scale.value,
+                child: Opacity(
+                  opacity:
+                      widget.reduced
+                          ? (_controller.value < 0.9 ? 1 : 0)
+                          : 1 - fade,
+                  child: child,
+                ),
+              ),
+            );
+          },
+          child: const Icon(
+            AppAssets.heartFill,
+            size: _size,
+            color: AppColors.primary,
+            shadows: [Shadow(color: Color(0x40000000), blurRadius: 12)],
+          ),
+        ),
+      ),
+    );
+  }
+}
