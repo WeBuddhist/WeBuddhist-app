@@ -244,6 +244,89 @@ void main() {
     h.notifier.dispose();
   });
 
+  test(
+    'a reconnect snapshot is taken even when the count has started over',
+    () async {
+      // The server's count starts over if its store loses it (wiped, or
+      // the room idle past the counter's expiry). Holding out for one above
+      // the kept position froze the page on the old verse while the
+      // operator moved on.
+      final h = _Harness();
+      await h.settle();
+      await h.push(_sessionInfo);
+      await h.push(_position('s1', 50));
+
+      await h.serverCloses();
+      await h.waitForChannels(2);
+      await h.push(_sessionInfo);
+      await h.push(_position('s2', 1));
+      expect(h.notifier.state.position?.segmentId, 's2');
+      expect(h.notifier.state.positionIsSnapshot, isTrue);
+
+      // The operator's moves after it follow the new count.
+      await h.push(_position('s3', 2));
+      expect(h.notifier.state.position?.segmentId, 's3');
+      expect(h.notifier.state.positionIsSnapshot, isFalse);
+      // And a frame older than the new count is still dropped.
+      await h.push(_position('s0', 1));
+      expect(h.notifier.state.position?.segmentId, 's3');
+      h.notifier.dispose();
+    },
+  );
+
+  test(
+    'only the frame right after session_info skips the order check',
+    () async {
+      final h = _Harness();
+      await h.settle();
+      await h.push(_sessionInfo);
+      await h.push(_position('s5', 5));
+      // Not a snapshot: same connection, older revision.
+      await h.push(_position('s1', 1));
+      expect(h.notifier.state.position?.segmentId, 's5');
+      h.notifier.dispose();
+    },
+  );
+
+  test('a reconnect snapshot of the same position is not a new move', () async {
+    final h = _Harness();
+    await h.settle();
+    await h.push(_sessionInfo);
+    await h.push(_position('s1', 7));
+    await h.push(_position('s2', 8));
+    expect(h.notifier.state.positionIsSnapshot, isFalse);
+
+    await h.serverCloses();
+    await h.waitForChannels(2);
+    final states = <RecitationLiveState>[];
+    final remove = h.notifier.addListener(states.add, fireImmediately: false);
+    await h.push(_sessionInfo);
+    states.clear();
+    await h.push(_position('s2', 8));
+    expect(states, isEmpty, reason: 'nothing changed, so no rebuild');
+    expect(h.notifier.state.position?.segmentId, 's2');
+    remove();
+    h.notifier.dispose();
+  });
+
+  test(
+    'a socket that closes before its snapshot leaves no snapshot waiting',
+    () async {
+      final h = _Harness();
+      await h.settle();
+      await h.push(_sessionInfo);
+      await h.push(_position('s5', 5));
+      // Closed between session_info and the snapshot it promised.
+      await h.push(_sessionInfo);
+      await h.serverCloses();
+      await h.waitForChannels(2);
+      // A frame ahead of the new socket's session_info is ordered as usual.
+      await h.push(_position('s1', 1));
+      expect(h.notifier.state.position?.segmentId, 's5');
+      h.notifier.dispose();
+    },
+  );
+
   test('a reconnect with no snapshot drops the stale position', () async {
     final h = _Harness();
     await h.settle();

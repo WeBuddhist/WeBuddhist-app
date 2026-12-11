@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_pecha/core/error/failures.dart';
 import 'package:flutter_pecha/core/extensions/context_ext.dart';
 import 'package:flutter_pecha/features/auth/presentation/providers/state_providers.dart';
+import 'package:flutter_pecha/features/group_profile/domain/entities/group_accumulator.dart';
 import 'package:flutter_pecha/features/group_profile/domain/entities/group_practice.dart';
+import 'package:flutter_pecha/features/group_profile/presentation/providers/group_accumulator_providers.dart';
 import 'package:flutter_pecha/features/practice/domain/entities/chant_book.dart';
 import 'package:flutter_pecha/features/practice/presentation/providers/chants_page_providers.dart';
 import 'package:flutter_pecha/features/practice/presentation/providers/practice_spaces_providers.dart';
@@ -247,36 +249,83 @@ class PracticeSpacePlanRail extends StatelessWidget {
 }
 
 /// Space accumulations in a horizontal rail.
+///
+/// The rail is as tall as the tallest card can be rather than a fixed
+/// height, so the count under the progress bar never clips at a large
+/// system text size (Android scales big text nonlinearly, which no fixed
+/// budget keeps up with). A hidden prototype card — space name, 2-line
+/// title, count — measures that height at the current text size and font;
+/// every card fills it, so counts line up. The card pins its line heights,
+/// so no name or title in another script makes a card taller than the
+/// prototype. The cards themselves are built lazily, as a search can match
+/// hundreds.
 class PracticeSpaceAccumulatorRail extends StatelessWidget {
   const PracticeSpaceAccumulatorRail({super.key, required this.practices});
 
   final List<GroupPractice> practices;
 
+  /// The tallest card: a space name, a 2-line title and a target. What the
+  /// text says is no matter, as the card pins its line heights.
+  static final _prototype = GroupPractice(
+    type: GroupPracticeType.accumulator,
+    groupName: 'A',
+    accumulator: GroupAccumulator(
+      id: '',
+      presetAccumulatorId: '',
+      groupId: '',
+      title: 'A\nA',
+      targetCount: 1,
+    ),
+  );
+
   @override
   Widget build(BuildContext context) {
-    final scaler = MediaQuery.textScalerOf(context);
     final withBodies = [
       for (final practice in practices)
         if (practice.accumulator != null) practice,
     ];
     return SizedBox(
-      height:
-          PracticeSpaceAccumulatorCard.railImageHeight + 34 + scaler.scale(90),
-      child: ListView.separated(
-        scrollDirection: Axis.horizontal,
-        padding: const EdgeInsets.symmetric(horizontal: 16),
-        itemCount: withBodies.length,
-        separatorBuilder: (_, _) => const SizedBox(width: 12),
-        itemBuilder: (context, index) {
-          final practice = withBodies[index];
-          return Align(
-            alignment: Alignment.topCenter,
-            child: PracticeSpaceAccumulatorCard(
-              practice: practice,
-              accumulator: practice.accumulator!,
+      width: double.infinity,
+      child: Stack(
+        children: [
+          // Sizes the rail; never seen, tapped or read out. Its total is
+          // given, so it fetches no accumulator.
+          ExcludeSemantics(
+            child: IgnorePointer(
+              child: Visibility(
+                visible: false,
+                maintainSize: true,
+                maintainAnimation: true,
+                maintainState: true,
+                child: ProviderScope(
+                  overrides: [
+                    groupAccumulatorTotalCountProvider.overrideWith(
+                      (ref, _) => 0,
+                    ),
+                  ],
+                  child: PracticeSpaceAccumulatorCard(
+                    practice: _prototype,
+                    accumulator: _prototype.accumulator!,
+                  ),
+                ),
+              ),
             ),
-          );
-        },
+          ),
+          Positioned.fill(
+            child: ListView.separated(
+              scrollDirection: Axis.horizontal,
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              itemCount: withBodies.length,
+              separatorBuilder: (_, _) => const SizedBox(width: 12),
+              itemBuilder:
+                  (context, index) => PracticeSpaceAccumulatorCard(
+                    practice: withBodies[index],
+                    accumulator: withBodies[index].accumulator!,
+                    fillHeight: true,
+                  ),
+            ),
+          ),
+        ],
       ),
     );
   }

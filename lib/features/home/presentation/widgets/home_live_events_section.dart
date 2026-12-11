@@ -1,10 +1,10 @@
-import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_pecha/core/constants/app_assets.dart';
 import 'package:flutter_pecha/core/extensions/context_ext.dart';
 import 'package:flutter_pecha/core/theme/app_colors.dart';
+import 'package:flutter_pecha/core/utils/network_image_utils.dart';
 import 'package:flutter_pecha/core/widgets/cached_network_image_widget.dart';
 import 'package:flutter_pecha/core/widgets/live_indicators.dart';
 import 'package:flutter_pecha/core/widgets/responsive_cover_image.dart';
@@ -24,11 +24,15 @@ import 'package:youtube_player_flutter/youtube_player_flutter.dart';
 /// user is a member of, one card each. Nothing shows when none is live.
 /// The card in view plays its stream, muted until the user turns sound on;
 /// a tap opens the event as the old today's-events pill did, straight into
-/// the stream or the live text when the user attends it.
+/// the stream or the live text when the user attends it. Under each stream,
+/// as under a YouTube video, sit the space's avatar and the event's title
+/// ([HomeLiveEventInfo]).
 class HomeLiveEventsSection extends ConsumerStatefulWidget {
   const HomeLiveEventsSection({super.key});
 
+  /// The stream's height; the line under it comes on top.
   static const cardHeight = 220.0;
+  static const _sidePadding = 16.0;
 
   @override
   ConsumerState<HomeLiveEventsSection> createState() =>
@@ -37,25 +41,13 @@ class HomeLiveEventsSection extends ConsumerStatefulWidget {
 
 class _HomeLiveEventsSectionState extends ConsumerState<HomeLiveEventsSection> {
   final _controller = PageController();
-  Timer? _ticker;
   int _page = 0;
 
   /// Sound stays as the user left it from one card to the next.
   bool _muted = true;
 
   @override
-  void initState() {
-    super.initState();
-    // A session can end while Home stays open: its card goes at once.
-    _ticker = Timer.periodic(
-      const Duration(minutes: 1),
-      (_) => setState(() {}),
-    );
-  }
-
-  @override
   void dispose() {
-    _ticker?.cancel();
     _controller.dispose();
     super.dispose();
   }
@@ -73,13 +65,8 @@ class _HomeLiveEventsSectionState extends ConsumerState<HomeLiveEventsSection> {
 
   @override
   Widget build(BuildContext context) {
-    final now = DateTime.now();
-    final events = [
-      for (final event
-          in ref.watch(homeLiveEventsProvider).valueOrNull ??
-              const <GroupEvent>[])
-        if (event.isLiveAt(now)) event,
-    ];
+    // Looked at again every minute: a session that ends goes at once.
+    final events = ref.watch(homeLiveNowProvider);
     if (events.isEmpty) return const SizedBox.shrink();
     final page = _page.clamp(0, events.length - 1);
 
@@ -109,27 +96,45 @@ class _HomeLiveEventsSectionState extends ConsumerState<HomeLiveEventsSection> {
               ],
             ),
           ),
-          SizedBox(
-            height: HomeLiveEventsSection.cardHeight,
-            child: PageView.builder(
-              controller: _controller,
-              itemCount: events.length,
-              onPageChanged: (page) => setState(() => _page = page),
-              itemBuilder:
-                  (context, index) => Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 16),
-                    child: HomeLiveEventCard(
-                      // A card stays with its event: when a session ends and
-                      // the others move up, none keeps another's player.
-                      key: ValueKey(events[index].id),
-                      event: events[index],
-                      playing: index == page,
-                      muted: _muted,
-                      onMutedChanged: (muted) => setState(() => _muted = muted),
-                      onTap: () => _open(events[index], index),
-                    ),
+          // Every page is as tall as the tallest line under a stream, so
+          // a one-line title leaves room below it rather than the page view
+          // changing height mid-swipe.
+          LayoutBuilder(
+            builder:
+                (context, constraints) => SizedBox(
+                  height:
+                      HomeLiveEventsSection.cardHeight +
+                      HomeLiveEventInfo.heightFor(
+                        context,
+                        events,
+                        width:
+                            constraints.maxWidth -
+                            2 * HomeLiveEventsSection._sidePadding,
+                      ),
+                  child: PageView.builder(
+                    controller: _controller,
+                    itemCount: events.length,
+                    onPageChanged: (page) => setState(() => _page = page),
+                    itemBuilder:
+                        (context, index) => Padding(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: HomeLiveEventsSection._sidePadding,
+                          ),
+                          child: HomeLiveEventCard(
+                            // A card stays with its event: when a session
+                            // ends and the others move up, none keeps
+                            // another's player.
+                            key: ValueKey(events[index].id),
+                            event: events[index],
+                            playing: index == page,
+                            muted: _muted,
+                            onMutedChanged:
+                                (muted) => setState(() => _muted = muted),
+                            onTap: () => _open(events[index], index),
+                          ),
+                        ),
                   ),
-            ),
+                ),
           ),
           if (events.length > 1) ...[
             const SizedBox(height: 10),
@@ -143,8 +148,10 @@ class _HomeLiveEventsSectionState extends ConsumerState<HomeLiveEventsSection> {
 
 /// One live session: its stream playing when [playing] and the event has
 /// one, under the event's picture (or the stream's) until the first frame
-/// plays. The LIVE tag sits on top; a tap anywhere but the sound button
-/// calls [onTap].
+/// plays, and [HomeLiveEventInfo] below it. The stream is always
+/// [HomeLiveEventsSection.cardHeight] tall, so every card crops it alike;
+/// room the line leaves stays empty below it. The LIVE tag sits on top; a
+/// tap anywhere but the sound button calls [onTap].
 class HomeLiveEventCard extends StatefulWidget {
   const HomeLiveEventCard({
     super.key,
@@ -271,7 +278,7 @@ class _HomeLiveEventCardState extends State<HomeLiveEventCard> {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final videoId = _videoId;
     final plays = _plays;
-    return ClipRRect(
+    final stream = ClipRRect(
       borderRadius: BorderRadius.circular(_radius),
       child: ColoredBox(
         color: isDark ? AppColors.surfaceVariantDark : AppColors.grey100,
@@ -353,6 +360,17 @@ class _HomeLiveEventCardState extends State<HomeLiveEventCard> {
         ),
       ),
     );
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        SizedBox(height: HomeLiveEventsSection.cardHeight, child: stream),
+        HomeLiveEventInfo(
+          event: widget.event,
+          onTap: widget.onTap == null ? null : _open,
+        ),
+      ],
+    );
   }
 
   /// The event's cover; the stream's YouTube thumbnail when it has none.
@@ -372,6 +390,109 @@ class _HomeLiveEventCardState extends State<HomeLiveEventCard> {
       AppAssets.calendarDots,
       size: 40,
       color: isDark ? AppColors.grey500 : AppColors.grey600,
+    );
+  }
+}
+
+/// The line under a live stream, as under a YouTube video: the space's
+/// avatar and the event's title, at most two lines. A tap calls [onTap], as
+/// a tap on the stream does.
+class HomeLiveEventInfo extends StatelessWidget {
+  const HomeLiveEventInfo({super.key, required this.event, this.onTap});
+
+  final GroupEvent event;
+  final VoidCallback? onTap;
+
+  // A caption tucked under the stream, smaller than the section's own
+  // "Live Events" heading (18), so it reads as part of the card.
+  static const _top = 8.0;
+  static const _avatarSize = 28.0;
+  static const _avatarGap = 10.0;
+  static const _maxLines = 2;
+  static const _titleSize = 14.0;
+
+  /// How tall the tallest of [events]' lines is at [width], the card's
+  /// width, with the user's text size.
+  static double heightFor(
+    BuildContext context,
+    Iterable<GroupEvent> events, {
+    required double width,
+  }) {
+    final textWidth = math.max(0.0, width - _avatarSize - _avatarGap);
+    final style = _titleStyle(context);
+    final strut = context.tibetanStrutStyle(_titleSize, compact: true);
+    var tallest = _avatarSize;
+    for (final event in events) {
+      final painter = TextPainter(
+        text: TextSpan(text: event.title, style: style),
+        strutStyle: strut,
+        maxLines: _maxLines,
+        ellipsis: '…',
+        textDirection: Directionality.of(context),
+        textScaler: MediaQuery.textScalerOf(context),
+        locale: Localizations.maybeLocaleOf(context),
+      )..layout(maxWidth: textWidth);
+      tallest = math.max(tallest, painter.height);
+      painter.dispose();
+    }
+    return _top + tallest;
+  }
+
+  static TextStyle _titleStyle(BuildContext context) =>
+      DefaultTextStyle.of(context).style.merge(
+        Theme.of(context).textTheme.titleMedium?.copyWith(
+          fontSize: _titleSize,
+          fontWeight: FontWeight.w600,
+          height: 20 / _titleSize,
+        ),
+      );
+
+  @override
+  Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final avatarUrl = event.groupAvatarUrl;
+    final hasAvatar = avatarUrl != null && avatarUrl.isNotEmpty;
+    return Material(
+      type: MaterialType.transparency,
+      child: InkWell(
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.only(top: _top),
+          child: Row(
+            children: [
+              CircleAvatar(
+                radius: _avatarSize / 2,
+                backgroundColor:
+                    isDark ? AppColors.surfaceVariantDark : AppColors.grey100,
+                backgroundImage:
+                    hasAvatar ? avatarUrl.cachedNetworkImageProvider : null,
+                onBackgroundImageError: hasAvatar ? reportImageLoadError : null,
+                child:
+                    hasAvatar
+                        ? null
+                        : Icon(
+                          AppAssets.usersThree,
+                          size: 14,
+                          color: isDark ? AppColors.grey500 : AppColors.grey600,
+                        ),
+              ),
+              const SizedBox(width: _avatarGap),
+              Expanded(
+                child: Text(
+                  event.title,
+                  maxLines: _maxLines,
+                  overflow: TextOverflow.ellipsis,
+                  strutStyle: context.tibetanStrutStyle(
+                    _titleSize,
+                    compact: true,
+                  ),
+                  style: _titleStyle(context),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }

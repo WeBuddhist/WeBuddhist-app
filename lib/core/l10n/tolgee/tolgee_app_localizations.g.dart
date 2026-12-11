@@ -2576,6 +2576,20 @@ class TolgeeAppLocalizations extends AppLocalizations {
   );
 
   @override
+  String get routine_time_conflict => TolgeeBridge.get(
+    localeName,
+    'routine_time_conflict',
+    () => _fallback.routine_time_conflict,
+  );
+
+  @override
+  String get routine_already_exists => TolgeeBridge.get(
+    localeName,
+    'routine_already_exists',
+    () => _fallback.routine_already_exists,
+  );
+
+  @override
   String get routine_empty_block_title_singular => TolgeeBridge.get(
     localeName,
     'routine_empty_block_title_singular',
@@ -2942,6 +2956,34 @@ class TolgeeAppLocalizations extends AppLocalizations {
     localeName,
     'chants_error_server_message',
     () => _fallback.chants_error_server_message,
+  );
+
+  @override
+  String get error_offline_message => TolgeeBridge.get(
+    localeName,
+    'error_offline_message',
+    () => _fallback.error_offline_message,
+  );
+
+  @override
+  String get error_server_message => TolgeeBridge.get(
+    localeName,
+    'error_server_message',
+    () => _fallback.error_server_message,
+  );
+
+  @override
+  String get error_no_permission => TolgeeBridge.get(
+    localeName,
+    'error_no_permission',
+    () => _fallback.error_no_permission,
+  );
+
+  @override
+  String get error_too_many_requests => TolgeeBridge.get(
+    localeName,
+    'error_too_many_requests',
+    () => _fallback.error_too_many_requests,
   );
 
   @override
@@ -6520,6 +6562,56 @@ class TolgeeAppLocalizations extends AppLocalizations {
     localeName,
     'group_tab_events',
     () => _fallback.group_tab_events,
+  );
+
+  @override
+  String get group_tab_learn => TolgeeBridge.get(
+    localeName,
+    'group_tab_learn',
+    () => _fallback.group_tab_learn,
+  );
+
+  @override
+  String get group_learn_empty_title => TolgeeBridge.get(
+    localeName,
+    'group_learn_empty_title',
+    () => _fallback.group_learn_empty_title,
+  );
+
+  @override
+  String get group_learn_empty_message => TolgeeBridge.get(
+    localeName,
+    'group_learn_empty_message',
+    () => _fallback.group_learn_empty_message,
+  );
+
+  @override
+  String get group_learn_load_error => TolgeeBridge.get(
+    localeName,
+    'group_learn_load_error',
+    () => _fallback.group_learn_load_error,
+  );
+
+  @override
+  String get group_learn_reel => TolgeeBridge.get(
+    localeName,
+    'group_learn_reel',
+    () => _fallback.group_learn_reel,
+  );
+
+  @override
+  String group_learn_views(String count) => TolgeeBridge.format(
+    localeName,
+    'group_learn_views',
+    <String, Object>{'count': count},
+    () => _fallback.group_learn_views(count),
+  );
+
+  @override
+  String get learn_just_watched => TolgeeBridge.get(
+    localeName,
+    'learn_just_watched',
+    () => _fallback.learn_just_watched,
   );
 
   @override
@@ -11418,5 +11510,285 @@ class TolgeeAppLocalizations extends AppLocalizations {
     localeName,
     'event_prayer_too_long',
     () => _fallback.event_prayer_too_long,
+  );
+
+  @override
+  String get learn_tab_for_you => TolgeeBridge.get(
+    localeName,
+    'learn_tab_for_you',
+    () => _fallback.learn_tab_for_you,
+  );
+
+  @override
+  String get learn_tab_following => TolgeeBridge.get(
+    localeName,
+    'learn_tab_following',
+    () => _fallback.learn_tab_following,
+  );
+
+  @override
+  String get learn_like =>
+      TolgeeBridge.get(localeName, 'learn_like', () => _fallback.learn_like);
+
+  @override
+  String get learn_comments => TolgeeBridge.get(
+    localeName,
+    'learn_comments',
+    () => _fallback.learn_comments,
+  );
+
+  @override
+  String get learn_save =>
+      TolgeeBridge.get(localeName, 'learn_save', () => _fallback.learn_save);
+
+  @override
+  String get learn_saved =>
+      TolgeeBridge.get(localeName, 'learn_saved', () => _fallback.learn_saved);
+
+  @override
+  String get learn_share =>
+      TolgeeBridge.get(localeName, 'learn_share', () => _fallback.learn_share);
+
+  @override
+  String get learn_more_options => TolgeeBridge.get(
+    localeName,
+    'learn_more_options',
+    () => _fallback.learn_more_options,
+  );
+
+  @override
+  String get learn_caption_more => TolgeeBridge.get(
+    localeName,
+    'learn_caption_more',
+    () => _fallback.learn_caption_more,
+  );
+
+  @override
+  String get learn_source => TolgeeBridge.get(
+    localeName,
+    'learn_source',
+    () => _fallback.learn_source,
+  );
+
+  @override
+  String learn_source_named(String title) => TolgeeBridge.format(
+    localeName,
+    'learn_source_named',
+    <String, Object>{'title': title},
+    () => _fallback.learn_source_named(title),
+  );
+
+  @override
+  String get learn_description_open => TolgeeBridge.get(
+    localeName,
+    'learn_description_open',
+    () => _fallback.learn_description_open,
+  );
+
+  @override
+  String get learn_description_close => TolgeeBridge.get(
+    localeName,
+    'learn_description_close',
+    () => _fallback.learn_description_close,
+  );
+
+  @override
+  String get learn_description_likes => TolgeeBridge.get(
+    localeName,
+    'learn_description_likes',
+    () => _fallback.learn_description_likes,
+  );
+
+  @override
+  String get learn_join =>
+      TolgeeBridge.get(localeName, 'learn_join', () => _fallback.learn_join);
+
+  @override
+  String learn_open_space(String space) => TolgeeBridge.format(
+    localeName,
+    'learn_open_space',
+    <String, Object>{'space': space},
+    () => _fallback.learn_open_space(space),
+  );
+
+  @override
+  String get learn_following_empty_title => TolgeeBridge.get(
+    localeName,
+    'learn_following_empty_title',
+    () => _fallback.learn_following_empty_title,
+  );
+
+  @override
+  String get learn_following_empty_body => TolgeeBridge.get(
+    localeName,
+    'learn_following_empty_body',
+    () => _fallback.learn_following_empty_body,
+  );
+
+  @override
+  String get learn_discover_spaces => TolgeeBridge.get(
+    localeName,
+    'learn_discover_spaces',
+    () => _fallback.learn_discover_spaces,
+  );
+
+  @override
+  String get learn_following_guest_title => TolgeeBridge.get(
+    localeName,
+    'learn_following_guest_title',
+    () => _fallback.learn_following_guest_title,
+  );
+
+  @override
+  String get learn_following_guest_body => TolgeeBridge.get(
+    localeName,
+    'learn_following_guest_body',
+    () => _fallback.learn_following_guest_body,
+  );
+
+  @override
+  String get learn_sign_in => TolgeeBridge.get(
+    localeName,
+    'learn_sign_in',
+    () => _fallback.learn_sign_in,
+  );
+
+  @override
+  String get learn_feed_empty_title => TolgeeBridge.get(
+    localeName,
+    'learn_feed_empty_title',
+    () => _fallback.learn_feed_empty_title,
+  );
+
+  @override
+  String get learn_feed_empty_body => TolgeeBridge.get(
+    localeName,
+    'learn_feed_empty_body',
+    () => _fallback.learn_feed_empty_body,
+  );
+
+  @override
+  String get learn_feed_error => TolgeeBridge.get(
+    localeName,
+    'learn_feed_error',
+    () => _fallback.learn_feed_error,
+  );
+
+  @override
+  String get learn_retry =>
+      TolgeeBridge.get(localeName, 'learn_retry', () => _fallback.learn_retry);
+
+  @override
+  String get learn_comments_empty => TolgeeBridge.get(
+    localeName,
+    'learn_comments_empty',
+    () => _fallback.learn_comments_empty,
+  );
+
+  @override
+  String get learn_comments_error => TolgeeBridge.get(
+    localeName,
+    'learn_comments_error',
+    () => _fallback.learn_comments_error,
+  );
+
+  @override
+  String get learn_comment_delete => TolgeeBridge.get(
+    localeName,
+    'learn_comment_delete',
+    () => _fallback.learn_comment_delete,
+  );
+
+  @override
+  String get learn_comment_delete_not_yours => TolgeeBridge.get(
+    localeName,
+    'learn_comment_delete_not_yours',
+    () => _fallback.learn_comment_delete_not_yours,
+  );
+
+  @override
+  String get learn_not_interested => TolgeeBridge.get(
+    localeName,
+    'learn_not_interested',
+    () => _fallback.learn_not_interested,
+  );
+
+  @override
+  String get learn_not_interested_done => TolgeeBridge.get(
+    localeName,
+    'learn_not_interested_done',
+    () => _fallback.learn_not_interested_done,
+  );
+
+  @override
+  String get learn_undo =>
+      TolgeeBridge.get(localeName, 'learn_undo', () => _fallback.learn_undo);
+
+  @override
+  String get learn_report => TolgeeBridge.get(
+    localeName,
+    'learn_report',
+    () => _fallback.learn_report,
+  );
+
+  @override
+  String get learn_report_sent => TolgeeBridge.get(
+    localeName,
+    'learn_report_sent',
+    () => _fallback.learn_report_sent,
+  );
+
+  @override
+  String get learn_auto_advance => TolgeeBridge.get(
+    localeName,
+    'learn_auto_advance',
+    () => _fallback.learn_auto_advance,
+  );
+
+  @override
+  String get learn_auto_advance_body => TolgeeBridge.get(
+    localeName,
+    'learn_auto_advance_body',
+    () => _fallback.learn_auto_advance_body,
+  );
+
+  @override
+  String get learn_action_failed => TolgeeBridge.get(
+    localeName,
+    'learn_action_failed',
+    () => _fallback.learn_action_failed,
+  );
+
+  @override
+  String learn_image_label(int index, int total) => TolgeeBridge.format(
+    localeName,
+    'learn_image_label',
+    <String, Object>{'index': index, 'total': total},
+    () => _fallback.learn_image_label(index, total),
+  );
+
+  @override
+  String get learn_play =>
+      TolgeeBridge.get(localeName, 'learn_play', () => _fallback.learn_play);
+
+  @override
+  String get learn_scrub_hint => TolgeeBridge.get(
+    localeName,
+    'learn_scrub_hint',
+    () => _fallback.learn_scrub_hint,
+  );
+
+  @override
+  String get learn_speed_2x => TolgeeBridge.get(
+    localeName,
+    'learn_speed_2x',
+    () => _fallback.learn_speed_2x,
+  );
+
+  @override
+  String get learn_clean_view_exit => TolgeeBridge.get(
+    localeName,
+    'learn_clean_view_exit',
+    () => _fallback.learn_clean_view_exit,
   );
 }

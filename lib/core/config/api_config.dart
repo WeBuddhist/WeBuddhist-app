@@ -96,6 +96,20 @@ class ApiConfig {
   /// and the recitation routes have no v2 version and stay on v1.
   static const String eventsV2Path = '$v2Prefix/events';
 
+  /// v2 posts (`/posts`, `/posts/{id}/likes|saved|shares|comments|reports|
+  /// not-interested`, `/posts/events`). Reels are posts with `format=REEL`
+  /// (WeBuddhist-Backend RFC #1313); the Learn tab reads them here.
+  static const String postsV2Path = '$v2Prefix/posts';
+
+  /// v2 Learn feed (`GET /feed/reels?tab=for_you|following`), cursor-paged.
+  static const String reelsFeedV2Path = '$v2Prefix/feed/reels';
+
+  /// v2 comment routes (`DELETE /comments/{id}`, `/comments/{id}/reports`).
+  static const String commentsV2Path = '$v2Prefix/comments';
+
+  /// v2 reels the user saved, newest save first, cursor-paged.
+  static const String savedReelsV2Path = '$v2Prefix/users/me/saved-reels';
+
   /// Full URL for a given path
   String urlFor(String path) => '$baseUrl$path';
 }

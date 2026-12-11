@@ -2,6 +2,8 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:flutter_pecha/core/error/load_error_kind.dart';
+import 'package:flutter_pecha/core/l10n/generated/app_localizations.dart';
 import 'package:flutter_pecha/core/constants/app_assets.dart';
 import 'package:flutter_pecha/core/error/failures.dart';
 import 'package:flutter_pecha/core/extensions/context_ext.dart';
@@ -209,10 +211,8 @@ class _NewPrayerRequestSheetState extends ConsumerState<NewPrayerRequestSheet> {
     try {
       text = await voice.finish(language: language);
       if (text.isEmpty) failure = l10n.event_prayer_voice_nothing_heard;
-    } on SpeechToTextException catch (e) {
-      failure = e.detail ?? l10n.event_prayer_voice_failed;
-    } catch (_) {
-      failure = l10n.event_prayer_voice_failed;
+    } catch (e) {
+      failure = prayerVoiceFailureText(l10n, e);
     }
     if (!mounted) return;
     if (failure != null) {
@@ -779,4 +779,18 @@ class _IntentionChoice extends StatelessWidget {
       ),
     );
   }
+}
+
+/// What to tell someone whose recording did not become text. A cause they
+/// can act on says so: no connection, or too many recordings in a short
+/// time. Anything else is the plain "couldn't turn your voice into text".
+/// The worker's own reason is in the log, never on screen.
+@visibleForTesting
+String prayerVoiceFailureText(AppLocalizations l10n, Object error) {
+  final kind = error is SpeechToTextException ? error.kind : null;
+  return switch (kind) {
+    LoadErrorKind.connection => l10n.error_offline_message,
+    LoadErrorKind.rateLimited => l10n.error_too_many_requests,
+    _ => l10n.event_prayer_voice_failed,
+  };
 }

@@ -20,6 +20,7 @@ void main() {
       'my',
       'vi',
       'mr',
+      'si',
     ]);
 
     for (final MapEntry<String, String> entry

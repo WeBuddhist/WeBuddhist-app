@@ -6,6 +6,7 @@ import 'package:flutter_pecha/core/extensions/context_ext.dart';
 import 'package:flutter_pecha/core/theme/app_colors.dart';
 import 'package:flutter_pecha/core/theme/font_config.dart';
 import 'package:flutter_pecha/core/widgets/cached_network_image_widget.dart';
+import 'package:flutter_pecha/core/widgets/error_state_widget.dart';
 import 'package:flutter_pecha/features/connect/presentation/providers/connect_providers.dart';
 import 'package:flutter_pecha/features/group_profile/domain/entities/group_profile.dart';
 import 'package:flutter_pecha/features/group_profile/presentation/utils/group_analytics.dart';
@@ -54,7 +55,16 @@ class MyGroupsScreen extends ConsumerWidget {
           }
           return _buildGroupsList(groups, isDark);
         },
-        error: (error, _) => Center(child: Text('$error')),
+        // Groups joined a moment ago still show; with none, say why the
+        // list could not be loaded, by the cause, and offer a retry.
+        error:
+            (error, _) =>
+                groups.isEmpty
+                    ? ErrorStateWidget(
+                      error: error,
+                      onRetry: () => ref.invalidate(myGroupsProvider),
+                    )
+                    : _buildGroupsList(groups, isDark),
         data: (_) => _buildGroupsList(groups, isDark),
       ),
     );

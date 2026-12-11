@@ -370,6 +370,8 @@
   "routine_add_recitation": "เพิ่มบทสวด",
   "routine_add_plan_to_routine": "เพิ่มในกิจวัตร",
   "routine_load_error": "ไม่สามารถโหลดได้ ตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง",
+  "routine_time_conflict": "เวลานี้มีอยู่ในกิจวัตรของคุณแล้ว โปรดเลือกเวลาอื่น",
+  "routine_already_exists": "คุณมีกิจวัตรอยู่แล้ว ปิดหน้านี้แล้วเปิดใหม่อีกครั้ง",
   "routine_empty_block_title_singular": "ช่วงเวลาว่าง",
   "routine_empty_block_title_plural": "ช่วงเวลาว่าง ({count})",
   "routine_empty_block_message_singular": "ช่วงเวลานี้ว่างอยู่ จะเพิ่มรายการ หรือนำออกจากกิจวัตรของคุณ",
@@ -426,6 +428,10 @@
   "error_server_title": "โหลดไม่ได้ในขณะนี้",
   "reader_error_server_message": "ไม่สามารถโหลดบทนี้ได้ในขณะนี้ โปรดลองอีกครั้งภายหลัง",
   "chants_error_server_message": "ไม่สามารถโหลดบทสวดได้ในขณะนี้ โปรดลองอีกครั้งภายหลัง",
+  "error_offline_message": "ไม่มีการเชื่อมต่อ กรุณาตรวจสอบการเชื่อมต่ออินเทอร์เน็ตแล้วลองอีกครั้ง",
+  "error_server_message": "เกิดข้อผิดพลาดจากฝั่งของเรา โปรดลองอีกครั้งภายหลัง",
+  "error_no_permission": "คุณไม่มีสิทธิ์ทำสิ่งนี้",
+  "error_too_many_requests": "ลองหลายครั้งเกินไป กรุณารอสักครู่แล้วลองอีกครั้ง",
   "somethingWrong": "เกิดข้อผิดพลาด ตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง",
   "source": "แหล่งที่มา",
   "noTasks": "ไม่มีรายการที่ต้องทำ",
@@ -1428,5 +1434,476 @@
   "event_prayer_voice_nothing_heard": "ไม่ได้ยินเสียงใดเลย โปรดลองอีกครั้ง",
   "event_prayer_voice_failed": "ไม่สามารถแปลงเสียงเป็นข้อความได้ โปรดลองอีกครั้งหรือพิมพ์คำขอของคุณ",
   "event_prayer_voice_mic_off": "ไมโครโฟนปิดอยู่ — เปิดได้ในการตั้งค่า",
-  "event_prayer_too_long": "ยาวเกินไป — โปรดย่อคำขอของคุณ"
+  "event_prayer_too_long": "ยาวเกินไป — โปรดย่อคำขอของคุณ",
+  "onboarding_live_events_title": "กิจกรรมที่กำลังดำเนินอยู่:",
+  "onboarding_live_events_subtitle": "แตะกิจกรรมเพื่อเข้าร่วม",
+  "onboarding_live_events_live_now": "ถ่ายทอดสด",
+  "onboarding_live_events_maybe_later": "ไว้ทีหลัง",
+  "onboarding_live_events_empty": "ไม่มีกิจกรรมถ่ายทอดสดในขณะนี้ คุณสามารถดูกิจกรรมในภายหลังได้ที่หน้าชุมชน",
+  "onboarding_live_events_join_failed": "เข้าร่วมกิจกรรมนี้ไม่สำเร็จ โปรดลองอีกครั้ง",
+  "see_more": "ดูเพิ่มเติม",
+  "connect_landing_title": "เชื่อมต่อกับชุมชนชาวพุทธของคุณ",
+  "home_community_feed": "จากชุมชน",
+  "playback_speed": "ความเร็วในการเล่น",
+  "settings_signed_in_with_google": "เข้าสู่ระบบด้วย Google",
+  "settings_signed_in_with_apple": "เข้าสู่ระบบด้วย Apple",
+  "settings_signed_in_with_phone": "เข้าสู่ระบบด้วยหมายเลขโทรศัพท์",
+  "settings_signed_in_as": "เข้าสู่ระบบในชื่อ",
+  "settings_calendar_row": "ปฏิทิน",
+  "group_accumulator_practice_unavailable": "ยังไม่สามารถเปิดการปฏิบัตินี้ได้ในขณะนี้",
+  "group_accumulator_completed_recitations": "คุณสวดจบแล้ว",
+  "@group_accumulator_completed_recitations": {
+    "description": "Label above the big number of recitations at the end of a group chant"
+  },
+  "group_accumulator_recite_again": "สวดอีกครั้ง",
+  "@group_accumulator_recite_again": {
+    "description": "Counts the recitation just finished and jumps back to the start of the chant"
+  },
+  "group_accumulator_finish_and_count": "เสร็จสิ้นและนับจำนวน",
+  "@group_accumulator_finish_and_count": {
+    "description": "Counts the recitation just finished and ends the chant session"
+  },
+  "group_accumulator_finish_without_counting": "เสร็จสิ้นโดยไม่นับ",
+  "@group_accumulator_finish_without_counting": {
+    "description": "Ends the chant session without counting the recitation just finished"
+  },
+  "group_accumulator_recitations_counted": "{count, plural,\n=1 {นับแล้ว 1 จบ}\nother {นับแล้ว {count} จบ}\n}",
+  "@group_accumulator_recitations_counted": {
+    "description": "Toast after Recite again; count is the recitations counted so far in this visit",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "group_accumulator_recitation_count_badge": "×{count}",
+  "@group_accumulator_recitation_count_badge": {
+    "description": "Running recitation count on the reader's section chip",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "undo": "เลิกทำ",
+  "likes_title": "ถูกใจ",
+  "likes_empty": "ยังไม่มีการกดถูกใจ",
+  "chat_room_closed": "แชทนี้ปิดแล้ว",
+  "group_chat_preview_photo": "รูปภาพ",
+  "group_chat_preview_photos": "{count, plural,\n=1 {1 รูปภาพ}\nother {{count} รูปภาพ}\n}",
+  "@group_chat_preview_photos": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "group_chat_preview_video": "วิดีโอ",
+  "group_chat_preview_videos": "{count, plural,\n=1 {1 วิดีโอ}\nother {{count} วิดีโอ}\n}",
+  "@group_chat_preview_videos": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "group_chat_preview_media": "สื่อ",
+  "group_chat_media_upload_failed": "อัปโหลดสื่อไม่สำเร็จ ลองอีกครั้ง",
+  "group_chat_media_sending": "กำลังส่ง {current} จาก {total}",
+  "@group_chat_media_sending": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "group_chat_media_failed": "ไม่สำเร็จ",
+  "group_chat_media_share_title": "แชร์ในแชท",
+  "group_chat_media_gallery": "แกลเลอรี",
+  "group_chat_media_camera": "กล้อง",
+  "group_chat_media_photo": "รูปภาพ",
+  "group_chat_media_video": "วิดีโอ",
+  "group_chat_media_caption_hint": "ข้อความ…",
+  "group_chat_media_camera_caption_hint": "เพิ่มคำบรรยาย…",
+  "group_chat_media_send": "ส่ง",
+  "group_chat_media_limited_access": "แสดงเฉพาะรูปภาพที่คุณอนุญาตเท่านั้น",
+  "group_chat_media_select_more": "เลือกเพิ่มเติม",
+  "group_chat_media_permission_title": "อนุญาตการเข้าถึงรูปภาพ",
+  "group_chat_media_permission_body": "อนุญาตการเข้าถึงรูปภาพของคุณในการตั้งค่าเพื่อแชร์รูปภาพและวิดีโอ",
+  "group_chat_media_open_settings": "เปิดการตั้งค่า",
+  "group_chat_media_empty": "ไม่พบรูปภาพหรือวิดีโอบนอุปกรณ์นี้",
+  "group_chat_media_empty_limited": "ยังไม่มีรูปภาพที่คุณอนุญาตแสดงที่นี่",
+  "group_chat_media_unreadable": "โหลดบางรายการไม่สำเร็จจึงยกเลิกการเลือกแล้ว เลือกรายการเหล่านั้นอีกครั้งหรือส่งรายการที่เหลือ",
+  "group_chat_media_photo_limit": "คุณเลือกรูปภาพได้สูงสุด {count} รูป",
+  "@group_chat_media_photo_limit": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "group_chat_media_mixed_selection": "ส่งรูปภาพได้สูงสุด {count} รูป หรือส่งวิดีโอแยกต่างหาก 1 รายการ",
+  "@group_chat_media_mixed_selection": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "group_chat_media_video_unreadable": "เปิดวิดีโอนี้ไม่ได้ โปรดเลือกวิดีโออื่น",
+  "group_chat_media_error_photo_too_large": "รูปภาพนี้มีขนาดใหญ่เกินกว่าจะส่งได้แม้บีบอัดแล้ว",
+  "group_chat_media_error_too_large": "ไฟล์นี้มีขนาดใหญ่เกินกว่าจะส่งได้",
+  "group_chat_media_error_too_long": "วิดีโอมีความยาวได้สูงสุด {max}",
+  "@group_chat_media_error_too_long": {
+    "placeholders": {
+      "max": {
+        "type": "String"
+      }
+    }
+  },
+  "group_chat_media_error_unsupported": "ไม่สามารถส่งไฟล์ประเภทนี้ได้",
+  "group_chat_media_error_rate_limited": "คุณแชร์รูปภาพและวิดีโอจำนวนมากแล้ว ลองอีกครั้งในภายหลัง",
+  "group_chat_media_error_disabled": "การส่งรูปภาพและวิดีโอถูกปิดไว้ในแชทนี้",
+  "group_chat_media_video_busy": "กำลังเตรียมวิดีโออีกรายการอยู่ ลองอีกครั้งในอีกสักครู่",
+  "group_chat_media_video_too_large": "วิดีโอนี้มีขนาด {size} MB วิดีโอมีขนาดได้สูงสุด {max} MB จึงไม่สามารถเพิ่มได้",
+  "@group_chat_media_video_too_large": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "group_chat_media_video_too_long": "วิดีโอนี้ยาว {duration} วิดีโอมีความยาวได้สูงสุด {max} จึงไม่สามารถเพิ่มได้",
+  "@group_chat_media_video_too_long": {
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      },
+      "max": {
+        "type": "String"
+      }
+    }
+  },
+  "group_chat_media_camera_too_large": "วิดีโอนี้มีขนาด {size} MB วิดีโอมีขนาดได้สูงสุด {max} MB โปรดถ่ายคลิปให้สั้นลง",
+  "@group_chat_media_camera_too_large": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "group_chat_media_camera_too_long": "วิดีโอนี้ยาว {duration} วิดีโอมีความยาวได้สูงสุด {max} โปรดถ่ายคลิปให้สั้นลง",
+  "@group_chat_media_camera_too_long": {
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      },
+      "max": {
+        "type": "String"
+      }
+    }
+  },
+  "group_chat_media_position": "{index} จาก {total}",
+  "@group_chat_media_position": {
+    "placeholders": {
+      "index": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "group_chat_media_download": "ดาวน์โหลด",
+  "group_chat_media_saved": "บันทึกลงในรูปภาพของคุณแล้ว",
+  "group_chat_media_save_failed": "บันทึกไม่สำเร็จ ลองอีกครั้ง",
+  "group_chat_media_save_denied": "อนุญาตการเข้าถึงรูปภาพในการตั้งค่าเพื่อบันทึก",
+  "group_chat_media_mute": "ปิดเสียง",
+  "group_chat_media_unmute": "เปิดเสียง",
+  "group_chat_browser_open_external": "เปิดในเบราว์เซอร์",
+  "group_chat_browser_copy_link": "คัดลอกลิงก์",
+  "group_chat_browser_link_copied": "คัดลอกลิงก์แล้ว",
+  "group_chat_browser_back": "กลับ",
+  "group_chat_browser_forward": "ไปข้างหน้า",
+  "group_chat_browser_load_failed": "โหลดหน้านี้ไม่สำเร็จ",
+  "timer_duplicate_setup": "มีตัวจับเวลาที่ใช้ระยะเวลา เสียง และชื่อนี้อยู่แล้ว",
+  "timer_duration_hr": "ชม.",
+  "timer_resume": "ทำต่อ",
+  "timer_paused_caption": "หยุดชั่วคราว · แตะเพื่อทำต่อ",
+  "timer_discard_title": "ละทิ้งการทำสมาธินี้ใช่ไหม",
+  "timer_discard_message": "การปฏิบัติ {elapsed} ของคุณจะไม่ถูกบันทึก",
+  "@timer_discard_message": {
+    "placeholders": {
+      "elapsed": {
+        "type": "String"
+      }
+    }
+  },
+  "timer_save_session": "บันทึกการทำสมาธิ",
+  "timer_session_saved": "บันทึกการทำสมาธิแล้ว",
+  "timer_session_complete": "การทำสมาธิเสร็จสมบูรณ์",
+  "timer_saved_to_practice": "{elapsed} · บันทึกไปยังการปฏิบัติของคุณแล้ว",
+  "@timer_saved_to_practice": {
+    "placeholders": {
+      "elapsed": {
+        "type": "String"
+      }
+    }
+  },
+  "reader_display_title": "การแสดงผล",
+  "text_size": "ขนาดตัวอักษร",
+  "reader_more_settings": "การตั้งค่าเพิ่มเติม",
+  "reader_spacing": "ระยะห่างบรรทัด",
+  "reader_spacing_compact": "ชิด",
+  "reader_spacing_normal": "ปกติ",
+  "reader_spacing_relaxed": "โปร่ง",
+  "reader_background": "พื้นหลัง",
+  "reader_background_rice_paper": "กระดาษสา",
+  "reader_background_gold": "สีทอง",
+  "reader_background_sky": "สีฟ้า",
+  "reader_background_white": "สีขาว",
+  "reader_background_plum": "สีพลัม",
+  "reader_background_temple_red": "สีแดงอาราม",
+  "reader_background_robe_saffron": "สีเหลืองจีวร",
+  "reader_in_the_text": "ในเนื้อหา",
+  "reader_ritual_instructions": "คำแนะนำพิธีกรรม",
+  "reader_verse_numbers": "เลขบท",
+  "reader_change_languages": "เปลี่ยนภาษา",
+  "reader_live_paused": "หยุดชั่วคราว",
+  "reader_text_smaller": "ตัวอักษรเล็กลง",
+  "reader_text_larger": "ตัวอักษรใหญ่ขึ้น",
+  "reader_section_position": "ตอนที่ {current} / {total}",
+  "@reader_section_position": {
+    "placeholders": {
+      "current": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "reader_round_position": "รอบที่ {current} / {total}",
+  "@reader_round_position": {
+    "placeholders": {
+      "current": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "reader_round_number": "รอบที่ {current}",
+  "@reader_round_number": {
+    "placeholders": {
+      "current": {
+        "type": "String"
+      }
+    }
+  },
+  "reader_count_position": "{current} / {total}",
+  "@reader_count_position": {
+    "placeholders": {
+      "current": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "reader_show_script_in": "แสดง{language}เป็น",
+  "@reader_show_script_in": {
+    "placeholders": {
+      "language": {
+        "type": "String"
+      }
+    }
+  },
+  "reader_verse_label": "บทที่ {number}",
+  "@reader_verse_label": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "reader_tab_commentary": "อรรถกถา",
+  "reader_tab_versions": "ฉบับ",
+  "chants_filter_all": "ทั้งหมด",
+  "chants_chant_books": "หนังสือสวดมนต์",
+  "chants_filter_single_chants": "บทสวดเดี่ยว",
+  "chants_my_chant_books_title": "หนังสือสวดมนต์ของฉัน",
+  "chants_text_only": "บทสวดแบบข้อความอย่างเดียว",
+  "chants_from_your_spaces": "จากกลุ่มของคุณ",
+  "chants_explore_more": "สำรวจเพิ่มเติม",
+  "chants_create_chant_book": "หนังสือสวดมนต์",
+  "chants_open_chant": "เปิดบทสวด",
+  "chants_your_spaces": "กลุ่มของคุณ",
+  "chants_other_spaces": "กลุ่มอื่น ๆ",
+  "chants_search_hint_chant_books": "ค้นหาบทสวดและหนังสือสวดมนต์",
+  "chants_cant_find": "ไม่พบบทสวดที่คุณกำลังมองหาใช่ไหม",
+  "chants_request_text": "ขอบทสวด",
+  "chants_request_done": "ส่งคำขอแล้ว",
+  "chants_request_sent": "ขอบคุณ เราได้รับคำขอของคุณแล้ว",
+  "chants_request_limit": "วันนี้คุณส่งคำขอเป็นจำนวนมากแล้ว โปรดลองอีกครั้งในภายหลัง",
+  "chants_with_audio": "บทสวดพร้อมเสียง",
+  "chants_audio_chants": "บทสวดมีเสียง",
+  "calendar_settings_title": "การตั้งค่าปฏิทิน",
+  "calendar_menu_calendars": "ปฏิทิน",
+  "calendar_menu_birthday": "วันเกิด",
+  "calendar_choose_calendars": "เลือกปฏิทิน",
+  "calendar_default_label": "{name} (ค่าเริ่มต้น)",
+  "@calendar_default_label": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "calendar_from_your_groups": "จากกลุ่มของคุณ",
+  "calendar_intro_calendars": "{count, plural,\n=1 {ปฏิทิน{names}}\nother {ปฏิทิน{names}}\n}",
+  "@calendar_intro_calendars": {
+    "placeholders": {
+      "names": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "calendar_list_and": "{first} และ {last}",
+  "@calendar_list_and": {
+    "placeholders": {
+      "first": {
+        "type": "String"
+      },
+      "last": {
+        "type": "String"
+      }
+    }
+  },
+  "calendar_change": "เปลี่ยน",
+  "calendar_more_options": "ตัวเลือกเพิ่มเติม",
+  "calendar_todays_astrology": "โหราศาสตร์วันนี้",
+  "calendar_astrology": "โหราศาสตร์",
+  "calendar_day_repeated": "วันที่ {day} (ซ้ำ)",
+  "@calendar_day_repeated": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "calendar_day_number": "วันที่ {day}",
+  "@calendar_day_number": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "calendar_tibetan_year": "ปีทิเบต {year}",
+  "@calendar_tibetan_year": {
+    "placeholders": {
+      "year": {
+        "type": "String"
+      }
+    }
+  },
+  "calendar_show_more_count": "แสดงอีก {count} รายการ",
+  "@calendar_show_more_count": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "calendar_observance_medicine_buddha": "วันพระไภษัชยคุรุ",
+  "calendar_observance_guru_rinpoche": "วันคุรุรินโปเช",
+  "calendar_observance_dakini": "วันฑากินี",
+  "calendar_observance_losar": "โลซาร์ · ปีใหม่ทิเบต",
+  "calendar_astrology_yours": "โหราศาสตร์ของคุณ",
+  "calendar_astrology_general": "โหราศาสตร์ทั่วไป",
+  "calendar_astrology_month": "เดือน: {designation}",
+  "@calendar_astrology_month": {
+    "placeholders": {
+      "designation": {
+        "type": "String"
+      }
+    }
+  },
+  "calendar_birth_sign": "นักษัตรเกิด",
+  "calendar_tibetan_age": "อายุตามแบบทิเบต",
+  "calendar_birth_mewa": "เมวาเกิด",
+  "calendar_la_rests_at": "ตำแหน่งขวัญ (ลา)",
+  "calendar_gu_mig_title": "ปีกูมิก",
+  "calendar_gu_mig_body": " — ปีที่ตามธรรมเนียมควรใช้ความระมัดระวังเป็นพิเศษและหมั่นปฏิบัติธรรมเพื่อคุ้มครองรักษา",
+  "calendar_five_energies": "พลังทั้งห้าของคุณ",
+  "calendar_energy": "พลัง",
+  "calendar_this_year": "ปีนี้",
+  "calendar_energy_life_force": "พลังชีวิต (ซก)",
+  "calendar_energy_body": "ร่างกาย (ลือ)",
+  "calendar_energy_power": "บุญวาสนา (วังทัง)",
+  "calendar_energy_wind_horse": "ม้าลมปราณ (ลุงตา)",
+  "calendar_energy_soul": "ขวัญ (ลา)",
+  "calendar_rating_very_good": "ดีมาก",
+  "calendar_rating_good": "ดี",
+  "calendar_rating_neutral": "ปานกลาง",
+  "calendar_rating_bad": "ไม่ดี",
+  "calendar_rating_very_bad": "ไม่ดีมาก",
+  "calendar_days_of_week": "วันประจำสัปดาห์ของคุณ",
+  "calendar_soul_day": "วันขวัญ",
+  "calendar_life_force_day": "วันพลังชีวิต",
+  "calendar_obstacle_day": "วันอุปสรรค",
+  "calendar_add_birthday_prompt": "เพิ่มวันเกิดเพื่อดูนักษัตรเกิด พลังทั้งห้า และวันประจำสัปดาห์ของคุณ",
+  "calendar_add_birthday": "เพิ่มวันเกิด",
+  "calendar_daily_guidance": "คำแนะนำประจำวัน",
+  "calendar_lunar_mansion": "ฤกษ์จันทร์",
+  "calendar_solar_term": "สารทฤดูตามสุริยคติ",
+  "calendar_auspicious_times": "ฤกษ์มงคล",
+  "calendar_torma_offering": "การถวายตอร์มา",
+  "calendar_empty_vase": "แจกันว่าง",
+  "calendar_avoid": "ควรเลี่ยง",
+  "calendar_guidance_naga_day": "วันพญานาค",
+  "calendar_guidance_flag_day": "ติดธงมนตรา",
+  "calendar_guidance_fire_ritual": "พิธีบูชาไฟ",
+  "calendar_guidance_hair_cutting": "การตัดผม",
+  "calendar_guidance_inauspicious_day": "วันอัปมงคล",
+  "calendar_status_very_auspicious": "เป็นมงคลยิ่ง",
+  "calendar_status_auspicious": "เป็นมงคล",
+  "calendar_status_neutral": "ปานกลาง",
+  "calendar_status_avoid": "ควรเลี่ยง",
+  "calendar_status_caution": "ควรระวัง",
+  "calendar_status_not_recommended": "ไม่แนะนำ",
+  "calendar_guidance_tag": "{type}: {status}",
+  "@calendar_guidance_tag": {
+    "placeholders": {
+      "type": {
+        "type": "String"
+      },
+      "status": {
+        "type": "String"
+      }
+    }
+  },
+  "calendar_astrology_unavailable": "ยังไม่มีข้อมูลโหราศาสตร์สำหรับวันนี้",
+  "calendar_birthday_title": "วันเกิด",
+  "calendar_birthday_privacy": "มีเพียงคุณเท่านั้นที่เห็นวันเกิดของคุณ โดยใช้สำหรับคำนวณโหราศาสตร์ของคุณ",
+  "calendar_remove_birthday": "ลบวันเกิด",
+  "calendar_birthday_removed": "ลบวันเกิดแล้ว",
+  "calendar_offline_toast": "คุณออฟไลน์อยู่ กำลังแสดงวันที่ที่บันทึกไว้",
+  "calendar_load_failed_toast": "โหลดปฏิทินไม่สำเร็จ",
+  "calendar_try_again": "ลองอีกครั้ง"
 }

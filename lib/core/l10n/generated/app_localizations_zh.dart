@@ -120,8 +120,8 @@ class AppLocalizationsZh extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'rounds',
-      one: 'round',
+      other: '遍',
+      one: '遍',
     );
     return '$_temp0';
   }
@@ -163,16 +163,16 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get mala_hand_layout_tooltip => 'Switch hand layout';
+  String get mala_hand_layout_tooltip => '切換左右手配置';
 
   @override
-  String get mala_settings_section => 'Mala settings';
+  String get mala_settings_section => '念珠設定';
 
   @override
-  String get mala_speed_normal => 'Normal';
+  String get mala_speed_normal => '正常';
 
   @override
-  String get mala_show_full_mantra => 'Show full mantra';
+  String get mala_show_full_mantra => '顯示完整咒語';
 
   @override
   String mala_counter_semantics(int bead, int total, String rounds) {
@@ -758,24 +758,22 @@ class AppLocalizationsZh extends AppLocalizations {
   String get onboarding_tradition_show_all_title => '顯示所有內容';
 
   @override
-  String get onboarding_live_events_title => 'Ongoing Events:';
+  String get onboarding_live_events_title => '進行中的活動：';
 
   @override
-  String get onboarding_live_events_subtitle => 'Tap an event to join.';
+  String get onboarding_live_events_subtitle => '點擊活動即可加入。';
 
   @override
-  String get onboarding_live_events_live_now => 'Live now';
+  String get onboarding_live_events_live_now => '正在直播';
 
   @override
-  String get onboarding_live_events_maybe_later => 'Maybe later';
+  String get onboarding_live_events_maybe_later => '稍後再說';
 
   @override
-  String get onboarding_live_events_empty =>
-      'No events are live right now. You can find events later in Connect.';
+  String get onboarding_live_events_empty => '目前沒有正在直播的活動。您稍後可以在「社群」中查看活動。';
 
   @override
-  String get onboarding_live_events_join_failed =>
-      'Couldn\'t join this event. Please try again.';
+  String get onboarding_live_events_join_failed => '無法加入此活動。請再試一次。';
 
   @override
   String get plan_go_to_practice => '前往修持計畫';
@@ -817,7 +815,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get see_all => '查看全部';
 
   @override
-  String get see_more => 'See more';
+  String get see_more => '查看更多';
 
   @override
   String get connect_groups_load_error => '無法載入社群，\n請檢查網路連線後重試';
@@ -838,7 +836,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get connect_tab_groups => '社群';
 
   @override
-  String get connect_landing_title => 'Connect with your Buddhist community';
+  String get connect_landing_title => '連結您的佛教社群';
 
   @override
   String get connect_looking_for => '正在尋找';
@@ -954,18 +952,18 @@ class AppLocalizationsZh extends AppLocalizations {
   String get connect_online => '線上';
 
   @override
-  String get connect_ended => 'Ended';
+  String get connect_ended => '已結束';
 
   @override
   String connect_ended_on(String date) {
-    return 'Ended $date';
+    return '已於 $date 結束';
   }
 
   @override
   String get home_group_events => '精選活動';
 
   @override
-  String get home_community_feed => 'From the community';
+  String get home_community_feed => '來自社群';
 
   @override
   String get home_poems => '詩偈';
@@ -1016,13 +1014,13 @@ class AppLocalizationsZh extends AppLocalizations {
   String get connect_event_view_online => '線上檢視';
 
   @override
-  String get connect_event_accumulation_online => 'Online';
+  String get connect_event_accumulation_online => '線上';
 
   @override
-  String get connect_event_accumulation_in_person => 'In-person';
+  String get connect_event_accumulation_in_person => '現場';
 
   @override
-  String get connect_event_has_ended => 'This event has ended';
+  String get connect_event_has_ended => '此活動已結束';
 
   @override
   String get connect_event_join_to_practice => '參加活動即可修持';
@@ -1045,7 +1043,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String connect_event_participants_attended(int count) {
-    return '$count attended';
+    return '$count 人參加';
   }
 
   @override
@@ -1195,10 +1193,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get bookmark => '書籤';
 
   @override
-  String get collection_audio_versions => 'Audio versions';
+  String get collection_audio_versions => '音訊版本';
 
   @override
-  String get playback_speed => 'Playback speed';
+  String get playback_speed => '播放速度';
 
   @override
   String get author => '作者';
@@ -1275,6 +1273,12 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get routine_load_error => '無法載入。請檢查您的網路連線，然後再試一次。';
+
+  @override
+  String get routine_time_conflict => '此時間已在您的日常修持中，請選擇其他時間。';
+
+  @override
+  String get routine_already_exists => '您已有日常修持安排，請關閉此畫面後重新開啟。';
 
   @override
   String get routine_empty_block_title_singular => '空白時段';
@@ -1457,6 +1461,18 @@ class AppLocalizationsZh extends AppLocalizations {
   String get chants_error_server_message => '目前無法載入持誦，請稍後再試。';
 
   @override
+  String get error_offline_message => '沒有網路連線。請檢查您的網路連線後再試一次。';
+
+  @override
+  String get error_server_message => '我們這邊出了點問題，請稍後再試。';
+
+  @override
+  String get error_no_permission => '您沒有執行此操作的權限。';
+
+  @override
+  String get error_too_many_requests => '嘗試次數過多，請稍候片刻再試。';
+
+  @override
   String get somethingWrong => '出了點問題，請檢查您的連接並重試';
 
   @override
@@ -1592,16 +1608,16 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settings_edit_profile => '編輯個人檔案';
 
   @override
-  String get settings_signed_in_with_google => 'Signed in with Google';
+  String get settings_signed_in_with_google => '已使用 Google 登入';
 
   @override
-  String get settings_signed_in_with_apple => 'Signed in with Apple';
+  String get settings_signed_in_with_apple => '已使用 Apple 登入';
 
   @override
-  String get settings_signed_in_with_phone => 'Signed in with phone number';
+  String get settings_signed_in_with_phone => '已使用手機號碼登入';
 
   @override
-  String get settings_signed_in_as => 'Signed in as';
+  String get settings_signed_in_as => '已登入為';
 
   @override
   String get settings_theme => '主題';
@@ -1822,7 +1838,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get calendar_choose_calendar => '選擇日曆';
 
   @override
-  String get settings_calendar_row => 'Calendar';
+  String get settings_calendar_row => '日曆';
 
   @override
   String get calendar_tradition_vajrayana => '金剛乘';
@@ -2375,8 +2391,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get group_accumulator_join_error => '無法加入計數統計，請再試一次';
 
   @override
-  String get group_accumulator_practice_unavailable =>
-      'This practice can\'t be opened right now.';
+  String get group_accumulator_practice_unavailable => '目前無法開啟此修持內容。';
 
   @override
   String get group_accumulator_join_before_practice => '先加入本共修計數活動，再將它加入您的修持計畫';
@@ -2414,7 +2429,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get group_accumulator_recite_now => '立即持誦';
 
   @override
-  String get group_accumulator_view_practice => 'View practice';
+  String get group_accumulator_view_practice => '查看修持';
 
   @override
   String get group_accumulator_chant_again => '再次持誦';
@@ -2423,26 +2438,24 @@ class AppLocalizationsZh extends AppLocalizations {
   String get group_accumulator_finish_session => '結束此次持誦';
 
   @override
-  String get group_accumulator_completed_recitations =>
-      'You completed recitations';
+  String get group_accumulator_completed_recitations => '您已完成持誦次數';
 
   @override
-  String get group_accumulator_recite_again => 'Recite again';
+  String get group_accumulator_recite_again => '再誦一遍';
 
   @override
-  String get group_accumulator_finish_and_count => 'Finish and count';
+  String get group_accumulator_finish_and_count => '完成並計數';
 
   @override
-  String get group_accumulator_finish_without_counting =>
-      'Finish without counting';
+  String get group_accumulator_finish_without_counting => '完成但不計數';
 
   @override
   String group_accumulator_recitations_counted(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count recitations counted',
-      one: '1 recitation counted',
+      other: '已計入 $count 遍持誦',
+      one: '已計入 1 遍持誦',
     );
     return '$_temp0';
   }
@@ -2453,7 +2466,7 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get undo => 'Undo';
+  String get undo => '復原';
 
   @override
   String get group_accumulator_offline_recitation => '線下持誦';
@@ -2508,12 +2521,11 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String group_recitation_collection_completed_title(String collection) {
-    return '$collection completed';
+    return '已完成「$collection」';
   }
 
   @override
-  String get group_recitation_collection_dedication =>
-      'By this merit, may all beings\nbe free from suffering';
+  String get group_recitation_collection_dedication => '願以此功德，令一切眾生\n遠離痛苦';
 
   @override
   String get share_this_verse => '分享這段偈頌';
@@ -2526,29 +2538,29 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String verse_comments_title(int count) {
-    return 'Comments · $count';
+    return '留言 · $count';
   }
 
   @override
   String verse_likes_title(int count) {
-    return 'Likes · $count';
+    return '按讚 · $count';
   }
 
   @override
-  String get likes_title => 'Likes';
+  String get likes_title => '按讚';
 
   @override
-  String get likes_empty => 'No likes yet';
+  String get likes_empty => '尚無按讚';
 
   @override
-  String get verse_like_failed => 'Unable to update like. Please try again';
+  String get verse_like_failed => '無法更新按讚狀態，請再試一次';
 
   @override
-  String get verse_comment_failed => 'Unable to post comment. Please try again';
+  String get verse_comment_failed => '無法發佈留言，請再試一次';
 
   @override
   String verse_comment_replying_to(String name) {
-    return 'Replying to $name';
+    return '正在回覆 $name';
   }
 
   @override
@@ -2850,17 +2862,16 @@ class AppLocalizationsZh extends AppLocalizations {
   String get group_chat_load_failed => '無法載入訊息';
 
   @override
-  String get chat_room_closed => 'This chat has been closed.';
+  String get chat_room_closed => '此聊天室已關閉。';
 
   @override
   String get group_chat_message_not_found => '此訊息已不在聊天中';
 
   @override
-  String get group_chat_message_too_far_back =>
-      'This message is further back in the chat';
+  String get group_chat_message_too_far_back => '這則訊息位於較早的聊天紀錄中';
 
   @override
-  String get group_chat_keep_looking => 'Keep looking';
+  String get group_chat_keep_looking => '繼續尋找';
 
   @override
   String get group_chat_retry => '重試';
@@ -2996,211 +3007,221 @@ class AppLocalizationsZh extends AppLocalizations {
   String get group_chat_reply_parent_gone => '該訊息已無法使用，因此已移除引用。請重新傳送以發布您的訊息';
 
   @override
-  String get group_chat_preview_photo => 'Photo';
+  String get group_chat_preview_photo => '相片';
 
   @override
   String group_chat_preview_photos(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count photos',
-      one: '1 photo',
+      other: '$count 張相片',
+      one: '1 張相片',
     );
     return '$_temp0';
   }
 
   @override
-  String get group_chat_preview_video => 'Video';
+  String get group_chat_preview_video => '影片';
 
   @override
   String group_chat_preview_videos(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count videos',
-      one: '1 video',
+      other: '$count 部影片',
+      one: '1 部影片',
     );
     return '$_temp0';
   }
 
   @override
-  String get group_chat_preview_media => 'Media';
+  String get group_chat_preview_media => '媒體';
 
   @override
-  String get group_chat_media_upload_failed =>
-      'Couldn\'t upload media. Try again';
+  String get group_chat_media_upload_failed => '無法上傳媒體，請再試一次';
 
   @override
   String group_chat_media_sending(int current, int total) {
-    return 'Sending $current of $total';
+    return '正在傳送第 $current 個，共 $total 個';
   }
 
   @override
-  String get group_chat_media_failed => 'Failed';
+  String get group_chat_media_failed => '失敗';
 
   @override
-  String get group_chat_media_share_title => 'Share in chat';
+  String get group_chat_media_share_title => '在聊天室中分享';
 
   @override
-  String get group_chat_media_gallery => 'Gallery';
+  String get group_chat_media_gallery => '相簿';
 
   @override
-  String get group_chat_media_camera => 'Camera';
+  String get group_chat_media_camera => '相機';
 
   @override
-  String get group_chat_media_photo => 'Photo';
+  String get group_chat_media_photo => '相片';
 
   @override
-  String get group_chat_media_video => 'Video';
+  String get group_chat_media_video => '影片';
 
   @override
-  String get group_chat_media_caption_hint => 'Message…';
+  String get group_chat_media_caption_hint => '訊息…';
 
   @override
-  String get group_chat_media_camera_caption_hint => 'Add a caption…';
+  String get group_chat_media_camera_caption_hint => '新增說明文字…';
 
   @override
-  String get group_chat_media_send => 'Send';
+  String get group_chat_media_send => '傳送';
 
   @override
-  String get group_chat_media_limited_access =>
-      'Only the photos you allowed are shown.';
+  String get group_chat_media_limited_access => '僅顯示您允許存取的相片。';
 
   @override
-  String get group_chat_media_select_more => 'Select more';
+  String get group_chat_media_select_more => '選取更多';
 
   @override
-  String get group_chat_media_permission_title => 'Allow photo access';
+  String get group_chat_media_permission_title => '允許存取相片';
 
   @override
-  String get group_chat_media_permission_body =>
-      'Allow access to your photos in Settings to share photos and videos.';
+  String get group_chat_media_permission_body => '請在「設定」中允許存取您的相片，以分享相片和影片。';
 
   @override
-  String get group_chat_media_open_settings => 'Open Settings';
+  String get group_chat_media_open_settings => '開啟設定';
 
   @override
-  String get group_chat_media_empty =>
-      'No photos or videos found on this device.';
+  String get group_chat_media_empty => '在此裝置上找不到相片或影片。';
 
   @override
-  String get group_chat_media_empty_limited =>
-      'None of the photos you allowed are here yet.';
+  String get group_chat_media_empty_limited => '此處尚無您允許存取的相片。';
 
   @override
-  String get group_chat_media_unreadable =>
-      'Some items couldn’t be loaded and were deselected. Select them again or send the rest.';
+  String get group_chat_media_unreadable => '部分項目無法載入，已取消選取。請重新選取或傳送其餘項目。';
 
   @override
   String group_chat_media_photo_limit(int count) {
-    return 'You can select up to $count photos.';
+    return '您最多可選取 $count 張相片。';
   }
 
   @override
   String group_chat_media_mixed_selection(int count) {
-    return 'Send up to $count photos, or one video on its own.';
+    return '最多可傳送 $count 張相片，或單獨傳送一部影片。';
   }
 
   @override
-  String get group_chat_media_video_unreadable =>
-      'This video can’t be opened. Pick another one.';
+  String get group_chat_media_video_unreadable => '無法開啟此影片，請選擇其他影片。';
 
   @override
-  String get group_chat_media_error_photo_too_large =>
-      'This photo is too large to send, even after compressing it.';
+  String get group_chat_media_error_photo_too_large => '此相片檔案過大，即使壓縮後仍無法傳送。';
 
   @override
-  String get group_chat_media_error_too_large =>
-      'This file is too large to send.';
+  String get group_chat_media_error_too_large => '此檔案過大，無法傳送。';
 
   @override
   String group_chat_media_error_too_long(String max) {
-    return 'Videos can be up to $max.';
+    return '影片長度上限為 $max。';
   }
 
   @override
-  String get group_chat_media_error_unsupported =>
-      'This file type can’t be sent.';
+  String get group_chat_media_error_unsupported => '無法傳送此檔案類型。';
 
   @override
-  String get group_chat_media_error_rate_limited =>
-      'You’ve shared a lot of photos and videos. Try again later.';
+  String get group_chat_media_error_rate_limited => '您已分享了許多相片和影片，請稍後再試。';
 
   @override
-  String get group_chat_media_error_disabled =>
-      'Photos and videos are turned off in this chat.';
+  String get group_chat_media_error_disabled => '此聊天室已關閉傳送相片和影片功能。';
 
   @override
-  String get group_chat_media_video_busy =>
-      'Another video is still being prepared. Try again in a moment.';
+  String get group_chat_media_video_busy => '另一部影片仍在準備中，請稍後再試。';
 
   @override
   String group_chat_media_video_too_large(String size, int max) {
-    return 'This video is $size MB. Videos can be up to $max MB, so it can’t be added.';
+    return '此影片大小為 $size MB。影片上限為 $max MB，因此無法新增。';
   }
 
   @override
   String group_chat_media_video_too_long(String duration, String max) {
-    return 'This video is $duration. Videos can be up to $max, so it can’t be added.';
+    return '此影片長度為 $duration。影片長度上限為 $max，因此無法新增。';
   }
 
   @override
   String group_chat_media_camera_too_large(String size, int max) {
-    return 'This video is $size MB. Videos can be up to $max MB. Record a shorter clip.';
+    return '此影片大小為 $size MB。影片上限為 $max MB，請錄製較短的片段。';
   }
 
   @override
   String group_chat_media_camera_too_long(String duration, String max) {
-    return 'This video is $duration. Videos can be up to $max. Record a shorter clip.';
+    return '此影片長度為 $duration。影片長度上限為 $max，請錄製較短的片段。';
   }
 
   @override
   String group_chat_media_position(int index, int total) {
-    return '$index of $total';
+    return '$index / $total';
   }
 
   @override
-  String get group_chat_media_download => 'Download';
+  String get group_chat_media_download => '下載';
 
   @override
-  String get group_chat_media_saved => 'Saved to your photos';
+  String get group_chat_media_saved => '已儲存至相簿';
 
   @override
-  String get group_chat_media_save_failed => 'Couldn\'t save. Try again';
+  String get group_chat_media_save_failed => '無法儲存，請再試一次';
 
   @override
-  String get group_chat_media_save_denied =>
-      'Allow photo access in Settings to save';
+  String get group_chat_media_save_denied => '請在「設定」中允許存取相片以進行儲存';
 
   @override
-  String get group_chat_media_mute => 'Mute';
+  String get group_chat_media_mute => '靜音';
 
   @override
-  String get group_chat_media_unmute => 'Unmute';
+  String get group_chat_media_unmute => '取消靜音';
 
   @override
-  String get group_chat_browser_open_external => 'Open in browser';
+  String get group_chat_browser_open_external => '在瀏覽器中開啟';
 
   @override
-  String get group_chat_browser_copy_link => 'Copy link';
+  String get group_chat_browser_copy_link => '複製連結';
 
   @override
-  String get group_chat_browser_link_copied => 'Link copied';
+  String get group_chat_browser_link_copied => '已複製連結';
 
   @override
-  String get group_chat_browser_back => 'Back';
+  String get group_chat_browser_back => '上一頁';
 
   @override
-  String get group_chat_browser_forward => 'Forward';
+  String get group_chat_browser_forward => '下一頁';
 
   @override
-  String get group_chat_browser_load_failed => 'This page couldn\'t be loaded';
+  String get group_chat_browser_load_failed => '無法載入此頁面';
 
   @override
   String get group_tab_posts => '貼文';
 
   @override
   String get group_tab_events => '活動';
+
+  @override
+  String get group_tab_learn => 'Learn';
+
+  @override
+  String get group_learn_empty_title => 'No reels yet';
+
+  @override
+  String get group_learn_empty_message =>
+      'Short videos and carousels this space publishes appear here';
+
+  @override
+  String get group_learn_load_error => 'Unable to load reels. Please try again';
+
+  @override
+  String get group_learn_reel => 'Reel';
+
+  @override
+  String group_learn_views(String count) {
+    return '$count views';
+  }
+
+  @override
+  String get learn_just_watched => 'Just watched';
 
   @override
   String get group_posts_empty_title => '尚無貼文';
@@ -3266,13 +3287,13 @@ class AppLocalizationsZh extends AppLocalizations {
   String get group_post_invalid_link => '請輸入有效的連結，例如：https://example.com';
 
   @override
-  String get group_post_in_app_content => 'In-app content';
+  String get group_post_in_app_content => '應用程式內內容';
 
   @override
-  String get group_post_add_in_app_content_title => 'Add in-app content';
+  String get group_post_add_in_app_content_title => '新增應用程式內內容';
 
   @override
-  String get group_post_in_app_content_empty => 'Nothing to add yet';
+  String get group_post_in_app_content_empty => '尚無可新增的內容';
 
   @override
   String group_post_photo_limit(int count) {
@@ -3378,7 +3399,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String event_prayer_hint_intention(String topics) {
-    return 'Request a prayer for: $topics';
+    return '請求為以下事項祈願：$topics';
   }
 
   @override
@@ -3388,11 +3409,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get event_prayer_closed => '本活動的迴向名單已關閉';
 
   @override
-  String get group_prayer_closed => 'Prayer requests are closed for this space';
+  String get group_prayer_closed => '此社群已關閉祈願請求';
 
   @override
-  String get group_prayer_delete_body =>
-      'It will be removed for everyone in this space.';
+  String get group_prayer_delete_body => '此祈願將從此社群的所有成員畫面中移除。';
 
   @override
   String get event_prayer_pray => '迴向祈願';
@@ -3461,110 +3481,107 @@ class AppLocalizationsZh extends AppLocalizations {
   String get event_prayer_no_supporters => '目前還沒有人迴向';
 
   @override
-  String get event_prayer_sort_by => 'Pray for';
+  String get event_prayer_sort_by => '為誰祈願';
 
   @override
-  String get event_prayer_sort_needs_prayers => 'Needs prayers';
+  String get event_prayer_sort_needs_prayers => '需要祈願';
 
   @override
-  String get event_prayer_sort_most_prayed => 'Most prayed';
+  String get event_prayer_sort_most_prayed => '祈願最多';
 
   @override
-  String get event_prayer_sort_newest => 'Newest';
+  String get event_prayer_sort_newest => '最新';
 
   @override
-  String get event_prayer_sort_oldest => 'Oldest';
+  String get event_prayer_sort_oldest => '最早';
 
   @override
-  String get event_prayer_sort_by_intention => 'By intention';
+  String get event_prayer_sort_by_intention => '依祈願意向';
 
   @override
-  String get event_prayer_clear_intention => 'Clear intention';
+  String get event_prayer_clear_intention => '清除祈願意向';
 
   @override
-  String get event_prayer_filter_empty_title => 'No requests match';
+  String get event_prayer_filter_empty_title => '沒有符合的請求';
 
   @override
-  String get event_prayer_filter_empty_body => 'Try another sort or intention';
+  String get event_prayer_filter_empty_body => '請嘗試其他排序或祈願意向';
 
   @override
-  String get event_prayer_see_translation => 'See translation';
+  String get event_prayer_see_translation => '查看譯文';
 
   @override
-  String get event_prayer_see_original => 'See original';
+  String get event_prayer_see_original => '查看原文';
 
   @override
   String event_prayer_translated_from(String language) {
-    return 'Translated from $language';
+    return '翻譯自$language';
   }
 
   @override
-  String get event_prayer_translated => 'Translated';
+  String get event_prayer_translated => '已翻譯';
 
   @override
-  String get event_prayer_sort_mine => 'My prayers';
+  String get event_prayer_sort_mine => '我的祈願';
 
   @override
-  String get event_prayer_section_active => 'Active';
+  String get event_prayer_section_active => '進行中';
 
   @override
-  String get event_prayer_section_accomplished => 'Accomplished';
+  String get event_prayer_section_accomplished => '已圓滿';
 
   @override
-  String get event_prayer_mark_accomplished => 'Accomplished';
+  String get event_prayer_mark_accomplished => '已圓滿';
 
   @override
-  String get event_prayer_mark_active => 'Mark as active';
+  String get event_prayer_mark_active => '標記為進行中';
 
   @override
-  String get event_prayer_mine_empty_title => 'No prayer requests from you yet';
+  String get event_prayer_mine_empty_title => '您尚未發佈任何祈願請求';
 
   @override
-  String get event_prayer_mine_empty_body =>
-      'Requests you post here will appear in this list';
+  String get event_prayer_mine_empty_body => '您在此發佈的祈願請求將會顯示於此清單';
 
   @override
-  String get event_prayer_update_failed =>
-      'The prayer request couldn\'t be updated';
+  String get event_prayer_update_failed => '無法更新祈願請求';
 
   @override
-  String get event_prayer_find => 'Find a prayer for you';
+  String get event_prayer_find => '為您尋找祈願';
 
   @override
-  String get event_prayer_random => 'Random';
+  String get event_prayer_random => '隨機';
 
   @override
-  String get event_prayer_finding => 'Finding a blessing request...';
+  String get event_prayer_finding => '正在尋找祈願請求…';
 
   @override
-  String get event_prayer_found => 'This person needs your prayer';
+  String get event_prayer_found => '這個人需要您的祈願';
 
   @override
-  String get event_prayer_skip => 'Skip';
+  String get event_prayer_skip => '略過';
 
   @override
-  String get event_prayer_next => 'Next prayer request';
+  String get event_prayer_next => '下一則祈願請求';
 
   @override
-  String get event_prayer_be_first => 'Be the first to pray';
+  String get event_prayer_be_first => '成為第一位祈願者';
 
   @override
-  String get event_prayer_random_empty_title => 'No prayers to find yet';
+  String get event_prayer_random_empty_title => '尚無可尋找的祈願';
 
   @override
-  String get event_prayer_random_empty_body =>
-      'No one else has posted a request here yet';
+  String get event_prayer_random_empty_body => '目前尚無其他人在這裡發佈祈願請求';
 
   @override
-  String get event_prayer_random_failed => 'Couldn\'t find a prayer';
+  String get event_prayer_random_failed => '無法找到祈願';
 
   @override
   String event_prayer_people_count(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count people',
-      one: '1 person',
+      other: '$count 人',
+      one: '1 人',
     );
     return '$_temp0';
   }
@@ -3574,25 +3591,23 @@ class AppLocalizationsZh extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count prayers',
-      one: '1 prayer',
+      other: '$count 次祈願',
+      one: '1 次祈願',
     );
     return '$_temp0';
   }
 
   @override
-  String get me_prayer_requests => 'My prayer requests';
+  String get me_prayer_requests => '我的祈願請求';
 
   @override
-  String get me_prayer_requests_empty_title => 'No prayer requests yet';
+  String get me_prayer_requests_empty_title => '尚無祈願請求';
 
   @override
-  String get me_prayer_requests_empty_body =>
-      'Requests you post in spaces and events will appear here';
+  String get me_prayer_requests_empty_body => '您在社群和活動中發佈的祈願請求將會顯示於此';
 
   @override
-  String get me_prayer_delete_body =>
-      'It will be removed for everyone in that space or event.';
+  String get me_prayer_delete_body => '此祈願將從該社群或活動的所有成員畫面中移除。';
 
   @override
   String get recitation_live_sync => '同步';
@@ -3725,524 +3740,506 @@ class AppLocalizationsZh extends AppLocalizations {
   String get connect_failed_unlike_post_error => '無法刪除貼文點讚';
 
   @override
-  String get group_events_load_error =>
-      'Unable to load events. Please try again.';
+  String get group_events_load_error => '無法載入活動，請再試一次。';
 
   @override
-  String get group_events_empty => 'No events yet';
+  String get group_events_empty => '尚無活動';
 
   @override
-  String get group_events_empty_message =>
-      'Create your first gathering — members will be notified.';
+  String get group_events_empty_message => '建立您的第一場聚會——成員將會收到通知。';
 
   @override
-  String get group_event_create_button => 'Create event';
+  String get group_event_create_button => '建立活動';
 
   @override
-  String get group_event_new_title => 'New event';
+  String get group_event_new_title => '新增活動';
 
   @override
   String group_event_step_of(int current, int total) {
-    return 'Step $current of $total';
+    return '第 $current 步，共 $total 步';
   }
 
   @override
-  String get group_event_step_about => 'About';
+  String get group_event_step_about => '簡介';
 
   @override
-  String get group_event_cover_image => 'Cover image';
+  String get group_event_cover_image => '封面圖片';
 
   @override
-  String get group_event_add_cover_photo => 'Add cover photo';
+  String get group_event_add_cover_photo => '新增封面相片';
 
   @override
-  String get group_event_change_cover => 'Change';
+  String get group_event_change_cover => '更換';
 
   @override
-  String get group_event_name_and_description => 'Name & description';
+  String get group_event_name_and_description => '名稱與描述';
 
   @override
-  String get group_event_name_label => 'Event name';
+  String get group_event_name_label => '活動名稱';
 
   @override
-  String get group_event_name_hint => 'e.g. Wednesday group practice';
+  String get group_event_name_hint => '例如：週三共修';
 
   @override
-  String get group_event_description_label => 'Description (optional)';
+  String get group_event_description_label => '描述（選填）';
 
   @override
-  String get group_event_description_hint =>
-      'What will you practise together? Anything to bring?';
+  String get group_event_description_hint => '大家將一起修持什麼？需要攜帶任何物品嗎？';
 
   @override
-  String get group_event_write => 'Write';
+  String get group_event_write => '編輯';
 
   @override
-  String get group_event_preview => 'Preview';
+  String get group_event_preview => '預覽';
 
   @override
-  String get group_event_preview_empty => 'Nothing to preview yet';
+  String get group_event_preview_empty => '尚無可預覽的內容';
 
   @override
-  String get group_event_continue => 'Continue';
+  String get group_event_continue => '繼續';
 
   @override
-  String get group_event_name_required_hint => 'Add an event name to continue';
+  String get group_event_name_required_hint => '請輸入活動名稱以繼續';
 
   @override
-  String get group_event_languages_title => 'Event languages';
+  String get group_event_languages_title => '活動語言';
 
   @override
-  String get group_event_languages_add => 'Add language';
+  String get group_event_languages_add => '新增語言';
 
   @override
   String get group_event_languages_hint =>
-      'Preselected from your space\'s languages. Readers see the event in their language when it\'s available.';
+      '已根據您社群的語言預先選取。若有對應的語言版本，讀者將以其慣用語言查看此活動。';
 
   @override
-  String get group_event_discard_title => 'Discard event?';
+  String get group_event_discard_title => '要放棄此活動嗎？';
 
   @override
-  String get group_event_discard_message => 'You\'ll lose what you\'ve entered';
+  String get group_event_discard_message => '您輸入的內容將會遺失';
 
   @override
-  String get group_event_format_bold => 'Bold';
+  String get group_event_format_bold => '粗體';
 
   @override
-  String get group_event_format_italic => 'Italic';
+  String get group_event_format_italic => '斜體';
 
   @override
-  String get group_event_format_heading => 'Heading';
+  String get group_event_format_heading => '標題';
 
   @override
-  String get group_event_format_bullet_list => 'Bullet list';
+  String get group_event_format_bullet_list => '項目符號清單';
 
   @override
-  String get group_event_format_numbered_list => 'Numbered list';
+  String get group_event_format_numbered_list => '編號清單';
 
   @override
-  String get group_event_format_link => 'Link';
+  String get group_event_format_link => '連結';
 
   @override
-  String get group_event_link_title => 'Insert link';
+  String get group_event_link_title => '插入連結';
 
   @override
-  String get group_event_link_text_hint => 'Text';
+  String get group_event_link_text_hint => '文字';
 
   @override
   String get group_event_link_url_hint => 'https://';
 
   @override
-  String get group_event_link_insert => 'Insert';
+  String get group_event_link_insert => '插入';
 
   @override
-  String get group_event_step_when_where => 'When & where';
+  String get group_event_step_when_where => '時間與地點';
 
   @override
-  String get group_event_when => 'When';
+  String get group_event_when => '時間';
 
   @override
-  String get group_event_where => 'Where';
+  String get group_event_where => '地點';
 
   @override
-  String get group_event_one_time => 'One-time';
+  String get group_event_one_time => '單次';
 
   @override
-  String get group_event_recurring => 'Recurring';
+  String get group_event_recurring => '重複';
 
   @override
-  String get group_event_date => 'Date';
+  String get group_event_date => '日期';
 
   @override
-  String get group_event_start_date => 'Start date';
+  String get group_event_start_date => '開始日期';
 
   @override
-  String get group_event_end_date => 'End date';
+  String get group_event_end_date => '結束日期';
 
   @override
-  String get group_event_first_date => 'First date';
+  String get group_event_first_date => '首次日期';
 
   @override
-  String get group_event_choose_date => 'Choose a date';
+  String get group_event_choose_date => '選擇日期';
 
   @override
-  String get group_event_multi_day => 'Multi-day event';
+  String get group_event_multi_day => '多日活動';
 
   @override
-  String get group_event_all_day => 'All day';
+  String get group_event_all_day => '全天';
 
   @override
-  String get group_event_all_day_hint => 'Shown as all day on the event page.';
+  String get group_event_all_day_hint => '在活動頁面上顯示為全天。';
 
   @override
-  String get group_event_start_time => 'Start time';
+  String get group_event_start_time => '開始時間';
 
   @override
-  String get group_event_end_time => 'End time';
+  String get group_event_end_time => '結束時間';
 
   @override
-  String get group_event_add_start_time => 'Add start time';
+  String get group_event_add_start_time => '新增開始時間';
 
   @override
-  String get group_event_add_end_time => 'Add end time';
+  String get group_event_add_end_time => '新增結束時間';
 
   @override
   String group_event_time_starts(String time) {
-    return 'starts $time';
+    return '$time 開始';
   }
 
   @override
   String group_event_time_ends(String time) {
-    return 'ends $time';
+    return '$time 結束';
   }
 
   @override
-  String get group_event_timezone => 'Timezone';
+  String get group_event_timezone => '時區';
 
   @override
-  String get group_event_repeats => 'Repeats';
+  String get group_event_repeats => '重複';
 
   @override
-  String get group_event_choose_repeats => 'Choose how it repeats';
+  String get group_event_choose_repeats => '選擇重複方式';
 
   @override
-  String get group_event_duration => 'Duration';
+  String get group_event_duration => '時間長度';
 
   @override
-  String get group_event_duration_decrease => 'Decrease duration';
+  String get group_event_duration_decrease => '減少時長';
 
   @override
-  String get group_event_duration_increase => 'Increase duration';
+  String get group_event_duration_increase => '增加時長';
 
   @override
   String group_event_duration_days(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count days',
-      one: '1 day',
+      other: '$count 天',
+      one: '1 天',
     );
     return '$_temp0';
   }
 
   @override
   String group_event_repeats_weekly(String weekday) {
-    return 'Weekly on $weekday';
+    return '每週$weekday';
   }
 
   @override
   String group_event_repeats_monthly(String day) {
-    return 'Monthly on the $day';
+    return '每月 $day 日';
   }
 
   @override
   String group_event_repeats_monthly_lunar(String day) {
-    return 'Monthly on the $day lunar day';
+    return '每月藏曆 $day 日';
   }
 
   @override
   String group_event_repeats_yearly(String date) {
-    return 'Yearly on $date';
+    return '每年 $date';
   }
 
   @override
-  String get group_event_repeats_yearly_lunar => 'Yearly on this lunar date';
+  String get group_event_repeats_yearly_lunar => '每年此藏曆日期';
 
   @override
-  String get group_event_full_moon => 'Full moon';
+  String get group_event_full_moon => '滿月';
 
   @override
-  String get group_event_new_moon => 'New moon';
+  String get group_event_new_moon => '新月';
 
   @override
-  String get group_event_gregorian => 'Gregorian';
+  String get group_event_gregorian => '公曆';
 
   @override
-  String get group_event_tibetan_lunar => 'Tibetan Lunar';
+  String get group_event_tibetan_lunar => '藏曆';
 
   @override
-  String get group_event_next_dates => 'Next dates';
+  String get group_event_next_dates => '接下來的日期';
 
   @override
-  String get group_event_repeats_hint => 'Options are based on the first date.';
+  String get group_event_repeats_hint => '選項會依據首次日期而定。';
 
   @override
-  String get group_event_in_person => 'In person';
+  String get group_event_in_person => '現場';
 
   @override
-  String get group_event_live => 'Live';
+  String get group_event_live => '直播';
 
   @override
-  String get group_event_both => 'Both';
+  String get group_event_both => '兩者皆有';
 
   @override
-  String get group_event_venue => 'Venue';
+  String get group_event_venue => '場地';
 
   @override
-  String get group_event_add_venue => 'Add venue location';
+  String get group_event_add_venue => '新增場地位置';
 
   @override
-  String get group_event_venue_search_hint => 'Search area, street or landmark';
+  String get group_event_venue_search_hint => '搜尋區域、街道或地標';
 
   @override
-  String get group_event_venue_no_results => 'No places found';
+  String get group_event_venue_no_results => '找不到地點';
 
   @override
-  String get group_event_venue_search_error =>
-      'Search isn\'t available right now';
+  String get group_event_venue_search_error => '搜尋功能目前無法使用';
 
   @override
-  String get group_event_drop_pin => 'Drop a pin';
+  String get group_event_drop_pin => '放置圖釘';
 
   @override
-  String get group_event_drop_pin_hint => 'Choose the spot on a map';
+  String get group_event_drop_pin_hint => '在地圖上選擇位置';
 
   @override
-  String get group_event_pin_marker => 'Event venue';
+  String get group_event_pin_marker => '活動場地';
 
   @override
-  String get group_event_selected_location => 'Selected location';
+  String get group_event_selected_location => '已選取的位置';
 
   @override
-  String get group_event_pin_unnamed => 'Pinned location';
+  String get group_event_pin_unnamed => '已標記的位置';
 
   @override
-  String get group_event_confirm_location => 'Confirm location';
+  String get group_event_confirm_location => '確認位置';
 
   @override
-  String get group_event_name_location => 'Name the location';
+  String get group_event_name_location => '為此位置命名';
 
   @override
-  String get group_event_venue_name => 'Venue name';
+  String get group_event_venue_name => '場地名稱';
 
   @override
-  String get group_event_venue_name_hint => 'e.g. Vajrasattva Dharma Center';
+  String get group_event_venue_name_hint => '例如：金剛薩埵佛法中心';
 
   @override
-  String get group_event_save_venue => 'Save venue';
+  String get group_event_save_venue => '儲存場地';
 
   @override
-  String get group_event_live_link => 'Live link';
+  String get group_event_live_link => '直播連結';
 
   @override
-  String get group_event_live_link_hint => 'youtube.com/… or a meeting link';
+  String get group_event_live_link_hint => 'youtube.com/… 或會議連結';
 
   @override
-  String get group_event_use_channel_link => 'Use channel link';
+  String get group_event_use_channel_link => '使用頻道連結';
 
   @override
   String get group_event_live_link_youtube_help =>
-      'Your space\'s YouTube live. It plays inside WeBuddhist. Paste a different link to change it.';
+      '您社群的 YouTube 直播，會在 WeBuddhist 內播放。貼上其他連結即可更換。';
 
   @override
-  String get group_event_live_link_custom_help =>
-      'Custom link. Viewers open it outside WeBuddhist.';
+  String get group_event_live_link_custom_help => '自訂連結，觀眾將在 WeBuddhist 之外開啟。';
 
   @override
-  String get group_event_live_link_invalid =>
-      'That doesn\'t look like a link yet';
+  String get group_event_live_link_invalid => '這看起來還不是有效的連結';
 
   @override
-  String get group_event_pick_date_hint => 'Pick a date to continue';
+  String get group_event_pick_date_hint => '請選擇日期以繼續';
 
   @override
-  String get group_event_pick_repeats_hint =>
-      'Choose how it repeats to continue';
+  String get group_event_pick_repeats_hint => '請選擇重複方式以繼續';
 
   @override
-  String get group_event_end_date_hint =>
-      'End date must be after the start date';
+  String get group_event_end_date_hint => '結束日期必須晚於開始日期';
 
   @override
-  String get group_event_end_time_hint =>
-      'End time must be after the start time';
+  String get group_event_end_time_hint => '結束時間必須晚於開始時間';
 
   @override
-  String get group_event_venue_hint => 'Choose a venue to continue';
+  String get group_event_venue_hint => '請選擇場地以繼續';
 
   @override
-  String get group_event_link_required_hint => 'Add a meeting link to continue';
+  String get group_event_link_required_hint => '請新增會議連結以繼續';
 
   @override
-  String get group_event_map_attribution => '© OpenStreetMap contributors';
+  String get group_event_map_attribution => '© OpenStreetMap 貢獻者';
 
   @override
-  String get group_event_step_practices => 'Practices & videos';
+  String get group_event_step_practices => '修持與影片';
 
   @override
-  String get group_event_optional_note =>
-      'Everything here is optional. You can add these details later.';
+  String get group_event_optional_note => '此處所有內容皆為選填，您也可以稍後再補充這些詳細資訊。';
 
   @override
-  String get group_event_practices_section => 'Event practices';
+  String get group_event_practices_section => '活動修持';
 
   @override
-  String get group_event_add_practice => 'Add practice';
+  String get group_event_add_practice => '新增修持';
 
   @override
-  String get group_event_practice_search_hint =>
-      'Search your space\'s practices';
+  String get group_event_practice_search_hint => '搜尋您社群的修持';
 
   @override
-  String get group_event_practice_filter_all => 'All';
+  String get group_event_practice_filter_all => '全部';
 
   @override
-  String get group_event_practice_filter_content => 'Plans & series';
+  String get group_event_practice_filter_content => '計畫與系列';
 
   @override
-  String get group_event_practice_filter_collections => 'Chant books';
+  String get group_event_practice_filter_collections => '持誦集';
 
   @override
-  String get group_event_practice_filter_accumulators => 'Accumulations';
+  String get group_event_practice_filter_accumulators => '共修計數';
 
   @override
-  String get group_event_practice_rule =>
-      'One plan or series and one chant collection per event. Add as many accumulations as you need.';
+  String get group_event_practice_rule => '每場活動可包含一個計畫或系列及一個持誦集，共修計數則可依需求新增。';
 
   @override
   String group_event_practice_replaced(String chosen, String previous) {
-    return 'Choosing $chosen replaced $previous.';
+    return '已選擇「$chosen」，取代了「$previous」。';
   }
 
   @override
-  String get group_event_practices_empty => 'No practices in this space yet';
+  String get group_event_practices_empty => '此社群尚無修持';
 
   @override
-  String get group_event_practices_load_error =>
-      'Unable to load practices. Please try again.';
+  String get group_event_practices_load_error => '無法載入修持，請再試一次。';
 
   @override
-  String get group_event_practices_none_match => 'No practices match';
+  String get group_event_practices_none_match => '沒有符合的修持';
 
   @override
   String group_event_add_practices_count(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Add $count practices',
-      one: 'Add 1 practice',
-      zero: 'Add practices',
+      other: '新增 $count 項修持',
+      one: '新增 1 項修持',
+      zero: '新增修持',
     );
     return '$_temp0';
   }
 
   @override
-  String get group_event_counted_by => 'Counted by';
+  String get group_event_counted_by => '計數方式';
 
   @override
-  String get group_event_count_mode_title => 'Who adds the count?';
+  String get group_event_count_mode_title => '由誰新增計數？';
 
   @override
-  String get group_event_count_mode_attendees => 'Attendees add in app';
+  String get group_event_count_mode_attendees => '參加者在應用程式內新增';
 
   @override
-  String get group_event_count_mode_attendees_hint =>
-      'Each person adds their own recitations, during or after the event';
+  String get group_event_count_mode_attendees_hint => '每人在活動期間或結束後新增自己的持誦次數';
 
   @override
-  String get group_event_count_mode_admin =>
-      'Admin adds for in-person attendees';
+  String get group_event_count_mode_admin => '管理員為現場參加者新增';
 
   @override
-  String get group_event_count_mode_admin_hint =>
-      'You enter the group\'s count, i.e. people × rounds';
+  String get group_event_count_mode_admin_hint => '由您輸入團體的計數，即人數 × 遍數';
 
   @override
-  String get group_event_count_mode_admin_short => 'Admin adds';
+  String get group_event_count_mode_admin_short => '管理員新增';
 
   @override
   String get group_event_count_mode_attendees_taken =>
-      'Another accumulation already uses this. Attendees can add counts to only one accumulation per event.';
+      '另一個共修計數已使用此方式。每場活動中，參加者只能為一個共修計數新增次數。';
 
   @override
   String group_event_remove_practice(String title) {
-    return 'Remove $title';
+    return '移除「$title」';
   }
 
   @override
-  String get group_event_videos_section => 'About videos';
+  String get group_event_videos_section => '介紹影片';
 
   @override
-  String get group_event_videos_hint =>
-      'Shown on the event\'s About page. Use them to introduce the event or explain what to expect.';
+  String get group_event_videos_hint => '顯示在活動的「關於」頁面上，可用來介紹活動或說明活動內容。';
 
   @override
-  String get group_event_add_video => 'Add video';
+  String get group_event_add_video => '新增影片';
 
   @override
-  String get group_event_video_link => 'YouTube link';
+  String get group_event_video_link => 'YouTube 連結';
 
   @override
   String get group_event_video_link_hint => 'https://youtu.be/…';
 
   @override
-  String get group_event_paste => 'Paste';
+  String get group_event_paste => '貼上';
 
   @override
-  String get group_event_video_loading => 'Getting video details…';
+  String get group_event_video_loading => '正在取得影片詳情…';
 
   @override
   String get group_event_video_invalid =>
-      'That doesn\'t look like a YouTube link. Paste a link from YouTube.';
+      '這看起來不是 YouTube 連結，請貼上來自 YouTube 的連結。';
 
   @override
   String get group_event_video_source => 'YouTube';
 
   @override
-  String get group_event_video_untitled => 'YouTube video';
+  String get group_event_video_untitled => 'YouTube 影片';
 
   @override
-  String get group_event_remove_video => 'Remove video';
+  String get group_event_remove_video => '移除影片';
 
   @override
-  String get group_event_skip => 'Skip';
+  String get group_event_skip => '略過';
 
   @override
-  String get group_event_step_review => 'Review & publish';
+  String get group_event_step_review => '檢查並發布';
 
   @override
-  String get group_event_review_event => 'Event';
+  String get group_event_review_event => '活動';
 
   @override
-  String get group_event_review_settings => 'Settings';
+  String get group_event_review_settings => '設定';
 
   @override
-  String get group_event_review_name => 'Name';
+  String get group_event_review_name => '名稱';
 
   @override
-  String get group_event_review_languages => 'Languages';
+  String get group_event_review_languages => '語言';
 
   @override
-  String get group_event_review_when => 'When';
+  String get group_event_review_when => '時間';
 
   @override
-  String get group_event_review_where => 'Where';
+  String get group_event_review_where => '地點';
 
   @override
-  String get group_event_review_live_link => 'Live link';
+  String get group_event_review_live_link => '直播連結';
 
   @override
-  String get group_event_review_practices => 'Practices';
+  String get group_event_review_practices => '修持';
 
   @override
-  String get group_event_review_videos => 'About videos';
+  String get group_event_review_videos => '介紹影片';
 
   @override
-  String get group_event_review_event_settings => 'Event settings';
+  String get group_event_review_event_settings => '活動設定';
 
   @override
-  String get group_event_review_none => 'None';
+  String get group_event_review_none => '無';
 
   @override
-  String get group_event_review_tap_hint => 'Tap any row to change it.';
+  String get group_event_review_tap_hint => '點按任一列即可變更。';
 
   @override
-  String get group_event_review_notify_hint =>
-      'Members are notified when you publish.';
+  String get group_event_review_notify_hint => '發布後，成員將收到通知。';
 
   @override
   String group_event_review_more(String first, int count) {
-    return '$first + $count more';
+    return '$first 等另外 $count 項';
   }
 
   @override
@@ -4251,324 +4248,308 @@ class AppLocalizationsZh extends AppLocalizations {
     String times,
     String date,
   ) {
-    return '$rule · $times · from $date';
+    return '$rule · $times · 自 $date 起';
   }
 
   @override
-  String get group_event_review_youtube_live => 'YouTube live';
+  String get group_event_review_youtube_live => 'YouTube 直播';
 
   @override
-  String get group_event_review_online => 'Online';
+  String get group_event_review_online => '線上';
 
   @override
-  String get group_event_chat_on => 'Chat on';
+  String get group_event_chat_on => '聊天已開啟';
 
   @override
-  String get group_event_chat_off => 'Chat off';
+  String get group_event_chat_off => '聊天已關閉';
 
   @override
-  String get group_event_notifications_on => 'Notifications on';
+  String get group_event_notifications_on => '通知已開啟';
 
   @override
-  String get group_event_notifications_off => 'Notifications off';
+  String get group_event_notifications_off => '通知已關閉';
 
   @override
-  String get group_event_all_intentions => 'All intentions';
+  String get group_event_all_intentions => '所有祈願意向';
 
   @override
   String group_event_intentions_count(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count intentions',
-      one: '1 intention',
+      other: '$count 項祈願意向',
+      one: '1 項祈願意向',
     );
     return '$_temp0';
   }
 
   @override
-  String get group_event_publish => 'Publish';
+  String get group_event_publish => '發布';
 
   @override
-  String get group_event_publish_error =>
-      'Unable to publish the event. Please try again';
+  String get group_event_publish_error => '無法發布活動，請再試一次';
 
   @override
-  String get group_event_settings_title => 'Event settings';
+  String get group_event_settings_title => '活動設定';
 
   @override
-  String get group_event_settings_chat => 'Event chat';
+  String get group_event_settings_chat => '活動聊天室';
 
   @override
-  String get group_event_settings_chat_hint =>
-      'Gives the event its own chat, where members can talk and post prayer requests.';
+  String get group_event_settings_chat_hint => '為活動開設專屬聊天室，成員可在其中交流並發布迴向與祈願。';
 
   @override
-  String get group_event_settings_notifications => 'Notifications';
+  String get group_event_settings_notifications => '通知';
 
   @override
   String get group_event_settings_notifications_hint =>
-      'The notice when you publish, the reminder before it starts, and any you send yourself.';
+      '包含發布時的通知、活動開始前的提醒，以及您自行發送的通知。';
 
   @override
-  String get group_event_settings_intentions => 'Prayer intentions';
+  String get group_event_settings_intentions => '祈願意向';
 
   @override
-  String get group_event_settings_intentions_hint =>
-      'Leave all unchecked to allow every intention.';
+  String get group_event_settings_intentions_hint => '全部不勾選即允許所有祈願意向。';
 
   @override
-  String get group_event_settings_intentions_error =>
-      'Unable to load intentions right now.';
+  String get group_event_settings_intentions_error => '目前無法載入祈願意向。';
 
   @override
-  String get group_event_published_title => 'Published';
+  String get group_event_published_title => '已發布';
 
   @override
   String group_event_published_headline(String name) {
-    return '$name is live';
+    return '「$name」已上線';
   }
 
   @override
   String group_event_published_message(String group) {
-    return 'Members of $group have been notified. You can edit it any time from the event page.';
+    return '$group 的成員已收到通知。您可以隨時在活動頁面中編輯。';
   }
 
   @override
-  String get group_event_published_message_silent =>
-      'You can edit it any time from the event page.';
+  String get group_event_published_message_silent => '您可以隨時在活動頁面中編輯。';
 
   @override
-  String get group_event_view_event => 'View event';
+  String get group_event_view_event => '查看活動';
 
   @override
-  String get group_event_drafts_section => 'Drafts';
+  String get group_event_drafts_section => '草稿';
 
   @override
-  String get group_event_draft_label => 'Draft';
+  String get group_event_draft_label => '草稿';
 
   @override
-  String get group_event_draft_untitled => 'Untitled event';
+  String get group_event_draft_untitled => '未命名活動';
 
   @override
-  String get group_event_draft_menu_continue => 'Continue editing';
+  String get group_event_draft_menu_continue => '繼續編輯';
 
   @override
-  String get group_event_draft_menu_delete => 'Delete draft';
+  String get group_event_draft_menu_delete => '刪除草稿';
 
   @override
-  String get group_event_draft_menu_delete_hint => 'This can\'t be undone';
+  String get group_event_draft_menu_delete_hint => '此操作無法復原';
 
   @override
-  String get group_event_draft_saved => 'Saved as draft';
+  String get group_event_draft_saved => '已儲存為草稿';
 
   @override
-  String get group_event_draft_save_error =>
-      'Unable to save the draft. Please try again';
+  String get group_event_draft_save_error => '無法儲存草稿，請再試一次';
 
   @override
-  String get group_event_draft_deleted => 'Draft deleted';
+  String get group_event_draft_deleted => '草稿已刪除';
 
   @override
-  String get group_event_draft_delete_error =>
-      'Unable to delete the draft. Please try again';
+  String get group_event_draft_delete_error => '無法刪除草稿，請再試一次';
 
   @override
-  String get group_event_draft_delete_title => 'Delete draft?';
+  String get group_event_draft_delete_title => '要刪除草稿嗎？';
 
   @override
-  String get group_event_draft_delete_message =>
-      'This draft will be permanently removed';
+  String get group_event_draft_delete_message => '此草稿將被永久移除';
 
   @override
-  String get group_event_edit_draft_title => 'Edit draft';
+  String get group_event_edit_draft_title => '編輯草稿';
 
   @override
-  String get group_event_edit_title => 'Edit event';
+  String get group_event_edit_title => '編輯活動';
 
   @override
-  String get group_event_save_changes => 'Save changes';
+  String get group_event_save_changes => '儲存變更';
 
   @override
-  String get group_event_changes_saved => 'Changes saved';
+  String get group_event_changes_saved => '變更已儲存';
 
   @override
-  String get group_event_manage => 'Manage event';
+  String get group_event_manage => '管理活動';
 
   @override
-  String get group_event_manage_details => 'Details';
+  String get group_event_manage_details => '詳情';
 
   @override
-  String get group_event_manage_counts => 'Counts';
+  String get group_event_manage_counts => '計數';
 
   @override
-  String get group_event_manage_accumulations => 'Accumulations';
+  String get group_event_manage_accumulations => '共修計數';
 
   @override
-  String get group_event_manage_admin_adds_pending => 'Admin adds';
+  String get group_event_manage_admin_adds_pending => '管理員新增';
 
   @override
   String group_event_manage_admin_adds(String count) {
-    return 'Admin adds · $count so far';
+    return '管理員新增 · 目前 $count';
   }
 
   @override
-  String get group_event_manage_attendees_add_pending => 'Attendees add in app';
+  String get group_event_manage_attendees_add_pending => '參加者在應用程式內新增';
 
   @override
   String group_event_manage_attendees_add(String count, int people) {
     String _temp0 = intl.Intl.pluralLogic(
       people,
       locale: localeName,
-      other: 'Attendees add in app · $count from $people people',
-      one: 'Attendees add in app · $count from 1 person',
+      other: '參加者在應用程式內新增 · $people 人共 $count',
+      one: '參加者在應用程式內新增 · 1 人共 $count',
     );
     return '$_temp0';
   }
 
   @override
-  String get group_event_manage_add_count => 'Add count';
+  String get group_event_manage_add_count => '新增計數';
 
   @override
-  String get group_event_manage_no_accumulations =>
-      'This event has no accumulations.';
+  String get group_event_manage_no_accumulations => '此活動沒有共修計數。';
 
   @override
-  String get group_event_manage_recurring_note =>
-      'Attendee lists aren\'t kept for recurring events. Counts add up across all sessions.';
+  String get group_event_manage_recurring_note => '重複活動不保留參加者名單，各場次的計數會累計相加。';
 
   @override
   String group_event_in_person_of_target(String count, String target) {
-    return '$count of $target';
+    return '$count / $target';
   }
 
   @override
   String group_event_in_person_in_total(String count) {
-    return '$count in total';
+    return '共 $count';
   }
 
   @override
-  String get group_event_in_person_legend_app => 'App';
+  String get group_event_in_person_legend_app => '應用程式';
 
   @override
-  String get group_event_in_person_legend_in_person => 'In person';
+  String get group_event_in_person_legend_in_person => '現場';
 
   @override
-  String get group_event_in_person_add_day => 'Add day';
+  String get group_event_in_person_add_day => '新增日期';
 
   @override
-  String get group_event_in_person_day => 'Day';
+  String get group_event_in_person_day => '日期';
 
   @override
-  String get group_event_in_person_count => 'Count';
+  String get group_event_in_person_count => '計數';
 
   @override
-  String get group_event_in_person_empty => 'No in-person counts yet.';
+  String get group_event_in_person_empty => '尚無現場計數。';
 
   @override
-  String get group_event_in_person_invalid_count =>
-      'Enter a whole number of at least 1';
+  String get group_event_in_person_invalid_count => '請輸入至少為 1 的整數';
 
   @override
-  String get group_event_in_person_added => 'In-person count added';
+  String get group_event_in_person_added => '已新增現場計數';
 
   @override
-  String get group_event_in_person_updated => 'In-person count updated';
+  String get group_event_in_person_updated => '已更新現場計數';
 
   @override
-  String get group_event_in_person_deleted => 'In-person count deleted';
+  String get group_event_in_person_deleted => '已刪除現場計數';
 
   @override
-  String get group_event_in_person_delete_title => 'Delete in-person count?';
+  String get group_event_in_person_delete_title => '要刪除現場計數嗎？';
 
   @override
   String group_event_in_person_delete_message(String count, String day) {
-    return '$count for $day will be taken off the accumulation\'s total.';
+    return '$day 的 $count 將從共修計數總數中扣除。';
   }
 
   @override
-  String get group_event_in_person_exists =>
-      'That day already has a count. Edit it instead.';
+  String get group_event_in_person_exists => '該日期已有計數，請改為編輯。';
 
   @override
   String get group_event_in_person_no_accumulation =>
-      'Link a group accumulation to this event to record in-person counts.';
+      '請為此活動連結一個社群共修計數，以記錄現場計數。';
 
   @override
-  String get group_event_in_person_save_error => 'Could not save the count.';
+  String get group_event_in_person_save_error => '無法儲存計數。';
 
   @override
-  String get group_event_in_person_load_more => 'Load more';
+  String get group_event_in_person_load_more => '載入更多';
 
   @override
-  String get mala_failed_load_catalogue_error => 'Unable to load catalogue';
+  String get mala_failed_load_catalogue_error => '無法載入目錄';
 
   @override
-  String get chant_collection_reload_error =>
-      'Unable to reload chant book to reorder';
+  String get chant_collection_reload_error => '無法重新載入持誦集以調整順序';
 
   @override
-  String get chant_collection_reorder_error => 'Unable to reorder chants';
+  String get chant_collection_reorder_error => '無法調整持誦順序';
 
   @override
-  String get timer_duration_label => 'DURATION';
+  String get timer_duration_label => '時長';
 
   @override
-  String get timer_ambient_sound_label => 'AMBIENT SOUND';
+  String get timer_ambient_sound_label => '環境音';
 
   @override
-  String get timer_begin_session => 'Begin session';
+  String get timer_begin_session => '開始禪修';
 
   @override
-  String get timer_save_changes => 'Save changes';
+  String get timer_save_changes => '儲存變更';
 
   @override
-  String get timer_new_title => 'New timer';
+  String get timer_new_title => '新增計時器';
 
   @override
-  String get timer_title_hint => 'Title...';
+  String get timer_title_hint => '標題...';
 
   @override
-  String get timer_edit_title => 'Edit timer';
+  String get timer_edit_title => '編輯計時器';
 
   @override
-  String get timer_your_timers => 'Your timers';
+  String get timer_your_timers => '您的計時器';
 
   @override
-  String get timer_ambient_sounds_title => 'Ambient sounds';
+  String get timer_ambient_sounds_title => '環境音';
 
   @override
-  String get timer_ambient_sound_none => 'Default (no sound)';
+  String get timer_ambient_sound_none => '預設（無聲音）';
 
   @override
-  String get timer_ambient_sounds_load_error => 'Unable to load ambient sounds';
+  String get timer_ambient_sounds_load_error => '無法載入環境音';
 
   @override
-  String get timer_volume_label => 'VOLUME';
+  String get timer_volume_label => '音量';
 
   @override
-  String get timer_duration_title => 'Duration';
+  String get timer_duration_title => '時長';
 
   @override
-  String get timer_edit => 'Edit timer';
+  String get timer_edit => '編輯計時器';
 
   @override
-  String get timer_delete => 'Delete timer';
+  String get timer_delete => '刪除計時器';
 
   @override
-  String get timer_delete_title => 'Delete timer?';
+  String get timer_delete_title => '要刪除計時器嗎？';
 
   @override
-  String get timer_delete_message =>
-      'This timer will be removed from your timers.';
+  String get timer_delete_message => '此計時器將從您的計時器中移除。';
 
   @override
-  String get timer_duration_must_be_greater_than_error =>
-      'Duration must be greater than 0';
+  String get timer_duration_must_be_greater_than_error => '時長必須大於 0';
 
   @override
-  String get timer_duplicate_setup =>
-      'A timer with this duration, sound, and title already exists.';
+  String get timer_duplicate_setup => '已存在相同時長、聲音與標題的計時器。';
 
   @override
   String get splash_tagline_1 => '我們佛弟子一起修持';
@@ -4577,46 +4558,46 @@ class AppLocalizationsZh extends AppLocalizations {
   String get splash_tagline_2 => '我們佛弟子每日修持';
 
   @override
-  String get timer_create_custom => 'Create a custom timer';
+  String get timer_create_custom => '建立自訂計時器';
 
   @override
-  String get timer_starting => 'Starting...';
+  String get timer_starting => '正在開始...';
 
   @override
-  String get timer_duration_hours => 'hours';
+  String get timer_duration_hours => '小時';
 
   @override
-  String get timer_duration_hr => 'hr';
+  String get timer_duration_hr => '小時';
 
   @override
-  String get timer_duration_sec => 'sec';
+  String get timer_duration_sec => '秒';
 
   @override
-  String get timer_resume => 'Resume';
+  String get timer_resume => '繼續';
 
   @override
-  String get timer_paused_caption => 'Paused · tap to resume';
+  String get timer_paused_caption => '已暫停 · 點按以繼續';
 
   @override
-  String get timer_discard_title => 'Discard this session?';
+  String get timer_discard_title => '要放棄此次修持嗎？';
 
   @override
   String timer_discard_message(String elapsed) {
-    return 'Your $elapsed of practice won’t be saved';
+    return '您已修持的 $elapsed 將不會儲存';
   }
 
   @override
-  String get timer_save_session => 'Save session';
+  String get timer_save_session => '儲存此次修持';
 
   @override
-  String get timer_session_saved => 'Session saved';
+  String get timer_session_saved => '已儲存修持紀錄';
 
   @override
-  String get timer_session_complete => 'Session complete';
+  String get timer_session_complete => '修持完成';
 
   @override
   String timer_saved_to_practice(String elapsed) {
-    return '$elapsed · saved to your practice';
+    return '$elapsed · 已儲存至您的修持紀錄';
   }
 
   @override
@@ -5187,260 +5168,256 @@ class AppLocalizationsZh extends AppLocalizations {
   String get space_practices_drafts_load_failed => '無法載入持誦集草稿。';
 
   @override
-  String get calendar_settings_title => 'Calendar settings';
+  String get calendar_settings_title => '日曆設定';
 
   @override
-  String get calendar_menu_calendars => 'Calendars';
+  String get calendar_menu_calendars => '日曆';
 
   @override
-  String get calendar_menu_birthday => 'Birthday';
+  String get calendar_menu_birthday => '生日';
 
   @override
-  String get calendar_choose_calendars => 'Choose calendars';
+  String get calendar_choose_calendars => '選擇日曆';
 
   @override
   String calendar_default_label(String name) {
-    return '$name (default)';
+    return '$name（預設）';
   }
 
   @override
-  String get calendar_from_your_groups => 'From your groups';
+  String get calendar_from_your_groups => '來自您的社群';
 
   @override
   String calendar_intro_calendars(String names, int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$names calendars',
-      one: '$names calendar',
+      other: '$names日曆',
+      one: '$names日曆',
     );
     return '$_temp0';
   }
 
   @override
   String calendar_list_and(String first, String last) {
-    return '$first and $last';
+    return '$first與$last';
   }
 
   @override
-  String get calendar_change => 'Change';
+  String get calendar_change => '變更';
 
   @override
-  String get calendar_more_options => 'More options';
+  String get calendar_more_options => '更多選項';
 
   @override
-  String get calendar_todays_astrology => 'Today’s astrology';
+  String get calendar_todays_astrology => '今日曆算';
 
   @override
-  String get calendar_astrology => 'Astrology';
+  String get calendar_astrology => '藏曆星算';
 
   @override
   String calendar_day_repeated(String day) {
-    return 'Day $day (repeated)';
+    return '初$day（閏日）';
   }
 
   @override
   String calendar_day_number(String day) {
-    return 'Day $day';
+    return '第 $day 日';
   }
 
   @override
   String calendar_tibetan_year(String year) {
-    return 'Tibetan year $year';
+    return '藏曆 $year 年';
   }
 
   @override
   String calendar_show_more_count(int count) {
-    return 'Show $count more';
+    return '顯示另外 $count 項';
   }
 
   @override
-  String get calendar_observance_medicine_buddha => 'Medicine Buddha Day';
+  String get calendar_observance_medicine_buddha => '藥師佛日';
 
   @override
-  String get calendar_observance_guru_rinpoche => 'Guru Rinpoche Day';
+  String get calendar_observance_guru_rinpoche => '蓮師日';
 
   @override
-  String get calendar_observance_dakini => 'Dakini Day';
+  String get calendar_observance_dakini => '空行母日';
 
   @override
-  String get calendar_observance_losar => 'Losar · Tibetan New Year';
+  String get calendar_observance_losar => '洛薩 · 藏曆新年';
 
   @override
   String get calendar_observance_uposatha_eve => '布薩前日';
 
   @override
-  String get calendar_astrology_yours => 'Your astrology';
+  String get calendar_astrology_yours => '個人星算';
 
   @override
-  String get calendar_astrology_general => 'General astrology';
+  String get calendar_astrology_general => '當日宜忌與星算';
 
   @override
   String calendar_astrology_month(String designation) {
-    return 'Month: $designation';
+    return '月份：$designation';
   }
 
   @override
-  String get calendar_birth_sign => 'Birth sign';
+  String get calendar_birth_sign => '生肖';
 
   @override
-  String get calendar_tibetan_age => 'Tibetan age';
+  String get calendar_tibetan_age => '藏曆年齡';
 
   @override
-  String get calendar_birth_mewa => 'Birth mewa';
+  String get calendar_birth_mewa => '本命九宮';
 
   @override
-  String get calendar_la_rests_at => 'La rests at';
+  String get calendar_la_rests_at => '魂魄所在位置';
 
   @override
-  String get calendar_gu_mig_title => 'Gu-mig year';
+  String get calendar_gu_mig_title => '逢九關卡年';
 
   @override
-  String get calendar_gu_mig_body =>
-      ' — a year traditionally met with extra care and protective practice.';
+  String get calendar_gu_mig_body => '——傳統上宜格外謹慎並多修持除障護輪的一年。';
 
   @override
-  String get calendar_five_energies => 'Your five energies';
+  String get calendar_five_energies => '您的五大運勢';
 
   @override
-  String get calendar_energy => 'Energy';
+  String get calendar_energy => '能量';
 
   @override
-  String get calendar_this_year => 'This year';
+  String get calendar_this_year => '今年';
 
   @override
-  String get calendar_energy_life_force => 'Life force (sog)';
+  String get calendar_energy_life_force => '壽命（sog）';
 
   @override
-  String get calendar_energy_body => 'Body (lü)';
+  String get calendar_energy_body => '身體（lü）';
 
   @override
-  String get calendar_energy_power => 'Power (wangthang)';
+  String get calendar_energy_power => '權勢（wangthang）';
 
   @override
-  String get calendar_energy_wind_horse => 'Wind horse (lungta)';
+  String get calendar_energy_wind_horse => '風馬（lungta）';
 
   @override
-  String get calendar_energy_soul => 'Soul (la)';
+  String get calendar_energy_soul => '魂魄（la）';
 
   @override
-  String get calendar_rating_very_good => 'Very good';
+  String get calendar_rating_very_good => '極佳';
 
   @override
-  String get calendar_rating_good => 'Good';
+  String get calendar_rating_good => '佳';
 
   @override
-  String get calendar_rating_neutral => 'Neutral';
+  String get calendar_rating_neutral => '平';
 
   @override
-  String get calendar_rating_bad => 'Bad';
+  String get calendar_rating_bad => '凶';
 
   @override
-  String get calendar_rating_very_bad => 'Very bad';
+  String get calendar_rating_very_bad => '極凶';
 
   @override
-  String get calendar_days_of_week => 'Your days of the week';
+  String get calendar_days_of_week => '您的每週曜星日';
 
   @override
-  String get calendar_soul_day => 'Soul day';
+  String get calendar_soul_day => '魂魄日';
 
   @override
-  String get calendar_life_force_day => 'Life-force day';
+  String get calendar_life_force_day => '壽命日';
 
   @override
-  String get calendar_obstacle_day => 'Obstacle day';
+  String get calendar_obstacle_day => '障礙日';
 
   @override
-  String get calendar_add_birthday_prompt =>
-      'Add your birthday to see your birth sign, five energies and days of the week.';
+  String get calendar_add_birthday_prompt => '新增您的生日，即可查看生肖、五大運勢與每週曜星日。';
 
   @override
-  String get calendar_add_birthday => 'Add birthday';
+  String get calendar_add_birthday => '新增生日';
 
   @override
-  String get calendar_daily_guidance => 'Daily guidance';
+  String get calendar_daily_guidance => '每日宜忌指引';
 
   @override
-  String get calendar_lunar_mansion => 'Lunar mansion';
+  String get calendar_lunar_mansion => '星宿';
 
   @override
-  String get calendar_solar_term => 'Solar term';
+  String get calendar_solar_term => '節氣';
 
   @override
-  String get calendar_auspicious_times => 'Auspicious times';
+  String get calendar_auspicious_times => '吉時';
 
   @override
-  String get calendar_torma_offering => 'Torma offering';
+  String get calendar_torma_offering => '朵瑪供養';
 
   @override
-  String get calendar_empty_vase => 'Empty vase';
+  String get calendar_empty_vase => '空瓶方位';
 
   @override
-  String get calendar_avoid => 'Avoid';
+  String get calendar_avoid => '忌';
 
   @override
-  String get calendar_guidance_naga_day => 'Naga day';
+  String get calendar_guidance_naga_day => '龍王日';
 
   @override
-  String get calendar_guidance_flag_day => 'Prayer flags';
+  String get calendar_guidance_flag_day => '懸掛風馬旗';
 
   @override
-  String get calendar_guidance_fire_ritual => 'Fire ritual';
+  String get calendar_guidance_fire_ritual => '火供';
 
   @override
-  String get calendar_guidance_hair_cutting => 'Hair cutting';
+  String get calendar_guidance_hair_cutting => '理髮';
 
   @override
-  String get calendar_guidance_inauspicious_day => 'Inauspicious day';
+  String get calendar_guidance_inauspicious_day => '凶日';
 
   @override
-  String get calendar_status_very_auspicious => 'very auspicious';
+  String get calendar_status_very_auspicious => '大吉';
 
   @override
-  String get calendar_status_auspicious => 'auspicious';
+  String get calendar_status_auspicious => '吉';
 
   @override
-  String get calendar_status_neutral => 'neutral';
+  String get calendar_status_neutral => '平';
 
   @override
-  String get calendar_status_avoid => 'avoid';
+  String get calendar_status_avoid => '忌';
 
   @override
-  String get calendar_status_caution => 'caution';
+  String get calendar_status_caution => '宜謹慎';
 
   @override
-  String get calendar_status_not_recommended => 'not recommended';
+  String get calendar_status_not_recommended => '不宜';
 
   @override
   String calendar_guidance_tag(String type, String status) {
-    return '$type: $status';
+    return '$type：$status';
   }
 
   @override
-  String get calendar_astrology_unavailable =>
-      'Astrology isn’t available for this day yet.';
+  String get calendar_astrology_unavailable => '此日期的星算資料尚無法使用。';
 
   @override
-  String get calendar_birthday_title => 'Birthday';
+  String get calendar_birthday_title => '生日';
 
   @override
-  String get calendar_birthday_privacy =>
-      'Only you can see your birthday. It’s used for your astrology.';
+  String get calendar_birthday_privacy => '只有您能看到自己的生日，此資料僅用於計算您的個人星算。';
 
   @override
-  String get calendar_remove_birthday => 'Remove birthday';
+  String get calendar_remove_birthday => '移除生日';
 
   @override
-  String get calendar_birthday_removed => 'Birthday removed';
+  String get calendar_birthday_removed => '已移除生日';
 
   @override
-  String get calendar_offline_toast => 'You’re offline. Showing saved dates.';
+  String get calendar_offline_toast => '您目前處於離線狀態，正在顯示已儲存的日期。';
 
   @override
-  String get calendar_load_failed_toast => 'Couldn’t load the calendar.';
+  String get calendar_load_failed_toast => '無法載入日曆。';
 
   @override
-  String get calendar_try_again => 'Try again';
+  String get calendar_try_again => '再試一次';
 
   @override
   String get guest_name_title => '我們該怎麼稱呼您？';
@@ -5509,6 +5486,146 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get event_prayer_too_long => '內容太長，請縮短您的祈願';
+
+  @override
+  String get learn_tab_for_you => 'For you';
+
+  @override
+  String get learn_tab_following => 'Following';
+
+  @override
+  String get learn_like => 'Like';
+
+  @override
+  String get learn_comments => 'Comments';
+
+  @override
+  String get learn_save => 'Save';
+
+  @override
+  String get learn_saved => 'Saved';
+
+  @override
+  String get learn_share => 'Share';
+
+  @override
+  String get learn_more_options => 'More options';
+
+  @override
+  String get learn_caption_more => 'more';
+
+  @override
+  String get learn_source => 'Source';
+
+  @override
+  String learn_source_named(String title) {
+    return 'Source: $title';
+  }
+
+  @override
+  String get learn_description_open => 'Opens the description';
+
+  @override
+  String get learn_description_close => 'Close description';
+
+  @override
+  String get learn_description_likes => 'Likes';
+
+  @override
+  String get learn_join => 'Join';
+
+  @override
+  String learn_open_space(String space) {
+    return 'Open $space';
+  }
+
+  @override
+  String get learn_following_empty_title => 'Join practice spaces';
+
+  @override
+  String get learn_following_empty_body =>
+      'Posts from spaces you join show here, newest first.';
+
+  @override
+  String get learn_discover_spaces => 'Discover spaces';
+
+  @override
+  String get learn_following_guest_title => 'Sign in to follow spaces';
+
+  @override
+  String get learn_following_guest_body =>
+      'Reels from the spaces you join show here.';
+
+  @override
+  String get learn_sign_in => 'Sign in';
+
+  @override
+  String get learn_feed_empty_title => 'Nothing to watch yet';
+
+  @override
+  String get learn_feed_empty_body =>
+      'Short teachings from practice spaces will show here.';
+
+  @override
+  String get learn_feed_error => 'Couldn\'t load teachings';
+
+  @override
+  String get learn_retry => 'Try again';
+
+  @override
+  String get learn_comments_empty => 'No comments yet. Start the conversation.';
+
+  @override
+  String get learn_comments_error => 'Couldn\'t load comments';
+
+  @override
+  String get learn_comment_delete => 'Delete comment';
+
+  @override
+  String get learn_comment_delete_not_yours =>
+      'You can only delete your own comments';
+
+  @override
+  String get learn_not_interested => 'Not interested';
+
+  @override
+  String get learn_not_interested_done => 'You\'ll see fewer posts like this';
+
+  @override
+  String get learn_undo => 'Undo';
+
+  @override
+  String get learn_report => 'Report';
+
+  @override
+  String get learn_report_sent =>
+      'Thanks. The space\'s moderators will review it.';
+
+  @override
+  String get learn_auto_advance => 'Auto-advance';
+
+  @override
+  String get learn_auto_advance_body => 'Go to the next post when one ends';
+
+  @override
+  String get learn_action_failed => 'Something went wrong. Please try again.';
+
+  @override
+  String learn_image_label(int index, int total) {
+    return 'Image $index of $total';
+  }
+
+  @override
+  String get learn_play => 'Play';
+
+  @override
+  String get learn_scrub_hint => 'Drag to seek · hold right edge for 2x';
+
+  @override
+  String get learn_speed_2x => '2x';
+
+  @override
+  String get learn_clean_view_exit => 'Show post details and buttons';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hans`).
@@ -6265,6 +6382,24 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get onboarding_tradition_show_all_title => '显示所有内容';
 
   @override
+  String get onboarding_live_events_title => '正在进行的活动：';
+
+  @override
+  String get onboarding_live_events_subtitle => '轻点活动即可加入。';
+
+  @override
+  String get onboarding_live_events_live_now => '正在直播';
+
+  @override
+  String get onboarding_live_events_maybe_later => '稍后再说';
+
+  @override
+  String get onboarding_live_events_empty => '当前没有正在直播的活动。您稍后可以在“社群”中查找活动。';
+
+  @override
+  String get onboarding_live_events_join_failed => '无法加入此活动，请再试一次。';
+
+  @override
   String get plan_go_to_practice => '前往修持计划';
 
   @override
@@ -6304,6 +6439,9 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get see_all => '查看全部';
 
   @override
+  String get see_more => '查看更多';
+
+  @override
   String get connect_groups_load_error => '无法加载社群，\n请检查网络连接后重试';
 
   @override
@@ -6320,6 +6458,9 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get connect_tab_groups => '社群';
+
+  @override
+  String get connect_landing_title => '与您的佛教社群建立联结';
 
   @override
   String get connect_looking_for => '正在寻找';
@@ -6444,6 +6585,9 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get home_group_events => '精选活动';
+
+  @override
+  String get home_community_feed => '社群动态';
 
   @override
   String get home_poems => '诗偈';
@@ -6676,6 +6820,9 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get collection_audio_versions => '音频版本';
 
   @override
+  String get playback_speed => '播放速度';
+
+  @override
   String get author => '作者';
 
   @override
@@ -6750,6 +6897,12 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get routine_load_error => '无法加载。请检查您的网络连接，然后再试一次。';
+
+  @override
+  String get routine_time_conflict => '此时间已在您的日常修持中，请选择其他时间。';
+
+  @override
+  String get routine_already_exists => '您已有日常修持安排，请关闭此页面后重新打开。';
 
   @override
   String get routine_empty_block_title_singular => '空白时段';
@@ -6932,6 +7085,18 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get chants_error_server_message => '目前无法加载持诵，请稍后再试。';
 
   @override
+  String get error_offline_message => '没有网络连接。请检查网络连接后重试。';
+
+  @override
+  String get error_server_message => '我们这边出了点问题，请稍后再试。';
+
+  @override
+  String get error_no_permission => '您没有执行此操作的权限。';
+
+  @override
+  String get error_too_many_requests => '尝试次数过多，请稍候片刻再试。';
+
+  @override
   String get somethingWrong => '出了点问题，请检查您的连接并重试';
 
   @override
@@ -7067,6 +7232,18 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get settings_edit_profile => '编辑个人资料';
 
   @override
+  String get settings_signed_in_with_google => '已使用 Google 登录';
+
+  @override
+  String get settings_signed_in_with_apple => '已使用 Apple 登录';
+
+  @override
+  String get settings_signed_in_with_phone => '已使用手机号登录';
+
+  @override
+  String get settings_signed_in_as => '当前登录账号';
+
+  @override
   String get settings_theme => '主题';
 
   @override
@@ -7080,6 +7257,9 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get edit_profile_save => '保存';
+
+  @override
+  String get edit_profile_display_name => '显示名称';
 
   @override
   String get edit_profile_bio => '自我介绍';
@@ -7280,6 +7460,9 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get calendar_choose_calendar => '选择日历';
+
+  @override
+  String get settings_calendar_row => '日历';
 
   @override
   String get calendar_tradition_vajrayana => '金刚乘';
@@ -7832,6 +8015,9 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get group_accumulator_join_error => '无法加入计数统计，请再试一次';
 
   @override
+  String get group_accumulator_practice_unavailable => '暂时无法打开此修持。';
+
+  @override
   String get group_accumulator_join_before_practice => '先加入本共修计数活动，再将它加入您的修持计划';
 
   @override
@@ -7841,6 +8027,12 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get group_accumulator_leaderboard => '排行榜';
+
+  @override
+  String get group_accumulator_everyone => '所有人';
+
+  @override
+  String get group_accumulator_me => '我';
 
   @override
   String get group_accumulator_my_contributions => '我的贡献';
@@ -7868,6 +8060,37 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get group_accumulator_finish_session => '结束此次持诵';
+
+  @override
+  String get group_accumulator_completed_recitations => '您已完成的持诵次数';
+
+  @override
+  String get group_accumulator_recite_again => '再诵一遍';
+
+  @override
+  String get group_accumulator_finish_and_count => '完成并计数';
+
+  @override
+  String get group_accumulator_finish_without_counting => '完成但不计数';
+
+  @override
+  String group_accumulator_recitations_counted(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '已计入 $count 次持诵',
+      one: '已计入 1 次持诵',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String group_accumulator_recitation_count_badge(int count) {
+    return '×$count';
+  }
+
+  @override
+  String get undo => '撤销';
 
   @override
   String get group_accumulator_offline_recitation => '线下持诵';
@@ -7946,6 +8169,12 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String verse_likes_title(int count) {
     return '点赞 · $count';
   }
+
+  @override
+  String get likes_title => '赞';
+
+  @override
+  String get likes_empty => '暂无点赞';
 
   @override
   String get verse_like_failed => '无法更新点赞，请再试一次';
@@ -8257,6 +8486,9 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get group_chat_load_failed => '无法加载消息';
 
   @override
+  String get chat_room_closed => '此聊天已关闭。';
+
+  @override
   String get group_chat_message_not_found => '此消息已不在聊天中';
 
   @override
@@ -8397,6 +8629,193 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get group_chat_reply_parent_gone => '该消息已无法使用，因此已移除引用。请重新发送以发布您的消息';
+
+  @override
+  String get group_chat_preview_photo => '图片';
+
+  @override
+  String group_chat_preview_photos(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 张图片',
+      one: '1 张图片',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get group_chat_preview_video => '视频';
+
+  @override
+  String group_chat_preview_videos(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 个视频',
+      one: '1 个视频',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get group_chat_preview_media => '媒体';
+
+  @override
+  String get group_chat_media_upload_failed => '无法上传媒体，请再试一次';
+
+  @override
+  String group_chat_media_sending(int current, int total) {
+    return '正在发送第 $current/$total 项';
+  }
+
+  @override
+  String get group_chat_media_failed => '失败';
+
+  @override
+  String get group_chat_media_share_title => '在聊天中分享';
+
+  @override
+  String get group_chat_media_gallery => '相册';
+
+  @override
+  String get group_chat_media_camera => '相机';
+
+  @override
+  String get group_chat_media_photo => '图片';
+
+  @override
+  String get group_chat_media_video => '视频';
+
+  @override
+  String get group_chat_media_caption_hint => '发消息…';
+
+  @override
+  String get group_chat_media_camera_caption_hint => '添加说明…';
+
+  @override
+  String get group_chat_media_send => '发送';
+
+  @override
+  String get group_chat_media_limited_access => '仅显示您允许访问的照片。';
+
+  @override
+  String get group_chat_media_select_more => '选择更多';
+
+  @override
+  String get group_chat_media_permission_title => '允许访问照片';
+
+  @override
+  String get group_chat_media_permission_body => '请在“设置”中允许访问您的照片，以便分享图片和视频。';
+
+  @override
+  String get group_chat_media_open_settings => '打开设置';
+
+  @override
+  String get group_chat_media_empty => '此设备上未找到照片或视频。';
+
+  @override
+  String get group_chat_media_empty_limited => '您允许访问的照片暂不在此处。';
+
+  @override
+  String get group_chat_media_unreadable => '部分项目无法加载，已取消选择。请重新选择或发送其余项目。';
+
+  @override
+  String group_chat_media_photo_limit(int count) {
+    return '最多可选择 $count 张照片。';
+  }
+
+  @override
+  String group_chat_media_mixed_selection(int count) {
+    return '最多发送 $count 张照片，或单独发送一个视频。';
+  }
+
+  @override
+  String get group_chat_media_video_unreadable => '无法打开此视频，请选择其他视频。';
+
+  @override
+  String get group_chat_media_error_photo_too_large => '此照片压缩后仍过大，无法发送。';
+
+  @override
+  String get group_chat_media_error_too_large => '此文件过大，无法发送。';
+
+  @override
+  String group_chat_media_error_too_long(String max) {
+    return '视频时长不能超过 $max。';
+  }
+
+  @override
+  String get group_chat_media_error_unsupported => '无法发送此文件类型。';
+
+  @override
+  String get group_chat_media_error_rate_limited => '您分享的照片和视频过多，请稍后再试。';
+
+  @override
+  String get group_chat_media_error_disabled => '此聊天已关闭发送照片和视频功能。';
+
+  @override
+  String get group_chat_media_video_busy => '另一个视频仍在准备中，请稍后再试。';
+
+  @override
+  String group_chat_media_video_too_large(String size, int max) {
+    return '此视频大小为 $size MB，视频上限为 $max MB，无法添加。';
+  }
+
+  @override
+  String group_chat_media_video_too_long(String duration, String max) {
+    return '此视频时长为 $duration，视频上限为 $max，无法添加。';
+  }
+
+  @override
+  String group_chat_media_camera_too_large(String size, int max) {
+    return '此视频大小为 $size MB，视频上限为 $max MB，请录制较短的片段。';
+  }
+
+  @override
+  String group_chat_media_camera_too_long(String duration, String max) {
+    return '此视频时长为 $duration，视频上限为 $max，请录制较短的片段。';
+  }
+
+  @override
+  String group_chat_media_position(int index, int total) {
+    return '第 $index/$total 项';
+  }
+
+  @override
+  String get group_chat_media_download => '下载';
+
+  @override
+  String get group_chat_media_saved => '已保存到相册';
+
+  @override
+  String get group_chat_media_save_failed => '无法保存，请再试一次';
+
+  @override
+  String get group_chat_media_save_denied => '请在“设置”中允许访问照片以保存';
+
+  @override
+  String get group_chat_media_mute => '静音';
+
+  @override
+  String get group_chat_media_unmute => '取消静音';
+
+  @override
+  String get group_chat_browser_open_external => '在浏览器中打开';
+
+  @override
+  String get group_chat_browser_copy_link => '复制链接';
+
+  @override
+  String get group_chat_browser_link_copied => '已复制链接';
+
+  @override
+  String get group_chat_browser_back => '返回';
+
+  @override
+  String get group_chat_browser_forward => '前进';
+
+  @override
+  String get group_chat_browser_load_failed => '无法加载此页面';
 
   @override
   String get group_tab_posts => '贴文';
@@ -8590,6 +9009,12 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get event_prayer_closed => '本活动的回向名单已关闭';
 
   @override
+  String get group_prayer_closed => '此社群的祈愿请求已关闭';
+
+  @override
+  String get group_prayer_delete_body => '此祈愿将从该社群所有成员的视图中移除。';
+
+  @override
   String get event_prayer_pray => '回向祈愿';
 
   @override
@@ -8695,6 +9120,94 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get event_prayer_translated => '已翻译';
+
+  @override
+  String get event_prayer_sort_mine => '我的祈愿';
+
+  @override
+  String get event_prayer_section_active => '进行中';
+
+  @override
+  String get event_prayer_section_accomplished => '已圆满';
+
+  @override
+  String get event_prayer_mark_accomplished => '已圆满';
+
+  @override
+  String get event_prayer_mark_active => '标为进行中';
+
+  @override
+  String get event_prayer_mine_empty_title => '您尚未发布祈愿请求';
+
+  @override
+  String get event_prayer_mine_empty_body => '您在此发布的祈愿请求会显示在这个列表中';
+
+  @override
+  String get event_prayer_update_failed => '无法更新此祈愿请求';
+
+  @override
+  String get event_prayer_find => '为您寻找一份祈愿';
+
+  @override
+  String get event_prayer_random => '随机';
+
+  @override
+  String get event_prayer_finding => '正在寻找祈福请求...';
+
+  @override
+  String get event_prayer_found => '此人需要您的祈愿';
+
+  @override
+  String get event_prayer_skip => '跳过';
+
+  @override
+  String get event_prayer_next => '下一个祈愿请求';
+
+  @override
+  String get event_prayer_be_first => '成为第一个为其祈愿的人';
+
+  @override
+  String get event_prayer_random_empty_title => '暂无可查找的祈愿';
+
+  @override
+  String get event_prayer_random_empty_body => '目前还没有其他人在此发布祈愿请求';
+
+  @override
+  String get event_prayer_random_failed => '无法找到祈愿';
+
+  @override
+  String event_prayer_people_count(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 人',
+      one: '1 人',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String event_prayer_prayers_count(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 次祈愿',
+      one: '1 次祈愿',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get me_prayer_requests => '我的祈愿请求';
+
+  @override
+  String get me_prayer_requests_empty_title => '暂无祈愿请求';
+
+  @override
+  String get me_prayer_requests_empty_body => '您在社群和活动中发布的祈愿请求会显示在这里';
+
+  @override
+  String get me_prayer_delete_body => '此祈愿将从该社群或活动所有成员的视图中移除。';
 
   @override
   String get recitation_live_sync => '同步';
@@ -9597,6 +10110,9 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get timer_new_title => '新计时器';
 
   @override
+  String get timer_title_hint => '标题...';
+
+  @override
   String get timer_edit_title => '编辑计时器';
 
   @override
@@ -9633,6 +10149,9 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get timer_duration_must_be_greater_than_error => '时长必须大于 0';
 
   @override
+  String get timer_duplicate_setup => '已存在相同时长、声音和标题的计时。';
+
+  @override
   String get splash_tagline_1 => '我们佛弟子一起修持';
 
   @override
@@ -9648,7 +10167,38 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get timer_duration_hours => '小时';
 
   @override
+  String get timer_duration_hr => '小时';
+
+  @override
   String get timer_duration_sec => '秒';
+
+  @override
+  String get timer_resume => '继续';
+
+  @override
+  String get timer_paused_caption => '已暂停 · 轻点继续';
+
+  @override
+  String get timer_discard_title => '放弃此次修持？';
+
+  @override
+  String timer_discard_message(String elapsed) {
+    return '您本次 $elapsed 的修持记录将不会被保存';
+  }
+
+  @override
+  String get timer_save_session => '保存修持';
+
+  @override
+  String get timer_session_saved => '修持已保存';
+
+  @override
+  String get timer_session_complete => '修持完成';
+
+  @override
+  String timer_saved_to_practice(String elapsed) {
+    return '$elapsed · 已保存至您的日常修持';
+  }
 
   @override
   String get reader_display_title => '显示';
@@ -10218,7 +10768,256 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get space_practices_drafts_load_failed => '无法加载持诵集草稿。';
 
   @override
+  String get calendar_settings_title => '日历设置';
+
+  @override
+  String get calendar_menu_calendars => '日历';
+
+  @override
+  String get calendar_menu_birthday => '生日';
+
+  @override
+  String get calendar_choose_calendars => '选择日历';
+
+  @override
+  String calendar_default_label(String name) {
+    return '$name（默认）';
+  }
+
+  @override
+  String get calendar_from_your_groups => '来自您的社群';
+
+  @override
+  String calendar_intro_calendars(String names, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$names日历',
+      one: '$names日历',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String calendar_list_and(String first, String last) {
+    return '$first和$last';
+  }
+
+  @override
+  String get calendar_change => '更改';
+
+  @override
+  String get calendar_more_options => '更多选项';
+
+  @override
+  String get calendar_todays_astrology => '今日藏历星象';
+
+  @override
+  String get calendar_astrology => '藏历星象';
+
+  @override
+  String calendar_day_repeated(String day) {
+    return '第 $day 日（闰日）';
+  }
+
+  @override
+  String calendar_day_number(String day) {
+    return '第 $day 日';
+  }
+
+  @override
+  String calendar_tibetan_year(String year) {
+    return '藏历 $year 年';
+  }
+
+  @override
+  String calendar_show_more_count(int count) {
+    return '再显示 $count 项';
+  }
+
+  @override
+  String get calendar_observance_medicine_buddha => '药师佛日';
+
+  @override
+  String get calendar_observance_guru_rinpoche => '莲师日';
+
+  @override
+  String get calendar_observance_dakini => '空行母日';
+
+  @override
+  String get calendar_observance_losar => '洛萨 · 藏历新年';
+
+  @override
   String get calendar_observance_uposatha_eve => '布萨前日';
+
+  @override
+  String get calendar_astrology_yours => '个人星象';
+
+  @override
+  String get calendar_astrology_general => '通用星象';
+
+  @override
+  String calendar_astrology_month(String designation) {
+    return '月份：$designation';
+  }
+
+  @override
+  String get calendar_birth_sign => '本命生肖';
+
+  @override
+  String get calendar_tibetan_age => '藏历年龄';
+
+  @override
+  String get calendar_birth_mewa => '本命九宫';
+
+  @override
+  String get calendar_la_rests_at => '魂驻位置';
+
+  @override
+  String get calendar_gu_mig_title => '九宫障碍年';
+
+  @override
+  String get calendar_gu_mig_body => '——传统上需格外留意并多行护佑修持的年份。';
+
+  @override
+  String get calendar_five_energies => '您的五大运势';
+
+  @override
+  String get calendar_energy => '运势';
+
+  @override
+  String get calendar_this_year => '今年';
+
+  @override
+  String get calendar_energy_life_force => '命（Sog）';
+
+  @override
+  String get calendar_energy_body => '身（Lü）';
+
+  @override
+  String get calendar_energy_power => '权势（Wangthang）';
+
+  @override
+  String get calendar_energy_wind_horse => '风马（Lungta）';
+
+  @override
+  String get calendar_energy_soul => '魂（La）';
+
+  @override
+  String get calendar_rating_very_good => '极佳';
+
+  @override
+  String get calendar_rating_good => '良好';
+
+  @override
+  String get calendar_rating_neutral => '平平';
+
+  @override
+  String get calendar_rating_bad => '欠佳';
+
+  @override
+  String get calendar_rating_very_bad => '极差';
+
+  @override
+  String get calendar_days_of_week => '您的每周吉凶日';
+
+  @override
+  String get calendar_soul_day => '魂日';
+
+  @override
+  String get calendar_life_force_day => '命日';
+
+  @override
+  String get calendar_obstacle_day => '障碍日';
+
+  @override
+  String get calendar_add_birthday_prompt => '添加您的生日，即可查看本命生肖、五大运势和每周吉凶日。';
+
+  @override
+  String get calendar_add_birthday => '添加生日';
+
+  @override
+  String get calendar_daily_guidance => '每日宜忌';
+
+  @override
+  String get calendar_lunar_mansion => '星宿';
+
+  @override
+  String get calendar_solar_term => '节气';
+
+  @override
+  String get calendar_auspicious_times => '吉时';
+
+  @override
+  String get calendar_torma_offering => '朵玛供养';
+
+  @override
+  String get calendar_empty_vase => '空瓶方位';
+
+  @override
+  String get calendar_avoid => '忌';
+
+  @override
+  String get calendar_guidance_naga_day => '龙王日';
+
+  @override
+  String get calendar_guidance_flag_day => '挂经幡';
+
+  @override
+  String get calendar_guidance_fire_ritual => '火供';
+
+  @override
+  String get calendar_guidance_hair_cutting => '理发';
+
+  @override
+  String get calendar_guidance_inauspicious_day => '凶日';
+
+  @override
+  String get calendar_status_very_auspicious => '大吉';
+
+  @override
+  String get calendar_status_auspicious => '吉';
+
+  @override
+  String get calendar_status_neutral => '平';
+
+  @override
+  String get calendar_status_avoid => '忌';
+
+  @override
+  String get calendar_status_caution => '慎行';
+
+  @override
+  String get calendar_status_not_recommended => '不宜';
+
+  @override
+  String calendar_guidance_tag(String type, String status) {
+    return '$type：$status';
+  }
+
+  @override
+  String get calendar_astrology_unavailable => '当日暂无星象信息。';
+
+  @override
+  String get calendar_birthday_title => '生日';
+
+  @override
+  String get calendar_birthday_privacy => '仅您自己可见，仅用于计算您的个人星象。';
+
+  @override
+  String get calendar_remove_birthday => '移除生日';
+
+  @override
+  String get calendar_birthday_removed => '已移除生日';
+
+  @override
+  String get calendar_offline_toast => '您当前处于离线状态，正在显示已保存的日期。';
+
+  @override
+  String get calendar_load_failed_toast => '无法加载日历。';
+
+  @override
+  String get calendar_try_again => '再试一次';
 
   @override
   String get guest_name_title => '我们该怎么称呼您？';

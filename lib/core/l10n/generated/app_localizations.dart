@@ -12,6 +12,7 @@ import 'app_localizations_mn.dart';
 import 'app_localizations_mr.dart';
 import 'app_localizations_my.dart';
 import 'app_localizations_ne.dart';
+import 'app_localizations_si.dart';
 import 'app_localizations_th.dart';
 import 'app_localizations_vi.dart';
 import 'app_localizations_zh.dart';
@@ -109,6 +110,7 @@ abstract class AppLocalizations {
     Locale('mr'),
     Locale('my'),
     Locale('ne'),
+    Locale('si'),
     Locale('th'),
     Locale('vi'),
     Locale('zh'),
@@ -2395,6 +2397,18 @@ abstract class AppLocalizations {
   /// **'Unable to load. Check your connection and try again'**
   String get routine_load_error;
 
+  /// No description provided for @routine_time_conflict.
+  ///
+  /// In en, this message translates to:
+  /// **'This time is already taken in your routine. Choose a different time.'**
+  String get routine_time_conflict;
+
+  /// No description provided for @routine_already_exists.
+  ///
+  /// In en, this message translates to:
+  /// **'You already have a routine. Close this screen and open it again.'**
+  String get routine_already_exists;
+
   /// No description provided for @routine_empty_block_title_singular.
   ///
   /// In en, this message translates to:
@@ -2730,6 +2744,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Chants can\'t be loaded right now. Please try again later.'**
   String get chants_error_server_message;
+
+  /// No description provided for @error_offline_message.
+  ///
+  /// In en, this message translates to:
+  /// **'No connection. Check your internet and try again.'**
+  String get error_offline_message;
+
+  /// No description provided for @error_server_message.
+  ///
+  /// In en, this message translates to:
+  /// **'Something went wrong on our side. Please try again later.'**
+  String get error_server_message;
+
+  /// No description provided for @error_no_permission.
+  ///
+  /// In en, this message translates to:
+  /// **'You don\'t have permission to do this.'**
+  String get error_no_permission;
+
+  /// No description provided for @error_too_many_requests.
+  ///
+  /// In en, this message translates to:
+  /// **'Too many attempts. Please wait a moment and try again.'**
+  String get error_too_many_requests;
 
   /// No description provided for @somethingWrong.
   ///
@@ -5776,6 +5814,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Events'**
   String get group_tab_events;
+
+  /// Space profile: tab with the space's reels (short videos and image carousels) as a grid
+  ///
+  /// In en, this message translates to:
+  /// **'Learn'**
+  String get group_tab_learn;
+
+  /// Space profile, Learn tab: title when the space has published no reels
+  ///
+  /// In en, this message translates to:
+  /// **'No reels yet'**
+  String get group_learn_empty_title;
+
+  /// Space profile, Learn tab: line under the empty title
+  ///
+  /// In en, this message translates to:
+  /// **'Short videos and carousels this space publishes appear here'**
+  String get group_learn_empty_message;
+
+  /// Space profile, Learn tab: the reels failed to load
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to load reels. Please try again'**
+  String get group_learn_load_error;
+
+  /// Space profile, Learn tab: screen-reader label of a grid tile whose reel has no caption
+  ///
+  /// In en, this message translates to:
+  /// **'Reel'**
+  String get group_learn_reel;
+
+  /// Space profile, Learn tab: screen-reader label of a tile's view count; count is already formatted (1.2K)
+  ///
+  /// In en, this message translates to:
+  /// **'{count} views'**
+  String group_learn_views(String count);
+
+  /// Space profile, Learn tab: label over the reel the viewer was watching in the Learn feed before opening the space
+  ///
+  /// In en, this message translates to:
+  /// **'Just watched'**
+  String get learn_just_watched;
 
   /// No description provided for @group_posts_empty_title.
   ///
@@ -9926,6 +10006,264 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Too long — please shorten your request'**
   String get event_prayer_too_long;
+
+  /// Learn feed tab: ranked reels from all spaces
+  ///
+  /// In en, this message translates to:
+  /// **'For you'**
+  String get learn_tab_for_you;
+
+  /// Learn feed tab: reels from spaces the user joined
+  ///
+  /// In en, this message translates to:
+  /// **'Following'**
+  String get learn_tab_following;
+
+  /// Learn reel rail: like button label for screen readers
+  ///
+  /// In en, this message translates to:
+  /// **'Like'**
+  String get learn_like;
+
+  /// Learn reel rail and comments sheet title
+  ///
+  /// In en, this message translates to:
+  /// **'Comments'**
+  String get learn_comments;
+
+  /// Learn reel rail: save button label
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get learn_save;
+
+  /// Learn reel rail: save button label once saved
+  ///
+  /// In en, this message translates to:
+  /// **'Saved'**
+  String get learn_saved;
+
+  /// Learn reel rail: share button label
+  ///
+  /// In en, this message translates to:
+  /// **'Share'**
+  String get learn_share;
+
+  /// Learn reel rail: the ••• button, for screen readers
+  ///
+  /// In en, this message translates to:
+  /// **'More options'**
+  String get learn_more_options;
+
+  /// Learn reel caption: expands a clipped caption, after an ellipsis
+  ///
+  /// In en, this message translates to:
+  /// **'more'**
+  String get learn_caption_more;
+
+  /// Learn reel rail button that opens the source the reel was cut from — a text, a plan or the full video
+  ///
+  /// In en, this message translates to:
+  /// **'Source'**
+  String get learn_source;
+
+  /// Learn reel rail: screen-reader label for the Source button, with the source's title
+  ///
+  /// In en, this message translates to:
+  /// **'Source: {title}'**
+  String learn_source_named(String title);
+
+  /// Learn reel caption: screen reader hint for tapping the one-line caption, which opens the description panel
+  ///
+  /// In en, this message translates to:
+  /// **'Opens the description'**
+  String get learn_description_open;
+
+  /// Learn reel description panel: the X button, and tapping the shrunken video above the panel
+  ///
+  /// In en, this message translates to:
+  /// **'Close description'**
+  String get learn_description_close;
+
+  /// Learn reel description panel: label under the like count in the stats row
+  ///
+  /// In en, this message translates to:
+  /// **'Likes'**
+  String get learn_description_likes;
+
+  /// Learn reel: join the space that posted the reel
+  ///
+  /// In en, this message translates to:
+  /// **'Join'**
+  String get learn_join;
+
+  /// Learn reel: screen-reader label for the space avatar and name
+  ///
+  /// In en, this message translates to:
+  /// **'Open {space}'**
+  String learn_open_space(String space);
+
+  /// Learn Following tab: empty state title
+  ///
+  /// In en, this message translates to:
+  /// **'Join practice spaces'**
+  String get learn_following_empty_title;
+
+  /// Learn Following tab: empty state text
+  ///
+  /// In en, this message translates to:
+  /// **'Posts from spaces you join show here, newest first.'**
+  String get learn_following_empty_body;
+
+  /// Learn Following tab: button to the space list
+  ///
+  /// In en, this message translates to:
+  /// **'Discover spaces'**
+  String get learn_discover_spaces;
+
+  /// Learn Following tab for guests: title
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to follow spaces'**
+  String get learn_following_guest_title;
+
+  /// Learn Following tab for guests: text
+  ///
+  /// In en, this message translates to:
+  /// **'Reels from the spaces you join show here.'**
+  String get learn_following_guest_body;
+
+  /// Learn Following tab for guests: button
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in'**
+  String get learn_sign_in;
+
+  /// Learn For you tab: no reels at all
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing to watch yet'**
+  String get learn_feed_empty_title;
+
+  /// Learn For you tab: no reels at all, text
+  ///
+  /// In en, this message translates to:
+  /// **'Short teachings from practice spaces will show here.'**
+  String get learn_feed_empty_body;
+
+  /// Learn feed: the first page failed
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load teachings'**
+  String get learn_feed_error;
+
+  /// Learn feed: retry button
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get learn_retry;
+
+  /// Learn comments sheet: no comments
+  ///
+  /// In en, this message translates to:
+  /// **'No comments yet. Start the conversation.'**
+  String get learn_comments_empty;
+
+  /// Learn comments sheet: load failed
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load comments'**
+  String get learn_comments_error;
+
+  /// Learn comments sheet: delete your own comment
+  ///
+  /// In en, this message translates to:
+  /// **'Delete comment'**
+  String get learn_comment_delete;
+
+  /// Learn comments sheet: the server refused to delete a comment because it is someone else's
+  ///
+  /// In en, this message translates to:
+  /// **'You can only delete your own comments'**
+  String get learn_comment_delete_not_yours;
+
+  /// Learn more sheet: hide this reel and show fewer like it
+  ///
+  /// In en, this message translates to:
+  /// **'Not interested'**
+  String get learn_not_interested;
+
+  /// Learn: snackbar after Not interested
+  ///
+  /// In en, this message translates to:
+  /// **'You\'ll see fewer posts like this'**
+  String get learn_not_interested_done;
+
+  /// Learn: undo button in a snackbar
+  ///
+  /// In en, this message translates to:
+  /// **'Undo'**
+  String get learn_undo;
+
+  /// Learn more sheet: report the reel
+  ///
+  /// In en, this message translates to:
+  /// **'Report'**
+  String get learn_report;
+
+  /// Learn: snackbar after a report is sent
+  ///
+  /// In en, this message translates to:
+  /// **'Thanks. The space\'s moderators will review it.'**
+  String get learn_report_sent;
+
+  /// Learn more sheet: setting title
+  ///
+  /// In en, this message translates to:
+  /// **'Auto-advance'**
+  String get learn_auto_advance;
+
+  /// Learn more sheet: setting subtitle
+  ///
+  /// In en, this message translates to:
+  /// **'Go to the next post when one ends'**
+  String get learn_auto_advance_body;
+
+  /// Learn: an action (like, save, join, comment) failed
+  ///
+  /// In en, this message translates to:
+  /// **'Something went wrong. Please try again.'**
+  String get learn_action_failed;
+
+  /// Learn carousel: screen-reader label for an image with no alt text
+  ///
+  /// In en, this message translates to:
+  /// **'Image {index} of {total}'**
+  String learn_image_label(int index, int total);
+
+  /// Learn video: screen-reader label of the play button
+  ///
+  /// In en, this message translates to:
+  /// **'Play'**
+  String get learn_play;
+
+  /// Learn video, paused: how to seek and speed up
+  ///
+  /// In en, this message translates to:
+  /// **'Drag to seek · hold right edge for 2x'**
+  String get learn_scrub_hint;
+
+  /// Learn video: badge while the right edge is held for double speed
+  ///
+  /// In en, this message translates to:
+  /// **'2x'**
+  String get learn_speed_2x;
+
+  /// Learn feed, clean view (pinched in so only the video shows): screen-reader label of the bottom-right button that brings the post details and buttons back
+  ///
+  /// In en, this message translates to:
+  /// **'Show post details and buttons'**
+  String get learn_clean_view_exit;
 }
 
 class _AppLocalizationsDelegate
@@ -9946,6 +10284,7 @@ class _AppLocalizationsDelegate
     'mr',
     'my',
     'ne',
+    'si',
     'th',
     'vi',
     'zh',
@@ -9984,6 +10323,8 @@ AppLocalizations lookupAppLocalizations(Locale locale) {
       return AppLocalizationsMy();
     case 'ne':
       return AppLocalizationsNe();
+    case 'si':
+      return AppLocalizationsSi();
     case 'th':
       return AppLocalizationsTh();
     case 'vi':

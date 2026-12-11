@@ -48,8 +48,6 @@ class AppAssets {
   static const IconData exploreSelected = PhosphorIconsFill.magnifyingGlass;
   static const IconData exploreUnselected =
       PhosphorIconsRegular.magnifyingGlass;
-  static const IconData textsSelected = PhosphorIconsFill.bookOpenText;
-  static const IconData textsUnselected = PhosphorIconsRegular.bookOpenText;
   // Practice draws its own icon: see MeditationIcon.
   static const IconData settingsSelected = PhosphorIconsFill.gearSix;
   static const IconData settingsUnselected = PhosphorIconsRegular.gearSix;
@@ -104,6 +102,9 @@ class AppAssets {
   static const IconData heartFill = PhosphorIconsFill.heart;
   static const IconData chatCircle = PhosphorIconsRegular.chatCircle;
   static const IconData chatCircleDots = PhosphorIconsRegular.chatCircleDots;
+
+  /// Learn reel rail: opens the source a reel was cut from.
+  static const IconData reelSource = PhosphorIconsRegular.bookOpenText;
   static const IconData rows = PhosphorIconsRegular.rows;
   static const IconData x = PhosphorIconsRegular.x;
   static const IconData microphone = PhosphorIconsFill.microphone;
@@ -133,6 +134,8 @@ class AppAssets {
   static const IconData minusCircle = PhosphorIconsRegular.minusCircle;
   static const IconData play = PhosphorIconsFill.play;
   static const IconData pause = PhosphorIconsFill.pause;
+  /// Learn feed: leave clean view (post info and buttons hidden).
+  static const IconData cornersIn = PhosphorIconsRegular.cornersIn;
   static const IconData list = PhosphorIconsRegular.list;
   static const IconData squaresFour = PhosphorIconsRegular.squaresFour;
   static const IconData trash = PhosphorIconsRegular.trash;

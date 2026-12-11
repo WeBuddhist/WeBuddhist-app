@@ -472,8 +472,10 @@ class _PracticeSearchScreenState extends ConsumerState<PracticeSearchScreen> {
         else if (accumulationsLoading)
           section(
             l10n.practice_space_accumulations,
-            const _CardRailSkeleton(
-              height: PracticeSpaceAccumulatorCard.railImageHeight + 110,
+            _CardRailSkeleton(
+              height: PracticeSpaceAccumulatorCard.skeletonRailHeight(
+                MediaQuery.textScalerOf(context),
+              ),
             ),
           ),
         if (books.isNotEmpty)

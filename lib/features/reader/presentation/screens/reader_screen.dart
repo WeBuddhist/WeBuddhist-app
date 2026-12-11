@@ -5,6 +5,7 @@ import 'package:flutter_pecha/core/analytics/media_analytics.dart';
 import 'package:flutter_pecha/core/config/router/app_router.dart';
 import 'package:flutter_pecha/core/config/router/app_routes.dart';
 import 'package:flutter_pecha/core/error/load_error_kind.dart';
+import 'package:flutter_pecha/core/error/user_error_text.dart';
 import 'package:flutter_pecha/core/utils/app_logger.dart';
 import 'package:flutter_pecha/core/widgets/slide_away_header.dart';
 import 'package:flutter_pecha/features/group_chat/presentation/widgets/prayer_requests_button.dart';
@@ -1068,6 +1069,10 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen>
         ),
         LoadErrorKind.missing ||
         null => (localizations.no_content, localizations.noContentAvailable),
+        final LoadErrorKind kind => (
+          localizations.error_server_title,
+          loadErrorKindText(localizations, kind),
+        ),
       };
       return _buildStatusView(
         context,

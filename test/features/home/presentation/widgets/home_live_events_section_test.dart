@@ -104,12 +104,9 @@ void main() {
         MaterialApp(
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
-          home: Scaffold(
-            body: SizedBox(
-              height: HomeLiveEventsSection.cardHeight,
-              child: card,
-            ),
-          ),
+          // Taller than the card needs, as a page with a longer line under
+          // another event's stream is.
+          home: Scaffold(body: SizedBox(height: 400, child: card)),
         ),
       );
     }
@@ -138,6 +135,75 @@ void main() {
       await tester.tap(find.byType(HomeLiveEventCard));
       expect(taps, 1);
     });
+
+    testWidgets('shows the space avatar and title below, no description', (
+      tester,
+    ) async {
+      var taps = 0;
+      await pumpCard(
+        tester,
+        HomeLiveEventCard(
+          event: const GroupEvent(
+            id: 'e3',
+            groupId: 'g1',
+            title: 'Morning prayers',
+            description: 'Chanting the Heart Sutra',
+            groupName: 'Sera Monastery',
+          ),
+          onTap: () => taps++,
+        ),
+      );
+      expect(find.byType(HomeLiveEventInfo), findsOneWidget);
+      expect(find.byType(CircleAvatar), findsOneWidget);
+      expect(find.text('Morning prayers'), findsOneWidget);
+      expect(find.text('Chanting the Heart Sutra'), findsNothing);
+      expect(find.text('Sera Monastery'), findsNothing);
+
+      await tester.tap(find.text('Morning prayers'));
+      expect(taps, 1);
+    });
+
+    testWidgets('the stream keeps its height when the page has room left', (
+      tester,
+    ) async {
+      await pumpCard(
+        tester,
+        const HomeLiveEventCard(
+          event: GroupEvent(id: 'e4', groupId: 'g1', title: 'Puja'),
+        ),
+      );
+      final stream = find.descendant(
+        of: find.byType(HomeLiveEventCard),
+        matching: find.byType(ClipRRect),
+      );
+      expect(
+        tester.getSize(stream.first).height,
+        HomeLiveEventsSection.cardHeight,
+      );
+    });
+  });
+
+  testWidgets('pages are as tall as the stream plus its tallest line', (
+    tester,
+  ) async {
+    await _pump(
+      tester,
+      const AsyncValue.data([
+        GroupEvent(id: 'e1', groupId: 'g1', title: 'Short'),
+        GroupEvent(
+          id: 'e2',
+          groupId: 'g1',
+          title:
+              'A much longer title that runs onto a second line for sure, '
+              'and on past it, cut after the second line',
+        ),
+      ]),
+    );
+    final pages = tester.getSize(find.byType(PageView)).height;
+    // 8 above the line, then two 20-tall title lines: more than the
+    // 28-tall avatar.
+    expect(pages, greaterThan(HomeLiveEventsSection.cardHeight + 8 + 28));
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('the live dot holds still when motion is reduced', (

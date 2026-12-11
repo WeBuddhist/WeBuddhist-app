@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_pecha/core/error/exceptions.dart';
 import 'package:flutter_pecha/core/error/failures.dart';
+import 'package:flutter_pecha/core/error/user_error_text.dart';
 import 'package:flutter_pecha/core/extensions/context_ext.dart';
 import 'package:flutter_pecha/core/l10n/generated/app_localizations.dart';
 import 'package:flutter_pecha/features/group_chat/chat_moderation.dart';
@@ -46,11 +47,9 @@ String chatSendErrorMessage(AppLocalizations l10n, Object error) {
     ChatSendErrorKind.notAMember => l10n.group_chat_not_a_member,
     ChatSendErrorKind.invalidParent => l10n.group_chat_reply_parent_gone,
     ChatSendErrorKind.eventEnded => l10n.event_prayer_closed,
-    ChatSendErrorKind.generic => switch (error) {
-      Failure(:final message) => message,
-      Exception() => error.toString(),
-      _ => error.toString(),
-    },
+    // No message of its own: the app's text by the cause (no connection,
+    // the server, ...). The error's own text is in the log.
+    ChatSendErrorKind.generic => actionErrorText(l10n, error),
   };
 }
 

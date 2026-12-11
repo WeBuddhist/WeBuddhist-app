@@ -1,0 +1,289 @@
+{
+ "carousels": [
+  {
+   "key": "car-four-realities",
+   "space": "abhidhamma",
+   "language": "EN",
+   "caption": "The Abhidhamma names only four things as ultimately real. Everything else we experience is built from these.\n\nSwipe through the four.",
+   "full_teaching": null,
+   "images": [
+    {
+     "file": "slide_01.webp",
+     "thumb": "thumb_01.webp",
+     "width": 1080,
+     "height": 1350,
+     "alt_text": "Abhidhammattha Saṅgaha. Four things are ultimately real. Chapter 1."
+    },
+    {
+     "file": "slide_02.webp",
+     "thumb": "thumb_02.webp",
+     "width": 1080,
+     "height": 1350,
+     "alt_text": "Citta. Consciousness: the bare knowing of an object."
+    },
+    {
+     "file": "slide_03.webp",
+     "thumb": "thumb_03.webp",
+     "width": 1080,
+     "height": 1350,
+     "alt_text": "Cetasika. Mental factors: fifty-two qualities that arise together with mind."
+    },
+    {
+     "file": "slide_04.webp",
+     "thumb": "thumb_04.webp",
+     "width": 1080,
+     "height": 1350,
+     "alt_text": "Rūpa. Matter: twenty-eight kinds of material phenomena."
+    },
+    {
+     "file": "slide_05.webp",
+     "thumb": "thumb_05.webp",
+     "width": 1080,
+     "height": 1350,
+     "alt_text": "Nibbāna. The unconditioned: the cooling of craving."
+    }
+   ]
+  },
+  {
+   "key": "car-matika",
+   "space": "abhidhamma",
+   "language": "EN",
+   "caption": "How does the Abhidhamma begin? With three short lines that sort every state of mind.",
+   "full_teaching": null,
+   "images": [
+    {
+     "file": "slide_01.webp",
+     "thumb": "thumb_01.webp",
+     "width": 1080,
+     "height": 1920,
+     "alt_text": "Kusalā dhammā. States that are wholesome."
+    },
+    {
+     "file": "slide_02.webp",
+     "thumb": "thumb_02.webp",
+     "width": 1080,
+     "height": 1920,
+     "alt_text": "Akusalā dhammā. States that are unwholesome."
+    },
+    {
+     "file": "slide_03.webp",
+     "thumb": "thumb_03.webp",
+     "width": 1080,
+     "height": 1920,
+     "alt_text": "Abyākatā dhammā. States that are neither."
+    },
+    {
+     "file": "slide_04.webp",
+     "thumb": "thumb_04.webp",
+     "width": 1080,
+     "height": 1920,
+     "alt_text": "Dhammasaṅgaṇī. The opening lines of the first book of the Abhidhamma Piṭaka."
+    }
+   ]
+  },
+  {
+   "key": "car-universals",
+   "space": "abhidhamma",
+   "language": "EN",
+   "caption": "Seven mental factors are present in every single moment of consciousness, wholesome or not. Which one do you notice most?",
+   "full_teaching": null,
+   "images": [
+    {
+     "file": "slide_01.webp",
+     "thumb": "thumb_01.webp",
+     "width": 1080,
+     "height": 1440,
+     "alt_text": "Sabbacittasādhāraṇa. Seven factors in every moment of mind."
+    },
+    {
+     "file": "slide_02.webp",
+     "thumb": "thumb_02.webp",
+     "width": 1080,
+     "height": 1440,
+     "alt_text": "Phassa. Contact: mind meets its object."
+    },
+    {
+     "file": "slide_03.webp",
+     "thumb": "thumb_03.webp",
+     "width": 1080,
+     "height": 1440,
+     "alt_text": "Vedanā. Feeling: pleasant, painful or neutral."
+    },
+    {
+     "file": "slide_04.webp",
+     "thumb": "thumb_04.webp",
+     "width": 1080,
+     "height": 1440,
+     "alt_text": "Saññā. Perception: recognising and marking."
+    },
+    {
+     "file": "slide_05.webp",
+     "thumb": "thumb_05.webp",
+     "width": 1080,
+     "height": 1440,
+     "alt_text": "Cetanā. Volition: the intention that organises the rest."
+    },
+    {
+     "file": "slide_06.webp",
+     "thumb": "thumb_06.webp",
+     "width": 1080,
+     "height": 1440,
+     "alt_text": "Ekaggatā. One-pointedness: resting on one object."
+    },
+    {
+     "file": "slide_07.webp",
+     "thumb": "thumb_07.webp",
+     "width": 1080,
+     "height": 1440,
+     "alt_text": "Jīvitindriya. Life faculty: keeping the others alive."
+    },
+    {
+     "file": "slide_08.webp",
+     "thumb": "thumb_08.webp",
+     "width": 1080,
+     "height": 1440,
+     "alt_text": "Manasikāra. Attention: turning the mind towards the object."
+    }
+   ]
+  },
+  {
+   "key": "car-beautiful",
+   "space": "abhidhamma",
+   "language": "EN",
+   "caption": "Some qualities arise in every beautiful state of mind. Here are nine of them, one per slide.",
+   "full_teaching": null,
+   "images": [
+    {
+     "file": "slide_01.webp",
+     "thumb": "thumb_01.webp",
+     "width": 1080,
+     "height": 1920,
+     "alt_text": "Sobhana cetasika. The beautiful mind. Nine of the factors in every beautiful state."
+    },
+    {
+     "file": "slide_02.webp",
+     "thumb": "thumb_02.webp",
+     "width": 1080,
+     "height": 1920,
+     "alt_text": "Saddhā. Faith: confidence that settles the mind."
+    },
+    {
+     "file": "slide_03.webp",
+     "thumb": "thumb_03.webp",
+     "width": 1080,
+     "height": 1920,
+     "alt_text": "Sati. Mindfulness: not forgetting what is present."
+    },
+    {
+     "file": "slide_04.webp",
+     "thumb": "thumb_04.webp",
+     "width": 1080,
+     "height": 1920,
+     "alt_text": "Hiri. Moral shame: recoiling from wrong out of self-respect."
+    },
+    {
+     "file": "slide_05.webp",
+     "thumb": "thumb_05.webp",
+     "width": 1080,
+     "height": 1920,
+     "alt_text": "Ottappa. Moral dread: recoiling from wrong out of care for others."
+    },
+    {
+     "file": "slide_06.webp",
+     "thumb": "thumb_06.webp",
+     "width": 1080,
+     "height": 1920,
+     "alt_text": "Alobha. Non-greed: the mind that lets go."
+    },
+    {
+     "file": "slide_07.webp",
+     "thumb": "thumb_07.webp",
+     "width": 1080,
+     "height": 1920,
+     "alt_text": "Adosa. Non-hatred: the mind of goodwill."
+    },
+    {
+     "file": "slide_08.webp",
+     "thumb": "thumb_08.webp",
+     "width": 1080,
+     "height": 1920,
+     "alt_text": "Tatramajjhattatā. Balance: the mind that holds things evenly."
+    },
+    {
+     "file": "slide_09.webp",
+     "thumb": "thumb_09.webp",
+     "width": 1080,
+     "height": 1920,
+     "alt_text": "Passaddhi. Tranquillity: the settling of agitation."
+    },
+    {
+     "file": "slide_10.webp",
+     "thumb": "thumb_10.webp",
+     "width": 1080,
+     "height": 1920,
+     "alt_text": "Lahutā. Lightness: the mind without heaviness."
+    }
+   ]
+  },
+  {
+   "key": "car-conditions",
+   "space": "abhidhamma",
+   "language": "EN",
+   "caption": "The Paṭṭhāna, the last book of the Abhidhamma, maps how every state depends on others. Three of its twenty-four conditions:",
+   "full_teaching": null,
+   "images": [
+    {
+     "file": "slide_01.webp",
+     "thumb": "thumb_01.webp",
+     "width": 1080,
+     "height": 1350,
+     "alt_text": "Paṭṭhāna. How things depend on each other. The book of conditional relations."
+    },
+    {
+     "file": "slide_02.webp",
+     "thumb": "thumb_02.webp",
+     "width": 1080,
+     "height": 1350,
+     "alt_text": "Hetu paccayo. Root condition: like a root holding up a tree."
+    },
+    {
+     "file": "slide_03.webp",
+     "thumb": "thumb_03.webp",
+     "width": 1080,
+     "height": 1350,
+     "alt_text": "Ārammaṇa paccayo. Object condition: mind arises leaning on an object."
+    },
+    {
+     "file": "slide_04.webp",
+     "thumb": "thumb_04.webp",
+     "width": 1080,
+     "height": 1350,
+     "alt_text": "Adhipati paccayo. Predominance condition: one factor leads the rest."
+    },
+    {
+     "file": "slide_05.webp",
+     "thumb": "thumb_05.webp",
+     "width": 1080,
+     "height": 1350,
+     "alt_text": "Twenty-four conditions. Nothing arises alone."
+    }
+   ]
+  },
+  {
+   "key": "car-mind-moment",
+   "space": "abhidhamma",
+   "language": "EN",
+   "caption": "One moment of mind, in three phases.",
+   "full_teaching": null,
+   "images": [
+    {
+     "file": "slide_01.webp",
+     "thumb": "thumb_01.webp",
+     "width": 1080,
+     "height": 1920,
+     "alt_text": "Uppāda · ṭhiti · bhaṅga. A moment of mind arises, stands and dissolves."
+    }
+   ]
+  }
+ ]
+}

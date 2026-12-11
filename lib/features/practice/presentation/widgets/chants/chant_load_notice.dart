@@ -1,6 +1,27 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_pecha/core/error/load_error_kind.dart';
+import 'package:flutter_pecha/core/error/user_error_text.dart';
 import 'package:flutter_pecha/core/extensions/context_ext.dart';
+import 'package:flutter_pecha/core/l10n/generated/app_localizations.dart';
 import 'package:flutter_pecha/core/theme/app_colors.dart';
+
+/// The heading and the message for library chants that failed to load with
+/// [kind]: no connection, the server or the app's setup, nothing there. The
+/// heading is null when the screen's plain one fits. The error's own text is
+/// for the log, never the screen.
+(String?, String) chantLoadErrorText(
+  AppLocalizations l10n,
+  LoadErrorKind? kind,
+) {
+  return switch (kind) {
+    LoadErrorKind.server ||
+    null => (l10n.error_server_title, l10n.chants_error_server_message),
+    final LoadErrorKind kind => (
+      loadErrorKindTitle(l10n, kind),
+      loadErrorKindText(l10n, kind),
+    ),
+  };
+}
 
 /// A one-line notice inside a chant list: part of it could not be loaded,
 /// with a Retry button. Used where a full error screen would hide the

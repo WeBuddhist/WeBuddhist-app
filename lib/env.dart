@@ -40,6 +40,21 @@ class Env {
   static String? get sttApiUrl =>
       dotenv.isInitialized ? _nonEmpty('STT_API_URL') : null;
 
+  /// Shows the Learn tab (short videos and carousels from spaces) in the
+  /// bottom nav. Off unless `LEARN_TAB_ENABLED=true`. CI builds set it per
+  /// server in `ci/scripts/create_env_files.sh`: on for testing and prod,
+  /// off for dev, whose API has no reel routes.
+  static bool get learnTabEnabled =>
+      dotenv.isInitialized &&
+      (_nonEmpty('LEARN_TAB_ENABLED')?.toLowerCase() == 'true');
+
+  /// Optional base URL for the Learn tab's reel routes, in the same shape as
+  /// `BASE_API_URL` (ending in `/api/v1`). Set it to the local reels mock
+  /// (`tool/reels_mock`, e.g. `http://localhost:8790/api/v1`) to build the
+  /// tab before the backend ships the routes; unset, reels use the main API.
+  static String? get reelsApiBaseUrl =>
+      dotenv.isInitialized ? _nonEmpty('REELS_API_BASE_URL') : null;
+
   static String? _nonEmpty(String key) {
     final value = dotenv.env[key]?.trim();
     return value == null || value.isEmpty ? null : value;

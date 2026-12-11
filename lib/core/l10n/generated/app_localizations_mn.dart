@@ -125,8 +125,8 @@ class AppLocalizationsMn extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'rounds',
-      one: 'round',
+      other: 'эрхи',
+      one: 'эрхи',
     );
     return '$_temp0';
   }
@@ -169,16 +169,16 @@ class AppLocalizationsMn extends AppLocalizations {
   }
 
   @override
-  String get mala_hand_layout_tooltip => 'Switch hand layout';
+  String get mala_hand_layout_tooltip => 'Гарын байрлал солих';
 
   @override
-  String get mala_settings_section => 'Mala settings';
+  String get mala_settings_section => 'Эрхиний тохиргоо';
 
   @override
-  String get mala_speed_normal => 'Normal';
+  String get mala_speed_normal => 'Энгийн';
 
   @override
-  String get mala_show_full_mantra => 'Show full mantra';
+  String get mala_show_full_mantra => 'Тарнийг бүтнээр харуулах';
 
   @override
   String mala_counter_semantics(int bead, int total, String rounds) {
@@ -790,24 +790,25 @@ class AppLocalizationsMn extends AppLocalizations {
   String get onboarding_tradition_show_all_title => 'Бүгдийг харуулах';
 
   @override
-  String get onboarding_live_events_title => 'Ongoing Events:';
+  String get onboarding_live_events_title => 'Явагдаж буй арга хэмжээ:';
 
   @override
-  String get onboarding_live_events_subtitle => 'Tap an event to join.';
+  String get onboarding_live_events_subtitle =>
+      'Нэгдэхийн тулд арга хэмжээг дарна уу.';
 
   @override
-  String get onboarding_live_events_live_now => 'Live now';
+  String get onboarding_live_events_live_now => 'Шууд явагдаж байна';
 
   @override
-  String get onboarding_live_events_maybe_later => 'Maybe later';
+  String get onboarding_live_events_maybe_later => 'Дараа болъё';
 
   @override
   String get onboarding_live_events_empty =>
-      'No events are live right now. You can find events later in Connect.';
+      'Яг одоо шууд арга хэмжээ алга. Та дараа Холбогдох хэсгээс арга хэмжээ хайх боломжтой.';
 
   @override
   String get onboarding_live_events_join_failed =>
-      'Couldn\'t join this event. Please try again.';
+      'Энэ арга хэмжээнд нэгдэж чадсангүй. Дахин оролдоно уу.';
 
   @override
   String get plan_go_to_practice => 'Дадлага руу очих';
@@ -851,7 +852,7 @@ class AppLocalizationsMn extends AppLocalizations {
   String get see_all => 'Бүгдийг харах';
 
   @override
-  String get see_more => 'See more';
+  String get see_more => 'Дэлгэрэнгүй';
 
   @override
   String get connect_groups_load_error =>
@@ -873,7 +874,7 @@ class AppLocalizationsMn extends AppLocalizations {
   String get connect_tab_groups => 'Орон зай';
 
   @override
-  String get connect_landing_title => 'Connect with your Buddhist community';
+  String get connect_landing_title => 'Буддын хамт олонтойгоо холбогдоорой';
 
   @override
   String get connect_looking_for => 'Хайж буй';
@@ -997,18 +998,18 @@ class AppLocalizationsMn extends AppLocalizations {
   String get connect_online => 'Онлайн';
 
   @override
-  String get connect_ended => 'Ended';
+  String get connect_ended => 'Дууссан';
 
   @override
   String connect_ended_on(String date) {
-    return 'Ended $date';
+    return '$date-нд дууссан';
   }
 
   @override
   String get home_group_events => 'Онцлох арга хэмжээ';
 
   @override
-  String get home_community_feed => 'From the community';
+  String get home_community_feed => 'Хамт олноос';
 
   @override
   String get home_poems => 'Шүлэг';
@@ -1063,13 +1064,13 @@ class AppLocalizationsMn extends AppLocalizations {
   String get connect_event_view_online => 'Онлайнаар харах';
 
   @override
-  String get connect_event_accumulation_online => 'Online';
+  String get connect_event_accumulation_online => 'Цахим';
 
   @override
-  String get connect_event_accumulation_in_person => 'In-person';
+  String get connect_event_accumulation_in_person => 'Биечлэн';
 
   @override
-  String get connect_event_has_ended => 'This event has ended';
+  String get connect_event_has_ended => 'Энэ арга хэмжээ дууссан';
 
   @override
   String get connect_event_join_to_practice =>
@@ -1094,7 +1095,7 @@ class AppLocalizationsMn extends AppLocalizations {
 
   @override
   String connect_event_participants_attended(int count) {
-    return '$count attended';
+    return '$count хүн оролцсон';
   }
 
   @override
@@ -1249,10 +1250,10 @@ class AppLocalizationsMn extends AppLocalizations {
   String get bookmark => 'Хавчууруулга';
 
   @override
-  String get collection_audio_versions => 'Audio versions';
+  String get collection_audio_versions => 'Аудио хувилбарууд';
 
   @override
-  String get playback_speed => 'Playback speed';
+  String get playback_speed => 'Тоглуулах хурд';
 
   @override
   String get author => 'Зохиогч';
@@ -1331,6 +1332,14 @@ class AppLocalizationsMn extends AppLocalizations {
   @override
   String get routine_load_error =>
       'Ачаалах боломжгүй. Холболтоо шалгаад дахин оролдоно уу';
+
+  @override
+  String get routine_time_conflict =>
+      'Энэ цаг таны хэвшилд аль хэдийн байна. Өөр цаг сонгоно уу.';
+
+  @override
+  String get routine_already_exists =>
+      'Танд хэвшил аль хэдийн байна. Энэ дэлгэцийг хаагаад дахин нээнэ үү.';
 
   @override
   String get routine_empty_block_title_singular => 'Хоосон цагийн блок';
@@ -1522,6 +1531,21 @@ class AppLocalizationsMn extends AppLocalizations {
       'Магтаалуудыг одоогоор ачаалах боломжгүй. Дараа дахин оролдоно уу.';
 
   @override
+  String get error_offline_message =>
+      'Холболт алга. Интернэт холболтоо шалгаад дахин оролдоно уу.';
+
+  @override
+  String get error_server_message =>
+      'Манай талд алдаа гарлаа. Дараа дахин оролдоно уу.';
+
+  @override
+  String get error_no_permission => 'Танд үүнийг хийх зөвшөөрөл алга.';
+
+  @override
+  String get error_too_many_requests =>
+      'Хэт олон удаа оролдлоо. Түр хүлээгээд дахин оролдоно уу.';
+
+  @override
   String get somethingWrong =>
       'Алдаа гарлаа. Холболтоо шалгаад дахин оролдоно уу';
 
@@ -1664,16 +1688,16 @@ class AppLocalizationsMn extends AppLocalizations {
   String get settings_edit_profile => 'Профайл засах';
 
   @override
-  String get settings_signed_in_with_google => 'Signed in with Google';
+  String get settings_signed_in_with_google => 'Google-ээр нэвтэрсэн';
 
   @override
-  String get settings_signed_in_with_apple => 'Signed in with Apple';
+  String get settings_signed_in_with_apple => 'Apple-ээр нэвтэрсэн';
 
   @override
-  String get settings_signed_in_with_phone => 'Signed in with phone number';
+  String get settings_signed_in_with_phone => 'Утасны дугаараар нэвтэрсэн';
 
   @override
-  String get settings_signed_in_as => 'Signed in as';
+  String get settings_signed_in_as => 'Нэвтэрсэн хаяг:';
 
   @override
   String get settings_theme => 'Загвар';
@@ -1916,7 +1940,7 @@ class AppLocalizationsMn extends AppLocalizations {
   String get calendar_choose_calendar => 'Хуанли сонгох';
 
   @override
-  String get settings_calendar_row => 'Calendar';
+  String get settings_calendar_row => 'Хуанли';
 
   @override
   String get calendar_tradition_vajrayana => 'Очир хөлгөн';
@@ -2504,7 +2528,7 @@ class AppLocalizationsMn extends AppLocalizations {
 
   @override
   String get group_accumulator_practice_unavailable =>
-      'This practice can\'t be opened right now.';
+      'Энэ дадлагыг яг одоо нээх боломжгүй байна.';
 
   @override
   String get group_accumulator_join_before_practice =>
@@ -2544,7 +2568,7 @@ class AppLocalizationsMn extends AppLocalizations {
   String get group_accumulator_recite_now => 'Одоо уншина уу';
 
   @override
-  String get group_accumulator_view_practice => 'View practice';
+  String get group_accumulator_view_practice => 'Дадлага харах';
 
   @override
   String get group_accumulator_chant_again => 'Дахин унших';
@@ -2554,25 +2578,24 @@ class AppLocalizationsMn extends AppLocalizations {
 
   @override
   String get group_accumulator_completed_recitations =>
-      'You completed recitations';
+      'Та уншлагыг гүйцэтгэлээ';
 
   @override
-  String get group_accumulator_recite_again => 'Recite again';
+  String get group_accumulator_recite_again => 'Дахин унших';
 
   @override
-  String get group_accumulator_finish_and_count => 'Finish and count';
+  String get group_accumulator_finish_and_count => 'Дуусгаад тоолох';
 
   @override
-  String get group_accumulator_finish_without_counting =>
-      'Finish without counting';
+  String get group_accumulator_finish_without_counting => 'Тоолохгүй дуусгах';
 
   @override
   String group_accumulator_recitations_counted(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count recitations counted',
-      one: '1 recitation counted',
+      other: '$count уншлага тоологдлоо',
+      one: '1 уншлага тоологдлоо',
     );
     return '$_temp0';
   }
@@ -2583,7 +2606,7 @@ class AppLocalizationsMn extends AppLocalizations {
   }
 
   @override
-  String get undo => 'Undo';
+  String get undo => 'Буцаах';
 
   @override
   String get group_accumulator_offline_recitation => 'Офлайн уншлага';
@@ -2640,12 +2663,12 @@ class AppLocalizationsMn extends AppLocalizations {
 
   @override
   String group_recitation_collection_completed_title(String collection) {
-    return '$collection completed';
+    return '$collection гүйцэлээ';
   }
 
   @override
   String get group_recitation_collection_dedication =>
-      'By this merit, may all beings\nbe free from suffering';
+      'Энэхүү буяны хүчээр хамаг амьтан\nзовлонгоос ангижрах болтугай';
 
   @override
   String get share_this_verse => 'Энэ шүлгийг хуваалцах';
@@ -2659,29 +2682,31 @@ class AppLocalizationsMn extends AppLocalizations {
 
   @override
   String verse_comments_title(int count) {
-    return 'Comments · $count';
+    return 'Сэтгэгдэл · $count';
   }
 
   @override
   String verse_likes_title(int count) {
-    return 'Likes · $count';
+    return 'Таалагдсан · $count';
   }
 
   @override
-  String get likes_title => 'Likes';
+  String get likes_title => 'Таалагдсан';
 
   @override
-  String get likes_empty => 'No likes yet';
+  String get likes_empty => 'Одоогоор таалагдсан даралт алга';
 
   @override
-  String get verse_like_failed => 'Unable to update like. Please try again';
+  String get verse_like_failed =>
+      'Таалагдсаныг шинэчилж чадсангүй. Дахин оролдоно уу';
 
   @override
-  String get verse_comment_failed => 'Unable to post comment. Please try again';
+  String get verse_comment_failed =>
+      'Сэтгэгдэл бичиж чадсангүй. Дахин оролдоно уу';
 
   @override
   String verse_comment_replying_to(String name) {
-    return 'Replying to $name';
+    return '$name-д хариулж байна';
   }
 
   @override
@@ -3007,17 +3032,17 @@ class AppLocalizationsMn extends AppLocalizations {
   String get group_chat_load_failed => 'Зурвасуудыг ачаалж чадсангүй';
 
   @override
-  String get chat_room_closed => 'This chat has been closed.';
+  String get chat_room_closed => 'Энэ чат хаагдсан байна.';
 
   @override
   String get group_chat_message_not_found => 'Энэ зурвас чатад байхгүй болсон';
 
   @override
   String get group_chat_message_too_far_back =>
-      'This message is further back in the chat';
+      'Энэ зурвас чатын нэлээд дээр байна';
 
   @override
-  String get group_chat_keep_looking => 'Keep looking';
+  String get group_chat_keep_looking => 'Үргэлжлүүлэн хайх';
 
   @override
   String get group_chat_retry => 'Дахин оролдох';
@@ -3158,211 +3183,237 @@ class AppLocalizationsMn extends AppLocalizations {
       'Тэр зурвас байхгүй болсон тул ишлэлийг хаслаа. Зурвасаа нийтлэхийн тулд дахин илгээнэ үү';
 
   @override
-  String get group_chat_preview_photo => 'Photo';
+  String get group_chat_preview_photo => 'Зураг';
 
   @override
   String group_chat_preview_photos(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count photos',
-      one: '1 photo',
+      other: '$count зураг',
+      one: '1 зураг',
     );
     return '$_temp0';
   }
 
   @override
-  String get group_chat_preview_video => 'Video';
+  String get group_chat_preview_video => 'Видео';
 
   @override
   String group_chat_preview_videos(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count videos',
-      one: '1 video',
+      other: '$count видео',
+      one: '1 видео',
     );
     return '$_temp0';
   }
 
   @override
-  String get group_chat_preview_media => 'Media';
+  String get group_chat_preview_media => 'Медиа';
 
   @override
   String get group_chat_media_upload_failed =>
-      'Couldn\'t upload media. Try again';
+      'Медиа байршуулж чадсангүй. Дахин оролдоно уу';
 
   @override
   String group_chat_media_sending(int current, int total) {
-    return 'Sending $current of $total';
+    return '$total-аас $current-г илгээж байна';
   }
 
   @override
-  String get group_chat_media_failed => 'Failed';
+  String get group_chat_media_failed => 'Амжилтгүй';
 
   @override
-  String get group_chat_media_share_title => 'Share in chat';
+  String get group_chat_media_share_title => 'Чатад хуваалцах';
 
   @override
-  String get group_chat_media_gallery => 'Gallery';
+  String get group_chat_media_gallery => 'Цомог';
 
   @override
-  String get group_chat_media_camera => 'Camera';
+  String get group_chat_media_camera => 'Камер';
 
   @override
-  String get group_chat_media_photo => 'Photo';
+  String get group_chat_media_photo => 'Зураг';
 
   @override
-  String get group_chat_media_video => 'Video';
+  String get group_chat_media_video => 'Видео';
 
   @override
-  String get group_chat_media_caption_hint => 'Message…';
+  String get group_chat_media_caption_hint => 'Зурвас…';
 
   @override
-  String get group_chat_media_camera_caption_hint => 'Add a caption…';
+  String get group_chat_media_camera_caption_hint => 'Тайлбар нэмэх…';
 
   @override
-  String get group_chat_media_send => 'Send';
+  String get group_chat_media_send => 'Илгээх';
 
   @override
   String get group_chat_media_limited_access =>
-      'Only the photos you allowed are shown.';
+      'Зөвхөн таны зөвшөөрсөн зургууд харагдаж байна.';
 
   @override
-  String get group_chat_media_select_more => 'Select more';
+  String get group_chat_media_select_more => 'Нэмж сонгох';
 
   @override
-  String get group_chat_media_permission_title => 'Allow photo access';
+  String get group_chat_media_permission_title =>
+      'Зураг руу хандахыг зөвшөөрөх';
 
   @override
   String get group_chat_media_permission_body =>
-      'Allow access to your photos in Settings to share photos and videos.';
+      'Зураг болон видео хуваалцахын тулд Тохиргоо хэсгээс зураг руу хандах эрхийг зөвшөөрнө үү.';
 
   @override
-  String get group_chat_media_open_settings => 'Open Settings';
+  String get group_chat_media_open_settings => 'Тохиргоо нээх';
 
   @override
   String get group_chat_media_empty =>
-      'No photos or videos found on this device.';
+      'Энэ төхөөрөмж дээр зураг эсвэл видео олдсонгүй.';
 
   @override
   String get group_chat_media_empty_limited =>
-      'None of the photos you allowed are here yet.';
+      'Таны зөвшөөрсөн зургууд энд хараахан алга.';
 
   @override
   String get group_chat_media_unreadable =>
-      'Some items couldn’t be loaded and were deselected. Select them again or send the rest.';
+      'Зарим файлыг ачаалж чадаагүй тул сонголтоос хаслаа. Дахин сонгох эсвэл үлдсэнийг нь илгээнэ үү.';
 
   @override
   String group_chat_media_photo_limit(int count) {
-    return 'You can select up to $count photos.';
+    return 'Дээд тал нь $count зураг сонгох боломжтой.';
   }
 
   @override
   String group_chat_media_mixed_selection(int count) {
-    return 'Send up to $count photos, or one video on its own.';
+    return 'Дээд тал нь $count зураг, эсвэл дангаар нь нэг видео илгээнэ үү.';
   }
 
   @override
   String get group_chat_media_video_unreadable =>
-      'This video can’t be opened. Pick another one.';
+      'Энэ видеог нээх боломжгүй байна. Өөрийг сонгоно уу.';
 
   @override
   String get group_chat_media_error_photo_too_large =>
-      'This photo is too large to send, even after compressing it.';
+      'Энэ зургийг шахсан ч илгээхэд хэтэрхий том байна.';
 
   @override
   String get group_chat_media_error_too_large =>
-      'This file is too large to send.';
+      'Энэ файл илгээхэд хэтэрхий том байна.';
 
   @override
   String group_chat_media_error_too_long(String max) {
-    return 'Videos can be up to $max.';
+    return 'Видео дээд тал нь $max байх боломжтой.';
   }
 
   @override
   String get group_chat_media_error_unsupported =>
-      'This file type can’t be sent.';
+      'Энэ төрлийн файлыг илгээх боломжгүй.';
 
   @override
   String get group_chat_media_error_rate_limited =>
-      'You’ve shared a lot of photos and videos. Try again later.';
+      'Та маш олон зураг, видео хуваалцсан байна. Дараа дахин оролдоно уу.';
 
   @override
   String get group_chat_media_error_disabled =>
-      'Photos and videos are turned off in this chat.';
+      'Энэ чатад зураг болон видео идэвхгүй байна.';
 
   @override
   String get group_chat_media_video_busy =>
-      'Another video is still being prepared. Try again in a moment.';
+      'Өөр видео бэлтгэгдэж байна. Түр хүлээгээд дахин оролдоно уу.';
 
   @override
   String group_chat_media_video_too_large(String size, int max) {
-    return 'This video is $size MB. Videos can be up to $max MB, so it can’t be added.';
+    return 'Энэ видео $size МБ байна. Видео дээд тал нь $max МБ байх тул нэмэх боломжгүй.';
   }
 
   @override
   String group_chat_media_video_too_long(String duration, String max) {
-    return 'This video is $duration. Videos can be up to $max, so it can’t be added.';
+    return 'Энэ видео $duration урттай байна. Видео дээд тал нь $max байх тул нэмэх боломжгүй.';
   }
 
   @override
   String group_chat_media_camera_too_large(String size, int max) {
-    return 'This video is $size MB. Videos can be up to $max MB. Record a shorter clip.';
+    return 'Энэ видео $size МБ байна. Видео дээд тал нь $max МБ байх боломжтой. Илүү богино бичлэг хийнэ үү.';
   }
 
   @override
   String group_chat_media_camera_too_long(String duration, String max) {
-    return 'This video is $duration. Videos can be up to $max. Record a shorter clip.';
+    return 'Энэ видео $duration урттай байна. Видео дээд тал нь $max байх боломжтой. Илүү богино бичлэг хийнэ үү.';
   }
 
   @override
   String group_chat_media_position(int index, int total) {
-    return '$index of $total';
+    return '$total-аас $index';
   }
 
   @override
-  String get group_chat_media_download => 'Download';
+  String get group_chat_media_download => 'Татах';
 
   @override
-  String get group_chat_media_saved => 'Saved to your photos';
+  String get group_chat_media_saved => 'Зургийн цомогт хадгаллаа';
 
   @override
-  String get group_chat_media_save_failed => 'Couldn\'t save. Try again';
+  String get group_chat_media_save_failed =>
+      'Хадгалж чадсангүй. Дахин оролдоно уу';
 
   @override
   String get group_chat_media_save_denied =>
-      'Allow photo access in Settings to save';
+      'Хадгалахын тулд Тохиргоо хэсгээс зураг руу хандахыг зөвшөөрнө үү';
 
   @override
-  String get group_chat_media_mute => 'Mute';
+  String get group_chat_media_mute => 'Дуу хаах';
 
   @override
-  String get group_chat_media_unmute => 'Unmute';
+  String get group_chat_media_unmute => 'Дуу нээх';
 
   @override
-  String get group_chat_browser_open_external => 'Open in browser';
+  String get group_chat_browser_open_external => 'Хөтчөөр нээх';
 
   @override
-  String get group_chat_browser_copy_link => 'Copy link';
+  String get group_chat_browser_copy_link => 'Холбоос хуулах';
 
   @override
-  String get group_chat_browser_link_copied => 'Link copied';
+  String get group_chat_browser_link_copied => 'Холбоос хууллаа';
 
   @override
-  String get group_chat_browser_back => 'Back';
+  String get group_chat_browser_back => 'Буцах';
 
   @override
-  String get group_chat_browser_forward => 'Forward';
+  String get group_chat_browser_forward => 'Урагш';
 
   @override
-  String get group_chat_browser_load_failed => 'This page couldn\'t be loaded';
+  String get group_chat_browser_load_failed => 'Энэ хуудсыг ачаалж чадсангүй';
 
   @override
   String get group_tab_posts => 'Нийтлэл';
 
   @override
   String get group_tab_events => 'Арга хэмжээ';
+
+  @override
+  String get group_tab_learn => 'Learn';
+
+  @override
+  String get group_learn_empty_title => 'No reels yet';
+
+  @override
+  String get group_learn_empty_message =>
+      'Short videos and carousels this space publishes appear here';
+
+  @override
+  String get group_learn_load_error => 'Unable to load reels. Please try again';
+
+  @override
+  String get group_learn_reel => 'Reel';
+
+  @override
+  String group_learn_views(String count) {
+    return '$count views';
+  }
+
+  @override
+  String get learn_just_watched => 'Just watched';
 
   @override
   String get group_posts_empty_title => 'Одоогоор нийтлэл алга';
@@ -3434,13 +3485,13 @@ class AppLocalizationsMn extends AppLocalizations {
       'Зөв холбоос оруулна уу, жишээ нь: https://example.com';
 
   @override
-  String get group_post_in_app_content => 'In-app content';
+  String get group_post_in_app_content => 'Апп доторх агуулга';
 
   @override
-  String get group_post_add_in_app_content_title => 'Add in-app content';
+  String get group_post_add_in_app_content_title => 'Апп доторх агуулга нэмэх';
 
   @override
-  String get group_post_in_app_content_empty => 'Nothing to add yet';
+  String get group_post_in_app_content_empty => 'Одоогоор нэмэх зүйл алга';
 
   @override
   String group_post_photo_limit(int count) {
@@ -3553,7 +3604,7 @@ class AppLocalizationsMn extends AppLocalizations {
 
   @override
   String event_prayer_hint_intention(String topics) {
-    return 'Request a prayer for: $topics';
+    return 'Залбирал хүсэх сэдэв: $topics';
   }
 
   @override
@@ -3565,11 +3616,12 @@ class AppLocalizationsMn extends AppLocalizations {
       'Энэ арга хэмжээний залбирлын хүсэлт хаагдсан';
 
   @override
-  String get group_prayer_closed => 'Prayer requests are closed for this space';
+  String get group_prayer_closed =>
+      'Энэ орон зайд залбирлын хүсэлт хаагдсан байна';
 
   @override
   String get group_prayer_delete_body =>
-      'It will be removed for everyone in this space.';
+      'Энэ орон зайн бүх гишүүнд харагдахгүй болно.';
 
   @override
   String get event_prayer_pray => 'Залбирах';
@@ -3583,18 +3635,18 @@ class AppLocalizationsMn extends AppLocalizations {
   String get event_prayer_new_request => 'Шинэ залбирлын хүсэлт';
 
   @override
-  String get event_prayer_edit_request => 'Edit prayer request';
+  String get event_prayer_edit_request => 'Залбирлын хүсэлт засах';
 
   @override
-  String get event_prayer_delete_title => 'Delete prayer request?';
+  String get event_prayer_delete_title => 'Залбирлын хүсэлт устгах уу?';
 
   @override
   String get event_prayer_delete_body =>
-      'It will be removed for everyone in this event.';
+      'Энэ арга хэмжээний бүх хүнд харагдахгүй болно.';
 
   @override
   String get event_prayer_delete_failed =>
-      'The prayer request couldn\'t be deleted';
+      'Залбирлын хүсэлтийг устгаж чадсангүй';
 
   @override
   String get event_prayer_choose_intention => 'Залбирлын зорилго сонгох';
@@ -3642,110 +3694,112 @@ class AppLocalizationsMn extends AppLocalizations {
   String get event_prayer_no_supporters => 'Одоогоор хэн ч залбираагүй байна';
 
   @override
-  String get event_prayer_sort_by => 'Pray for';
+  String get event_prayer_sort_by => 'Зориулан залбирах';
 
   @override
-  String get event_prayer_sort_needs_prayers => 'Needs prayers';
+  String get event_prayer_sort_needs_prayers => 'Залбирал хэрэгтэй';
 
   @override
-  String get event_prayer_sort_most_prayed => 'Most prayed';
+  String get event_prayer_sort_most_prayed => 'Хамгийн их залбирсан';
 
   @override
-  String get event_prayer_sort_newest => 'Newest';
+  String get event_prayer_sort_newest => 'Хамгийн шинэ';
 
   @override
-  String get event_prayer_sort_oldest => 'Oldest';
+  String get event_prayer_sort_oldest => 'Хамгийн хуучин';
 
   @override
-  String get event_prayer_sort_by_intention => 'By intention';
+  String get event_prayer_sort_by_intention => 'Зориулгаар';
 
   @override
-  String get event_prayer_clear_intention => 'Clear intention';
+  String get event_prayer_clear_intention => 'Зориулга арилгах';
 
   @override
-  String get event_prayer_filter_empty_title => 'No requests match';
+  String get event_prayer_filter_empty_title => 'Тохирох хүсэлт олдсонгүй';
 
   @override
-  String get event_prayer_filter_empty_body => 'Try another sort or intention';
+  String get event_prayer_filter_empty_body =>
+      'Өөр эрэмбэ эсвэл зориулга сонгож үзнэ үү';
 
   @override
-  String get event_prayer_see_translation => 'See translation';
+  String get event_prayer_see_translation => 'Орчуулга харах';
 
   @override
-  String get event_prayer_see_original => 'See original';
+  String get event_prayer_see_original => 'Эх хувийг харах';
 
   @override
   String event_prayer_translated_from(String language) {
-    return 'Translated from $language';
+    return '$language хэлнээс орчуулав';
   }
 
   @override
-  String get event_prayer_translated => 'Translated';
+  String get event_prayer_translated => 'Орчуулсан';
 
   @override
-  String get event_prayer_sort_mine => 'My prayers';
+  String get event_prayer_sort_mine => 'Миний залбирлууд';
 
   @override
-  String get event_prayer_section_active => 'Active';
+  String get event_prayer_section_active => 'Идэвхтэй';
 
   @override
-  String get event_prayer_section_accomplished => 'Accomplished';
+  String get event_prayer_section_accomplished => 'Биелсэн';
 
   @override
-  String get event_prayer_mark_accomplished => 'Accomplished';
+  String get event_prayer_mark_accomplished => 'Биелсэн';
 
   @override
-  String get event_prayer_mark_active => 'Mark as active';
+  String get event_prayer_mark_active => 'Идэвхтэй болгох';
 
   @override
-  String get event_prayer_mine_empty_title => 'No prayer requests from you yet';
+  String get event_prayer_mine_empty_title =>
+      'Та одоогоор залбирлын хүсэлт оруулаагүй байна';
 
   @override
   String get event_prayer_mine_empty_body =>
-      'Requests you post here will appear in this list';
+      'Таны энд нийтэлсэн хүсэлтүүд энэ жагсаалтад харагдана';
 
   @override
   String get event_prayer_update_failed =>
-      'The prayer request couldn\'t be updated';
+      'Залбирлын хүсэлтийг шинэчилж чадсангүй';
 
   @override
-  String get event_prayer_find => 'Find a prayer for you';
+  String get event_prayer_find => 'Зориулан залбирах хүсэлт олох';
 
   @override
-  String get event_prayer_random => 'Random';
+  String get event_prayer_random => 'Санамсаргүй';
 
   @override
-  String get event_prayer_finding => 'Finding a blessing request...';
+  String get event_prayer_finding => 'Ерөөл, залбирлын хүсэлт хайж байна...';
 
   @override
-  String get event_prayer_found => 'This person needs your prayer';
+  String get event_prayer_found => 'Энэ хүнд таны залбирал хэрэгтэй байна';
 
   @override
-  String get event_prayer_skip => 'Skip';
+  String get event_prayer_skip => 'Алгасах';
 
   @override
-  String get event_prayer_next => 'Next prayer request';
+  String get event_prayer_next => 'Дараагийн залбирлын хүсэлт';
 
   @override
-  String get event_prayer_be_first => 'Be the first to pray';
+  String get event_prayer_be_first => 'Хамгийн түрүүнд залбираарай';
 
   @override
-  String get event_prayer_random_empty_title => 'No prayers to find yet';
+  String get event_prayer_random_empty_title => 'Одоогоор залбирах хүсэлт алга';
 
   @override
   String get event_prayer_random_empty_body =>
-      'No one else has posted a request here yet';
+      'Өөр хэн ч энд хараахан хүсэлт оруулаагүй байна';
 
   @override
-  String get event_prayer_random_failed => 'Couldn\'t find a prayer';
+  String get event_prayer_random_failed => 'Залбирал олж чадсангүй';
 
   @override
   String event_prayer_people_count(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count people',
-      one: '1 person',
+      other: '$count хүн',
+      one: '1 хүн',
     );
     return '$_temp0';
   }
@@ -3755,25 +3809,25 @@ class AppLocalizationsMn extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count prayers',
-      one: '1 prayer',
+      other: '$count залбирал',
+      one: '1 залбирал',
     );
     return '$_temp0';
   }
 
   @override
-  String get me_prayer_requests => 'My prayer requests';
+  String get me_prayer_requests => 'Миний залбирлын хүсэлтүүд';
 
   @override
-  String get me_prayer_requests_empty_title => 'No prayer requests yet';
+  String get me_prayer_requests_empty_title => 'Одоогоор залбирлын хүсэлт алга';
 
   @override
   String get me_prayer_requests_empty_body =>
-      'Requests you post in spaces and events will appear here';
+      'Орон зай болон арга хэмжээнд оруулсан таны хүсэлтүүд энд харагдана';
 
   @override
   String get me_prayer_delete_body =>
-      'It will be removed for everyone in that space or event.';
+      'Тухайн орон зай эсвэл арга хэмжээний бүх хүнд харагдахгүй болно.';
 
   @override
   String get recitation_live_sync => 'Синк хийх';
@@ -3910,533 +3964,545 @@ class AppLocalizationsMn extends AppLocalizations {
 
   @override
   String get connect_failed_load_discover_groups_error =>
-      'Unable to load spaces';
+      'Орон зайнуудыг ачаалж чадсангүй';
 
   @override
-  String get connect_failed_like_post_error => 'Unable to like post';
+  String get connect_failed_like_post_error =>
+      'Нийтлэлд таалагдсан дарж чадсангүй';
 
   @override
-  String get connect_failed_unlike_post_error => 'Unable to unlike post';
+  String get connect_failed_unlike_post_error =>
+      'Таалагдсаныг буцааж чадсангүй';
 
   @override
   String get group_events_load_error =>
-      'Unable to load events. Please try again.';
+      'Арга хэмжээг ачаалж чадсангүй. Дахин оролдоно уу.';
 
   @override
-  String get group_events_empty => 'No events yet';
+  String get group_events_empty => 'Одоогоор арга хэмжээ алга';
 
   @override
   String get group_events_empty_message =>
-      'Create your first gathering — members will be notified.';
+      'Анхны цугларалтаа үүсгээрэй — гишүүдэд мэдэгдэл очно.';
 
   @override
-  String get group_event_create_button => 'Create event';
+  String get group_event_create_button => 'Арга хэмжээ үүсгэх';
 
   @override
-  String get group_event_new_title => 'New event';
+  String get group_event_new_title => 'Шинэ арга хэмжээ';
 
   @override
   String group_event_step_of(int current, int total) {
-    return 'Step $current of $total';
+    return 'Алхам $current / $total';
   }
 
   @override
-  String get group_event_step_about => 'About';
+  String get group_event_step_about => 'Тухай';
 
   @override
-  String get group_event_cover_image => 'Cover image';
+  String get group_event_cover_image => 'Нүүр зураг';
 
   @override
-  String get group_event_add_cover_photo => 'Add cover photo';
+  String get group_event_add_cover_photo => 'Нүүр зураг нэмэх';
 
   @override
-  String get group_event_change_cover => 'Change';
+  String get group_event_change_cover => 'Солих';
 
   @override
-  String get group_event_name_and_description => 'Name & description';
+  String get group_event_name_and_description => 'Нэр ба тайлбар';
 
   @override
-  String get group_event_name_label => 'Event name';
+  String get group_event_name_label => 'Арга хэмжээний нэр';
 
   @override
-  String get group_event_name_hint => 'e.g. Wednesday group practice';
+  String get group_event_name_hint => 'ж.нь: Лхагва гаргийн хамтын дадлага';
 
   @override
-  String get group_event_description_label => 'Description (optional)';
+  String get group_event_description_label => 'Тайлбар (заавал биш)';
 
   @override
   String get group_event_description_hint =>
-      'What will you practise together? Anything to bring?';
+      'Хамтдаа ямар дадлага хийх вэ? Авчрах зүйл бий юу?';
 
   @override
-  String get group_event_write => 'Write';
+  String get group_event_write => 'Бичих';
 
   @override
-  String get group_event_preview => 'Preview';
+  String get group_event_preview => 'Урьдчилан харах';
 
   @override
-  String get group_event_preview_empty => 'Nothing to preview yet';
+  String get group_event_preview_empty => 'Урьдчилан харах зүйл алга';
 
   @override
-  String get group_event_continue => 'Continue';
+  String get group_event_continue => 'Үргэлжлүүлэх';
 
   @override
-  String get group_event_name_required_hint => 'Add an event name to continue';
+  String get group_event_name_required_hint =>
+      'Үргэлжлүүлэхийн тулд арга хэмжээний нэр оруулна уу';
 
   @override
-  String get group_event_languages_title => 'Event languages';
+  String get group_event_languages_title => 'Арга хэмжээний хэлнүүд';
 
   @override
-  String get group_event_languages_add => 'Add language';
+  String get group_event_languages_add => 'Хэл нэмэх';
 
   @override
   String get group_event_languages_hint =>
-      'Preselected from your space\'s languages. Readers see the event in their language when it\'s available.';
+      'Таны орон зайн хэлнүүдээс урьдчилан сонгосон. Уншигчид боломжтой үед арга хэмжээг өөрийн хэлээр харна.';
 
   @override
-  String get group_event_discard_title => 'Discard event?';
+  String get group_event_discard_title => 'Арга хэмжээг цуцлах уу?';
 
   @override
-  String get group_event_discard_message => 'You\'ll lose what you\'ve entered';
+  String get group_event_discard_message =>
+      'Таны оруулсан мэдээлэл устах болно';
 
   @override
-  String get group_event_format_bold => 'Bold';
+  String get group_event_format_bold => 'Тод';
 
   @override
-  String get group_event_format_italic => 'Italic';
+  String get group_event_format_italic => 'Налуу';
 
   @override
-  String get group_event_format_heading => 'Heading';
+  String get group_event_format_heading => 'Гарчиг';
 
   @override
-  String get group_event_format_bullet_list => 'Bullet list';
+  String get group_event_format_bullet_list => 'Цэгтэй жагсаалт';
 
   @override
-  String get group_event_format_numbered_list => 'Numbered list';
+  String get group_event_format_numbered_list => 'Дугаарласан жагсаалт';
 
   @override
-  String get group_event_format_link => 'Link';
+  String get group_event_format_link => 'Холбоос';
 
   @override
-  String get group_event_link_title => 'Insert link';
+  String get group_event_link_title => 'Холбоос оруулах';
 
   @override
-  String get group_event_link_text_hint => 'Text';
+  String get group_event_link_text_hint => 'Текст';
 
   @override
   String get group_event_link_url_hint => 'https://';
 
   @override
-  String get group_event_link_insert => 'Insert';
+  String get group_event_link_insert => 'Оруулах';
 
   @override
-  String get group_event_step_when_where => 'When & where';
+  String get group_event_step_when_where => 'Хэзээ ба хаана';
 
   @override
-  String get group_event_when => 'When';
+  String get group_event_when => 'Хэзээ';
 
   @override
-  String get group_event_where => 'Where';
+  String get group_event_where => 'Хаана';
 
   @override
-  String get group_event_one_time => 'One-time';
+  String get group_event_one_time => 'Нэг удаагийн';
 
   @override
-  String get group_event_recurring => 'Recurring';
+  String get group_event_recurring => 'Давтагддаг';
 
   @override
-  String get group_event_date => 'Date';
+  String get group_event_date => 'Огноо';
 
   @override
-  String get group_event_start_date => 'Start date';
+  String get group_event_start_date => 'Эхлэх огноо';
 
   @override
-  String get group_event_end_date => 'End date';
+  String get group_event_end_date => 'Дуусах огноо';
 
   @override
-  String get group_event_first_date => 'First date';
+  String get group_event_first_date => 'Эхний огноо';
 
   @override
-  String get group_event_choose_date => 'Choose a date';
+  String get group_event_choose_date => 'Огноо сонгох';
 
   @override
-  String get group_event_multi_day => 'Multi-day event';
+  String get group_event_multi_day => 'Олон өдрийн арга хэмжээ';
 
   @override
-  String get group_event_all_day => 'All day';
+  String get group_event_all_day => 'Бүтэн өдөр';
 
   @override
-  String get group_event_all_day_hint => 'Shown as all day on the event page.';
+  String get group_event_all_day_hint =>
+      'Арга хэмжээний хуудсанд бүтэн өдөр гэж харагдана.';
 
   @override
-  String get group_event_start_time => 'Start time';
+  String get group_event_start_time => 'Эхлэх цаг';
 
   @override
-  String get group_event_end_time => 'End time';
+  String get group_event_end_time => 'Дуусах цаг';
 
   @override
-  String get group_event_add_start_time => 'Add start time';
+  String get group_event_add_start_time => 'Эхлэх цаг нэмэх';
 
   @override
-  String get group_event_add_end_time => 'Add end time';
+  String get group_event_add_end_time => 'Дуусах цаг нэмэх';
 
   @override
   String group_event_time_starts(String time) {
-    return 'starts $time';
+    return '$time-д эхэлнэ';
   }
 
   @override
   String group_event_time_ends(String time) {
-    return 'ends $time';
+    return '$time-д дуусна';
   }
 
   @override
-  String get group_event_timezone => 'Timezone';
+  String get group_event_timezone => 'Цагийн бүс';
 
   @override
-  String get group_event_repeats => 'Repeats';
+  String get group_event_repeats => 'Давтамж';
 
   @override
-  String get group_event_choose_repeats => 'Choose how it repeats';
+  String get group_event_choose_repeats => 'Давтагдах хэлбэр сонгох';
 
   @override
-  String get group_event_duration => 'Duration';
+  String get group_event_duration => 'Үргэлжлэх хугацаа';
 
   @override
-  String get group_event_duration_decrease => 'Decrease duration';
+  String get group_event_duration_decrease => 'Хугацааг багасгах';
 
   @override
-  String get group_event_duration_increase => 'Increase duration';
+  String get group_event_duration_increase => 'Хугацааг нэмэгдүүлэх';
 
   @override
   String group_event_duration_days(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count days',
-      one: '1 day',
+      other: '$count өдөр',
+      one: '1 өдөр',
     );
     return '$_temp0';
   }
 
   @override
   String group_event_repeats_weekly(String weekday) {
-    return 'Weekly on $weekday';
+    return 'Долоо хоног бүрийн $weekday-д';
   }
 
   @override
   String group_event_repeats_monthly(String day) {
-    return 'Monthly on the $day';
+    return 'Сар бүрийн $day-нд';
   }
 
   @override
   String group_event_repeats_monthly_lunar(String day) {
-    return 'Monthly on the $day lunar day';
+    return 'Билгийн сар бүрийн шинийн $day-нд';
   }
 
   @override
   String group_event_repeats_yearly(String date) {
-    return 'Yearly on $date';
+    return 'Жил бүрийн $date-нд';
   }
 
   @override
-  String get group_event_repeats_yearly_lunar => 'Yearly on this lunar date';
+  String get group_event_repeats_yearly_lunar =>
+      'Жил бүрийн энэхүү билгийн өдөр';
 
   @override
-  String get group_event_full_moon => 'Full moon';
+  String get group_event_full_moon => 'Тэргэл сар';
 
   @override
-  String get group_event_new_moon => 'New moon';
+  String get group_event_new_moon => 'Шинэ сар';
 
   @override
-  String get group_event_gregorian => 'Gregorian';
+  String get group_event_gregorian => 'Аргын тоолол';
 
   @override
-  String get group_event_tibetan_lunar => 'Tibetan Lunar';
+  String get group_event_tibetan_lunar => 'Төвд билгийн тоолол';
 
   @override
-  String get group_event_next_dates => 'Next dates';
+  String get group_event_next_dates => 'Дараагийн огноонууд';
 
   @override
-  String get group_event_repeats_hint => 'Options are based on the first date.';
+  String get group_event_repeats_hint =>
+      'Сонголтууд нь эхний огноонд суурилсан болно.';
 
   @override
-  String get group_event_in_person => 'In person';
+  String get group_event_in_person => 'Биечлэн';
 
   @override
-  String get group_event_live => 'Live';
+  String get group_event_live => 'Шууд';
 
   @override
-  String get group_event_both => 'Both';
+  String get group_event_both => 'Аль аль нь';
 
   @override
-  String get group_event_venue => 'Venue';
+  String get group_event_venue => 'Байршил';
 
   @override
-  String get group_event_add_venue => 'Add venue location';
+  String get group_event_add_venue => 'Байршил нэмэх';
 
   @override
-  String get group_event_venue_search_hint => 'Search area, street or landmark';
+  String get group_event_venue_search_hint => 'Дүүрэг, гудамж эсвэл газар хайх';
 
   @override
-  String get group_event_venue_no_results => 'No places found';
+  String get group_event_venue_no_results => 'Газар олдсонгүй';
 
   @override
   String get group_event_venue_search_error =>
-      'Search isn\'t available right now';
+      'Одоогоор хайлт хийх боломжгүй байна';
 
   @override
-  String get group_event_drop_pin => 'Drop a pin';
+  String get group_event_drop_pin => 'Цэг тэмдэглэх';
 
   @override
-  String get group_event_drop_pin_hint => 'Choose the spot on a map';
+  String get group_event_drop_pin_hint => 'Газрын зураг дээр цэг сонгох';
 
   @override
-  String get group_event_pin_marker => 'Event venue';
+  String get group_event_pin_marker => 'Арга хэмжээний байршил';
 
   @override
-  String get group_event_selected_location => 'Selected location';
+  String get group_event_selected_location => 'Сонгосон байршил';
 
   @override
-  String get group_event_pin_unnamed => 'Pinned location';
+  String get group_event_pin_unnamed => 'Тэмдэглэсэн байршил';
 
   @override
-  String get group_event_confirm_location => 'Confirm location';
+  String get group_event_confirm_location => 'Байршил баталгаажуулах';
 
   @override
-  String get group_event_name_location => 'Name the location';
+  String get group_event_name_location => 'Байршилд нэр өгөх';
 
   @override
-  String get group_event_venue_name => 'Venue name';
+  String get group_event_venue_name => 'Газрын нэр';
 
   @override
-  String get group_event_venue_name_hint => 'e.g. Vajrasattva Dharma Center';
+  String get group_event_venue_name_hint => 'ж.нь: Очирваань Номын Төв';
 
   @override
-  String get group_event_save_venue => 'Save venue';
+  String get group_event_save_venue => 'Байршил хадгалах';
 
   @override
-  String get group_event_live_link => 'Live link';
+  String get group_event_live_link => 'Шууд дамжуулалтын холбоос';
 
   @override
-  String get group_event_live_link_hint => 'youtube.com/… or a meeting link';
+  String get group_event_live_link_hint =>
+      'youtube.com/… эсвэл уулзалтын холбоос';
 
   @override
-  String get group_event_use_channel_link => 'Use channel link';
+  String get group_event_use_channel_link => 'Сувгийн холбоос ашиглах';
 
   @override
   String get group_event_live_link_youtube_help =>
-      'Your space\'s YouTube live. It plays inside WeBuddhist. Paste a different link to change it.';
+      'Таны орон зайн YouTube шууд дамжуулалт. WeBuddhist дотор тоглогдоно. Солих бол өөр холбоос хуулж тавина уу.';
 
   @override
   String get group_event_live_link_custom_help =>
-      'Custom link. Viewers open it outside WeBuddhist.';
+      'Тусгай холбоос. Үзэгчид WeBuddhist-ээс гадна нээж үзнэ.';
 
   @override
   String get group_event_live_link_invalid =>
-      'That doesn\'t look like a link yet';
+      'Энэ нь хүчинтэй холбоос биш байна';
 
   @override
-  String get group_event_pick_date_hint => 'Pick a date to continue';
+  String get group_event_pick_date_hint =>
+      'Үргэлжлүүлэхийн тулд огноо сонгоно уу';
 
   @override
   String get group_event_pick_repeats_hint =>
-      'Choose how it repeats to continue';
+      'Үргэлжлүүлэхийн тулд давтамж сонгоно уу';
 
   @override
   String get group_event_end_date_hint =>
-      'End date must be after the start date';
+      'Дуусах огноо нь эхлэх огнооноос хойш байх ёстой';
 
   @override
   String get group_event_end_time_hint =>
-      'End time must be after the start time';
+      'Дуусах цаг эхлэх цагаас хойш байх ёстой';
 
   @override
-  String get group_event_venue_hint => 'Choose a venue to continue';
+  String get group_event_venue_hint =>
+      'Үргэлжлүүлэхийн тулд байршил сонгоно уу';
 
   @override
-  String get group_event_link_required_hint => 'Add a meeting link to continue';
+  String get group_event_link_required_hint =>
+      'Үргэлжлүүлэхийн тулд уулзалтын холбоос нэмнэ үү';
 
   @override
-  String get group_event_map_attribution => '© OpenStreetMap contributors';
+  String get group_event_map_attribution => '© OpenStreetMap оролцогчид';
 
   @override
-  String get group_event_step_practices => 'Practices & videos';
+  String get group_event_step_practices => 'Дадлага ба бичлэг';
 
   @override
   String get group_event_optional_note =>
-      'Everything here is optional. You can add these details later.';
+      'Энд буй бүх мэдээллийг заавал бөглөх шаардлагагүй. Дараа нь нэмж болно.';
 
   @override
-  String get group_event_practices_section => 'Event practices';
+  String get group_event_practices_section => 'Арга хэмжээний дадлагууд';
 
   @override
-  String get group_event_add_practice => 'Add practice';
+  String get group_event_add_practice => 'Дадлага нэмэх';
 
   @override
   String get group_event_practice_search_hint =>
-      'Search your space\'s practices';
+      'Орон зайнхаа дадлагуудаас хайх';
 
   @override
-  String get group_event_practice_filter_all => 'All';
+  String get group_event_practice_filter_all => 'Бүгд';
 
   @override
-  String get group_event_practice_filter_content => 'Plans & series';
+  String get group_event_practice_filter_content => 'Төлөвлөгөө ба цуврал';
 
   @override
-  String get group_event_practice_filter_collections => 'Chant books';
+  String get group_event_practice_filter_collections => 'Уншлагын цоморлог';
 
   @override
-  String get group_event_practice_filter_accumulators => 'Accumulations';
+  String get group_event_practice_filter_accumulators => 'Хуримтлал';
 
   @override
   String get group_event_practice_rule =>
-      'One plan or series and one chant collection per event. Add as many accumulations as you need.';
+      'Нэг арга хэмжээнд нэг төлөвлөгөө эсвэл цуврал, нэг уншлагын цоморлог сонгоно. Хуримтлалыг хүссэн тоогоор нэмж болно.';
 
   @override
   String group_event_practice_replaced(String chosen, String previous) {
-    return 'Choosing $chosen replaced $previous.';
+    return '$chosen-г сонгосноор $previous солигдлоо.';
   }
 
   @override
-  String get group_event_practices_empty => 'No practices in this space yet';
+  String get group_event_practices_empty =>
+      'Энэ орон зайд одоогоор дадлага алга';
 
   @override
   String get group_event_practices_load_error =>
-      'Unable to load practices. Please try again.';
+      'Дадлагуудыг ачаалж чадсангүй. Дахин оролдоно уу.';
 
   @override
-  String get group_event_practices_none_match => 'No practices match';
+  String get group_event_practices_none_match => 'Тохирох дадлага олдсонгүй';
 
   @override
   String group_event_add_practices_count(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Add $count practices',
-      one: 'Add 1 practice',
-      zero: 'Add practices',
+      other: '$count дадлага нэмэх',
+      one: '1 дадлага нэмэх',
+      zero: 'Дадлага нэмэх',
     );
     return '$_temp0';
   }
 
   @override
-  String get group_event_counted_by => 'Counted by';
+  String get group_event_counted_by => 'Тоолох хэлбэр';
 
   @override
-  String get group_event_count_mode_title => 'Who adds the count?';
+  String get group_event_count_mode_title => 'Хэн тооллогыг оруулах вэ?';
 
   @override
-  String get group_event_count_mode_attendees => 'Attendees add in app';
+  String get group_event_count_mode_attendees => 'Оролцогчид апп дотор нэмнэ';
 
   @override
   String get group_event_count_mode_attendees_hint =>
-      'Each person adds their own recitations, during or after the event';
+      'Хүн бүр арга хэмжээний үеэр болон дараа нь өөрийн уншлагын тоог оруулна';
 
   @override
   String get group_event_count_mode_admin =>
-      'Admin adds for in-person attendees';
+      'Админ биечлэн ирсэн оролцогчдын өмнөөс нэмнэ';
 
   @override
   String get group_event_count_mode_admin_hint =>
-      'You enter the group\'s count, i.e. people × rounds';
+      'Нийт тоог та оруулна (хүний тоо × уншсан тоо)';
 
   @override
-  String get group_event_count_mode_admin_short => 'Admin adds';
+  String get group_event_count_mode_admin_short => 'Админ нэмнэ';
 
   @override
   String get group_event_count_mode_attendees_taken =>
-      'Another accumulation already uses this. Attendees can add counts to only one accumulation per event.';
+      'Өөр хуримтлалд аль хэдийн ашиглагдаж байна. Оролцогчид нэг арга хэмжээнд зөвхөн нэг хуримтлалд тоо нэмэх боломжтой.';
 
   @override
   String group_event_remove_practice(String title) {
-    return 'Remove $title';
+    return '$title-г хасах';
   }
 
   @override
-  String get group_event_videos_section => 'About videos';
+  String get group_event_videos_section => 'Танилцуулга бичлэгүүд';
 
   @override
   String get group_event_videos_hint =>
-      'Shown on the event\'s About page. Use them to introduce the event or explain what to expect.';
+      'Арга хэмжээний «Тухай» хуудсанд харагдана. Арга хэмжээг танилцуулах, юу болохыг тайлбарлахад ашиглаарай.';
 
   @override
-  String get group_event_add_video => 'Add video';
+  String get group_event_add_video => 'Бичлэг нэмэх';
 
   @override
-  String get group_event_video_link => 'YouTube link';
+  String get group_event_video_link => 'YouTube холбоос';
 
   @override
   String get group_event_video_link_hint => 'https://youtu.be/…';
 
   @override
-  String get group_event_paste => 'Paste';
+  String get group_event_paste => 'Буулгах';
 
   @override
-  String get group_event_video_loading => 'Getting video details…';
+  String get group_event_video_loading => 'Бичлэгийн мэдээллийг татаж байна…';
 
   @override
   String get group_event_video_invalid =>
-      'That doesn\'t look like a YouTube link. Paste a link from YouTube.';
+      'Энэ YouTube холбоос биш байна. YouTube-ийн холбоос буулгана уу.';
 
   @override
   String get group_event_video_source => 'YouTube';
 
   @override
-  String get group_event_video_untitled => 'YouTube video';
+  String get group_event_video_untitled => 'YouTube бичлэг';
 
   @override
-  String get group_event_remove_video => 'Remove video';
+  String get group_event_remove_video => 'Бичлэг хасах';
 
   @override
-  String get group_event_skip => 'Skip';
+  String get group_event_skip => 'Алгасах';
 
   @override
-  String get group_event_step_review => 'Review & publish';
+  String get group_event_step_review => 'Шалгаад нийтлэх';
 
   @override
-  String get group_event_review_event => 'Event';
+  String get group_event_review_event => 'Арга хэмжээ';
 
   @override
-  String get group_event_review_settings => 'Settings';
+  String get group_event_review_settings => 'Тохиргоо';
 
   @override
-  String get group_event_review_name => 'Name';
+  String get group_event_review_name => 'Нэр';
 
   @override
-  String get group_event_review_languages => 'Languages';
+  String get group_event_review_languages => 'Хэл';
 
   @override
-  String get group_event_review_when => 'When';
+  String get group_event_review_when => 'Хэзээ';
 
   @override
-  String get group_event_review_where => 'Where';
+  String get group_event_review_where => 'Хаана';
 
   @override
-  String get group_event_review_live_link => 'Live link';
+  String get group_event_review_live_link => 'Шууд холбоос';
 
   @override
-  String get group_event_review_practices => 'Practices';
+  String get group_event_review_practices => 'Дадлагууд';
 
   @override
-  String get group_event_review_videos => 'About videos';
+  String get group_event_review_videos => 'Танилцуулга бичлэгүүд';
 
   @override
-  String get group_event_review_event_settings => 'Event settings';
+  String get group_event_review_event_settings => 'Арга хэмжээний тохиргоо';
 
   @override
-  String get group_event_review_none => 'None';
+  String get group_event_review_none => 'Байхгүй';
 
   @override
-  String get group_event_review_tap_hint => 'Tap any row to change it.';
+  String get group_event_review_tap_hint => 'Өөрчлөх мөр дээрээ дарна уу.';
 
   @override
   String get group_event_review_notify_hint =>
-      'Members are notified when you publish.';
+      'Нийтлэх үед гишүүдэд мэдэгдэл очно.';
 
   @override
   String group_event_review_more(String first, int count) {
-    return '$first + $count more';
+    return '$first + өөр $count';
   }
 
   @override
@@ -4445,324 +4511,332 @@ class AppLocalizationsMn extends AppLocalizations {
     String times,
     String date,
   ) {
-    return '$rule · $times · from $date';
+    return '$rule · $times · $date-аас эхлэн';
   }
 
   @override
-  String get group_event_review_youtube_live => 'YouTube live';
+  String get group_event_review_youtube_live => 'YouTube шууд дамжуулалт';
 
   @override
-  String get group_event_review_online => 'Online';
+  String get group_event_review_online => 'Онлайн';
 
   @override
-  String get group_event_chat_on => 'Chat on';
+  String get group_event_chat_on => 'Чат нээлттэй';
 
   @override
-  String get group_event_chat_off => 'Chat off';
+  String get group_event_chat_off => 'Чат хаалттай';
 
   @override
-  String get group_event_notifications_on => 'Notifications on';
+  String get group_event_notifications_on => 'Мэдэгдэл нээлттэй';
 
   @override
-  String get group_event_notifications_off => 'Notifications off';
+  String get group_event_notifications_off => 'Мэдэгдэл хаалттай';
 
   @override
-  String get group_event_all_intentions => 'All intentions';
+  String get group_event_all_intentions => 'Бүх ерөөл зориулга';
 
   @override
   String group_event_intentions_count(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count intentions',
-      one: '1 intention',
+      other: '$count ерөөл зориулга',
+      one: '1 ерөөл зориулга',
     );
     return '$_temp0';
   }
 
   @override
-  String get group_event_publish => 'Publish';
+  String get group_event_publish => 'Нийтлэх';
 
   @override
   String get group_event_publish_error =>
-      'Unable to publish the event. Please try again';
+      'Арга хэмжээг нийтэлж чадсангүй. Дахин оролдоно уу';
 
   @override
-  String get group_event_settings_title => 'Event settings';
+  String get group_event_settings_title => 'Арга хэмжээний тохиргоо';
 
   @override
-  String get group_event_settings_chat => 'Event chat';
+  String get group_event_settings_chat => 'Арга хэмжээний чат';
 
   @override
   String get group_event_settings_chat_hint =>
-      'Gives the event its own chat, where members can talk and post prayer requests.';
+      'Арга хэмжээнд тусдаа чат үүсгэж, гишүүд ярилцах болон залбирлын хүсэлтээ илгээх боломжтой болно.';
 
   @override
-  String get group_event_settings_notifications => 'Notifications';
+  String get group_event_settings_notifications => 'Мэдэгдэл';
 
   @override
   String get group_event_settings_notifications_hint =>
-      'The notice when you publish, the reminder before it starts, and any you send yourself.';
+      'Нийтлэх үеийн мэдэгдэл, эхлэхээс өмнөх сануулга болон таны өөрийн илгээх мэдэгдлүүд.';
 
   @override
-  String get group_event_settings_intentions => 'Prayer intentions';
+  String get group_event_settings_intentions => 'Залбирлын зориулга';
 
   @override
   String get group_event_settings_intentions_hint =>
-      'Leave all unchecked to allow every intention.';
+      'Бүх зориулгыг зөвшөөрөхийн тулд алийг нь ч чагтлахгүй орхино уу.';
 
   @override
   String get group_event_settings_intentions_error =>
-      'Unable to load intentions right now.';
+      'Зориулгуудыг одоо ачаалах боломжгүй байна.';
 
   @override
-  String get group_event_published_title => 'Published';
+  String get group_event_published_title => 'Нийтлэгдлээ';
 
   @override
   String group_event_published_headline(String name) {
-    return '$name is live';
+    return '$name нийтлэгдлээ';
   }
 
   @override
   String group_event_published_message(String group) {
-    return 'Members of $group have been notified. You can edit it any time from the event page.';
+    return '$group-ийн гишүүдэд мэдэгдэл очлоо. Та арга хэмжээний хуудаснаас хэзээ ч засаж болно.';
   }
 
   @override
   String get group_event_published_message_silent =>
-      'You can edit it any time from the event page.';
+      'Та арга хэмжээний хуудаснаас хэзээ ч засаж болно.';
 
   @override
-  String get group_event_view_event => 'View event';
+  String get group_event_view_event => 'Арга хэмжээг үзэх';
 
   @override
-  String get group_event_drafts_section => 'Drafts';
+  String get group_event_drafts_section => 'Ноорог';
 
   @override
-  String get group_event_draft_label => 'Draft';
+  String get group_event_draft_label => 'Ноорог';
 
   @override
-  String get group_event_draft_untitled => 'Untitled event';
+  String get group_event_draft_untitled => 'Нэргүй арга хэмжээ';
 
   @override
-  String get group_event_draft_menu_continue => 'Continue editing';
+  String get group_event_draft_menu_continue => 'Үргэлжлүүлэн засах';
 
   @override
-  String get group_event_draft_menu_delete => 'Delete draft';
+  String get group_event_draft_menu_delete => 'Ноорог устгах';
 
   @override
-  String get group_event_draft_menu_delete_hint => 'This can\'t be undone';
+  String get group_event_draft_menu_delete_hint => 'Үүнийг буцаах боломжгүй';
 
   @override
-  String get group_event_draft_saved => 'Saved as draft';
+  String get group_event_draft_saved => 'Ноорог болгон хадгаллаа';
 
   @override
   String get group_event_draft_save_error =>
-      'Unable to save the draft. Please try again';
+      'Ноорог хадгалж чадсангүй. Дахин оролдоно уу';
 
   @override
-  String get group_event_draft_deleted => 'Draft deleted';
+  String get group_event_draft_deleted => 'Ноорог устгагдлаа';
 
   @override
   String get group_event_draft_delete_error =>
-      'Unable to delete the draft. Please try again';
+      'Ноорог устгаж чадсангүй. Дахин оролдоно уу';
 
   @override
-  String get group_event_draft_delete_title => 'Delete draft?';
+  String get group_event_draft_delete_title => 'Ноорог устгах уу?';
 
   @override
   String get group_event_draft_delete_message =>
-      'This draft will be permanently removed';
+      'Энэ ноорог бүрмөсөн устах болно';
 
   @override
-  String get group_event_edit_draft_title => 'Edit draft';
+  String get group_event_edit_draft_title => 'Ноорог засах';
 
   @override
-  String get group_event_edit_title => 'Edit event';
+  String get group_event_edit_title => 'Арга хэмжээ засах';
 
   @override
-  String get group_event_save_changes => 'Save changes';
+  String get group_event_save_changes => 'Өөрчлөлтийг хадгалах';
 
   @override
-  String get group_event_changes_saved => 'Changes saved';
+  String get group_event_changes_saved => 'Өөрчлөлтийг хадгаллаа';
 
   @override
-  String get group_event_manage => 'Manage event';
+  String get group_event_manage => 'Арга хэмжээ удирдах';
 
   @override
-  String get group_event_manage_details => 'Details';
+  String get group_event_manage_details => 'Дэлгэрэнгүй';
 
   @override
-  String get group_event_manage_counts => 'Counts';
+  String get group_event_manage_counts => 'Тооллого';
 
   @override
-  String get group_event_manage_accumulations => 'Accumulations';
+  String get group_event_manage_accumulations => 'Хуримтлал';
 
   @override
-  String get group_event_manage_admin_adds_pending => 'Admin adds';
+  String get group_event_manage_admin_adds_pending => 'Админ нэмнэ';
 
   @override
   String group_event_manage_admin_adds(String count) {
-    return 'Admin adds · $count so far';
+    return 'Админ нэмнэ · одоогоор $count';
   }
 
   @override
-  String get group_event_manage_attendees_add_pending => 'Attendees add in app';
+  String get group_event_manage_attendees_add_pending =>
+      'Оролцогчид апп дотор нэмнэ';
 
   @override
   String group_event_manage_attendees_add(String count, int people) {
     String _temp0 = intl.Intl.pluralLogic(
       people,
       locale: localeName,
-      other: 'Attendees add in app · $count from $people people',
-      one: 'Attendees add in app · $count from 1 person',
+      other: 'Оролцогчид апп дотор нэмнэ · $people хүнээс $count',
+      one: 'Оролцогчид апп дотор нэмнэ · 1 хүнээс $count',
     );
     return '$_temp0';
   }
 
   @override
-  String get group_event_manage_add_count => 'Add count';
+  String get group_event_manage_add_count => 'Тоо нэмэх';
 
   @override
   String get group_event_manage_no_accumulations =>
-      'This event has no accumulations.';
+      'Энэ арга хэмжээнд хуримтлал байхгүй байна.';
 
   @override
   String get group_event_manage_recurring_note =>
-      'Attendee lists aren\'t kept for recurring events. Counts add up across all sessions.';
+      'Давтагддаг арга хэмжээнд оролцогчдын жагсаалт хадгалагдахгүй. Бүх удаагийн тооллого хоорондоо нэмэгдэнэ.';
 
   @override
   String group_event_in_person_of_target(String count, String target) {
-    return '$count of $target';
+    return '$target-аас $count';
   }
 
   @override
   String group_event_in_person_in_total(String count) {
-    return '$count in total';
+    return 'Нийт $count';
   }
 
   @override
-  String get group_event_in_person_legend_app => 'App';
+  String get group_event_in_person_legend_app => 'Апп';
 
   @override
-  String get group_event_in_person_legend_in_person => 'In person';
+  String get group_event_in_person_legend_in_person => 'Биечлэн';
 
   @override
-  String get group_event_in_person_add_day => 'Add day';
+  String get group_event_in_person_add_day => 'Өдөр нэмэх';
 
   @override
-  String get group_event_in_person_day => 'Day';
+  String get group_event_in_person_day => 'Өдөр';
 
   @override
-  String get group_event_in_person_count => 'Count';
+  String get group_event_in_person_count => 'Тоо';
 
   @override
-  String get group_event_in_person_empty => 'No in-person counts yet.';
+  String get group_event_in_person_empty =>
+      'Биечлэн оролцсон тооллого одоогоор алга.';
 
   @override
   String get group_event_in_person_invalid_count =>
-      'Enter a whole number of at least 1';
+      '1 ба түүнээс дээш бүхэл тоо оруулна уу';
 
   @override
-  String get group_event_in_person_added => 'In-person count added';
+  String get group_event_in_person_added =>
+      'Биечлэн оролцсон тооллого нэмэгдлээ';
 
   @override
-  String get group_event_in_person_updated => 'In-person count updated';
+  String get group_event_in_person_updated =>
+      'Биечлэн оролцсон тооллого шинэчлэгдлээ';
 
   @override
-  String get group_event_in_person_deleted => 'In-person count deleted';
+  String get group_event_in_person_deleted =>
+      'Биечлэн оролцсон тооллого устгагдлаа';
 
   @override
-  String get group_event_in_person_delete_title => 'Delete in-person count?';
+  String get group_event_in_person_delete_title =>
+      'Биечлэн оролцсон тооллогыг устгах уу?';
 
   @override
   String group_event_in_person_delete_message(String count, String day) {
-    return '$count for $day will be taken off the accumulation\'s total.';
+    return '$day-ны $count нь нийт хуримтлалаас хасагдах болно.';
   }
 
   @override
   String get group_event_in_person_exists =>
-      'That day already has a count. Edit it instead.';
+      'Энэ өдөрт аль хэдийн тоо орсон байна. Оронд нь засна уу.';
 
   @override
   String get group_event_in_person_no_accumulation =>
-      'Link a group accumulation to this event to record in-person counts.';
+      'Биечлэн оролцсон тооллогыг бүртгэхийн тулд энэ арга хэмжээнд бүлгийн хуримтлал холбоно уу.';
 
   @override
-  String get group_event_in_person_save_error => 'Could not save the count.';
+  String get group_event_in_person_save_error => 'Тооллогыг хадгалж чадсангүй.';
 
   @override
-  String get group_event_in_person_load_more => 'Load more';
+  String get group_event_in_person_load_more => 'Цааш ачаалах';
 
   @override
-  String get mala_failed_load_catalogue_error => 'Unable to load catalogue';
+  String get mala_failed_load_catalogue_error => 'Сан ачаалж чадсангүй';
 
   @override
   String get chant_collection_reload_error =>
-      'Unable to reload chant book to reorder';
+      'Дарааллыг өөрчлөхийн тулд уншлагын цоморлогийг дахин ачаалж чадсангүй';
 
   @override
-  String get chant_collection_reorder_error => 'Unable to reorder chants';
+  String get chant_collection_reorder_error =>
+      'Уншлагын дарааллыг өөрчилж чадсангүй';
 
   @override
-  String get timer_duration_label => 'DURATION';
+  String get timer_duration_label => 'ХУГАЦАА';
 
   @override
-  String get timer_ambient_sound_label => 'AMBIENT SOUND';
+  String get timer_ambient_sound_label => 'ДЭВСГЭР ЧИМЭЭ';
 
   @override
-  String get timer_begin_session => 'Begin session';
+  String get timer_begin_session => 'Суудал эхлэх';
 
   @override
-  String get timer_save_changes => 'Save changes';
+  String get timer_save_changes => 'Өөрчлөлтийг хадгалах';
 
   @override
-  String get timer_new_title => 'New timer';
+  String get timer_new_title => 'Шинэ цаг хэмжигч';
 
   @override
-  String get timer_title_hint => 'Title...';
+  String get timer_title_hint => 'Гарчиг...';
 
   @override
-  String get timer_edit_title => 'Edit timer';
+  String get timer_edit_title => 'Цаг хэмжигч засах';
 
   @override
-  String get timer_your_timers => 'Your timers';
+  String get timer_your_timers => 'Таны цаг хэмжигчүүд';
 
   @override
-  String get timer_ambient_sounds_title => 'Ambient sounds';
+  String get timer_ambient_sounds_title => 'Дэвсгэр чимээ';
 
   @override
-  String get timer_ambient_sound_none => 'Default (no sound)';
+  String get timer_ambient_sound_none => 'Үндсэн (чимээгүй)';
 
   @override
-  String get timer_ambient_sounds_load_error => 'Unable to load ambient sounds';
+  String get timer_ambient_sounds_load_error =>
+      'Дэвсгэр чимээг ачаалж чадсангүй';
 
   @override
-  String get timer_volume_label => 'VOLUME';
+  String get timer_volume_label => 'ДУУНЫ ТҮВШИН';
 
   @override
-  String get timer_duration_title => 'Duration';
+  String get timer_duration_title => 'Хугацаа';
 
   @override
-  String get timer_edit => 'Edit timer';
+  String get timer_edit => 'Цаг хэмжигч засах';
 
   @override
-  String get timer_delete => 'Delete timer';
+  String get timer_delete => 'Цаг хэмжигч устгах';
 
   @override
-  String get timer_delete_title => 'Delete timer?';
+  String get timer_delete_title => 'Цаг хэмжигчийг устгах уу?';
 
   @override
   String get timer_delete_message =>
-      'This timer will be removed from your timers.';
+      'Энэ цаг хэмжигч таны жагсаалтаас хасагдах болно.';
 
   @override
   String get timer_duration_must_be_greater_than_error =>
-      'Duration must be greater than 0';
+      'Хугацаа 0-ээс их байх ёстой';
 
   @override
   String get timer_duplicate_setup =>
-      'A timer with this duration, sound, and title already exists.';
+      'Ийм хугацаа, чимээ, гарчигтай цаг хэмжигч аль хэдийн байна.';
 
   @override
   String get splash_tagline_1 => 'Бид буддистууд хамтдаа бясалгадаг';
@@ -4771,46 +4845,47 @@ class AppLocalizationsMn extends AppLocalizations {
   String get splash_tagline_2 => 'Бид буддистууд өдөр бүр бясалгадаг';
 
   @override
-  String get timer_create_custom => 'Create a custom timer';
+  String get timer_create_custom => 'Өөрийн цаг хэмжигч үүсгэх';
 
   @override
-  String get timer_starting => 'Starting...';
+  String get timer_starting => 'Эхэлж байна...';
 
   @override
-  String get timer_duration_hours => 'hours';
+  String get timer_duration_hours => 'цаг';
 
   @override
-  String get timer_duration_hr => 'hr';
+  String get timer_duration_hr => 'цаг';
 
   @override
-  String get timer_duration_sec => 'sec';
+  String get timer_duration_sec => 'сек';
 
   @override
-  String get timer_resume => 'Resume';
+  String get timer_resume => 'Үргэлжлүүлэх';
 
   @override
-  String get timer_paused_caption => 'Paused · tap to resume';
+  String get timer_paused_caption =>
+      'Түр зогссон · үргэлжлүүлэхийн тулд дарна уу';
 
   @override
-  String get timer_discard_title => 'Discard this session?';
+  String get timer_discard_title => 'Энэ хичээлийг цуцлах уу?';
 
   @override
   String timer_discard_message(String elapsed) {
-    return 'Your $elapsed of practice won’t be saved';
+    return 'Таны $elapsed хугацааны дадлага хадгалагдахгүй';
   }
 
   @override
-  String get timer_save_session => 'Save session';
+  String get timer_save_session => 'Хичээл хадгалах';
 
   @override
-  String get timer_session_saved => 'Session saved';
+  String get timer_session_saved => 'Хичээл хадгалагдлаа';
 
   @override
-  String get timer_session_complete => 'Session complete';
+  String get timer_session_complete => 'Хичээл дууслаа';
 
   @override
   String timer_saved_to_practice(String elapsed) {
-    return '$elapsed · saved to your practice';
+    return '$elapsed · таны дадлагад хадгалагдлаа';
   }
 
   @override
@@ -5408,229 +5483,230 @@ class AppLocalizationsMn extends AppLocalizations {
       'Ноорог магтаалын номуудыг ачаалж чадсангүй.';
 
   @override
-  String get calendar_settings_title => 'Calendar settings';
+  String get calendar_settings_title => 'Хуанлийн тохиргоо';
 
   @override
-  String get calendar_menu_calendars => 'Calendars';
+  String get calendar_menu_calendars => 'Хуанлиуд';
 
   @override
-  String get calendar_menu_birthday => 'Birthday';
+  String get calendar_menu_birthday => 'Төрсөн өдөр';
 
   @override
-  String get calendar_choose_calendars => 'Choose calendars';
+  String get calendar_choose_calendars => 'Хуанли сонгох';
 
   @override
   String calendar_default_label(String name) {
-    return '$name (default)';
+    return '$name (үндсэн)';
   }
 
   @override
-  String get calendar_from_your_groups => 'From your groups';
+  String get calendar_from_your_groups => 'Таны бүлгүүдээс';
 
   @override
   String calendar_intro_calendars(String names, int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$names calendars',
-      one: '$names calendar',
+      other: '$names хуанлиуд',
+      one: '$names хуанли',
     );
     return '$_temp0';
   }
 
   @override
   String calendar_list_and(String first, String last) {
-    return '$first and $last';
+    return '$first ба $last';
   }
 
   @override
-  String get calendar_change => 'Change';
+  String get calendar_change => 'Өөрчлөх';
 
   @override
-  String get calendar_more_options => 'More options';
+  String get calendar_more_options => 'Бусад сонголт';
 
   @override
-  String get calendar_todays_astrology => 'Today’s astrology';
+  String get calendar_todays_astrology => 'Өнөөдрийн зурхай';
 
   @override
-  String get calendar_astrology => 'Astrology';
+  String get calendar_astrology => 'Зурхай';
 
   @override
   String calendar_day_repeated(String day) {
-    return 'Day $day (repeated)';
+    return 'Билгийн $day (давхар өдөр)';
   }
 
   @override
   String calendar_day_number(String day) {
-    return 'Day $day';
+    return 'Билгийн $day';
   }
 
   @override
   String calendar_tibetan_year(String year) {
-    return 'Tibetan year $year';
+    return 'Төвдийн $year он';
   }
 
   @override
   String calendar_show_more_count(int count) {
-    return 'Show $count more';
+    return 'Өөр $count-г харах';
   }
 
   @override
-  String get calendar_observance_medicine_buddha => 'Medicine Buddha Day';
+  String get calendar_observance_medicine_buddha => 'Манал бурхны дүйцэн өдөр';
 
   @override
-  String get calendar_observance_guru_rinpoche => 'Guru Rinpoche Day';
+  String get calendar_observance_guru_rinpoche =>
+      'Ловон Бадамжунайн дүйцэн өдөр';
 
   @override
-  String get calendar_observance_dakini => 'Dakini Day';
+  String get calendar_observance_dakini => 'Дагинасын хурах өдөр';
 
   @override
-  String get calendar_observance_losar => 'Losar · Tibetan New Year';
+  String get calendar_observance_losar => 'Лосар · Төвдийн Цагаан сар';
 
   @override
   String get calendar_observance_uposatha_eve => 'Упосатын өмнөх өдөр';
 
   @override
-  String get calendar_astrology_yours => 'Your astrology';
+  String get calendar_astrology_yours => 'Таны зурхай';
 
   @override
-  String get calendar_astrology_general => 'General astrology';
+  String get calendar_astrology_general => 'Ерөнхий зурхай';
 
   @override
   String calendar_astrology_month(String designation) {
-    return 'Month: $designation';
+    return 'Сар: $designation';
   }
 
   @override
-  String get calendar_birth_sign => 'Birth sign';
+  String get calendar_birth_sign => 'Төрсөн жил';
 
   @override
-  String get calendar_tibetan_age => 'Tibetan age';
+  String get calendar_tibetan_age => 'Хий нас';
 
   @override
-  String get calendar_birth_mewa => 'Birth mewa';
+  String get calendar_birth_mewa => 'Төрсөн мэнгэ';
 
   @override
-  String get calendar_la_rests_at => 'La rests at';
+  String get calendar_la_rests_at => 'Сүлд орших орон';
 
   @override
-  String get calendar_gu_mig_title => 'Gu-mig year';
+  String get calendar_gu_mig_title => 'Гүмэг буюу засалтай жил';
 
   @override
   String get calendar_gu_mig_body =>
-      ' — a year traditionally met with extra care and protective practice.';
+      ' — уламжлал ёсоор илүү хянамгай байж, засал ном уншуулдаг жил.';
 
   @override
-  String get calendar_five_energies => 'Your five energies';
+  String get calendar_five_energies => 'Таны таван махбодын хийморь';
 
   @override
-  String get calendar_energy => 'Energy';
+  String get calendar_energy => 'Хүч';
 
   @override
-  String get calendar_this_year => 'This year';
+  String get calendar_this_year => 'Энэ жил';
 
   @override
-  String get calendar_energy_life_force => 'Life force (sog)';
+  String get calendar_energy_life_force => 'Амь (сог)';
 
   @override
-  String get calendar_energy_body => 'Body (lü)';
+  String get calendar_energy_body => 'Бие (лү)';
 
   @override
-  String get calendar_energy_power => 'Power (wangthang)';
+  String get calendar_energy_power => 'Эрх (вартан)';
 
   @override
-  String get calendar_energy_wind_horse => 'Wind horse (lungta)';
+  String get calendar_energy_wind_horse => 'Хийморь (лунта)';
 
   @override
-  String get calendar_energy_soul => 'Soul (la)';
+  String get calendar_energy_soul => 'Сүлд (ла)';
 
   @override
-  String get calendar_rating_very_good => 'Very good';
+  String get calendar_rating_very_good => 'Маш сайн';
 
   @override
-  String get calendar_rating_good => 'Good';
+  String get calendar_rating_good => 'Сайн';
 
   @override
-  String get calendar_rating_neutral => 'Neutral';
+  String get calendar_rating_neutral => 'Дунд';
 
   @override
-  String get calendar_rating_bad => 'Bad';
+  String get calendar_rating_bad => 'Муу';
 
   @override
-  String get calendar_rating_very_bad => 'Very bad';
+  String get calendar_rating_very_bad => 'Маш муу';
 
   @override
-  String get calendar_days_of_week => 'Your days of the week';
+  String get calendar_days_of_week => 'Таны гарагийн од';
 
   @override
-  String get calendar_soul_day => 'Soul day';
+  String get calendar_soul_day => 'Сүлд гараг';
 
   @override
-  String get calendar_life_force_day => 'Life-force day';
+  String get calendar_life_force_day => 'Амины гараг';
 
   @override
-  String get calendar_obstacle_day => 'Obstacle day';
+  String get calendar_obstacle_day => 'Тотгорын гараг';
 
   @override
   String get calendar_add_birthday_prompt =>
-      'Add your birthday to see your birth sign, five energies and days of the week.';
+      'Төрсөн жил, таван хүч болон гарагийн одоо харахын тулд төрсөн өдрөө оруулна уу.';
 
   @override
-  String get calendar_add_birthday => 'Add birthday';
+  String get calendar_add_birthday => 'Төрсөн өдөр нэмэх';
 
   @override
-  String get calendar_daily_guidance => 'Daily guidance';
+  String get calendar_daily_guidance => 'Өдрийн заавар';
 
   @override
-  String get calendar_lunar_mansion => 'Lunar mansion';
+  String get calendar_lunar_mansion => 'Од';
 
   @override
-  String get calendar_solar_term => 'Solar term';
+  String get calendar_solar_term => 'Улирлын амьсгал';
 
   @override
-  String get calendar_auspicious_times => 'Auspicious times';
+  String get calendar_auspicious_times => 'Өлзийтэй цаг';
 
   @override
-  String get calendar_torma_offering => 'Torma offering';
+  String get calendar_torma_offering => 'Балин өргөх';
 
   @override
-  String get calendar_empty_vase => 'Empty vase';
+  String get calendar_empty_vase => 'Хоосон бумба';
 
   @override
-  String get calendar_avoid => 'Avoid';
+  String get calendar_avoid => 'Цээрлэх үйл';
 
   @override
-  String get calendar_guidance_naga_day => 'Naga day';
+  String get calendar_guidance_naga_day => 'Лусын буулттай өдөр';
 
   @override
-  String get calendar_guidance_flag_day => 'Prayer flags';
+  String get calendar_guidance_flag_day => 'Хийморийн дарцаг хийсгэх';
 
   @override
-  String get calendar_guidance_fire_ritual => 'Fire ritual';
+  String get calendar_guidance_fire_ritual => 'Жинсрэг цутгах';
 
   @override
-  String get calendar_guidance_hair_cutting => 'Hair cutting';
+  String get calendar_guidance_hair_cutting => 'Үс засуулах';
 
   @override
-  String get calendar_guidance_inauspicious_day => 'Inauspicious day';
+  String get calendar_guidance_inauspicious_day => 'Тэрсүүд өдөр';
 
   @override
-  String get calendar_status_very_auspicious => 'very auspicious';
+  String get calendar_status_very_auspicious => 'маш өлзийтэй';
 
   @override
-  String get calendar_status_auspicious => 'auspicious';
+  String get calendar_status_auspicious => 'өлзийтэй';
 
   @override
-  String get calendar_status_neutral => 'neutral';
+  String get calendar_status_neutral => 'ердийн';
 
   @override
-  String get calendar_status_avoid => 'avoid';
+  String get calendar_status_avoid => 'цээрлэх';
 
   @override
-  String get calendar_status_caution => 'caution';
+  String get calendar_status_caution => 'болгоомжлох';
 
   @override
-  String get calendar_status_not_recommended => 'not recommended';
+  String get calendar_status_not_recommended => 'тохиромжгүй';
 
   @override
   String calendar_guidance_tag(String type, String status) {
@@ -5639,29 +5715,30 @@ class AppLocalizationsMn extends AppLocalizations {
 
   @override
   String get calendar_astrology_unavailable =>
-      'Astrology isn’t available for this day yet.';
+      'Энэ өдрийн зурхай одоогоор бэлэн болоогүй байна.';
 
   @override
-  String get calendar_birthday_title => 'Birthday';
+  String get calendar_birthday_title => 'Төрсөн өдөр';
 
   @override
   String get calendar_birthday_privacy =>
-      'Only you can see your birthday. It’s used for your astrology.';
+      'Төрсөн өдрийг тань зөвхөн та харна. Үүнийг таны зурхайг гаргахад ашигладаг.';
 
   @override
-  String get calendar_remove_birthday => 'Remove birthday';
+  String get calendar_remove_birthday => 'Төрсөн өдөр хасах';
 
   @override
-  String get calendar_birthday_removed => 'Birthday removed';
+  String get calendar_birthday_removed => 'Төрсөн өдөр хасагдлаа';
 
   @override
-  String get calendar_offline_toast => 'You’re offline. Showing saved dates.';
+  String get calendar_offline_toast =>
+      'Интернэт холболтгүй байна. Хадгалсан өдрүүдийг харуулж байна.';
 
   @override
-  String get calendar_load_failed_toast => 'Couldn’t load the calendar.';
+  String get calendar_load_failed_toast => 'Хуанлийг ачаалж чадсангүй.';
 
   @override
-  String get calendar_try_again => 'Try again';
+  String get calendar_try_again => 'Дахин оролдох';
 
   @override
   String get guest_name_title => 'Таныг хэн гэж дуудах вэ?';
@@ -5737,4 +5814,144 @@ class AppLocalizationsMn extends AppLocalizations {
 
   @override
   String get event_prayer_too_long => 'Хэт урт байна — хүсэлтээ богиносгоно уу';
+
+  @override
+  String get learn_tab_for_you => 'For you';
+
+  @override
+  String get learn_tab_following => 'Following';
+
+  @override
+  String get learn_like => 'Like';
+
+  @override
+  String get learn_comments => 'Comments';
+
+  @override
+  String get learn_save => 'Save';
+
+  @override
+  String get learn_saved => 'Saved';
+
+  @override
+  String get learn_share => 'Share';
+
+  @override
+  String get learn_more_options => 'More options';
+
+  @override
+  String get learn_caption_more => 'more';
+
+  @override
+  String get learn_source => 'Source';
+
+  @override
+  String learn_source_named(String title) {
+    return 'Source: $title';
+  }
+
+  @override
+  String get learn_description_open => 'Opens the description';
+
+  @override
+  String get learn_description_close => 'Close description';
+
+  @override
+  String get learn_description_likes => 'Likes';
+
+  @override
+  String get learn_join => 'Join';
+
+  @override
+  String learn_open_space(String space) {
+    return 'Open $space';
+  }
+
+  @override
+  String get learn_following_empty_title => 'Join practice spaces';
+
+  @override
+  String get learn_following_empty_body =>
+      'Posts from spaces you join show here, newest first.';
+
+  @override
+  String get learn_discover_spaces => 'Discover spaces';
+
+  @override
+  String get learn_following_guest_title => 'Sign in to follow spaces';
+
+  @override
+  String get learn_following_guest_body =>
+      'Reels from the spaces you join show here.';
+
+  @override
+  String get learn_sign_in => 'Sign in';
+
+  @override
+  String get learn_feed_empty_title => 'Nothing to watch yet';
+
+  @override
+  String get learn_feed_empty_body =>
+      'Short teachings from practice spaces will show here.';
+
+  @override
+  String get learn_feed_error => 'Couldn\'t load teachings';
+
+  @override
+  String get learn_retry => 'Try again';
+
+  @override
+  String get learn_comments_empty => 'No comments yet. Start the conversation.';
+
+  @override
+  String get learn_comments_error => 'Couldn\'t load comments';
+
+  @override
+  String get learn_comment_delete => 'Delete comment';
+
+  @override
+  String get learn_comment_delete_not_yours =>
+      'You can only delete your own comments';
+
+  @override
+  String get learn_not_interested => 'Not interested';
+
+  @override
+  String get learn_not_interested_done => 'You\'ll see fewer posts like this';
+
+  @override
+  String get learn_undo => 'Undo';
+
+  @override
+  String get learn_report => 'Report';
+
+  @override
+  String get learn_report_sent =>
+      'Thanks. The space\'s moderators will review it.';
+
+  @override
+  String get learn_auto_advance => 'Auto-advance';
+
+  @override
+  String get learn_auto_advance_body => 'Go to the next post when one ends';
+
+  @override
+  String get learn_action_failed => 'Something went wrong. Please try again.';
+
+  @override
+  String learn_image_label(int index, int total) {
+    return 'Image $index of $total';
+  }
+
+  @override
+  String get learn_play => 'Play';
+
+  @override
+  String get learn_scrub_hint => 'Drag to seek · hold right edge for 2x';
+
+  @override
+  String get learn_speed_2x => '2x';
+
+  @override
+  String get learn_clean_view_exit => 'Show post details and buttons';
 }

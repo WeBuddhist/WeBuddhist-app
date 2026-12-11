@@ -1,15 +1,21 @@
 import 'package:dio/dio.dart';
+import 'package:flutter_pecha/core/error/load_error_kind.dart';
 import 'package:flutter_pecha/core/network/token_provider.dart';
 import 'package:flutter_pecha/core/utils/app_logger.dart';
 
 /// Why a recording came back without text.
 class SpeechToTextException implements Exception {
-  const SpeechToTextException({this.detail});
+  const SpeechToTextException({this.detail, this.kind});
 
-  /// The worker's `detail`, written to be shown to the user as is. Null when
-  /// the request never got an answer (offline, timeout) or the answer had
-  /// none; the app shows its own message then.
+  /// The worker's `detail`, for the log. Null when the request never got an
+  /// answer (offline, timeout) or the answer had none. The user reads the
+  /// app's own translated message, never this.
   final String? detail;
+
+  /// Why the request failed (no connection, too many requests, the
+  /// worker's fault), for the screen to choose its message by. Null when
+  /// the worker answered but gave no text, or the upload was cancelled.
+  final LoadErrorKind? kind;
 
   @override
   String toString() => 'SpeechToTextException(${detail ?? 'no detail'})';
@@ -22,7 +28,8 @@ class SpeechToTextException implements Exception {
 /// With the viewer's backend access token (a signed-in user's or a guest's),
 /// the worker keeps the clip for that user and counts its limits per user;
 /// without one it transcribes the clip and drops it. A token that can't be
-/// had doesn't cost the transcript: the clip goes without it.
+/// had, or that the worker refuses (401), doesn't cost the transcript: the
+/// clip goes without it.
 class SpeechToTextRemoteDatasource {
   SpeechToTextRemoteDatasource({
     required this.dio,
@@ -51,24 +58,36 @@ class SpeechToTextRemoteDatasource {
     CancelToken? cancelToken,
   }) async {
     final uri = Uri.parse(baseUrl).resolve(_path);
-    final form = FormData.fromMap({
-      'audio': await MultipartFile.fromFile(
-        filePath,
-        filename: 'prayer.m4a',
-        contentType: DioMediaType('audio', 'm4a'),
-      ),
-      if (language != null && language.isNotEmpty) 'language': language,
-    });
-    final token = await _token();
-    try {
-      final response = await dio.postUri<Object?>(
+    // A form can be sent once, so each attempt builds its own.
+    Future<Response<Object?>> post(String? token) async {
+      return dio.postUri<Object?>(
         uri,
-        data: form,
+        data: FormData.fromMap({
+          'audio': await MultipartFile.fromFile(
+            filePath,
+            filename: 'prayer.m4a',
+            contentType: DioMediaType('audio', 'm4a'),
+          ),
+          if (language != null && language.isNotEmpty) 'language': language,
+        }),
         cancelToken: cancelToken,
         options: Options(
           headers: {if (token != null) 'Authorization': 'Bearer $token'},
         ),
       );
+    }
+
+    final token = await _token();
+    try {
+      Response<Object?> response;
+      try {
+        response = await post(token);
+      } on DioException catch (e) {
+        // The worker refused the token, not the clip: once more without it.
+        if (token == null || e.response?.statusCode != 401) rethrow;
+        _logger.warning('Transcribe token refused (401); sending without', e);
+        response = await post(null);
+      }
       final data = response.data;
       if (data is Map && data['text'] is String) {
         return (data['text'] as String).trim();
@@ -87,11 +106,13 @@ class SpeechToTextRemoteDatasource {
               ? (data['detail'] as String).trim()
               : null;
       _logger.error(
-        'Transcribe failed (${e.response?.statusCode ?? e.type.name})',
+        'Transcribe failed (${e.response?.statusCode ?? e.type.name})'
+        '${detail == null || detail.isEmpty ? '' : ': $detail'}',
         e,
       );
       throw SpeechToTextException(
         detail: detail == null || detail.isEmpty ? null : detail,
+        kind: loadErrorKindOf(e),
       );
     }
   }

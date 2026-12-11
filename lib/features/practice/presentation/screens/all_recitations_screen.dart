@@ -3,7 +3,6 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:flutter_pecha/core/constants/app_assets.dart';
 import 'package:flutter_pecha/core/error/failures.dart';
-import 'package:flutter_pecha/core/error/load_error_kind.dart';
 import 'package:flutter_pecha/core/extensions/context_ext.dart';
 import 'package:flutter_pecha/core/localization/content_language_picker_sheet.dart';
 import 'package:flutter_pecha/core/localization/languages_providers.dart';
@@ -488,7 +487,7 @@ class _AllRecitationsScreenState extends ConsumerState<AllRecitationsScreen> {
           else if (catalogue.error != null &&
               (isFullList || catalogue.recitations.isEmpty))
             ChantLoadNotice(
-              message: catalogue.error!,
+              message: chantLoadErrorText(context.l10n, catalogue.errorKind).$2,
               onRetry: () {
                 final notifier = ref.read(
                   practiceRecitationsCatalogueProvider(languageCode).notifier,
@@ -509,18 +508,9 @@ class _AllRecitationsScreenState extends ConsumerState<AllRecitationsScreen> {
     PracticeRecitationsState state,
     String languageCode,
   ) {
-    final l10n = context.l10n;
     // Says what went wrong: no connection, the server or the app's setup,
     // or nothing there.
-    final (title, message) = switch (state.errorKind) {
-      LoadErrorKind.connection => (l10n.error_offline_title, l10n.unableToLoad),
-      LoadErrorKind.server => (
-        l10n.error_server_title,
-        l10n.chants_error_server_message,
-      ),
-      LoadErrorKind.missing => (null, l10n.noContentAvailable),
-      null => (null, null),
-    };
+    final (title, message) = chantLoadErrorText(context.l10n, state.errorKind);
     return ErrorStateWidget(
       error: state.error!,
       customTitle: title,
