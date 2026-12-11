@@ -136,7 +136,7 @@ void main() {
       expect(taps, 1);
     });
 
-    testWidgets('shows the space avatar, title and description below', (
+    testWidgets('shows the space avatar and title below, no description', (
       tester,
     ) async {
       var taps = 0;
@@ -156,11 +156,10 @@ void main() {
       expect(find.byType(HomeLiveEventInfo), findsOneWidget);
       expect(find.byType(CircleAvatar), findsOneWidget);
       expect(find.text('Morning prayers'), findsOneWidget);
-      expect(find.text('Chanting the Heart Sutra'), findsOneWidget);
-      // The description wins over the space's name.
+      expect(find.text('Chanting the Heart Sutra'), findsNothing);
       expect(find.text('Sera Monastery'), findsNothing);
 
-      await tester.tap(find.text('Chanting the Heart Sutra'));
+      await tester.tap(find.text('Morning prayers'));
       expect(taps, 1);
     });
 
@@ -184,44 +183,6 @@ void main() {
     });
   });
 
-  group('HomeLiveEventInfo.subtitleOf', () {
-    test('puts the description on one run of plain text', () {
-      expect(
-        HomeLiveEventInfo.subtitleOf(
-          const GroupEvent(
-            id: 'e1',
-            groupId: 'g1',
-            title: 'Puja',
-            description:
-                '**Morning prayers**\n\n[Join us](https://example.com) now',
-          ),
-        ),
-        'Morning prayers Join us now',
-      );
-    });
-
-    test("falls back to the space's name, then to nothing", () {
-      expect(
-        HomeLiveEventInfo.subtitleOf(
-          const GroupEvent(
-            id: 'e1',
-            groupId: 'g1',
-            title: 'Puja',
-            description: '  ',
-            groupName: 'Sera Monastery',
-          ),
-        ),
-        'Sera Monastery',
-      );
-      expect(
-        HomeLiveEventInfo.subtitleOf(
-          const GroupEvent(id: 'e1', groupId: 'g1', title: 'Puja'),
-        ),
-        isEmpty,
-      );
-    });
-  });
-
   testWidgets('pages are as tall as the stream plus its tallest line', (
     tester,
   ) async {
@@ -232,15 +193,16 @@ void main() {
         GroupEvent(
           id: 'e2',
           groupId: 'g1',
-          title: 'A much longer title that runs onto a second line for sure',
-          description:
-              'And a description long enough to need two lines of its own '
-              'under the title, cut after the second line',
+          title:
+              'A much longer title that runs onto a second line for sure, '
+              'and on past it, cut after the second line',
         ),
       ]),
     );
     final pages = tester.getSize(find.byType(PageView)).height;
-    expect(pages, greaterThan(HomeLiveEventsSection.cardHeight + 36));
+    // 12 above the line, then two 22-tall title lines: more than the
+    // 36-tall avatar.
+    expect(pages, greaterThan(HomeLiveEventsSection.cardHeight + 12 + 36));
     expect(tester.takeException(), isNull);
   });
 

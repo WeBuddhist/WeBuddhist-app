@@ -45,6 +45,22 @@ final homeLiveEventsProvider =
           );
     });
 
+/// [homeLiveEventsProvider]'s events whose session is on now, looked at
+/// again every minute: a session can end while Home stays open. Empty while
+/// they load. The live section shows these, and Home leads with the verse of
+/// the day when there are none.
+final homeLiveNowProvider = Provider.autoDispose<List<GroupEvent>>((ref) {
+  final timer = Timer(const Duration(minutes: 1), ref.invalidateSelf);
+  ref.onDispose(timer.cancel);
+  final now = DateTime.now();
+  return [
+    for (final event
+        in ref.watch(homeLiveEventsProvider).valueOrNull ??
+            const <GroupEvent>[])
+      if (event.isLiveAt(now)) event,
+  ];
+});
+
 /// [events] that belong to one of [joinedSpaceIds] or that the user joined.
 @visibleForTesting
 List<GroupEvent> myLiveEvents(

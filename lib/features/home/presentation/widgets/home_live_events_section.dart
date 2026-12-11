@@ -1,11 +1,9 @@
-import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_pecha/core/constants/app_assets.dart';
 import 'package:flutter_pecha/core/extensions/context_ext.dart';
 import 'package:flutter_pecha/core/theme/app_colors.dart';
-import 'package:flutter_pecha/core/utils/markdown_plain_text.dart';
 import 'package:flutter_pecha/core/utils/network_image_utils.dart';
 import 'package:flutter_pecha/core/widgets/cached_network_image_widget.dart';
 import 'package:flutter_pecha/core/widgets/live_indicators.dart';
@@ -27,8 +25,8 @@ import 'package:youtube_player_flutter/youtube_player_flutter.dart';
 /// The card in view plays its stream, muted until the user turns sound on;
 /// a tap opens the event as the old today's-events pill did, straight into
 /// the stream or the live text when the user attends it. Under each stream,
-/// as under a YouTube video, sit the space's avatar, the event's title and
-/// its description ([HomeLiveEventInfo]).
+/// as under a YouTube video, sit the space's avatar and the event's title
+/// ([HomeLiveEventInfo]).
 class HomeLiveEventsSection extends ConsumerStatefulWidget {
   const HomeLiveEventsSection({super.key});
 
@@ -43,25 +41,13 @@ class HomeLiveEventsSection extends ConsumerStatefulWidget {
 
 class _HomeLiveEventsSectionState extends ConsumerState<HomeLiveEventsSection> {
   final _controller = PageController();
-  Timer? _ticker;
   int _page = 0;
 
   /// Sound stays as the user left it from one card to the next.
   bool _muted = true;
 
   @override
-  void initState() {
-    super.initState();
-    // A session can end while Home stays open: its card goes at once.
-    _ticker = Timer.periodic(
-      const Duration(minutes: 1),
-      (_) => setState(() {}),
-    );
-  }
-
-  @override
   void dispose() {
-    _ticker?.cancel();
     _controller.dispose();
     super.dispose();
   }
@@ -79,13 +65,8 @@ class _HomeLiveEventsSectionState extends ConsumerState<HomeLiveEventsSection> {
 
   @override
   Widget build(BuildContext context) {
-    final now = DateTime.now();
-    final events = [
-      for (final event
-          in ref.watch(homeLiveEventsProvider).valueOrNull ??
-              const <GroupEvent>[])
-        if (event.isLiveAt(now)) event,
-    ];
+    // Looked at again every minute: a session that ends goes at once.
+    final events = ref.watch(homeLiveNowProvider);
     if (events.isEmpty) return const SizedBox.shrink();
     final page = _page.clamp(0, events.length - 1);
 
@@ -116,8 +97,8 @@ class _HomeLiveEventsSectionState extends ConsumerState<HomeLiveEventsSection> {
             ),
           ),
           // Every page is as tall as the tallest line under a stream, so
-          // a short description leaves room below it rather than the page
-          // view changing height mid-swipe.
+          // a one-line title leaves room below it rather than the page view
+          // changing height mid-swipe.
           LayoutBuilder(
             builder:
                 (context, constraints) => SizedBox(
@@ -414,9 +395,8 @@ class _HomeLiveEventCardState extends State<HomeLiveEventCard> {
 }
 
 /// The line under a live stream, as under a YouTube video: the space's
-/// avatar, the event's title and its description, each at most two lines.
-/// The space's name stands in for a missing description. A tap calls
-/// [onTap], as a tap on the stream does.
+/// avatar and the event's title, at most two lines. A tap calls [onTap], as
+/// a tap on the stream does.
 class HomeLiveEventInfo extends StatelessWidget {
   const HomeLiveEventInfo({super.key, required this.event, this.onTap});
 
@@ -426,20 +406,8 @@ class HomeLiveEventInfo extends StatelessWidget {
   static const _top = 12.0;
   static const _avatarSize = 36.0;
   static const _avatarGap = 12.0;
-  static const _lineGap = 2.0;
   static const _maxLines = 2;
   static const _titleSize = 16.0;
-  static const _subtitleSize = 14.0;
-
-  /// The grey line under the title: the description, which the event page
-  /// draws as Markdown, as one run of plain text; else the space's name;
-  /// empty when the event has neither.
-  @visibleForTesting
-  static String subtitleOf(GroupEvent event) {
-    final description = markdownToPlainText(event.description ?? '');
-    if (description.isNotEmpty) return description;
-    return event.groupName?.replaceAll(RegExp(r'\s+'), ' ').trim() ?? '';
-  }
 
   /// How tall the tallest of [events]' lines is at [width], the card's
   /// width, with the user's text size.
@@ -449,51 +417,23 @@ class HomeLiveEventInfo extends StatelessWidget {
     required double width,
   }) {
     final textWidth = math.max(0.0, width - _avatarSize - _avatarGap);
-    var tallest = 0.0;
+    final style = _titleStyle(context);
+    final strut = context.tibetanStrutStyle(_titleSize, compact: true);
+    var tallest = _avatarSize;
     for (final event in events) {
-      final subtitle = subtitleOf(event);
-      final text =
-          _measure(
-            context,
-            event.title,
-            _titleStyle(context),
-            context.tibetanStrutStyle(_titleSize, compact: true),
-            textWidth,
-          ) +
-          (subtitle.isEmpty
-              ? 0
-              : _lineGap +
-                  _measure(
-                    context,
-                    subtitle,
-                    _subtitleStyle(context),
-                    context.tibetanStrutStyle(_subtitleSize, compact: true),
-                    textWidth,
-                  ));
-      tallest = math.max(tallest, math.max(_avatarSize, text));
+      final painter = TextPainter(
+        text: TextSpan(text: event.title, style: style),
+        strutStyle: strut,
+        maxLines: _maxLines,
+        ellipsis: '…',
+        textDirection: Directionality.of(context),
+        textScaler: MediaQuery.textScalerOf(context),
+        locale: Localizations.maybeLocaleOf(context),
+      )..layout(maxWidth: textWidth);
+      tallest = math.max(tallest, painter.height);
+      painter.dispose();
     }
     return _top + tallest;
-  }
-
-  static double _measure(
-    BuildContext context,
-    String text,
-    TextStyle style,
-    StrutStyle? strut,
-    double width,
-  ) {
-    final painter = TextPainter(
-      text: TextSpan(text: text, style: style),
-      strutStyle: strut,
-      maxLines: _maxLines,
-      ellipsis: '\u2026',
-      textDirection: Directionality.of(context),
-      textScaler: MediaQuery.textScalerOf(context),
-      locale: Localizations.maybeLocaleOf(context),
-    )..layout(maxWidth: width);
-    final height = painter.height;
-    painter.dispose();
-    return height;
   }
 
   static TextStyle _titleStyle(BuildContext context) =>
@@ -505,23 +445,11 @@ class HomeLiveEventInfo extends StatelessWidget {
         ),
       );
 
-  static TextStyle _subtitleStyle(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    return DefaultTextStyle.of(context).style.merge(
-      Theme.of(context).textTheme.bodyMedium?.copyWith(
-        fontSize: _subtitleSize,
-        height: 20 / _subtitleSize,
-        color: isDark ? AppColors.grey500 : AppColors.textSecondary,
-      ),
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final avatarUrl = event.groupAvatarUrl;
     final hasAvatar = avatarUrl != null && avatarUrl.isNotEmpty;
-    final subtitle = subtitleOf(event);
     return Material(
       type: MaterialType.transparency,
       child: InkWell(
@@ -529,7 +457,6 @@ class HomeLiveEventInfo extends StatelessWidget {
         child: Padding(
           padding: const EdgeInsets.only(top: _top),
           child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               CircleAvatar(
                 radius: _avatarSize / 2,
@@ -549,34 +476,15 @@ class HomeLiveEventInfo extends StatelessWidget {
               ),
               const SizedBox(width: _avatarGap),
               Expanded(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      event.title,
-                      maxLines: _maxLines,
-                      overflow: TextOverflow.ellipsis,
-                      strutStyle: context.tibetanStrutStyle(
-                        _titleSize,
-                        compact: true,
-                      ),
-                      style: _titleStyle(context),
-                    ),
-                    if (subtitle.isNotEmpty) ...[
-                      const SizedBox(height: _lineGap),
-                      Text(
-                        subtitle,
-                        maxLines: _maxLines,
-                        overflow: TextOverflow.ellipsis,
-                        strutStyle: context.tibetanStrutStyle(
-                          _subtitleSize,
-                          compact: true,
-                        ),
-                        style: _subtitleStyle(context),
-                      ),
-                    ],
-                  ],
+                child: Text(
+                  event.title,
+                  maxLines: _maxLines,
+                  overflow: TextOverflow.ellipsis,
+                  strutStyle: context.tibetanStrutStyle(
+                    _titleSize,
+                    compact: true,
+                  ),
+                  style: _titleStyle(context),
                 ),
               ),
             ],

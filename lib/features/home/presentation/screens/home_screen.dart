@@ -55,6 +55,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   // For proper keyboard dismissal with SearchAnchor
   final FocusScopeNode _searchFocusScopeNode = FocusScopeNode();
 
+  /// The verse of the day moves when a session starts or ends.
+  final _verseOfDayKey = GlobalKey();
+
   @override
   void initState() {
     super.initState();
@@ -392,6 +395,15 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   }
 
   Widget _buildBody(BuildContext context, AppLocalizations localizations) {
+    final liveNow = ref.watch(
+      homeLiveNowProvider.select((events) => events.isNotEmpty),
+    );
+    // Keyed so the carousel keeps its page when a session starts or ends
+    // and the verse moves.
+    final verseOfDay = KeyedSubtree(
+      key: _verseOfDayKey,
+      child: _buildVerseOfDaySection(),
+    );
     return Expanded(
       child: RefreshIndicator(
         onRefresh: _onRefresh,
@@ -405,10 +417,17 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    const SizedBox(height: 8),
-                    // Shows only when something is live, with its own
-                    // spacing below.
-                    const HomeLiveEventsSection(),
+                    // With a session live, Home leads with it and the verse
+                    // of the day moves below My practices; otherwise the
+                    // verse leads, as before live sessions came to Home.
+                    if (liveNow) ...[
+                      const SizedBox(height: 8),
+                      // With its own spacing below.
+                      const HomeLiveEventsSection(),
+                    ] else ...[
+                      verseOfDay,
+                      const SizedBox(height: HomeScreenConstants.cardSpacing),
+                    ],
                     HomeShortcutsRow(
                       onTimerTap:
                           () => _openGatedFeature(
@@ -425,8 +444,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                     const SizedBox(height: HomeScreenConstants.cardSpacing),
                     _buildMyPracticesSection(),
                     const SizedBox(height: HomeScreenConstants.cardSpacing),
-                    _buildVerseOfDaySection(),
-                    const SizedBox(height: HomeScreenConstants.cardSpacing),
+                    if (liveNow) ...[
+                      verseOfDay,
+                      const SizedBox(height: HomeScreenConstants.cardSpacing),
+                    ],
                     const HomeMyEventsSection(),
                   ],
                 ),

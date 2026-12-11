@@ -1,5 +1,6 @@
 import 'package:flutter_pecha/features/group_profile/domain/entities/group_event.dart';
 import 'package:flutter_pecha/features/home/presentation/providers/home_live_events_provider.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -24,6 +25,37 @@ void main() {
         GroupEvent(id: 'b', groupId: 'g2', isJoined: true),
       ];
       expect(myLiveEvents(events, joinedSpaceIds: const {}).single.id, 'b');
+    });
+  });
+
+  group('homeLiveNowProvider', () {
+    ProviderContainer containerWith(AsyncValue<List<GroupEvent>> events) {
+      final container = ProviderContainer(
+        overrides: [homeLiveEventsProvider.overrideWith((ref) => events)],
+      );
+      addTearDown(container.dispose);
+      return container;
+    }
+
+    test('is empty while the events load', () {
+      final container = containerWith(const AsyncValue.loading());
+      expect(container.read(homeLiveNowProvider), isEmpty);
+    });
+
+    test('keeps only the sessions that are on now', () {
+      final container = containerWith(
+        AsyncValue.data([
+          const GroupEvent(id: 'on', groupId: 'g1'),
+          GroupEvent(
+            id: 'over',
+            groupId: 'g1',
+            endDate: DateTime.now().subtract(const Duration(days: 1)),
+          ),
+        ]),
+      );
+      expect(container.read(homeLiveNowProvider).map((event) => event.id), [
+        'on',
+      ]);
     });
   });
 }
