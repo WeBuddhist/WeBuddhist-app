@@ -379,6 +379,23 @@ class PracticeSpaceAccumulatorCard extends ConsumerWidget {
         total != null && target > 0 ? (total / target).clamp(0.0, 1.0) : 0.0;
     final groupName = practice.groupName?.trim() ?? '';
 
+    // Each line is pinned to its own style's line height. Without the strut
+    // a name or title in a script the app font lacks takes the line height
+    // of whatever font the platform falls back to, so one card could grow
+    // taller than the rail that was sized for it and lose its count.
+    final defaultStyle = DefaultTextStyle.of(context).style;
+    StrutStyle pinned(TextStyle style) => StrutStyle.fromTextStyle(
+      defaultStyle.merge(style),
+      forceStrutHeight: true,
+    );
+    final smallStyle = TextStyle(fontSize: 11, color: secondary);
+    final smallStrut = pinned(smallStyle);
+    const titleStyle = TextStyle(
+      fontSize: 14,
+      fontWeight: FontWeight.w600,
+      height: 1.3,
+    );
+
     final details = Padding(
       padding: const EdgeInsets.fromLTRB(10, 10, 10, 10),
       child: Column(
@@ -394,7 +411,8 @@ class PracticeSpaceAccumulatorCard extends ConsumerWidget {
                     groupName,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: TextStyle(fontSize: 11, color: secondary),
+                    style: smallStyle,
+                    strutStyle: smallStrut,
                   ),
                 ),
               ],
@@ -405,11 +423,8 @@ class PracticeSpaceAccumulatorCard extends ConsumerWidget {
             accumulator.title,
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
-            style: const TextStyle(
-              fontSize: 14,
-              fontWeight: FontWeight.w600,
-              height: 1.3,
-            ),
+            style: titleStyle,
+            strutStyle: pinned(titleStyle),
           ),
           if (target > 0) ...[
             if (fillHeight) const Spacer(),
@@ -434,13 +449,15 @@ class PracticeSpaceAccumulatorCard extends ConsumerWidget {
                             '${numberFormat.format(target)}',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: TextStyle(fontSize: 11, color: secondary),
+                    style: smallStyle,
+                    strutStyle: smallStrut,
                   ),
                 ),
                 if (total != null)
                   Text(
                     '${GroupAccumulator.percentOf(total, target)}%',
-                    style: TextStyle(fontSize: 11, color: secondary),
+                    style: smallStyle,
+                    strutStyle: smallStrut,
                   ),
               ],
             ),

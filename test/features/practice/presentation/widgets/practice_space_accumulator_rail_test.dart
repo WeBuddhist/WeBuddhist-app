@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_pecha/core/l10n/generated/app_localizations.dart';
 import 'package:flutter_pecha/core/theme/app_theme.dart';
 import 'package:flutter_pecha/features/group_profile/domain/entities/group_accumulator.dart';
@@ -70,6 +71,7 @@ Future<void> _pump(
   required String language,
   List<GroupPractice>? practices,
   double width = 400,
+  List<String>? fontFamilyFallback,
 }) async {
   tester.view.physicalSize = Size(width, 900);
   tester.view.devicePixelRatio = 1;
@@ -90,8 +92,11 @@ Future<void> _pump(
           data: MediaQueryData(size: Size(width, 900), textScaler: scaler),
           child: Scaffold(
             body: SingleChildScrollView(
-              child: PracticeSpaceAccumulatorRail(
-                practices: practices ?? _practices,
+              child: DefaultTextStyle.merge(
+                style: TextStyle(fontFamilyFallback: fontFamilyFallback),
+                child: PracticeSpaceAccumulatorRail(
+                  practices: practices ?? _practices,
+                ),
               ),
             ),
           ),
@@ -112,7 +117,17 @@ Rect _countRect(WidgetTester tester, Finder card) => tester.getRect(
   find.descendant(of: card, matching: find.textContaining(' / ')),
 );
 
+/// A font whose lines are taller than the app font's, standing in for
+/// whatever the platform falls back to for a script the app font lacks.
+const _tallFallback = 'TallFallback';
+
 void main() {
+  setUpAll(() async {
+    final tall = FontLoader(_tallFallback)
+      ..addFont(rootBundle.load('assets/fonts/NotoSerifTibetanWB-Regular.ttf'));
+    await tall.load();
+  });
+
   test('the skeleton is about 233 at 1x and grows with text size', () {
     final atOne = PracticeSpaceAccumulatorCard.skeletonRailHeight(
       TextScaler.noScaling,
@@ -235,6 +250,43 @@ void main() {
         expect(_countRect(tester, last).bottom, lessThanOrEqualTo(rect.bottom));
       });
     }
+  }
+
+  for (final entry in scalers.entries) {
+    testWidgets('a name and title in a taller fallback font keep the count '
+        'inside the card at ${entry.key}', (tester) async {
+      await _pump(
+        tester,
+        scaler: entry.value,
+        language: 'en',
+        fontFamilyFallback: const [_tallFallback],
+        practices: [
+          _practice('f1', 'Tara'),
+          _practice(
+            'f2',
+            'Tara སྒྲོལ་མ་ཉེར་གཅིག་གི་བསྟོད་པ་ Praises to the 21 Taras སྒྲོལ་མ།',
+            groupName: 'Youth བོད་ཀྱི་གཞོན་ནུ།',
+          ),
+        ],
+      );
+      expect(tester.takeException(), isNull);
+
+      final cards = _cards;
+      final plain = tester.getRect(cards.at(0));
+      final mixed = tester.getRect(cards.at(1));
+      expect(mixed.height, plain.height);
+      expect(
+        mixed.bottom,
+        lessThanOrEqualTo(
+          tester.getRect(find.byType(PracticeSpaceAccumulatorRail)).bottom,
+        ),
+      );
+      expect(_countRect(tester, cards.at(1)).bottom, lessThan(mixed.bottom));
+      expect(
+        _countRect(tester, cards.at(1)).top,
+        _countRect(tester, cards.at(0)).top,
+      );
+    });
   }
 
   testWidgets('a search with hundreds of matches builds only what shows', (

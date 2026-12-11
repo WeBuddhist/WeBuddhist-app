@@ -255,25 +255,25 @@ class PracticeSpacePlanRail extends StatelessWidget {
 /// system text size (Android scales big text nonlinearly, which no fixed
 /// budget keeps up with). A hidden prototype card — space name, 2-line
 /// title, count — measures that height at the current text size and font;
-/// every card fills it, so counts line up. The cards themselves are built
-/// lazily, as a search can match hundreds.
+/// every card fills it, so counts line up. The card pins its line heights,
+/// so no name or title in another script makes a card taller than the
+/// prototype. The cards themselves are built lazily, as a search can match
+/// hundreds.
 class PracticeSpaceAccumulatorRail extends StatelessWidget {
   const PracticeSpaceAccumulatorRail({super.key, required this.practices});
 
   final List<GroupPractice> practices;
 
-  /// Tibetan, Devanagari and Han beside Latin, so fallback fonts with taller
-  /// lines count toward the prototype's height as they would in a real card.
-  static const _tallText = 'Aཀक中';
-
+  /// The tallest card: a space name, a 2-line title and a target. What the
+  /// text says is no matter, as the card pins its line heights.
   static final _prototype = GroupPractice(
     type: GroupPracticeType.accumulator,
-    groupName: _tallText,
+    groupName: 'A',
     accumulator: GroupAccumulator(
       id: '',
       presetAccumulatorId: '',
       groupId: '',
-      title: '$_tallText\n$_tallText',
+      title: 'A\nA',
       targetCount: 1,
     ),
   );
