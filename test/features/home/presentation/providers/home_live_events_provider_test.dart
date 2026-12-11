@@ -1,3 +1,4 @@
+import 'package:flutter_pecha/features/connect/presentation/providers/connect_space_providers.dart';
 import 'package:flutter_pecha/features/group_profile/domain/entities/group_event.dart';
 import 'package:flutter_pecha/features/home/presentation/providers/home_live_events_provider.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -56,6 +57,54 @@ void main() {
       expect(container.read(homeLiveNowProvider).map((event) => event.id), [
         'on',
       ]);
+    });
+  });
+
+  group('homeLiveSettledProvider', () {
+    bool settledWith(
+      AsyncValue<List<GroupEvent>> events, {
+      bool spacesLoading = false,
+    }) {
+      final container = ProviderContainer(
+        overrides: [
+          homeLiveEventsProvider.overrideWith((ref) => events),
+          joinedSpacesProvider.overrideWith(
+            (ref) => JoinedSpaces(spaces: const [], isLoading: spacesLoading),
+          ),
+        ],
+      );
+      addTearDown(container.dispose);
+      return container.read(homeLiveSettledProvider);
+    }
+
+    test('is not settled while the events load', () {
+      expect(settledWith(const AsyncValue.loading()), isFalse);
+    });
+
+    test('is not settled while the joined spaces load', () {
+      expect(
+        settledWith(const AsyncValue.data([]), spacesLoading: true),
+        isFalse,
+      );
+    });
+
+    test('is settled once both are known, or the events failed', () {
+      expect(settledWith(const AsyncValue.data([])), isTrue);
+      expect(
+        settledWith(AsyncValue.error(Exception('x'), StackTrace.empty)),
+        isTrue,
+      );
+    });
+
+    test('stays settled while the events load again', () {
+      expect(
+        settledWith(
+          const AsyncLoading<List<GroupEvent>>().copyWithPrevious(
+            const AsyncData([]),
+          ),
+        ),
+        isTrue,
+      );
     });
   });
 }

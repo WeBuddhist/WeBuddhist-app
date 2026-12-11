@@ -61,6 +61,21 @@ final homeLiveNowProvider = Provider.autoDispose<List<GroupEvent>>((ref) {
   ];
 });
 
+/// How long Home waits to learn whether a session is live before it shows
+/// the verse of the day on top anyway: a slow network shouldn't leave the top
+/// of Home as a placeholder.
+const homeLiveSettleTimeout = Duration(seconds: 3);
+
+/// Whether Home knows yet if a session is live: today's events are read (or
+/// failed) and the spaces the user is in are known. Until then Home holds a
+/// placeholder where the verse of the day goes, so the verse doesn't show on
+/// top and then move below My practices when a live session turns up.
+final homeLiveSettledProvider = Provider.autoDispose<bool>((ref) {
+  final events = ref.watch(homeLiveEventsProvider);
+  if (!events.hasValue && !events.hasError) return false;
+  return !ref.watch(joinedSpacesProvider.select((spaces) => spaces.isLoading));
+});
+
 /// [events] that belong to one of [joinedSpaceIds] or that the user joined.
 @visibleForTesting
 List<GroupEvent> myLiveEvents(

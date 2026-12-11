@@ -4,11 +4,15 @@ import 'package:flutter_pecha/features/group_profile/domain/entities/group_event
 import 'package:flutter_pecha/features/home/presentation/providers/home_live_events_provider.dart';
 import 'package:flutter_pecha/features/home/presentation/widgets/home_lead_sections.dart';
 import 'package:flutter_pecha/features/home/presentation/widgets/home_live_events_section.dart';
+import 'package:flutter_pecha/features/home/presentation/widgets/verse_of_day_skeleton.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 /// What [homeLiveNowProvider] gives, changed by each test.
 final _liveNow = StateProvider<List<GroupEvent>>((ref) => const []);
+
+/// What [homeLiveSettledProvider] gives: known at once unless a test says.
+final _settled = StateProvider<bool>((ref) => true);
 
 const _live = [GroupEvent(id: 'e1', groupId: 'g1', title: 'Morning prayers')];
 
@@ -27,10 +31,12 @@ class _VersePager extends StatelessWidget {
 void main() {
   late ProviderContainer container;
 
-  Future<void> pump(WidgetTester tester) async {
+  Future<void> pump(WidgetTester tester, {bool settled = true}) async {
     container = ProviderContainer(
       overrides: [
         homeLiveNowProvider.overrideWith((ref) => ref.watch(_liveNow)),
+        homeLiveSettledProvider.overrideWith((ref) => ref.watch(_settled)),
+        _settled.overrideWith((ref) => settled),
       ],
     );
     addTearDown(container.dispose);
@@ -128,5 +134,60 @@ void main() {
     expect(find.text('Verse 2'), findsOneWidget);
     expect(find.text('Verse 0'), findsNothing);
     expect(order(tester, ['Shortcuts', 'Verse 2']), ['Verse 2', 'Shortcuts']);
+  });
+
+  group('on a first load', () {
+    testWidgets('holds the verse\'s place until Home knows what is live', (
+      tester,
+    ) async {
+      await pump(tester, settled: false);
+      expect(find.byType(VerseOfDaySkeleton), findsOneWidget);
+      expect(find.text('Verse 0'), findsNothing);
+      expect(find.byType(HomeLiveEventsSection), findsNothing);
+
+      // A session turns out to be live: it leads, and the verse shows for
+      // the first time below My practices, without having been on top.
+      container.read(_liveNow.notifier).state = _live;
+      container.read(_settled.notifier).state = true;
+      await tester.pump();
+      expect(find.byType(VerseOfDaySkeleton), findsNothing);
+      expect(order(tester, ['Verse 0', 'My practices', 'Live Events']), [
+        'Live Events',
+        'My practices',
+        'Verse 0',
+      ]);
+    });
+
+    testWidgets('with nothing live, the verse takes the placeholder\'s place', (
+      tester,
+    ) async {
+      await pump(tester, settled: false);
+      container.read(_settled.notifier).state = true;
+      await tester.pump();
+      expect(find.byType(VerseOfDaySkeleton), findsNothing);
+      expect(order(tester, ['Shortcuts', 'Verse 0']), ['Verse 0', 'Shortcuts']);
+    });
+
+    testWidgets('stops waiting after the timeout and leads with the verse', (
+      tester,
+    ) async {
+      await pump(tester, settled: false);
+      await tester.pump(homeLiveSettleTimeout - const Duration(seconds: 1));
+      expect(find.byType(VerseOfDaySkeleton), findsOneWidget);
+
+      await tester.pump(const Duration(seconds: 1));
+      expect(find.byType(VerseOfDaySkeleton), findsNothing);
+      expect(order(tester, ['Shortcuts', 'Verse 0']), ['Verse 0', 'Shortcuts']);
+    });
+
+    testWidgets('a later reload does not bring the placeholder back', (
+      tester,
+    ) async {
+      await pump(tester);
+      container.read(_settled.notifier).state = false;
+      await tester.pump();
+      expect(find.byType(VerseOfDaySkeleton), findsNothing);
+      expect(find.text('Verse 0'), findsOneWidget);
+    });
   });
 }

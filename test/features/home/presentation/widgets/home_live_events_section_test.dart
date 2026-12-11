@@ -200,9 +200,9 @@ void main() {
       ]),
     );
     final pages = tester.getSize(find.byType(PageView)).height;
-    // 12 above the line, then two 22-tall title lines: more than the
-    // 36-tall avatar.
-    expect(pages, greaterThan(HomeLiveEventsSection.cardHeight + 12 + 36));
+    // 8 above the line, then two 20-tall title lines: more than the
+    // 28-tall avatar.
+    expect(pages, greaterThan(HomeLiveEventsSection.cardHeight + 8 + 28));
     expect(tester.takeException(), isNull);
   });
 

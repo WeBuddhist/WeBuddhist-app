@@ -403,11 +403,13 @@ class HomeLiveEventInfo extends StatelessWidget {
   final GroupEvent event;
   final VoidCallback? onTap;
 
-  static const _top = 12.0;
-  static const _avatarSize = 36.0;
-  static const _avatarGap = 12.0;
+  // A caption tucked under the stream, smaller than the section's own
+  // "Live Events" heading (18), so it reads as part of the card.
+  static const _top = 8.0;
+  static const _avatarSize = 28.0;
+  static const _avatarGap = 10.0;
   static const _maxLines = 2;
-  static const _titleSize = 16.0;
+  static const _titleSize = 14.0;
 
   /// How tall the tallest of [events]' lines is at [width], the card's
   /// width, with the user's text size.
@@ -441,7 +443,7 @@ class HomeLiveEventInfo extends StatelessWidget {
         Theme.of(context).textTheme.titleMedium?.copyWith(
           fontSize: _titleSize,
           fontWeight: FontWeight.w600,
-          height: 22 / _titleSize,
+          height: 20 / _titleSize,
         ),
       );
 
@@ -470,7 +472,7 @@ class HomeLiveEventInfo extends StatelessWidget {
                         ? null
                         : Icon(
                           AppAssets.usersThree,
-                          size: 18,
+                          size: 14,
                           color: isDark ? AppColors.grey500 : AppColors.grey600,
                         ),
               ),
