@@ -164,6 +164,8 @@ Future<void> _openOnPhone(
   bool voice = false,
   bool startListening = false,
   bool keyboard = true,
+  ChatMessageDTO? editing,
+  Future<List<ChatPrayerIntentionDTO>>? intentions,
 }) async {
   tester.view.devicePixelRatio = 1;
   tester.view.physicalSize = const Size(393, 852);
@@ -173,7 +175,7 @@ Future<void> _openOnPhone(
 
   await _pump(
     tester,
-    intentions: Future.value(_twoRows),
+    intentions: intentions ?? Future.value(_twoRows),
     voice: voice,
     home: Scaffold(
       body: Builder(
@@ -184,6 +186,7 @@ Future<void> _openOnPhone(
                     context,
                     scope: const PrayerRoomScope.event('event-1'),
                     startListening: startListening,
+                    editing: editing,
                   ),
               child: const Text('open'),
             ),
@@ -331,6 +334,75 @@ void main() {
     expect(
       tester.widget<TextField>(find.byType(TextField)).controller!.text,
       'May all be well',
+    );
+  });
+
+  testWidgets('an edit opens the row on its intention, however far along', (
+    tester,
+  ) async {
+    await _openOnPhone(
+      tester,
+      statusBar: 59,
+      keyboard: false,
+      editing: _editing(_twoRows[5]),
+    );
+
+    final chosen = tester.getRect(find.text('Intention 6'));
+    expect(chosen.left, greaterThanOrEqualTo(0));
+    expect(chosen.right, lessThanOrEqualTo(393));
+    // Centred, so it is clear there is more on both sides.
+    expect(chosen.center.dx, moreOrLessEquals(393 / 2, epsilon: 1));
+  });
+
+  testWidgets('an edit whose catalog arrives late still opens on its '
+      'intention', (tester) async {
+    // The sheet is up, spinner turning, before the intentions arrive.
+    await _openOnPhone(
+      tester,
+      statusBar: 59,
+      keyboard: false,
+      editing: _editing(_twoRows[9]),
+      intentions: Future.delayed(
+        const Duration(milliseconds: 600),
+        () => _twoRows,
+      ),
+    );
+
+    final chosen = tester.getRect(find.text('Intention 10'));
+    expect(chosen.left, greaterThanOrEqualTo(0));
+    expect(chosen.right, lessThanOrEqualTo(393));
+  });
+
+  testWidgets('the row stays at its start for an early intention, and for '
+      'a new request whatever is picked', (tester) async {
+    await _openOnPhone(
+      tester,
+      statusBar: 59,
+      keyboard: false,
+      editing: _editing(_twoRows[1]),
+    );
+    final first = tester.getTopLeft(find.text('Intention 1')).dx;
+    expect(first, greaterThanOrEqualTo(0));
+
+    await tester.tap(find.text('Intention 5'));
+    await tester.pumpAndSettle();
+    expect(tester.getTopLeft(find.text('Intention 1')).dx, first);
+  });
+
+  testWidgets('only the mic row eases its size, not the text above it', (
+    tester,
+  ) async {
+    await _pump(tester, intentions: Future.value([_calm]), voice: true);
+    await tester.pumpAndSettle();
+
+    final eased = find.byType(AnimatedSize);
+    expect(
+      find.descendant(of: eased, matching: find.byType(PrayerVoiceToolbar)),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(of: eased, matching: find.byType(TextField)),
+      findsNothing,
     );
   });
 

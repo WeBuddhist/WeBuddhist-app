@@ -95,6 +95,13 @@ class _NewPrayerRequestSheetState extends ConsumerState<NewPrayerRequestSheet> {
   final _bodyController = TextEditingController();
   final _bodyFocusNode = FocusNode();
   ChatPrayerIntentionDTO? _intention;
+
+  /// The sideways row of intentions.
+  final _intentionScroll = ScrollController();
+
+  /// Whether the row has been brought to the intention an edit starts
+  /// with. Once only: after that the row moves under the finger alone.
+  bool _intentionRevealed = false;
   bool _sending = false;
 
   /// Null when no speech-to-text worker is configured: typing only.
@@ -160,6 +167,7 @@ class _NewPrayerRequestSheetState extends ConsumerState<NewPrayerRequestSheet> {
     _bodyController.removeListener(_onBodyChanged);
     _bodyController.dispose();
     _bodyFocusNode.dispose();
+    _intentionScroll.dispose();
     super.dispose();
   }
 
@@ -362,14 +370,7 @@ class _NewPrayerRequestSheetState extends ConsumerState<NewPrayerRequestSheet> {
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      // The recording bar and the notices differ in height
-                      // from the mic row: glide, don't snap.
-                      AnimatedSize(
-                        duration: const Duration(milliseconds: 180),
-                        curve: Curves.easeOut,
-                        alignment: Alignment.topCenter,
-                        child: _buildBodyField(context, isDark),
-                      ),
+                      _buildBodyField(context, isDark),
                       const SizedBox(height: 20),
                       _buildIntentionSection(context, isDark),
                     ],
@@ -468,7 +469,15 @@ class _NewPrayerRequestSheetState extends ConsumerState<NewPrayerRequestSheet> {
           _buildBodyInput(context, isDark, length, tooLong),
           if (voice != null) ...[
             const SizedBox(height: 4),
-            _buildVoiceRow(context, isDark, voice),
+            // The recording bar differs in height from the mic row: glide,
+            // don't snap. Only this row: the text above must grow at once,
+            // or the line being typed scrolls into view too short.
+            AnimatedSize(
+              duration: const Duration(milliseconds: 180),
+              curve: Curves.easeOut,
+              alignment: Alignment.topCenter,
+              child: _buildVoiceRow(context, isDark, voice),
+            ),
           ],
         ],
       ),
@@ -653,7 +662,9 @@ class _NewPrayerRequestSheetState extends ConsumerState<NewPrayerRequestSheet> {
           NewPrayerRequestSheet._minChoiceWidth,
           constraints.maxWidth / perRow,
         );
+        _revealIntention(items, selectedSlug, width, constraints.maxWidth);
         return SingleChildScrollView(
+          controller: _intentionScroll,
           scrollDirection: Axis.horizontal,
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -676,6 +687,27 @@ class _NewPrayerRequestSheetState extends ConsumerState<NewPrayerRequestSheet> {
         );
       },
     );
+  }
+
+  /// Centres the intention an edit starts with, which may sit beyond the
+  /// circles that fit: the row would otherwise open with no ring in sight,
+  /// as if nothing were chosen.
+  void _revealIntention(
+    List<ChatPrayerIntentionDTO> items,
+    String? selectedSlug,
+    double itemWidth,
+    double rowWidth,
+  ) {
+    if (_intentionRevealed || items.isEmpty) return;
+    _intentionRevealed = true;
+    final index = items.indexWhere((item) => item.slug == selectedSlug);
+    if (index < 0) return;
+    final target = index * itemWidth - (rowWidth - itemWidth) / 2;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || !_intentionScroll.hasClients) return;
+      final position = _intentionScroll.position;
+      _intentionScroll.jumpTo(target.clamp(0.0, position.maxScrollExtent));
+    });
   }
 
   Widget _buildSubmit(BuildContext context, bool isDark) {
