@@ -193,7 +193,7 @@ class _GroupProfileBodyState extends ConsumerState<GroupProfileBody>
   /// menu's rule) who manages a community space's practices. The space's
   /// own malas are not shown for now.
   bool _showsMalaRequests(GroupProfile profile) {
-    if (!_isCommunityGroup(profile)) return false;
+    if (!_isCommunityGroup(profile) || profile.isTheravada) return false;
     if (!ref.watch(canManageSpacePracticesProvider(profile.id))) return false;
     final authState = ref.watch(authProvider);
     return showsGroupMemberMenu(
