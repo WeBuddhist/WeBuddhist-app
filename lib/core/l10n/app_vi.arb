@@ -1905,5 +1905,162 @@
   "calendar_birthday_removed": "Đã xóa ngày sinh",
   "calendar_offline_toast": "Bạn đang ngoại tuyến. Đang hiển thị các ngày đã lưu.",
   "calendar_load_failed_toast": "Không thể tải lịch.",
-  "calendar_try_again": "Thử lại"
+  "calendar_try_again": "Thử lại",
+  "learn_tab_for_you": "Dành cho bạn",
+  "@learn_tab_for_you": {
+    "description": "Learn feed tab: ranked reels from all spaces"
+  },
+  "learn_tab_following": "Đang theo dõi",
+  "@learn_tab_following": {
+    "description": "Learn feed tab: reels from spaces the user joined"
+  },
+  "learn_like": "Thích",
+  "@learn_like": {
+    "description": "Learn reel rail: like button label for screen readers"
+  },
+  "learn_comments": "Bình luận",
+  "@learn_comments": {
+    "description": "Learn reel rail and comments sheet title"
+  },
+  "learn_save": "Lưu",
+  "@learn_save": {
+    "description": "Learn reel rail: save button label"
+  },
+  "learn_saved": "Đã lưu",
+  "@learn_saved": {
+    "description": "Learn reel rail: save button label once saved"
+  },
+  "learn_share": "Chia sẻ",
+  "@learn_share": {
+    "description": "Learn reel rail: share button label"
+  },
+  "learn_more_options": "Tùy chọn khác",
+  "@learn_more_options": {
+    "description": "Learn reel rail: the ••• button, for screen readers"
+  },
+  "learn_caption_more": "thêm",
+  "@learn_caption_more": {
+    "description": "Learn reel caption: expands a clipped caption, after an ellipsis"
+  },
+  "learn_join": "Tham gia",
+  "@learn_join": {
+    "description": "Learn reel: join the space that posted the reel"
+  },
+  "learn_open_space": "Mở {space}",
+  "@learn_open_space": {
+    "description": "Learn reel: screen-reader label for the space avatar and name",
+    "placeholders": {
+      "space": {
+        "type": "String"
+      }
+    }
+  },
+  "learn_following_empty_title": "Tham gia các nhóm tu tập",
+  "@learn_following_empty_title": {
+    "description": "Learn Following tab: empty state title"
+  },
+  "learn_following_empty_body": "Bài đăng từ các nhóm bạn tham gia sẽ hiển thị tại đây, mới nhất trước.",
+  "@learn_following_empty_body": {
+    "description": "Learn Following tab: empty state text"
+  },
+  "learn_discover_spaces": "Khám phá nhóm",
+  "@learn_discover_spaces": {
+    "description": "Learn Following tab: button to the space list"
+  },
+  "learn_following_guest_title": "Đăng nhập để theo dõi các nhóm",
+  "@learn_following_guest_title": {
+    "description": "Learn Following tab for guests: title"
+  },
+  "learn_following_guest_body": "Video ngắn từ các nhóm bạn tham gia sẽ hiển thị tại đây.",
+  "@learn_following_guest_body": {
+    "description": "Learn Following tab for guests: text"
+  },
+  "learn_sign_in": "Đăng nhập",
+  "@learn_sign_in": {
+    "description": "Learn Following tab for guests: button"
+  },
+  "learn_feed_empty_title": "Chưa có nội dung để xem",
+  "@learn_feed_empty_title": {
+    "description": "Learn For you tab: no reels at all"
+  },
+  "learn_feed_empty_body": "Các bài pháp ngắn từ những nhóm tu tập sẽ hiển thị tại đây.",
+  "@learn_feed_empty_body": {
+    "description": "Learn For you tab: no reels at all, text"
+  },
+  "learn_feed_error": "Không thể tải các bài pháp",
+  "@learn_feed_error": {
+    "description": "Learn feed: the first page failed"
+  },
+  "learn_retry": "Thử lại",
+  "@learn_retry": {
+    "description": "Learn feed: retry button"
+  },
+  "learn_comments_empty": "Chưa có bình luận nào. Hãy bắt đầu trò chuyện.",
+  "@learn_comments_empty": {
+    "description": "Learn comments sheet: no comments"
+  },
+  "learn_comments_error": "Không thể tải bình luận",
+  "@learn_comments_error": {
+    "description": "Learn comments sheet: load failed"
+  },
+  "learn_comment_delete": "Xóa bình luận",
+  "@learn_comment_delete": {
+    "description": "Learn comments sheet: delete your own comment"
+  },
+  "learn_not_interested": "Không quan tâm",
+  "@learn_not_interested": {
+    "description": "Learn more sheet: hide this reel and show fewer like it"
+  },
+  "learn_not_interested_done": "Bạn sẽ thấy ít bài đăng tương tự hơn",
+  "@learn_not_interested_done": {
+    "description": "Learn: snackbar after Not interested"
+  },
+  "learn_undo": "Hoàn tác",
+  "@learn_undo": {
+    "description": "Learn: undo button in a snackbar"
+  },
+  "learn_report": "Báo cáo",
+  "@learn_report": {
+    "description": "Learn more sheet: report the reel"
+  },
+  "learn_report_sent": "Cảm ơn bạn. Quản trị viên của nhóm sẽ xem xét báo cáo này.",
+  "@learn_report_sent": {
+    "description": "Learn: snackbar after a report is sent"
+  },
+  "learn_auto_advance": "Tự động chuyển tiếp",
+  "@learn_auto_advance": {
+    "description": "Learn more sheet: setting title"
+  },
+  "learn_auto_advance_body": "Chuyển sang bài đăng tiếp theo khi kết thúc",
+  "@learn_auto_advance_body": {
+    "description": "Learn more sheet: setting subtitle"
+  },
+  "learn_action_failed": "Đã xảy ra lỗi. Vui lòng thử lại.",
+  "@learn_action_failed": {
+    "description": "Learn: an action (like, save, join, comment) failed"
+  },
+  "learn_image_label": "Ảnh {index} trên {total}",
+  "@learn_image_label": {
+    "description": "Learn carousel: screen-reader label for an image with no alt text",
+    "placeholders": {
+      "index": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "learn_play": "Phát",
+  "@learn_play": {
+    "description": "Learn video: screen-reader label of the play button"
+  },
+  "learn_scrub_hint": "Kéo để tua · giữ cạnh phải để phát 2x",
+  "@learn_scrub_hint": {
+    "description": "Learn video, paused: how to seek and speed up"
+  },
+  "learn_speed_2x": "2x",
+  "@learn_speed_2x": {
+    "description": "Learn video: badge while the right edge is held for double speed"
+  }
 }

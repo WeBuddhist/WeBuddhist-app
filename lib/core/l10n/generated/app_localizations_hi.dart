@@ -77,7 +77,7 @@ class AppLocalizationsHi extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count सत्र',
-      one: '$count सत्र',
+      one: '1 सत्र',
     );
     return '$_temp0';
   }
@@ -976,7 +976,7 @@ class AppLocalizationsHi extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count टिप्पणियाँ',
-      one: '$count टिप्पणी',
+      one: '1 टिप्पणी',
     );
     return '$_temp0';
   }
@@ -2309,7 +2309,7 @@ class AppLocalizationsHi extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count रिपोर्ट',
-      one: '$count रिपोर्ट',
+      one: '1 रिपोर्ट',
     );
     return '$_temp0';
   }
@@ -2585,7 +2585,7 @@ class AppLocalizationsHi extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count पाठ गिने गए',
-      one: '$count पाठ गिना गया',
+      one: '1 पाठ गिना गया',
     );
     return '$_temp0';
   }
@@ -2915,7 +2915,7 @@ class AppLocalizationsHi extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count दिन',
-      one: '$count दिन',
+      one: '1 दिन',
     );
     return '$_temp0';
   }
@@ -3154,7 +3154,7 @@ class AppLocalizationsHi extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count प्रतिक्रियाएँ',
-      one: '$count प्रतिक्रिया',
+      one: '1 प्रतिक्रिया',
     );
     return '$_temp0';
   }
@@ -3178,7 +3178,7 @@ class AppLocalizationsHi extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count फ़ोटो',
-      one: '$count फ़ोटो',
+      one: '1 फ़ोटो',
     );
     return '$_temp0';
   }
@@ -3192,7 +3192,7 @@ class AppLocalizationsHi extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count वीडियो',
-      one: '$count वीडियो',
+      one: '1 वीडियो',
     );
     return '$_temp0';
   }
@@ -3567,7 +3567,7 @@ class AppLocalizationsHi extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      one: '$count अनुरोध',
+      one: '1 अनुरोध',
       other: '$count अनुरोध',
     );
     return '$_temp0';
@@ -3782,7 +3782,7 @@ class AppLocalizationsHi extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count लोग',
-      one: '$count व्यक्ति',
+      one: '1 व्यक्ति',
     );
     return '$_temp0';
   }
@@ -3793,7 +3793,7 @@ class AppLocalizationsHi extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count प्रार्थनाएँ',
-      one: '$count प्रार्थना',
+      one: '1 प्रार्थना',
     );
     return '$_temp0';
   }
@@ -3933,7 +3933,7 @@ class AppLocalizationsHi extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count फ़ोटो',
-      one: '$count फ़ोटो',
+      one: '1 फ़ोटो',
     );
     return '$_temp0';
   }
@@ -4153,7 +4153,7 @@ class AppLocalizationsHi extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count दिन',
-      one: '$count दिन',
+      one: '1 दिन',
     );
     return '$_temp0';
   }
@@ -4515,7 +4515,7 @@ class AppLocalizationsHi extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count संकल्प',
-      one: '$count संकल्प',
+      one: '1 संकल्प',
     );
     return '$_temp0';
   }
@@ -4657,7 +4657,7 @@ class AppLocalizationsHi extends AppLocalizations {
       people,
       locale: localeName,
       other: 'प्रतिभागी ऐप में जोड़ते हैं · $people लोगों से $count',
-      one: 'प्रतिभागी ऐप में जोड़ते हैं · $people व्यक्ति से $count',
+      one: 'प्रतिभागी ऐप में जोड़ते हैं · 1 व्यक्ति से $count',
     );
     return '$_temp0';
   }
@@ -5785,31 +5785,31 @@ class AppLocalizationsHi extends AppLocalizations {
       'बहुत लंबा है — कृपया अपना अनुरोध छोटा करें';
 
   @override
-  String get learn_tab_for_you => 'For you';
+  String get learn_tab_for_you => 'आपके लिए';
 
   @override
-  String get learn_tab_following => 'Following';
+  String get learn_tab_following => 'फ़ॉलो किए गए';
 
   @override
-  String get learn_like => 'Like';
+  String get learn_like => 'पसंद करें';
 
   @override
-  String get learn_comments => 'Comments';
+  String get learn_comments => 'टिप्पणियाँ';
 
   @override
-  String get learn_save => 'Save';
+  String get learn_save => 'सेव करें';
 
   @override
-  String get learn_saved => 'Saved';
+  String get learn_saved => 'सेव किया गया';
 
   @override
-  String get learn_share => 'Share';
+  String get learn_share => 'शेयर करें';
 
   @override
-  String get learn_more_options => 'More options';
+  String get learn_more_options => 'अधिक विकल्प';
 
   @override
-  String get learn_caption_more => 'more';
+  String get learn_caption_more => 'और';
 
   @override
   String get learn_source => 'Source';
@@ -5829,94 +5829,99 @@ class AppLocalizationsHi extends AppLocalizations {
   String get learn_description_likes => 'Likes';
 
   @override
-  String get learn_join => 'Join';
+  String get learn_join => 'शामिल हों';
 
   @override
   String learn_open_space(String space) {
-    return 'Open $space';
+    return '$space खोलें';
   }
 
   @override
-  String get learn_following_empty_title => 'Join practice spaces';
+  String get learn_following_empty_title => 'अभ्यास समूहों में शामिल हों';
 
   @override
   String get learn_following_empty_body =>
-      'Posts from spaces you join show here, newest first.';
+      'जिन स्पेस में आप शामिल होते हैं उनकी पोस्ट यहाँ दिखती हैं, सबसे नई पहले।';
 
   @override
-  String get learn_discover_spaces => 'Discover spaces';
+  String get learn_discover_spaces => 'समूह खोजें';
 
   @override
-  String get learn_following_guest_title => 'Sign in to follow spaces';
+  String get learn_following_guest_title =>
+      'स्पेस फ़ॉलो करने के लिए साइन इन करें';
 
   @override
   String get learn_following_guest_body =>
-      'Reels from the spaces you join show here.';
+      'आप जिन स्पेस में शामिल होते हैं, उनके रील्स यहाँ दिखेंगे।';
 
   @override
-  String get learn_sign_in => 'Sign in';
+  String get learn_sign_in => 'साइन इन';
 
   @override
-  String get learn_feed_empty_title => 'Nothing to watch yet';
+  String get learn_feed_empty_title => 'अभी देखने के लिए कुछ नहीं है';
 
   @override
   String get learn_feed_empty_body =>
-      'Short teachings from practice spaces will show here.';
+      'अभ्यास स्पेस से छोटी शिक्षाएँ यहाँ दिखेंगी।';
 
   @override
-  String get learn_feed_error => 'Couldn\'t load teachings';
+  String get learn_feed_error => 'शिक्षाएँ लोड नहीं हो सकीं';
 
   @override
-  String get learn_retry => 'Try again';
+  String get learn_retry => 'फिर से प्रयास करें';
 
   @override
-  String get learn_comments_empty => 'No comments yet. Start the conversation.';
+  String get learn_comments_empty =>
+      'अभी कोई टिप्पणी नहीं है। बातचीत शुरू करें।';
 
   @override
-  String get learn_comments_error => 'Couldn\'t load comments';
+  String get learn_comments_error => 'टिप्पणियाँ लोड नहीं हो सकीं';
 
   @override
-  String get learn_comment_delete => 'Delete comment';
+  String get learn_comment_delete => 'टिप्पणी हटाएँ';
 
   @override
   String get learn_comment_delete_not_yours =>
       'You can only delete your own comments';
 
   @override
-  String get learn_not_interested => 'Not interested';
+  String get learn_not_interested => 'दिलचस्पी नहीं है';
 
   @override
-  String get learn_not_interested_done => 'You\'ll see fewer posts like this';
+  String get learn_not_interested_done => 'अब आपको ऐसी पोस्ट कम दिखेंगी';
 
   @override
-  String get learn_undo => 'Undo';
+  String get learn_undo => 'वापस लें';
 
   @override
-  String get learn_report => 'Report';
+  String get learn_report => 'रिपोर्ट करें';
 
   @override
   String get learn_report_sent =>
-      'Thanks. The space\'s moderators will review it.';
+      'धन्यवाद। स्पेस के मॉडरेटर इसकी समीक्षा करेंगे।';
 
   @override
-  String get learn_auto_advance => 'Auto-advance';
+  String get learn_auto_advance => 'अपने-आप आगे बढ़ें';
 
   @override
-  String get learn_auto_advance_body => 'Go to the next post when one ends';
+  String get learn_auto_advance_body =>
+      'एक पोस्ट खत्म होने पर अगली पोस्ट पर जाएँ';
 
   @override
-  String get learn_action_failed => 'Something went wrong. Please try again.';
+  String get learn_action_failed =>
+      'कुछ गड़बड़ हो गई। कृपया फिर से प्रयास करें।';
 
   @override
   String learn_image_label(int index, int total) {
-    return 'Image $index of $total';
+    return '$total में से छवि $index';
   }
 
   @override
-  String get learn_play => 'Play';
+  String get learn_play => 'चलाएँ';
 
   @override
-  String get learn_scrub_hint => 'Drag to seek · hold right edge for 2x';
+  String get learn_scrub_hint =>
+      'आगे-पीछे करने के लिए ड्रैग करें · 2x के लिए दायाँ किनारा दबाए रखें';
 
   @override
   String get learn_speed_2x => '2x';

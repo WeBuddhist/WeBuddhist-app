@@ -5821,31 +5821,31 @@ class AppLocalizationsMy extends AppLocalizations {
       'ရှည်လွန်းသည် — တောင်းဆိုချက်ကို တိုအောင်လုပ်ပါ';
 
   @override
-  String get learn_tab_for_you => 'For you';
+  String get learn_tab_for_you => 'သင့်အတွက်';
 
   @override
-  String get learn_tab_following => 'Following';
+  String get learn_tab_following => 'ပါဝင်ထားသော';
 
   @override
-  String get learn_like => 'Like';
+  String get learn_like => 'နှစ်သက်ရန်';
 
   @override
-  String get learn_comments => 'Comments';
+  String get learn_comments => 'မှတ်ချက်များ';
 
   @override
-  String get learn_save => 'Save';
+  String get learn_save => 'သိမ်းရန်';
 
   @override
-  String get learn_saved => 'Saved';
+  String get learn_saved => 'သိမ်းပြီး';
 
   @override
-  String get learn_share => 'Share';
+  String get learn_share => 'မျှဝေရန်';
 
   @override
-  String get learn_more_options => 'More options';
+  String get learn_more_options => 'နောက်ထပ် ရွေးချယ်စရာများ';
 
   @override
-  String get learn_caption_more => 'more';
+  String get learn_caption_more => 'ထပ်ပြရန်';
 
   @override
   String get learn_source => 'Source';
@@ -5865,94 +5865,100 @@ class AppLocalizationsMy extends AppLocalizations {
   String get learn_description_likes => 'Likes';
 
   @override
-  String get learn_join => 'Join';
+  String get learn_join => 'ပါဝင်ရန်';
 
   @override
   String learn_open_space(String space) {
-    return 'Open $space';
+    return '$space ကို ဖွင့်ရန်';
   }
 
   @override
-  String get learn_following_empty_title => 'Join practice spaces';
+  String get learn_following_empty_title => 'ကျင့်စဉ်အဖွဲ့များတွင် ပါဝင်ပါ';
 
   @override
   String get learn_following_empty_body =>
-      'Posts from spaces you join show here, newest first.';
+      'သင်ပါဝင်ထားသော အဖွဲ့များမှ ပို့စ်အသစ်များကို ဤနေရာတွင် ဦးစားပေး ပြသပါမည်။';
 
   @override
-  String get learn_discover_spaces => 'Discover spaces';
+  String get learn_discover_spaces => 'အဖွဲ့များ ရှာဖွေရန်';
 
   @override
-  String get learn_following_guest_title => 'Sign in to follow spaces';
+  String get learn_following_guest_title =>
+      'အဖွဲ့များကို စောင့်ကြည့်ရန် ဝင်ရောက်ပါ';
 
   @override
   String get learn_following_guest_body =>
-      'Reels from the spaces you join show here.';
+      'သင်ပါဝင်ထားသော အဖွဲ့များမှ ဗီဒီယိုတိုများကို ဤနေရာတွင် ပြသပါမည်။';
 
   @override
-  String get learn_sign_in => 'Sign in';
+  String get learn_sign_in => 'ဝင်ရောက်ရန်';
 
   @override
-  String get learn_feed_empty_title => 'Nothing to watch yet';
+  String get learn_feed_empty_title => 'ကြည့်ရှုစရာ မရှိသေးပါ';
 
   @override
   String get learn_feed_empty_body =>
-      'Short teachings from practice spaces will show here.';
+      'ကျင့်စဉ်အဖွဲ့များမှ တရားတိုများကို ဤနေရာတွင် ပြသပါမည်။';
 
   @override
-  String get learn_feed_error => 'Couldn\'t load teachings';
+  String get learn_feed_error => 'တရားတော်များကို ဖွင့်၍မရပါ';
 
   @override
-  String get learn_retry => 'Try again';
+  String get learn_retry => 'ထပ်ကြိုးစားပါ';
 
   @override
-  String get learn_comments_empty => 'No comments yet. Start the conversation.';
+  String get learn_comments_empty =>
+      'မှတ်ချက် မရှိသေးပါ။ စတင် ဆွေးနွေးလိုက်ပါ။';
 
   @override
-  String get learn_comments_error => 'Couldn\'t load comments';
+  String get learn_comments_error => 'မှတ်ချက်များကို ဖွင့်၍မရပါ';
 
   @override
-  String get learn_comment_delete => 'Delete comment';
+  String get learn_comment_delete => 'မှတ်ချက် ဖျက်ရန်';
 
   @override
   String get learn_comment_delete_not_yours =>
       'You can only delete your own comments';
 
   @override
-  String get learn_not_interested => 'Not interested';
+  String get learn_not_interested => 'စိတ်မဝင်စားပါ';
 
   @override
-  String get learn_not_interested_done => 'You\'ll see fewer posts like this';
+  String get learn_not_interested_done =>
+      'ဤကဲ့သို့သော ပို့စ်များကို လျှော့၍ ပြသပါမည်';
 
   @override
-  String get learn_undo => 'Undo';
+  String get learn_undo => 'နောက်ပြန်ဆုတ်ရန်';
 
   @override
-  String get learn_report => 'Report';
+  String get learn_report => 'တိုင်ကြားရန်';
 
   @override
   String get learn_report_sent =>
-      'Thanks. The space\'s moderators will review it.';
+      'ကျေးဇူးတင်ပါသည်။ အဖွဲ့ထိန်းသိမ်းသူများက စစ်ဆေးပေးပါမည်။';
 
   @override
-  String get learn_auto_advance => 'Auto-advance';
+  String get learn_auto_advance => 'အလိုအလျောက် ကျော်ရန်';
 
   @override
-  String get learn_auto_advance_body => 'Go to the next post when one ends';
+  String get learn_auto_advance_body =>
+      'ဗီဒီယိုတစ်ခု ပြီးဆုံးသည့်အခါ နောက်တစ်ခုသို့ ဆက်သွားမည်';
 
   @override
-  String get learn_action_failed => 'Something went wrong. Please try again.';
+  String get learn_action_failed =>
+      'တစ်ခုခု မှားယွင်းသွားပါသည်။ ထပ်ကြိုးစားပါ။';
 
   @override
   String learn_image_label(int index, int total) {
-    return 'Image $index of $total';
+    return 'ပုံ $total ပုံအနက် $index ပုံမြောက်';
   }
 
   @override
-  String get learn_play => 'Play';
+  String get learn_play => 'ဖွင့်ရန်';
 
   @override
-  String get learn_scrub_hint => 'Drag to seek · hold right edge for 2x';
+  String get learn_scrub_hint =>
+      'ကျော်ကြည့်ရန် ဆွဲရွှေ့ပါ · 2x ဖြင့် ကြည့်ရန် ညာဘက်စွန်းကို ဖိထားပါ';
 
   @override
   String get learn_speed_2x => '2x';

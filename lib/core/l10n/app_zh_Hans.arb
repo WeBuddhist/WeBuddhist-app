@@ -2261,5 +2261,162 @@
   "calendar_birthday_removed": "已移除生日",
   "calendar_offline_toast": "您当前处于离线状态，正在显示已保存的日期。",
   "calendar_load_failed_toast": "无法加载日历。",
-  "calendar_try_again": "再试一次"
+  "calendar_try_again": "再试一次",
+  "learn_tab_for_you": "推荐",
+  "@learn_tab_for_you": {
+    "description": "Learn feed tab: ranked reels from all spaces"
+  },
+  "learn_tab_following": "关注",
+  "@learn_tab_following": {
+    "description": "Learn feed tab: reels from spaces the user joined"
+  },
+  "learn_like": "赞",
+  "@learn_like": {
+    "description": "Learn reel rail: like button label for screen readers"
+  },
+  "learn_comments": "评论",
+  "@learn_comments": {
+    "description": "Learn reel rail and comments sheet title"
+  },
+  "learn_save": "收藏",
+  "@learn_save": {
+    "description": "Learn reel rail: save button label"
+  },
+  "learn_saved": "已收藏",
+  "@learn_saved": {
+    "description": "Learn reel rail: save button label once saved"
+  },
+  "learn_share": "分享",
+  "@learn_share": {
+    "description": "Learn reel rail: share button label"
+  },
+  "learn_more_options": "更多选项",
+  "@learn_more_options": {
+    "description": "Learn reel rail: the ••• button, for screen readers"
+  },
+  "learn_caption_more": "展开",
+  "@learn_caption_more": {
+    "description": "Learn reel caption: expands a clipped caption, after an ellipsis"
+  },
+  "learn_join": "加入",
+  "@learn_join": {
+    "description": "Learn reel: join the space that posted the reel"
+  },
+  "learn_open_space": "打开 {space}",
+  "@learn_open_space": {
+    "description": "Learn reel: screen-reader label for the space avatar and name",
+    "placeholders": {
+      "space": {
+        "type": "String"
+      }
+    }
+  },
+  "learn_following_empty_title": "加入修持社群",
+  "@learn_following_empty_title": {
+    "description": "Learn Following tab: empty state title"
+  },
+  "learn_following_empty_body": "您加入的社群发布的内容会按最新发布顺序显示在这里。",
+  "@learn_following_empty_body": {
+    "description": "Learn Following tab: empty state text"
+  },
+  "learn_discover_spaces": "探索社群",
+  "@learn_discover_spaces": {
+    "description": "Learn Following tab: button to the space list"
+  },
+  "learn_following_guest_title": "登录以关注社群",
+  "@learn_following_guest_title": {
+    "description": "Learn Following tab for guests: title"
+  },
+  "learn_following_guest_body": "您加入的社群发布的短视频会显示在这里。",
+  "@learn_following_guest_body": {
+    "description": "Learn Following tab for guests: text"
+  },
+  "learn_sign_in": "登录",
+  "@learn_sign_in": {
+    "description": "Learn Following tab for guests: button"
+  },
+  "learn_feed_empty_title": "暂无可观看的内容",
+  "@learn_feed_empty_title": {
+    "description": "Learn For you tab: no reels at all"
+  },
+  "learn_feed_empty_body": "来自修持社群的简短开示将显示在这里。",
+  "@learn_feed_empty_body": {
+    "description": "Learn For you tab: no reels at all, text"
+  },
+  "learn_feed_error": "无法加载开示内容",
+  "@learn_feed_error": {
+    "description": "Learn feed: the first page failed"
+  },
+  "learn_retry": "再试一次",
+  "@learn_retry": {
+    "description": "Learn feed: retry button"
+  },
+  "learn_comments_empty": "暂无评论，来发表第一条评论吧。",
+  "@learn_comments_empty": {
+    "description": "Learn comments sheet: no comments"
+  },
+  "learn_comments_error": "无法加载评论",
+  "@learn_comments_error": {
+    "description": "Learn comments sheet: load failed"
+  },
+  "learn_comment_delete": "删除评论",
+  "@learn_comment_delete": {
+    "description": "Learn comments sheet: delete your own comment"
+  },
+  "learn_not_interested": "不感兴趣",
+  "@learn_not_interested": {
+    "description": "Learn more sheet: hide this reel and show fewer like it"
+  },
+  "learn_not_interested_done": "将为您减少此类内容推荐",
+  "@learn_not_interested_done": {
+    "description": "Learn: snackbar after Not interested"
+  },
+  "learn_undo": "撤销",
+  "@learn_undo": {
+    "description": "Learn: undo button in a snackbar"
+  },
+  "learn_report": "举报",
+  "@learn_report": {
+    "description": "Learn more sheet: report the reel"
+  },
+  "learn_report_sent": "感谢反馈，社群管理员将会审核。",
+  "@learn_report_sent": {
+    "description": "Learn: snackbar after a report is sent"
+  },
+  "learn_auto_advance": "自动连播",
+  "@learn_auto_advance": {
+    "description": "Learn more sheet: setting title"
+  },
+  "learn_auto_advance_body": "当前内容播放结束后自动切换至下一条",
+  "@learn_auto_advance_body": {
+    "description": "Learn more sheet: setting subtitle"
+  },
+  "learn_action_failed": "操作失败，请再试一次。",
+  "@learn_action_failed": {
+    "description": "Learn: an action (like, save, join, comment) failed"
+  },
+  "learn_image_label": "第 {index}/{total} 张图片",
+  "@learn_image_label": {
+    "description": "Learn carousel: screen-reader label for an image with no alt text",
+    "placeholders": {
+      "index": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "learn_play": "播放",
+  "@learn_play": {
+    "description": "Learn video: screen-reader label of the play button"
+  },
+  "learn_scrub_hint": "拖动调节进度 · 长按右侧边缘 2 倍速播放",
+  "@learn_scrub_hint": {
+    "description": "Learn video, paused: how to seek and speed up"
+  },
+  "learn_speed_2x": "2x",
+  "@learn_speed_2x": {
+    "description": "Learn video: badge while the right edge is held for double speed"
+  }
 }

@@ -1905,5 +1905,162 @@
   "calendar_birthday_removed": "ลบวันเกิดแล้ว",
   "calendar_offline_toast": "คุณออฟไลน์อยู่ กำลังแสดงวันที่ที่บันทึกไว้",
   "calendar_load_failed_toast": "โหลดปฏิทินไม่สำเร็จ",
-  "calendar_try_again": "ลองอีกครั้ง"
+  "calendar_try_again": "ลองอีกครั้ง",
+  "learn_tab_for_you": "สำหรับคุณ",
+  "@learn_tab_for_you": {
+    "description": "Learn feed tab: ranked reels from all spaces"
+  },
+  "learn_tab_following": "กำลังติดตาม",
+  "@learn_tab_following": {
+    "description": "Learn feed tab: reels from spaces the user joined"
+  },
+  "learn_like": "ถูกใจ",
+  "@learn_like": {
+    "description": "Learn reel rail: like button label for screen readers"
+  },
+  "learn_comments": "ความคิดเห็น",
+  "@learn_comments": {
+    "description": "Learn reel rail and comments sheet title"
+  },
+  "learn_save": "บันทึก",
+  "@learn_save": {
+    "description": "Learn reel rail: save button label"
+  },
+  "learn_saved": "บันทึกแล้ว",
+  "@learn_saved": {
+    "description": "Learn reel rail: save button label once saved"
+  },
+  "learn_share": "แชร์",
+  "@learn_share": {
+    "description": "Learn reel rail: share button label"
+  },
+  "learn_more_options": "ตัวเลือกเพิ่มเติม",
+  "@learn_more_options": {
+    "description": "Learn reel rail: the ••• button, for screen readers"
+  },
+  "learn_caption_more": "เพิ่มเติม",
+  "@learn_caption_more": {
+    "description": "Learn reel caption: expands a clipped caption, after an ellipsis"
+  },
+  "learn_join": "เข้าร่วม",
+  "@learn_join": {
+    "description": "Learn reel: join the space that posted the reel"
+  },
+  "learn_open_space": "เปิด {space}",
+  "@learn_open_space": {
+    "description": "Learn reel: screen-reader label for the space avatar and name",
+    "placeholders": {
+      "space": {
+        "type": "String"
+      }
+    }
+  },
+  "learn_following_empty_title": "เข้าร่วมกลุ่มปฏิบัติ",
+  "@learn_following_empty_title": {
+    "description": "Learn Following tab: empty state title"
+  },
+  "learn_following_empty_body": "โพสต์จากกลุ่มที่คุณเข้าร่วมจะแสดงที่นี่ โดยเรียงจากใหม่ล่าสุด",
+  "@learn_following_empty_body": {
+    "description": "Learn Following tab: empty state text"
+  },
+  "learn_discover_spaces": "ค้นพบกลุ่ม",
+  "@learn_discover_spaces": {
+    "description": "Learn Following tab: button to the space list"
+  },
+  "learn_following_guest_title": "เข้าสู่ระบบเพื่อติดตามกลุ่ม",
+  "@learn_following_guest_title": {
+    "description": "Learn Following tab for guests: title"
+  },
+  "learn_following_guest_body": "คลิปสั้นจากกลุ่มที่คุณเข้าร่วมจะแสดงที่นี่",
+  "@learn_following_guest_body": {
+    "description": "Learn Following tab for guests: text"
+  },
+  "learn_sign_in": "เข้าสู่ระบบ",
+  "@learn_sign_in": {
+    "description": "Learn Following tab for guests: button"
+  },
+  "learn_feed_empty_title": "ยังไม่มีเนื้อหาให้รับชม",
+  "@learn_feed_empty_title": {
+    "description": "Learn For you tab: no reels at all"
+  },
+  "learn_feed_empty_body": "ธรรมะสั้น ๆ จากกลุ่มปฏิบัติจะแสดงที่นี่",
+  "@learn_feed_empty_body": {
+    "description": "Learn For you tab: no reels at all, text"
+  },
+  "learn_feed_error": "โหลดคำสอนไม่สำเร็จ",
+  "@learn_feed_error": {
+    "description": "Learn feed: the first page failed"
+  },
+  "learn_retry": "ลองอีกครั้ง",
+  "@learn_retry": {
+    "description": "Learn feed: retry button"
+  },
+  "learn_comments_empty": "ยังไม่มีความคิดเห็น เริ่มต้นพูดคุยได้เลย",
+  "@learn_comments_empty": {
+    "description": "Learn comments sheet: no comments"
+  },
+  "learn_comments_error": "โหลดความคิดเห็นไม่สำเร็จ",
+  "@learn_comments_error": {
+    "description": "Learn comments sheet: load failed"
+  },
+  "learn_comment_delete": "ลบความคิดเห็น",
+  "@learn_comment_delete": {
+    "description": "Learn comments sheet: delete your own comment"
+  },
+  "learn_not_interested": "ไม่สนใจ",
+  "@learn_not_interested": {
+    "description": "Learn more sheet: hide this reel and show fewer like it"
+  },
+  "learn_not_interested_done": "คุณจะเห็นโพสต์แบบนี้น้อยลง",
+  "@learn_not_interested_done": {
+    "description": "Learn: snackbar after Not interested"
+  },
+  "learn_undo": "เลิกทำ",
+  "@learn_undo": {
+    "description": "Learn: undo button in a snackbar"
+  },
+  "learn_report": "รายงาน",
+  "@learn_report": {
+    "description": "Learn more sheet: report the reel"
+  },
+  "learn_report_sent": "ขอบคุณ ผู้ดูแลกลุ่มจะตรวจสอบเนื้อหานี้",
+  "@learn_report_sent": {
+    "description": "Learn: snackbar after a report is sent"
+  },
+  "learn_auto_advance": "เลื่อนอัตโนมัติ",
+  "@learn_auto_advance": {
+    "description": "Learn more sheet: setting title"
+  },
+  "learn_auto_advance_body": "ไปยังโพสต์ถัดไปเมื่อเล่นจบ",
+  "@learn_auto_advance_body": {
+    "description": "Learn more sheet: setting subtitle"
+  },
+  "learn_action_failed": "เกิดข้อผิดพลาดบางอย่าง โปรดลองอีกครั้ง",
+  "@learn_action_failed": {
+    "description": "Learn: an action (like, save, join, comment) failed"
+  },
+  "learn_image_label": "รูปภาพที่ {index} จาก {total}",
+  "@learn_image_label": {
+    "description": "Learn carousel: screen-reader label for an image with no alt text",
+    "placeholders": {
+      "index": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "learn_play": "เล่น",
+  "@learn_play": {
+    "description": "Learn video: screen-reader label of the play button"
+  },
+  "learn_scrub_hint": "ลากเพื่อกรอ · แตะขอบขวาค้างไว้เพื่อเล่น 2x",
+  "@learn_scrub_hint": {
+    "description": "Learn video, paused: how to seek and speed up"
+  },
+  "learn_speed_2x": "2x",
+  "@learn_speed_2x": {
+    "description": "Learn video: badge while the right edge is held for double speed"
+  }
 }

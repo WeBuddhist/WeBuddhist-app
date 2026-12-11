@@ -5712,31 +5712,31 @@ class AppLocalizationsTh extends AppLocalizations {
   String get event_prayer_too_long => 'ยาวเกินไป — โปรดย่อคำขอของคุณ';
 
   @override
-  String get learn_tab_for_you => 'For you';
+  String get learn_tab_for_you => 'สำหรับคุณ';
 
   @override
-  String get learn_tab_following => 'Following';
+  String get learn_tab_following => 'กำลังติดตาม';
 
   @override
-  String get learn_like => 'Like';
+  String get learn_like => 'ถูกใจ';
 
   @override
-  String get learn_comments => 'Comments';
+  String get learn_comments => 'ความคิดเห็น';
 
   @override
-  String get learn_save => 'Save';
+  String get learn_save => 'บันทึก';
 
   @override
-  String get learn_saved => 'Saved';
+  String get learn_saved => 'บันทึกแล้ว';
 
   @override
-  String get learn_share => 'Share';
+  String get learn_share => 'แชร์';
 
   @override
-  String get learn_more_options => 'More options';
+  String get learn_more_options => 'ตัวเลือกเพิ่มเติม';
 
   @override
-  String get learn_caption_more => 'more';
+  String get learn_caption_more => 'เพิ่มเติม';
 
   @override
   String get learn_source => 'Source';
@@ -5756,94 +5756,92 @@ class AppLocalizationsTh extends AppLocalizations {
   String get learn_description_likes => 'Likes';
 
   @override
-  String get learn_join => 'Join';
+  String get learn_join => 'เข้าร่วม';
 
   @override
   String learn_open_space(String space) {
-    return 'Open $space';
+    return 'เปิด $space';
   }
 
   @override
-  String get learn_following_empty_title => 'Join practice spaces';
+  String get learn_following_empty_title => 'เข้าร่วมกลุ่มปฏิบัติ';
 
   @override
   String get learn_following_empty_body =>
-      'Posts from spaces you join show here, newest first.';
+      'โพสต์จากกลุ่มที่คุณเข้าร่วมจะแสดงที่นี่ โดยเรียงจากใหม่ล่าสุด';
 
   @override
-  String get learn_discover_spaces => 'Discover spaces';
+  String get learn_discover_spaces => 'ค้นพบกลุ่ม';
 
   @override
-  String get learn_following_guest_title => 'Sign in to follow spaces';
+  String get learn_following_guest_title => 'เข้าสู่ระบบเพื่อติดตามกลุ่ม';
 
   @override
   String get learn_following_guest_body =>
-      'Reels from the spaces you join show here.';
+      'คลิปสั้นจากกลุ่มที่คุณเข้าร่วมจะแสดงที่นี่';
 
   @override
-  String get learn_sign_in => 'Sign in';
+  String get learn_sign_in => 'เข้าสู่ระบบ';
 
   @override
-  String get learn_feed_empty_title => 'Nothing to watch yet';
+  String get learn_feed_empty_title => 'ยังไม่มีเนื้อหาให้รับชม';
 
   @override
-  String get learn_feed_empty_body =>
-      'Short teachings from practice spaces will show here.';
+  String get learn_feed_empty_body => 'ธรรมะสั้น ๆ จากกลุ่มปฏิบัติจะแสดงที่นี่';
 
   @override
-  String get learn_feed_error => 'Couldn\'t load teachings';
+  String get learn_feed_error => 'โหลดคำสอนไม่สำเร็จ';
 
   @override
-  String get learn_retry => 'Try again';
+  String get learn_retry => 'ลองอีกครั้ง';
 
   @override
-  String get learn_comments_empty => 'No comments yet. Start the conversation.';
+  String get learn_comments_empty => 'ยังไม่มีความคิดเห็น เริ่มต้นพูดคุยได้เลย';
 
   @override
-  String get learn_comments_error => 'Couldn\'t load comments';
+  String get learn_comments_error => 'โหลดความคิดเห็นไม่สำเร็จ';
 
   @override
-  String get learn_comment_delete => 'Delete comment';
+  String get learn_comment_delete => 'ลบความคิดเห็น';
 
   @override
   String get learn_comment_delete_not_yours =>
       'You can only delete your own comments';
 
   @override
-  String get learn_not_interested => 'Not interested';
+  String get learn_not_interested => 'ไม่สนใจ';
 
   @override
-  String get learn_not_interested_done => 'You\'ll see fewer posts like this';
+  String get learn_not_interested_done => 'คุณจะเห็นโพสต์แบบนี้น้อยลง';
 
   @override
-  String get learn_undo => 'Undo';
+  String get learn_undo => 'เลิกทำ';
 
   @override
-  String get learn_report => 'Report';
+  String get learn_report => 'รายงาน';
 
   @override
-  String get learn_report_sent =>
-      'Thanks. The space\'s moderators will review it.';
+  String get learn_report_sent => 'ขอบคุณ ผู้ดูแลกลุ่มจะตรวจสอบเนื้อหานี้';
 
   @override
-  String get learn_auto_advance => 'Auto-advance';
+  String get learn_auto_advance => 'เลื่อนอัตโนมัติ';
 
   @override
-  String get learn_auto_advance_body => 'Go to the next post when one ends';
+  String get learn_auto_advance_body => 'ไปยังโพสต์ถัดไปเมื่อเล่นจบ';
 
   @override
-  String get learn_action_failed => 'Something went wrong. Please try again.';
+  String get learn_action_failed => 'เกิดข้อผิดพลาดบางอย่าง โปรดลองอีกครั้ง';
 
   @override
   String learn_image_label(int index, int total) {
-    return 'Image $index of $total';
+    return 'รูปภาพที่ $index จาก $total';
   }
 
   @override
-  String get learn_play => 'Play';
+  String get learn_play => 'เล่น';
 
   @override
-  String get learn_scrub_hint => 'Drag to seek · hold right edge for 2x';
+  String get learn_scrub_hint => 'ลากเพื่อกรอ · แตะขอบขวาค้างไว้เพื่อเล่น 2x';
 
   @override
   String get learn_speed_2x => '2x';

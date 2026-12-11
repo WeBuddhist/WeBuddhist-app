@@ -5492,31 +5492,31 @@ class AppLocalizationsZh extends AppLocalizations {
   String get event_prayer_too_long => '內容太長，請縮短您的祈願';
 
   @override
-  String get learn_tab_for_you => 'For you';
+  String get learn_tab_for_you => '為您推薦';
 
   @override
-  String get learn_tab_following => 'Following';
+  String get learn_tab_following => '追蹤中';
 
   @override
-  String get learn_like => 'Like';
+  String get learn_like => '喜歡';
 
   @override
-  String get learn_comments => 'Comments';
+  String get learn_comments => '留言';
 
   @override
-  String get learn_save => 'Save';
+  String get learn_save => '儲存';
 
   @override
-  String get learn_saved => 'Saved';
+  String get learn_saved => '已儲存';
 
   @override
-  String get learn_share => 'Share';
+  String get learn_share => '分享';
 
   @override
-  String get learn_more_options => 'More options';
+  String get learn_more_options => '更多選項';
 
   @override
-  String get learn_caption_more => 'more';
+  String get learn_caption_more => '更多';
 
   @override
   String get learn_source => 'Source';
@@ -5536,94 +5536,90 @@ class AppLocalizationsZh extends AppLocalizations {
   String get learn_description_likes => 'Likes';
 
   @override
-  String get learn_join => 'Join';
+  String get learn_join => '加入';
 
   @override
   String learn_open_space(String space) {
-    return 'Open $space';
+    return '開啟 $space';
   }
 
   @override
-  String get learn_following_empty_title => 'Join practice spaces';
+  String get learn_following_empty_title => '加入修持社群';
 
   @override
-  String get learn_following_empty_body =>
-      'Posts from spaces you join show here, newest first.';
+  String get learn_following_empty_body => '您加入的社群所發布的內容會依最新順序顯示於此。';
 
   @override
-  String get learn_discover_spaces => 'Discover spaces';
+  String get learn_discover_spaces => '探索社群';
 
   @override
-  String get learn_following_guest_title => 'Sign in to follow spaces';
+  String get learn_following_guest_title => '登入以追蹤社群';
 
   @override
-  String get learn_following_guest_body =>
-      'Reels from the spaces you join show here.';
+  String get learn_following_guest_body => '您加入的社群所發布的短片會顯示於此。';
 
   @override
-  String get learn_sign_in => 'Sign in';
+  String get learn_sign_in => '登入';
 
   @override
-  String get learn_feed_empty_title => 'Nothing to watch yet';
+  String get learn_feed_empty_title => '尚無可觀看的影片';
 
   @override
-  String get learn_feed_empty_body =>
-      'Short teachings from practice spaces will show here.';
+  String get learn_feed_empty_body => '修持社群發布的法教短片將會顯示於此。';
 
   @override
-  String get learn_feed_error => 'Couldn\'t load teachings';
+  String get learn_feed_error => '無法載入法教內容';
 
   @override
-  String get learn_retry => 'Try again';
+  String get learn_retry => '再試一次';
 
   @override
-  String get learn_comments_empty => 'No comments yet. Start the conversation.';
+  String get learn_comments_empty => '尚無留言，成為第一個分享法喜的人吧。';
 
   @override
-  String get learn_comments_error => 'Couldn\'t load comments';
+  String get learn_comments_error => '無法載入留言';
 
   @override
-  String get learn_comment_delete => 'Delete comment';
+  String get learn_comment_delete => '刪除留言';
 
   @override
   String get learn_comment_delete_not_yours =>
       'You can only delete your own comments';
 
   @override
-  String get learn_not_interested => 'Not interested';
+  String get learn_not_interested => '不感興趣';
 
   @override
-  String get learn_not_interested_done => 'You\'ll see fewer posts like this';
+  String get learn_not_interested_done => '系統將減少推薦此類貼文';
 
   @override
-  String get learn_undo => 'Undo';
+  String get learn_undo => '復原';
 
   @override
-  String get learn_report => 'Report';
+  String get learn_report => '檢舉';
 
   @override
-  String get learn_report_sent =>
-      'Thanks. The space\'s moderators will review it.';
+  String get learn_report_sent => '感謝你的回報，社群管理員將會進行審核。';
 
   @override
-  String get learn_auto_advance => 'Auto-advance';
+  String get learn_auto_advance => '自動播放下一則';
 
   @override
-  String get learn_auto_advance_body => 'Go to the next post when one ends';
+  String get learn_auto_advance_body => '播放結束後自動跳至下一則貼文';
 
   @override
-  String get learn_action_failed => 'Something went wrong. Please try again.';
+  String get learn_action_failed => '發生錯誤，請再試一次。';
 
   @override
   String learn_image_label(int index, int total) {
-    return 'Image $index of $total';
+    return '第 $index 張圖片，共 $total 張';
   }
 
   @override
-  String get learn_play => 'Play';
+  String get learn_play => '播放';
 
   @override
-  String get learn_scrub_hint => 'Drag to seek · hold right edge for 2x';
+  String get learn_scrub_hint => '拖曳以調整進度 · 長按右側邊緣可 2 倍速播放';
 
   @override
   String get learn_speed_2x => '2x';
@@ -11090,4 +11086,116 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get event_prayer_too_long => '内容太长，请缩短您的祈愿';
+
+  @override
+  String get learn_tab_for_you => '推荐';
+
+  @override
+  String get learn_tab_following => '关注';
+
+  @override
+  String get learn_like => '赞';
+
+  @override
+  String get learn_comments => '评论';
+
+  @override
+  String get learn_save => '收藏';
+
+  @override
+  String get learn_saved => '已收藏';
+
+  @override
+  String get learn_share => '分享';
+
+  @override
+  String get learn_more_options => '更多选项';
+
+  @override
+  String get learn_caption_more => '展开';
+
+  @override
+  String get learn_join => '加入';
+
+  @override
+  String learn_open_space(String space) {
+    return '打开 $space';
+  }
+
+  @override
+  String get learn_following_empty_title => '加入修持社群';
+
+  @override
+  String get learn_following_empty_body => '您加入的社群发布的内容会按最新发布顺序显示在这里。';
+
+  @override
+  String get learn_discover_spaces => '探索社群';
+
+  @override
+  String get learn_following_guest_title => '登录以关注社群';
+
+  @override
+  String get learn_following_guest_body => '您加入的社群发布的短视频会显示在这里。';
+
+  @override
+  String get learn_sign_in => '登录';
+
+  @override
+  String get learn_feed_empty_title => '暂无可观看的内容';
+
+  @override
+  String get learn_feed_empty_body => '来自修持社群的简短开示将显示在这里。';
+
+  @override
+  String get learn_feed_error => '无法加载开示内容';
+
+  @override
+  String get learn_retry => '再试一次';
+
+  @override
+  String get learn_comments_empty => '暂无评论，来发表第一条评论吧。';
+
+  @override
+  String get learn_comments_error => '无法加载评论';
+
+  @override
+  String get learn_comment_delete => '删除评论';
+
+  @override
+  String get learn_not_interested => '不感兴趣';
+
+  @override
+  String get learn_not_interested_done => '将为您减少此类内容推荐';
+
+  @override
+  String get learn_undo => '撤销';
+
+  @override
+  String get learn_report => '举报';
+
+  @override
+  String get learn_report_sent => '感谢反馈，社群管理员将会审核。';
+
+  @override
+  String get learn_auto_advance => '自动连播';
+
+  @override
+  String get learn_auto_advance_body => '当前内容播放结束后自动切换至下一条';
+
+  @override
+  String get learn_action_failed => '操作失败，请再试一次。';
+
+  @override
+  String learn_image_label(int index, int total) {
+    return '第 $index/$total 张图片';
+  }
+
+  @override
+  String get learn_play => '播放';
+
+  @override
+  String get learn_scrub_hint => '拖动调节进度 · 长按右侧边缘 2 倍速播放';
+
+  @override
+  String get learn_speed_2x => '2x';
 }

@@ -78,7 +78,7 @@ class AppLocalizationsSi extends AppLocalizations {
       count,
       locale: localeName,
       other: 'සැසි $count',
-      one: 'සැසි $count',
+      one: 'සැසි 1',
     );
     return '$_temp0';
   }
@@ -977,7 +977,7 @@ class AppLocalizationsSi extends AppLocalizations {
       count,
       locale: localeName,
       other: 'අදහස් $count',
-      one: 'අදහස් $count',
+      one: 'අදහස් 1',
     );
     return '$_temp0';
   }
@@ -2314,7 +2314,7 @@ class AppLocalizationsSi extends AppLocalizations {
       count,
       locale: localeName,
       other: 'වාර්තා කිරීම් $countයි',
-      one: 'වාර්තා කිරීම $countයි',
+      one: 'වාර්තා කිරීම 1යි',
     );
     return '$_temp0';
   }
@@ -2593,7 +2593,7 @@ class AppLocalizationsSi extends AppLocalizations {
       count,
       locale: localeName,
       other: 'සජ්ඣායනා $countක් ගණන් ගැනිණි',
-      one: 'සජ්ඣායනා $countක් ගණන් ගැනිණි',
+      one: 'සජ්ඣායනා 1ක් ගණන් ගැනිණි',
     );
     return '$_temp0';
   }
@@ -2923,7 +2923,7 @@ class AppLocalizationsSi extends AppLocalizations {
       count,
       locale: localeName,
       other: 'දින $count',
-      one: 'දින $count',
+      one: 'දින 1',
     );
     return '$_temp0';
   }
@@ -3164,7 +3164,7 @@ class AppLocalizationsSi extends AppLocalizations {
       count,
       locale: localeName,
       other: 'ප්‍රතිචාර $count',
-      one: 'ප්‍රතිචාර $count',
+      one: 'ප්‍රතිචාර 1',
     );
     return '$_temp0';
   }
@@ -3188,7 +3188,7 @@ class AppLocalizationsSi extends AppLocalizations {
       count,
       locale: localeName,
       other: 'ඡායාරූප $count',
-      one: 'ඡායාරූප $count',
+      one: 'ඡායාරූප 1',
     );
     return '$_temp0';
   }
@@ -3202,7 +3202,7 @@ class AppLocalizationsSi extends AppLocalizations {
       count,
       locale: localeName,
       other: 'වීඩියෝ $count',
-      one: 'වීඩියෝ $count',
+      one: 'වීඩියෝ 1',
     );
     return '$_temp0';
   }
@@ -3579,8 +3579,8 @@ class AppLocalizationsSi extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
+      one: 'ඉල්ලීම් 1',
       other: 'ඉල්ලීම් $count',
-      one: 'ඉල්ලීම් $count',
     );
     return '$_temp0';
   }
@@ -3792,7 +3792,7 @@ class AppLocalizationsSi extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count දෙනෙක්',
-      one: '$count අයෙක්',
+      one: '1 අයෙක්',
     );
     return '$_temp0';
   }
@@ -3803,7 +3803,7 @@ class AppLocalizationsSi extends AppLocalizations {
       count,
       locale: localeName,
       other: 'ප්‍රාර්ථනා $countක්',
-      one: 'ප්‍රාර්ථනා $countක්',
+      one: 'ප්‍රාර්ථනා 1ක්',
     );
     return '$_temp0';
   }
@@ -3943,7 +3943,7 @@ class AppLocalizationsSi extends AppLocalizations {
       count,
       locale: localeName,
       other: 'ඡායාරූප $countක්',
-      one: 'ඡායාරූප $countක්',
+      one: 'ඡායාරූප 1ක්',
     );
     return '$_temp0';
   }
@@ -4164,7 +4164,7 @@ class AppLocalizationsSi extends AppLocalizations {
       count,
       locale: localeName,
       other: 'දින $countක්',
-      one: 'දින $countක්',
+      one: 'දින 1ක්',
     );
     return '$_temp0';
   }
@@ -4527,7 +4527,7 @@ class AppLocalizationsSi extends AppLocalizations {
       count,
       locale: localeName,
       other: 'ප්‍රාර්ථනා $countක්',
-      one: 'ප්‍රාර්ථනා $countක්',
+      one: 'ප්‍රාර්ථනා 1ක්',
     );
     return '$_temp0';
   }
@@ -4668,7 +4668,7 @@ class AppLocalizationsSi extends AppLocalizations {
       people,
       locale: localeName,
       other: 'සහභාගිවන්නන් යෙදුමෙන් එක් කරයි · $people දෙනෙකුගෙන් $count',
-      one: 'සහභාගිවන්නන් යෙදුමෙන් එක් කරයි · $people දෙනෙකුගෙන් $count',
+      one: 'සහභාගිවන්නන් යෙදුමෙන් එක් කරයි · එක් අයෙකුගෙන් $count',
     );
     return '$_temp0';
   }
@@ -5122,7 +5122,7 @@ class AppLocalizationsSi extends AppLocalizations {
       count,
       locale: localeName,
       other: 'සෙවීමට අවම වශයෙන් අකුරු $countක් ටයිප් කරන්න',
-      one: 'සෙවීමට අවම වශයෙන් අකුරු $countක් ටයිප් කරන්න',
+      one: 'සෙවීමට අවම වශයෙන් අකුරු 1ක් ටයිප් කරන්න',
     );
     return '$_temp0';
   }
@@ -5810,31 +5810,31 @@ class AppLocalizationsSi extends AppLocalizations {
       'දිග වැඩියි — කරුණාකර ඔබේ ඉල්ලීම කෙටි කරන්න';
 
   @override
-  String get learn_tab_for_you => 'For you';
+  String get learn_tab_for_you => 'ඔබ සඳහා';
 
   @override
-  String get learn_tab_following => 'Following';
+  String get learn_tab_following => 'සම්බන්ධ වූ';
 
   @override
-  String get learn_like => 'Like';
+  String get learn_like => 'කැමතියි';
 
   @override
-  String get learn_comments => 'Comments';
+  String get learn_comments => 'අදහස්';
 
   @override
-  String get learn_save => 'Save';
+  String get learn_save => 'සුරකින්න';
 
   @override
-  String get learn_saved => 'Saved';
+  String get learn_saved => 'සුරැකිණි';
 
   @override
-  String get learn_share => 'Share';
+  String get learn_share => 'බෙදාගන්න';
 
   @override
-  String get learn_more_options => 'More options';
+  String get learn_more_options => 'තවත් විකල්ප';
 
   @override
-  String get learn_caption_more => 'more';
+  String get learn_caption_more => 'තවත්';
 
   @override
   String get learn_source => 'Source';
@@ -5854,94 +5854,98 @@ class AppLocalizationsSi extends AppLocalizations {
   String get learn_description_likes => 'Likes';
 
   @override
-  String get learn_join => 'Join';
+  String get learn_join => 'එක්වන්න';
 
   @override
   String learn_open_space(String space) {
-    return 'Open $space';
+    return '$space විවෘත කරන්න';
   }
 
   @override
-  String get learn_following_empty_title => 'Join practice spaces';
+  String get learn_following_empty_title => 'පිළිවෙත් අවකාශවලට එක්වන්න';
 
   @override
   String get learn_following_empty_body =>
-      'Posts from spaces you join show here, newest first.';
+      'ඔබ එක්වන අවකාශවල පළකිරීම් අලුත්ම ඒවා මුලින් පෙනෙන සේ මෙහි දිස්වේ.';
 
   @override
-  String get learn_discover_spaces => 'Discover spaces';
+  String get learn_discover_spaces => 'අවකාශ ගවේෂණය කරන්න';
 
   @override
-  String get learn_following_guest_title => 'Sign in to follow spaces';
+  String get learn_following_guest_title => 'අවකාශ හා සම්බන්ධ වීමට පිවිසෙන්න';
 
   @override
   String get learn_following_guest_body =>
-      'Reels from the spaces you join show here.';
+      'ඔබ එක්වන අවකාශවල කෙටි වීඩියෝ මෙහි දිස්වේ.';
 
   @override
-  String get learn_sign_in => 'Sign in';
+  String get learn_sign_in => 'පිවිසෙන්න';
 
   @override
-  String get learn_feed_empty_title => 'Nothing to watch yet';
+  String get learn_feed_empty_title => 'නැරඹීමට තවම කිසිවක් නැත';
 
   @override
   String get learn_feed_empty_body =>
-      'Short teachings from practice spaces will show here.';
+      'පිළිවෙත් අවකාශවල කෙටි ධර්ම දේශනා මෙහි දිස්වනු ඇත.';
 
   @override
-  String get learn_feed_error => 'Couldn\'t load teachings';
+  String get learn_feed_error => 'දේශනා පූරණය කරගත නොහැකි විය';
 
   @override
-  String get learn_retry => 'Try again';
+  String get learn_retry => 'යළි උත්සාහ කරන්න';
 
   @override
-  String get learn_comments_empty => 'No comments yet. Start the conversation.';
+  String get learn_comments_empty =>
+      'තවම අදහස් කිසිවක් නැත. සංවාදය ආරම්භ කරන්න.';
 
   @override
-  String get learn_comments_error => 'Couldn\'t load comments';
+  String get learn_comments_error => 'අදහස් පූරණය කරගත නොහැකි විය';
 
   @override
-  String get learn_comment_delete => 'Delete comment';
+  String get learn_comment_delete => 'අදහස මකන්න';
 
   @override
   String get learn_comment_delete_not_yours =>
       'You can only delete your own comments';
 
   @override
-  String get learn_not_interested => 'Not interested';
+  String get learn_not_interested => 'උනන්දුවක් නැත';
 
   @override
-  String get learn_not_interested_done => 'You\'ll see fewer posts like this';
+  String get learn_not_interested_done =>
+      'මෙවැනි පළකිරීම් ඔබට අඩුවෙන් දිස්වනු ඇත';
 
   @override
-  String get learn_undo => 'Undo';
+  String get learn_undo => 'අහෝසි කරන්න';
 
   @override
-  String get learn_report => 'Report';
+  String get learn_report => 'වාර්තා කරන්න';
 
   @override
   String get learn_report_sent =>
-      'Thanks. The space\'s moderators will review it.';
+      'ස්තුතියි. අවකාශයේ පරිපාලකයන් එය පරීක්ෂා කරනු ඇත.';
 
   @override
-  String get learn_auto_advance => 'Auto-advance';
+  String get learn_auto_advance => 'ස්වයංක්‍රීයව ඊළඟට යන්න';
 
   @override
-  String get learn_auto_advance_body => 'Go to the next post when one ends';
+  String get learn_auto_advance_body => 'එක් පළකිරීමක් අවසන් වූ විට ඊළඟට යන්න';
 
   @override
-  String get learn_action_failed => 'Something went wrong. Please try again.';
+  String get learn_action_failed =>
+      'යම් දෝෂයක් සිදු විය. කරුණාකර යළි උත්සාහ කරන්න.';
 
   @override
   String learn_image_label(int index, int total) {
-    return 'Image $index of $total';
+    return 'රූප $totalන් $index වැන්න';
   }
 
   @override
-  String get learn_play => 'Play';
+  String get learn_play => 'වාදනය කරන්න';
 
   @override
-  String get learn_scrub_hint => 'Drag to seek · hold right edge for 2x';
+  String get learn_scrub_hint =>
+      'ඉදිරියට/පසුපසට යාමට අදින්න · 2x වේගය සඳහා දකුණු දාරය ඔබාගෙන සිටින්න';
 
   @override
   String get learn_speed_2x => '2x';
