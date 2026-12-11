@@ -51,7 +51,8 @@ class SpacePracticesAdminTab extends ConsumerWidget {
   /// malas. With no practices it sits above "No practices yet".
   final Widget? header;
 
-  /// Adds "Request a new mala" to the + sheet. Null for a Page.
+  /// Adds "Request a new mala" to the + sheet. Null for a Page and for a
+  /// Theravada space.
   final VoidCallback? onRequestMala;
 
   @override

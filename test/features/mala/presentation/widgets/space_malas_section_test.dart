@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_pecha/core/error/failures.dart';
 import 'package:flutter_pecha/core/l10n/generated/app_localizations.dart';
@@ -20,95 +22,82 @@ const _tara = MalaRequest(
   beadsPerRound: 108,
 );
 
-Future<void> _pump(
-  WidgetTester tester,
-  Either<Failure, List<SpaceMala>> result, {
-  List<MalaRequest> requests = const [],
-  bool showsRequests = false,
-}) async {
-  await tester.pumpWidget(
-    ProviderScope(
-      overrides: [
-        spaceMalasProvider('g1').overrideWith((ref) async => result),
-        spaceMalaRequestsInReviewProvider(
-          'g1',
-        ).overrideWith((ref) async => Right(requests)),
-      ],
-      child: MaterialApp(
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
-        supportedLocales: AppLocalizations.supportedLocales,
-        home: Scaffold(
-          body: SpaceMalasSection(spaceId: 'g1', showsRequests: showsRequests),
+void main() {
+  /// Reads of the space's own malas, which the section must not ask for.
+  late int malaReads;
+
+  setUp(() => malaReads = 0);
+
+  Future<void> pump(
+    WidgetTester tester,
+    Future<Either<Failure, List<MalaRequest>>> requests,
+  ) async {
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          spaceMalasProvider('g1').overrideWith((ref) async {
+            malaReads++;
+            return const Right([
+              SpaceMala(id: 'a', title: 'Green Tara', text: 'x'),
+            ]);
+          }),
+          spaceMalaRequestsInReviewProvider(
+            'g1',
+          ).overrideWith((ref) => requests),
+        ],
+        child: MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: const Scaffold(body: SpaceMalasSection(spaceId: 'g1')),
         ),
       ),
-    ),
-  );
-  await tester.pumpAndSettle();
-}
-
-void main() {
-  testWidgets('shows a heading and one tile per mala', (tester) async {
-    await _pump(
-      tester,
-      const Right([
-        SpaceMala(id: 'a', title: 'Medicine Buddha', text: 'x'),
-        SpaceMala(id: 'b', title: 'Green Tara', text: 'y'),
-      ]),
     );
+    await tester.pumpAndSettle();
+  }
 
-    expect(find.text(_en.space_malas_heading), findsOneWidget);
-    expect(find.byType(SpaceMalaTile), findsNWidgets(2));
-    expect(find.text('Medicine Buddha'), findsOneWidget);
-    expect(find.text('Green Tara'), findsOneWidget);
-  });
-
-  testWidgets('draws nothing with no malas', (tester) async {
-    await _pump(tester, const Right([]));
-
+  void expectNothingDrawn() {
     expect(find.text(_en.space_malas_heading), findsNothing);
+    expect(find.byType(SpaceMalaRequestTile), findsNothing);
     expect(find.byType(SpaceMalaTile), findsNothing);
-  });
+  }
 
-  testWidgets('draws nothing when the list fails', (tester) async {
-    await _pump(tester, const Left(NotFoundFailure('not a member')));
-
-    expect(find.text(_en.space_malas_heading), findsNothing);
-  });
-
-  testWidgets('admins see requests in review after the malas', (
+  testWidgets('shows the requests in review, not the space\'s own malas', (
     tester,
   ) async {
-    await _pump(
-      tester,
-      const Right([SpaceMala(id: 'a', title: 'Medicine Buddha', text: 'x')]),
-      requests: const [_tara],
-      showsRequests: true,
-    );
+    await pump(tester, Future.value(const Right([_tara])));
 
-    expect(find.byType(SpaceMalaTile), findsOneWidget);
+    expect(find.text(_en.space_malas_heading), findsOneWidget);
     expect(find.byType(SpaceMalaRequestTile), findsOneWidget);
     expect(find.text('Test Tara'), findsOneWidget);
     expect(find.byType(MalaInReviewBadge), findsOneWidget);
     expect(find.text(_en.space_mala_in_review), findsOneWidget);
+    expect(find.byType(SpaceMalaTile), findsNothing);
+    expect(find.text('Green Tara'), findsNothing);
+    expect(malaReads, 0);
   });
 
-  testWidgets('a request alone still shows the section', (tester) async {
-    await _pump(
-      tester,
-      const Right([]),
-      requests: const [_tara],
-      showsRequests: true,
-    );
+  testWidgets('draws nothing with no requests in review', (tester) async {
+    await pump(tester, Future.value(const Right([])));
 
-    expect(find.text(_en.space_malas_heading), findsOneWidget);
-    expect(find.byType(SpaceMalaRequestTile), findsOneWidget);
+    expectNothingDrawn();
+    expect(malaReads, 0);
   });
 
-  testWidgets('others never see requests', (tester) async {
-    await _pump(tester, const Right([]), requests: const [_tara]);
+  testWidgets('draws nothing when the requests fail to load', (tester) async {
+    await pump(tester, Future.value(const Left(ServerFailure('boom'))));
 
-    expect(find.text(_en.space_malas_heading), findsNothing);
-    expect(find.byType(SpaceMalaRequestTile), findsNothing);
-    expect(find.text('Test Tara'), findsNothing);
+    expectNothingDrawn();
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('draws nothing while the requests load', (tester) async {
+    final pending = Completer<Either<Failure, List<MalaRequest>>>();
+    await pump(tester, pending.future);
+
+    expectNothingDrawn();
+
+    pending.complete(const Right([_tara]));
+    await tester.pumpAndSettle();
+    expect(find.text('Test Tara'), findsOneWidget);
   });
 }
