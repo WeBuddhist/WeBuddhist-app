@@ -373,7 +373,9 @@ class _PrayerRequestsSheetState extends ConsumerState<PrayerRequestsSheet> {
       const SizedBox(height: 8),
       if (canCompose)
         Padding(
-          padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+          // With the 8 above and the filter row's own 2: 12 over and 12
+          // under the pill, 20 at its sides, as in the design.
+          padding: const EdgeInsets.fromLTRB(20, 4, 20, 10),
           child: PrayerRequestPrompt(
             hintText: context.l10n.event_prayer_add,
             onTap: () => unawaited(_openComposer()),
