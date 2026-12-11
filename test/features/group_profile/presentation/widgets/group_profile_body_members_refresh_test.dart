@@ -19,6 +19,7 @@ import 'package:flutter_pecha/features/group_profile/domain/repositories/group_p
 import 'package:flutter_pecha/features/group_profile/presentation/providers/group_post_providers.dart';
 import 'package:flutter_pecha/features/group_profile/presentation/providers/group_profile_providers.dart';
 import 'package:flutter_pecha/features/group_profile/presentation/widgets/group_profile_body.dart';
+import 'package:flutter_pecha/features/learn/presentation/providers/reels_providers.dart';
 import 'package:flutter_pecha/features/mala/domain/entities/space_mala.dart';
 import 'package:flutter_pecha/features/mala/presentation/providers/space_malas_providers.dart';
 import 'package:flutter_pecha/features/mala/presentation/widgets/space_malas_section.dart';
@@ -28,6 +29,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:fpdart/fpdart.dart';
 
 import '../../../../helpers/fake_screen_cache_store.dart';
+import '../../../../helpers/fake_space_reels_datasource.dart';
 
 class _SignedInAuth extends StateNotifier<AuthState> implements AuthNotifier {
   _SignedInAuth() : super(const AuthState(isLoggedIn: true));
@@ -150,6 +152,9 @@ void main() {
         userProvider.overrideWith((ref) => _NoUser()),
         contentLanguageProvider.overrideWith((ref) => _FixedContentLanguage()),
         analyticsServiceProvider.overrideWithValue(_NoopAnalytics()),
+        reelsRemoteDatasourceProvider.overrideWithValue(
+          FakeSpaceReelsDatasource(),
+        ),
         groupProfileRepositoryProvider.overrideWithValue(
           GroupProfileRepositoryImpl(
             remote: remote,

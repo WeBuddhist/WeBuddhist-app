@@ -9,8 +9,10 @@ import 'package:flutter_pecha/features/learn/presentation/widgets/learn_style.da
 import 'package:intl/intl.dart';
 import 'package:phosphor_flutter/phosphor_flutter.dart';
 
-/// The right rail (Figma "Right rail"): like, comment, save, share, more.
-/// 30pt icons with an 18pt label under them, 18pt apart.
+/// The right rail (Figma "Right rail"): like, comment, save, share, source
+/// and more. 30pt icons with an 18pt label under them, 18pt apart. Source
+/// shows only when the reel was cut from something the viewer can open (a
+/// text, a plan or the full video).
 class ReelRail extends StatelessWidget {
   const ReelRail({
     super.key,
@@ -19,6 +21,7 @@ class ReelRail extends StatelessWidget {
     required this.onComments,
     required this.onSave,
     required this.onShare,
+    required this.onSource,
     required this.onMore,
   });
 
@@ -27,6 +30,7 @@ class ReelRail extends StatelessWidget {
   final VoidCallback onComments;
   final VoidCallback onSave;
   final VoidCallback onShare;
+  final VoidCallback onSource;
   final VoidCallback onMore;
 
   @override
@@ -34,6 +38,7 @@ class ReelRail extends StatelessWidget {
     final l10n = context.l10n;
     final liked = reel.viewer.liked;
     final saved = reel.viewer.saved;
+    final source = reel.fullTeaching;
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -67,6 +72,13 @@ class ReelRail extends StatelessWidget {
           label: l10n.learn_share,
           onTap: onShare,
         ),
+        if (source != null)
+          _RailAction(
+            semanticLabel: l10n.learn_source_named(source.title),
+            icon: AppAssets.reelSource,
+            label: l10n.learn_source,
+            onTap: onSource,
+          ),
         _RailAction(
           semanticLabel: l10n.learn_more_options,
           icon: PhosphorIconsFill.dotsThreeOutline,

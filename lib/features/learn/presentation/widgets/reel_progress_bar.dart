@@ -62,8 +62,10 @@ class _ReelProgressBarState extends State<ReelProgressBar> {
     return LayoutBuilder(
       builder: (context, constraints) {
         final width = constraints.maxWidth;
+        // Translucent: the strip runs under the caption and the rail's last
+        // button, which still take taps; it only adds the sideways drag.
         return GestureDetector(
-          behavior: HitTestBehavior.opaque,
+          behavior: HitTestBehavior.translucent,
           onHorizontalDragStart: (d) {
             widget.onScrubStart();
             _update(d.localPosition, width);
@@ -86,9 +88,12 @@ class _ReelProgressBarState extends State<ReelProgressBar> {
                       thick ? LearnMotion.appear : LearnMotion.leave,
                     ),
                     curve: thick ? LearnMotion.enter : LearnMotion.exit,
-                    child: Text(
-                      _timeLabel(context, _at(fraction), widget.duration),
-                      style: LearnStyle.railLabel(context),
+                    // Drawn only; a tap there belongs to what's under it.
+                    child: IgnorePointer(
+                      child: Text(
+                        _timeLabel(context, _at(fraction), widget.duration),
+                        style: LearnStyle.railLabel(context),
+                      ),
                     ),
                   ),
                 ),

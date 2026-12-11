@@ -3388,6 +3388,30 @@ class AppLocalizationsMy extends AppLocalizations {
   String get group_tab_events => 'ပွဲများ';
 
   @override
+  String get group_tab_learn => 'Learn';
+
+  @override
+  String get group_learn_empty_title => 'No reels yet';
+
+  @override
+  String get group_learn_empty_message =>
+      'Short videos and carousels this space publishes appear here';
+
+  @override
+  String get group_learn_load_error => 'Unable to load reels. Please try again';
+
+  @override
+  String get group_learn_reel => 'Reel';
+
+  @override
+  String group_learn_views(String count) {
+    return '$count views';
+  }
+
+  @override
+  String get learn_just_watched => 'Just watched';
+
+  @override
   String get group_posts_empty_title => 'ပို့စ် မရှိသေးပါ';
 
   @override
@@ -5820,7 +5844,21 @@ class AppLocalizationsMy extends AppLocalizations {
   String get learn_caption_more => 'more';
 
   @override
-  String get learn_full_teaching => 'Full teaching';
+  String get learn_source => 'Source';
+
+  @override
+  String learn_source_named(String title) {
+    return 'Source: $title';
+  }
+
+  @override
+  String get learn_description_open => 'Opens the description';
+
+  @override
+  String get learn_description_close => 'Close description';
+
+  @override
+  String get learn_description_likes => 'Likes';
 
   @override
   String get learn_join => 'Join';
@@ -5914,4 +5952,7 @@ class AppLocalizationsMy extends AppLocalizations {
 
   @override
   String get learn_speed_2x => '2x';
+
+  @override
+  String get learn_clean_view_exit => 'Show post details and buttons';
 }

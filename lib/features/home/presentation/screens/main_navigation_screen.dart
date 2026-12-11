@@ -5,6 +5,7 @@ import 'package:flutter_pecha/features/plans/data/models/user/user_plans_model.d
 import 'package:flutter_pecha/core/constants/app_assets.dart';
 import 'package:flutter_pecha/core/l10n/generated/app_localizations.dart';
 import 'package:flutter_pecha/core/widgets/meditation_icon.dart';
+import 'package:flutter_pecha/core/widgets/reels_icon.dart';
 import 'package:flutter_pecha/core/theme/app_theme.dart';
 import 'package:flutter_pecha/env.dart';
 import 'package:flutter_pecha/features/learn/presentation/screens/learn_screen.dart';
@@ -24,7 +25,7 @@ import 'package:go_router/go_router.dart';
 ///
 /// New tabs go at the end so existing indexes (deep links, push routing,
 /// analytics) keep their meaning; the bar draws items in list order, not
-/// index order, so [MainTab.learn] still sits in the middle.
+/// index order, so [MainTab.learn] can sit second, after Home.
 enum MainTab { home, practice, connect, me, learn }
 
 final mainNavigationIndexProvider = StateProvider<int>(
@@ -50,7 +51,9 @@ final pendingOnboardingEventProvider = StateProvider<PendingOnboardingEvent?>(
 );
 
 /// [connectHasUnread] dots the Connect tab: a joined space has unread chat or
-/// prayer requests. Learn sits in the middle when `LEARN_TAB_ENABLED` is on.
+/// prayer requests. With `LEARN_TAB_ENABLED` on the bar reads Home · Learn ·
+/// Practice · Connect · Me; off, Home · Practice · Connect · Me. Only the
+/// list order moves: each item's `type` stays its [MainTab] index.
 List<AppBottomBarItemModel<int>> mainNavigationItems(
   BuildContext context, {
   String? meAvatarUrl,
@@ -59,29 +62,29 @@ List<AppBottomBarItemModel<int>> mainNavigationItems(
   final localizations = AppLocalizations.of(context)!;
   return [
     AppBottomBarItemModel(
-      type: 0,
+      type: MainTab.home.index,
       label: localizations.nav_home,
       selectedWidget: const HomeScreen(),
       selectedIconData: AppAssets.homeSelected,
       unSelectedIconData: AppAssets.homeUnselected,
-    ),
-    AppBottomBarItemModel(
-      type: 1,
-      label: localizations.nav_practice,
-      selectedWidget: const PracticeExploreScreen(),
-      selectedIcon: const MeditationIcon(fill: true),
-      unSelectedIcon: const MeditationIcon(),
     ),
     if (Env.learnTabEnabled)
       AppBottomBarItemModel(
         type: MainTab.learn.index,
         label: localizations.nav_learn,
         selectedWidget: const LearnScreen(),
-        selectedIconData: AppAssets.textsSelected,
-        unSelectedIconData: AppAssets.textsUnselected,
+        selectedIcon: const ReelsIcon(fill: true),
+        unSelectedIcon: const ReelsIcon(),
       ),
     AppBottomBarItemModel(
-      type: 2,
+      type: MainTab.practice.index,
+      label: localizations.nav_practice,
+      selectedWidget: const PracticeExploreScreen(),
+      selectedIcon: const MeditationIcon(fill: true),
+      unSelectedIcon: const MeditationIcon(),
+    ),
+    AppBottomBarItemModel(
+      type: MainTab.connect.index,
       label: localizations.nav_connect,
       selectedWidget: const ConnectTabScreen(),
       selectedIconData: AppAssets.connectSelected,
@@ -89,7 +92,7 @@ List<AppBottomBarItemModel<int>> mainNavigationItems(
       hasBadge: connectHasUnread,
     ),
     AppBottomBarItemModel(
-      type: 3,
+      type: MainTab.me.index,
       label: localizations.nav_me,
       selectedWidget: const MeScreen(),
       selectedIconData: AppAssets.meSelected,
