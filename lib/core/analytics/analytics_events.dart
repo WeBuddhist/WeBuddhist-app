@@ -100,6 +100,11 @@ abstract final class AnalyticsEvents {
   static const String personalEventCreated = 'personal_event_created';
   static const String personalEventUpdated = 'personal_event_updated';
   static const String personalEventDeleted = 'personal_event_deleted';
+  static const String calendarBirthdaySaved = 'calendar_birthday_saved';
+  static const String calendarBirthdayRemoved = 'calendar_birthday_removed';
+  static const String calendarBirthdayRestored = 'calendar_birthday_restored';
+  static const String calendarSpaceAdded = 'calendar_space_added';
+  static const String calendarSpaceRemoved = 'calendar_space_removed';
 
   // Entry points (plan §5.1)
   static const String deepLinkOpened = 'deep_link_opened';
@@ -318,6 +323,14 @@ abstract final class AnalyticsProperties {
 
   // Auth
   static const String isNewUser = 'is_new_user';
+
+  /// On `calendar_birthday_saved`: no birthday was saved before, and the
+  /// date differs from the one saved before.
+  static const String firstTime = 'first_time';
+  static const String changed = 'changed';
+
+  /// On the calendar space events: calendars and spaces chosen after it.
+  static const String calendarCount = 'calendar_count';
   static const String feature = 'feature';
   static const String loginAttempted = 'login_attempted';
 
@@ -424,6 +437,13 @@ abstract final class AnalyticsProperties {
   static const String followedGroupCount = 'followed_group_count';
   static const String isLive = 'is_live';
   static const String collectionId = 'collection_id';
+
+  /// The recording that played when there are several (Tibetan, Ladakhi, a
+  /// chant book's own recordings), on `audio_played`.
+  static const String recordingId = 'recording_id';
+  static const String recordingTitle = 'recording_title';
+  static const String recordingCount = 'recording_count';
+  static const String recordingPick = 'recording_pick';
   static const String completedCount = 'completed_count';
   static const String accumulatorId = 'accumulator_id';
   static const String postId = 'post_id';
@@ -436,6 +456,11 @@ abstract final class AnalyticsProperties {
   static const String itemsEngaged = 'items_engaged';
   static const String position = 'position';
   static const String hasMedia = 'has_media';
+
+  /// On the chat message-sent events: `image` or `video`, and how many
+  /// files the message carries.
+  static const String mediaType = 'media_type';
+  static const String mediaCount = 'media_count';
 
   /// PostHog's per-event group map, e.g. `{sangha: <group id>}`.
   static const String groups = r'$groups';
