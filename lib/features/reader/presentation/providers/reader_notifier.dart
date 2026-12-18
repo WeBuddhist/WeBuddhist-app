@@ -122,6 +122,12 @@ class ReaderNotifier extends StateNotifier<ReaderState>
   /// matches "no `version_id` sent" which the API treats as "main text".
   String? _activeVersionId;
 
+  /// Counts the windows loaded whole (the first page, a reload, a jump): a
+  /// next or previous page fetched for an earlier window is dropped rather
+  /// than merged into the one loaded since, where it would leave a gap, or
+  /// verses out of order.
+  int _window = 0;
+
   /// Path id for `/texts/{id}/details` when opening from the chant list.
   /// Resolved once from [readerVersionsProvider] if that language has versions,
   /// or pinned to the opened edition when its root's page fails to load.
@@ -196,6 +202,7 @@ class ReaderNotifier extends StateNotifier<ReaderState>
   /// segment id (which is meaningless against the new version).
   Future<void> _reloadForVersionChange() async {
     if (_isDisposed) return;
+    _window++;
     state = ReaderState.initial(_params.textId).copyWith(
       status: ReaderStatus.loading,
       navigationContext: _params.navigationContext,
@@ -263,6 +270,7 @@ class ReaderNotifier extends StateNotifier<ReaderState>
       await _primeStoredTransliteration(response.textDetail);
       if (_isDisposed) return;
 
+      _window++;
       _setWhole(window);
       state = state.copyWith(
         status: ReaderStatus.loaded,
@@ -566,6 +574,7 @@ class ReaderNotifier extends StateNotifier<ReaderState>
     _ref
         .read(readerDualSettingsProvider(_params.settingsScope).notifier)
         .closeOpenedTranslation();
+    _window++;
     state = ReaderState.initial(_params.textId).copyWith(
       status: ReaderStatus.loading,
       navigationContext: _params.navigationContext,
@@ -831,9 +840,14 @@ class ReaderNotifier extends StateNotifier<ReaderState>
   /// language of this text ([sourceTextId]), it never matches this version's
   /// ids literally, so it is first aligned to the same verse here. Segments'
   /// `mappings` still resolve it too.
+  ///
+  /// [keep] is asked once the window is fetched, before it is shown: false
+  /// drops it (the reader stopped following the room meanwhile, and the
+  /// page it reads stays as it is).
   Future<String?> jumpToSegment(
     String segmentId, {
     String? sourceTextId,
+    bool Function()? keep,
   }) async {
     if (_isDisposed) return null;
     if (_params.loadsWholeText) {
@@ -875,6 +889,7 @@ class ReaderNotifier extends StateNotifier<ReaderState>
       }
       final local = _localSegmentId(window.content, target);
       if (local == null) return null;
+      if (keep != null && !keep()) return null;
       _showWindow(window);
       return local;
     } catch (e) {
@@ -902,6 +917,7 @@ class ReaderNotifier extends StateNotifier<ReaderState>
 
   void _showWindow(_ContentWindow window) {
     final response = window.response;
+    _window++;
     _setWhole(window);
     state = state.copyWith(
       // Also when the first page failed: the window is the text loaded.
@@ -1197,6 +1213,7 @@ class ReaderNotifier extends StateNotifier<ReaderState>
 
     state = state.copyWith(isLoadingNext: true);
     final fetchVersionId = _activeVersionId;
+    final window = _window;
 
     try {
       final anchorSegmentId = fromSegmentId ?? state.content?.lastSegmentId;
@@ -1211,6 +1228,9 @@ class ReaderNotifier extends StateNotifier<ReaderState>
       );
 
       if (_isDisposed) return false;
+      // Another window was loaded meanwhile (a jump to a far live verse): this
+      // page belongs to the one it replaced. Its own loads keep their flags.
+      if (_window != window) return false;
       if (_activeVersionId != fetchVersionId) {
         // Primary version changed mid-pagination — discard the stale page.
         // Clear the loading flag so the bottom skeleton doesn't get stuck if
@@ -1254,6 +1274,7 @@ class ReaderNotifier extends StateNotifier<ReaderState>
 
     state = state.copyWith(isLoadingPrevious: true);
     final fetchVersionId = _activeVersionId;
+    final window = _window;
 
     try {
       final firstSegmentId = state.content?.firstSegmentId;
@@ -1268,6 +1289,9 @@ class ReaderNotifier extends StateNotifier<ReaderState>
       );
 
       if (_isDisposed) return 0;
+      // Another window was loaded meanwhile: this page belongs to the one it
+      // replaced.
+      if (_window != window) return 0;
       if (_activeVersionId != fetchVersionId) {
         // Primary version changed mid-pagination — discard the stale page.
         // Clear the loading flag so the top skeleton doesn't get stuck if
